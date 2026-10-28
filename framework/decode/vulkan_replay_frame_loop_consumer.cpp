@@ -469,7 +469,8 @@ void VulkanReplayFrameLoopConsumer::Process_vkFreeMemory(const ApiCallInfo& call
     }
 }
 
-// These usages only let the device read from a buffer. Any other usage is assumed to be writable.
+// These usages only let the device read from a buffer. Any other usage is assumed to be writable, except for
+// TRANSFER_DST: transfer writes are tracked by command instead.
 static bool CanWriteBuffer(const VkBufferCreateInfo* create_info)
 {
     if (const auto* usage_flags2 = graphics::vulkan_struct_get_pnext<VkBufferUsageFlags2CreateInfo>(create_info))
@@ -484,8 +485,9 @@ static bool CanWriteBuffer(const VkBufferCreateInfo* create_info)
             VK_BUFFER_USAGE_2_VIDEO_ENCODE_SRC_BIT_KHR | VK_BUFFER_USAGE_2_SAMPLER_DESCRIPTOR_BUFFER_BIT_EXT |
             VK_BUFFER_USAGE_2_RESOURCE_DESCRIPTOR_BUFFER_BIT_EXT |
             VK_BUFFER_USAGE_2_PUSH_DESCRIPTORS_DESCRIPTOR_BUFFER_BIT_EXT;
+        constexpr VkBufferUsageFlags2 kCommandTrackedUsage2 = VK_BUFFER_USAGE_2_TRANSFER_DST_BIT;
 
-        return (usage_flags2->usage & ~kReadOnlyUsage2) != 0;
+        return (usage_flags2->usage & ~(kReadOnlyUsage2 | kCommandTrackedUsage2)) != 0;
     }
 
     constexpr VkBufferUsageFlags kReadOnlyUsage =
@@ -497,8 +499,9 @@ static bool CanWriteBuffer(const VkBufferCreateInfo* create_info)
         VK_BUFFER_USAGE_MICROMAP_BUILD_INPUT_READ_ONLY_BIT_EXT | VK_BUFFER_USAGE_VIDEO_DECODE_SRC_BIT_KHR |
         VK_BUFFER_USAGE_VIDEO_ENCODE_SRC_BIT_KHR | VK_BUFFER_USAGE_SAMPLER_DESCRIPTOR_BUFFER_BIT_EXT |
         VK_BUFFER_USAGE_RESOURCE_DESCRIPTOR_BUFFER_BIT_EXT | VK_BUFFER_USAGE_PUSH_DESCRIPTORS_DESCRIPTOR_BUFFER_BIT_EXT;
+    constexpr VkBufferUsageFlags kCommandTrackedUsage = VK_BUFFER_USAGE_TRANSFER_DST_BIT;
 
-    return (create_info->usage & ~kReadOnlyUsage) != 0;
+    return (create_info->usage & ~(kReadOnlyUsage | kCommandTrackedUsage)) != 0;
 }
 
 void VulkanReplayFrameLoopConsumer::Process_vkCreateBuffer(const ApiCallInfo& call_info, args::CreateBuffer& args)
