@@ -1,6 +1,6 @@
 /*
-** Copyright (c) 2021-2023 LunarG, Inc.
-** Copyright (c) 2023-2025 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2021-2026 LunarG, Inc.
+** Copyright (c) 2023-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -435,7 +435,7 @@ struct D3D12CommandListInfo : DxObjectExtraInfo
 
     bool requires_sync_after_execute{ false };
 
-    // Tracked state used by Dx12ResourceValueMapper.
+    // Tracked state used by Dx12CpuResourceValueTranslator.
     std::vector<ResourceCopyInfo> resource_copies;
     ResourceValueInfoMap          resource_value_info_map;
     DxObjectInfo*                 active_state_object{ nullptr };

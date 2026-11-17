@@ -1,6 +1,6 @@
 /*
-** Copyright (c) 2021-2022 LunarG, Inc.
-** Copyright (c) 2021-2025 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2021-2026 LunarG, Inc.
+** Copyright (c) 2021-2026 Advanced Micro Devices, Inc. All rights reserved.
 ** Copyright (c) 2023-2025 Qualcomm Technologies, Inc. and/or its subsidiaries.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
@@ -30,7 +30,7 @@
 #include "decode/dx12_acceleration_structure_builder.h"
 #include "decode/dx12_object_info.h"
 #include "decode/dx12_object_mapping_util.h"
-#include "decode/dx12_resource_value_mapper.h"
+#include "decode/dx12_cpu_rv_translator.h"
 #include "decode/dx12_dump_resources.h"
 #include "decode/window.h"
 #include "format/format.h"
@@ -1209,9 +1209,9 @@ class Dx12ReplayConsumerBase : public Dx12Consumer
         }
     }
 
-    Dx12ResourceValueMapper* GetResourceValueMapper()
+    Dx12CpuResourceValueTranslator* GetCpuResourceValueTranslator()
     {
-        return resource_value_mapper_.get();
+        return cpu_rv_translator_;
     }
 
     template <typename CountT>
@@ -1428,7 +1428,8 @@ class Dx12ReplayConsumerBase : public Dx12Consumer
     bool                                                  set_page_fault_enablement_;
     bool                                                  loading_trim_state_;
     graphics::FpsInfo*                                    fps_info_;
-    std::unique_ptr<Dx12ResourceValueMapper>              resource_value_mapper_;
+    std::unique_ptr<Dx12ResourceValueTranslator>          rv_translator_;
+    Dx12CpuResourceValueTranslator*                       cpu_rv_translator_{ nullptr };
     std::unique_ptr<Dx12AccelerationStructureBuilder>     accel_struct_builder_;
     graphics::Dx12ShaderIdMap                             shader_id_map_;
     graphics::dx12::ActiveAdapterMap                      adapters_;
