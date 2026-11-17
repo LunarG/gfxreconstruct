@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2021 LunarG, Inc.
+** Copyright (c) 2021-2026 LunarG, Inc.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -31,11 +31,22 @@
 #include <map>
 #include <memory>
 #include <unordered_map>
+#include <vector>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
 typedef std::array<UINT, D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES> DescriptorIncrements;
+
+// One shader-visible heap as the GPU-side translator needs it: capture handle range and the two increments.
+struct GpuDescriptorHeapRange
+{
+    uint64_t capture_begin;
+    uint64_t capture_end;
+    uint64_t replay_begin;
+    uint32_t capture_increment;
+    uint32_t replay_increment;
+};
 
 class Dx12DescriptorMap
 {
@@ -72,6 +83,12 @@ class Dx12DescriptorMap
     void RemoveCpuDescriptorHeap(const size_t capture_cpu_addr_begin);
 
     void RemoveGpuDescriptorHeap(const uint64_t capture_gpu_addr_begin);
+
+    // Every GPU-visible heap, unordered.
+    void GetGpuHeaps(std::vector<GpuDescriptorHeapRange>& heaps) const;
+
+    // Changes whenever the set of GPU-visible heaps does.
+    uint64_t Version() const { return version_; }
 
   private:
     template <typename T1, typename T2>
@@ -147,6 +164,7 @@ class Dx12DescriptorMap
 
     std::map<size_t, HeapInfo<size_t>, std::greater<size_t>>       descriptor_cpu_addresses_;
     std::map<uint64_t, HeapInfo<uint64_t>, std::greater<uint64_t>> descriptor_gpu_addresses_;
+    uint64_t                                                       version_{ 0 };
 };
 
 GFXRECON_END_NAMESPACE(decode)
