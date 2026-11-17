@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2022-2025 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -323,6 +323,25 @@ void AgsReplayConsumer::Process_agsSetDisplayMode(const ApiCallInfo&        call
         AGSReturnCode result         = agsSetDisplayMode(replay_context, deviceIndex, displayIndex, settings);
 
         CheckReplayResult("Process_agsSetDisplayMode", return_value, result);
+    }
+}
+
+void AgsReplayConsumer::Process_agsGetGPUInfo(const ApiCallInfo& call_info,
+                                              AGSReturnCode      return_value,
+                                              AGSContext*        context,
+                                              const AGSGPUInfo*  gpuInfo)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+    GFXRECON_UNREFERENCED_PARAMETER(gpuInfo);
+
+    if (ValidateContext(context))
+    {
+        // The captured GPU info describes the capture system, so replay queries the current system instead.
+        AGSGPUInfo    gpu_info_replay{};
+        AGSContext*   replay_context = context_map_[context];
+        AGSReturnCode result         = agsGetGPUInfo(replay_context, &gpu_info_replay);
+
+        CheckReplayResult("Process_agsGetGPUInfo", return_value, result);
     }
 }
 

@@ -36,3 +36,4 @@ agsDriverExtensionsDX11_NotifyResourceBeginAllAccess=amd_ags_x64_orig.agsDriverE
 agsDriverExtensionsDX11_NotifyResourceEndAllAccess=amd_ags_x64_orig.agsDriverExtensionsDX11_NotifyResourceEndAllAccess @34
 agsInit=gfxrecon_agsInit @35
 agsDeInit=gfxrecon_agsDeInit @36
+agsGetGPUInfo=gfxrecon_agsGetGPUInfo @37

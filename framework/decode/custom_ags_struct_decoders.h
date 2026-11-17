@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2022-2023 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -98,9 +98,9 @@ struct Decoded_AGS_DX12_EXTENSION_PARAMS
 
 struct Decoded_AGS_DX12_EXTENSIONS_SUPPORTED
 {
-    using struct_type = AGSDX12ReturnedParams::ExtensionsSupported;
+    using struct_type = AGSDX12ExtensionsSupported;
 
-    AGSDX12ReturnedParams::ExtensionsSupported* decoded_value{ nullptr };
+    AGSDX12ExtensionsSupported* decoded_value{ nullptr };
 };
 
 struct Decoded_AGS_DX12_RETURN_PARAMS

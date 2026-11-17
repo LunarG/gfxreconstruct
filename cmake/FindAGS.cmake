@@ -58,7 +58,7 @@ if(AGS_ARCH AND AGS_MSVC_TOOLSET AND AGS_MSVC_RUNTIME)
 
     set(AGS_SDK_DIR "${CMAKE_BINARY_DIR}/external/AGS_SDK")
     set(AGS_SDK_GIT "https://github.com/GPUOpen-LibrariesAndSDKs/AGS_SDK.git")
-    set(AGS_SDK_COMMIT "f686755b60a18521eb2fe7b40d7b3e35125cf151") # Release 6.2.0
+    set(AGS_SDK_COMMIT "086c47ed8e427199510887230718cd7c086f9702") # Release 6.3.1
     
     message(STATUS "Fetching AGS_SDK files from ${AGS_SDK_GIT}")
     include(FetchContent)
