@@ -27,6 +27,7 @@
 #include "util/defines.h"
 #include "util/options.h"
 
+#include <compare>
 #include <cstdint>
 #include <limits>
 #include <map>
@@ -146,6 +147,35 @@ using DescriptorImageSubresourcesVector = std::vector<DescriptorImageSubresource
 using CommandImageSubresource           = std::map<CommandLocation, DescriptorImageSubresourcesVector>;
 using BeginCmdBufQueueSubmitPair        = std::pair<decode::Index, decode::Index>;
 
+// An appearance of a command buffer in a vkQueueSubmit: (pSubmits index, pCommandBuffers index).
+using SubmitPosition = std::pair<uint32_t, uint32_t>;
+
+// The appearances to dump of a primary command buffer, keyed by its (BeginCommandBuffer, QueueSubmit) pair. Sorted,
+// no duplicates. A command buffer without an entry is dumped at its first appearance in the submission.
+using SubmitPositions = std::map<BeginCmdBufQueueSubmitPair, std::vector<SubmitPosition>>;
+
+// A secondary command buffer under one vkCmdExecuteCommands of the command buffer that executes it.
+struct ExecuteCommandsLocation
+{
+    // BeginCommandBuffer index of the command buffer the vkCmdExecuteCommands is recorded in
+    Index parent_bcb_index{ 0 };
+
+    // QueueSubmit index the command buffers are dumped in
+    Index queue_submit_index{ 0 };
+
+    // vkCmdExecuteCommands block index
+    Index execute_commands_index{ 0 };
+
+    // BeginCommandBuffer index of the executed secondary
+    Index secondary_bcb_index{ 0 };
+
+    auto operator<=>(const ExecuteCommandsLocation& other) const = default;
+};
+
+// The appearances to dump of a secondary command buffer in the pCommandBuffers of a vkCmdExecuteCommands. Sorted, no
+// duplicates. A secondary without an entry is dumped at its first appearance in that call.
+using ExecutePositions = std::map<ExecuteCommandsLocation, std::vector<uint32_t>>;
+
 static constexpr uint8_t kDumpResourcesRequestSchemaVersionMajor = 1;
 static constexpr uint8_t kDumpResourcesRequestSchemaVersionMinor = 0;
 
@@ -251,7 +281,7 @@ struct DumpResourcesCommandBufferRequest
 
     // Which appearances of this command buffer are meant. Empty means the first appearance.
     // Under a QueueSubmit: pairs of (pSubmits index, pCommandBuffers index).
-    std::vector<std::pair<uint32_t, uint32_t>> submit_positions;
+    std::vector<SubmitPosition> submit_positions;
     // Under an ExecuteCommands: pCommandBuffers indices.
     std::vector<uint32_t> execute_positions;
 

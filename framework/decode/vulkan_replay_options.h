@@ -101,6 +101,12 @@ struct VulkanReplayOptions : public ReplayOptions
     // ExecuteCommands block index : vector or BeginCommandBuffer indices of secondary cbs.
     std::vector<ExecuteCommands> ExecuteCommands_Indices;
 
+    // "Position" of the tree-shaped input json: which appearances of a command buffer are dumped when it is listed
+    // more than once in the pSubmits of a vkQueueSubmit or in the pCommandBuffers of a vkCmdExecuteCommands. Only
+    // command buffers that were given a Position have an entry; the others are dumped at their first appearance.
+    SubmitPositions  QueueSubmit_Positions;
+    ExecutePositions ExecuteCommands_Positions;
+
     // The request as written in the tree-shaped input json, when that schema was used. The index vectors above are
     // always filled, for both schemas.
     std::optional<DumpResourcesRequest> dump_resources_request;

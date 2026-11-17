@@ -386,6 +386,8 @@ static void ClearDumpResourcesRequest(decode::VulkanReplayOptions& vulkan_replay
     vulkan_replay_options.Transfer_Indices.clear();
     vulkan_replay_options.TransferSubresources.clear();
     vulkan_replay_options.ExecuteCommands_Indices.clear();
+    vulkan_replay_options.QueueSubmit_Positions.clear();
+    vulkan_replay_options.ExecuteCommands_Positions.clear();
     vulkan_replay_options.dump_resources_request.reset();
     vulkan_replay_options.input_json_schema_major = 0;
     vulkan_replay_options.input_json_schema_minor = 0;
@@ -1268,6 +1270,8 @@ static decode::RenderPassIndices ParseRenderPasses(const json& value, const std:
     return render_passes;
 }
 
+// Parses the "Position" of a command buffer node into submit_positions or execute_positions, depending on the node it
+// sits under. Every command of the command buffer is dumped at each appearance the Position names, whatever its kind.
 static void ParsePosition(const json&                                value,
                           const std::string&                         path,
                           CommandBufferParent                        parent,
@@ -1336,11 +1340,6 @@ static void ParsePosition(const json&                                value,
             Fail(path, "lists the same appearance twice");
         }
     }
-
-    // Warn as unsupported for now
-    Unsupported(path,
-                "Position is not supported by the replayer yet; omit it to dump the first appearance of the "
-                "command buffer");
 }
 
 static decode::DumpResourcesResourceRequest ParseResource(const json& value, const std::string& path)
@@ -1864,6 +1863,16 @@ struct ParentExecuteCommands
     decode::Index index;
 };
 
+// Whether two nodes of the same secondary command buffer request the same dump, whatever appearances each of them
+// asks for.
+static bool SameDumpRequest(const decode::DumpResourcesCommandBufferRequest& a,
+                            const decode::DumpResourcesCommandBufferRequest& b)
+{
+    decode::DumpResourcesCommandBufferRequest a_without_position = a;
+    a_without_position.execute_positions                         = b.execute_positions;
+    return a_without_position == b;
+}
+
 static void EmitCommandBuffer(const decode::DumpResourcesCommandBufferRequest& cb,
                               decode::Index                                    qs,
                               const std::optional<ParentExecuteCommands>&      parent,
@@ -1880,6 +1889,11 @@ static void EmitCommandBuffer(const decode::DumpResourcesCommandBufferRequest& c
     {
         row = AddRow(cb, cb.index, qs, options);
         rows.emplace(key, RowInfo{ row, parent.has_value(), &cb });
+
+        if (!cb.submit_positions.empty())
+        {
+            options.QueueSubmit_Positions[key] = cb.submit_positions;
+        }
     }
     else
     {
@@ -1890,7 +1904,9 @@ static void EmitCommandBuffer(const decode::DumpResourcesCommandBufferRequest& c
                      std::to_string(qs));
         }
 
-        if (!(*found->second.source == cb))
+        // The Position belongs to the vkCmdExecuteCommands the secondary is listed under, not to the row: each
+        // call may ask for different appearances.
+        if (!SameDumpRequest(*found->second.source, cb))
         {
             Fail("",
                  "secondary command buffer " + std::to_string(cb.index) +
@@ -1914,6 +1930,13 @@ static void EmitCommandBuffer(const decode::DumpResourcesCommandBufferRequest& c
                      std::to_string(parent->index));
         }
         secondaries.push_back(cb.index);
+
+        if (!cb.execute_positions.empty())
+        {
+            const decode::Index parent_bcb = options.BeginCommandBufferQueueSubmit_Indices[parent->primary_row].first;
+            const decode::ExecuteCommandsLocation location{ parent_bcb, qs, parent->index, cb.index };
+            options.ExecuteCommands_Positions[location] = cb.execute_positions;
+        }
     }
 
     if (merged)
@@ -1944,7 +1967,9 @@ static void ClearIfAllRowsEmpty(Rows& rows)
 // Draw/Dispatch/TraceRays/Transfer/RenderPass/ExecuteCommands_Indices and the *Subresources maps) from a parsed tree
 // request. Each command buffer node becomes one row per queue submit index it is listed under, secondaries get rows
 // of their own paired with the primary's submit index, and StateSetup becomes the (0, 0) row. Typed arrays that end
-// up with no entry at all are cleared, as the replayer expects them absent rather than full of empty rows.
+// up with no entry at all are cleared, as the replayer expects them absent rather than full of empty rows. A
+// "Position" is not part of a row: it goes to QueueSubmit_Positions for a primary and, for a secondary, to
+// ExecuteCommands_Positions under the vkCmdExecuteCommands it was written for.
 static void LowerTreeRequest(const decode::DumpResourcesRequest& request, decode::VulkanReplayOptions& options)
 {
     RowMap rows;

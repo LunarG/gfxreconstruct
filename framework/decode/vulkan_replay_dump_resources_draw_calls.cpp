@@ -921,9 +921,9 @@ VkResult DrawCallsDumpingContext::DumpSlot(const WindowSlot& slot,
     if (dc_params.command_buffer_level == DumpResourcesCommandBufferLevel::kSecondary)
     {
         // This map is updated in ExecuteSecondarySlot accordingly
-        const auto entry = dc_params.secondary_identifiers.find(window_index);
-        GFXRECON_ASSERT(entry != dc_params.secondary_identifiers.end());
-        if (entry != dc_params.secondary_identifiers.end())
+        const auto entry = secondary_identifiers_.find(window_index);
+        GFXRECON_ASSERT(entry != secondary_identifiers_.end());
+        if (entry != secondary_identifiers_.end())
         {
             secondary_indices = entry->second;
             GFXRECON_ASSERT(secondary_indices.execute_cmds_index != UNDEFINED_INDEX);
@@ -948,10 +948,7 @@ VkResult DrawCallsDumpingContext::DumpSlot(const WindowSlot& slot,
     if (is_before_command)
     {
         dc_params.dumped_resources.Reset();
-        dc_params.dumped_resources.bcb_index          = bcb_index_;
-        dc_params.dumped_resources.cmd_index          = dc_index;
-        dc_params.dumped_resources.qs_index           = qs_index_;
-        dc_params.dumped_resources.execute_cmds_index = secondary_indices.execute_cmds_index;
+        dc_params.dumped_resources.SetLocation(dumped_resource_base);
     }
 
     // Dump vertex/index buffers. The range an indirect draw call uses depends on its fetched parameters.
@@ -2910,10 +2907,9 @@ void DrawCallsDumpingContext::ExecuteSecondarySlot(DumpingContextBase& secondary
         auto [new_entry, success] = draw_call_params_.insert(std::make_pair(secondary_index, secondary_params));
         GFXRECON_ASSERT(success);
 
-        new_entry->second->secondary_identifiers.emplace(
-            std::piecewise_construct,
-            std::forward_as_tuple(windows_->GetCurrentWindowIndex()),
-            std::forward_as_tuple(execute_cmd_index, command_buffer_execute_index));
+        secondary_identifiers_.emplace(std::piecewise_construct,
+                                       std::forward_as_tuple(windows_->GetCurrentWindowIndex()),
+                                       std::forward_as_tuple(execute_cmd_index, command_buffer_execute_index));
 
         FinalizeWindow(new_entry->second.get());
         entry = new_entry;
@@ -2921,11 +2917,10 @@ void DrawCallsDumpingContext::ExecuteSecondarySlot(DumpingContextBase& secondary
     else
     {
         // This case will happen when a secondary command buffer is executed multiple times from the same primary
-        GFXRECON_ASSERT(!entry->second->secondary_identifiers.empty());
-        entry->second->secondary_identifiers.emplace(
-            std::piecewise_construct,
-            std::forward_as_tuple(windows_->GetCurrentWindowIndex()),
-            std::forward_as_tuple(execute_cmd_index, command_buffer_execute_index));
+        GFXRECON_ASSERT(!secondary_identifiers_.empty());
+        secondary_identifiers_.emplace(std::piecewise_construct,
+                                       std::forward_as_tuple(windows_->GetCurrentWindowIndex()),
+                                       std::forward_as_tuple(execute_cmd_index, command_buffer_execute_index));
 
         FinalizeWindow(entry->second.get());
     }
@@ -2933,10 +2928,9 @@ void DrawCallsDumpingContext::ExecuteSecondarySlot(DumpingContextBase& secondary
     // Finalize the command buffer for the before case as well
     if (options_.dump_resources_before)
     {
-        entry->second->secondary_identifiers.emplace(
-            std::piecewise_construct,
-            std::forward_as_tuple(windows_->GetCurrentWindowIndex()),
-            std::forward_as_tuple(execute_cmd_index, command_buffer_execute_index));
+        secondary_identifiers_.emplace(std::piecewise_construct,
+                                       std::forward_as_tuple(windows_->GetCurrentWindowIndex()),
+                                       std::forward_as_tuple(execute_cmd_index, command_buffer_execute_index));
 
         FinalizeWindow();
     }

@@ -966,10 +966,9 @@ VkResult DispatchTraceRaysDumpingContext::DumpCommand(Index cmd_index,
                       cmd_index,
                       is_before_window ? " (before)" : "");
 
-    DumpResourcesCommandBufferLevel              command_buffer_level  = DumpResourcesCommandBufferLevel::kPrimary;
-    const std::map<Index, SecondaryIdentifiers>* secondary_identifiers = nullptr;
-    const void*                                  command_params        = nullptr;
-    DumpedResourcesInfo*                         dumped_resources      = nullptr;
+    DumpResourcesCommandBufferLevel command_buffer_level = DumpResourcesCommandBufferLevel::kPrimary;
+    const void*                     command_params       = nullptr;
+    DumpedResourcesInfo*            dumped_resources     = nullptr;
 
     VkResult res = VK_SUCCESS;
     if (is_dispatch)
@@ -984,7 +983,6 @@ VkResult DispatchTraceRaysDumpingContext::DumpCommand(Index cmd_index,
 
         DispatchParams& disp_params = *entry->second;
         command_buffer_level        = disp_params.command_buffer_level;
-        secondary_identifiers       = &disp_params.secondary_identifiers;
         command_params              = &disp_params;
         dumped_resources            = &disp_params.dumped_resources;
 
@@ -1006,7 +1004,6 @@ VkResult DispatchTraceRaysDumpingContext::DumpCommand(Index cmd_index,
 
         TraceRaysParams& tr_params = *entry->second;
         command_buffer_level       = tr_params.command_buffer_level;
-        secondary_identifiers      = &tr_params.secondary_identifiers;
         command_params             = &tr_params;
         dumped_resources           = &tr_params.dumped_resources;
 
@@ -1026,9 +1023,9 @@ VkResult DispatchTraceRaysDumpingContext::DumpCommand(Index cmd_index,
     if (command_buffer_level == DumpResourcesCommandBufferLevel::kSecondary)
     {
         // This map is filled in by MergeSecondaryCommand, keyed by the primary's window
-        const auto entry = secondary_identifiers->find(window_index);
-        GFXRECON_ASSERT(entry != secondary_identifiers->end());
-        if (entry != secondary_identifiers->end())
+        const auto entry = secondary_identifiers_.find(window_index);
+        GFXRECON_ASSERT(entry != secondary_identifiers_.end());
+        if (entry != secondary_identifiers_.end())
         {
             secondary_indices = entry->second;
             GFXRECON_ASSERT(secondary_indices.execute_cmds_index != UNDEFINED_INDEX);
@@ -1054,10 +1051,7 @@ VkResult DispatchTraceRaysDumpingContext::DumpCommand(Index cmd_index,
     if (first_window)
     {
         dumped_resources->Reset();
-        dumped_resources->bcb_index          = bcb_index_;
-        dumped_resources->cmd_index          = cmd_index;
-        dumped_resources->qs_index           = qs_index_;
-        dumped_resources->execute_cmds_index = secondary_indices.execute_cmds_index;
+        dumped_resources->SetLocation(dumped_resource_base);
     }
 
     res = DumpMutableResources(dumped_resource_base, is_dispatch, is_before_window);
@@ -1310,13 +1304,12 @@ void DispatchTraceRaysDumpingContext::MergeSecondaryCommand(DispatchTraceRaysDum
         else
         {
             // This case will happen when a secondary command buffer is executed multiple times from the same primary
-            GFXRECON_ASSERT(!entry->second->secondary_identifiers.empty());
+            GFXRECON_ASSERT(!secondary_identifiers_.empty());
         }
 
-        entry->second->secondary_identifiers.emplace(
-            std::piecewise_construct,
-            std::forward_as_tuple(window_index),
-            std::forward_as_tuple(execute_cmd_index, command_buffer_execute_index));
+        secondary_identifiers_.emplace(std::piecewise_construct,
+                                       std::forward_as_tuple(window_index),
+                                       std::forward_as_tuple(execute_cmd_index, command_buffer_execute_index));
     };
 
     if (is_trace_rays)

@@ -25,12 +25,14 @@
 
 #include "decode/vulkan_object_info.h"
 #include "decode/vulkan_replay_dump_resources_as.h"
+#include "decode/vulkan_replay_dump_resources_request.h"
 #include "decode/vulkan_replay_options.h"
 #include "util/defines.h"
 #include "format/format.h"
 #include "util/logging.h"
 
 #include <list>
+#include <optional>
 #include <stdint.h>
 #include <string>
 #include <variant>
@@ -952,7 +954,41 @@ struct DumpedResourcesInfo
     uint64_t bcb_index{ 0 };
     uint64_t cmd_index{ 0 };
     uint64_t qs_index{ 0 };
+
+    // The appearance of the command buffer in its vkQueueSubmit: (pSubmits index, index in that submit info's
+    // pCommandBuffers). Not set for the meta commands of the state setup block, which are not part of a submission.
+    std::optional<SubmitPosition> submit_position;
+
+    // For a command recorded in a secondary command buffer: the block index of the vkCmdExecuteCommands that executed
+    // it and the index of the secondary in that call's pCommandBuffers. execute_cmds_index is UNDEFINED_INDEX for a
+    // command of the submitted command buffer itself.
     uint64_t execute_cmds_index{ UNDEFINED_INDEX };
+    uint32_t execute_cmds_cmd_buf_index{ 0 };
+
+    // Which execution of the command the dumped resources belong to
+    void SetLocation(const DumpedResourceBase& location)
+    {
+        bcb_index = location.bcb_index;
+        cmd_index = location.cmd_index;
+        qs_index  = location.qs_index;
+
+        // The state setup block has queue submit index 0
+        if (location.qs_index != 0 && location.submit_info_index != UNDEFINED_INDEX &&
+            location.submit_info_cmd_buf_index != UNDEFINED_INDEX)
+        {
+            submit_position = SubmitPosition(GFXRECON_NARROWING_CAST(uint32_t, location.submit_info_index),
+                                             GFXRECON_NARROWING_CAST(uint32_t, location.submit_info_cmd_buf_index));
+        }
+        else
+        {
+            submit_position.reset();
+        }
+
+        execute_cmds_index         = location.execute_cmds_index;
+        execute_cmds_cmd_buf_index = (location.execute_cmds_index != UNDEFINED_INDEX)
+                                         ? GFXRECON_NARROWING_CAST(uint32_t, location.execute_cmds_cmd_buf_index)
+                                         : 0;
+    }
 
     std::vector<DumpedVertexIndexBuffer>   dumped_vertex_index_buffers;
     std::vector<DumpedRenderTarget>        dumped_render_targets;

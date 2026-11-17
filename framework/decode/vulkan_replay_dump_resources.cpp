@@ -41,11 +41,15 @@
 #include "util/logging.h"
 
 #include <algorithm>
+#include <cinttypes>
 #include <cstddef>
+#include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <tuple>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 #include <vulkan/vulkan_core.h>
@@ -57,13 +61,80 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
+// The entries of pCommandBuffers at which a secondary is dumped when the given vkCmdExecuteCommands of its parent
+// executes it. A request that names none asks for the first appearance of the secondary: UNDEFINED_INDEX.
+static std::vector<Index> RequestedExecutePositions(const VulkanReplayOptions& options,
+                                                    Index                      parent_bcb_index,
+                                                    Index                      qs_index,
+                                                    Index                      execute_commands_index,
+                                                    Index                      secondary_bcb_index)
+{
+    const auto entry = options.ExecuteCommands_Positions.find(
+        ExecuteCommandsLocation{ parent_bcb_index, qs_index, execute_commands_index, secondary_bcb_index });
+    if (entry == options.ExecuteCommands_Positions.end() || entry->second.empty())
+    {
+        return { UNDEFINED_INDEX };
+    }
+
+    return std::vector<Index>(entry->second.begin(), entry->second.end());
+}
+
+// The number of commands the request dumps. A command is dumped once for each time its command buffer is dumped: at
+// each requested appearance of a primary in its vkQueueSubmit and, for a secondary, at each requested appearance in
+// each vkCmdExecuteCommands that executes it, for every appearance of the command buffer that makes that call.
+static uint64_t CountDumpedCommands(const VulkanReplayOptions& options)
+{
+    const auto& rows = options.BeginCommandBufferQueueSubmit_Indices;
+
+    const auto submit_appearances = [&options](const BeginCmdBufQueueSubmitPair& bcb_qs_pair) -> uint64_t {
+        const auto entry = options.QueueSubmit_Positions.find(bcb_qs_pair);
+        return (entry != options.QueueSubmit_Positions.end() && !entry->second.empty()) ? entry->second.size() : 1;
+    };
+
+    // How many times each secondary is dumped
+    std::map<BeginCmdBufQueueSubmitPair, uint64_t> secondary_executions;
+    for (size_t i = 0; i < rows.size() && i < options.ExecuteCommands_Indices.size(); ++i)
+    {
+        const auto& [bcb_index, qs_index] = rows[i];
+        const uint64_t parent_appearances = submit_appearances(rows[i]);
+
+        for (const auto& [execute_commands_index, secondary_bcbs] : options.ExecuteCommands_Indices[i])
+        {
+            for (const Index secondary_bcb : secondary_bcbs)
+            {
+                secondary_executions[{ secondary_bcb, qs_index }] +=
+                    parent_appearances *
+                    RequestedExecutePositions(options, bcb_index, qs_index, execute_commands_index, secondary_bcb)
+                        .size();
+            }
+        }
+    }
+
+    const auto row_size = [](const std::vector<CommandIndices>& indices, size_t row) -> uint64_t {
+        return row < indices.size() ? indices[row].size() : 0;
+    };
+
+    uint64_t total = 0;
+    for (size_t i = 0; i < rows.size(); ++i)
+    {
+        const uint64_t commands = row_size(options.Draw_Indices, i) + row_size(options.Dispatch_Indices, i) +
+                                  row_size(options.TraceRays_Indices, i) + row_size(options.Transfer_Indices, i);
+
+        const auto secondary = secondary_executions.find(rows[i]);
+        total += commands * (secondary != secondary_executions.end() ? secondary->second : submit_appearances(rows[i]));
+    }
+
+    return total;
+}
+
 VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayOptions&     options,
                                                              CommonObjectInfoTable*         object_info_table,
                                                              const VulkanPerDeviceContexts& device_contexts,
                                                              const graphics::InstanceDispatchTablesMap& instance_tables,
                                                              const graphics::DeviceDispatchTablesMap&   device_tables) :
     BeginCommandBufferQueueSubmit_Indices_(options.BeginCommandBufferQueueSubmit_Indices),
-    active_contexts_(0), dump_resources_before_(options.dump_resources_before), object_info_table_(object_info_table),
+    submit_positions_(options.QueueSubmit_Positions), active_contexts_(0),
+    dump_resources_before_(options.dump_resources_before), object_info_table_(object_info_table),
     output_json_per_command(options.dump_resources_json_per_command), default_delegate_(nullptr),
     user_delegate_(nullptr), active_delegate_(nullptr), device_contexts_(device_contexts),
     dump_as_build_input_buffers_(options.dump_resources_dump_build_AS_input_buffers)
@@ -79,28 +150,12 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
     if (options.Draw_Indices.empty() && options.Dispatch_Indices.empty() && options.TraceRays_Indices.empty() &&
         options.Transfer_Indices.empty())
     {
+        Release();
         return;
     }
 
     // Total targeted commands across the operation; each is counted once as it is dumped (DumpResourcesProgress).
-    uint64_t dump_total = 0;
-    for (const auto& indices : options.Draw_Indices)
-    {
-        dump_total += indices.size();
-    }
-    for (const auto& indices : options.Dispatch_Indices)
-    {
-        dump_total += indices.size();
-    }
-    for (const auto& indices : options.TraceRays_Indices)
-    {
-        dump_total += indices.size();
-    }
-    for (const auto& indices : options.Transfer_Indices)
-    {
-        dump_total += indices.size();
-    }
-    DumpResourcesProgress::Begin(dump_total);
+    DumpResourcesProgress::Begin(CountDumpedCommands(options));
 
     if (user_delegate_ != nullptr)
     {
@@ -268,7 +323,7 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
     // for dumping too).
     //
     // An example:
-    // (BCBp, QS0), (BCBp, QS1), (BCBs, QS0), (BSBs, QS1)
+    // (BCBp, QS0), (BCBp, QS1), (BCBs, QS0), (BCBs, QS1)
     // The same recorded primary (BSBp) is marked for dumping in two different queue submissions (QS0 and QS1).
     // The primary executes the secondary recorded in BCBs. This request will create 4 windows:
     // (BCBp, QS0): Primary windows 0 (PW0)
@@ -329,7 +384,13 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
                     create_transfer_context(primary_windows, bcb_index, qs_index);
                 }
 
-                primary_windows->AssignSecondary(execute_commands_index, secondary_windows);
+                // One assignment for each appearance of the secondary that is dumped in this call: every execution
+                // gets slots of its own in the primary.
+                for (const Index position :
+                     RequestedExecutePositions(options, bcb_index, qs_index, execute_commands_index, secondary_bcb))
+                {
+                    primary_windows->AssignSecondary(execute_commands_index, secondary_windows, position);
+                }
             }
         }
     }
@@ -368,6 +429,19 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
             windows->AppendTailClones();
         }
     }
+
+    // A command buffer of the request that has no windows by now has nothing to dump: no command of its own, and no
+    // secondary that has any.
+    std::erase_if(BeginCommandBufferQueueSubmit_Indices_, [this](const BeginCmdBufQueueSubmitPair& bcb_qs_pair) {
+        const bool state_setup = !bcb_qs_pair.first && !bcb_qs_pair.second;
+        if (state_setup || dumping_context_windows_.contains(bcb_qs_pair))
+        {
+            return false;
+        }
+
+        submit_positions_.erase(bcb_qs_pair);
+        return true;
+    });
 }
 
 VulkanReplayDumpResourcesBase::~VulkanReplayDumpResourcesBase()
@@ -391,6 +465,7 @@ void VulkanReplayDumpResourcesBase::Release()
     state_setup_transfer_context_.reset();
     cb_bcb_map_.clear();
     BeginCommandBufferQueueSubmit_Indices_.clear();
+    submit_positions_.clear();
 
     replaced_acceleration_structures_context_.clear();
     acceleration_structures_context_.clear();
@@ -1962,6 +2037,23 @@ VkResult VulkanReplayDumpResourcesBase::QueueSubmit2(std::span<const VkSubmitInf
         active_delegate_->DumpStart();
     }
 
+    // The command buffers of the request that this submission has listed so far, to tell the first appearance of
+    // each, and the appearances that were dumped.
+    std::unordered_set<Index>                  appeared;
+    std::set<std::pair<Index, SubmitPosition>> dumped_appearances;
+
+    // Whether the appearance of a command buffer at pSubmits[si].pCommandBuffers[cb] is one to dump. A request
+    // without a Position asks for the first one.
+    const auto must_dump_appearance = [this, qs_index](Index bcb_index, uint32_t si, uint32_t cb, bool first) {
+        const auto positions = submit_positions_.find({ bcb_index, qs_index });
+        if (positions == submit_positions_.end() || positions->second.empty())
+        {
+            return first;
+        }
+
+        return std::binary_search(positions->second.begin(), positions->second.end(), SubmitPosition(si, cb));
+    };
+
     const size_t submit_count = submit_infos.size();
     for (size_t si = 0; si < submit_count; ++si)
     {
@@ -1975,54 +2067,87 @@ VkResult VulkanReplayDumpResourcesBase::QueueSubmit2(std::span<const VkSubmitInf
         TemporaryFence submission_fence(create_temp_fence ? VK_NULL_HANDLE : fence, queue_info->parent, device_table);
 
         VkSubmitInfo2 modified_submit_info = submit_infos[si];
+
+        // Hands the command buffers gathered so far to the queue and waits for them, so that the windows that come
+        // next run after them.
+        const auto flush = [&]() -> VkResult {
+            if (submit_cbs.empty())
+            {
+                return VK_SUCCESS;
+            }
+
+            modified_submit_info.commandBufferInfoCount = static_cast<uint32_t>(submit_cbs.size());
+            modified_submit_info.pCommandBufferInfos    = submit_cbs.data();
+            VkResult flush_res                          = SubmitInfo2OnQueue(device_table,
+                                                    device_info->version_extension_info,
+                                                    queue_info->handle,
+                                                    modified_submit_info,
+                                                    submission_fence.handle);
+            if (flush_res != VK_SUCCESS)
+            {
+                GFXRECON_LOG_ERROR("QueueSubmit failed with %s", util::ToString(flush_res).c_str());
+                return flush_res;
+            }
+
+            flush_res = submission_fence.Wait();
+            if (flush_res != VK_SUCCESS)
+            {
+                GFXRECON_LOG_ERROR("WaitForFences failed with %s", util::ToString(flush_res).c_str());
+                return flush_res;
+            }
+
+            // The fence is used again: by the next flush, or by the submission that closes this VkSubmitInfo2. When
+            // it is the fence of the application that last submission is the one that leaves it signaled.
+            flush_res = submission_fence.Reset();
+            if (flush_res != VK_SUCCESS)
+            {
+                GFXRECON_LOG_ERROR("ResetFences failed with %s", util::ToString(flush_res).c_str());
+                return flush_res;
+            }
+
+            // The semaphores have been used up by the submission. Don't use them again.
+            modified_submit_info.waitSemaphoreInfoCount   = 0;
+            modified_submit_info.pWaitSemaphoreInfos      = nullptr;
+            modified_submit_info.signalSemaphoreInfoCount = 0;
+            modified_submit_info.pSignalSemaphoreInfos    = nullptr;
+            submit_cbs.clear();
+
+            return VK_SUCCESS;
+        };
+
         for (uint32_t cb = 0; cb < submit_infos[si].commandBufferInfoCount; ++cb)
         {
-            const bool            last_cmd_buf   = (cb == submit_infos[si].commandBufferInfoCount - 1);
-            const VkCommandBuffer command_buffer = submit_infos[si].pCommandBufferInfos[cb].commandBuffer;
+            const VkCommandBuffer           command_buffer = submit_infos[si].pCommandBufferInfos[cb].commandBuffer;
+            const VkCommandBufferSubmitInfo original{
+                VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO, nullptr, command_buffer, 0
+            };
 
-            // Each command buffer executes exactly once. The windows run every command of the original, so the
-            // original itself is submitted only when no windows stand in for it in this queue submit: it is not
-            // marked for dumping, or it is marked for another queue submit.
+            // The windows run every command of the original, so they stand in for it at the appearances that are
+            // dumped. The original itself is submitted when there are no windows for it in this queue submit: it is
+            // not marked for dumping, or it is marked for another queue submit.
             const auto& windows = FindDumpingContextWindows(command_buffer, qs_index);
             if (windows == nullptr)
             {
-                submit_cbs.push_back(VkCommandBufferSubmitInfo{
-                    VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO, nullptr, command_buffer, 0 });
+                submit_cbs.push_back(original);
                 continue;
             }
 
+            // A command buffer can be listed more than once in the submission. It runs as the application recorded
+            // it at the appearances that were not asked for.
+            const Index bcb_index        = cb_bcb_map_.at(command_buffer);
+            const bool  first_appearance = appeared.insert(bcb_index).second;
+            if (!must_dump_appearance(bcb_index, static_cast<uint32_t>(si), cb, first_appearance))
+            {
+                submit_cbs.push_back(original);
+                continue;
+            }
+
+            dumped_appearances.emplace(bcb_index, SubmitPosition(static_cast<uint32_t>(si), cb));
+
             // The windows are submitted one after the other and the dumping context that owns the slot of each one
             // dumps it. Submit previous command buffers from this VkSubmitInfo before running the windows.
-            if (!submit_cbs.empty())
-            {
-                modified_submit_info.commandBufferInfoCount = static_cast<uint32_t>(submit_cbs.size());
-                modified_submit_info.pCommandBufferInfos    = submit_cbs.data();
-                res                                         = SubmitInfo2OnQueue(device_table,
-                                         device_info->version_extension_info,
-                                         queue_info->handle,
-                                         modified_submit_info,
-                                         submission_fence.handle);
-                CHECK_VK_ERROR(res, "QueueSubmit")
-
-                // The fence might be reused. Wait and reset
-                res = submission_fence.Wait();
-                CHECK_VK_ERROR(res, "WaitForFences")
-
-                // If there's nothing else to submit then don't reset the fence in case this is the fence provided
-                // in the original QueueSubmit and the application will do a wait on the fence after the submit
-                if (!last_submit_info || (last_submit_info && !last_cmd_buf))
-                {
-                    res = submission_fence.Reset();
-                    CHECK_VK_ERROR(res, "ResetFences")
-                }
-
-                // The semaphores have been used up by the submission. Don't use them again.
-                modified_submit_info.waitSemaphoreInfoCount   = 0;
-                modified_submit_info.pWaitSemaphoreInfos      = nullptr;
-                modified_submit_info.signalSemaphoreInfoCount = 0;
-                modified_submit_info.pSignalSemaphoreInfos    = nullptr;
-                submit_cbs.clear();
-            }
+            res = flush();
+            CHECK_VK_ERROR(res, "QueueSubmit")
 
             res = windows->SubmitAndDump(
                 queue_info->handle, modified_submit_info, static_cast<Index>(si), static_cast<Index>(cb));
@@ -2054,6 +2179,29 @@ VkResult VulkanReplayDumpResourcesBase::QueueSubmit2(std::span<const VkSubmitInf
             CHECK_VK_ERROR(res, "WaitForFences")
 
             submit_cbs.clear();
+        }
+    }
+
+    // A Position is only known to be wrong once the submission is replayed
+    for (const auto& [bcb_qs_pair, positions] : submit_positions_)
+    {
+        if (bcb_qs_pair.second != qs_index)
+        {
+            continue;
+        }
+
+        for (const SubmitPosition& position : positions)
+        {
+            if (!dumped_appearances.contains({ bcb_qs_pair.first, position }))
+            {
+                GFXRECON_LOG_ERROR("Dump resources: Position [%u, %u] of vkQueueSubmit %" PRIu64
+                                   " does not hold the command buffer of vkBeginCommandBuffer %" PRIu64
+                                   ". Nothing was dumped for it.",
+                                   position.first,
+                                   position.second,
+                                   qs_index,
+                                   bcb_qs_pair.first);
+            }
         }
     }
 
@@ -2272,8 +2420,7 @@ void VulkanReplayDumpResourcesBase::OverrideCmdExecuteCommands(const ApiCallInfo
         CommandBufferIterator primary_first, primary_last;
         primary_windows->GetActiveCommandBuffers(primary_first, primary_last);
 
-        std::vector<std::shared_ptr<DumpingContextWindows>> secondaries_to_execute =
-            primary_windows->SecondariesToExecute(call_info.index);
+        std::vector<SecondaryExecution> secondaries_to_execute = primary_windows->SecondariesToExecute(call_info.index);
 
         // The windows of the secondaries run in the primary's windows of the slots that were merged for this
         // vkCmdExecuteCommands. When a command requested before it was never replayed, the primary is still at the
@@ -2286,29 +2433,26 @@ void VulkanReplayDumpResourcesBase::OverrideCmdExecuteCommands(const ApiCallInfo
 
         if (!secondaries_to_execute.empty())
         {
+            // The secondary that is dumped at each entry of pCommandBuffers, if any. A secondary that is listed
+            // several times in pCommandBuffers is dumped at the appearances the request asks for, its first one by
+            // default. Its other appearances are plain work.
+            const std::vector<std::shared_ptr<DumpingContextWindows>> dumped_secondaries =
+                primary_windows->ResolveSecondaryExecutions(call_info.index, commandBufferCount, pCommandBuffers);
+
             // Reorder this primary's slots to follow the pCommandBuffers order in
             // which the slots will actually be finalized.
             {
                 std::vector<std::shared_ptr<DumpingContextWindows>> execution_order;
-                auto                                                unmatched = secondaries_to_execute;
-                for (uint32_t i = 0; i < commandBufferCount; ++i)
+                for (const auto& dumped_secondary : dumped_secondaries)
                 {
-                    for (auto it = unmatched.begin(); it != unmatched.end(); ++it)
+                    if (dumped_secondary != nullptr)
                     {
-                        if (pCommandBuffers[i] == it->get()->GetOriginalCommandBuffer())
-                        {
-                            execution_order.push_back(*it);
-                            unmatched.erase(it);
-                            break;
-                        }
+                        execution_order.push_back(dumped_secondary);
                     }
                 }
 
-                GFXRECON_ASSERT(secondaries_to_execute.size() == execution_order.size());
+                GFXRECON_ASSERT(execution_order.size() <= secondaries_to_execute.size());
                 primary_windows->ReorderSecondaries(call_info.index, execution_order);
-
-                // Use the ordered list of secondaries.
-                secondaries_to_execute = execution_order;
             }
 
             // Each secondary window runs once, in the primary window that follows it, so the primary needs
@@ -2317,21 +2461,13 @@ void VulkanReplayDumpResourcesBase::OverrideCmdExecuteCommands(const ApiCallInfo
             for (uint32_t i = 0; (i < commandBufferCount); ++i)
             {
                 // Handle the executed secondaries that are marked for dumping separately
-                auto secondary_to_execute = secondaries_to_execute.begin();
-                for (; secondary_to_execute != secondaries_to_execute.end(); ++secondary_to_execute)
-                {
-                    if (pCommandBuffers[i] == secondary_to_execute->get()->GetOriginalCommandBuffer())
-                    {
-                        break;
-                    }
-                }
-
-                if (secondary_to_execute != secondaries_to_execute.end())
+                const std::shared_ptr<DumpingContextWindows>& secondary_to_execute = dumped_secondaries[i];
+                if (secondary_to_execute != nullptr)
                 {
                     const std::vector<VkCommandBuffer>& secondaries_command_buffers =
-                        secondary_to_execute->get()->GetCommandBuffers();
+                        secondary_to_execute->GetCommandBuffers();
 
-                    const size_t window_count = secondary_to_execute->get()->GetWindowCount();
+                    const size_t window_count = secondary_to_execute->GetWindowCount();
                     GFXRECON_ASSERT(window_count <= primary_last - (primary_first + finalized_primaries));
                     for (size_t scb = 0; scb < window_count; ++scb)
                     {
@@ -2342,35 +2478,36 @@ void VulkanReplayDumpResourcesBase::OverrideCmdExecuteCommands(const ApiCallInfo
                     // The work the secondary recorded after its last target draw belongs to the window the
                     // next target draw is in. There is no such window past the primary's last target draw,
                     // and nothing needs that work any more either.
-                    const VkCommandBuffer tail = secondary_to_execute->get()->GetTailCommandBuffer();
+                    const VkCommandBuffer tail = secondary_to_execute->GetTailCommandBuffer();
                     if (tail != VK_NULL_HANDLE && (primary_first + finalized_primaries) < primary_last)
                     {
                         func(*(primary_first + finalized_primaries), 1, &tail);
                     }
 
-                    primary_windows->UpdateSecondaries(*secondary_to_execute->get(), call_info.index, i);
+                    primary_windows->UpdateSecondaries(*secondary_to_execute, call_info.index, i);
 
                     // All primaries have been finalized. Nothing else to do
                     if (finalized_primaries == primary_last - primary_first)
                     {
                         break;
                     }
-
-                    // Dumping the same secondary multiple times from the same execution is not handled yet.
-                    // Remove the entry from the vector to prevent from attempting to handle the same secondary again
-                    secondaries_to_execute.erase(secondary_to_execute);
                 }
                 else
                 {
-                    // The command buffer either has no dumping context or its context belongs to a
-                    // different vkCmdExecuteCommands call. Plain work, so it runs once, in the window it was
-                    // recorded in.
+                    // The command buffer either has no dumping context, its context belongs to a different
+                    // vkCmdExecuteCommands call, or this is an appearance of it that is not dumped. Plain work, so
+                    // it runs once, in the window it was recorded in.
                     if ((primary_first + finalized_primaries) < primary_last)
                     {
                         func(*(primary_first + finalized_primaries), 1, &pCommandBuffers[i]);
                     }
                 }
             }
+
+            // The slots reserved for an execution that no entry of pCommandBuffers runs are still open. Close
+            // them, with nothing dumped, so that the commands requested after this vkCmdExecuteCommands line up
+            // with their windows again.
+            primary_windows->CloseUnplacedSecondarySlots(call_info.index);
         }
         else
         {
