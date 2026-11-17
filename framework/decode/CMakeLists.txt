@@ -483,6 +483,7 @@ if (${RUN_TESTS})
             ${CMAKE_CURRENT_LIST_DIR}/test/test_vulkan_rebind_allocator.cpp
             ${CMAKE_CURRENT_LIST_DIR}/test/test_vulkan_stage_isolate_command_buffer.cpp
             ${CMAKE_CURRENT_LIST_DIR}/test/test_vulkan_stage_isolate_render_pass.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/test/test_vulkan_stage_queue_wait.cpp
             ${CMAKE_CURRENT_LIST_DIR}/../../tools/platform_debug_helper.cpp)
     target_link_libraries(gfxrecon_decode_test PRIVATE gfxrecon_decode)
     target_compile_definitions(gfxrecon_decode_test PRIVATE
