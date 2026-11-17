@@ -663,16 +663,45 @@ TEST_CASE("tree: Position under an ExecuteCommands selects appearances of a seco
     REQUIRE(r.options.ExecuteCommands_Positions ==
             decode::ExecutePositions{ { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 100 }, { 0, 1 } } });
 
-    // One appearance of a secondary that dumps dispatch or trace rays can be chosen.
+    // What the secondary dumps makes no difference: one appearance or several can be chosen for any kind of command.
     const auto dispatch = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ {
         "Index": 1000,
         "ExecuteCommands": [ { "Index": 1002, "CommandBuffers": [ { "Index": 100, "Position": 2, "Dispatch": [ 105 ] },
                                                                   { "Index": 200, "Position": [ 3 ], "TraceRays": [ 205 ] },
-                                                                  { "Index": 300, "Dispatch": [ 305 ] } ] } ] } ] } ] })");
+                                                                  { "Index": 300, "Dispatch": [ 305 ] },
+                                                                  { "Index": 400, "Position": 1, "Transfer": [ 405 ] } ] } ] } ] } ] })");
     REQUIRE(dispatch.ok);
     REQUIRE(dispatch.options.ExecuteCommands_Positions ==
             decode::ExecutePositions{ { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 100 }, { 2 } },
-                                      { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 200 }, { 3 } } });
+                                      { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 200 }, { 3 } },
+                                      { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 400 }, { 1 } } });
+
+    const auto lists = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ {
+        "Index": 1000,
+        "ExecuteCommands": [ { "Index": 1002, "CommandBuffers": [ { "Index": 100, "Position": [ 2, 0 ], "Dispatch": [ 105 ] },
+                                                                  { "Index": 200, "Position": [ 1, 3 ], "TraceRays": [ 205 ] },
+                                                                  { "Index": 400, "Position": [ 5, 4 ], "Transfer": [ 405 ], "Dispatch": [ 403 ] } ] } ] } ] } ] })");
+    REQUIRE(lists.ok);
+    REQUIRE(lists.options.BeginCommandBufferQueueSubmit_Indices ==
+            Pairs{ { 1000, 2000 }, { 100, 2000 }, { 200, 2000 }, { 400, 2000 } });
+    REQUIRE(lists.options.Dispatch_Indices == Rows{ {}, { 105 }, {}, { 403 } });
+    REQUIRE(lists.options.TraceRays_Indices == Rows{ {}, {}, { 205 }, {} });
+    REQUIRE(lists.options.Transfer_Indices == Rows{ {}, {}, {}, { 405 } });
+    REQUIRE(lists.options.ExecuteCommands_Positions ==
+            decode::ExecutePositions{ { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 100 }, { 0, 2 } },
+                                      { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 200 }, { 1, 3 } },
+                                      { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 400 }, { 4, 5 } } });
+
+    // Several positions of a secondary that dumps through a nested secondary. The nested one keeps a Position of
+    // its own, under the vkCmdExecuteCommands of the secondary that executes it.
+    const auto nested = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ {
+        "Index": 1000, "RenderPasses": [ [ 1001, 1003 ] ],
+        "ExecuteCommands": [ { "Index": 1002, "CommandBuffers": [ { "Index": 100, "Position": [ 0, 1 ], "Draw": [ 105 ],
+            "ExecuteCommands": [ { "Index": 106, "CommandBuffers": [ { "Index": 50, "Position": 2, "Dispatch": [ 53 ] } ] } ] } ] } ] } ] } ] })");
+    REQUIRE(nested.ok);
+    REQUIRE(nested.options.ExecuteCommands_Positions ==
+            decode::ExecutePositions{ { decode::ExecuteCommandsLocation{ 100, 2000, 106, 50 }, { 2 } },
+                                      { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 100 }, { 0, 1 } } });
 }
 
 TEST_CASE("tree: the Position of a secondary belongs to the ExecuteCommands it is listed under", "[vdr-parse][tree]")
@@ -775,17 +804,6 @@ TEST_CASE("tree: SchemaVersion is required, recorded and tolerates a newer minor
 TEST_CASE("tree: features the replayer does not support yet are rejected", "[vdr-parse][tree]")
 {
     const char* unsupported[] = {
-        // Position of a secondary that dumps transfer commands
-        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ { "Index": 1000,
-             "ExecuteCommands": [ { "Index": 1002, "CommandBuffers": [ { "Index": 100, "Position": 1, "Transfer": [ 105 ] } ] } ] } ] } ] })",
-        // several positions of a secondary that dumps more than draw calls, itself or through a nested secondary
-        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ { "Index": 1000,
-             "ExecuteCommands": [ { "Index": 1002, "CommandBuffers": [ { "Index": 100, "Position": [ 0, 1 ], "Dispatch": [ 105 ] } ] } ] } ] } ] })",
-        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ { "Index": 1000,
-             "ExecuteCommands": [ { "Index": 1002, "CommandBuffers": [ { "Index": 100, "Position": [ 0, 1 ], "TraceRays": [ 105 ] } ] } ] } ] } ] })",
-        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ { "Index": 1000, "RenderPasses": [ [ 1001, 1003 ] ],
-             "ExecuteCommands": [ { "Index": 1002, "CommandBuffers": [ { "Index": 100, "Position": [ 0, 1 ], "Draw": [ 105 ],
-                 "ExecuteCommands": [ { "Index": 106, "CommandBuffers": [ { "Index": 50, "Dispatch": [ 53 ] } ] } ] } ] } ] } ] } ] })",
         // Resources at the top level and inside a command buffer
         R"({ "SchemaVersion": "1.0", "Resources": [ 2001 ] })",
         R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ { "Index": 1000, "Transfer": [ 1008 ],

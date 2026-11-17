@@ -47,6 +47,7 @@
 #include <secondary_mixed_twice_app.h>
 #include <secondary_as_rebuild_twice_app.h>
 #include <transform_feedback_byte_count_app.h>
+#include <dump_resources_position_app.h>
 #ifdef VK_USE_PLATFORM_ANDROID_KHR
 #include <ahb_app.h>
 #endif
@@ -105,6 +106,11 @@ static const char* kAppNames[] = {
     "secondary-as-rebuild-twice",
     "transform-feedback-byte-count",
     "transform-feedback-byte-count-secondary",
+    "dump-resources-position-primary-draw",
+    "dump-resources-position-primary-dispatch",
+    "dump-resources-position-secondary-draw",
+    "dump-resources-position-secondary-dispatch",
+    "dump-resources-position-secondary-transfer",
 #ifdef __linux__
     "external-memory-fd-export",
     "external-memory-fd-import",
@@ -281,6 +287,31 @@ CreateTestApp(std::unique_ptr<gfxrecon::application::Application> application,
     {
         using App = gfxrecon::test_app::transform_feedback_byte_count::App;
         app       = std::make_unique<App>(App::DrawLevel::kSecondary);
+    }
+    else if (app_name == "dump-resources-position-primary-draw")
+    {
+        using App = gfxrecon::test_app::dump_resources_position::App;
+        app       = std::make_unique<App>(App::Scenario::kPrimaryDraw);
+    }
+    else if (app_name == "dump-resources-position-primary-dispatch")
+    {
+        using App = gfxrecon::test_app::dump_resources_position::App;
+        app       = std::make_unique<App>(App::Scenario::kPrimaryDispatch);
+    }
+    else if (app_name == "dump-resources-position-secondary-draw")
+    {
+        using App = gfxrecon::test_app::dump_resources_position::App;
+        app       = std::make_unique<App>(App::Scenario::kSecondaryDraw);
+    }
+    else if (app_name == "dump-resources-position-secondary-dispatch")
+    {
+        using App = gfxrecon::test_app::dump_resources_position::App;
+        app       = std::make_unique<App>(App::Scenario::kSecondaryDispatch);
+    }
+    else if (app_name == "dump-resources-position-secondary-transfer")
+    {
+        using App = gfxrecon::test_app::dump_resources_position::App;
+        app       = std::make_unique<App>(App::Scenario::kSecondaryTransfer);
     }
 #ifdef __linux__
     else if (app_name == "external-memory-fd-export")

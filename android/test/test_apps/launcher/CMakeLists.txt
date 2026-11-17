@@ -75,7 +75,9 @@ set(GFXRECON_TEST_LAUNCHER_LINK_LIBRARIES
     gfxrecon-testapp-secondary-transfer-images-twice
     gfxrecon-testapp-secondary-mixed-twice
     gfxrecon-testapp-secondary-as-rebuild-twice
-    gfxrecon-testapp-transform-feedback-byte-count)
+    gfxrecon-testapp-transform-feedback-byte-count
+    gfxrecon-testapp-dump-resources-position
+)
 
 target_link_libraries(${PROJECT_NAME}
                       ${GFXRECON_TEST_LAUNCHER_LINK_LIBRARIES})
