@@ -801,23 +801,41 @@ void ReplayVulkanFeature::RegisterDecodeComponents(graphics::FpsInfo* fps_info)
 {
     if (is_enabled_)
     {
+        // InitConsumer() must run first. A feature that does not call it has no decoder.
+        GFXRECON_ASSERT(decoder_ != nullptr);
+
+        // A stage is made only when its option is set. The decoder talks to the first stage, each stage talks to the
+        // next, and the last stage talks to the replay consumer. The chain is built from the replay consumer back to
+        // the decoder, so first_consumer is always what the decoder talks to. Without stages it is the replay
+        // consumer.
+        decode::VulkanConsumer* first_consumer = replay_consumer_.get();
+
+        if (replay_options_.idle_before_submit || replay_options_.wait_before_present)
+        {
+            decode::QueueWaitStageOptions queue_wait_options;
+            queue_wait_options.idle_before_submit  = replay_options_.idle_before_submit;
+            queue_wait_options.idle_before_present = replay_options_.wait_before_present;
+
+            queue_wait_stage_ = std::make_unique<decode::VulkanStageQueueWait>(queue_wait_options);
+            queue_wait_stage_->AddNext(first_consumer);
+            first_consumer = queue_wait_stage_.get();
+        }
+
         if (replay_options_.isolate_render_passes)
         {
             // The first stage gives each render pass a command buffer of its own. The second stage gives each
             // command buffer a queue submit of its own. Both work on capture ids, so they come before replay.
+            // They also come before the queue wait stage, so it waits before each submit that they make.
             isolate_render_pass_stage_    = std::make_unique<decode::VulkanStageIsolateRenderPass>();
             isolate_command_buffer_stage_ = std::make_unique<decode::VulkanStageIsolateCommandBuffer>();
             isolate_render_pass_stage_->AddNext(isolate_command_buffer_stage_.get());
-            isolate_command_buffer_stage_->AddNext(replay_consumer_.get());
+            isolate_command_buffer_stage_->AddNext(first_consumer);
+            first_consumer = isolate_render_pass_stage_.get();
+        }
 
-            replay_consumer_->SetFpsInfo(fps_info);
-            decoder_->AddConsumer(isolate_render_pass_stage_.get());
-            file_processor_->AddDecoder(decoder_.get());
-        }
-        else
-        {
-            RegisterConsumerAndDecoder(fps_info);
-        }
+        replay_consumer_->SetFpsInfo(fps_info);
+        decoder_->AddConsumer(first_consumer);
+        file_processor_->AddDecoder(decoder_.get());
 
         application_->SetPrintBlockInfoFlag(
             replay_options_.enable_print_block_info, replay_options_.block_index_from, replay_options_.block_index_to);
@@ -874,6 +892,7 @@ void ReplayVulkanFeature::Destroy()
     // Each stage holds a raw pointer to the next one.
     isolate_render_pass_stage_.reset();
     isolate_command_buffer_stage_.reset();
+    queue_wait_stage_.reset();
     replay_consumer_.reset();
 
 #if defined(GFXRECON_ENABLE_VULKAN)
