@@ -122,7 +122,7 @@ AgsDecoder::Decode_agsInitialize(const ApiCallInfo& call_info, const uint8_t* pa
     // The GPU info is omitted from the capture file when agsInitialize fails, so substitute an empty struct.
     AGSGPUInfo        empty_gpu_info{};
     const AGSGPUInfo* gpu_info = &empty_gpu_info;
-    if (!pGPUInfo.IsNull())
+    if (!pGPUInfo.IsNull() && pGPUInfo.HasData())
     {
         gpu_info = pGPUInfo.GetMetaStructPointer()->decoded_value;
     }

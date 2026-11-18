@@ -1286,6 +1286,7 @@ void Dx12StateTracker::TrackAgsCalls(void*                           object_ptr,
             TrackAgsDeInitialize(reinterpret_cast<AGSContext*>(object_ptr));
             break;
         case format::ApiCallId::ApiCall_Ags_agsDriverExtensionsDX12_CreateDevice_6_0_1:
+        case format::ApiCallId::ApiCall_Ags_agsDriverExtensionsDX12_CreateDevice_6_2_0:
             AddAgsDriverExtensionsDX12CreateDeviceEntry(
                 reinterpret_cast<ID3D12Device*>(object_ptr), call_id, call_parameter_buffer);
             break;
