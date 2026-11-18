@@ -43,6 +43,7 @@
 #include <map>
 #include <set>
 #include <unordered_map>
+#include <vector>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
@@ -425,6 +426,41 @@ struct ResourceStatesOrder
     uint64_t                          block_index{ 0 };
 };
 
+// One compute root parameter as the application last set it.
+struct GpuRvRootParameter
+{
+    enum Kind : uint8_t
+    {
+        kUnset,
+        kConstants,
+        kCbv,
+        kSrv,
+        kUav,
+        kTable
+    };
+    Kind                        kind{ kUnset };
+    std::vector<uint32_t>       constants;
+    std::vector<bool>           constants_set; ///< In a bundle: the constants it set, which its caller inherits.
+    D3D12_GPU_VIRTUAL_ADDRESS   address{ 0 };
+    D3D12_GPU_DESCRIPTOR_HANDLE table{ 0 };
+};
+
+// What the GPU translator clobbers with its pass and must re-establish afterwards. Replay-space
+// pointers; reset with the list.
+struct GpuRvListState
+{
+    ID3D12RootSignature*            compute_root_signature{ nullptr };
+    std::vector<GpuRvRootParameter> compute_root_parameters;
+    ID3D12PipelineState*            pipeline_state{ nullptr };
+    ID3D12StateObject*              state_object{ nullptr };
+    ID3D12Resource*                 predication_buffer{ nullptr };
+    UINT64                          predication_offset{ 0 };
+    D3D12_PREDICATION_OP            predication_op{ D3D12_PREDICATION_OP_EQUAL_ZERO };
+    uint32_t                        render_pass_depth{ 0 };
+    // The recording used ID3D12GraphicsCommandList7::Barrier.
+    bool enhanced_barriers{ false };
+};
+
 struct D3D12CommandListInfo : DxObjectExtraInfo
 {
     static constexpr DxObjectInfoType kType         = DxObjectInfoType::kID3D12CommandListInfo;
@@ -441,6 +477,8 @@ struct D3D12CommandListInfo : DxObjectExtraInfo
     DxObjectInfo*                 active_state_object{ nullptr };
 
     std::map<format::HandleId, std::vector<ResourceStatesOrder>> pending_resource_states; // HandleId is Resource.
+
+    GpuRvListState gpu_rv;
 };
 
 struct D3D12RootSignatureInfo : DxObjectExtraInfo

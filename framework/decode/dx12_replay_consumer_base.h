@@ -296,6 +296,66 @@ class Dx12ReplayConsumerBase : public Dx12Consumer
                                                          UINT                                      NumCommandLists,
                                                          HandlePointerDecoder<ID3D12CommandList*>* ppCommandLists);
 
+    // Compute state the GPU RV translator restores after its pass.
+    void PostCall_ID3D12GraphicsCommandList_SetComputeRootSignature(const ApiCallInfo& call_info,
+                                                                    DxObjectInfo*      object_info,
+                                                                    format::HandleId   pRootSignature);
+
+    void PostCall_ID3D12GraphicsCommandList_SetComputeRoot32BitConstant(const ApiCallInfo& call_info,
+                                                                        DxObjectInfo*      object_info,
+                                                                        UINT               RootParameterIndex,
+                                                                        UINT               SrcData,
+                                                                        UINT               DestOffsetIn32BitValues);
+
+    void PostCall_ID3D12GraphicsCommandList_SetComputeRoot32BitConstants(const ApiCallInfo&       call_info,
+                                                                         DxObjectInfo*            object_info,
+                                                                         UINT                     RootParameterIndex,
+                                                                         UINT                     Num32BitValuesToSet,
+                                                                         PointerDecoder<uint8_t>* pSrcData,
+                                                                         UINT DestOffsetIn32BitValues);
+
+    void PostCall_ID3D12GraphicsCommandList_SetComputeRootConstantBufferView(const ApiCallInfo& call_info,
+                                                                             DxObjectInfo*      object_info,
+                                                                             UINT               RootParameterIndex,
+                                                                             D3D12_GPU_VIRTUAL_ADDRESS BufferLocation);
+
+    void PostCall_ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(const ApiCallInfo& call_info,
+                                                                             DxObjectInfo*      object_info,
+                                                                             UINT               RootParameterIndex,
+                                                                             D3D12_GPU_VIRTUAL_ADDRESS BufferLocation);
+
+    void PostCall_ID3D12GraphicsCommandList_SetComputeRootUnorderedAccessView(const ApiCallInfo& call_info,
+                                                                              DxObjectInfo*      object_info,
+                                                                              UINT               RootParameterIndex,
+                                                                              D3D12_GPU_VIRTUAL_ADDRESS BufferLocation);
+
+    void PostCall_ID3D12GraphicsCommandList_SetComputeRootDescriptorTable(
+        const ApiCallInfo&                  call_info,
+        DxObjectInfo*                       object_info,
+        UINT                                RootParameterIndex,
+        Decoded_D3D12_GPU_DESCRIPTOR_HANDLE BaseDescriptor);
+
+    void PostCall_ID3D12GraphicsCommandList_SetPipelineState(const ApiCallInfo& call_info,
+                                                             DxObjectInfo*      object_info,
+                                                             format::HandleId   pPipelineState);
+
+    void PostCall_ID3D12GraphicsCommandList_SetPredication(const ApiCallInfo&   call_info,
+                                                           DxObjectInfo*        object_info,
+                                                           format::HandleId     pBuffer,
+                                                           UINT64               AlignedBufferOffset,
+                                                           D3D12_PREDICATION_OP Operation);
+
+    void PostCall_ID3D12GraphicsCommandList_ClearState(const ApiCallInfo& call_info,
+                                                       DxObjectInfo*      object_info,
+                                                       format::HandleId   pPipelineState);
+
+    void PostCall_ID3D12GraphicsCommandList4_EndRenderPass(const ApiCallInfo& call_info, DxObjectInfo* object_info);
+
+    void PostCall_ID3D12GraphicsCommandList7_Barrier(const ApiCallInfo& call_info,
+                                                     DxObjectInfo*      object_info,
+                                                     UINT32             NumBarrierGroups,
+                                                     StructPointerDecoder<Decoded_D3D12_BARRIER_GROUP>* pBarrierGroups);
+
     void PostCall_ID3D12CommandQueue_UpdateTileMappings(
         const ApiCallInfo&                                             call_info,
         DxObjectInfo*                                                  object_info,
@@ -1267,6 +1327,15 @@ class Dx12ReplayConsumerBase : public Dx12Consumer
     }
 
   protected:
+    // The compute root parameter slot the GPU translator will restore.
+    GpuRvRootParameter& GpuRvRootParam(DxObjectInfo* command_list_object_info, UINT index);
+    void                SetGpuRvRootConstants(
+                       DxObjectInfo* command_list_object_info, UINT index, const void* values, UINT count, UINT offset);
+    static void MergeBundleBindings(GpuRvListState& state, const GpuRvListState& bundle);
+
+    // Binding state as after ID3D12GraphicsCommandList::Reset / ClearState with `initial_state`.
+    static void ResetGpuRvBindings(GpuRvListState& state, ID3D12PipelineState* initial_state);
+
     DxReplayOptions                    options_;
     std::unique_ptr<Dx12DumpResources> dump_resources_{ nullptr };
 
@@ -1430,6 +1499,7 @@ class Dx12ReplayConsumerBase : public Dx12Consumer
     graphics::FpsInfo*                                    fps_info_;
     std::unique_ptr<Dx12ResourceValueTranslator>          rv_translator_;
     Dx12CpuResourceValueTranslator*                       cpu_rv_translator_{ nullptr };
+    bool                                                  gpu_rv_translation_{ false };
     std::unique_ptr<Dx12AccelerationStructureBuilder>     accel_struct_builder_;
     graphics::Dx12ShaderIdMap                             shader_id_map_;
     graphics::dx12::ActiveAdapterMap                      adapters_;
