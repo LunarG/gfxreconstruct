@@ -63,7 +63,11 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearVa
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPipelineExecutableStatisticValueKHR* wrapper)
+// The union is decoded as u64 for every format.
+size_t DecodeUnion(const uint8_t*                                 buffer,
+                   size_t                                         buffer_size,
+                   Decoded_VkPipelineExecutableStatisticValueKHR* wrapper,
+                   VkPipelineExecutableStatisticFormatKHR)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 

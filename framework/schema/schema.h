@@ -31,6 +31,7 @@
 #include "schema/field.h"
 #include "util/type_list.h"
 
+#include <algorithm>
 #include <concepts>
 #include <type_traits>
 #include <utility>
@@ -111,6 +112,31 @@ void WalkFields(Action& action, Storage& storage)
         else
         {
             static_assert(FieldActionFor<Action, Storage, Field>, "Action must support Apply(Storage&, Field)");
+        }
+    });
+}
+
+// Calls action.Apply(storage, Alternative{}) for the Alternative of Union whose selections hold selector_value, and
+// calls nothing for a value no Alternative lists. Storage holds the union's members. If no overload accepts an
+// Alternative, the static_assert below stops the compile and the diagnostic shows the Alternative.
+// NOTE: every Alternative MUST carry selections. Two Alternatives that list one value are both applied for it.
+template <UnionApiElement Union, typename Action, typename Storage, typename Selector>
+void WalkSelectedAlternative(Action& action, Storage& storage, const Selector& selector_value)
+{
+    util::TypeListForEach<typename Schema<Union>::Alternatives>([&]<typename Alternative>() {
+        if constexpr (FieldActionFor<Action, Storage, Alternative>)
+        {
+            const auto& selections = Alternative::selections;
+
+            if (std::find(selections.begin(), selections.end(), selector_value) != selections.end())
+            {
+                action.Apply(storage, Alternative{});
+            }
+        }
+        else
+        {
+            static_assert(FieldActionFor<Action, Storage, Alternative>,
+                          "Action must support Apply(Storage&, Alternative)");
         }
     });
 }

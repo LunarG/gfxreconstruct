@@ -332,6 +332,17 @@ concept FieldWithObjectType = requires
 template <typename Storage, typename Field>
 concept StorageWithObjectType = FieldWithObjectType<Field> && StorageFor<Storage, typename Field::objecttype_field>;
 
+// FieldWithSelector matches a Field that carries selector_field. It tests the Field alone. StorageWithSelector adds
+// that Storage holds the selector sibling, for a body that reads the sibling's value.
+template <typename Field>
+concept FieldWithSelector = requires
+{
+    typename Field::selector_field;
+};
+
+template <typename Storage, typename Field>
+concept StorageWithSelector = FieldWithSelector<Field> && StorageFor<Storage, typename Field::selector_field>;
+
 // FieldWithLength matches a Field whose declared length is an expression value, a count member or an expression over
 // members, and not a length token. It tests the Field alone. StorageWithLength adds that Storage can evaluate
 // that length, for a body that reads the count.

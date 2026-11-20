@@ -61,6 +61,14 @@ class KhronosStructDecodersHeaderGenerator():
                 continue
             self.write_decoded_parent_child_struct_definitions(api_data, struct)
 
+    def make_api_element_alias(self, struct):
+        """Returns the `using api_element = ...;` line for a Decoded_ wrapper, or empty for an API without a schema.
+
+        A wrapper that holds its API element is its own key into the schema and the bindings, so an operation handed
+        a wrapper needs no inverse trait to find them.
+        """
+        return ''
+
     def write_decoded_struct_definition(self, struct):
         # A union picked by a selector gets its wrapper right before the first struct that holds it.
         for value in self.all_struct_members[struct]:
@@ -72,6 +80,7 @@ class KhronosStructDecodersHeaderGenerator():
         body += 'struct Decoded_{}\n'.format(struct)
         body += '{\n'
         body += '    using struct_type = {};\n'.format(struct)
+        body += self.make_api_element_alias(struct)
         body += '\n'
         body += '    {}* decoded_value{{ nullptr }};\n'.format(struct)
 
@@ -90,6 +99,7 @@ class KhronosStructDecodersHeaderGenerator():
         body += f'struct Decoded_{union}\n'
         body += '{\n'
         body += f'    using struct_type = {union};\n'
+        body += self.make_api_element_alias(union)
         body += '\n'
         body += f'    {union}* decoded_value{{ nullptr }};\n'
         decls = self.make_member_declarations(union, self.all_union_members[union])
@@ -115,6 +125,7 @@ class KhronosStructDecodersHeaderGenerator():
         body += 'struct Decoded_{}\n'.format(struct)
         body += '{\n'
         body += '    using struct_type = {};\n'.format(struct)
+        body += self.make_api_element_alias(struct)
         body += '    using union_size_type = {};\n'.format(size_union_name)
         body += '\n'
         body += '    {}* decoded_value{{ nullptr }};\n'.format(struct)
