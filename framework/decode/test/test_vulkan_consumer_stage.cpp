@@ -25,6 +25,7 @@
 
 #include "generated/generated_vulkan_consumer_stage.h"
 #include "generated/generated_vulkan_decoder.h"
+#include "generated/generated_vulkan_stage_command_buffer.h"
 
 #include <cstring>
 #include <string>
@@ -257,6 +258,35 @@ class CallBytesProbe : public VulkanConsumerStage
     const CallBytes& Current() const { return GetCurrentCallBytes(); }
 
     CallBytes seen;
+};
+
+// Logs which hook of the command buffer stage each vkCmd* reaches.
+class HookLog : public VulkanStageCommandBuffer
+{
+  public:
+    void OnCommand(const ApiCallInfo&, format::HandleId&) override { hooks.push_back("OnCommand"); }
+
+    void OnDraw(const ApiCallInfo&, format::HandleId&) override { hooks.push_back("OnDraw"); }
+
+    void OnStateCommand(const ApiCallInfo&, format::HandleId&) override { hooks.push_back("OnStateCommand"); }
+
+    std::vector<std::string> hooks;
+};
+
+// Overrides OnCommand only, so draws and state commands reach it through the default hooks.
+class CommandCounter : public VulkanStageCommandBuffer
+{
+  public:
+    void OnCommand(const ApiCallInfo&, format::HandleId&) override { ++commands; }
+
+    uint32_t commands = 0;
+};
+
+// Sends every draw to command buffer 9.
+class RedirectDrawStage : public VulkanStageCommandBuffer
+{
+  public:
+    void OnDraw(const ApiCallInfo&, format::HandleId& command_buffer) override { command_buffer = 9; }
 };
 
 // Encodes vkCmdDraw the way it sits in a capture file: a handle id, then four uint32_t.
@@ -581,4 +611,98 @@ TEST_CASE("Decoder hands over the bytes before it picks a decode function", "[st
     decoder.DecodeFunctionCall(format::ApiCall_Unknown, ApiCallInfo{}, bytes);
 
     CHECK(stage.Current().buffer_size == sizeof(bytes));
+}
+
+TEST_CASE("Command buffer stage sends draws to OnDraw and other commands to OnCommand", "[stage]")
+{
+    HookLog log;
+
+    args::CmdDraw                        draw{};
+    args::CmdDrawIndexedIndirectCountKHR draw_count{};
+    args::CmdDrawMeshTasksEXT            draw_mesh{};
+    args::CmdCopyBuffer                  copy{};
+    args::CmdDispatch                    dispatch{};
+    args::CmdClearAttachments            clear{};
+    args::CmdNextSubpass                 next_subpass{};
+    args::CmdEndRenderPass               end{};
+
+    log.Process_vkCmdDraw(ApiCallInfo{}, draw);
+    log.Process_vkCmdDrawIndexedIndirectCountKHR(ApiCallInfo{}, draw_count);
+    log.Process_vkCmdDrawMeshTasksEXT(ApiCallInfo{}, draw_mesh);
+    log.Process_vkCmdCopyBuffer(ApiCallInfo{}, copy);
+    log.Process_vkCmdDispatch(ApiCallInfo{}, dispatch);
+    log.Process_vkCmdClearAttachments(ApiCallInfo{}, clear);
+    log.Process_vkCmdNextSubpass(ApiCallInfo{}, next_subpass);
+    log.Process_vkCmdEndRenderPass(ApiCallInfo{}, end);
+
+    // vk.xml marks the last three as actions inside a render pass too, but none of them draws.
+    CHECK(log.hooks ==
+          std::vector<std::string>{
+              "OnDraw", "OnDraw", "OnDraw", "OnCommand", "OnCommand", "OnCommand", "OnCommand", "OnCommand" });
+}
+
+TEST_CASE("Command buffer stage sends state commands to OnStateCommand", "[stage]")
+{
+    HookLog log;
+
+    args::CmdBindPipeline                    bind{};
+    args::CmdSetStencilReference             stencil_reference{};
+    args::CmdBindResourceHeapEXT             resource_heap{};
+    args::CmdBindInvocationMaskHUAWEI        invocation_mask{};
+    args::CmdPushDescriptorSetWithTemplate   push_template{};
+    args::CmdBeginDebugUtilsLabelEXT         label{};
+    args::CmdBeginQuery                      query{};
+    args::CmdSetRenderingAttachmentLocations attachment_locations{};
+    args::CmdSetEvent                        event{};
+
+    log.Process_vkCmdBindPipeline(ApiCallInfo{}, bind);
+    log.Process_vkCmdSetStencilReference(ApiCallInfo{}, stencil_reference);
+    log.Process_vkCmdBindResourceHeapEXT(ApiCallInfo{}, resource_heap);
+    log.Process_vkCmdBindInvocationMaskHUAWEI(ApiCallInfo{}, invocation_mask);
+    log.Process_vkCmdPushDescriptorSetWithTemplate(ApiCallInfo{}, push_template);
+    log.Process_vkCmdBeginDebugUtilsLabelEXT(ApiCallInfo{}, label);
+    log.Process_vkCmdBeginQuery(ApiCallInfo{}, query);
+    log.Process_vkCmdSetRenderingAttachmentLocations(ApiCallInfo{}, attachment_locations);
+    log.Process_vkCmdSetEvent(ApiCallInfo{}, event);
+
+    // The invocation mask is valid only outside a render pass, and the template push is written by hand.
+    // vk.xml marks the label and the query as state too, but the label is left out by name, the query also acts,
+    // the attachment locations are valid only inside a render pass, and the event is synchronization.
+    CHECK(log.hooks == std::vector<std::string>{ "OnStateCommand",
+                                                 "OnStateCommand",
+                                                 "OnStateCommand",
+                                                 "OnStateCommand",
+                                                 "OnStateCommand",
+                                                 "OnCommand",
+                                                 "OnCommand",
+                                                 "OnCommand",
+                                                 "OnCommand" });
+}
+
+TEST_CASE("Command buffer stage sends draws and state commands to OnCommand when their hooks are not overridden",
+          "[stage]")
+{
+    CommandCounter counter;
+
+    args::CmdDraw         draw{};
+    args::CmdBindPipeline bind{};
+    args::CmdDispatch     dispatch{};
+    counter.Process_vkCmdDraw(ApiCallInfo{}, draw);
+    counter.Process_vkCmdBindPipeline(ApiCallInfo{}, bind);
+    counter.Process_vkCmdDispatch(ApiCallInfo{}, dispatch);
+
+    CHECK(counter.commands == 3);
+}
+
+TEST_CASE("Command buffer stage forwards a draw to the command buffer that OnDraw picks", "[stage]")
+{
+    RedirectDrawStage stage;
+    RecordingConsumer recorder;
+    stage.AddNext(&recorder);
+
+    args::CmdDraw draw{ 1, 3, 1, 0, 0 };
+    stage.Process_vkCmdDraw(ApiCallInfo{}, draw);
+
+    REQUIRE(recorder.draws.size() == 1);
+    CHECK(recorder.draws[0].commandBuffer == 9);
 }
