@@ -134,7 +134,6 @@ class VulkanReplayDumpResourcesBodyGenerator(
         body = ''
 
         is_override = name in self.DUMP_RESOURCES_OVERRIDES
-        is_transfer = name in self.DUMP_RESOURCES_TRANSFER_API_CALLS
 
         if not is_override:
             body += '    if (IsRecording())\n'
@@ -175,10 +174,7 @@ class VulkanReplayDumpResourcesBodyGenerator(
                 else:
                     override_call_expr += f'{val.name}, '
 
-            if is_transfer:
-                override_call_expr += 'before_command'
-            else:
-                override_call_expr = override_call_expr[:-2]
+            override_call_expr = override_call_expr[:-2]
 
             body += '    if (IsRecording())\n'
             body += '    {\n'

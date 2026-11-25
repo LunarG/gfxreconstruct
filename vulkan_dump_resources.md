@@ -91,6 +91,12 @@ The destination resources of these commands can be dumped:
 | `vkCmdBuildAccelerationStructuresKHR` | Acceleration structure (no `2` variants) |
 | `vkCmdCopyAccelerationStructureKHR` | Acceleration structure (no `2` variants) |
 
+**Transfer commands in a secondary command buffer.** Like every other command of a secondary, a transfer command
+is dumped through the primary that executes it. List the secondary under the `ExecuteCommands` entry of the
+`vkCmdExecuteCommands` that runs it (see the [example](#transfer-commands-and-state-setup)). A secondary listed
+under several `vkCmdExecuteCommands` calls is dumped once for each of them. A transfer command of a secondary
+whose `vkCmdExecuteCommands` is not in the request is not dumped, and the replayer logs an error.
+
 **State-setup meta commands.** A trimmed capture starts with a state-setup block, which creates and initializes
 every Vulkan object that existed before the captured range. The following meta commands from that block can also
 be dumped:
@@ -347,6 +353,31 @@ Things to note:
 }
 ```
 
+A transfer command recorded in a secondary (`244` below, in the secondary begun at `243`) goes under the
+`vkCmdExecuteCommands` that runs it. Here the primary executes that secondary twice, at `256` and `262`, so the
+command is dumped twice:
+
+```json
+{
+    "SchemaVersion": "1.0",
+    "QueueSubmits": [
+        {
+            "Index": 270,
+            "CommandBuffers": [
+                {
+                    "Index": 250,
+                    "Transfer": [ 258 ],
+                    "ExecuteCommands": [
+                        { "Index": 256, "CommandBuffers": [ { "Index": 243, "Transfer": [ 244 ] } ] },
+                        { "Index": 262, "CommandBuffers": [ { "Index": 243, "Transfer": [ 244 ] } ] }
+                    ]
+                }
+            ]
+        }
+    ]
+}
+```
+
 State-setup meta commands of a trimmed capture go in the top-level `StateSetup` key:
 
 ```json
@@ -465,8 +496,8 @@ All other settings are [dumping options](#dumping-options) in the input json.
 ### Json file output
 
 Besides the dumped files, the replayer writes a json file that describes everything it dumped. The file is named
-after the capture file, with `.gfxr` replaced by `_rd.json`. For example, `vulkanCapture.gfxr` gives
-`vulkanCapture_rd.json`. If `JsonOutputPerCommand` is set, one file is written per command instead.
+after the capture file, with `.gfxr` replaced by `_dr.json`. For example, `vulkanCapture.gfxr` gives
+`vulkanCapture_dr.json`. If `JsonOutputPerCommand` is set, one file is written per command instead.
 
 The file contains:
 
@@ -476,7 +507,14 @@ The file contains:
    vertex and index buffers (if requested), and the descriptors.
 3. **`dispatchCommands`** and **`traceRaysCommands`**: for each command, the parameters, the output images and
    buffers, and the descriptors.
-4. **`transferCommands`**: the dumped transfer commands and their destination resources.
+4. **`transferCommands`**: for each transfer command, the command type (`cmdType`), its block index (`cmdIndex`),
+   the parameters and the destination resources.
+
+Every entry carries `beginCommandBufferIndex` and `queueSubmitIndex`. For a command recorded in a secondary command
+buffer, `beginCommandBufferIndex` is the index of the **primary** that executes the secondary, and the entry also
+carries `executeCommandsIndex`, the block index of the `vkCmdExecuteCommands` that ran it. A secondary executed
+several times gives one entry per execution, told apart by `executeCommandsIndex`. Entries of commands recorded in
+the primary itself, and of state-setup meta commands, have no `executeCommandsIndex`.
 
 Abbreviated example:
 
@@ -563,6 +601,24 @@ Abbreviated example:
       "descriptors": [ ... ]
     }
   ]
+},
+{
+  "transferCommands": [
+    {
+      "cmdType": "vkCmdCopyBuffer",
+      "cmdIndex": 244,
+      "beginCommandBufferIndex": 250,
+      "queueSubmitIndex": 270,
+      "executeCommandsIndex": 256,
+      "parameters": {
+        "srcBuffer": 7,
+        "dstBuffer": 9,
+        "regions": [
+          { "srcOffset": 0, "dstOffset": 0, "size": 256, "offset": 0, "file": "buffer_<hash>.bin" }
+        ]
+      }
+    }
+  ]
 }
 ]
 ```
@@ -627,8 +683,10 @@ gets its own entry, and the primary holds the render pass and the `ExecuteComman
 }
 ```
 
-Transfer commands work the same way, as `"Transfer": [ [ 266, 267 ] ]`. State-setup meta commands use the special
-index `0` for both `BeginCommandBuffer` and `QueueSubmit`:
+Transfer commands work the same way, as `"Transfer": [ [ 266, 267 ] ]`. Each row must be sorted and list a command
+only once. A transfer command of a secondary needs the primary's entry and its `ExecuteCommands` pair too, exactly
+as the draw call above. State-setup meta commands use the special index `0` for both `BeginCommandBuffer` and
+`QueueSubmit`:
 
 ```json
 {

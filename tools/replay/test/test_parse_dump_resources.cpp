@@ -336,6 +336,38 @@ TEST_CASE("legacy: malformed requests are rejected", "[vdr-parse][legacy]")
     }
 }
 
+TEST_CASE("legacy: Transfer indices must be sorted and listed once", "[vdr-parse][legacy]")
+{
+    const auto sorted = Parse(R"({ "BeginCommandBuffer": [ 125, 140 ], "QueueSubmit": [ 130, 150 ],
+                                   "Transfer": [ [ 126, 127 ], [ ] ] })");
+    REQUIRE(sorted.ok);
+    REQUIRE(sorted.options.Transfer_Indices == Rows{ { 126, 127 }, {} });
+
+    // The meta commands of the state setup section are held to the same rule
+    const auto state_setup =
+        Parse(R"({ "BeginCommandBuffer": [ 0 ], "QueueSubmit": [ 0 ], "Transfer": [ [ 86, 87, 97 ] ] })");
+    REQUIRE(state_setup.ok);
+
+    const char* malformed[] = {
+        // not sorted
+        R"({ "BeginCommandBuffer": [ 125 ], "QueueSubmit": [ 130 ], "Transfer": [ [ 127, 126 ] ] })",
+        // not sorted, in a row other than the first
+        R"({ "BeginCommandBuffer": [ 125, 140 ], "QueueSubmit": [ 130, 150 ], "Transfer": [ [ 126 ], [ 143, 141 ] ] })",
+        // the same command twice
+        R"({ "BeginCommandBuffer": [ 125 ], "QueueSubmit": [ 130 ], "Transfer": [ [ 126, 126 ] ] })",
+        R"({ "BeginCommandBuffer": [ 125 ], "QueueSubmit": [ 130 ], "Transfer": [ [ 126, 127, 127, 128 ] ] })",
+        R"({ "BeginCommandBuffer": [ 0 ], "QueueSubmit": [ 0 ], "Transfer": [ [ 86, 86 ] ] })",
+    };
+
+    for (const char* text : malformed)
+    {
+        INFO(text);
+        const auto r = Parse(text);
+        REQUIRE_FALSE(r.ok);
+        REQUIRE_FALSE(r.options.dumping_resources);
+    }
+}
+
 TEST_CASE("legacy: arguments that are not a json file are ignored", "[vdr-parse][legacy]")
 {
     decode::VulkanReplayOptions options;

@@ -216,8 +216,7 @@ static uint32_t GetHardwareBufferFormatBpp(uint32_t format)
 
 VulkanReplayConsumerBase::VulkanReplayConsumerBase(std::shared_ptr<application::Application> application,
                                                    const VulkanReplayOptions&                options) :
-    options_(options),
-    loader_handle_(nullptr), get_instance_proc_addr_(nullptr), create_instance_proc_(nullptr),
+    options_(options), loader_handle_(nullptr), get_instance_proc_addr_(nullptr), create_instance_proc_(nullptr),
     application_(application), loading_trim_state_(false), replaying_trimmed_capture_(false), fps_info_(nullptr),
     have_imported_semaphores_(false), omitted_pipeline_cache_data_(false),
     save_pipeline_caches_to_file(!options.save_pipeline_cache_filename.empty()),
@@ -1418,14 +1417,8 @@ void VulkanReplayConsumerBase::ProcessInitImageCommand(format::HandleId         
 
             if (options_.dumping_resources)
             {
-                VkCommandBuffer command_buffer = VK_NULL_HANDLE;
-                if (!copy_regions.empty())
-                {
-                    initializer->BeginCommandBuffer(image_info->queue_family_index, &command_buffer);
-                }
-
                 resource_dumper_->ProcessInitImageCommand(
-                    command_buffer, block_index_, device_id, image_id, data_size, aspect, layout, level_sizes, data);
+                    block_index_, device_id, image_id, data_size, aspect, layout, level_sizes, data);
             }
         }
     }
@@ -3259,9 +3252,11 @@ void VulkanReplayConsumerBase::ModifyCreateInstanceInfo(
     // Remove them from modified_create_info, not from the decoded structure. If the first structure in the chain is
     // removed, only the pNext of modified_create_info gets the change.
     while (graphics::vulkan_struct_remove_pnext<VkDebugReportCallbackCreateInfoEXT>(&modified_create_info) != nullptr)
-    {}
+    {
+    }
     while (graphics::vulkan_struct_remove_pnext<VkDebugUtilsMessengerCreateInfoEXT>(&modified_create_info) != nullptr)
-    {}
+    {
+    }
 
     // Proc addresses that can't be used in layers so are not generated into shared dispatch table, but are needed in
     // the replay application.
@@ -7682,7 +7677,7 @@ VulkanReplayConsumerBase::OverrideCreateImage(PFN_vkCreateImage                 
             image_info->queue_family_index = 0;
         }
 
-        image_info->external_format = has_external_format;
+        image_info->external_format  = has_external_format;
         image_info->heap_create_info = std::move(heap_create_info);
 
         image_info->external_memory_android =
@@ -11019,7 +11014,7 @@ void VulkanReplayConsumerBase::OverrideCmdCopyAccelerationStructureKHR(
         const auto* info_meta = pInfo->GetMetaStructPointer();
         const auto* src       = object_info_table_->GetVkAccelerationStructureKHRInfo(info_meta->src);
         const auto* dst       = object_info_table_->GetVkAccelerationStructureKHRInfo(info_meta->dst);
-        resource_dumper_->HandleCmdCopyAccelerationStructureKHR(
+        resource_dumper_->OverrideCmdCopyAccelerationStructureKHR(
             GetInjectedDeviceCalls(device_info->handle), command_buffer_info, src, dst);
     }
 
@@ -14092,7 +14087,7 @@ void VulkanReplayConsumerBase::ProcessVulkanCopyAccelerationStructuresCommand(
             {
                 const auto* src = object_info_table_->GetVkAccelerationStructureKHRInfo(info_meta->src);
                 const auto* dst = object_info_table_->GetVkAccelerationStructureKHRInfo(info_meta->dst);
-                resource_dumper_->HandleCmdCopyAccelerationStructureKHR(
+                resource_dumper_->OverrideCmdCopyAccelerationStructureKHR(
                     GetInjectedDeviceCalls(device_info->handle), nullptr, src, dst);
             }
         }
@@ -14146,8 +14141,7 @@ void VulkanReplayConsumerBase::ProcessVulkanBuildAccelerationStructuresCommand(
                                                                           VK_NULL_HANDLE,
                                                                           info_count,
                                                                           pInfos,
-                                                                          ppRangeInfos,
-                                                                          false);
+                                                                          ppRangeInfos);
         }
     }
 }

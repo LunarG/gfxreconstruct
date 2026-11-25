@@ -405,7 +405,7 @@ class VulkanBaseGenerator(KhronosBaseGenerator):
             self.enumEnumerants[group_name] = enumerants
 
     def make_dump_resources_func_decl(
-        self, return_type, name, values, is_override, is_transfer
+        self, return_type, name, values, is_override
     ):
         """make_consumer_decl - return VulkanConsumer class member function declaration.
         Generate VulkanConsumer class member function declaration.
@@ -472,10 +472,6 @@ class VulkanBaseGenerator(KhronosBaseGenerator):
                 param_type, value.name, self.INDENT_SIZE,
                 self.genOpts.align_func_param
             )
-            param_decls.append(param_decl)
-
-        if is_transfer:
-            param_decl = ' ' * self.INDENT_SIZE + "bool before_command"
             param_decls.append(param_decl)
 
         if param_decls:

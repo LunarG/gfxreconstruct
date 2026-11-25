@@ -95,7 +95,7 @@ static VkResult CreateComputeResources(const graphics::VulkanInjectedDeviceCalls
 }
 
 VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStructuresInputBuffers(
-    VkCommandBuffer                                    original_command_buffer,
+    const std::vector<VkCommandBuffer>&                command_buffers,
     const VkAccelerationStructureBuildGeometryInfoKHR& build_info,
     const VkAccelerationStructureBuildRangeInfoKHR*    range_infos,
     bool                                               dump_as_build_input_buffers,
@@ -113,15 +113,24 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
 
     // kVulkanBuildAccelerationStructuresCommand will not have a command buffer like
     // vkCmdBuildAccelerationStructuresKHR. We create one so we can submit our commands.
-    TemporaryCommandBuffer temp_cmd_buff(*device_info, device_table);
-    if (original_command_buffer == VK_NULL_HANDLE)
+    const bool                   use_temporary_command_buffer = command_buffers.empty();
+    TemporaryCommandBuffer       temp_cmd_buff(*device_info, device_table);
+    std::vector<VkCommandBuffer> recording_command_buffers = command_buffers;
+    if (use_temporary_command_buffer)
     {
         temp_cmd_buff.CreateAndBegin(graphics::FindComputeQueueFamilyIndex);
+        recording_command_buffers.push_back(temp_cmd_buff.command_buffer);
     }
 
-    const VkDevice        device = device_info->handle;
-    const VkCommandBuffer command_buffer =
-        original_command_buffer == VK_NULL_HANDLE ? temp_cmd_buff.command_buffer : original_command_buffer;
+    const VkDevice device = device_info->handle;
+
+    // Each clone is created once. The copy that fills it is recorded into every command buffer.
+    const auto copy_buffer = [&](VkBuffer src, VkBuffer dst, const std::vector<VkBufferCopy>& regions) {
+        for (const VkCommandBuffer command_buffer : recording_command_buffers)
+        {
+            CopyBufferAndBarrier(command_buffer, device_table, src, dst, regions);
+        }
+    };
 
     const VulkanPhysicalDeviceInfo* phys_dev_info = object_info_table.GetVkPhysicalDeviceInfo(device_info->parent_id);
     GFXRECON_ASSERT(phys_dev_info != nullptr);
@@ -214,8 +223,7 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
                 // Copy vertex buffer
                 const std::vector<VkBufferCopy> copy_region{ VkBufferCopy{
                     static_cast<VkDeviceSize>(buffer_device_address_offset), 0, vertex_buffer_size } };
-                CopyBufferAndBarrier(
-                    command_buffer, device_table, vertex_buffer_info->handle, new_triangles.vertex_buffer, copy_region);
+                copy_buffer(vertex_buffer_info->handle, new_triangles.vertex_buffer, copy_region);
 
                 // Index buffer
                 new_triangles.index_type = triangles.indexType;
@@ -257,11 +265,7 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
                         const VkDeviceSize src_offset = static_cast<VkDeviceSize>(range.primitiveOffset) +
                                                         static_cast<VkDeviceSize>(buffer_device_address_offset);
                         const std::vector<VkBufferCopy> copy_region{ VkBufferCopy{ src_offset, 0, index_buffer_size } };
-                        CopyBufferAndBarrier(command_buffer,
-                                             device_table,
-                                             index_buffer_info->handle,
-                                             new_triangles.index_buffer,
-                                             copy_region);
+                        copy_buffer(index_buffer_info->handle, new_triangles.index_buffer, copy_region);
                     }
                 }
 
@@ -304,11 +308,7 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
                     const VkDeviceSize src_offset = static_cast<VkDeviceSize>(buffer_device_address_offset);
                     const std::vector<VkBufferCopy> copy_region{ VkBufferCopy{
                         src_offset, 0, static_cast<VkDeviceSize>(transform_buffer_size) } };
-                    CopyBufferAndBarrier(command_buffer,
-                                         device_table,
-                                         transform_buffer_info->handle,
-                                         new_triangles.transform_buffer,
-                                         copy_region);
+                    copy_buffer(transform_buffer_info->handle, new_triangles.transform_buffer, copy_region);
                 }
             }
             break;
@@ -396,8 +396,7 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
                         }
                     }
 
-                    CopyBufferAndBarrier(
-                        command_buffer, device_table, aabb_buffer_info->handle, new_aabbs.buffer, regions);
+                    copy_buffer(aabb_buffer_info->handle, new_aabbs.buffer, regions);
                 }
             }
             break;
@@ -453,11 +452,7 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
                     const VkDeviceSize src_offset = static_cast<VkDeviceSize>(buffer_device_address_offset) +
                                                     static_cast<VkDeviceSize>(range.primitiveOffset);
                     const std::vector<VkBufferCopy> copy_region{ VkBufferCopy{ src_offset, 0, instance_buffer_size } };
-                    CopyBufferAndBarrier(command_buffer,
-                                         device_table,
-                                         instances_buffer_info->handle,
-                                         new_instances.instance_buffer,
-                                         copy_region);
+                    copy_buffer(instances_buffer_info->handle, new_instances.instance_buffer, copy_region);
                 }
                 else
                 {
@@ -513,20 +508,9 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
 
                     const VkDeviceAddress output_buffer_device_address = get_buffer_device_address(device, &bdai);
 
-                    injected->CmdBindPipeline(
-                        command_buffer, VK_PIPELINE_BIND_POINT_COMPUTE, new_instances.compute_ppl);
-
                     const PushConstantBlock references{ instances.data.deviceAddress,
                                                         output_buffer_device_address,
                                                         range.primitiveCount };
-                    injected->CmdPushConstants(command_buffer,
-                                               new_instances.compute_ppl_layout,
-                                               VK_SHADER_STAGE_COMPUTE_BIT,
-                                               0,
-                                               sizeof(PushConstantBlock),
-                                               &references);
-
-                    injected->CmdDispatch(command_buffer, 1, 1, 1);
 
                     const VkBufferMemoryBarrier buff_barrier = { VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER,
                                                                  nullptr,
@@ -537,16 +521,32 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
                                                                  new_instances.instance_buffer,
                                                                  0,
                                                                  VK_WHOLE_SIZE };
-                    injected->CmdPipelineBarrier(command_buffer,
-                                                 VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
-                                                 VK_PIPELINE_STAGE_TRANSFER_BIT,
-                                                 0,
-                                                 0,
-                                                 nullptr,
-                                                 1,
-                                                 &buff_barrier,
-                                                 0,
-                                                 nullptr);
+
+                    for (const VkCommandBuffer command_buffer : recording_command_buffers)
+                    {
+                        injected->CmdBindPipeline(
+                            command_buffer, VK_PIPELINE_BIND_POINT_COMPUTE, new_instances.compute_ppl);
+
+                        injected->CmdPushConstants(command_buffer,
+                                                   new_instances.compute_ppl_layout,
+                                                   VK_SHADER_STAGE_COMPUTE_BIT,
+                                                   0,
+                                                   sizeof(PushConstantBlock),
+                                                   &references);
+
+                        injected->CmdDispatch(command_buffer, 1, 1, 1);
+
+                        injected->CmdPipelineBarrier(command_buffer,
+                                                     VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+                                                     VK_PIPELINE_STAGE_TRANSFER_BIT,
+                                                     0,
+                                                     0,
+                                                     nullptr,
+                                                     1,
+                                                     &buff_barrier,
+                                                     0,
+                                                     nullptr);
+                    }
                 }
             }
             break;
@@ -557,7 +557,7 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
     }
 
     VkResult res = VK_SUCCESS;
-    if (original_command_buffer == nullptr)
+    if (use_temporary_command_buffer)
     {
         res = temp_cmd_buff.SubmitAndDestroy();
     }
@@ -566,7 +566,7 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
 }
 
 VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStructuresInputBuffers(
-    VkCommandBuffer                                  original_command_buffer,
+    const std::vector<VkCommandBuffer>&              command_buffers,
     const AccelerationStructureDumpResourcesContext& src_context,
     bool                                             dump_as_build_input_buffers)
 {
@@ -578,15 +578,23 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
 
     // kVulkanCopyAccelerationStructuresCommand will not have a command buffer like
     // vkCmdCopyAccelerationStructure. We create one so we can submit our commands.
-    TemporaryCommandBuffer temp_cmd_buff(*device_info, device_table);
-    if (original_command_buffer == VK_NULL_HANDLE)
+    const bool                   use_temporary_command_buffer = command_buffers.empty();
+    TemporaryCommandBuffer       temp_cmd_buff(*device_info, device_table);
+    std::vector<VkCommandBuffer> recording_command_buffers = command_buffers;
+    if (use_temporary_command_buffer)
     {
         temp_cmd_buff.CreateAndBegin(graphics::FindComputeQueueFamilyIndex);
         GFXRECON_ASSERT(temp_cmd_buff.command_buffer != VK_NULL_HANDLE);
+        recording_command_buffers.push_back(temp_cmd_buff.command_buffer);
     }
 
-    const VkCommandBuffer command_buffer =
-        original_command_buffer == VK_NULL_HANDLE ? temp_cmd_buff.command_buffer : original_command_buffer;
+    // Each clone is created once. The copy that fills it is recorded into every command buffer.
+    const auto copy_buffer = [&](VkBuffer src, VkBuffer dst, const std::vector<VkBufferCopy>& regions) {
+        for (const VkCommandBuffer command_buffer : recording_command_buffers)
+        {
+            CopyBufferAndBarrier(command_buffer, device_table, src, dst, regions);
+        }
+    };
 
     const VkPhysicalDeviceMemoryProperties& mem_props = phys_dev_info->replay_device_info->memory_properties.value();
 
@@ -614,8 +622,7 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
 
         // Clone buffer's content
         const std::vector<VkBufferCopy> copy_region{ VkBufferCopy{ 0, 0, serialized_data.size } };
-        CopyBufferAndBarrier(
-            command_buffer, device_table, src_context.serialized_data.buffer, serialized_data.buffer, copy_region);
+        copy_buffer(src_context.serialized_data.buffer, serialized_data.buffer, copy_region);
     }
 
     for (const auto& build_object : src_context.as_build_objects)
@@ -648,6 +655,10 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
             new_triangles.vertex_format        = triangles->vertex_format;
             new_triangles.vertex_buffer_stride = triangles->vertex_buffer_stride;
             new_triangles.max_vertex           = triangles->max_vertex;
+            new_triangles.range                = triangles->range;
+
+            const std::vector<VkBufferCopy> vertex_copy_region{ VkBufferCopy{ 0, 0, triangles->vertex_buffer_size } };
+            copy_buffer(triangles->vertex_buffer, new_triangles.vertex_buffer, vertex_copy_region);
 
             if (triangles->index_type != VK_INDEX_TYPE_NONE_KHR)
             {
@@ -671,8 +682,7 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
                 new_triangles.index_buffer_size = triangles->index_buffer_size;
 
                 const std::vector<VkBufferCopy> copy_region{ VkBufferCopy{ 0, 0, triangles->index_buffer_size } };
-                CopyBufferAndBarrier(
-                    command_buffer, device_table, triangles->index_buffer, new_triangles.index_buffer, copy_region);
+                copy_buffer(triangles->index_buffer, new_triangles.index_buffer, copy_region);
             }
 
             if (triangles->transform_buffer != VK_NULL_HANDLE)
@@ -696,11 +706,7 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
                 new_triangles.transform_buffer_size = triangles->transform_buffer_size;
 
                 const std::vector<VkBufferCopy> copy_region{ VkBufferCopy{ 0, 0, triangles->transform_buffer_size } };
-                CopyBufferAndBarrier(command_buffer,
-                                     device_table,
-                                     triangles->transform_buffer,
-                                     new_triangles.transform_buffer,
-                                     copy_region);
+                copy_buffer(triangles->transform_buffer, new_triangles.transform_buffer, copy_region);
             }
         }
         else if (const auto* aabbs = std::get_if<AABBS>(&build_object))
@@ -726,9 +732,10 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
             }
 
             new_aabbs.buffer_size = aabbs->buffer_size;
+            new_aabbs.range       = aabbs->range;
 
             const std::vector<VkBufferCopy> copy_region{ VkBufferCopy{ 0, 0, aabbs->buffer_size } };
-            CopyBufferAndBarrier(command_buffer, device_table, aabbs->buffer, new_aabbs.buffer, copy_region);
+            copy_buffer(aabbs->buffer, new_aabbs.buffer, copy_region);
         }
         else if (const auto* instance = std::get_if<Instances>(&build_object))
         {
@@ -756,8 +763,7 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
             new_instance.instance_count       = instance->instance_count;
 
             const std::vector<VkBufferCopy> copy_region{ VkBufferCopy{ 0, 0, instance->instance_buffer_size } };
-            CopyBufferAndBarrier(
-                command_buffer, device_table, instance->instance_buffer, new_instance.instance_buffer, copy_region);
+            copy_buffer(instance->instance_buffer, new_instance.instance_buffer, copy_region);
         }
         else
         {
@@ -768,7 +774,7 @@ VkResult AccelerationStructureDumpResourcesContext::CloneBuildAccelerationStruct
     }
 
     VkResult res = VK_SUCCESS;
-    if (original_command_buffer == nullptr)
+    if (use_temporary_command_buffer)
     {
         res = temp_cmd_buff.SubmitAndDestroy();
     }

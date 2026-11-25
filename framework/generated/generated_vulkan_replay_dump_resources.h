@@ -72,8 +72,7 @@ void Process_vkCmdCopyBuffer(
     const VulkanBufferInfo*                     srcBuffer,
     const VulkanBufferInfo*                     dstBuffer,
     uint32_t                                    regionCount,
-    StructPointerDecoder<Decoded_VkBufferCopy>* pRegions,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkBufferCopy>* pRegions);
 
 void Process_vkCmdCopyImage(
     const ApiCallInfo&                          call_info,
@@ -84,8 +83,7 @@ void Process_vkCmdCopyImage(
     const VulkanImageInfo*                      dstImage,
     VkImageLayout                               dstImageLayout,
     uint32_t                                    regionCount,
-    StructPointerDecoder<Decoded_VkImageCopy>*  pRegions,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkImageCopy>*  pRegions);
 
 void Process_vkCmdCopyBufferToImage(
     const ApiCallInfo&                          call_info,
@@ -95,8 +93,7 @@ void Process_vkCmdCopyBufferToImage(
     const VulkanImageInfo*                      dstImage,
     VkImageLayout                               dstImageLayout,
     uint32_t                                    regionCount,
-    StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions);
 
 void Process_vkCmdCopyImageToBuffer(
     const ApiCallInfo&                          call_info,
@@ -106,8 +103,7 @@ void Process_vkCmdCopyImageToBuffer(
     VkImageLayout                               srcImageLayout,
     const VulkanBufferInfo*                     dstBuffer,
     uint32_t                                    regionCount,
-    StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions);
 
 void Process_vkCmdUpdateBuffer(
     const ApiCallInfo&                          call_info,
@@ -402,8 +398,7 @@ void Process_vkCmdBlitImage(
     VkImageLayout                               dstImageLayout,
     uint32_t                                    regionCount,
     StructPointerDecoder<Decoded_VkImageBlit>*  pRegions,
-    VkFilter                                    filter,
-    bool before_command);
+    VkFilter                                    filter);
 
 void Process_vkCmdClearDepthStencilImage(
     const ApiCallInfo&                          call_info,
@@ -530,29 +525,25 @@ void Process_vkCmdCopyBuffer2(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo);
 
 void Process_vkCmdCopyImage2(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo);
 
 void Process_vkCmdCopyBufferToImage2(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo);
 
 void Process_vkCmdCopyImageToBuffer2(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo);
 
 void Process_vkCmdSetEvent2(
     const ApiCallInfo&                          call_info,
@@ -580,8 +571,7 @@ void Process_vkCmdBlitImage2(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo);
 
 void Process_vkCmdResolveImage2(
     const ApiCallInfo&                          call_info,
@@ -1098,36 +1088,31 @@ void Process_vkCmdCopyBuffer2KHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo);
 
 void Process_vkCmdCopyImage2KHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo);
 
 void Process_vkCmdCopyBufferToImage2KHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo);
 
 void Process_vkCmdCopyImageToBuffer2KHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo);
 
 void Process_vkCmdBlitImage2KHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo);
 
 void Process_vkCmdResolveImage2KHR(
     const ApiCallInfo&                          call_info,
@@ -2206,8 +2191,7 @@ void Process_vkCmdBuildAccelerationStructuresKHR(
     VkCommandBuffer                             commandBuffer,
     uint32_t                                    infoCount,
     StructPointerDecoder<Decoded_VkAccelerationStructureBuildGeometryInfoKHR>* pInfos,
-    StructPointerDecoder<Decoded_VkAccelerationStructureBuildRangeInfoKHR*>* ppBuildRangeInfos,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkAccelerationStructureBuildRangeInfoKHR*>* ppBuildRangeInfos);
 
 void Process_vkCmdBuildAccelerationStructuresIndirectKHR(
     const ApiCallInfo&                          call_info,
@@ -2223,8 +2207,7 @@ void Process_vkCmdCopyAccelerationStructureKHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyAccelerationStructureInfoKHR>* pInfo,
-    bool before_command);
+    StructPointerDecoder<Decoded_VkCopyAccelerationStructureInfoKHR>* pInfo);
 
 void Process_vkCmdCopyAccelerationStructureToMemoryKHR(
     const ApiCallInfo&                          call_info,

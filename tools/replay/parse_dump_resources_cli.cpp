@@ -206,6 +206,28 @@ static bool CheckIndicesForErrors(const gfxrecon::decode::VulkanReplayOptions& v
         }
     }
 
+    // Every transfer command is dumped where it sits in its command buffer, so each one is listed once
+    if (vulkan_replay_options.Transfer_Indices.size())
+    {
+        for (const auto& indices : vulkan_replay_options.Transfer_Indices)
+        {
+            if (!AreIndicesSorted(indices))
+            {
+                GFXRECON_LOG_ERROR("ERROR - incorrect --dump-resources block indices parameters");
+                GFXRECON_LOG_ERROR("Transfer indices are not sorted")
+                return true;
+            }
+
+            const auto duplicate = std::adjacent_find(indices.begin(), indices.end());
+            if (duplicate != indices.end())
+            {
+                GFXRECON_LOG_ERROR("ERROR - incorrect --dump-resources block indices parameters");
+                GFXRECON_LOG_ERROR("Transfer index %" PRIu64 " is listed more than once", *duplicate)
+                return true;
+            }
+        }
+    }
+
     // Verify that all BCB indices in the ExecuteCommands lists exist in the BeginCommandBufferQueueSubmit
     for (size_t i = 0; i < vulkan_replay_options.ExecuteCommands_Indices.size(); ++i)
     {

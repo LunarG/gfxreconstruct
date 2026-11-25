@@ -47,6 +47,7 @@ GFXRECON_BEGIN_NAMESPACE(decode)
 DumpingContextWindows::DumpingContextWindows(const CommandIndices*      draw_indices,
                                              const CommandIndices*      dispatch_indices,
                                              const CommandIndices*      trace_rays_indices,
+                                             const CommandIndices*      transfer_indices,
                                              const RenderPassIndices*   renderpass_indices,
                                              CommonObjectInfoTable&     object_info_table,
                                              const VulkanReplayOptions& options) :
@@ -55,7 +56,7 @@ DumpingContextWindows::DumpingContextWindows(const CommandIndices*      draw_ind
     command_buffer_level_(DumpResourcesCommandBufferLevel::kPrimary), object_info_table_(object_info_table)
 {
     // Every dumped command of the command buffer is a slot, in block index order. Each kind's indices are sorted
-    // (the dump args parser checks that), so the three rows are merged.
+    // (the dump args parser checks that), so the four rows are merged.
     const auto append_slots = [this](const CommandIndices* indices, WindowSlot::Kind kind) {
         if (indices != nullptr)
         {
@@ -68,6 +69,7 @@ DumpingContextWindows::DumpingContextWindows(const CommandIndices*      draw_ind
     append_slots(draw_indices, WindowSlot::Kind::kDraw);
     append_slots(dispatch_indices, WindowSlot::Kind::kDispatch);
     append_slots(trace_rays_indices, WindowSlot::Kind::kTraceRays);
+    append_slots(transfer_indices, WindowSlot::Kind::kTransfer);
     std::sort(slots_.begin(), slots_.end(), [](const WindowSlot& a, const WindowSlot& b) { return a.index < b.index; });
 
     const size_t n_cmd_buffs = options_.dump_resources_before ? 2 * slots_.size() : slots_.size();
@@ -186,6 +188,12 @@ VkResult DumpingContextWindows::BeginCommandBuffer(VulkanCommandBufferInfo*     
     GFXRECON_ASSERT(!device_table_.IsValid());
     device_table_ = dev_table;
 
+    // Nothing of this recording has been replayed yet
+    for (WindowSlot& slot : slots_)
+    {
+        slot.reached = false;
+    }
+
     const VulkanCommandPoolInfo* cb_pool_info = object_info_table_.GetVkCommandPoolInfo(orig_cmd_buf_info->pool_id);
 
     GFXRECON_ASSERT(command_buffer_level_ == DumpResourcesCommandBufferLevel::kPrimary ||
@@ -265,10 +273,13 @@ std::shared_ptr<DumpingContextWindows::RenderPassContext> DumpingContextWindows:
     return current_rp_context;
 }
 
-void DumpingContextWindows::EndWindow()
+void DumpingContextWindows::EndWindow(bool slot_reached)
 {
     assert(current_cb_index_ < GetWindowCount());
     assert(device_table_.IsValid());
+
+    // With --dump-resources-before both windows of a slot are closed the same way
+    slots_[WindowToSlotIndex(current_cb_index_)].reached = slot_reached;
 
     auto injected = device_table_.Open();
     injected->EndCommandBuffer(command_buffers_[current_cb_index_]);
@@ -349,6 +360,13 @@ VkResult DumpingContextWindows::SubmitAndDump(VkQueue              queue,
         // to index inside slots_
         const WindowSlot& slot = slots_[WindowToSlotIndex(cb)];
 
+        // The command of the slot was never replayed, so its owner knows nothing about it. Its windows were closed
+        // when the command buffer ended: they can hold work, which has just run, but there is nothing to dump.
+        if (!slot.reached)
+        {
+            continue;
+        }
+
         const std::shared_ptr<DumpingContextBase> owner = GetSlotOwner(slot.kind);
         GFXRECON_ASSERT(owner != nullptr);
         if (owner == nullptr)
@@ -425,18 +443,19 @@ void DumpingContextWindows::UpdateSecondaries(DumpingContextWindows& secondary_w
         const std::shared_ptr<DumpingContextBase> owner           = GetSlotOwner(secondary_slot.kind);
         const std::shared_ptr<DumpingContextBase> secondary_owner = secondary_windows.GetSlotOwner(secondary_slot.kind);
         GFXRECON_ASSERT(owner != nullptr && secondary_owner != nullptr);
-        if (owner != nullptr && secondary_owner != nullptr)
+        if (secondary_slot.reached && owner != nullptr && secondary_owner != nullptr)
         {
             owner->ExecuteSecondarySlot(
                 *secondary_owner, secondary_slot, execute_cmd_index, command_buffer_execute_index);
         }
         else
         {
-            // Nobody dumps this slot. Its windows still have to close for the ones that follow to line up.
-            FinalizeWindow();
+            // Nobody dumps this slot: it has no owner, or the secondary never reached its command. Its windows still
+            // have to close for the ones that follow to line up.
+            FinalizeWindow(false);
             if (options_.dump_resources_before)
             {
-                FinalizeWindow();
+                FinalizeWindow(false);
             }
         }
 
@@ -1285,6 +1304,16 @@ bool DumpingContextWindows::IsNextSlot(Index index, WindowSlot::Kind kind) const
     return slot.execute_index == UNDEFINED_INDEX && slot.kind == kind && slot.index == index;
 }
 
+bool DumpingContextWindows::IsNextSlotOfExecuteCommands(Index execute_commands_index) const
+{
+    if (current_cb_index_ >= GetWindowCount())
+    {
+        return false;
+    }
+
+    return slots_[WindowToSlotIndex(current_cb_index_)].execute_index == execute_commands_index;
+}
+
 void DumpingContextWindows::GetCloneWindow(size_t cmd_buf_index, uint64_t& lo, uint64_t& hi) const
 {
     // A slot's position in the primary's stream is where the vkCmdExecuteCommands that merged it sits,
@@ -1493,10 +1522,52 @@ void DumpingContextWindows::AppendTailClones()
     }
 }
 
+static const char* WindowSlotKindToString(WindowSlot::Kind kind)
+{
+    switch (kind)
+    {
+        case WindowSlot::Kind::kDraw:
+            return "Draw";
+        case WindowSlot::Kind::kDispatch:
+            return "Dispatch";
+        case WindowSlot::Kind::kTraceRays:
+            return "TraceRays";
+        case WindowSlot::Kind::kTransfer:
+            return "Transfer";
+        default:
+            return "Unknown";
+    }
+}
+
 // The window clones are ended by EndWindow as their target command is reached. The tail clone has no
 // target command, so it is ended here, while the application still has the command buffer open.
 void DumpingContextWindows::EndCommandBuffer()
 {
+    // A window that is still open belongs to a slot whose command was never replayed: the requested index is not a
+    // command of this command buffer, or not one that is dumped as the kind it was requested as. Slots close in
+    // order, so every slot after it is open too, whether its command was replayed or not. All the work recorded since
+    // went into the first open clone. Close them all, so that they can be submitted: every command still executes
+    // once, and nothing is dumped for these slots.
+    const size_t window_count = GetWindowCount();
+    if (current_cb_index_ < window_count)
+    {
+        GFXRECON_ASSERT(device_table_.IsValid());
+
+        const size_t      first_open_slot = WindowToSlotIndex(current_cb_index_);
+        const WindowSlot& slot            = slots_[first_open_slot];
+        GFXRECON_LOG_ERROR("Dump resources: block index %" PRIu64 " is not a command of its command buffer that is "
+                           "dumped as %s. It will not be dumped, and neither will the %zu command(s) requested after "
+                           "it from the same command buffer.",
+                           slot.index,
+                           WindowSlotKindToString(slot.kind),
+                           slots_.size() - first_open_slot - 1);
+
+        while (current_cb_index_ < window_count)
+        {
+            FinalizeWindow(false);
+        }
+    }
+
     if (!has_tail_clone_)
     {
         return;

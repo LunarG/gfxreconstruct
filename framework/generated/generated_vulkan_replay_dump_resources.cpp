@@ -55,14 +55,13 @@ void VulkanReplayDumpResources::Process_vkCmdCopyBuffer(
     const VulkanBufferInfo*                     srcBuffer,
     const VulkanBufferInfo*                     dstBuffer,
     uint32_t                                    regionCount,
-    StructPointerDecoder<Decoded_VkBufferCopy>* pRegions,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkBufferCopy>* pRegions)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyBuffer;
-        OverrideCmdCopyBuffer(call_info, func, commandBuffer, srcBuffer, dstBuffer, regionCount, pRegions, before_command);
+        OverrideCmdCopyBuffer(call_info, func, commandBuffer, srcBuffer, dstBuffer, regionCount, pRegions);
     }
 }
 
@@ -75,14 +74,13 @@ void VulkanReplayDumpResources::Process_vkCmdCopyImage(
     const VulkanImageInfo*                      dstImage,
     VkImageLayout                               dstImageLayout,
     uint32_t                                    regionCount,
-    StructPointerDecoder<Decoded_VkImageCopy>*  pRegions,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkImageCopy>*  pRegions)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyImage;
-        OverrideCmdCopyImage(call_info, func, commandBuffer, srcImage, srcImageLayout, dstImage, dstImageLayout, regionCount, pRegions, before_command);
+        OverrideCmdCopyImage(call_info, func, commandBuffer, srcImage, srcImageLayout, dstImage, dstImageLayout, regionCount, pRegions);
     }
 }
 
@@ -94,14 +92,13 @@ void VulkanReplayDumpResources::Process_vkCmdCopyBufferToImage(
     const VulkanImageInfo*                      dstImage,
     VkImageLayout                               dstImageLayout,
     uint32_t                                    regionCount,
-    StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyBufferToImage;
-        OverrideCmdCopyBufferToImage(call_info, func, commandBuffer, srcBuffer, dstImage, dstImageLayout, regionCount, pRegions, before_command);
+        OverrideCmdCopyBufferToImage(call_info, func, commandBuffer, srcBuffer, dstImage, dstImageLayout, regionCount, pRegions);
     }
 }
 
@@ -113,14 +110,13 @@ void VulkanReplayDumpResources::Process_vkCmdCopyImageToBuffer(
     VkImageLayout                               srcImageLayout,
     const VulkanBufferInfo*                     dstBuffer,
     uint32_t                                    regionCount,
-    StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyImageToBuffer;
-        OverrideCmdCopyImageToBuffer(call_info, func, commandBuffer, srcImage, srcImageLayout, dstBuffer, regionCount, pRegions, before_command);
+        OverrideCmdCopyImageToBuffer(call_info, func, commandBuffer, srcImage, srcImageLayout, dstBuffer, regionCount, pRegions);
     }
 }
 
@@ -850,14 +846,13 @@ void VulkanReplayDumpResources::Process_vkCmdBlitImage(
     VkImageLayout                               dstImageLayout,
     uint32_t                                    regionCount,
     StructPointerDecoder<Decoded_VkImageBlit>*  pRegions,
-    VkFilter                                    filter,
-    bool before_command)
+    VkFilter                                    filter)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdBlitImage;
-        OverrideCmdBlitImage(call_info, func, commandBuffer, srcImage, srcImageLayout, dstImage, dstImageLayout, regionCount, pRegions, filter, before_command);
+        OverrideCmdBlitImage(call_info, func, commandBuffer, srcImage, srcImageLayout, dstImage, dstImageLayout, regionCount, pRegions, filter);
     }
 }
 
@@ -1153,14 +1148,13 @@ void VulkanReplayDumpResources::Process_vkCmdCopyBuffer2(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyBuffer2;
-        OverrideCmdCopyBuffer2(call_info, func, commandBuffer, pCopyBufferInfo, before_command);
+        OverrideCmdCopyBuffer2(call_info, func, commandBuffer, pCopyBufferInfo);
     }
 }
 
@@ -1168,14 +1162,13 @@ void VulkanReplayDumpResources::Process_vkCmdCopyImage2(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyImage2;
-        OverrideCmdCopyImage2(call_info, func, commandBuffer, pCopyImageInfo, before_command);
+        OverrideCmdCopyImage2(call_info, func, commandBuffer, pCopyImageInfo);
     }
 }
 
@@ -1183,14 +1176,13 @@ void VulkanReplayDumpResources::Process_vkCmdCopyBufferToImage2(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyBufferToImage2;
-        OverrideCmdCopyBufferToImage2(call_info, func, commandBuffer, pCopyBufferToImageInfo, before_command);
+        OverrideCmdCopyBufferToImage2(call_info, func, commandBuffer, pCopyBufferToImageInfo);
     }
 }
 
@@ -1198,14 +1190,13 @@ void VulkanReplayDumpResources::Process_vkCmdCopyImageToBuffer2(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyImageToBuffer2;
-        OverrideCmdCopyImageToBuffer2(call_info, func, commandBuffer, pCopyImageToBufferInfo, before_command);
+        OverrideCmdCopyImageToBuffer2(call_info, func, commandBuffer, pCopyImageToBufferInfo);
     }
 }
 
@@ -1280,14 +1271,13 @@ void VulkanReplayDumpResources::Process_vkCmdBlitImage2(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdBlitImage2;
-        OverrideCmdBlitImage2(call_info, func, commandBuffer, pBlitImageInfo, before_command);
+        OverrideCmdBlitImage2(call_info, func, commandBuffer, pBlitImageInfo);
     }
 }
 
@@ -2891,14 +2881,13 @@ void VulkanReplayDumpResources::Process_vkCmdCopyBuffer2KHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyBuffer2KHR;
-        OverrideCmdCopyBuffer2KHR(call_info, func, commandBuffer, pCopyBufferInfo, before_command);
+        OverrideCmdCopyBuffer2KHR(call_info, func, commandBuffer, pCopyBufferInfo);
     }
 }
 
@@ -2906,14 +2895,13 @@ void VulkanReplayDumpResources::Process_vkCmdCopyImage2KHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyImage2KHR;
-        OverrideCmdCopyImage2KHR(call_info, func, commandBuffer, pCopyImageInfo, before_command);
+        OverrideCmdCopyImage2KHR(call_info, func, commandBuffer, pCopyImageInfo);
     }
 }
 
@@ -2921,14 +2909,13 @@ void VulkanReplayDumpResources::Process_vkCmdCopyBufferToImage2KHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyBufferToImage2KHR;
-        OverrideCmdCopyBufferToImage2KHR(call_info, func, commandBuffer, pCopyBufferToImageInfo, before_command);
+        OverrideCmdCopyBufferToImage2KHR(call_info, func, commandBuffer, pCopyBufferToImageInfo);
     }
 }
 
@@ -2936,14 +2923,13 @@ void VulkanReplayDumpResources::Process_vkCmdCopyImageToBuffer2KHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyImageToBuffer2KHR;
-        OverrideCmdCopyImageToBuffer2KHR(call_info, func, commandBuffer, pCopyImageToBufferInfo, before_command);
+        OverrideCmdCopyImageToBuffer2KHR(call_info, func, commandBuffer, pCopyImageToBufferInfo);
     }
 }
 
@@ -2951,14 +2937,13 @@ void VulkanReplayDumpResources::Process_vkCmdBlitImage2KHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdBlitImage2KHR;
-        OverrideCmdBlitImage2KHR(call_info, func, commandBuffer, pBlitImageInfo, before_command);
+        OverrideCmdBlitImage2KHR(call_info, func, commandBuffer, pBlitImageInfo);
     }
 }
 
@@ -6656,14 +6641,13 @@ void VulkanReplayDumpResources::Process_vkCmdBuildAccelerationStructuresKHR(
     VkCommandBuffer                             commandBuffer,
     uint32_t                                    infoCount,
     StructPointerDecoder<Decoded_VkAccelerationStructureBuildGeometryInfoKHR>* pInfos,
-    StructPointerDecoder<Decoded_VkAccelerationStructureBuildRangeInfoKHR*>* ppBuildRangeInfos,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkAccelerationStructureBuildRangeInfoKHR*>* ppBuildRangeInfos)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdBuildAccelerationStructuresKHR;
-        OverrideCmdBuildAccelerationStructuresKHR(call_info, func, commandBuffer, infoCount, pInfos, ppBuildRangeInfos, before_command);
+        OverrideCmdBuildAccelerationStructuresKHR(call_info, func, commandBuffer, infoCount, pInfos, ppBuildRangeInfos);
     }
 }
 
@@ -6696,14 +6680,13 @@ void VulkanReplayDumpResources::Process_vkCmdCopyAccelerationStructureKHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyAccelerationStructureInfoKHR>* pInfo,
-    bool before_command)
+    StructPointerDecoder<Decoded_VkCopyAccelerationStructureInfoKHR>* pInfo)
 {
     if (IsRecording())
     {
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyAccelerationStructureKHR;
-        OverrideCmdCopyAccelerationStructureKHR(call_info, func, commandBuffer, pInfo, before_command);
+        OverrideCmdCopyAccelerationStructureKHR(call_info, func, commandBuffer, pInfo);
     }
 }
 

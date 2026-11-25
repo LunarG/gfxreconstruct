@@ -1243,7 +1243,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateBLASJsonInfo(nlohmann::ordered_
         else if (const auto* aabbs = std::get_if<DumpedAccelerationStructure::DumpedBuildInputAABBBuffer>(
                      &dumped_as.input_buffers[blas_input]))
         {
-            dump_json_.InsertASBuildRangeInfo(inputs_array_entries[blas_input], triangles->range);
+            dump_json_.InsertASBuildRangeInfo(inputs_array_entries[blas_input], aabbs->range);
             auto& aabb_buffer_entry = inputs_array_entries[blas_input]["AABBBuffer"];
             dump_json_.InsertBufferInfo(aabb_buffer_entry, aabbs->aabb_buffer);
         }
@@ -2203,6 +2203,26 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonBlitImageCommand(cons
     }
 }
 
+void DefaultVulkanDumpResourcesDelegate::GenerateAccelerationStructureJsonInfo(
+    nlohmann::ordered_json& as_json_entry, const DumpedAccelerationStructure& dumped_as)
+{
+    GFXRECON_ASSERT(dumped_as.as_info != nullptr);
+
+    if (dumped_as.as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR)
+    {
+        GenerateTLASJsonInfo(as_json_entry, dumped_as);
+    }
+    else if (dumped_as.as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR)
+    {
+        GenerateBLASJsonInfo(as_json_entry, dumped_as);
+    }
+    else
+    {
+        GFXRECON_LOG_ERROR("%s() Unhandled AS type %d", __func__, static_cast<int>(dumped_as.as_info->type));
+        GFXRECON_ASSERT(0);
+    }
+}
+
 void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonBuildAccelerationStructuresCommand(
     const DumpedTransferCommand& cmd, nlohmann::ordered_json& json_entry)
 {
@@ -2210,6 +2230,10 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonBuildAccelerationStru
 
     const auto* dumped_build_as = std::get_if<DumpedBuildAccelerationStructure>(&cmd.dumped_resource);
     GFXRECON_ASSERT(dumped_build_as != nullptr);
+
+    // What the destinations held before the command. A destination that had not been built yet is not in there.
+    const auto* dumped_build_as_before =
+        cmd.has_before ? std::get_if<DumpedBuildAccelerationStructure>(&cmd.dumped_resource_before) : nullptr;
 
     auto& builds_entries = json_entry["builds"];
     for (size_t i = 0; i < dumped_build_as->dumped_build_infos.size(); ++i)
@@ -2221,20 +2245,24 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonBuildAccelerationStru
         builds_entries[i]["dstAccelerationStructureType"] =
             util::ToString<VkAccelerationStructureTypeKHR>(build_info.dumped_as.as_info->type);
 
-        auto& as_content_entries = builds_entries[i]["asContent"];
-        if (build_info.dumped_as.as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR)
+        GenerateAccelerationStructureJsonInfo(builds_entries[i]["asContent"], build_info.dumped_as);
+
+        if (dumped_build_as_before == nullptr)
         {
-            GenerateTLASJsonInfo(as_content_entries, build_info.dumped_as);
+            continue;
         }
-        else if (build_info.dumped_as.as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR)
+
+        // The previous build of a destination can have had other inputs than this one, so what the destination held
+        // before the command is described on its own, instead of with a "beforeFile" next to each "file". A command
+        // builds a destination only once, which is what tells the entries of the two lists apart.
+        for (const auto& build_info_before : dumped_build_as_before->dumped_build_infos)
         {
-            GenerateBLASJsonInfo(as_content_entries, build_info.dumped_as);
-        }
-        else
-        {
-            GFXRECON_LOG_ERROR(
-                "%s() Unhandled AS type %d", __func__, static_cast<int>(build_info.dumped_as.as_info->type));
-            GFXRECON_ASSERT(0);
+            if (build_info_before.dst_as == build_info.dst_as)
+            {
+                GenerateAccelerationStructureJsonInfo(builds_entries[i]["beforeAsContent"],
+                                                      build_info_before.dumped_as);
+                break;
+            }
         }
     }
 }
@@ -2253,22 +2281,20 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyAccelerationStruc
     copy_info_entries["mode"] =
         util::ToString(static_cast<VkCopyAccelerationStructureModeKHR>(dumped_copy_as->dumped_copy_info.mode));
 
-    auto& as_content_entries = copy_info_entries["asContent"];
-    if (dumped_copy_as->dumped_copy_info.dumped_as.as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR)
+    GenerateAccelerationStructureJsonInfo(copy_info_entries["asContent"], dumped_copy_as->dumped_copy_info.dumped_as);
+
+    // What the destination held before the command. Nothing was dumped for a destination that had not been built or
+    // copied to yet.
+    const auto* dumped_copy_as_before =
+        cmd.has_before ? std::get_if<DumpedCopyAccelerationStructure>(&cmd.dumped_resource_before) : nullptr;
+    if (dumped_copy_as_before != nullptr)
     {
-        GenerateTLASJsonInfo(as_content_entries, dumped_copy_as->dumped_copy_info.dumped_as);
-    }
-    else if (dumped_copy_as->dumped_copy_info.dumped_as.as_info->type ==
-             VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR)
-    {
-        GenerateBLASJsonInfo(as_content_entries, dumped_copy_as->dumped_copy_info.dumped_as);
-    }
-    else
-    {
-        GFXRECON_LOG_ERROR("%s() Unhandled AS type %d",
-                           __func__,
-                           static_cast<int>(dumped_copy_as->dumped_copy_info.dumped_as.as_info->type));
-        GFXRECON_ASSERT(0);
+        const DumpedAccelerationStructure& dumped_as_before = dumped_copy_as_before->dumped_copy_info.dumped_as;
+        if (dumped_as_before.serialized_buffer.size || !dumped_as_before.input_buffers.empty() ||
+            !dumped_as_before.BLASes.empty())
+        {
+            GenerateAccelerationStructureJsonInfo(copy_info_entries["beforeAsContent"], dumped_as_before);
+        }
     }
 }
 
@@ -2285,6 +2311,12 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTransferInfo(
         std::stringstream filename;
         filename << "transfer_" << dumped_resources.cmd_index << "_qs_" << dumped_resources.qs_index << "_bcb_"
                  << dumped_resources.bcb_index;
+        if (dumped_resources.execute_cmds_index != UNDEFINED_INDEX)
+        {
+            // The same secondary transfer command can be executed more than once from a primary. Keep one file per
+            // execution.
+            filename << "_ec_" << dumped_resources.execute_cmds_index;
+        }
         dump_json_.Open(filename.str(), options_.dump_resources_output_dir);
         dump_json_.BlockStart();
     }
@@ -2301,6 +2333,14 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTransferInfo(
     transfer_entry["cmdIndex"] = dumped_resources.cmd_index;
     transfer_entry["beginCommandBufferIndex"] = dumped_resources.bcb_index;
     transfer_entry["queueSubmitIndex"]        = dumped_resources.qs_index;
+
+    // Transfer commands recorded in a secondary command buffer report the vkCmdExecuteCommands that executed them,
+    // which tells the executions of the same secondary apart. For commands recorded directly in the primary, and for
+    // the meta commands of the state setup section, the entry is left out.
+    if (dumped_resources.execute_cmds_index != UNDEFINED_INDEX)
+    {
+        transfer_entry["executeCommandsIndex"] = dumped_resources.execute_cmds_index;
+    }
 
     auto& transf_params_json_entry = transfer_entry["parameters"];
 

@@ -508,7 +508,6 @@ class KhronosBaseGenerator(OutputGenerator):
         self.REPLAY_FRAME_LOOP_RESOURCE_ALLOCATE_NOT_FULLY_IMPLEMENTED = {}
         self.REPLAY_FRAME_LOOP_RESOURCE_FREE_NOT_FULLY_IMPLEMENTED = {}
         self.DUMP_RESOURCES_OVERRIDES = {}
-        self.DUMP_RESOURCES_TRANSFER_API_CALLS = {}
         self.REPLAY_ASYNC_OVERRIDES = {}
 
         # Add these structs as chainable even though they aren't chainable in the
@@ -752,8 +751,6 @@ class KhronosBaseGenerator(OutputGenerator):
             )
             self.DUMP_RESOURCES_OVERRIDES = dump_resources_overrides[
                 'functions']
-            self.DUMP_RESOURCES_TRANSFER_API_CALLS = dump_resources_overrides[
-                'transfer']
 
         if replay_async_overrides_filename is not None:
             replay_async_overrides = json.loads(

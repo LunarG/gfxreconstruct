@@ -674,7 +674,7 @@ class VulkanReplayDumpResourcesBase
 
     // Like OverrideCmdBuildAccelerationStructuresKHR Handles population of acceleration_structures_context_ map.
     // In this case of copying AS it simply makes the new entry in the map to point at the src AS's entry.
-    void HandleCmdCopyAccelerationStructureKHR(const graphics::VulkanInjectedDeviceCalls& device_table,
+    void OverrideCmdCopyAccelerationStructureKHR(const graphics::VulkanInjectedDeviceCalls& device_table,
                                                const VulkanCommandBufferInfo*             original_command_buffer,
                                                const VulkanAccelerationStructureKHRInfo*  src,
                                                const VulkanAccelerationStructureKHRInfo*  dst);
@@ -693,14 +693,15 @@ class VulkanReplayDumpResourcesBase
     std::vector<std::shared_ptr<DispatchTraceRaysDumpingContext>>
     FindDispatchTraceRaysContexts(VkCommandBuffer original_command_buffer);
 
+    std::vector<std::shared_ptr<TransferDumpingContext>> FindTransferContexts(VkCommandBuffer original_command_buffer);
+
     void ProcessInitBufferCommand(uint64_t         cmd_index,
                                   format::HandleId device_id,
                                   format::HandleId buffer_id,
                                   uint64_t         data_size,
                                   const uint8_t*   data);
 
-    void ProcessInitImageCommand(VkCommandBuffer              command_buffer,
-                                 uint64_t                     cmd_index,
+    void ProcessInitImageCommand(uint64_t                     cmd_index,
                                  format::HandleId             device_id,
                                  format::HandleId             image_id,
                                  uint64_t                     data_size,
@@ -715,20 +716,17 @@ class VulkanReplayDumpResourcesBase
                                const VulkanBufferInfo*                     srcBuffer,
                                const VulkanBufferInfo*                     dstBuffer,
                                uint32_t                                    regionCount,
-                               StructPointerDecoder<Decoded_VkBufferCopy>* pRegions,
-                               bool                                        before_command);
+                               StructPointerDecoder<Decoded_VkBufferCopy>* pRegions);
 
     void OverrideCmdCopyBuffer2(const ApiCallInfo&                               call_info,
                                 PFN_vkCmdCopyBuffer2                             func,
                                 VkCommandBuffer                                  commandBuffer,
-                                StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo,
-                                bool                                             before_command);
+                                StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo);
 
     void OverrideCmdCopyBuffer2KHR(const ApiCallInfo&                               call_info,
                                    PFN_vkCmdCopyBuffer2KHR                          func,
                                    VkCommandBuffer                                  commandBuffer,
-                                   StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo,
-                                   bool                                             before_command);
+                                   StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo);
 
     void OverrideCmdCopyBufferToImage(const ApiCallInfo&                               call_info,
                                       PFN_vkCmdCopyBufferToImage                       func,
@@ -737,21 +735,18 @@ class VulkanReplayDumpResourcesBase
                                       const VulkanImageInfo*                           dstImage,
                                       VkImageLayout                                    dstImageLayout,
                                       uint32_t                                         regionCount,
-                                      StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions,
-                                      bool                                             before_command);
+                                      StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions);
 
     void OverrideCmdCopyBufferToImage2(const ApiCallInfo&                                      call_info,
                                        PFN_vkCmdCopyBufferToImage2                             func,
                                        VkCommandBuffer                                         commandBuffer,
-                                       StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo,
-                                       bool                                                    before_command);
+                                       StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo);
 
     void
     OverrideCmdCopyBufferToImage2KHR(const ApiCallInfo&                                      call_info,
                                      PFN_vkCmdCopyBufferToImage2KHR                          func,
                                      VkCommandBuffer                                         commandBuffer,
-                                     StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo,
-                                     bool                                                    before_command);
+                                     StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo);
 
     void OverrideCmdCopyImage(const ApiCallInfo&                         call_info,
                               PFN_vkCmdCopyImage                         func,
@@ -761,20 +756,17 @@ class VulkanReplayDumpResourcesBase
                               const VulkanImageInfo*                     dstImage,
                               VkImageLayout                              dstImageLayout,
                               uint32_t                                   regionCount,
-                              StructPointerDecoder<Decoded_VkImageCopy>* pRegions,
-                              bool                                       before_command);
+                              StructPointerDecoder<Decoded_VkImageCopy>* pRegions);
 
     void OverrideCmdCopyImage2(const ApiCallInfo&                              call_info,
                                PFN_vkCmdCopyImage2                             func,
                                VkCommandBuffer                                 commandBuffer,
-                               StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo,
-                               bool                                            before_command);
+                               StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo);
 
     void OverrideCmdCopyImage2KHR(const ApiCallInfo&                              call_info,
                                   PFN_vkCmdCopyImage2KHR                          func,
                                   VkCommandBuffer                                 commandBuffer,
-                                  StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo,
-                                  bool                                            before_command);
+                                  StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo);
 
     void OverrideCmdCopyImageToBuffer(const ApiCallInfo&                               call_info,
                                       PFN_vkCmdCopyImageToBuffer                       func,
@@ -783,21 +775,18 @@ class VulkanReplayDumpResourcesBase
                                       VkImageLayout                                    srcImageLayout,
                                       const VulkanBufferInfo*                          dstBuffer,
                                       uint32_t                                         regionCount,
-                                      StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions,
-                                      bool                                             before_command);
+                                      StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions);
 
     void OverrideCmdCopyImageToBuffer2(const ApiCallInfo&                                      call_info,
                                        PFN_vkCmdCopyImageToBuffer2                             func,
                                        VkCommandBuffer                                         commandBuffer,
-                                       StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo,
-                                       bool                                                    before_command);
+                                       StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo);
 
     void
     OverrideCmdCopyImageToBuffer2KHR(const ApiCallInfo&                                      call_info,
                                      PFN_vkCmdCopyImageToBuffer2                             func,
                                      VkCommandBuffer                                         commandBuffer,
-                                     StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo,
-                                     bool                                                    before_command);
+                                     StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo);
 
     void OverrideCmdBlitImage(const ApiCallInfo&                         call_info,
                               PFN_vkCmdBlitImage                         func,
@@ -808,20 +797,17 @@ class VulkanReplayDumpResourcesBase
                               VkImageLayout                              dstImageLayout,
                               uint32_t                                   regionCount,
                               StructPointerDecoder<Decoded_VkImageBlit>* pRegions,
-                              VkFilter                                   filter,
-                              bool                                       before_command);
+                              VkFilter                                   filter);
 
     void OverrideCmdBlitImage2(const ApiCallInfo&                              call_info,
                                PFN_vkCmdBlitImage2                             func,
                                VkCommandBuffer                                 commandBuffer,
-                               StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo,
-                               bool                                            before_command);
+                               StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo);
 
     void OverrideCmdBlitImage2KHR(const ApiCallInfo&                              call_info,
                                   PFN_vkCmdBlitImage2KHR                          func,
                                   VkCommandBuffer                                 commandBuffer,
-                                  StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo,
-                                  bool                                            before_command);
+                                  StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo);
 
     void OverrideCmdBuildAccelerationStructuresKHR(
         const ApiCallInfo&                                                         call_info,
@@ -829,8 +815,7 @@ class VulkanReplayDumpResourcesBase
         VkCommandBuffer                                                            commandBuffer,
         uint32_t                                                                   infoCount,
         StructPointerDecoder<Decoded_VkAccelerationStructureBuildGeometryInfoKHR>* pInfos,
-        StructPointerDecoder<Decoded_VkAccelerationStructureBuildRangeInfoKHR*>*   ppBuildRangeInfos,
-        bool                                                                       before_command);
+        StructPointerDecoder<Decoded_VkAccelerationStructureBuildRangeInfoKHR*>*   ppBuildRangeInfos);
 
     // The clones that take original_command_buffer's next work command, instead of or besides the original.
     std::vector<VkCommandBuffer> GetWorkCommandBuffers(VkCommandBuffer original_command_buffer)
@@ -845,10 +830,14 @@ class VulkanReplayDumpResourcesBase
     OverrideCmdCopyAccelerationStructureKHR(const ApiCallInfo&                    call_info,
                                             PFN_vkCmdCopyAccelerationStructureKHR func,
                                             VkCommandBuffer                       commandBuffer,
-                                            StructPointerDecoder<Decoded_VkCopyAccelerationStructureInfoKHR>* pInfo,
-                                            bool before_command);
+                                            StructPointerDecoder<Decoded_VkCopyAccelerationStructureInfoKHR>* pInfo);
 
   private:
+    // A command buffer that is dumped from is executed through its windows and never as the application recorded it,
+    // so what is injected into the original alone would not run for those submissions. The original is still what
+    // runs in every queue submit it is not dumped from.
+    std::vector<VkCommandBuffer> AllExecutionsOfCommandBuffer(const VulkanCommandBufferInfo* original_command_buffer);
+
     std::vector<std::shared_ptr<DispatchTraceRaysDumpingContext>> FindDispatchTraceRaysContexts(uint64_t bcb_id);
 
     std::vector<std::shared_ptr<DrawCallsDumpingContext>> FindDrawCallDumpingContexts(uint64_t bcb_id);
@@ -868,9 +857,9 @@ class VulkanReplayDumpResourcesBase
     // the clone currently taking work, for each windows of this command buffer. a command not routed here does not
     // run at all: the windows are the only execution of a dumped command buffer.
     //
-    // Draw, dispatch and trace rays commands are recorded through here too, whether they are dumped or not. The
-    // dumping contexts do not record them: they are called right before and right after (Before*() / After*()) to
-    // close the windows around the ones they dump, which changes the clone that is taking work.
+    // Draw, dispatch, trace rays and transfer commands are recorded through here too, whether they are dumped or
+    // not. The dumping contexts do not record them: they are called right before and right after (Before*() /
+    // After*()) to close the windows around the ones they dump, which changes the clone that is taking work.
     template <typename Callback>
     void ForEachWorkCommandBuffer(VkCommandBuffer original_command_buffer, Callback callback)
     {
@@ -900,18 +889,13 @@ class VulkanReplayDumpResourcesBase
         }
     }
 
-    // Transfer dumping records its snapshot copies into the stream where the command sits. With windows the clones
-    // are the only execution, so the snapshots belong in the clone taking work.
-    VkCommandBuffer TransferRecordingCommandBuffer(VkCommandBuffer original_command_buffer)
-    {
-        VkCommandBuffer clone = VK_NULL_HANDLE;
-        ForEachWorkCommandBuffer(original_command_buffer, [&clone](VkCommandBuffer cb) { clone = cb; });
-        return (clone != VK_NULL_HANDLE) ? clone : original_command_buffer;
-    }
+    // Called for each entry of acceleration_structures_context_ that an acceleration structure command replaces,
+    // right before it is replaced. replaced_context is null when as_info had no entry.
+    void KeepReplacedAccelerationStructureContext(
+        const VulkanAccelerationStructureKHRInfo*                         as_info,
+        const std::shared_ptr<AccelerationStructureDumpResourcesContext>& replaced_context);
 
-    // Transfer contexts search funcs
-    std::vector<std::shared_ptr<const TransferDumpingContext>> FindTransferContextBcbIndex(uint64_t bcb_index) const;
-    std::vector<std::shared_ptr<TransferDumpingContext>>       FindTransferContextCmdIndex(uint64_t cmd_index);
+    std::vector<std::shared_ptr<TransferDumpingContext>> FindTransferContexts(uint64_t bcb_id);
 
     // Context tracking. This functions should be called when a dumping context has done its job.
     // The context will be erased from its corresponding map and the active_contexts_ counter will be
@@ -962,8 +946,8 @@ class VulkanReplayDumpResourcesBase
     // Mapping between the original VkCommandBuffer handle and its BeginCommandBuffer indices we care about
     std::unordered_map<VkCommandBuffer, decode::Index> cb_bcb_map_;
 
-    // The execution of each command buffer that draw calls, dispatches or trace rays are dumped from. One per
-    // BeginCommandBuffer - QueueSubmit pair. The draw call and dispatch/trace rays contexts of the pair own its slots.
+    // The execution of each command buffer that commands are dumped from. One per BeginCommandBuffer - QueueSubmit
+    // pair. The draw call, dispatch/trace rays and transfer contexts of the pair own its slots.
     std::map<BeginCmdBufQueueSubmitPair, std::shared_ptr<DumpingContextWindows>> dumping_context_windows_;
 
     // DrawCall dumping contexts. One per BeginCommandBuffer - QueueSubmit pair
@@ -975,12 +959,16 @@ class VulkanReplayDumpResourcesBase
     // Transfer call dumping contexts. One per BeginCommandBuffer - QueueSubmit pair
     std::map<BeginCmdBufQueueSubmitPair, std::shared_ptr<TransferDumpingContext>> transfer_contexts_;
 
+    // Dumps the transfer meta commands of the state setup section, requested with the (0, 0) pair. It exists from
+    // construction until the state end marker.
+    std::unique_ptr<StateSetupTransferDumpingContext> state_setup_transfer_context_;
+
     // Keep track of the number of active dumping contexts. A context is considered active when it's associated
     // BeginCommandBuffer is issued and until it is submitted in its associated QueueSubmit index.
     //
-    // TransferDumpingContext is a bit different as it is not strictly associated with a command buffer and as a result
-    // it does not require to a BeginCommandBuffer to become active. This is convenient in cases when dumping transfer
-    // commands from the state setup section which are not recorded as part of a Vulkan command buffer
+    // StateSetupTransferDumpingContext is a bit different: the transfer meta commands of the state setup section are
+    // not recorded as part of a Vulkan command buffer, so it does not need a BeginCommandBuffer to become active. It
+    // is active from the start and until the state end marker.
     size_t active_contexts_;
 
     bool                   dump_resources_before_;
@@ -999,6 +987,16 @@ class VulkanReplayDumpResourcesBase
 
     DumpResourcesAccelerationStructuresContext acceleration_structures_context_;
     bool                                       dump_as_build_input_buffers_;
+
+    // With --dump-resources-before: the entries of acceleration_structures_context_ that the acceleration structure
+    // command being replayed replaced, which is what its destinations were built from before it. An entry is null
+    // for a destination that had none.
+    //
+    // The consumer updates acceleration_structures_context_ before it replays the command (the copies of the build
+    // inputs must be taken before the address replacer runs) and tells the dumping contexts about the command after
+    // it, as it does for every other command. A transfer context that dumps the command needs the replaced entries
+    // then, so they are kept here in between. Empty at any other time.
+    DumpResourcesAccelerationStructuresContext replaced_acceleration_structures_context_;
 };
 
 GFXRECON_END_NAMESPACE(gfxrecon)

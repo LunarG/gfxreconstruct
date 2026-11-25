@@ -137,6 +137,7 @@ struct WindowSlot
         kDraw,
         kDispatch,
         kTraceRays,
+        kTransfer,
         kKindCount
     };
 
@@ -153,6 +154,11 @@ struct WindowSlot
     // from the primary at vkCmdExecuteCommands time.
     std::shared_ptr<WindowRenderPassContext> render_pass_context;
     uint64_t                                 subpass{ 0 };
+
+    // True once the command of the slot was replayed and closed the slot's windows. It stays false for a slot whose
+    // index is not a command its owner dumps (or is not a command of the command buffer at all): its windows are
+    // closed when the command buffer ends and they are submitted, but nothing is dumped for them.
+    bool reached{ false };
 };
 
 // Abstraction for the windows logic.
@@ -199,11 +205,12 @@ class DumpingContextWindows
     // Marks an attachment that no subpass of a render pass references
     static constexpr uint32_t kNeverUsed = std::numeric_limits<uint32_t>::max();
 
-    // draw_indices, dispatch_indices and trace_rays_indices are the commands dumped from the command buffer; each
-    // one is a slot. Any of them can be null.
+    // draw_indices, dispatch_indices, trace_rays_indices and transfer_indices are the commands dumped from the
+    // command buffer; each one is a slot. Any of them can be null.
     DumpingContextWindows(const CommandIndices*      draw_indices,
                           const CommandIndices*      dispatch_indices,
                           const CommandIndices*      trace_rays_indices,
+                          const CommandIndices*      transfer_indices,
                           const RenderPassIndices*   rp_indices,
                           CommonObjectInfoTable&     object_info_table,
                           const VulkanReplayOptions& options);
@@ -220,7 +227,8 @@ class DumpingContextWindows
                                 const graphics::VulkanInjectedDeviceCalls& dev_table,
                                 const VkCommandBufferBeginInfo*            begin_info);
 
-    // The window clones are ended as their target command is reached. This ends the tail clone.
+    // The window clones are ended as their target command is reached. This ends the tail clone, and the windows of
+    // the slots that were never reached.
     void EndCommandBuffer();
 
     void Release();
@@ -245,6 +253,11 @@ class DumpingContextWindows
     // vkCmdExecuteCommands is replayed, not by a command of this command buffer.
     bool IsNextSlot(Index index, WindowSlot::Kind kind) const;
 
+    // True when the next slot to close was merged from a secondary that the vkCmdExecuteCommands with the given block
+    // index runs. It is false when a slot before those never closed (see EndCommandBuffer): the window taking work is
+    // then not one that runs a window of these secondaries.
+    bool IsNextSlotOfExecuteCommands(Index execute_commands_index) const;
+
     // Every clone from the one taking work to the last. State commands are recorded into all of them.
     uint32_t GetActiveCommandBuffers(CommandBufferIterator& first, CommandBufferIterator& last) const;
 
@@ -267,15 +280,16 @@ class DumpingContextWindows
     // EndRenderPassInWindow ends the render pass instance this context has active, if any, in the clone taking work
     // and correlates the slot of that clone with it. It returns the render pass context, null if the clone is not
     // inside one.
-    // EndWindow ends the clone taking work and moves on to the next one.
+    // EndWindow ends the clone taking work and moves on to the next one. slot_reached is false when the window is
+    // closed without its target command having been replayed: nothing is dumped for that slot.
     std::shared_ptr<RenderPassContext> EndRenderPassInWindow();
-    void                               EndWindow();
+    void                               EndWindow(bool slot_reached = true);
 
     // Both steps, for owners with nothing to record at the boundary
-    void FinalizeWindow()
+    void FinalizeWindow(bool slot_reached = true)
     {
         EndRenderPassInWindow();
-        EndWindow();
+        EndWindow(slot_reached);
     }
 
     // Render pass instances listed in the dump arguments are begun in every clone whose window overlaps them, with

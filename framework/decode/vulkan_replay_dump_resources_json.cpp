@@ -133,6 +133,7 @@ nlohmann::ordered_json& VulkanReplayDumpResourcesJson::BlockStart()
     draw_calls_entry_index = 0;
     dispatch_entry_index   = 0;
     trace_rays_entry_index = 0;
+    transfer_entry_index   = 0;
 
     return json_data_;
 }
