@@ -41,6 +41,10 @@
 #include <dispatch_big_buffers_app.h>
 #include <secondary_dispatch_twice_app.h>
 #include <secondary_draw_twice_app.h>
+#include <secondary_transfer_twice_app.h>
+#include <secondary_transfer_images_twice_app.h>
+#include <secondary_mixed_twice_app.h>
+#include <secondary_as_rebuild_twice_app.h>
 #ifdef VK_USE_PLATFORM_ANDROID_KHR
 #include <ahb_app.h>
 #endif
@@ -92,6 +96,10 @@ static const char* kAppNames[] = {
     "dispatch-big-buffers",
     "secondary-dispatch-twice",
     "secondary-draw-twice",
+    "secondary-transfer-twice",
+    "secondary-transfer-images-twice",
+    "secondary-mixed-twice",
+    "secondary-as-rebuild-twice",
 #ifdef __linux__
     "external-memory-fd-export",
     "external-memory-fd-import",
@@ -238,6 +246,22 @@ CreateTestApp(std::unique_ptr<gfxrecon::application::Application> application,
     else if (app_name == "secondary-draw-twice")
     {
         app = std::make_unique<gfxrecon::test_app::secondary_draw_twice::App>();
+    }
+    else if (app_name == "secondary-transfer-twice")
+    {
+        app = std::make_unique<gfxrecon::test_app::secondary_transfer_twice::App>();
+    }
+    else if (app_name == "secondary-transfer-images-twice")
+    {
+        app = std::make_unique<gfxrecon::test_app::secondary_transfer_images_twice::App>();
+    }
+    else if (app_name == "secondary-mixed-twice")
+    {
+        app = std::make_unique<gfxrecon::test_app::secondary_mixed_twice::App>();
+    }
+    else if (app_name == "secondary-as-rebuild-twice")
+    {
+        app = std::make_unique<gfxrecon::test_app::secondary_as_rebuild_twice::App>();
     }
 #ifdef __linux__
     else if (app_name == "external-memory-fd-export")
