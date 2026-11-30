@@ -127,7 +127,7 @@ bool OptimizeVulkanFeature::FilterUnreferencedResources(const std::string&      
 
     // Stream the input to the output, dropping unreferenced blocks.
     FileOptimizer file_optimizer(unreferenced_ids, unreferenced_blocks);
-    if (!file_optimizer.Initialize(input_filename, output_filename))
+    if (!file_optimizer.Initialize(input_filename, output_filename, "optimize"))
     {
         return false;
     }

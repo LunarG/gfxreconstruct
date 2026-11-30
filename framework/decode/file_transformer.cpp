@@ -138,7 +138,7 @@ bool FileTransformer::Process()
                               { "output", output_filename_ },
                               { "tool", tool_ },
                               { "version", GetProjectVersionString() },
-                              { "timestamp", util::datetime::GetTimestamp() } };
+                              { "timestamp", util::datetime::UtcNowString() } };
         std::string    data        = jdata.dump();
         const size_t   data_length = data.size();
 
