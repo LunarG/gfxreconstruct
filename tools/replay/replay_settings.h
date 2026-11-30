@@ -92,6 +92,14 @@ static void PrintFeatureSynopsisLines(const std::string& synopsis)
     }
 }
 
+// Replay options whose value names an input file a remote controller can push. Keep in sync with INPUT_FILE_OPTIONS
+// in scripts/replay_controller.py.
+const char* const kRemoteInputFileArguments[] = {
+    "--dump-resources",
+    "--frame-warm-up-spirv",
+    "--load-pipeline-cache",
+};
+
 // The settings-map key carrying the capture file, which is positional and so has no spelling to normalize.
 const char kRemoteCaptureFileKey[] = "capture_file";
 
@@ -110,7 +118,8 @@ static void PrintUsage(const char* exe_name)
     GFXRECON_WRITE_CONSOLE("\t\t\t[--screenshot-dir <dir>] [--screenshot-prefix <file-prefix>]");
     GFXRECON_WRITE_CONSOLE("\t\t\t[--screenshot-size <width>x<height>]");
     GFXRECON_WRITE_CONSOLE("\t\t\t[--screenshot-scale <scale>] [--screenshot-interval <N>]");
-    GFXRECON_WRITE_CONSOLE("\t\t\t[--screenshot-results] [--wsi <platform>]");
+    GFXRECON_WRITE_CONSOLE("\t\t\t[--screenshot-results]");
+    GFXRECON_WRITE_CONSOLE("\t\t\t[--wsi <platform>]");
     GFXRECON_WRITE_CONSOLE("\t\t\t[--remove-unsupported] [--validate]");
     GFXRECON_WRITE_CONSOLE("\t\t\t[--mfr|--measurement-frame-range <start-frame>-<end-frame>]");
     GFXRECON_WRITE_CONSOLE("\t\t\t[--measurement-file <file>] [--quit-after-measurement-range]");
@@ -211,9 +220,10 @@ static void PrintUsage(const char* exe_name)
     GFXRECON_WRITE_CONSOLE("          \t\tscreenshots will use the swapchain images dimensions. If ");
     GFXRECON_WRITE_CONSOLE("          \t\t--screenshot-scale is also specified then this option is ignored.");
     GFXRECON_WRITE_CONSOLE("  --screenshot-results");
-    GFXRECON_WRITE_CONSOLE("          \t\tWrite a JSON file next to the screenshots, named after the");
-    GFXRECON_WRITE_CONSOLE("          \t\tscreenshot prefix, that records for each requested frame which");
-    GFXRECON_WRITE_CONSOLE("          \t\tfiles were written and why any image was skipped. Vulkan only.");
+    GFXRECON_WRITE_CONSOLE("          \t\tWrite a JSON file next to the screenshots of each requested frame,");
+    GFXRECON_WRITE_CONSOLE("          \t\tnamed like the frame's screenshots, that records which files were");
+    GFXRECON_WRITE_CONSOLE("          \t\twritten and why any image was skipped, plus a summary over all");
+    GFXRECON_WRITE_CONSOLE("          \t\tframes named after the screenshot prefix. Vulkan only.");
     GFXRECON_WRITE_CONSOLE("  --validate\t\tEnable the Khronos Vulkan validation layer when replaying a");
     GFXRECON_WRITE_CONSOLE("            \t\tVulkan capture or the Direct3D debug layer when replaying a");
     GFXRECON_WRITE_CONSOLE("            \t\tDirect3D 12 capture.");

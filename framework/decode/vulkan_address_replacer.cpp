@@ -30,8 +30,6 @@
 #include "util/logging.h"
 #include "generated/generated_vulkan_struct_decoders.h"
 
-#include <set>
-
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
@@ -136,7 +134,7 @@ struct replacer_params_bda_t
     // storage-buffer for a hashmap-control-block (gpu_array_t), caches addresses that have already been replaced
     VkDeviceAddress address_blacklist = 0;
 
-    // input-/output-arrays can be identical when sbt-alignments/strides match
+    // addresses are replaced in-place, input- and output-arrays are identical
     VkDeviceAddress input_handles  = 0;
     VkDeviceAddress output_handles = 0;
     uint32_t        num_handles    = 0;
@@ -314,6 +312,7 @@ VulkanAddressReplacer::~VulkanAddressReplacer()
     pipeline_context_map_.clear();
     shadow_sbt_map_.clear();
     shadow_as_map_.clear();
+    retired_shadow_as_map_.clear();
     shadow_scratch_map_.clear();
     submit_asset_map_.clear();
     submit_asset_ = {};
@@ -453,7 +452,7 @@ VulkanAddressReplacer::UpdateBufferAddresses(const VulkanCommandBufferInfo*     
 void VulkanAddressReplacer::ResolveBufferAddresses(VulkanCommandBufferInfo*                  command_buffer_info,
                                                    const decode::VulkanDeviceAddressTracker& address_tracker)
 {
-    for (const auto& [buffer_info, offset_pairs] : command_buffer_info->addresses_to_resolve)
+    for (const auto& [buffer_info, chains] : command_buffer_info->addresses_to_resolve)
     {
         // TODO: implement read-back for device-local GPU buffer using a compute-dispatch or vkCmdCopyBuffers
         if (!(buffer_info->memory_property_flags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT))
@@ -472,11 +471,17 @@ void VulkanAddressReplacer::ResolveBufferAddresses(VulkanCommandBufferInfo*     
 
         if (result == VK_SUCCESS && ptr != nullptr)
         {
-            for (const auto& [offset, stride] : offset_pairs)
+            for (const auto& chain : chains)
             {
                 // read an address from mapped pointer
                 VkDeviceAddress buffer_address =
-                    *reinterpret_cast<VkDeviceAddress*>(static_cast<uint8_t*>(ptr) + offset);
+                    *reinterpret_cast<VkDeviceAddress*>(static_cast<uint8_t*>(ptr) + chain.offset);
+
+                // an unused pointer can be null
+                if (buffer_address == 0)
+                {
+                    continue;
+                }
 
                 auto* found_buffer_info = address_tracker.GetBufferByCaptureDeviceAddress(buffer_address);
                 bool  already_replaced  = false;
@@ -487,28 +492,25 @@ void VulkanAddressReplacer::ResolveBufferAddresses(VulkanCommandBufferInfo*     
                     found_buffer_info = address_tracker.GetBufferByReplayDeviceAddress(buffer_address);
                     already_replaced  = found_buffer_info;
                 }
-                GFXRECON_ASSERT(found_buffer_info);
 
-                // ensure buffer exists and replacement actually required
-                if (found_buffer_info != nullptr && found_buffer_info->replay_address != 0 &&
-                    found_buffer_info->capture_address != found_buffer_info->replay_address)
+                // the pointers inside can need replacement, even if the buffer holding them did not move
+                if (found_buffer_info != nullptr && found_buffer_info->replay_address != 0)
                 {
                     VkDeviceAddress base_address =
                         already_replaced ? found_buffer_info->replay_address : found_buffer_info->capture_address;
                     VkDeviceAddress address_offset = buffer_address - base_address;
 
-                    // this addresses is inside another referenced buffer -> record for replacement
-                    VkDeviceAddress address = found_buffer_info->replay_address + address_offset;
-
+                    // these addresses are inside another referenced buffer -> record for replacement
+                    VkDeviceAddress address   = found_buffer_info->replay_address + address_offset + chain.chain_offset;
                     VkDeviceAddress range_end = found_buffer_info->replay_address + found_buffer_info->size;
-                    command_buffer_info->addresses_to_replace.insert(address);
 
-                    if (stride > 0)
+                    for (; address + sizeof(VkDeviceAddress) <= range_end; address += chain.stride)
                     {
-                        address += stride;
-                        for (; address < range_end; address += stride)
+                        command_buffer_info->addresses_to_replace.insert(address);
+
+                        if (chain.stride == 0)
                         {
-                            command_buffer_info->addresses_to_replace.insert(address);
+                            break;
                         }
                     }
                 }
@@ -654,7 +656,9 @@ void VulkanAddressReplacer::ProcessCmdPushConstants(const VulkanCommandBufferInf
         {
             for (const auto& buffer_ref_info : pipeline_info->buffer_reference_infos)
             {
-                if (buffer_ref_info.source == util::SpirVParsingUtil::BufferReferenceLocation::PUSH_CONSTANT_BLOCK)
+                // a chain points into another buffer, not into push-constant memory
+                if (buffer_ref_info.source == util::SpirVParsingUtil::BufferReferenceLocation::PUSH_CONSTANT_BLOCK &&
+                    !buffer_ref_info.chain)
                 {
                     const uint64_t field_offset = buffer_ref_info.buffer_offset;
                     const uint64_t field_end    = field_offset + sizeof(VkDeviceAddress);
@@ -739,11 +743,6 @@ void VulkanAddressReplacer::ProcessCmdBindDescriptorSets(VulkanCommandBufferInfo
 
     std::map<std::pair<VkDescriptorSet, uint32_t>, VkWriteDescriptorSetInlineUniformBlock> sets_requiring_update;
 
-    using set_key_t = std::tuple<uint32_t, uint32_t, uint32_t, uint32_t>;
-
-    // map used to identify chained pointer-accesses (identical set/binding/offsets)
-    std::set<set_key_t> dup_map;
-
     const uint64_t first_bound_set = firstSet;
     const uint64_t last_bound_set  = first_bound_set + descriptorSetCount;
 
@@ -762,11 +761,6 @@ void VulkanAddressReplacer::ProcessCmdBindDescriptorSets(VulkanCommandBufferInfo
         }
 
         const uint32_t descriptor_set_index = buffer_ref_info.set - firstSet;
-
-        set_key_t set_key = { static_cast<uint32_t>(buffer_ref_info.source),
-                              buffer_ref_info.set,
-                              buffer_ref_info.binding,
-                              buffer_ref_info.buffer_offset };
 
         // we need a mutable pointer, to allow for in-place corrections
         auto* descriptor_set_info =
@@ -818,11 +812,24 @@ void VulkanAddressReplacer::ProcessCmdBindDescriptorSets(VulkanCommandBufferInfo
 
                 VkDeviceSize offset = desc_buffer_info.offset + buffer_ref_info.buffer_offset;
 
-                // detected a chain of pointer-accesses
-                if (dup_map.contains(set_key))
+                // a chain of pointer-accesses, one per pointer in the descriptor-range
+                if (buffer_ref_info.chain)
                 {
-                    command_buffer_info->addresses_to_resolve[buffer_info].emplace_back(static_cast<size_t>(offset),
-                                                                                        buffer_ref_info.array_stride);
+                    VkDeviceSize range_end =
+                        desc_buffer_info.offset +
+                        std::min<VkDeviceSize>(buffer_info->size - desc_buffer_info.offset, desc_buffer_info.range);
+
+                    for (VkDeviceSize root = offset; root + sizeof(VkDeviceAddress) <= range_end;
+                         root += buffer_ref_info.array_stride)
+                    {
+                        command_buffer_info->addresses_to_resolve[buffer_info].push_back(
+                            { static_cast<size_t>(root), buffer_ref_info.chain_stride, buffer_ref_info.chain_offset });
+
+                        if (buffer_ref_info.array_stride == 0)
+                        {
+                            break;
+                        }
+                    }
                 }
                 else
                 {
@@ -844,7 +851,8 @@ void VulkanAddressReplacer::ProcessCmdBindDescriptorSets(VulkanCommandBufferInfo
             }
         }
 
-        if (buffer_ref_info.buffer_offset < descriptor_set_binding_info.inline_uniform_block.size())
+        if (!buffer_ref_info.chain &&
+            buffer_ref_info.buffer_offset < descriptor_set_binding_info.inline_uniform_block.size())
         {
             // find addresses in inline-uniform-block and replace in-place.
             auto* address = reinterpret_cast<VkDeviceAddress*>(descriptor_set_binding_info.inline_uniform_block.data() +
@@ -873,8 +881,6 @@ void VulkanAddressReplacer::ProcessCmdBindDescriptorSets(VulkanCommandBufferInfo
                 write_inline_uniform_block.pData = descriptor_set_binding_info.inline_uniform_block.data();
             }
         }
-
-        dup_map.insert(set_key);
     } // pipeline_info->buffer_reference_infos
 
     std::vector<VkWriteDescriptorSet> descriptor_updates;
@@ -1021,20 +1027,8 @@ void VulkanAddressReplacer::ProcessCmdTraceRays(
         hashmap_sbt_.get_storage(pipeline_context_sbt.storage_array.mapped_data);
 
         // input-handles
-        constexpr uint32_t max_num_handles = 512;
-        if (!create_buffer(pipeline_context_sbt.input_handle_buffer,
-                           max_num_handles * sizeof(VkDeviceAddress),
-                           0,
-                           0,
-                           true,
-                           "GFXR VulkanAddressReplacer pipeline_context_sbt.input_handle_buffer"))
-        {
-            GFXRECON_LOG_ERROR("VulkanAddressReplacer: input-handle-buffer creation failed");
-        }
-        auto input_addresses = reinterpret_cast<VkDeviceAddress*>(pipeline_context_sbt.input_handle_buffer.mapped_data);
-
         std::unordered_map<const VkStridedDeviceAddressRegionKHR*, VkDeviceSize> num_addresses_map;
-        uint32_t                                                                 num_addresses = 0;
+        std::vector<VkDeviceAddress>                                             input_addresses;
 
         {
             const auto handle_size_aligned = static_cast<uint32_t>(util::aligned_value(
@@ -1050,11 +1044,27 @@ void VulkanAddressReplacer::ProcessCmdTraceRays(
                     // populate input-addresses, which are handles to replace and shaderRecord data to pass-through
                     for (uint32_t offset = 0; offset < region->size; offset += handle_size_aligned)
                     {
-                        input_addresses[num_addresses++] = region->deviceAddress + offset;
+                        input_addresses.push_back(region->deviceAddress + offset);
                     }
                 }
             }
         }
+        const auto num_addresses = GFXRECON_NARROWING_CAST(uint32_t, input_addresses.size());
+        GFXRECON_ASSERT(num_addresses > 0);
+
+        if (!create_buffer(pipeline_context_sbt.input_handle_buffer,
+                           num_addresses * sizeof(VkDeviceAddress),
+                           0,
+                           0,
+                           true,
+                           "GFXR VulkanAddressReplacer pipeline_context_sbt.input_handle_buffer"))
+        {
+            GFXRECON_LOG_ERROR("VulkanAddressReplacer: input-handle-buffer creation failed");
+            return;
+        }
+        memcpy(pipeline_context_sbt.input_handle_buffer.mapped_data,
+               input_addresses.data(),
+               num_addresses * sizeof(VkDeviceAddress));
 
         replacer_params_sbt_t replacer_params = {};
         replacer_params.hashmap.storage       = pipeline_context_sbt.storage_array.device_address;
@@ -1090,7 +1100,7 @@ void VulkanAddressReplacer::ProcessCmdTraceRays(
 
             // output-handles
             if (!create_buffer(pipeline_context_sbt.output_handle_buffer,
-                               max_num_handles * sizeof(VkDeviceAddress),
+                               num_addresses * sizeof(VkDeviceAddress),
                                0,
                                0,
                                true,
@@ -1479,6 +1489,8 @@ void VulkanAddressReplacer::ProcessCmdBuildAccelerationStructuresKHR(
                         // replace VkAccelerationStructureInstanceKHR::accelerationStructureReference inside buffer
                         for (uint32_t k = 0; k < range_infos[j].primitiveCount; ++k)
                         {
+                            // instances.data.deviceAddress is a multiple of 16.
+                            // accel_structure_reference = 16n + k * 64 + 56 = a multiple of 8.
                             VkDeviceAddress accel_structure_reference =
                                 instances.data.deviceAddress + k * sizeof(VkAccelerationStructureInstanceKHR) +
                                 offsetof(VkAccelerationStructureInstanceKHR, accelerationStructureReference);
@@ -1533,31 +1545,112 @@ void VulkanAddressReplacer::ProcessCmdCopyAccelerationStructuresKHR(
 {
     if (info != nullptr)
     {
-        VkDeviceSize compact_size    = 0;
-        auto         compact_size_it = as_compact_sizes_.find(info->src);
-        if (compact_size_it != as_compact_sizes_.end())
-        {
-            compact_size = compact_size_it->second;
-            as_compact_sizes_.erase(info->src);
+        const VkAccelerationStructureKHR original_src = info->src;
 
-            auto* as_info = address_tracker.GetAccelerationStructureByHandle(info->dst);
-            GFXRECON_ASSERT(as_info != nullptr);
-            if (as_info != nullptr)
+        // correct in-place
+        swap_acceleration_structure_handle(info->src, address_tracker);
+
+        // determine replay-size of the copy, if known to differ from capture
+        VkDeviceSize required_size = 0;
+        if (info->mode == VK_COPY_ACCELERATION_STRUCTURE_MODE_COMPACT_KHR)
+        {
+            // compacted-sizes were queried for potentially swapped handles, see ProcessCmdWriteAccelerationStructures..
+            auto compact_size_it = as_compact_sizes_.find(info->src);
+            if (compact_size_it != as_compact_sizes_.end())
             {
-                auto* buffer_info = address_tracker.GetBufferByHandle(as_info->buffer);
-                GFXRECON_ASSERT(buffer_info != nullptr);
-                if (buffer_info != nullptr)
+                required_size = compact_size_it->second;
+                as_compact_sizes_.erase(compact_size_it);
+            }
+        }
+        else if (info->mode == VK_COPY_ACCELERATION_STRUCTURE_MODE_CLONE_KHR)
+        {
+            // a clone requires the replay-size of its source, which differs from capture-size for shadow-structures
+            if (const auto* src_info = address_tracker.GetAccelerationStructureByHandle(original_src))
+            {
+                auto shadow_as_it = shadow_as_map_.find(src_info->replay_address);
+                if (shadow_as_it != shadow_as_map_.end() && shadow_as_it->second.origin_handle == original_src)
                 {
-                    if (buffer_info->size < compact_size)
-                    {
-                        // TODO: need replacement AS
-                    }
+                    required_size = shadow_as_it->second.size;
                 }
             }
         }
 
-        // correct in-place
-        swap_acceleration_structure_handle(info->src, address_tracker);
+        const auto* dst_info = address_tracker.GetAccelerationStructureByHandle(info->dst);
+        GFXRECON_ASSERT(dst_info != nullptr);
+
+        if (required_size != 0 && dst_info != nullptr)
+        {
+            const auto* buffer_info   = address_tracker.GetBufferByHandle(dst_info->buffer);
+            const bool  dst_is_usable = dst_info->size >= required_size && buffer_info != nullptr &&
+                                       buffer_info->size >= dst_info->offset + required_size;
+
+            VkDeviceAddress dst_replay_address = dst_info->replay_address;
+
+            // dst_replay_address could be 0 if the game doesn't call GetAccelerationStructureDeviceAddress before the
+            // copy.
+            if (!dst_is_usable && dst_replay_address == 0)
+            {
+                VkAccelerationStructureDeviceAddressInfoKHR address_info = {};
+                address_info.sType                 = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR;
+                address_info.accelerationStructure = info->dst;
+
+                auto injected      = device_table_->Open();
+                dst_replay_address = injected->GetAccelerationStructureDeviceAddressKHR(device_, &address_info);
+
+                auto* dst_info_mut = object_table_->GetVkAccelerationStructureKHRInfo(dst_info->capture_id);
+                GFXRECON_ASSERT(dst_info_mut != nullptr);
+                if (dst_info_mut != nullptr)
+                {
+                    dst_info_mut->replay_address = dst_replay_address;
+                }
+            }
+
+            if (!dst_is_usable && dst_replay_address != 0)
+            {
+                GFXRECON_LOG_INFO_ONCE("VulkanAddressReplacer::ProcessCmdCopyAccelerationStructuresKHR: Replay is "
+                                       "adjusting acceleration-structure copies using shadow-structures");
+
+                auto shadow_as_it = shadow_as_map_.find(dst_replay_address);
+                if (shadow_as_it != shadow_as_map_.end())
+                {
+                    if (shadow_as_it->second.origin_handle != info->dst)
+                    {
+                        // stale entry, its acceleration-structure was destroyed
+                        shadow_as_map_.erase(shadow_as_it);
+                    }
+                    else if (shadow_as_it->second.size < required_size)
+                    {
+                        // too small, but may still be in use. keep it until dst is destroyed.
+                        retired_shadow_as_map_[info->dst].push_back(shadow_as_map_.extract(shadow_as_it));
+                    }
+                }
+
+                auto& replacement_as = shadow_as_map_[dst_replay_address];
+
+                if (replacement_as.handle == VK_NULL_HANDLE)
+                {
+                    replacement_as.origin_handle = info->dst;
+
+                    if (!create_acceleration_asset(replacement_as, dst_info->type, required_size, 0))
+                    {
+                        GFXRECON_LOG_ERROR("ProcessCmdCopyAccelerationStructuresKHR: creation of shadow "
+                                           "acceleration-structure failed");
+
+                        // do not keep a half-initialized entry around
+                        shadow_as_map_.erase(dst_replay_address);
+                    }
+                }
+            }
+            else if (!dst_is_usable)
+            {
+                GFXRECON_LOG_WARNING("ProcessCmdCopyAccelerationStructuresKHR: replay-size (%" PRIu64
+                                     ") exceeds destination acceleration-structure size (%" PRIu64
+                                     "), but its device-address is unknown",
+                                     required_size,
+                                     dst_info->size);
+            }
+        }
+
         swap_acceleration_structure_handle(info->dst, address_tracker);
     }
 }
@@ -1702,27 +1795,56 @@ void VulkanAddressReplacer::ProcessGetQueryPoolResults(VkDevice           device
                                                        VkQueryResultFlags flags)
 {
     GFXRECON_UNREFERENCED_PARAMETER(device);
-    GFXRECON_UNREFERENCED_PARAMETER(firstQuery);
-    GFXRECON_UNREFERENCED_PARAMETER(queryCount);
-    GFXRECON_UNREFERENCED_PARAMETER(dataSize);
 
     // intercept queries containing acceleration-structure compaction-sizes
-    if (!as_compact_queries_.empty() && stride == sizeof(VkDeviceSize))
+    auto it = as_compact_queries_.find(query_pool);
+    if (it == as_compact_queries_.end() || pData == nullptr)
     {
-        bool is_synced = flags & VK_QUERY_RESULT_WAIT_BIT;
+        return;
+    }
 
-        auto it = as_compact_queries_.find(query_pool);
-        if (is_synced && it != as_compact_queries_.end())
+    // the caller only forwards VK_SUCCESS, so results are final unless partial results were requested without waiting
+    if ((flags & VK_QUERY_RESULT_PARTIAL_BIT) && !(flags & VK_QUERY_RESULT_WAIT_BIT))
+    {
+        return;
+    }
+
+    const bool         is_64_bit   = flags & VK_QUERY_RESULT_64_BIT;
+    const VkDeviceSize result_size = is_64_bit ? sizeof(uint64_t) : sizeof(uint32_t);
+
+    // stride is ignored for a single query and may be zero
+    const VkDeviceSize result_stride = queryCount == 1 ? result_size : stride;
+
+    auto& queries = it->second;
+    for (auto query_it = queries.begin(); query_it != queries.end();)
+    {
+        const auto& [as, query_index] = *query_it;
+
+        if (query_index < firstQuery || query_index >= firstQuery + queryCount)
         {
-            // assuming post-processing here, pData was already written
-            auto* result_array = reinterpret_cast<const VkDeviceSize*>(pData);
-
-            for (const auto& [as, query_index] : it->second)
-            {
-                as_compact_sizes_[as] = result_array[query_index];
-            }
+            ++query_it;
+            continue;
         }
-        as_compact_queries_.erase(query_pool);
+
+        // assuming post-processing here, pData was already written
+        const VkDeviceSize result_offset = (query_index - firstQuery) * result_stride;
+        GFXRECON_ASSERT(result_offset + result_size <= dataSize);
+        if (result_offset + result_size > dataSize)
+        {
+            ++query_it;
+            continue;
+        }
+
+        const auto* result = static_cast<const uint8_t*>(pData) + result_offset;
+        as_compact_sizes_[as] =
+            is_64_bit ? *reinterpret_cast<const uint64_t*>(result) : *reinterpret_cast<const uint32_t*>(result);
+
+        query_it = queries.erase(query_it);
+    }
+
+    if (queries.empty())
+    {
+        as_compact_queries_.erase(it);
     }
 }
 
@@ -2178,6 +2300,9 @@ void VulkanAddressReplacer::DestroyShadowResources(
             shadow_as_map_.erase(remove_shadow_as_it);
         }
 
+        // remove retired shadow-structures
+        retired_shadow_as_map_.erase(acceleration_structure_info->handle);
+
         // remove a potential replacement scratch-buffer
         auto remove_scratch_it = shadow_scratch_map_.find(acceleration_structure_info->handle);
         if (remove_scratch_it != shadow_scratch_map_.end())
@@ -2203,6 +2328,14 @@ void VulkanAddressReplacer::DestroyShadowResources(const VulkanBufferInfo*      
                 if (remove_shadow_as_it != shadow_as_map_.end())
                 {
                     shadow_as_map_.erase(remove_shadow_as_it);
+                }
+            }
+
+            for (const auto* as_info : as_infos)
+            {
+                if (as_info != nullptr)
+                {
+                    retired_shadow_as_map_.erase(as_info->handle);
                 }
             }
         }
@@ -2272,6 +2405,8 @@ bool VulkanAddressReplacer::create_acceleration_asset(VulkanAddressReplacer::acc
                            "acceleration-structure creation failed");
         return false;
     }
+    as_asset.size = num_buffer_bytes;
+
     VkAccelerationStructureDeviceAddressInfoKHR acceleration_address_info = {};
     acceleration_address_info.sType                 = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR;
     acceleration_address_info.accelerationStructure = as_asset.handle;

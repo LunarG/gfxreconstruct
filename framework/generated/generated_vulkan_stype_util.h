@@ -586,6 +586,8 @@ template <> constexpr VkStructureType GetSType<VkImageViewUsage2CreateInfoKHR>()
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceExtendedFlagsFeaturesKHR>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_FLAGS_FEATURES_KHR; }
 template <> constexpr VkStructureType GetSType<VkImageStencilUsage2CreateInfoKHR>(){ return VK_STRUCTURE_TYPE_IMAGE_STENCIL_USAGE_2_CREATE_INFO_KHR; }
 template <> constexpr VkStructureType GetSType<VkSharedPresentSurfaceCapabilities2KHR>(){ return VK_STRUCTURE_TYPE_SHARED_PRESENT_SURFACE_CAPABILITIES_2_KHR; }
+template <> constexpr VkStructureType GetSType<VkPhysicalDeviceMaintenance12FeaturesKHR>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_FEATURES_KHR; }
+template <> constexpr VkStructureType GetSType<VkPhysicalDeviceMaintenance12PropertiesKHR>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_PROPERTIES_KHR; }
 template <> constexpr VkStructureType GetSType<VkDebugReportCallbackCreateInfoEXT>(){ return VK_STRUCTURE_TYPE_DEBUG_REPORT_CALLBACK_CREATE_INFO_EXT; }
 template <> constexpr VkStructureType GetSType<VkPipelineRasterizationStateRasterizationOrderAMD>(){ return VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_RASTERIZATION_ORDER_AMD; }
 template <> constexpr VkStructureType GetSType<VkDebugMarkerObjectNameInfoEXT>(){ return VK_STRUCTURE_TYPE_DEBUG_MARKER_OBJECT_NAME_INFO_EXT; }
@@ -653,6 +655,23 @@ template <> constexpr VkStructureType GetSType<VkGpaSampleBeginInfoAMD>(){ retur
 template <> constexpr VkStructureType GetSType<VkGpaDeviceClockModeInfoAMD>(){ return VK_STRUCTURE_TYPE_GPA_DEVICE_CLOCK_MODE_INFO_AMD; }
 template <> constexpr VkStructureType GetSType<VkGpaDeviceGetClockInfoAMD>(){ return VK_STRUCTURE_TYPE_GPA_DEVICE_GET_CLOCK_INFO_AMD; }
 template <> constexpr VkStructureType GetSType<VkGpaSessionCreateInfoAMD>(){ return VK_STRUCTURE_TYPE_GPA_SESSION_CREATE_INFO_AMD; }
+template <> constexpr VkStructureType GetSType<VkTexelBufferDescriptorInfoEXT>(){ return VK_STRUCTURE_TYPE_TEXEL_BUFFER_DESCRIPTOR_INFO_EXT; }
+template <> constexpr VkStructureType GetSType<VkImageDescriptorInfoEXT>(){ return VK_STRUCTURE_TYPE_IMAGE_DESCRIPTOR_INFO_EXT; }
+template <> constexpr VkStructureType GetSType<VkTensorViewCreateInfoARM>(){ return VK_STRUCTURE_TYPE_TENSOR_VIEW_CREATE_INFO_ARM; }
+template <> constexpr VkStructureType GetSType<VkResourceDescriptorInfoEXT>(){ return VK_STRUCTURE_TYPE_RESOURCE_DESCRIPTOR_INFO_EXT; }
+template <> constexpr VkStructureType GetSType<VkBindHeapInfoEXT>(){ return VK_STRUCTURE_TYPE_BIND_HEAP_INFO_EXT; }
+template <> constexpr VkStructureType GetSType<VkPushDataInfoEXT>(){ return VK_STRUCTURE_TYPE_PUSH_DATA_INFO_EXT; }
+template <> constexpr VkStructureType GetSType<VkDescriptorSetAndBindingMappingEXT>(){ return VK_STRUCTURE_TYPE_DESCRIPTOR_SET_AND_BINDING_MAPPING_EXT; }
+template <> constexpr VkStructureType GetSType<VkShaderDescriptorSetAndBindingMappingInfoEXT>(){ return VK_STRUCTURE_TYPE_SHADER_DESCRIPTOR_SET_AND_BINDING_MAPPING_INFO_EXT; }
+template <> constexpr VkStructureType GetSType<VkOpaqueCaptureDataCreateInfoEXT>(){ return VK_STRUCTURE_TYPE_OPAQUE_CAPTURE_DATA_CREATE_INFO_EXT; }
+template <> constexpr VkStructureType GetSType<VkPhysicalDeviceDescriptorHeapFeaturesEXT>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_FEATURES_EXT; }
+template <> constexpr VkStructureType GetSType<VkPhysicalDeviceDescriptorHeapPropertiesEXT>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_PROPERTIES_EXT; }
+template <> constexpr VkStructureType GetSType<VkCommandBufferInheritanceDescriptorHeapInfoEXT>(){ return VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_DESCRIPTOR_HEAP_INFO_EXT; }
+template <> constexpr VkStructureType GetSType<VkSamplerCustomBorderColorIndexCreateInfoEXT>(){ return VK_STRUCTURE_TYPE_SAMPLER_CUSTOM_BORDER_COLOR_INDEX_CREATE_INFO_EXT; }
+template <> constexpr VkStructureType GetSType<VkSamplerCustomBorderColorCreateInfoEXT>(){ return VK_STRUCTURE_TYPE_SAMPLER_CUSTOM_BORDER_COLOR_CREATE_INFO_EXT; }
+template <> constexpr VkStructureType GetSType<VkIndirectCommandsLayoutPushDataTokenNV>(){ return VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_PUSH_DATA_TOKEN_NV; }
+template <> constexpr VkStructureType GetSType<VkSubsampledImageFormatPropertiesEXT>(){ return VK_STRUCTURE_TYPE_SUBSAMPLED_IMAGE_FORMAT_PROPERTIES_EXT; }
+template <> constexpr VkStructureType GetSType<VkPhysicalDeviceDescriptorHeapTensorPropertiesARM>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_TENSOR_PROPERTIES_ARM; }
 template <> constexpr VkStructureType GetSType<VkAttachmentSampleCountInfoAMD>(){ return VK_STRUCTURE_TYPE_ATTACHMENT_SAMPLE_COUNT_INFO_AMD; }
 template <> constexpr VkStructureType GetSType<VkSampleLocationsInfoEXT>(){ return VK_STRUCTURE_TYPE_SAMPLE_LOCATIONS_INFO_EXT; }
 template <> constexpr VkStructureType GetSType<VkRenderPassSampleLocationsBeginInfoEXT>(){ return VK_STRUCTURE_TYPE_RENDER_PASS_SAMPLE_LOCATIONS_BEGIN_INFO_EXT; }
@@ -788,7 +807,6 @@ template <> constexpr VkStructureType GetSType<VkDepthBiasRepresentationInfoEXT>
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceDeviceMemoryReportFeaturesEXT>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_MEMORY_REPORT_FEATURES_EXT; }
 template <> constexpr VkStructureType GetSType<VkDeviceMemoryReportCallbackDataEXT>(){ return VK_STRUCTURE_TYPE_DEVICE_MEMORY_REPORT_CALLBACK_DATA_EXT; }
 template <> constexpr VkStructureType GetSType<VkDeviceDeviceMemoryReportCreateInfoEXT>(){ return VK_STRUCTURE_TYPE_DEVICE_DEVICE_MEMORY_REPORT_CREATE_INFO_EXT; }
-template <> constexpr VkStructureType GetSType<VkSamplerCustomBorderColorCreateInfoEXT>(){ return VK_STRUCTURE_TYPE_SAMPLER_CUSTOM_BORDER_COLOR_CREATE_INFO_EXT; }
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceCustomBorderColorPropertiesEXT>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUSTOM_BORDER_COLOR_PROPERTIES_EXT; }
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceCustomBorderColorFeaturesEXT>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUSTOM_BORDER_COLOR_FEATURES_EXT; }
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceTextureCompressionASTC3DFeaturesEXT>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TEXTURE_COMPRESSION_ASTC_3D_FEATURES_EXT; }
@@ -952,7 +970,6 @@ template <> constexpr VkStructureType GetSType<VkDirectDriverLoadingInfoLUNARG>(
 template <> constexpr VkStructureType GetSType<VkDirectDriverLoadingListLUNARG>(){ return VK_STRUCTURE_TYPE_DIRECT_DRIVER_LOADING_LIST_LUNARG; }
 template <> constexpr VkStructureType GetSType<VkTensorDescriptionARM>(){ return VK_STRUCTURE_TYPE_TENSOR_DESCRIPTION_ARM; }
 template <> constexpr VkStructureType GetSType<VkTensorCreateInfoARM>(){ return VK_STRUCTURE_TYPE_TENSOR_CREATE_INFO_ARM; }
-template <> constexpr VkStructureType GetSType<VkTensorViewCreateInfoARM>(){ return VK_STRUCTURE_TYPE_TENSOR_VIEW_CREATE_INFO_ARM; }
 template <> constexpr VkStructureType GetSType<VkTensorMemoryRequirementsInfoARM>(){ return VK_STRUCTURE_TYPE_TENSOR_MEMORY_REQUIREMENTS_INFO_ARM; }
 template <> constexpr VkStructureType GetSType<VkBindTensorMemoryInfoARM>(){ return VK_STRUCTURE_TYPE_BIND_TENSOR_MEMORY_INFO_ARM; }
 template <> constexpr VkStructureType GetSType<VkWriteDescriptorSetTensorARM>(){ return VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_TENSOR_ARM; }
@@ -1156,6 +1173,7 @@ template <> constexpr VkStructureType GetSType<VkCooperativeMatrixProperties2EXT
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceCooperativeMatrixInfo2EXT>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_INFO_2_EXT; }
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_MAINTENANCE_1_FEATURES_EXT; }
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SUBGROUP_PARTITIONED_FEATURES_EXT; }
+template <> constexpr VkStructureType GetSType<VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_LAYOUTS_FEATURES_ARM; }
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_OCP_MICROSCALING_TYPES_FEATURES_EXT; }
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceShaderMixedFloatDotProductFeaturesVALVE>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MIXED_FLOAT_DOT_PRODUCT_FEATURES_VALVE; }
 template <> constexpr VkStructureType GetSType<VkThrottleHintSubmitInfoSEC>(){ return VK_STRUCTURE_TYPE_THROTTLE_HINT_SUBMIT_INFO_SEC; }
@@ -1164,6 +1182,7 @@ template <> constexpr VkStructureType GetSType<VkPhysicalDeviceDataGraphNeuralAc
 template <> constexpr VkStructureType GetSType<VkDataGraphPipelineNeuralStatisticsCreateInfoARM>(){ return VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_NEURAL_STATISTICS_CREATE_INFO_ARM; }
 template <> constexpr VkStructureType GetSType<VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM>(){ return VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_SESSION_NEURAL_STATISTICS_CREATE_INFO_ARM; }
 template <> constexpr VkStructureType GetSType<VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT; }
+template <> constexpr VkStructureType GetSType<VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ADDRESS_BINDING_UNRESTRICTED_FEATURES_EXT; }
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceImageTilingControlFeaturesEXT>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_TILING_CONTROL_FEATURES_EXT; }
 template <> constexpr VkStructureType GetSType<VkImageTilingControlCreateInfoEXT>(){ return VK_STRUCTURE_TYPE_IMAGE_TILING_CONTROL_CREATE_INFO_EXT; }
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_DECODE_VECTOR_FEATURES_NV; }
@@ -1172,6 +1191,9 @@ template <> constexpr VkStructureType GetSType<VkPhysicalDeviceInfoPropertiesINT
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_ALLOCATION_ALIGNMENT_FEATURES_VALVE; }
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_ALLOCATION_ALIGNMENT_PROPERTIES_VALVE; }
 template <> constexpr VkStructureType GetSType<VkBufferDeviceAddressAlignmentAllocateInfoVALVE>(){ return VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE; }
+template <> constexpr VkStructureType GetSType<VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE; }
+template <> constexpr VkStructureType GetSType<VkHdrSmpteSt209450GOOGLE>(){ return VK_STRUCTURE_TYPE_HDR_SMPTE_ST_209450_GOOGLE; }
+template <> constexpr VkStructureType GetSType<VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE>(){ return VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_HDR_SMPTE_ST_209450_GOOGLE; }
 template <> constexpr VkStructureType GetSType<VkAccelerationStructureGeometryTrianglesDataKHR>(){ return VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_TRIANGLES_DATA_KHR; }
 template <> constexpr VkStructureType GetSType<VkAccelerationStructureGeometryAabbsDataKHR>(){ return VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_AABBS_DATA_KHR; }
 template <> constexpr VkStructureType GetSType<VkAccelerationStructureGeometryInstancesDataKHR>(){ return VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_INSTANCES_DATA_KHR; }

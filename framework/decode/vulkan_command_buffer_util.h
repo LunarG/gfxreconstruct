@@ -29,6 +29,7 @@
 #include "graphics/vulkan_injected_calls.h"
 #include "util/defines.h"
 
+#include <optional>
 #include <unordered_map>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
@@ -95,6 +96,9 @@ class VulkanCommandBufferAssociatedInfo
     VulkanCommandBufferAssociatedInfo& operator=(VulkanCommandBufferAssociatedInfo&&)      = default;
     ~VulkanCommandBufferAssociatedInfo()                                                   = default;
 
+    /// @return The original handle of the split info.
+    [[nodiscard]] VkCommandBuffer GetOriginalHandle() const { return original_handle_; }
+
     /// @brief Sets the handle of the command buffer info to the next associated handle.
     ///
     /// If no handle is free, the function allocates more. The new handle is not reset and
@@ -134,7 +138,7 @@ class VulkanCommandBufferAssociatedInfo
 /// earlier parts first, one queue submit for each part. An injected timeline semaphore
 /// keeps these submits in order. The reset, begin, and free entry points keep the split
 /// handles and the recorded state of the decoder consistent. Replay creates one instance
-/// of this class for each device (see VulkanPerDeviceCommandBufferUtils).
+/// of this class for each device (see VulkanReplayDeviceContext).
 class VulkanCommandBufferUtil
 {
   public:
@@ -192,11 +196,16 @@ class VulkanCommandBufferUtil
                                         const std::span<VkSubmitInfo2>             current_submits_span,
                                         const std::span<graphics::VulkanSemaphore> wait_semaphores = {});
 
+    /// @brief Removes any state associated with the command buffers allocated from the specified command pool.
+    /// The caller is responsible for freeing the command pool and its command buffers.
+    void DestroyCommandPool(const VulkanCommandPoolInfo* pool_info);
+
     /// @brief Removes the split state of command buffers that the application frees.
     ///
     /// When replay frees command buffers, call this function. The function clears the
     /// recorded state of each command buffer. If a command buffer was split, the function
     /// frees its associated handles and restores its original handle.
+    /// The caller is responsible for freeing the restored handle.
     /// @param command_pool Pool that owns the command buffers.
     /// @param command_buffer_ids Capture IDs of the command buffers.
     void FreeCommandBuffers(VkCommandPool command_pool, const std::span<const format::HandleId> command_buffer_ids);
@@ -232,6 +241,12 @@ class VulkanCommandBufferUtil
     std::vector<std::vector<VkCommandBuffer>>
     GetCommandBuffersFromSubmitInfos(const std::span<VkSubmitInfo2> submits_span);
 
+    /// @brief Removes any state associated with the command buffer ID.
+    /// @param command_buffer_id Command buffer ID whose split info should be removed.
+    /// @return The removed split info, or no value if the command buffer was not split.
+    ///         The caller decides whether to free its associated handles.
+    std::optional<VulkanCommandBufferAssociatedInfo> RemoveSplitInfo(format::HandleId command_buffer_id);
+
     /// Returns the split info of the command buffer. Creates it on first use.
     VulkanCommandBufferAssociatedInfo& GetOrCreateAssociatedInfo(format::HandleId command_buffer_id);
 
@@ -255,8 +270,6 @@ class VulkanCommandBufferUtil
 };
 
 /// One VulkanCommandBufferUtil for each device.
-using VulkanPerDeviceCommandBufferUtils = std::unordered_map<const VulkanDeviceInfo*, VulkanCommandBufferUtil>;
-
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)
 

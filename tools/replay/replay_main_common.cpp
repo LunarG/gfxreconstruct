@@ -27,6 +27,7 @@
 #include "decode/preload_file_processor.h"
 #include "graphics/frame_loop_info.h"
 #include "util/feature_module_registry.h"
+#include "util/input_file_store.h"
 #include "util/logging.h"
 #include "util/remote_channel.h"
 
@@ -37,6 +38,7 @@
 #include <limits>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
@@ -47,6 +49,7 @@ GFXRECON_BEGIN_NAMESPACE(replay)
 static const std::vector<std::unique_ptr<ReplayFeatureBase>>* g_loaded_features = nullptr;
 
 RemoteSetupResult SetupRemoteChannel(util::RemoteChannel&  channel,
+                                     util::InputFileStore& input_files,
                                      util::ArgumentParser& arg_parser,
                                      const std::string&    options,
                                      const std::string&    arguments)
@@ -73,10 +76,14 @@ RemoteSetupResult SetupRemoteChannel(util::RemoteChannel&  channel,
     }
 
     std::map<std::string, std::string> settings;
-    if (!channel.Handshake(settings))
+    if (!channel.Handshake(settings, input_files))
     {
+        input_files.Cleanup();
         return RemoteSetupResult::kFailed;
     }
+
+    // Before parsing the settings, so errors in them reach the controller that sent them.
+    util::RemoteChannel::SetActiveChannel(&channel);
 
     // Replace the local arguments with the settings provided by the controller.
     arg_parser = util::ArgumentParser(settings, options, arguments, kRemoteCaptureFileKey);
@@ -92,23 +99,34 @@ RemoteSetupResult SetupRemoteChannel(util::RemoteChannel&  channel,
 
         // Flushed here because a caller may exit() without unwinding, dropping the messages above unsent. Repeating
         // this in the caller's own shutdown is harmless.
-        ShutdownRemoteChannel(channel, false);
+        ShutdownRemoteChannel(channel, input_files, false);
         return RemoteSetupResult::kFailed;
     }
 
-    // Make the channel reachable process-wide, for components that cannot be handed a pointer to it.
-    util::RemoteChannel::SetActiveChannel(&channel);
+    // Point options at the files the controller pushed. Any other value stays a device path.
+    for (const char* argument : kRemoteInputFileArguments)
+    {
+        if (arg_parser.IsArgumentSet(argument))
+        {
+            const std::optional<std::string> path = input_files.Resolve(arg_parser.GetArgumentValue(argument));
+            if (path.has_value())
+            {
+                arg_parser.SetArgumentValue(argument, *path);
+            }
+        }
+    }
 
     return RemoteSetupResult::kConnected;
 }
 
-void ShutdownRemoteChannel(util::RemoteChannel& channel, bool success)
+void ShutdownRemoteChannel(util::RemoteChannel& channel, util::InputFileStore& input_files, bool success)
 {
     channel.LogSendQueueStats();
 
     // Unregister before notifying the controller that replay is complete, so nothing reaches it after "done".
     util::RemoteChannel::SetActiveChannel(nullptr);
     channel.SendDone(success);
+    input_files.Cleanup();
 }
 
 void LoadFeatures(std::vector<std::unique_ptr<ReplayFeatureBase>>& features)
@@ -152,7 +170,8 @@ bool RunReplay(std::unique_ptr<decode::FileProcessor>&                          
                std::vector<std::unique_ptr<ReplayFeatureBase>>&                                 features,
                util::ArgumentParser&                                                            arg_parser,
                const std::string&                                                               filename,
-               std::function<std::shared_ptr<application::Application>(decode::FileProcessor*)> make_application)
+               std::function<std::shared_ptr<application::Application>(decode::FileProcessor*)> make_application,
+               util::RemoteChannel*                                                             remote_channel)
 {
     uint32_t loop_frame        = 0;
     uint32_t loop_count        = graphics::FrameLoopInfo::INFINITE_ITERATIONS;
@@ -285,9 +304,13 @@ bool RunReplay(std::unique_ptr<decode::FileProcessor>&                          
 
     application->SetFpsInfo(&fps_info);
     application->SetAsyncProcessing(arg_parser.IsOptionSet(kAsyncProcessingOption));
+    application->SetRemoteChannel(remote_channel);
 
     fps_info.BeginFile();
     application->Run();
+
+    // Nobody receives "done" once the controller has gone, but the exit code still reports the abandoned session.
+    const bool controller_closed = (remote_channel != nullptr) && remote_channel->IsControllerClosed();
 
     // Add one so that it matches the trim range frame number semantic.
     fps_info.EndFile(file_processor_out->GetCurrentFrameNumber() + 1);
@@ -322,7 +345,7 @@ bool RunReplay(std::unique_ptr<decode::FileProcessor>&                          
         feature->Destroy();
     }
 
-    return true;
+    return !controller_closed;
 }
 
 GFXRECON_END_NAMESPACE(replay)

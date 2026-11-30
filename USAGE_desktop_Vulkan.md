@@ -735,10 +735,11 @@ Optional arguments:
                         unspecified screenshots will use the swapchain images
                         dimensions. If --screenshot-scale is also specified then
                         this option is ignored.
-  --screenshot-results  Write a JSON file next to the screenshots, named after
-                        the screenshot prefix, that records for each requested
-                        frame which files were written and why any image was
-                        skipped.
+  --screenshot-results  Write a JSON file next to the screenshots of each
+                        requested frame, named like the frame's screenshots,
+                        that records which files were written and why any
+                        image was skipped, plus a summary over all frames
+                        named after the screenshot prefix.
   --capture             Capture the replaying GFXR file. Capture uses the same log
                         options as replay. All other capture option behavior and
                         usage is the same as when capturing with the GFXR layer. The
@@ -805,13 +806,14 @@ Optional arguments:
                                         capture directly on the swapchain setup for replay.
                             offscreen   Disable creating swapchains, surfaces
                                         and windows. To see rendering, add the --screenshots option.
-  --present-mode <mode> Set swapchain's VkPresentModeKHR.
-                        Available modes are:
-                            capture: Present mode used at capture time.
-                            immediate: VK_PRESENT_MODE_IMMEDIATE_KHR
-                            mailbox: VK_PRESENT_MODE_MAILBOX_KHR
-                            fifo: VK_PRESENT_MODE_FIFO_KHR
-                            fifo_relaxed: VK_PRESENT_MODE_FIFO_RELAXED_KHR
+  --present-mode <mode> Set the VkPresentModeKHR of the swapchain. VK_PRESENT_MODE_FIFO_KHR is
+                        used if the selected present mode is not available on the replay
+                        device. Available present modes:
+                            capture       The present mode used at capture time. (default)
+                            immediate     VK_PRESENT_MODE_IMMEDIATE_KHR
+                            mailbox       VK_PRESENT_MODE_MAILBOX_KHR
+                            fifo          VK_PRESENT_MODE_FIFO_KHR
+                            fifo_relaxed  VK_PRESENT_MODE_FIFO_RELAXED_KHR
   --present-override <debug-name>
                         Additionally present an image identified by a substring
                         match against its VK_EXT_debug_utils object name
@@ -1110,6 +1112,10 @@ option is joined to its value with `=` and the capture file is named by the
 `capture_file` key instead of being positional. Leading dashes are optional.
 Replay rejects any key it does not recognize and names it in the error.
 
+The controller pushes the files named by `--dump-resources`,
+`--frame-warm-up-spirv` and `--load-pipeline-cache` when they exist on its
+machine, so they do not have to exist on the replay machine.
+
 Output produced during replay — screenshots and their `--screenshot-results`
 JSON, and dump-resources buffers and images — streams to the controller and is
 written under its `--output-dir` instead of to local disk. Some output is not yet streamed and is still written
@@ -1238,12 +1244,24 @@ buffer and image objects that were initialized in the state snapshot, but
 were not used by any submitted command buffer, and generate a new capture
 file that omits the data for these unused buffer and image objects.
 
+The tool also detects resources that alias the same device memory and records
+them in a `ResourceAliasingGroupsCommand` meta-data block. Under `-m rebind`,
+where replay places resources itself, replay reads the block and reserves one
+shared allocation per group before the first member of that group binds. Every
+member is then placed correctly whatever order the members bind in. A replay
+tool that does not recognize the block skips it.
+
+The pass runs by default. Pass `--no-aliasing-metadata` to leave the block out.
+A block already in the input is always removed, so re-optimizing a file never
+keeps more than one per device.
+
 ```text
 gfxrecon-optimize - Remove unused resource initialization data from trimmed
-                    GFXReconstruct capture files.
+                    GFXReconstruct capture files, and record the memory
+                    aliasing groups found in them.
 
 Usage:
-  gfxrecon-optimize [-h | --help] [--version] <input-file> <output-file>
+  gfxrecon-optimize [-h | --help] [--version] [--no-aliasing-metadata] <input-file> <output-file>
 
 Required arguments:
   <input-file>          The trimmed GFXReconstruct capture file to be
@@ -1254,6 +1272,12 @@ Required arguments:
 Optional arguments:
   -h                    Print usage information and exit (same as --help).
   --version             Print version information and exit.
+  --no-aliasing-metadata
+                        Do not detect aliased resources and do not write the
+                        resource aliasing groups meta-data block, and remove
+                        one the input already has. Replay then places aliased
+                        resources one bind at a time, as it does for a capture
+                        this tool has not seen.
 ```
 
 ### JSON Lines Conversion

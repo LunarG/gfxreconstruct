@@ -42,8 +42,15 @@
 #include "util/platform.h"
 
 #include <cassert>
+#include <cerrno>
 #include <cstdlib>
 #include <unordered_map>
+
+#if defined(__unix__) || defined(__APPLE__)
+#include <fcntl.h>
+#include <sys/file.h>
+#include <unistd.h>
+#endif
 
 #if defined(__unix__)
 extern char** environ;
@@ -120,7 +127,7 @@ void CommonCaptureManager::ClearUniqueIds()
 }
 
 CommonCaptureManager::CommonCaptureManager() :
-    force_file_flush_(false), timestamp_filename_(true),
+    capture_file_api_family_(format::ApiFamilyId::ApiFamily_None), force_file_flush_(false), timestamp_filename_(true),
     memory_tracking_mode_(CaptureSettings::MemoryTrackingMode::kPageGuard), page_guard_align_buffer_sizes_(false),
     page_guard_track_ahb_memory_(false), page_guard_unblock_sigsegv_(false), page_guard_signal_handler_watcher_(false),
     page_guard_memory_mode_(kMemoryModeShadowInternal), page_guard_external_memory_(false), trim_enabled_(false),
@@ -140,6 +147,10 @@ CommonCaptureManager::~CommonCaptureManager()
     {
         util::PageGuardManager::Destroy();
     }
+
+    file_stream_ = nullptr;
+    UnlockOutputFile(&capture_lock_fd_);
+    UnlockOutputFile(&asset_lock_fd_);
 
     util::Log::Release();
 }
@@ -625,11 +636,6 @@ bool CommonCaptureManager::Initialize(format::ApiFamilyId                   api_
     else
     {
         capture_mode_ = kModeDisabled;
-    }
-
-    if (success)
-    {
-        command_writer_ = std::make_unique<CommandWriter>(GetThreadData(), file_stream_.get(), compressor_.get());
     }
 
     return success;
@@ -1247,6 +1253,8 @@ std::unique_ptr<util::FileOutputStream> CommonCaptureManager::CreateAssetFile()
         {
             asset_file_name_ = util::filepath::GenerateTimestampedFilename(asset_file_name_);
         }
+
+        asset_lock_fd_ = LockOutputFile(&asset_file_name_);
     }
 
     std::unique_ptr<util::FileOutputStream> asset_file_stream =
@@ -1271,6 +1279,70 @@ std::string CommonCaptureManager::CreateAssetFilename(const std::string& base_fi
     return asset_filename;
 }
 
+#if defined(__unix__) || defined(__APPLE__)
+// Returns an fd holding the lock on filename, or -1 with *busy set when another process holds it. Any other failure
+// also returns -1: the normal open of the file then reports it.
+static int TryLockFile(const std::string& filename, bool* busy)
+{
+    *busy  = false;
+    int fd = open(filename.c_str(), O_WRONLY | O_CREAT | O_CLOEXEC, 0666);
+    if ((fd != -1) && (flock(fd, LOCK_EX | LOCK_NB) != 0))
+    {
+        const int error = errno;
+        *busy           = (error == EWOULDBLOCK);
+        if (!*busy)
+        {
+            GFXRECON_LOG_WARNING("Cannot lock %s (errno %d: %s); other processes writing to the same name are not "
+                                 "detected",
+                                 filename.c_str(),
+                                 error,
+                                 strerror(error));
+        }
+        close(fd);
+        fd = -1;
+    }
+    return fd;
+}
+#endif
+
+// Locks filename against other processes, appending _pid<pid> to it if another process holds the lock.
+int CommonCaptureManager::LockOutputFile(std::string* filename)
+{
+#if defined(__unix__) || defined(__APPLE__)
+    bool busy;
+    int  fd = TryLockFile(*filename, &busy);
+    if (busy)
+    {
+        const std::string locked_filename = *filename;
+        *filename = util::filepath::InsertFilenamePostfix(*filename, "_pid" + std::to_string(getpid()));
+        GFXRECON_LOG_WARNING(
+            "%s is being written by another process; using %s instead", locked_filename.c_str(), filename->c_str());
+        fd = TryLockFile(*filename, &busy);
+        if (busy)
+        {
+            GFXRECON_LOG_WARNING("%s is also locked; its contents may be overwritten", filename->c_str());
+        }
+    }
+    return fd;
+#else
+    GFXRECON_UNREFERENCED_PARAMETER(filename);
+    return -1;
+#endif
+}
+
+void CommonCaptureManager::UnlockOutputFile(int* fd)
+{
+#if defined(__unix__) || defined(__APPLE__)
+    if (*fd != -1)
+    {
+        close(*fd);
+        *fd = -1;
+    }
+#else
+    GFXRECON_UNREFERENCED_PARAMETER(fd);
+#endif
+}
+
 bool CommonCaptureManager::CreateCaptureFile(format::ApiFamilyId api_family, const std::string& base_filename)
 {
     bool success = true;
@@ -1285,6 +1357,10 @@ bool CommonCaptureManager::CreateCaptureFile(format::ApiFamilyId api_family, con
         capture_filename_ = util::filepath::GenerateTimestampedFilename(capture_filename_);
     }
 
+    // flock locks the open file description, so the lock holds while the stream opens the file a second time.
+    UnlockOutputFile(&capture_lock_fd_);
+    capture_lock_fd_ = LockOutputFile(&capture_filename_);
+
     file_stream_ = std::make_unique<CaptureFileOutputStream>(this, capture_filename_, kFileStreamBufferSize);
 
     if (file_stream_->IsValid())
@@ -1293,6 +1369,7 @@ bool CommonCaptureManager::CreateCaptureFile(format::ApiFamilyId api_family, con
         WriteFileHeader();
 
         WriteExeFileInfo(api_family, info);
+        capture_file_api_family_ = api_family;
 
         // Save parameters of the capture in an annotation.
         std::string operation_annotation = "{\n"
@@ -1359,7 +1436,8 @@ bool CommonCaptureManager::CreateCaptureFile(format::ApiFamilyId api_family, con
     else
     {
         file_stream_ = nullptr;
-        success      = false;
+        UnlockOutputFile(&capture_lock_fd_);
+        success = false;
     }
 
     return success;
@@ -1386,6 +1464,10 @@ void CommonCaptureManager::ActivateTrimming(std::shared_lock<ApiCallMutexT>& cur
 
         auto* thread_data = GetThreadData();
         GFXRECON_ASSERT(thread_data != nullptr);
+
+        // Files without trim state always start at queue submission 0, so they need no block.
+        WriteCaptureStartQueueSubmitIndex(capture_file_api_family_);
+
         if (use_asset_file_)
         {
             std::unique_ptr<util::FileOutputStream> asset_file_stream = CreateAssetFile();
@@ -1432,6 +1514,7 @@ void CommonCaptureManager::DeactivateTrimming(std::shared_lock<ApiCallMutexT>& c
         assert(file_stream_);
         file_stream_->Flush();
         file_stream_ = nullptr;
+        UnlockOutputFile(&capture_lock_fd_);
     }
 
     if (has_shared_lock)
@@ -1505,6 +1588,21 @@ void CommonCaptureManager::WriteExeFileInfo(format::ApiFamilyId                 
     exe_info_header.thread_id = thread_data->thread_id_;
 
     WriteToFile(&exe_info_header, sizeof(exe_info_header));
+}
+
+void CommonCaptureManager::WriteCaptureStartQueueSubmitIndex(format::ApiFamilyId api_family)
+{
+    auto                                        thread_data = GetThreadData();
+    format::CaptureStartQueueSubmitIndexCommand command     = {};
+
+    command.meta_header.block_header.type = format::BlockType::kMetaDataBlock;
+    command.meta_header.block_header.size = format::GetMetaDataBlockBaseSize(command);
+    command.meta_header.meta_data_id =
+        format::MakeMetaDataId(api_family, format::MetaDataType::kCaptureStartQueueSubmitIndexCommand);
+    command.thread_id          = thread_data->thread_id_;
+    command.queue_submit_index = queue_submit_count_;
+
+    WriteToFile(&command, sizeof(command));
 }
 
 void CommonCaptureManager::ForcedWriteAnnotation(const format::AnnotationType type, const char* label, const char* data)

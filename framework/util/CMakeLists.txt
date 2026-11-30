@@ -73,6 +73,8 @@ target_sources(gfxrecon_util
                     ${CMAKE_CURRENT_LIST_DIR}/hybrid_linear_allocator.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/image_writer.h
                     ${CMAKE_CURRENT_LIST_DIR}/image_writer.cpp
+                    ${CMAKE_CURRENT_LIST_DIR}/input_file_store.h
+                    ${CMAKE_CURRENT_LIST_DIR}/input_file_store.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/json_util.h
                     ${CMAKE_CURRENT_LIST_DIR}/json_util.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/keyboard.h
@@ -128,6 +130,7 @@ target_sources(gfxrecon_util
                     $<$<BOOL:${BUILD_LAUNCHER_AND_INTERCEPTOR}>:${CMAKE_CURRENT_LIST_DIR}/interception/create_process.h>
                     $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/gpu_va_range.h>
                     $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/gpu_va_range.cpp>
+                    $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_guids.cpp>
                     ${CMAKE_CURRENT_LIST_DIR}/strings.h
                     ${CMAKE_CURRENT_LIST_DIR}/strings.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/to_string.h
@@ -193,8 +196,7 @@ if (UNIX AND NOT APPLE AND NOT ANDROID)
 endif()
 
 if (APPLE)
-    find_library(COREGRAPHICS_LIBRARY CoreGraphics)
-    target_link_libraries(gfxrecon_util ${COREGRAPHICS_LIBRARY})
+    target_link_libraries(gfxrecon_util "-framework CoreGraphics")
 endif()
 
 if (XCB_LIBRARY)

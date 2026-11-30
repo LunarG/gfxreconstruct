@@ -203,6 +203,9 @@ class VulkanDecoderBase : public ApiDecoder
 
     virtual void DispatchExeFileInfo(format::ThreadId thread_id, const format::ExeFileInfoBlock& info) override;
 
+    virtual void DispatchCaptureStartQueueSubmitIndexCommand(format::ThreadId thread_id,
+                                                             uint64_t         queue_submit_index) override;
+
     virtual void DispatchSetEnvironmentVariablesCommand(const format::SetEnvironmentVariablesCommand& header,
                                                         const char* env_string) override;
 
@@ -218,6 +221,8 @@ class VulkanDecoderBase : public ApiDecoder
 
     void DispatchVulkanAccelerationStructuresWritePropertiesMetaCommand(const uint8_t* parameter_buffer,
                                                                         size_t         buffer_size) override;
+
+    void DispatchResourceAliasingGroupsCommand(const uint8_t* parameter_buffer, size_t buffer_size) override;
 
     virtual void DispatchExecuteBlocksFromFile(format::ThreadId   thread_id,
                                                uint32_t           n_blocks,

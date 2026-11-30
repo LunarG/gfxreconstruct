@@ -53,9 +53,9 @@ class VulkanReplayDumpResources : public VulkanReplayDumpResourcesBase
   public:
     VulkanReplayDumpResources(const VulkanReplayOptions& options,
                               CommonObjectInfoTable* object_info_table,
-                              const VulkanPerDeviceAddressTrackers& address_trackers,
+                              const VulkanPerDeviceContexts& device_contexts,
                               const graphics::InstanceDispatchTablesMap& instance_tables,
-                              const graphics::DeviceDispatchTablesMap& device_tables) : VulkanReplayDumpResourcesBase(options, object_info_table, address_trackers, instance_tables, device_tables) { }
+                              const graphics::DeviceDispatchTablesMap& device_tables) : VulkanReplayDumpResourcesBase(options, object_info_table, device_contexts, instance_tables, device_tables) { }
 
     ~VulkanReplayDumpResources() { }
 
@@ -1397,6 +1397,24 @@ void Process_vkCmdCopyGpaSessionResultsAMD(
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
     VkGpaSessionAMD                             gpaSession);
+
+void Process_vkCmdBindSamplerHeapEXT(
+    const ApiCallInfo&                          call_info,
+    const graphics::VulkanInjectedDeviceCalls&  device_table,
+    VkCommandBuffer                             commandBuffer,
+    const VkBindHeapInfoEXT*                    pBindInfo);
+
+void Process_vkCmdBindResourceHeapEXT(
+    const ApiCallInfo&                          call_info,
+    const graphics::VulkanInjectedDeviceCalls&  device_table,
+    VkCommandBuffer                             commandBuffer,
+    const VkBindHeapInfoEXT*                    pBindInfo);
+
+void Process_vkCmdPushDataEXT(
+    const ApiCallInfo&                          call_info,
+    const graphics::VulkanInjectedDeviceCalls&  device_table,
+    VkCommandBuffer                             commandBuffer,
+    const VkPushDataInfoEXT*                    pPushDataInfo);
 
 void Process_vkCmdSetSampleLocationsEXT(
     const ApiCallInfo&                          call_info,

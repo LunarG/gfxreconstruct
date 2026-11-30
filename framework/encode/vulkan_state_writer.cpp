@@ -30,6 +30,7 @@
 #include "encode/vulkan_capture_common.h"
 #include "format/format.h"
 #include "format/format_util.h"
+#include "util/callbacks.h"
 #include "util/logging.h"
 #include "util/to_string.h"
 #include "custom_vulkan_array_size_2d.h"
@@ -114,6 +115,9 @@ VulkanStateWriter::VulkanStateWriter(
 
 uint64_t VulkanStateWriter::WriteAssets(const VulkanStateTable& state_table)
 {
+    // The driver calls of the state writer are not calls of the application.
+    util::MarkInjectedCommandsHelper injected_commands_scope;
+
     blocks_written_ = 0;
 
     WriteResourceMemoryState(state_table, false);
@@ -124,6 +128,9 @@ uint64_t VulkanStateWriter::WriteAssets(const VulkanStateTable& state_table)
 
 uint64_t VulkanStateWriter::WriteState(const VulkanStateTable& state_table, uint64_t frame_number)
 {
+    // The driver calls of the state writer are not calls of the application.
+    util::MarkInjectedCommandsHelper injected_commands_scope;
+
     // clang-format off
     blocks_written_ = 0;
 
@@ -319,6 +326,19 @@ void VulkanStateWriter::WriteDeviceState(const VulkanStateTable& state_table)
         if (result != VK_SUCCESS)
         {
             GFXRECON_LOG_WARNING("Device wait idle failed during state snapshot generation");
+        }
+
+        // Register custom border colors at their captured index, before samplers and descriptors use them.
+        for (const auto& [index, border_color] : wrapper->custom_border_colors)
+        {
+            encoder_.EncodeHandleIdValue(wrapper->handle_id);
+            EncodeStructPtr(&encoder_, &border_color);
+            encoder_.EncodeUInt32Value(VK_TRUE);
+            encoder_.EncodeUInt32Ptr(&index);
+            encoder_.EncodeEnumValue(VK_SUCCESS);
+
+            WriteFunctionCall(format::ApiCallId::ApiCall_vkRegisterCustomBorderColorEXT, &parameter_stream_);
+            parameter_stream_.Clear();
         }
     });
 }

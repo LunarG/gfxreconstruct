@@ -27,6 +27,7 @@
 
 #include "util/defines.h"
 #include "format/format.h"
+#include "decode/vulkan_resource_aliasing_groups.h"
 #include "generated/generated_vulkan_struct_decoders.h"
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
@@ -38,6 +39,7 @@ class MetadataConsumerBase
 {
   public:
     virtual void Process_ExeFileInfo(const util::filepath::FileInfo& info_record) {}
+    virtual void ProcessCaptureStartQueueSubmitIndexCommand(uint64_t queue_submit_index) {}
     virtual void ProcessDisplayMessageCommand(const std::string& message) {}
     virtual void ProcessFillMemoryCommand(uint64_t memory_id, uint64_t offset, uint64_t size, const uint8_t* data) {}
     virtual void
@@ -140,6 +142,10 @@ class MetadataConsumerBase
     virtual void ProcessVulkanWriteAccelerationStructuresPropertiesCommand(format::HandleId device_id,
                                                                            VkQueryType      query_type,
                                                                            format::HandleId acceleration_structure_id)
+    {}
+
+    virtual void ProcessResourceAliasingGroupsCommand(format::HandleId                          device_id,
+                                                      const std::vector<ResourceAliasingGroup>& groups)
     {}
 
     virtual void ProcessViewRelativeLocation(format::ThreadId thread_id, const format::ViewRelativeLocation& location) {

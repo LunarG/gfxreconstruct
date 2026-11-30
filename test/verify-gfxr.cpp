@@ -78,9 +78,7 @@ static const char* CONVERT_FILENAME = "gfxrecon-convert.exe";
 static const char* REPLAY_FILENAME  = "gfxrecon-replay.exe";
 #endif
 
-// Gets the name of the test app combined with the test suite running it. This allows the same app to be used in
-// different test cases, as otherwise there might be conflicts with the same trace file.
-static std::string capture_file_name(const char* test_name)
+std::string test_file_name(const char* test_name)
 {
     const auto* test_info = ::testing::UnitTest::GetInstance()->current_test_info();
     if (test_info == nullptr)
@@ -104,6 +102,7 @@ struct Paths
     std::filesystem::path app_json_path;
     std::filesystem::path known_good_json_path;
 
+    std::filesystem::path produced_capture_path;
     std::filesystem::path capture_trimming_path{ base_path };
     std::filesystem::path known_good_trimming_path{ base_path };
     std::filesystem::path app_trimming_json_path;
@@ -150,7 +149,7 @@ struct Paths
             trimming_suffix = "_trim_trigger";
         }
 
-        capture_trimming_path.append(capture_file_name(test_name) + trimming_suffix + ".gfxr");
+        capture_trimming_path.append(test_file_name(test_name) + trimming_suffix + ".gfxr");
 
         std::string known_good_trimming_file = test_name + trimming_suffix;
         known_good_trimming_file += ".gfxr";
@@ -183,7 +182,7 @@ struct Paths
         convert_path.append(CONVERT_FILENAME);
         replay_path.append(REPLAY_FILENAME);
 
-        capture_path.append(capture_file_name(test_name) + std::string(".gfxr"));
+        capture_path.append(test_file_name(test_name) + std::string(".gfxr"));
 
         known_good_path.append("known_good");
         known_good_path.append(test_name + std::string(".gfxr"));
@@ -197,6 +196,11 @@ struct Paths
         if (trimming_frames != nullptr || trigger_trimming)
         {
             trimming_paths(test_name, trimming_frames, trigger_trimming);
+            produced_capture_path = capture_trimming_path;
+        }
+        else
+        {
+            produced_capture_path = capture_path;
         }
     }
 };
@@ -366,43 +370,57 @@ void verify_gfxr(const char* test_name, const char* trimming_frames, bool trigge
     }
 }
 
-static void run_capture_app(EnvironmentVariables& env_vars, const Paths& paths, const char* test_name)
+static void
+run_capture_app(EnvironmentVariables& env_vars, const Paths& paths, const char* test_name, const char* trimming_frames)
 {
     bool working_directory_exists = std::filesystem::exists(paths.working_directory);
     ASSERT_TRUE(working_directory_exists) << "working directory does not exist: " << paths.working_directory;
 
     // Remove stale captures so a failure to produce a capture file assume the stale capture was the one produced.
     std::error_code remove_error;
-    std::filesystem::remove(paths.capture_path, remove_error);
-    ASSERT_FALSE(remove_error) << "could not remove stale capture file: " << paths.capture_path << " - "
+    std::filesystem::remove(paths.produced_capture_path, remove_error);
+    ASSERT_FALSE(remove_error) << "could not remove stale capture file: " << paths.produced_capture_path << " - "
                                << remove_error.message();
 
     // Run the app with capture enabled to produce the gfxr to replay.
     env_vars.SetEnv("GFXRECON_CAPTURE_FILE", paths.capture_path.string().c_str());
+    if (trimming_frames != nullptr)
+    {
+        env_vars.SetEnv("GFXRECON_CAPTURE_FRAMES", trimming_frames);
+    }
+
     auto result = run_command(paths.working_directory, paths.full_executable_path, { test_name });
+
+    if (trimming_frames != nullptr)
+    {
+        // Unset the range right away: a replay that ran with it still set would trim its own recapture too.
+        env_vars.UnsetEnv("GFXRECON_CAPTURE_FRAMES");
+    }
+
     ASSERT_EQ(result, 0) << "capture command failed " << paths.full_executable_path << " " << test_name << " in path "
                          << paths.working_directory;
 
-    ASSERT_TRUE(std::filesystem::exists(paths.capture_path)) << "capture file was not produced: " << paths.capture_path;
+    ASSERT_TRUE(std::filesystem::exists(paths.produced_capture_path))
+        << "capture file was not produced: " << paths.produced_capture_path;
 }
 
 static void run_replay(const Paths& paths, const std::vector<std::string>& extra_replay_args)
 {
     std::vector<std::string> replay_args = { "--swapchain", "offscreen" };
     replay_args.insert(replay_args.end(), extra_replay_args.begin(), extra_replay_args.end());
-    replay_args.push_back(paths.capture_path.string());
+    replay_args.push_back(paths.produced_capture_path.string());
 
     auto result = run_command(paths.base_path, paths.replay_path, replay_args);
-    ASSERT_EQ(result, 0) << "replay command failed " << paths.replay_path << " for capture " << paths.capture_path
-                         << " in path " << paths.base_path;
+    ASSERT_EQ(result, 0) << "replay command failed " << paths.replay_path << " for capture "
+                         << paths.produced_capture_path << " in path " << paths.base_path;
 }
 
-void capture_and_replay(const char* test_name, std::vector<std::string> extra_replay_args)
+void capture_and_replay(const char* test_name, std::vector<std::string> extra_replay_args, const char* trimming_frames)
 {
     EnvironmentVariables env_vars;
-    Paths                paths{ test_name, nullptr, false };
+    Paths                paths{ test_name, trimming_frames, false };
 
-    ASSERT_NO_FATAL_FAILURE(run_capture_app(env_vars, paths, test_name));
+    ASSERT_NO_FATAL_FAILURE(run_capture_app(env_vars, paths, test_name, trimming_frames));
 
     // The gfxreconstruct capture layer is still enabled in the environment, so point GFXRECON_CAPTURE_FILE at a
     // throwaway path for the replay step. This keeps the layer (if it loads during replay) from re-capturing over the
@@ -476,7 +494,7 @@ void capture_app(const char* test_name)
     EnvironmentVariables env_vars;
     Paths                paths{ test_name, nullptr, false };
 
-    ASSERT_NO_FATAL_FAILURE(run_capture_app(env_vars, paths, test_name));
+    ASSERT_NO_FATAL_FAILURE(run_capture_app(env_vars, paths, test_name, nullptr));
 }
 
 static void replay_and_convert_recapture(const char*                     test_name,
@@ -616,15 +634,27 @@ void replay_and_record_draw_states(const char*                 test_name,
     ASSERT_NO_FATAL_FAILURE(record_draw_states_in_json(recapture_json_path, draw_states));
 }
 
-// Keeps every block of a screenshot results json but the header: its versions, capture path and options differ
-// between builds and machines, while the frame blocks and the summary are what the test checks.
+// Keeps everything in a screenshot results json but the header: its versions, capture path and options differ
+// between builds and machines, while the frame records and the summary are what the test checks.
 static bool clean_screenshot_json(int depth, nlohmann::json::parse_event_t event, nlohmann::json& parsed)
 {
-    if (event == nlohmann::json::parse_event_t::object_end && depth == 1 && parsed.contains("header"))
+    return !(event == nlohmann::json::parse_event_t::key && depth == 1 && parsed == "header");
+}
+
+// The names of the screenshot results json files in directory: the summary "<prefix>.json" and one
+// "<prefix>_frame_<n>.json" for each frame.
+static std::set<std::string> screenshot_json_names(const std::filesystem::path& directory, const std::string& prefix)
+{
+    std::set<std::string> names;
+    for (const auto& entry : std::filesystem::directory_iterator{ directory })
     {
-        return false;
+        const std::string name = entry.path().filename().string();
+        if (entry.is_regular_file() && (name.rfind(prefix, 0) == 0) && (entry.path().extension() == ".json"))
+        {
+            names.insert(name);
+        }
     }
-    return true;
+    return names;
 }
 
 void capture_and_verify_screenshots(const char* test_name, std::vector<std::string> screenshot_args)
@@ -650,14 +680,28 @@ void capture_and_verify_screenshots(const char* test_name, std::vector<std::stri
     replay_capture_path.append(test_name + std::string("_replay.gfxr"));
     env_vars.SetEnv("GFXRECON_CAPTURE_FILE", replay_capture_path.string().c_str());
 
-    // The screenshots and the results json carry this prefix and land in the test directory, where replay runs. With
-    // no --screenshot-dir the file names in the json hold no path separator, so they match on every platform.
-    const std::string     prefix = test_name + std::string("-screenshots");
-    std::filesystem::path result_json_path{ paths.base_path };
-    result_json_path.append(prefix + ".json");
+    // The screenshots and the results json files carry this prefix and land in the test directory, where replay runs.
+    // With no --screenshot-dir the file names in the json hold no path separator, so they match on every platform.
+    const std::string prefix = test_name + std::string("-screenshots");
 
-    // A replay that fails to write the json must not pass against the file of an earlier run.
-    std::filesystem::remove(result_json_path);
+    // The reference is a directory holding the files replay is expected to write, under the names it gives them.
+    std::filesystem::path reference_dir{ paths.base_path };
+    reference_dir.append("known_good");
+    reference_dir.append("screenshots");
+    reference_dir.append(test_name);
+    ASSERT_TRUE(std::filesystem::is_directory(reference_dir))
+        << "reference screenshot results directory is missing: " << reference_dir;
+
+    const std::set<std::string> reference_names = screenshot_json_names(reference_dir, prefix);
+    ASSERT_FALSE(reference_names.empty()) << "no reference screenshot results json in " << reference_dir;
+
+    // A replay that fails to write a json must not pass against the file of an earlier run.
+    for (const std::string& name : screenshot_json_names(paths.base_path, prefix))
+    {
+        std::filesystem::path stale_path{ paths.base_path };
+        stale_path.append(name);
+        std::filesystem::remove(stale_path);
+    }
 
     std::vector<std::string> replay_args = {
         "--swapchain", "offscreen", "--screenshot-prefix", prefix, "--screenshot-results"
@@ -669,32 +713,43 @@ void capture_and_verify_screenshots(const char* test_name, std::vector<std::stri
     ASSERT_EQ(result, 0) << "replay command failed " << paths.replay_path << " for capture " << paths.capture_path
                          << " in path " << paths.base_path;
 
-    std::ifstream result_file{ result_json_path };
-    ASSERT_TRUE(result_file.is_open()) << "screenshot results json: " << result_json_path << " would not open";
-    auto result_json = nlohmann::json::parse(result_file, clean_screenshot_json);
-
-    std::filesystem::path reference_json_path{ paths.base_path };
-    reference_json_path.append("known_good");
-    reference_json_path.append("screenshots");
-    reference_json_path.append(test_name + std::string(".json"));
-
-    std::ifstream reference_file{ reference_json_path };
-    ASSERT_TRUE(reference_file.is_open())
-        << "reference screenshot results json: " << reference_json_path << " would not open";
-    auto reference_json = nlohmann::json::parse(reference_file, clean_screenshot_json);
-
-    auto diff = nlohmann::json::diff(reference_json, result_json);
-    ASSERT_EQ(diff.size(), 0) << std::setw(4) << diff;
-
-    // Every output the json reports as written must be on disk.
-    for (const auto& block : result_json)
+    // Replay must write a json for each frame the reference has, and no other.
+    const std::set<std::string> result_names = screenshot_json_names(paths.base_path, prefix);
+    for (const std::string& name : reference_names)
     {
-        if (!block.contains("outputs"))
+        EXPECT_TRUE(result_names.count(name) != 0) << "screenshot results json was not written: " << name;
+    }
+    for (const std::string& name : result_names)
+    {
+        EXPECT_TRUE(reference_names.count(name) != 0) << "unexpected screenshot results json: " << name;
+    }
+    ASSERT_EQ(result_names, reference_names);
+
+    for (const std::string& name : reference_names)
+    {
+        std::filesystem::path result_json_path{ paths.base_path };
+        result_json_path.append(name);
+        std::ifstream result_file{ result_json_path };
+        ASSERT_TRUE(result_file.is_open()) << "screenshot results json: " << result_json_path << " would not open";
+        auto result_json = nlohmann::json::parse(result_file, clean_screenshot_json);
+
+        std::filesystem::path reference_json_path{ reference_dir };
+        reference_json_path.append(name);
+        std::ifstream reference_file{ reference_json_path };
+        ASSERT_TRUE(reference_file.is_open())
+            << "reference screenshot results json: " << reference_json_path << " would not open";
+        auto reference_json = nlohmann::json::parse(reference_file, clean_screenshot_json);
+
+        auto diff = nlohmann::json::diff(reference_json, result_json);
+        ASSERT_EQ(diff.size(), 0) << name << ": " << std::setw(4) << diff;
+
+        // Every output a frame record reports as written must be on disk. The summary has no outputs.
+        if (!result_json.contains("outputs"))
         {
             continue;
         }
 
-        for (const auto& output : block["outputs"])
+        for (const auto& output : result_json["outputs"])
         {
             if (output.value("status", "") != "written")
             {

@@ -32,15 +32,20 @@
 #include "decode/vulkan_handle_mapping_util.h"
 #include "decode/vulkan_object_info.h"
 #include "decode/common_object_info_table.h"
+#include "decode/frame_loop_lifetime_tracker.h"
 #include "format/format.h"
 #include "format/format_util.h"
 #include "graphics/vulkan_submit_info_util.h"
 #include "graphics/vulkan_struct_get_pnext.h"
 
+#include "decode/block_buffer.h"
 #include "decode/block_parser.h"
 #include "decode/decode_allocator.h"
 #include "decode/vulkan_pnext_node.h"
 
+#include <limits>
+#include <algorithm>
+#include <unordered_set>
 #include <vector>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
@@ -175,6 +180,35 @@ TEST_CASE("BlockParser basic usage", "[wrapper]")
     // this should trigger some error
     block_parser.HandleBlockReadError(gfxrecon::decode::BlockIOError::kErrorReadingBlockData, "fatal fake error");
     REQUIRE(err_triggered);
+}
+
+TEST_CASE("BlockParser reads the queue submit index a capture file starts at", "[block_parser]")
+{
+    gfxrecon::format::CaptureStartQueueSubmitIndexCommand command{};
+    command.meta_header.block_header.type = gfxrecon::format::BlockType::kMetaDataBlock;
+    command.meta_header.block_header.size = gfxrecon::format::GetMetaDataBlockBaseSize(command);
+    command.meta_header.meta_data_id =
+        gfxrecon::format::MakeMetaDataId(gfxrecon::format::ApiFamilyId::ApiFamily_Vulkan,
+                                         gfxrecon::format::MetaDataType::kCaptureStartQueueSubmitIndexCommand);
+    command.thread_id          = 7;
+    command.queue_submit_index = 560;
+
+    bool err_triggered = false;
+    auto err_handler   = [&err_triggered](gfxrecon::decode::BlockIOError, const char*) { err_triggered = true; };
+
+    gfxrecon::decode::BlockParser block_parser(err_handler, nullptr);
+    gfxrecon::decode::BlockBuffer block_buffer;
+    block_buffer.Reset(reinterpret_cast<uint8_t*>(&command), sizeof(command));
+
+    auto& parsed_block = block_parser.ParseBlock(block_buffer);
+
+    REQUIRE_FALSE(err_triggered);
+    REQUIRE(parsed_block.IsReady());
+    REQUIRE(parsed_block.Holds<gfxrecon::decode::CaptureStartQueueSubmitIndexArgs>());
+
+    const auto& args = parsed_block.Get<gfxrecon::decode::CaptureStartQueueSubmitIndexArgs>();
+    REQUIRE(args.thread_id == 7);
+    REQUIRE(args.queue_submit_index == 560);
 }
 
 TEST_CASE("Test a roundtrip between SubmitInfo2Translator and SubmitInfoTranslator", "[]")
@@ -725,4 +759,575 @@ TEST_CASE("DecodePNextStruct decodes a pNext value at an unaligned offset", "[pn
     CHECK(decoded->storageInputOutput16 == VK_FALSE);
 
     gfxrecon::decode::DecodeAllocator::End();
+}
+
+// ---------------------------------------------------------------------------------------------------------
+
+#include "decode/vulkan_aliasing_group_layout.h"
+
+namespace
+{
+
+using gfxrecon::decode::VulkanResourceAllocator;
+
+VulkanResourceAllocator::AliasingGroupMember MakeAliasingMember(gfxrecon::format::HandleId id,
+                                                                VkDeviceSize               offset,
+                                                                VkDeviceSize               size,
+                                                                VkDeviceSize               alignment,
+                                                                uint32_t memory_type_bits = 0xffffffff)
+{
+    VulkanResourceAllocator::AliasingGroupMember member;
+    member.resource_id                 = id;
+    member.bind_offset                 = offset;
+    member.requirements.size           = size;
+    member.requirements.alignment      = alignment;
+    member.requirements.memoryTypeBits = memory_type_bits;
+    return member;
+}
+
+} // namespace
+
+TEST_CASE("An aliasing group is sized from the union of its members", "[rebind]")
+{
+    SECTION("members at one offset need the largest of them")
+    {
+        // vulkan_compute_aliasing: a 4915200 byte buffer and a 1228800 byte image, both at offset 0.
+        const auto layout = gfxrecon::decode::ComputeAliasingGroupLayout(
+            { MakeAliasingMember(1, 0, 4915200, 256), MakeAliasingMember(2, 0, 1228800, 1024) }, 128);
+
+        REQUIRE(layout.valid);
+        REQUIRE(layout.base_offset == 0);
+        REQUIRE(layout.union_size == 4915200);
+        REQUIRE(layout.alignment == 1024);
+    }
+
+    SECTION("a member reaching past the largest one extends the union")
+    {
+        // vulkan_aliasing_2: 1024 bytes at 0 and 1536 bytes at 512, so the union runs to 2048.
+        const auto layout = gfxrecon::decode::ComputeAliasingGroupLayout(
+            { MakeAliasingMember(1, 0, 1024, 256), MakeAliasingMember(2, 512, 1536, 256) }, 128);
+
+        REQUIRE(layout.valid);
+        REQUIRE(layout.base_offset == 0);
+        REQUIRE(layout.union_size == 2048);
+    }
+
+    SECTION("the base is the smallest bind offset, and the union is relative to it")
+    {
+        // vulkan_aliasing_5: two 512 byte buffers at 4096.
+        const auto layout = gfxrecon::decode::ComputeAliasingGroupLayout(
+            { MakeAliasingMember(1, 4096, 512, 256), MakeAliasingMember(2, 4096, 512, 256) }, 128);
+
+        REQUIRE(layout.valid);
+        REQUIRE(layout.base_offset == 4096);
+        REQUIRE(layout.union_size == 512);
+    }
+
+    SECTION("nested members at three offsets all fit under the outermost")
+    {
+        // vulkan_aliasing_multilevel_containment: 8448 at 0 contains 4352 at 4096 contains 256 at 8192.
+        const std::vector<VulkanResourceAllocator::AliasingGroupMember> members{ MakeAliasingMember(1, 0, 8448, 256),
+                                                                                 MakeAliasingMember(2, 4096, 4352, 256),
+                                                                                 MakeAliasingMember(
+                                                                                     3, 8192, 256, 256) };
+        const auto layout = gfxrecon::decode::ComputeAliasingGroupLayout(members, 128);
+
+        REQUIRE(layout.valid);
+        REQUIRE(layout.union_size == 8448);
+    }
+
+    SECTION("the union is rounded up to the alignment")
+    {
+        const auto layout = gfxrecon::decode::ComputeAliasingGroupLayout(
+            { MakeAliasingMember(1, 0, 1000, 1024), MakeAliasingMember(2, 0, 512, 256) }, 128);
+
+        REQUIRE(layout.valid);
+        REQUIRE(layout.alignment == 1024);
+        REQUIRE(layout.union_size == 1024);
+    }
+
+    SECTION("the minimum alignment applies when no member asks for more")
+    {
+        const auto layout = gfxrecon::decode::ComputeAliasingGroupLayout(
+            { MakeAliasingMember(1, 0, 64, 16), MakeAliasingMember(2, 0, 32, 16) }, 128);
+
+        REQUIRE(layout.valid);
+        REQUIRE(layout.alignment == 128);
+        REQUIRE(layout.union_size == 128);
+    }
+
+    SECTION("only the memory types every member accepts survive")
+    {
+        const auto layout = gfxrecon::decode::ComputeAliasingGroupLayout(
+            { MakeAliasingMember(1, 0, 512, 256, 0b1110), MakeAliasingMember(2, 0, 512, 256, 0b0111) }, 128);
+
+        REQUIRE(layout.valid);
+        REQUIRE(layout.memory_type_bits == 0b0110);
+    }
+}
+
+TEST_CASE("An aliasing group that cannot be allocated is rejected", "[rebind]")
+{
+    SECTION("members sharing no memory type")
+    {
+        const auto layout = gfxrecon::decode::ComputeAliasingGroupLayout(
+            { MakeAliasingMember(1, 0, 512, 256, 0b0001), MakeAliasingMember(2, 0, 512, 256, 0b0010) }, 128);
+
+        REQUIRE_FALSE(layout.valid);
+    }
+
+    SECTION("an empty group")
+    {
+        REQUIRE_FALSE(gfxrecon::decode::ComputeAliasingGroupLayout({}, 128).valid);
+    }
+
+    SECTION("a member whose extent overflows")
+    {
+        const auto layout = gfxrecon::decode::ComputeAliasingGroupLayout(
+            { MakeAliasingMember(1, 0, 512, 256),
+              MakeAliasingMember(2, 4096, std::numeric_limits<VkDeviceSize>::max(), 256) },
+            128);
+
+        REQUIRE_FALSE(layout.valid);
+    }
+}
+
+// Ends an iteration of the loop frame. The tracker has to see the end of the frame before the loop moves on to the
+// next iteration, as the end of the first iteration is when it learns which handles outlive the frame.
+static void EndIteration(gfxrecon::graphics::FrameLoopInfo&          frame_loop_info,
+                         gfxrecon::decode::FrameLoopLifetimeTracker& tracker)
+{
+    tracker.OnFrameEnd();
+    frame_loop_info.DecrementLoopIterations();
+}
+
+static bool Contains(const std::vector<gfxrecon::format::HandleId>& handles, gfxrecon::format::HandleId handle)
+{
+    return std::find(handles.begin(), handles.end(), handle) != handles.end();
+}
+
+// Returns the handles at `indices`.
+static std::vector<gfxrecon::format::HandleId> Select(const std::vector<gfxrecon::format::HandleId>& handles,
+                                                      const std::vector<uint32_t>&                   indices)
+{
+    std::vector<gfxrecon::format::HandleId> selected;
+    for (uint32_t index : indices)
+    {
+        selected.push_back(handles[index]);
+    }
+    return selected;
+}
+
+// Tracks a call allocating `handles`. Returns the handles whose allocation is replayed.
+static std::vector<gfxrecon::format::HandleId> Allocate(gfxrecon::decode::FrameLoopLifetimeTracker&    tracker,
+                                                        const std::vector<gfxrecon::format::HandleId>& handles)
+{
+    return Select(handles, tracker.OnAllocate(handles).indices);
+}
+
+// Tracks a call freeing `handles`. Returns the handles whose free is replayed.
+static std::vector<gfxrecon::format::HandleId> Free(gfxrecon::decode::FrameLoopLifetimeTracker&    tracker,
+                                                    const std::vector<gfxrecon::format::HandleId>& handles)
+{
+    return Select(handles, tracker.OnFree(handles).indices);
+}
+
+TEST_CASE("FrameLoopLifetimeTracker skips a call left without handles and restricts a call left with some",
+          "[frame_loop]")
+{
+    using gfxrecon::decode::FrameLoopLifetimeTracker;
+    using gfxrecon::format::HandleId;
+    using gfxrecon::graphics::FrameLoopInfo;
+
+    constexpr HandleId kInLoop    = 1; // Allocated and freed within the loop
+    constexpr HandleId kAfterLoop = 2; // Allocated within the loop, freed after it
+
+    FrameLoopInfo            frame_loop_info(1, 3);
+    FrameLoopLifetimeTracker tracker(frame_loop_info);
+
+    frame_loop_info.SetLooping(true);
+    tracker.OnAllocate(std::vector<HandleId>{ kInLoop, kAfterLoop });
+    tracker.OnFree(std::vector<HandleId>{ kInLoop });
+    EndIteration(frame_loop_info, tracker);
+
+    SECTION("a call whose handles are all replayed is replayed as captured")
+    {
+        const FrameLoopLifetimeTracker::CallReplay replay = tracker.OnAllocate(std::vector<HandleId>{ kInLoop });
+        CHECK_FALSE(replay.IsSkipped());
+        CHECK_FALSE(replay.IsRestricted());
+    }
+
+    SECTION("a call whose handles are partly replayed is restricted to them")
+    {
+        const FrameLoopLifetimeTracker::CallReplay replay =
+            tracker.OnAllocate(std::vector<HandleId>{ kAfterLoop, kInLoop });
+        CHECK_FALSE(replay.IsSkipped());
+        CHECK(replay.IsRestricted());
+        CHECK(replay.indices == std::vector<uint32_t>{ 1 });
+    }
+
+    SECTION("a call whose handles are not replayed is skipped")
+    {
+        const FrameLoopLifetimeTracker::CallReplay replay = tracker.OnAllocate(std::vector<HandleId>{ kAfterLoop });
+        CHECK(replay.IsSkipped());
+        CHECK_FALSE(replay.IsRestricted());
+    }
+
+    SECTION("a call without handles is replayed as captured")
+    {
+        const FrameLoopLifetimeTracker::CallReplay replay = tracker.OnFree(std::vector<HandleId>{});
+        CHECK_FALSE(replay.IsSkipped());
+        CHECK_FALSE(replay.IsRestricted());
+    }
+}
+
+TEST_CASE("FrameLoopLifetimeTracker replays every call before the loop starts", "[frame_loop]")
+{
+    using gfxrecon::decode::FrameLoopLifetimeTracker;
+    using gfxrecon::format::HandleId;
+    using gfxrecon::graphics::FrameLoopInfo;
+
+    const std::vector<HandleId> sets = { 1, 2 };
+
+    FrameLoopInfo            frame_loop_info(2, 3);
+    FrameLoopLifetimeTracker tracker(frame_loop_info);
+
+    CHECK(Allocate(tracker, sets) == sets); // vkAllocateDescriptorSets
+    CHECK(Free(tracker, sets) == sets);     // vkFreeDescriptorSets
+}
+
+TEST_CASE("FrameLoopLifetimeTracker replays a call depending on where its handle is allocated and freed",
+          "[frame_loop]")
+{
+    using gfxrecon::decode::FrameLoopLifetimeTracker;
+    using gfxrecon::format::HandleId;
+    using gfxrecon::graphics::FrameLoopInfo;
+
+    const std::vector<HandleId> sets = { 1 };
+
+    // With a loop count of 2, the final iteration directly follows the first one.
+    const uint32_t loop_count = GENERATE(2u, 3u);
+    CAPTURE(loop_count);
+
+    FrameLoopInfo            frame_loop_info(1, loop_count);
+    FrameLoopLifetimeTracker tracker(frame_loop_info);
+
+    SECTION("allocated within the loop and freed within it: both calls replay on every iteration")
+    {
+        frame_loop_info.SetLooping(true);
+        for (uint32_t iteration = 0; iteration < loop_count; ++iteration)
+        {
+            CAPTURE(iteration);
+            CHECK(Allocate(tracker, sets) == sets);
+            CHECK(Free(tracker, sets) == sets);
+            EndIteration(frame_loop_info, tracker);
+        }
+    }
+
+    SECTION("allocated within the loop and freed after it: the allocation replays on the first iteration only")
+    {
+        frame_loop_info.SetLooping(true);
+        for (uint32_t iteration = 0; iteration < loop_count; ++iteration)
+        {
+            CAPTURE(iteration);
+            const std::vector<HandleId> allocated = Allocate(tracker, sets);
+            if (iteration == 0)
+            {
+                CHECK(allocated == sets);
+            }
+            else
+            {
+                // Repetitions keep using the set allocated by the first iteration.
+                CHECK(allocated.empty());
+            }
+            EndIteration(frame_loop_info, tracker);
+        }
+    }
+
+    SECTION("allocated before the loop and freed within it: the free replays on the final iteration only")
+    {
+        Allocate(tracker, sets); // Before the loop starts
+
+        frame_loop_info.SetLooping(true);
+        for (uint32_t iteration = 0; iteration < loop_count; ++iteration)
+        {
+            CAPTURE(iteration);
+            const std::vector<HandleId> freed = Free(tracker, sets);
+            if (iteration == loop_count - 1)
+            {
+                CHECK(freed == sets);
+            }
+            else
+            {
+                // Repetitions still use the set, as it is not allocated again.
+                CHECK(freed.empty());
+            }
+            EndIteration(frame_loop_info, tracker);
+        }
+    }
+}
+
+TEST_CASE("FrameLoopLifetimeTracker decides per handle when a call holds handles with different lifetimes",
+          "[frame_loop]")
+{
+    using gfxrecon::decode::FrameLoopLifetimeTracker;
+    using gfxrecon::format::HandleId;
+    using gfxrecon::graphics::FrameLoopInfo;
+
+    // For each iteration, the handles a call is expected to replay, in the order the call lists them.
+    using HandlesPerIteration = std::vector<std::vector<HandleId>>;
+
+    constexpr HandleId kInLoop     = 1; // Allocated and freed within the loop
+    constexpr HandleId kAfterLoop  = 2; // Allocated within the loop, freed after it
+    constexpr HandleId kBeforeLoop = 3; // Allocated before the loop, freed within it
+    constexpr uint32_t kLoopCount  = 3;
+
+    FrameLoopInfo            frame_loop_info(1, kLoopCount);
+    FrameLoopLifetimeTracker tracker(frame_loop_info);
+
+    SECTION("vkAllocateDescriptorSets of a set freed within the loop and a set freed after it")
+    {
+        const std::vector<HandleId> to_allocate = { kInLoop, kAfterLoop };
+        const std::vector<HandleId> to_free     = { kInLoop };
+
+        // Skipping the whole allocation on repetitions would replay the free of a set that was not allocated again.
+        const HandlesPerIteration expected_allocated = { { kInLoop, kAfterLoop }, { kInLoop }, { kInLoop } };
+        const HandlesPerIteration expected_freed     = { { kInLoop }, { kInLoop }, { kInLoop } };
+
+        frame_loop_info.SetLooping(true);
+        for (uint32_t iteration = 0; iteration < kLoopCount; ++iteration)
+        {
+            CAPTURE(iteration);
+            CHECK(Allocate(tracker, to_allocate) == expected_allocated[iteration]);
+            CHECK(Free(tracker, to_free) == expected_freed[iteration]);
+            EndIteration(frame_loop_info, tracker);
+        }
+    }
+
+    SECTION("vkFreeDescriptorSets of a set allocated within the loop and a set allocated before it")
+    {
+        const std::vector<HandleId> before_loop = { kBeforeLoop };
+        const std::vector<HandleId> to_allocate = { kInLoop };
+        const std::vector<HandleId> to_free     = { kInLoop, kBeforeLoop };
+
+        // Deferring the whole free to the final iteration would allocate kInLoop again on every repetition, without
+        // freeing the set allocated by the previous iteration.
+        const HandlesPerIteration expected_allocated = { { kInLoop }, { kInLoop }, { kInLoop } };
+        const HandlesPerIteration expected_freed     = { { kInLoop }, { kInLoop }, { kInLoop, kBeforeLoop } };
+
+        Allocate(tracker, before_loop); // Before the loop starts
+
+        frame_loop_info.SetLooping(true);
+        for (uint32_t iteration = 0; iteration < kLoopCount; ++iteration)
+        {
+            CAPTURE(iteration);
+            CHECK(Allocate(tracker, to_allocate) == expected_allocated[iteration]);
+            CHECK(Free(tracker, to_free) == expected_freed[iteration]);
+            EndIteration(frame_loop_info, tracker);
+        }
+    }
+
+    SECTION("a set replaced every frame: the set of the previous frame is freed, the set of the next one allocated")
+    {
+        const std::vector<HandleId> before_loop = { kBeforeLoop };
+        const std::vector<HandleId> to_free     = { kBeforeLoop };
+        const std::vector<HandleId> to_allocate = { kAfterLoop };
+
+        const HandlesPerIteration expected_freed     = { {}, {}, { kBeforeLoop } };
+        const HandlesPerIteration expected_allocated = { { kAfterLoop }, {}, {} };
+
+        Allocate(tracker, before_loop); // Before the loop starts
+
+        frame_loop_info.SetLooping(true);
+        for (uint32_t iteration = 0; iteration < kLoopCount; ++iteration)
+        {
+            CAPTURE(iteration);
+            CHECK(Free(tracker, to_free) == expected_freed[iteration]);
+            CHECK(Allocate(tracker, to_allocate) == expected_allocated[iteration]);
+            EndIteration(frame_loop_info, tracker);
+        }
+    }
+}
+
+TEST_CASE("FrameLoopLifetimeTracker does not let a null handle delay a free", "[frame_loop]")
+{
+    using gfxrecon::decode::FrameLoopLifetimeTracker;
+    using gfxrecon::format::HandleId;
+    using gfxrecon::graphics::FrameLoopInfo;
+
+    constexpr HandleId kSet       = 1;
+    constexpr uint32_t kLoopCount = 3;
+
+    FrameLoopInfo            frame_loop_info(1, kLoopCount);
+    FrameLoopLifetimeTracker tracker(frame_loop_info);
+
+    const std::vector<HandleId> to_allocate = { kSet };
+    const std::vector<HandleId> to_free     = { gfxrecon::format::kNullHandleId, kSet };
+
+    // vkFreeDescriptorSets ignores VK_NULL_HANDLE entries, so whether the tracker returns the null handle does not
+    // matter, but the other sets of the call must still be freed on every iteration.
+    frame_loop_info.SetLooping(true);
+    for (uint32_t iteration = 0; iteration < kLoopCount; ++iteration)
+    {
+        CAPTURE(iteration);
+        Allocate(tracker, to_allocate);
+        CHECK(Contains(Free(tracker, to_free), kSet));
+        EndIteration(frame_loop_info, tracker);
+    }
+}
+
+TEST_CASE("FrameLoopLifetimeTracker keeps deferring frees when looping forever", "[frame_loop]")
+{
+    using gfxrecon::decode::FrameLoopLifetimeTracker;
+    using gfxrecon::format::HandleId;
+    using gfxrecon::graphics::FrameLoopInfo;
+
+    constexpr HandleId kInLoop     = 1;
+    constexpr HandleId kBeforeLoop = 2;
+    constexpr uint32_t kFrames     = 4;
+
+    // Without a loop count, the loop never reaches its final iteration.
+    FrameLoopInfo            frame_loop_info(1, FrameLoopInfo::INFINITE_ITERATIONS);
+    FrameLoopLifetimeTracker tracker(frame_loop_info);
+
+    const std::vector<HandleId> before_loop = { kBeforeLoop };
+    const std::vector<HandleId> to_allocate = { kInLoop };
+    const std::vector<HandleId> to_free     = { kInLoop, kBeforeLoop };
+
+    Allocate(tracker, before_loop); // Before the loop starts
+
+    frame_loop_info.SetLooping(true);
+    for (uint32_t iteration = 0; iteration < kFrames; ++iteration)
+    {
+        CAPTURE(iteration);
+        Allocate(tracker, to_allocate);
+        // Only the set allocated within the loop is freed: kBeforeLoop waits for a final iteration that never comes.
+        CHECK(Free(tracker, to_free) == to_allocate);
+        EndIteration(frame_loop_info, tracker);
+    }
+}
+
+TEST_CASE("FrameLoopLifetimeTracker replays a call depending on whether its handle is freed along with its pool",
+          "[frame_loop]")
+{
+    using gfxrecon::decode::FrameLoopLifetimeTracker;
+    using gfxrecon::format::HandleId;
+    using gfxrecon::graphics::FrameLoopInfo;
+
+    // For each iteration, the handles a call is expected to replay, in the order the call lists them.
+    using HandlesPerIteration = std::vector<std::vector<HandleId>>;
+
+    constexpr HandleId kSet       = 1;
+    constexpr uint32_t kLoopCount = 3;
+
+    const std::vector<HandleId> sets = { kSet };
+
+    FrameLoopInfo            frame_loop_info(1, kLoopCount);
+    FrameLoopLifetimeTracker tracker(frame_loop_info);
+
+    // The sets that the consumer's object info table holds for the pool.
+    std::unordered_set<HandleId> pool_sets;
+
+    SECTION("allocated from a pool destroyed within the loop: the allocation replays on every iteration")
+    {
+        frame_loop_info.SetLooping(true);
+        for (uint32_t iteration = 0; iteration < kLoopCount; ++iteration)
+        {
+            CAPTURE(iteration);
+            CHECK(Allocate(tracker, sets) == sets);
+            tracker.OnPoolDestroy({ kSet }); // vkDestroyDescriptorPool
+            EndIteration(frame_loop_info, tracker);
+        }
+    }
+
+    SECTION("allocated from a pool reset at the start of the loop: the reset and the allocation replay on the first "
+            "and final iterations")
+    {
+        // Repetitions skip the reset, as it would free the set they keep using. The final iteration replays the
+        // reset, so it has to allocate the set again.
+        const bool                expected_reset[kLoopCount] = { true, false, true };
+        const HandlesPerIteration expected_allocated         = { { kSet }, {}, { kSet } };
+
+        frame_loop_info.SetLooping(true);
+        for (uint32_t iteration = 0; iteration < kLoopCount; ++iteration)
+        {
+            CAPTURE(iteration);
+
+            const bool reset = tracker.OnPoolReset(pool_sets); // vkResetDescriptorPool
+            CHECK(reset == expected_reset[iteration]);
+            if (reset)
+            {
+                pool_sets.clear();
+            }
+
+            CHECK(Allocate(tracker, sets) == expected_allocated[iteration]); // vkAllocateDescriptorSets
+            pool_sets.insert(kSet);
+
+            EndIteration(frame_loop_info, tracker);
+        }
+    }
+
+    SECTION("allocated before the loop, freed within it, then freed with its pool: the free and the reset replay on "
+            "the final iteration")
+    {
+        // Repetitions keep using the set before freeing it, so the reset has to keep it alive as the free does.
+        const HandlesPerIteration expected_freed             = { {}, {}, { kSet } };
+        const bool                expected_reset[kLoopCount] = { false, false, true };
+
+        Allocate(tracker, sets); // Before the loop starts
+        pool_sets.insert(kSet);
+
+        frame_loop_info.SetLooping(true);
+        for (uint32_t iteration = 0; iteration < kLoopCount; ++iteration)
+        {
+            CAPTURE(iteration);
+
+            const std::vector<HandleId> freed = Free(tracker, sets); // vkFreeDescriptorSets
+            CHECK(freed == expected_freed[iteration]);
+            for (HandleId handle : freed)
+            {
+                pool_sets.erase(handle);
+            }
+
+            const bool reset = tracker.OnPoolReset(pool_sets); // vkResetDescriptorPool
+            CHECK(reset == expected_reset[iteration]);
+            if (reset)
+            {
+                pool_sets.clear();
+            }
+
+            EndIteration(frame_loop_info, tracker);
+        }
+    }
+
+    SECTION("allocated before the loop, then freed with its pool within it: the reset replays on the final iteration")
+    {
+        // Repetitions use the set allocated before the loop before resetting its pool, so the reset has to keep it
+        // alive.
+        constexpr HandleId kBeforeLoop = 2;
+
+        const bool                expected_reset[kLoopCount] = { false, false, true };
+        const HandlesPerIteration expected_allocated         = { { kSet }, {}, { kSet } };
+
+        Allocate(tracker, { kBeforeLoop }); // Before the loop starts
+        pool_sets.insert(kBeforeLoop);
+
+        frame_loop_info.SetLooping(true);
+        for (uint32_t iteration = 0; iteration < kLoopCount; ++iteration)
+        {
+            CAPTURE(iteration);
+
+            const bool reset = tracker.OnPoolReset(pool_sets); // vkResetDescriptorPool
+            CHECK(reset == expected_reset[iteration]);
+            if (reset)
+            {
+                pool_sets.clear();
+            }
+
+            CHECK(Allocate(tracker, sets) == expected_allocated[iteration]); // vkAllocateDescriptorSets
+            pool_sets.insert(kSet);
+
+            EndIteration(frame_loop_info, tracker);
+        }
+    }
 }

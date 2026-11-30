@@ -368,7 +368,7 @@ struct DumpedResourceBase
     // The QueueSubmit index
     Index qs_index{ UNDEFINED_INDEX };
 
-    // The render pass index in which this resource is dumped
+    // Block index of the vkCmdBeginRenderPass/vkCmdBeginRendering in which this resource is dumped
     Index render_pass{ UNDEFINED_INDEX };
 
     // The sub pass index in which this resource is dumped
@@ -952,6 +952,7 @@ struct DumpedResourcesInfo
     uint64_t bcb_index{ 0 };
     uint64_t cmd_index{ 0 };
     uint64_t qs_index{ 0 };
+    uint64_t execute_cmds_index{ UNDEFINED_INDEX };
 
     std::vector<DumpedVertexIndexBuffer>   dumped_vertex_index_buffers;
     std::vector<DumpedRenderTarget>        dumped_render_targets;

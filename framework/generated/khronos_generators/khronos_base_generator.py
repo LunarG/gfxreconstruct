@@ -45,6 +45,7 @@ import json
 import copy
 from collections import OrderedDict
 from generator import GeneratorOptions, OutputGenerator, noneStr, regSortFeatures
+from generated_file_util import finish_output_file
 
 def write(*args, **kwargs):
     file = kwargs.pop('file', sys.stdout)
@@ -279,6 +280,8 @@ class ValueInfo():
       is_array - True if the member is an array.
       is_dynamic - True if the memory for the member is an array and it is dynamically allocated.
       is_const - True if the member is a const.
+      selector - For a union member of a struct, the name of the sibling member that selects the active union member.
+      selection - For a member of a union, the list of selector values that make it the active member.
     """
 
     def __init__(
@@ -299,6 +302,8 @@ class ValueInfo():
         is_com_outptr=False,
         prefix='',
         op='->',
+        selector=None,
+        selection=None,
     ):
         self.name = name
         self.prefix = prefix
@@ -328,6 +333,8 @@ class ValueInfo():
         self.is_dynamic = True if not array_capacity else False
         self.is_const = is_const
         self.is_com_outptr = is_com_outptr
+        self.selector = selector
+        self.selection = selection if selection else []
 
 
 
@@ -566,6 +573,8 @@ class KhronosBaseGenerator(OutputGenerator):
         )  # Map of structures with handles
         self.structs_with_handle_ptrs = set(
         )  # Set of structures with handles
+        self.unions_with_handles = OrderedDict()  # Map of union names to their members with handles
+        self.unions_with_handle_ptrs = set()  # Set of unions with a member that holds handle pointers
 
         self.atom_names = set()  # Set of current API's Atom typenames
         self.atom_aliases = dict()  # Map of current API's Atom aliases
@@ -833,8 +842,8 @@ class KhronosBaseGenerator(OutputGenerator):
         if len(body):
             write('\n'.join(body), file=self.outFile)
 
-        # Finish processing in superclass
-        OutputGenerator.endFile(self)
+        # Finish processing as the superclass would, leaving an unchanged target untouched
+        finish_output_file(self)
 
     def get_feature_protect(self, interface):
         """Intended to be overridden."""
@@ -894,6 +903,7 @@ class KhronosBaseGenerator(OutputGenerator):
             or (base_type in self.PLATFORM_STRUCTS)
         ):
             return True
+        return False
 
     def is_handle(self, base_type):
         """Check if handle.  The subclass may override this method."""
@@ -1342,7 +1352,7 @@ class KhronosBaseGenerator(OutputGenerator):
         """ Override for API specific base_type handling"""
         self.base_types[name] = type_info
 
-    def genType(self, typeinfo, name, alias):
+    def genType(self, typeinfo, name, alias, protect=None):
         """Method override. Type generation."""
         OutputGenerator.genType(self, typeinfo, name, alias)
         type_elem = typeinfo.elem
@@ -1353,7 +1363,7 @@ class KhronosBaseGenerator(OutputGenerator):
             self.struct_names.add(name)
             # Skip code generation for union encode/decode functions.
             if category == 'struct':
-                self.genStruct(typeinfo, name, alias)
+                self.genStruct(typeinfo, name, alias, protect)
             else:
                 self.union_names.add(name)
                 self.genUnion(typeinfo, name, alias)
@@ -1403,7 +1413,7 @@ class KhronosBaseGenerator(OutputGenerator):
             self.add_remaining_base_types(name, type_elem.find('type').text)
 
 
-    def genStruct(self, typeinfo, typename, alias):
+    def genStruct(self, typeinfo, typename, alias, protect=None):
         """Method override.
         Struct (e.g. C "struct" type) generation.
         This is a special case of the <type> tag where the contents are
@@ -1452,6 +1462,33 @@ class KhronosBaseGenerator(OutputGenerator):
                     for parent, child_list in self.children_structs.items():
                         if member.base_type in child_list:
                             self.gen_set_parent_has_handles(parent)
+
+        # Unions holding this struct gain handles too, and pass them on to their parents
+        for union, members in self.all_union_members.items():
+            new_handles = [
+                m for m in members
+                if m.base_type == typename
+                and m not in self.unions_with_handles.get(union, [])
+            ]
+            if new_handles:
+                self.unions_with_handles.setdefault(union, []).extend(new_handles)
+                if typename in self.structs_with_handle_ptrs or any(m.is_pointer for m in new_handles):
+                    self.unions_with_handle_ptrs.add(union)
+                self.bubble_up_union_has_handles(union)
+
+    def bubble_up_union_has_handles(self, union):
+        """Bubble up the unions_with_handles information to every structure that holds the union and
+        switches on its selector."""
+        for struct, members in self.all_struct_members.items():
+            # If it's already listed as having a handle, just skip
+            if struct in self.structs_with_handles or self.is_struct_black_listed(struct):
+                continue
+            for member in members:
+                if member.base_type == union and self.is_selected_union(member):
+                    self.structs_with_handles[struct] = [member]
+                    if union in self.unions_with_handle_ptrs:
+                        self.structs_with_handle_ptrs.add(struct)
+                    self.bubble_up_struct_has_handles(struct)
 
     def gen_set_parent_has_handles(self, parent):
         """If a child structure has a handle, we need to update
@@ -1521,6 +1558,14 @@ class KhronosBaseGenerator(OutputGenerator):
                     handles.append(copy.deepcopy(current_struct_member))
                     if current_struct_member.is_pointer or current_struct_member.is_array:
                         has_handle_pointers = True
+
+                # A union picked by a selector has handles if any of its members does.
+                # Blacklisted parents keep their hand-written handle code.
+                elif self.is_selected_union(current_struct_member) and not self.is_struct_black_listed(typename):
+                    if current_struct_member.base_type in self.unions_with_handles:
+                        handles.append(copy.deepcopy(current_struct_member))
+                        if current_struct_member.base_type in self.unions_with_handle_ptrs:
+                            has_handle_pointers = True
 
                 # If the struct is one we already know about and it has handles, record that
                 elif self.is_struct(current_struct_member.base_type):
@@ -1625,6 +1670,48 @@ class KhronosBaseGenerator(OutputGenerator):
         """Determine if a struct must have a null pNext pointer."""
         return struct_name in self.get_or_create_structs_with_null_pnexts()
 
+    FIXED_LAYOUT_UNIONS = []
+    UNION_SELECTION_ADDITIONS = {}
+
+    def is_selected_union(self, value):
+        """True if value is a union member whose active member is picked by a selector, and code
+        generation switches on that selector."""
+        if not value.selector or value.base_type in self.FIXED_LAYOUT_UNIONS:
+            return False
+        members = self.all_union_members.get(value.base_type)
+        return bool(members) and all(m.selection for m in members)
+
+    def make_union_switch(self, selector, value, make_case, indent='    '):
+        """Emit a switch on selector with one case group per member of the union value.
+        make_case(member) returns the lines for the active member, without indentation, or None to leave
+        the member to the default case."""
+        body = f'{indent}switch ({selector})\n'
+        body += f'{indent}{{\n'
+        for member in self.all_union_members[value.base_type]:
+            lines = make_case(member)
+            if lines is None:
+                continue
+            for selection in member.selection:
+                body += f'{indent}    case {selection}:\n'
+            body += f'{indent}    {{\n'
+            for line in lines:
+                body += f'{indent}        {line}\n' if line else '\n'
+            body += f'{indent}        break;\n'
+            body += f'{indent}    }}\n'
+        body += f'{indent}    default:\n'
+        body += f'{indent}        break;\n'
+        body += f'{indent}}}\n'
+        return body
+
+    def retarget_union_member_code(self, code, value, member):
+        """Rewrite code made for member as if it were a struct member, so that it reaches the member
+        through the union value in both the decoded wrapper and the struct. Returns unindented lines."""
+        code = re.sub(
+            rf'\bwrapper->{member.name}\b', f'wrapper->{value.name}->{member.name}', code
+        )
+        code = re.sub(rf'\bvalue->{member.name}\b', f'value->{value.name}.{member.name}', code)
+        return [line.strip() for line in code.strip('\n').splitlines()]
+
     def genUnion(self, typeinfo, typename, alias):
         """Method override.
         Union (e.g. C "union" type) generation.
@@ -1633,13 +1720,17 @@ class KhronosBaseGenerator(OutputGenerator):
         C type declarations. The <member> tags are just like <param>
         tags - they are a declaration of a struct or union member.
         """
-        # For structs, we ignore the alias because it is a typedef.  Not ignoring the alias
-        # would produce multiple definition errors for functions with struct parameters.
+        self.process_union(typeinfo.elem, typename, alias)
+
+    def process_union(self, element, typename, alias):
+        # For unions, we ignore the alias because it is a typedef.  Not ignoring the alias
+        # would produce multiple definition errors for functions with union parameters.
         if not alias:
             if typename not in self.feature_union_members:
-                self.add_union_members(typename, self.make_value_info(
-                    typeinfo.elem.findall('.//member')
-                ))
+                members = self.make_value_info(element.findall('.//member'))
+                for member in members:
+                    member.selection += self.UNION_SELECTION_ADDITIONS.get((typename, member.name), [])
+                self.add_union_members(typename, members)
         else:
             if typename not in self.all_union_aliases:
                 self.add_union_alias(typename, alias)
@@ -1652,7 +1743,16 @@ class KhronosBaseGenerator(OutputGenerator):
         self.all_union_members[name] = value_info
         self.feature_union_members[name] = value_info
 
-    def genGroup(self, groupinfo, group_name, alias):
+        handles = [
+            m for m in value_info
+            if self.is_handle(m.base_type) or m.base_type in self.structs_with_handles
+        ]
+        if handles:
+            self.unions_with_handles[name] = handles
+            if any(m.is_pointer or m.base_type in self.structs_with_handle_ptrs for m in handles):
+                self.unions_with_handle_ptrs.add(name)
+
+    def genGroup(self, groupinfo, group_name, alias, protect=None):
         """Method override.
         Group (e.g. C "enum" type) generation.
         These are concatenated together with other types.
@@ -1681,7 +1781,7 @@ class KhronosBaseGenerator(OutputGenerator):
             else:
                 self.enumAliases[group_name] = alias
 
-    def genEnum(self, enuminfo, name, alias):
+    def genEnum(self, enuminfo, name, alias, protect=None):
         """Method override.
         Enumerant generation
         <enum> tags may specify their values in several ways, but are usually
@@ -1689,7 +1789,7 @@ class KhronosBaseGenerator(OutputGenerator):
         """
         OutputGenerator.genEnum(self, enuminfo, name, alias)
 
-    def genCmd(self, cmdinfo, name, alias):
+    def genCmd(self, cmdinfo, name, alias, protect=None):
         """Method override. Command generation."""
         OutputGenerator.genCmd(self, cmdinfo, name, alias)
 
@@ -1772,6 +1872,8 @@ class KhronosBaseGenerator(OutputGenerator):
             if ':' in name_tail:
                 bitfield_width = name_tail
 
+            selection = param.attrib.get('selection')
+
             values.append(
                 ValueInfo(
                     name=name,
@@ -1786,7 +1888,9 @@ class KhronosBaseGenerator(OutputGenerator):
                     bitfield_width=bitfield_width,
                     is_optional=is_optional,
                     prefix=self.get_param_prefix(),
-                    op=self.get_param_accessor()
+                    op=self.get_param_accessor(),
+                    selector=param.attrib.get('selector'),
+                    selection=selection.split(',') if selection else None
                 )
             )
 

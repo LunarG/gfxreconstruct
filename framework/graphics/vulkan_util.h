@@ -196,6 +196,11 @@ uint32_t FindGraphicsOrComputeQueueFamilyIndex(const VulkanQueueFamilyFlags& fam
  */
 std::vector<VkPipelineBindPoint> ShaderStageFlagsToPipelineBindPoints(VkShaderStageFlags flags);
 
+bool ArePipelineRenderingFormatsIgnored(const VkGraphicsPipelineCreateInfo& create_info);
+
+// Sets the shader group handle capture/replay bit in VkPipelineCreateFlags2CreateInfo if chained, else in flags.
+void SetShaderGroupHandleCaptureReplayFlag(VkRayTracingPipelineCreateInfoKHR& create_info);
+
 GFXRECON_END_NAMESPACE(graphics)
 GFXRECON_END_NAMESPACE(gfxrecon)
 

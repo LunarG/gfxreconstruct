@@ -75,6 +75,8 @@ target_sources(gfxrecon_decode
                     ${CMAKE_CURRENT_LIST_DIR}/decode_allocator.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/decode_api_detection.h
                     ${CMAKE_CURRENT_LIST_DIR}/decode_api_detection.cpp
+                    ${CMAKE_CURRENT_LIST_DIR}/frame_loop_lifetime_tracker.h
+                    ${CMAKE_CURRENT_LIST_DIR}/frame_loop_lifetime_tracker.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/info_consumer.h
                     ${CMAKE_CURRENT_LIST_DIR}/info_decoder.h
                     ${CMAKE_CURRENT_LIST_DIR}/info_decoder.cpp
@@ -87,6 +89,8 @@ target_sources(gfxrecon_decode
                     ${CMAKE_CURRENT_LIST_DIR}/file_processor.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/file_processor_types.h
                     ${CMAKE_CURRENT_LIST_DIR}/file_processor_visitors.h
+                    ${CMAKE_CURRENT_LIST_DIR}/frame_boundary_tracker.h
+                    ${CMAKE_CURRENT_LIST_DIR}/frame_boundary_tracker.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/preload_file_processor.h
                     ${CMAKE_CURRENT_LIST_DIR}/preload_file_processor.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/file_transformer.h
@@ -248,10 +252,14 @@ target_sources(gfxrecon_decode
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_remap_allocator.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_command_buffer_util.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_command_buffer_util.cpp
+                    ${CMAKE_CURRENT_LIST_DIR}/vulkan_aliasing_group_layout.h
+                    ${CMAKE_CURRENT_LIST_DIR}/vulkan_aliasing_group_layout.cpp
+                    ${CMAKE_CURRENT_LIST_DIR}/vulkan_resource_aliasing_groups.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_consumer_base.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_consumer_base.cpp
+                    ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_device_context.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_options.h
-                    ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_options.cpp
+                    ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_request.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_pre_process_consumer.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources.cpp
@@ -259,6 +267,8 @@ target_sources(gfxrecon_decode
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_common.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_as.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_as.cpp
+                    ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_windows.h
+                    ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_windows.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_draw_calls.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_draw_calls.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_compute_ray_tracing.h
@@ -458,6 +468,7 @@ if (${RUN_TESTS})
     add_executable(gfxrecon_decode_test "")
     target_sources(gfxrecon_decode_test PRIVATE
             ${CMAKE_CURRENT_LIST_DIR}/test/main.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/test/test_vulkan_command_buffer_util.cpp
             ${CMAKE_CURRENT_LIST_DIR}/../../tools/platform_debug_helper.cpp)
     target_link_libraries(gfxrecon_decode_test PRIVATE gfxrecon_decode)
     if (MSVC)

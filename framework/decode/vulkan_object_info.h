@@ -25,7 +25,6 @@
 #define GFXRECON_DECODE_VULKAN_OBJECT_INFO_H
 
 #include "decode/vulkan_resource_allocator.h"
-#include "decode/vulkan_resource_initializer.h"
 #include "decode/window.h"
 #include "format/format.h"
 #include "generated/generated_vulkan_dispatch_table.h"
@@ -388,9 +387,8 @@ struct VulkanDeviceInfo : public VulkanObjectInfo<VkDevice>
     // Map pipeline ID to ray tracing shader group handle capture replay data.
     std::unordered_map<format::HandleId, std::vector<uint8_t>> shader_group_handles;
 
-    // The following values are only used when loading the initial state for trimmed files.
-    std::vector<std::string>                   extensions;
-    std::shared_ptr<VulkanResourceInitializer> resource_initializer;
+    // Only used when loading the initial state for trimmed files.
+    std::vector<std::string> extensions;
 
     // Physical device property & feature state at device creation
     graphics::VulkanDevicePropertyFeatureInfo property_feature_info;
@@ -413,7 +411,6 @@ struct VulkanDeviceInfo : public VulkanObjectInfo<VkDevice>
         opaque_addresses           = source_info->opaque_addresses;
         shader_group_handles       = source_info->shader_group_handles;
         extensions                 = source_info->extensions;
-        resource_initializer       = source_info->resource_initializer;
         property_feature_info      = source_info->property_feature_info;
         version_extension_info     = source_info->version_extension_info;
         enabled_queue_family_flags = source_info->enabled_queue_family_flags;
@@ -532,6 +529,9 @@ struct VulkanImageInfo : public VulkanObjectInfo<VkImage>
 
     // contains a debug-utils name, if any
     std::string debug_utils_name;
+
+    // Deep copy of the create info, to recreate the image when its heap opaque data changes at bind time.
+    std::vector<uint8_t> heap_create_info;
 };
 
 struct VulkanPipelineCacheData
@@ -795,9 +795,17 @@ struct VulkanCommandBufferInfo : public VulkanPoolObjectInfo<VkCommandBuffer>
     // collect buffer-device-addresses of locations to replace before submit
     std::unordered_set<VkDeviceAddress> addresses_to_replace;
 
-    // maps buffers to (offset/stride)-pairs that need to be resolved
+    // a pointer at 'offset', with more pointers at 'chain_offset' (+ n * 'stride') in the buffer it points to
+    struct AddressChain
+    {
+        size_t   offset       = 0;
+        uint32_t stride       = 0;
+        uint32_t chain_offset = 0;
+    };
+
+    // maps buffers to pointer-chains that need to be resolved
     // (read back pointers, resolve additional buffers)
-    std::unordered_map<const VulkanBufferInfo*, std::vector<std::pair<size_t, uint32_t>>> addresses_to_resolve;
+    std::unordered_map<const VulkanBufferInfo*, std::vector<AddressChain>> addresses_to_resolve;
 
     // flag indicating if the command-buffer is currently recording a VkRenderpass or VK_KHR_dynamic_rendering scope
     bool in_rendering_scope = false;

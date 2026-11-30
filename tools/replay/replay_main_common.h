@@ -33,6 +33,8 @@ struct android_app;
 #include "application/application.h"
 #include "decode/file_processor.h"
 #include "util/argument_parser.h"
+#include "util/input_file_store.h"
+#include "util/remote_channel.h"
 
 #include <functional>
 #include <memory>
@@ -40,10 +42,6 @@ struct android_app;
 #include <vector>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
-
-GFXRECON_BEGIN_NAMESPACE(util)
-class RemoteChannel;
-GFXRECON_END_NAMESPACE(util)
 
 GFXRECON_BEGIN_NAMESPACE(replay)
 
@@ -59,18 +57,19 @@ enum class RemoteSetupResult
 // or listening, respectively), perform the handshake, replace arg_parser with the controller-provided settings, and
 // begin relaying log output to the controller. On failure the specific reason is logged (by RemoteChannel) and
 // kFailed is returned; the caller decides how to abort. Does nothing and returns kNotRequested when neither mode is
-// set.
+// set. Options naming a file the controller pushed are pointed at its copy in input_files.
 // options and arguments are the tool's name lists with every loaded Feature's entries already
 // appended, the same lists the command-line parser was built from. Remote settings are parsed
 // against them so a Feature option means the same thing from a controller as from the command line.
 RemoteSetupResult SetupRemoteChannel(util::RemoteChannel&  channel,
+                                     util::InputFileStore& input_files,
                                      util::ArgumentParser& arg_parser,
                                      const std::string&    options,
                                      const std::string&    arguments);
 
-// Stop relaying log output, then notify the controller that replay finished. Both steps are no-ops when channel is not
-// connected, so this is safe to call unconditionally.
-void ShutdownRemoteChannel(util::RemoteChannel& channel, bool success);
+// Stop relaying log output, notify the controller that replay finished, then remove the pushed input files. All are
+// no-ops when channel is not connected, so this is safe to call unconditionally.
+void ShutdownRemoteChannel(util::RemoteChannel& channel, util::InputFileStore& input_files, bool success);
 
 // Populate features from the module registry.
 void LoadFeatures(std::vector<std::unique_ptr<ReplayFeatureBase>>& features);
@@ -95,11 +94,15 @@ void RunPreProcessConsumer(const std::string& filename, std::vector<std::unique_
 //                     global reference so the extern "C" query callbacks work.
 // make_application    Platform factory called with the new FileProcessor
 //                     pointer; should return a fully constructed Application.
+// remote_channel      Optional, non-owning channel to a connected controller,
+//                     which receives replay status and sends playback controls;
+//                     nullptr when no controller is connected.
 bool RunReplay(std::unique_ptr<decode::FileProcessor>&                                          file_processor_out,
                std::vector<std::unique_ptr<ReplayFeatureBase>>&                                 features,
                util::ArgumentParser&                                                            arg_parser,
                const std::string&                                                               filename,
-               std::function<std::shared_ptr<application::Application>(decode::FileProcessor*)> make_application);
+               std::function<std::shared_ptr<application::Application>(decode::FileProcessor*)> make_application,
+               util::RemoteChannel* remote_channel = nullptr);
 
 GFXRECON_END_NAMESPACE(replay)
 GFXRECON_END_NAMESPACE(gfxrecon)

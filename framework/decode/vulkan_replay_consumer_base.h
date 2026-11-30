@@ -38,6 +38,7 @@
 #include "decode/vulkan_handle_mapping_util.h"
 #include "decode/vulkan_object_info.h"
 #include "decode/common_object_info_table.h"
+#include "decode/vulkan_replay_device_context.h"
 #include "decode/vulkan_replay_options.h"
 #include "decode/vulkan_command_buffer_util.h"
 #include "decode/vulkan_resource_allocator.h"
@@ -63,6 +64,7 @@
 #include <cassert>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -193,8 +195,8 @@ class VulkanReplayConsumerBase : public VulkanConsumer
     void Process_vkCmdPushDescriptorSetWithTemplate(const ApiCallInfo&                      call_info,
                                                     args::CmdPushDescriptorSetWithTemplate& args) override;
 
-    void Process_vkCmdPushDescriptorSetWithTemplateKHR(const ApiCallInfo&                      call_info,
-                                                       args::CmdPushDescriptorSetWithTemplate& args) override;
+    void Process_vkCmdPushDescriptorSetWithTemplateKHR(const ApiCallInfo&                         call_info,
+                                                       args::CmdPushDescriptorSetWithTemplateKHR& args) override;
 
     void Process_vkUpdateDescriptorSetWithTemplateKHR(const ApiCallInfo&                        call_info,
                                                       args::UpdateDescriptorSetWithTemplateKHR& args) override;
@@ -202,8 +204,8 @@ class VulkanReplayConsumerBase : public VulkanConsumer
     void Process_vkCmdPushDescriptorSetWithTemplate2(const ApiCallInfo&                       call_info,
                                                      args::CmdPushDescriptorSetWithTemplate2& args) override;
 
-    void Process_vkCmdPushDescriptorSetWithTemplate2KHR(const ApiCallInfo&                       call_info,
-                                                        args::CmdPushDescriptorSetWithTemplate2& args) override;
+    void Process_vkCmdPushDescriptorSetWithTemplate2KHR(const ApiCallInfo&                          call_info,
+                                                        args::CmdPushDescriptorSetWithTemplate2KHR& args) override;
 
     void Process_vkCreateRayTracingPipelinesKHR(const ApiCallInfo&                  call_info,
                                                 args::CreateRayTracingPipelinesKHR& args) override;
@@ -220,6 +222,9 @@ class VulkanReplayConsumerBase : public VulkanConsumer
     void ProcessVulkanWriteAccelerationStructuresPropertiesCommand(format::HandleId device_id,
                                                                    VkQueryType      query_type,
                                                                    format::HandleId acceleration_structure_id) override;
+
+    void ProcessResourceAliasingGroupsCommand(format::HandleId                          device_id,
+                                              const std::vector<ResourceAliasingGroup>& groups) override;
 
     template <typename T>
     void AllowCompileDuringPipelineCreation(uint32_t create_info_count, const T* create_infos)
@@ -1613,6 +1618,14 @@ class VulkanReplayConsumerBase : public VulkanConsumer
                                    StructPointerDecoder<Decoded_VkAllocationCallbacks>* allocator_decoder,
                                    HandlePointerDecoder<VkSampler>*                     sampler_decoder);
 
+    VkResult OverrideRegisterCustomBorderColorEXT(
+        PFN_vkRegisterCustomBorderColorEXT                                     func,
+        VkResult                                                               original_result,
+        const VulkanDeviceInfo*                                                device_info,
+        StructPointerDecoder<Decoded_VkSamplerCustomBorderColorCreateInfoEXT>* border_color_decoder,
+        VkBool32                                                               request_index,
+        PointerDecoder<uint32_t>*                                              index_decoder);
+
     VkResult OverrideCreateFramebuffer(PFN_vkCreateFramebuffer                                func,
                                        VkResult                                               original_result,
                                        const VulkanDeviceInfo*                                device_info,
@@ -1921,6 +1934,18 @@ class VulkanReplayConsumerBase : public VulkanConsumer
                                 StructPointerDecoder<Decoded_VkAllocationCallbacks>*             pAllocator,
                                 HandlePointerDecoder<VkPipeline>*                                pPipelines);
 
+    std::function<handle_create_result_t<VkPipeline>()> AsyncCreateRayTracingPipelinesKHR(
+        PFN_vkCreateRayTracingPipelinesKHR                                     func,
+        VkResult                                                               returnValue,
+        const ApiCallInfo&                                                     call_info,
+        const VulkanDeviceInfo*                                                device_info,
+        const VulkanDeferredOperationKHRInfo*                                  deferred_operation_info,
+        const VulkanPipelineCacheInfo*                                         pipeline_cache_info,
+        uint32_t                                                               createInfoCount,
+        const StructPointerDecoder<Decoded_VkRayTracingPipelineCreateInfoKHR>* pCreateInfos,
+        StructPointerDecoder<Decoded_VkAllocationCallbacks>*                   pAllocator,
+        HandlePointerDecoder<VkPipeline>*                                      pPipelines);
+
     std::function<handle_create_result_t<VkShaderEXT>()>
     AsyncCreateShadersEXT(PFN_vkCreateShadersEXT                               func,
                           VkResult                                             returnValue,
@@ -1957,6 +1982,10 @@ class VulkanReplayConsumerBase : public VulkanConsumer
   private:
     static bool SupportsDataGraphOpticalFlowPipeline(const VulkanReplayDeviceInfo::DataGraphOpticalFlowInfo& info,
                                                      const VkDataGraphPipelineOpticalFlowCreateInfoARM& create_info);
+
+    void MaybeWaitBeforeFirstSubmit();
+
+    void MaybeWaitBeforeFrame();
 
     void InitializeLoader();
 
@@ -2163,6 +2192,9 @@ class VulkanReplayConsumerBase : public VulkanConsumer
     VulkanCommandBufferUtil&            GetDeviceCommandBufferUtil(const VulkanDeviceInfo* device_info);
     VulkanSubmitJobExecutor&            GetDeviceSubmitJobExecutor(const VulkanDeviceInfo* device_info);
 
+    //! Returns the device's resource initializer while one is active, otherwise nullptr.
+    VulkanResourceInitializer* GetDeviceResourceInitializer(const VulkanDeviceInfo* device_info);
+
     /**
      * @brief   UseExtraDescriptorInfo returns true if additional information about layouts/descriptors/bindings etc.
      *          should be collected and can be used during replay.
@@ -2187,6 +2219,56 @@ class VulkanReplayConsumerBase : public VulkanConsumer
     bool UseAddressReplacement(const VulkanDeviceInfo* device_info) const;
 
     bool CanPreserveExternalMemory(const VulkanDeviceInfo* device_info) const;
+
+    // Recreates an unbound image if capture recorded new heap opaque data for it when its memory was bound.
+    void RecreateImageWithLateOpaqueData(const VulkanDeviceInfo* device_info, VulkanImageInfo* image_info);
+
+    /**
+     * @brief   ApplyReplayCreateInfoModifications applies the create-info edits replay performs before
+     *          creating a resource: external-memory and external-format handling, the transfer-usage
+     *          bits a trimmed capture or dump-resources needs, and the device-address usage bit that
+     *          address-replacement requires.
+     *
+     * The resource create-overrides call this, and so does the resource aliasing groups meta-command
+     * handler, which has to query the same memory requirements replay will see.
+     *
+     * The capture-id keyed opaque-address and descriptor-buffer edits are not included: they are only
+     * reachable when address-replacement is off, and their source maps are not populated when the
+     * meta-command is processed.
+     *
+     * @param   device_info a device info struct
+     * @param   create_info the create-info to modify in place
+     */
+    void ApplyReplayCreateInfoModifications(const VulkanDeviceInfo* device_info, VkBufferCreateInfo& create_info) const;
+
+    /// @copydoc ApplyReplayCreateInfoModifications(const VulkanDeviceInfo*, VkBufferCreateInfo&) const
+    void ApplyReplayCreateInfoModifications(const VulkanDeviceInfo* device_info, VkImageCreateInfo& create_info) const;
+
+    /**
+     * @copydoc ApplyReplayCreateInfoModifications(const VulkanDeviceInfo*, VkBufferCreateInfo&) const
+     *
+     * @param   description_storage backing store for the modified VkTensorDescriptionARM, which the
+     *                              create-info points to and which must outlive the create-info.
+     */
+    void ApplyReplayCreateInfoModifications(const VulkanDeviceInfo* device_info,
+                                            VkTensorCreateInfoARM&  create_info,
+                                            VkTensorDescriptionARM& description_storage) const;
+
+    /**
+     * @brief   ResolveAliasingGroupMember queries the replay memory requirements of one aliasing group
+     *          member from the create-info the capture's metadata carries for it.
+     *
+     * The create-info goes through ApplyReplayCreateInfoModifications first, so the requirements match
+     * the resource replay will actually create.
+     *
+     * @param   device_info a device info struct
+     * @param   member      the member as decoded from the meta-data block
+     * @param   resolved    filled in on success
+     * @return  false if the member cannot be resolved, which drops its whole group.
+     */
+    bool ResolveAliasingGroupMember(const VulkanDeviceInfo*                       device_info,
+                                    const ResourceAliasingMember&                 member,
+                                    VulkanResourceAllocator::AliasingGroupMember& resolved) const;
 
     [[nodiscard]] std::vector<std::unique_ptr<char[]>> ReplaceShaders(uint32_t                      create_info_count,
                                                                       VkGraphicsPipelineCreateInfo* create_infos,
@@ -2273,6 +2355,11 @@ class VulkanReplayConsumerBase : public VulkanConsumer
     static bool SkipPipelineCreationForCompileRequired(VkResult                          original_result,
                                                        HandlePointerDecoder<VkPipeline>* pipelines);
 
+    // Captured shader group handles of a ray tracing pipeline, or nullptr if the capture has none.
+    static const uint8_t* GetShaderGroupCaptureReplayHandles(const VulkanDeviceInfo* device_info,
+                                                             format::HandleId        pipeline_id,
+                                                             uint32_t                group_count);
+
     /**
      *
      * @brief   RemoveFailOnCompileRequiredFlags will check and remove potential
@@ -2333,11 +2420,9 @@ class VulkanReplayConsumerBase : public VulkanConsumer
     graphics::FpsInfo*                    fps_info_;
     VulkanDecoder*                        decoder_ = nullptr;
 
-    VulkanPerDeviceAddressTrackers    device_address_trackers_;
-    VulkanPerDeviceAddressReplacers   device_address_replacers_;
-    VulkanPerDeviceFrameWarmUp        device_frame_warmups_;
-    VulkanPerDeviceCommandBufferUtils device_command_buffer_utils_;
-    VulkanPerDeviceSubmitJobExecutors device_submit_job_executors_;
+    std::once_flag wait_before_first_submit_flag_;
+
+    VulkanPerDeviceContexts device_contexts_;
 
     util::ThreadPool main_thread_queue_;
     util::ThreadPool background_queue_;
@@ -2403,6 +2488,9 @@ class VulkanReplayConsumerBase : public VulkanConsumer
 
     // required for reverse lookup of handle-ids
     std::unordered_map<VkImage, format::HandleId> image_handle_id_map_;
+
+    // Devices that already received a resource aliasing groups block; a second one is ignored.
+    std::unordered_set<format::HandleId> resource_aliasing_group_devices_;
 
   protected:
     // Used by pipeline cache handling, there are the following two cases for the flag to be set:

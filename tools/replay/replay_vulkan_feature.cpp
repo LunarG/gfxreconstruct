@@ -27,6 +27,7 @@
 
 #include "decode/vulkan_replay_frame_loop_consumer.h"
 #include "parse_dump_resources_cli.h"
+#include "replay_settings.h"
 #if defined(GFXRECON_ENABLE_VULKAN)
 #include "encode/vulkan_capture_manager.h"
 #include "recapture_vulkan_entry.h"
@@ -34,6 +35,7 @@
 
 #include "plugin/replay_event_plugin_loader.h"
 #include "util/api_version_info.h"
+#include "util/callbacks.h"
 #include "util/feature_module_registry.h"
 #include "decode/vulkan_state_recording_decoder.h"
 
@@ -199,6 +201,9 @@ InitRealignAllocatorCreateFunc(const std::string&                              f
     // Enable first pass of replay to generate resource tracking information.
     GFXRECON_WRITE_CONSOLE("First pass of replay resource tracking for realign memory portability mode. This may take "
                            "some time. Please wait...");
+
+    // The first pass makes an instance and a device of its own, which are not in the capture.
+    gfxrecon::util::MarkInjectedCommandsHelper injected_commands_scope;
 
     gfxrecon::decode::FileProcessor file_processor_resource_tracking;
     gfxrecon::decode::VulkanDecoder decoder;
@@ -579,8 +584,10 @@ std::vector<util::FeatureOptionDesc> ReplayVulkanFeature::GetOptionDescs() const
                kSwapchainOption,
                kSwapchainValues },
              { "<mode>",
-               { "Set the VkPresentModeKHR of the swapchain.",
-                 "    capture       The present mode from capture time.",
+               { "Set the VkPresentModeKHR of the swapchain. VK_PRESENT_MODE_FIFO_KHR is",
+                 "used if the selected present mode is not available on the replay",
+                 "device. Available present modes:",
+                 "    capture       The present mode used at capture time. (default)",
                  "    immediate     VK_PRESENT_MODE_IMMEDIATE_KHR",
                  "    mailbox       VK_PRESENT_MODE_MAILBOX_KHR",
                  "    fifo          VK_PRESENT_MODE_FIFO_KHR",

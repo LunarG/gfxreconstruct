@@ -1129,6 +1129,10 @@ void UnwrapStructHandles(VkImageStencilUsage2CreateInfoKHR* value, HandleUnwrapM
 
 void UnwrapStructHandles(VkSharedPresentSurfaceCapabilities2KHR* value, HandleUnwrapMemory* unwrap_memory);
 
+void UnwrapStructHandles(VkPhysicalDeviceMaintenance12FeaturesKHR* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkPhysicalDeviceMaintenance12PropertiesKHR* value, HandleUnwrapMemory* unwrap_memory);
+
 void UnwrapStructHandles(VkDebugReportCallbackCreateInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
 
 void UnwrapStructHandles(VkPipelineRasterizationStateRasterizationOrderAMD* value, HandleUnwrapMemory* unwrap_memory);
@@ -1262,6 +1266,50 @@ void UnwrapStructHandles(VkGpaDeviceClockModeInfoAMD* value, HandleUnwrapMemory*
 void UnwrapStructHandles(VkGpaDeviceGetClockInfoAMD* value, HandleUnwrapMemory* unwrap_memory);
 
 void UnwrapStructHandles(VkGpaSessionCreateInfoAMD* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkTexelBufferDescriptorInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkImageDescriptorInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkTensorViewCreateInfoARM* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkResourceDescriptorInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkBindHeapInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkPushDataInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkDescriptorMappingSourceConstantOffsetEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkDescriptorMappingSourcePushIndexEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkDescriptorMappingSourceIndirectIndexEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkDescriptorMappingSourceShaderRecordIndexEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkDescriptorMappingSourceIndirectIndexArrayEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkDescriptorSetAndBindingMappingEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkShaderDescriptorSetAndBindingMappingInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkOpaqueCaptureDataCreateInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkPhysicalDeviceDescriptorHeapFeaturesEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkPhysicalDeviceDescriptorHeapPropertiesEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkCommandBufferInheritanceDescriptorHeapInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkSamplerCustomBorderColorIndexCreateInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkSamplerCustomBorderColorCreateInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkIndirectCommandsLayoutPushDataTokenNV* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkSubsampledImageFormatPropertiesEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkPhysicalDeviceDescriptorHeapTensorPropertiesARM* value, HandleUnwrapMemory* unwrap_memory);
 
 void UnwrapStructHandles(VkAttachmentSampleCountInfoAMD* value, HandleUnwrapMemory* unwrap_memory);
 
@@ -1536,8 +1584,6 @@ void UnwrapStructHandles(VkPhysicalDeviceDeviceMemoryReportFeaturesEXT* value, H
 void UnwrapStructHandles(VkDeviceMemoryReportCallbackDataEXT* value, HandleUnwrapMemory* unwrap_memory);
 
 void UnwrapStructHandles(VkDeviceDeviceMemoryReportCreateInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
-
-void UnwrapStructHandles(VkSamplerCustomBorderColorCreateInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
 
 void UnwrapStructHandles(VkPhysicalDeviceCustomBorderColorPropertiesEXT* value, HandleUnwrapMemory* unwrap_memory);
 
@@ -1863,8 +1909,6 @@ void UnwrapStructHandles(VkTensorDescriptionARM* value, HandleUnwrapMemory* unwr
 
 void UnwrapStructHandles(VkTensorCreateInfoARM* value, HandleUnwrapMemory* unwrap_memory);
 
-void UnwrapStructHandles(VkTensorViewCreateInfoARM* value, HandleUnwrapMemory* unwrap_memory);
-
 void UnwrapStructHandles(VkTensorMemoryRequirementsInfoARM* value, HandleUnwrapMemory* unwrap_memory);
 
 void UnwrapStructHandles(VkBindTensorMemoryInfoARM* value, HandleUnwrapMemory* unwrap_memory);
@@ -2135,9 +2179,13 @@ void UnwrapStructHandles(VkIndirectExecutionSetShaderLayoutInfoEXT* value, Handl
 
 void UnwrapStructHandles(VkIndirectExecutionSetShaderInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
 
+void UnwrapStructHandles(VkIndirectExecutionSetCreateInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
+
 void UnwrapStructHandles(VkGeneratedCommandsInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
 
 void UnwrapStructHandles(VkWriteIndirectExecutionSetPipelineEXT* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkIndirectCommandsLayoutTokenEXT* value, HandleUnwrapMemory* unwrap_memory);
 
 void UnwrapStructHandles(VkIndirectCommandsLayoutCreateInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
 
@@ -2265,6 +2313,8 @@ void UnwrapStructHandles(VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEX
 
 void UnwrapStructHandles(VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT* value, HandleUnwrapMemory* unwrap_memory);
 
+void UnwrapStructHandles(VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM* value, HandleUnwrapMemory* unwrap_memory);
+
 void UnwrapStructHandles(VkPhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT* value, HandleUnwrapMemory* unwrap_memory);
 
 void UnwrapStructHandles(VkPhysicalDeviceShaderMixedFloatDotProductFeaturesVALVE* value, HandleUnwrapMemory* unwrap_memory);
@@ -2281,6 +2331,8 @@ void UnwrapStructHandles(VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM
 
 void UnwrapStructHandles(VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT* value, HandleUnwrapMemory* unwrap_memory);
 
+void UnwrapStructHandles(VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT* value, HandleUnwrapMemory* unwrap_memory);
+
 void UnwrapStructHandles(VkPhysicalDeviceImageTilingControlFeaturesEXT* value, HandleUnwrapMemory* unwrap_memory);
 
 void UnwrapStructHandles(VkImageTilingControlCreateInfoEXT* value, HandleUnwrapMemory* unwrap_memory);
@@ -2296,6 +2348,12 @@ void UnwrapStructHandles(VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentF
 void UnwrapStructHandles(VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE* value, HandleUnwrapMemory* unwrap_memory);
 
 void UnwrapStructHandles(VkBufferDeviceAddressAlignmentAllocateInfoVALVE* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkHdrSmpteSt209450GOOGLE* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE* value, HandleUnwrapMemory* unwrap_memory);
 
 void UnwrapStructHandles(VkAccelerationStructureGeometryTrianglesDataKHR* value, HandleUnwrapMemory* unwrap_memory);
 

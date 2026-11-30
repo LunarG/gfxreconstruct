@@ -25,10 +25,11 @@
 
 #include "decode/api_decoder.h"
 #include "decode/common_object_info_table.h"
-#include "decode/vulkan_device_address_tracker.h"
+#include "decode/vulkan_replay_device_context.h"
 #include "decode/vulkan_object_info.h"
 #include "decode/vulkan_replay_options.h"
 #include "decode/vulkan_replay_dump_resources_common.h"
+#include "decode/vulkan_replay_dump_resources_windows.h"
 #include "decode/vulkan_replay_dump_resources_draw_calls.h"
 #include "decode/vulkan_replay_dump_resources_transfer.h"
 #include "decode/vulkan_replay_dump_resources_compute_ray_tracing.h"
@@ -44,7 +45,6 @@
 #include <type_traits>
 #include <memory>
 #include <unordered_map>
-#include <unordered_set>
 #include <vector>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
@@ -57,7 +57,7 @@ class VulkanReplayDumpResourcesBase
 
     VulkanReplayDumpResourcesBase(const VulkanReplayOptions&                 options,
                                   CommonObjectInfoTable*                     object_info_table,
-                                  const VulkanPerDeviceAddressTrackers&      address_trackers,
+                                  const VulkanPerDeviceContexts&             device_contexts,
                                   const graphics::InstanceDispatchTablesMap& instance_tables,
                                   const graphics::DeviceDispatchTablesMap&   device_tables);
 
@@ -683,6 +683,10 @@ class VulkanReplayDumpResourcesBase
 
     void ProcessStateEndMarker();
 
+    // The windows that stand in for the given command buffer: one for each queue submission it is dumped from
+    std::vector<std::shared_ptr<DumpingContextWindows>>
+    FindDumpingContextWindows(VkCommandBuffer original_command_buffer);
+
     std::vector<std::shared_ptr<DrawCallsDumpingContext>>
     FindDrawCallDumpingContexts(VkCommandBuffer original_command_buffer);
 
@@ -846,12 +850,12 @@ class VulkanReplayDumpResourcesBase
 
   private:
     std::vector<std::shared_ptr<DispatchTraceRaysDumpingContext>> FindDispatchTraceRaysContexts(uint64_t bcb_id);
-    std::shared_ptr<DispatchTraceRaysDumpingContext>
-    FindDispatchTraceRaysContext(VkCommandBuffer original_command_buffer, decode::Index qs_index);
 
     std::vector<std::shared_ptr<DrawCallsDumpingContext>> FindDrawCallDumpingContexts(uint64_t bcb_id);
-    std::shared_ptr<DrawCallsDumpingContext> FindDrawCallDumpingContext(VkCommandBuffer original_command_buffer,
-                                                                        decode::Index   qs_index);
+
+    std::vector<std::shared_ptr<DumpingContextWindows>> FindDumpingContextWindows(uint64_t bcb_id);
+    std::shared_ptr<DumpingContextWindows> FindDumpingContextWindows(VkCommandBuffer original_command_buffer,
+                                                                     decode::Index   qs_index);
 
     template <typename ContextMap>
     static typename ContextMap::mapped_type
@@ -861,22 +865,21 @@ class VulkanReplayDumpResourcesBase
         return (entry != contexts.end()) ? entry->second : nullptr;
     }
 
-    // every clone recording this command buffer's work. a command not routed here does not run at all.
+    // the clone currently taking work, for each windows of this command buffer. a command not routed here does not
+    // run at all: the windows are the only execution of a dumped command buffer.
+    //
+    // Draw, dispatch and trace rays commands are recorded through here too, whether they are dumped or not. The
+    // dumping contexts do not record them: they are called right before and right after (Before*() / After*()) to
+    // close the windows around the ones they dump, which changes the clone that is taking work.
     template <typename Callback>
     void ForEachWorkCommandBuffer(VkCommandBuffer original_command_buffer, Callback callback)
     {
-        const std::vector<std::shared_ptr<DispatchTraceRaysDumpingContext>> dr_contexts =
-            FindDispatchTraceRaysContexts(original_command_buffer);
-        for (const auto& dr_context : dr_contexts)
+        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
+            FindDumpingContextWindows(original_command_buffer);
+        for (const auto& windows : windows_contexts)
         {
-            VkCommandBuffer dispatch_rays_command_buffer = dr_context->GetDispatchRaysCommandBuffer();
-            if (dispatch_rays_command_buffer != VK_NULL_HANDLE)
-            {
-                callback(dispatch_rays_command_buffer);
-            }
+            callback(windows->GetWorkCommandBuffer());
         }
-
-        ForEachDrawCallWorkCommandBuffer(original_command_buffer, callback);
     }
 
     // every clone from the one taking work to the last. query commands go here, so each clone resets, begins and
@@ -884,23 +887,12 @@ class VulkanReplayDumpResourcesBase
     template <typename Callback>
     void ForEachStateCommandBuffer(VkCommandBuffer original_command_buffer, Callback callback)
     {
-        const std::vector<std::shared_ptr<DispatchTraceRaysDumpingContext>> dr_contexts =
-            FindDispatchTraceRaysContexts(original_command_buffer);
-        for (const auto& dr_context : dr_contexts)
-        {
-            VkCommandBuffer dispatch_rays_command_buffer = dr_context->GetDispatchRaysCommandBuffer();
-            if (dispatch_rays_command_buffer != VK_NULL_HANDLE)
-            {
-                callback(dispatch_rays_command_buffer);
-            }
-        }
-
-        const std::vector<std::shared_ptr<DrawCallsDumpingContext>> dc_contexts =
-            FindDrawCallDumpingContexts(original_command_buffer);
-        for (const auto& dc_context : dc_contexts)
+        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
+            FindDumpingContextWindows(original_command_buffer);
+        for (const auto& windows : windows_contexts)
         {
             CommandBufferIterator first, last;
-            dc_context->GetDrawCallActiveCommandBuffers(first, last);
+            windows->GetActiveCommandBuffers(first, last);
             for (CommandBufferIterator it = first; it < last; ++it)
             {
                 callback(*it);
@@ -908,24 +900,12 @@ class VulkanReplayDumpResourcesBase
         }
     }
 
-    // draw call clone currently taking work, for each context on this command buffer.
-    template <typename Callback>
-    void ForEachDrawCallWorkCommandBuffer(VkCommandBuffer original_command_buffer, Callback callback)
-    {
-        const std::vector<std::shared_ptr<DrawCallsDumpingContext>> dc_contexts =
-            FindDrawCallDumpingContexts(original_command_buffer);
-        for (const auto& dc_context : dc_contexts)
-        {
-            callback(dc_context->GetWorkCommandBuffer());
-        }
-    }
-
-    // Transfer dumping records its snapshot copies into the stream where the command sits. With a draw call
-    // context the clones are the only execution, so the snapshots belong in the clone taking work.
+    // Transfer dumping records its snapshot copies into the stream where the command sits. With windows the clones
+    // are the only execution, so the snapshots belong in the clone taking work.
     VkCommandBuffer TransferRecordingCommandBuffer(VkCommandBuffer original_command_buffer)
     {
         VkCommandBuffer clone = VK_NULL_HANDLE;
-        ForEachDrawCallWorkCommandBuffer(original_command_buffer, [&clone](VkCommandBuffer cb) { clone = cb; });
+        ForEachWorkCommandBuffer(original_command_buffer, [&clone](VkCommandBuffer cb) { clone = cb; });
         return (clone != VK_NULL_HANDLE) ? clone : original_command_buffer;
     }
 
@@ -982,6 +962,10 @@ class VulkanReplayDumpResourcesBase
     // Mapping between the original VkCommandBuffer handle and its BeginCommandBuffer indices we care about
     std::unordered_map<VkCommandBuffer, decode::Index> cb_bcb_map_;
 
+    // The execution of each command buffer that draw calls, dispatches or trace rays are dumped from. One per
+    // BeginCommandBuffer - QueueSubmit pair. The draw call and dispatch/trace rays contexts of the pair own its slots.
+    std::map<BeginCmdBufQueueSubmitPair, std::shared_ptr<DumpingContextWindows>> dumping_context_windows_;
+
     // DrawCall dumping contexts. One per BeginCommandBuffer - QueueSubmit pair
     std::map<BeginCmdBufQueueSubmitPair, std::shared_ptr<DrawCallsDumpingContext>> draw_call_contexts_;
 
@@ -1011,7 +995,7 @@ class VulkanReplayDumpResourcesBase
 
     std::string capture_filename;
 
-    const VulkanPerDeviceAddressTrackers& address_trackers_;
+    const VulkanPerDeviceContexts& device_contexts_;
 
     DumpResourcesAccelerationStructuresContext acceleration_structures_context_;
     bool                                       dump_as_build_input_buffers_;
