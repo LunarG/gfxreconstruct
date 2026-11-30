@@ -197,6 +197,9 @@ struct DeviceWrapper : public HandleWrapper<VkDevice>
     // Serializes capture-internal submissions to queues the application has not retrieved and that therefore
     // have no QueueWrapper (and no queue_mutex) of their own.
     mutable std::mutex untracked_queues_mutex;
+
+    // Custom border colors registered with vkRegisterCustomBorderColorEXT, by index.
+    std::unordered_map<uint32_t, VkSamplerCustomBorderColorCreateInfoEXT> custom_border_colors;
 };
 
 struct FenceWrapper : public HandleWrapper<VkFence>
@@ -216,6 +219,10 @@ struct EventWrapper : public HandleWrapper<VkEvent>
 };
 
 struct DescriptorSetWrapper;
+
+// Descriptor sets that reference a resource, with the number of slots that reference it in each set.
+using DescriptorSetLinks = std::unordered_map<DescriptorSetWrapper*, uint32_t>;
+
 struct AssetWrapperBase
 {
     // device this object was created on
@@ -230,7 +237,7 @@ struct AssetWrapperBase
 
     VkDeviceSize                              size{ 0 };
     bool                                      dirty{ true };
-    std::unordered_set<DescriptorSetWrapper*> descriptor_sets_bound_to;
+    DescriptorSetLinks                        descriptor_sets_bound_to;
 };
 
 struct BufferViewWrapper;
@@ -278,14 +285,14 @@ struct ImageWrapper : public HandleWrapper<VkImage>, AssetWrapperBase
 
     std::set<VkSwapchainKHR> parent_swapchains;
 
-    // optional opaque descriptor-data used by VK_EXT_descriptor_buffer
+    // optional opaque data used by VK_EXT_descriptor_buffer or VK_EXT_descriptor_heap
     std::vector<uint8_t> opaque_descriptor_data;
 };
 
 struct SamplerWrapper : public HandleWrapper<VkSampler>
 {
     format::HandleId                          device_id{ format::kNullHandleId };
-    std::unordered_set<DescriptorSetWrapper*> descriptor_sets_bound_to;
+    DescriptorSetLinks                        descriptor_sets_bound_to;
 
     // optional opaque descriptor-data used by VK_EXT_descriptor_buffer
     std::vector<uint8_t> opaque_descriptor_data;
@@ -337,7 +344,7 @@ struct BufferViewWrapper : public HandleWrapper<VkBufferView>
         VkDeviceSize            range{ 0 };
     } create_info;
 
-    std::unordered_set<DescriptorSetWrapper*> descriptor_sets_bound_to;
+    DescriptorSetLinks descriptor_sets_bound_to;
 };
 
 struct ImageViewWrapper : public HandleWrapper<VkImageView>
@@ -356,7 +363,7 @@ struct ImageViewWrapper : public HandleWrapper<VkImageView>
         VkImageSubresourceRange subresource_range{};
     } create_info;
 
-    std::unordered_set<DescriptorSetWrapper*> descriptor_sets_bound_to;
+    DescriptorSetLinks descriptor_sets_bound_to;
 
     // optional opaque descriptor-data used by VK_EXT_descriptor_buffer
     std::vector<uint8_t> opaque_descriptor_data;
@@ -688,7 +695,7 @@ struct AccelerationStructureKHRWrapper : public HandleWrapper<VkAccelerationStru
     VkDeviceSize   size   = 0;
 
     // Only used when tracking
-    std::unordered_set<DescriptorSetWrapper*> descriptor_sets_bound_to;
+    DescriptorSetLinks descriptor_sets_bound_to;
 
     // optional opaque descriptor-data used by VK_EXT_descriptor_buffer
     std::vector<uint8_t> opaque_descriptor_data;
@@ -696,7 +703,7 @@ struct AccelerationStructureKHRWrapper : public HandleWrapper<VkAccelerationStru
 
 struct AccelerationStructureNVWrapper : public HandleWrapper<VkAccelerationStructureNV>
 {
-    std::unordered_set<DescriptorSetWrapper*> descriptor_sets_bound_to;
+    DescriptorSetLinks descriptor_sets_bound_to;
 
     // TODO: Determine what additional state tracking is needed.
 };
@@ -724,7 +731,7 @@ struct TensorARMWrapper : public HandleWrapper<VkTensorARM>, AssetWrapperBase
 struct TensorViewARMWrapper : public HandleWrapper<VkTensorViewARM>
 {
     TensorARMWrapper*                         tensor;
-    std::unordered_set<DescriptorSetWrapper*> descriptor_sets_bound_to;
+    DescriptorSetLinks                        descriptor_sets_bound_to;
 };
 
 struct PipelineCacheWrapper : public HandleWrapper<VkPipelineCache>
