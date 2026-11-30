@@ -419,6 +419,140 @@ TEST_CASE("FilterSemaphores omits the filtered semaphores", "[semaphore]")
     }
 }
 
+// Fake device calls so a VulkanInjectedSemaphore can be created without a device.
+static VKAPI_ATTR VkResult VKAPI_CALL FakeCreateSemaphore(VkDevice,
+                                                          const VkSemaphoreCreateInfo*,
+                                                          const VkAllocationCallbacks*,
+                                                          VkSemaphore* semaphore)
+{
+    *semaphore = gfxrecon::format::FromHandleId<VkSemaphore>(0x31);
+    return VK_SUCCESS;
+}
+
+static VKAPI_ATTR void VKAPI_CALL FakeDestroySemaphore(VkDevice, VkSemaphore, const VkAllocationCallbacks*) {}
+
+static VKAPI_ATTR VkResult VKAPI_CALL FakeGetSemaphoreCounterValue(VkDevice, VkSemaphore, uint64_t* value)
+{
+    // Report the target value as reached so destroying the semaphore does not log an error.
+    *value = UINT64_MAX;
+    return VK_SUCCESS;
+}
+
+TEST_CASE("Submit helpers keep one timeline value per semaphore", "[semaphore]")
+{
+    using gfxrecon::format::FromHandleId;
+
+    // All app semaphores are binary, so the chained VkTimelineSemaphoreSubmitInfo counts do not have to match the
+    // semaphore counts (VUID-VkSubmitInfo-pNext-03240/03241 only apply when a timeline semaphore is present).
+    const VkSemaphore waits[3]         = { FromHandleId<VkSemaphore>(0x11),
+                                           FromHandleId<VkSemaphore>(0x12),
+                                           FromHandleId<VkSemaphore>(0x13) };
+    const VkSemaphore signals[2]       = { FromHandleId<VkSemaphore>(0x21), FromHandleId<VkSemaphore>(0x22) };
+    const uint64_t    garbage          = 0xbad;
+    const uint64_t    wait_values[4]   = { 7, 8, 9, garbage }; // More values than wait semaphores.
+    const uint64_t    signal_values[1] = { 5 };                // Fewer values than signal semaphores.
+
+    VkTimelineSemaphoreSubmitInfo app_timeline_info{ VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO };
+    app_timeline_info.waitSemaphoreValueCount   = 4;
+    app_timeline_info.pWaitSemaphoreValues      = wait_values;
+    app_timeline_info.signalSemaphoreValueCount = 1;
+    app_timeline_info.pSignalSemaphoreValues    = signal_values;
+
+    gfxrecon::decode::SemaphoreFilter filter;
+    filter.waits   = { waits[1] };
+    filter.signals = { signals[0] };
+
+    const auto get_values = [](const uint64_t* values, uint32_t count) {
+        return std::vector<uint64_t>(values, values + count);
+    };
+
+    // Checks the counts and values of the timeline info a helper chained in place of app_timeline_info.
+    const auto require_timeline_values = [&](const auto&                  info,
+                                             const std::vector<uint64_t>& expected_wait_values,
+                                             const std::vector<uint64_t>& expected_signal_values) {
+        const auto* timeline_info = gfxrecon::graphics::vulkan_struct_get_pnext<VkTimelineSemaphoreSubmitInfo>(&info);
+        REQUIRE(timeline_info != nullptr);
+        REQUIRE(timeline_info != &app_timeline_info);
+        REQUIRE(timeline_info->waitSemaphoreValueCount == info.waitSemaphoreCount);
+        REQUIRE(timeline_info->signalSemaphoreValueCount == info.signalSemaphoreCount);
+        REQUIRE(get_values(timeline_info->pWaitSemaphoreValues, timeline_info->waitSemaphoreValueCount) ==
+                expected_wait_values);
+        REQUIRE(get_values(timeline_info->pSignalSemaphoreValues, timeline_info->signalSemaphoreValueCount) ==
+                expected_signal_values);
+    };
+
+    const auto require_semaphores = [&](const auto& info) {
+        REQUIRE(std::vector<VkSemaphore>(info.pWaitSemaphores, info.pWaitSemaphores + info.waitSemaphoreCount) ==
+                std::vector<VkSemaphore>{ waits[0], waits[2] });
+        REQUIRE(std::vector<VkSemaphore>(info.pSignalSemaphores, info.pSignalSemaphores + info.signalSemaphoreCount) ==
+                std::vector<VkSemaphore>{ signals[1] });
+    };
+
+    VkSubmitInfo submit_info{ VK_STRUCTURE_TYPE_SUBMIT_INFO };
+    submit_info.pNext                = &app_timeline_info;
+    submit_info.waitSemaphoreCount   = 3;
+    submit_info.pWaitSemaphores      = waits;
+    submit_info.signalSemaphoreCount = 2;
+    submit_info.pSignalSemaphores    = signals;
+
+    SECTION("VkSubmitInfo RemoveSemaphores")
+    {
+        gfxrecon::decode::VulkanSubmitInfoHelper helper(submit_info);
+        require_timeline_values(submit_info, { 7, 8, 9 }, { 5, 0 });
+
+        helper.RemoveSemaphores(filter);
+        require_semaphores(submit_info);
+        REQUIRE(submit_info.pWaitDstStageMask != nullptr);
+        require_timeline_values(submit_info, { 7, 9 }, { 0 });
+    }
+
+    SECTION("VkSubmitInfo InjectSemaphore")
+    {
+        gfxrecon::graphics::VulkanDeviceTable device_table;
+        device_table.CreateSemaphore          = FakeCreateSemaphore;
+        device_table.DestroySemaphore         = FakeDestroySemaphore;
+        device_table.GetSemaphoreCounterValue = FakeGetSemaphoreCounterValue;
+
+        gfxrecon::decode::VulkanDeviceInfo device_info;
+        device_info.handle = FromHandleId<VkDevice>(kDeviceId);
+
+        gfxrecon::decode::VulkanInjectedSemaphore injected(
+            &device_info, gfxrecon::graphics::VulkanInjectedDeviceCalls(&device_table));
+        injected.IncreaseTargetValue(); // Keep the injected values distinct from the zero padding.
+
+        gfxrecon::decode::VulkanSubmitInfoHelper helper(submit_info);
+        helper.InjectSemaphore(injected);
+
+        // The injected timeline semaphore makes the driver read the values, so each injected value must sit at the
+        // injected semaphore's index rather than after the app's extra or missing values.
+        REQUIRE(submit_info.waitSemaphoreCount == 4);
+        REQUIRE(submit_info.pWaitSemaphores[3] == injected.GetHandle());
+        REQUIRE(submit_info.signalSemaphoreCount == 3);
+        REQUIRE(submit_info.pSignalSemaphores[2] == injected.GetHandle());
+        require_timeline_values(submit_info, { 7, 8, 9, 1 }, { 5, 0, 2 });
+    }
+
+    SECTION("VkBindSparseInfo RemoveSemaphores")
+    {
+        // Also cover a NULL values pointer with a nonzero count.
+        app_timeline_info.pSignalSemaphoreValues = nullptr;
+
+        VkBindSparseInfo bind_info{ VK_STRUCTURE_TYPE_BIND_SPARSE_INFO };
+        bind_info.pNext                = &app_timeline_info;
+        bind_info.waitSemaphoreCount   = 3;
+        bind_info.pWaitSemaphores      = waits;
+        bind_info.signalSemaphoreCount = 2;
+        bind_info.pSignalSemaphores    = signals;
+
+        gfxrecon::decode::VulkanBindSparseInfoHelper helper(bind_info);
+        require_timeline_values(bind_info, { 7, 8, 9 }, { 0, 0 });
+
+        helper.RemoveSemaphores(filter);
+        require_semaphores(bind_info);
+        require_timeline_values(bind_info, { 7, 9 }, { 0 });
+    }
+}
+
 TEST_CASE("ReferencedResourceTable classifies destroyed command buffers", "[optimize]")
 {
     using gfxrecon::decode::ReferencedResourceTable;

@@ -26,6 +26,21 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
+// Returns one value per semaphore. Values past the app's count are zero and extra values are dropped. The value count
+// can differ from the semaphore count when all semaphores are binary.
+static std::vector<uint64_t> CopySemaphoreValues(const uint64_t* values, uint32_t value_count, uint32_t semaphore_count)
+{
+    std::vector<uint64_t> result(semaphore_count, 0);
+    if (values != nullptr)
+    {
+        for (uint32_t i = 0; i < value_count && i < semaphore_count; ++i)
+        {
+            result[i] = values[i];
+        }
+    }
+    return result;
+}
+
 VulkanSubmitInfoHelper::VulkanSubmitInfoHelper(VkSubmitInfo& submit_info) : submit_info_(submit_info)
 {
     CopyTimelineSemaphoreSubmitInfo();
@@ -116,38 +131,25 @@ void VulkanSubmitInfoHelper::CopySignalSemaphores()
 
 void VulkanSubmitInfoHelper::CopyWaitValues()
 {
-    auto& timeline_info = timeline_semaphore_info_;
-    if (timeline_info.waitSemaphoreValueCount > 0 && timeline_info.pWaitSemaphoreValues != nullptr)
-    {
-        wait_semaphore_values_ =
-            std::vector<uint64_t>(timeline_info.pWaitSemaphoreValues,
-                                  timeline_info.pWaitSemaphoreValues + timeline_info.waitSemaphoreValueCount);
-    }
-    else
-    {
-        wait_semaphore_values_ = std::vector<uint64_t>(submit_info_.waitSemaphoreCount, 0);
-    }
+    VkTimelineSemaphoreSubmitInfo& timeline_info = timeline_semaphore_info_;
+    wait_semaphore_values_                       = CopySemaphoreValues(
+        timeline_info.pWaitSemaphoreValues, timeline_info.waitSemaphoreValueCount, submit_info_.waitSemaphoreCount);
 
-    // Override any existing values pointer.
-    timeline_info.pWaitSemaphoreValues = wait_semaphore_values_.data();
+    // Override any existing values pointer and count.
+    timeline_info.waitSemaphoreValueCount = static_cast<uint32_t>(wait_semaphore_values_.size());
+    timeline_info.pWaitSemaphoreValues    = wait_semaphore_values_.data();
 }
 
 void VulkanSubmitInfoHelper::CopySignalValues()
 {
     VkTimelineSemaphoreSubmitInfo& timeline_info = timeline_semaphore_info_;
-    if (timeline_info.signalSemaphoreValueCount > 0 && timeline_info.pSignalSemaphoreValues != nullptr)
-    {
-        signal_semaphore_values_ =
-            std::vector<uint64_t>(timeline_info.pSignalSemaphoreValues,
-                                  timeline_info.pSignalSemaphoreValues + timeline_info.signalSemaphoreValueCount);
-    }
-    else
-    {
-        signal_semaphore_values_ = std::vector<uint64_t>(submit_info_.signalSemaphoreCount, 0);
-    }
+    signal_semaphore_values_                     = CopySemaphoreValues(timeline_info.pSignalSemaphoreValues,
+                                                   timeline_info.signalSemaphoreValueCount,
+                                                   submit_info_.signalSemaphoreCount);
 
-    // Override signal semaphore values.
-    timeline_info.pSignalSemaphoreValues = signal_semaphore_values_.data();
+    // Override signal semaphore values and count.
+    timeline_info.signalSemaphoreValueCount = static_cast<uint32_t>(signal_semaphore_values_.size());
+    timeline_info.pSignalSemaphoreValues    = signal_semaphore_values_.data();
 }
 
 void VulkanSubmitInfoHelper::CopyWaitDstStageMasks()
@@ -349,37 +351,23 @@ void VulkanBindSparseInfoHelper::CopySignalSemaphores()
 void VulkanBindSparseInfoHelper::CopyWaitValues()
 {
     VkTimelineSemaphoreSubmitInfo& timeline_info = timeline_semaphore_info_;
-    if (timeline_info.waitSemaphoreValueCount > 0 && timeline_info.pWaitSemaphoreValues != nullptr)
-    {
-        wait_semaphore_values_ =
-            std::vector<uint64_t>(timeline_info.pWaitSemaphoreValues,
-                                  timeline_info.pWaitSemaphoreValues + timeline_info.waitSemaphoreValueCount);
-    }
-    else
-    {
-        wait_semaphore_values_ = std::vector<uint64_t>(bind_info_.waitSemaphoreCount, 0);
-    }
+    wait_semaphore_values_                       = CopySemaphoreValues(
+        timeline_info.pWaitSemaphoreValues, timeline_info.waitSemaphoreValueCount, bind_info_.waitSemaphoreCount);
 
-    // Override any existing values pointer.
-    timeline_info.pWaitSemaphoreValues = wait_semaphore_values_.data();
+    // Override any existing values pointer and count.
+    timeline_info.waitSemaphoreValueCount = static_cast<uint32_t>(wait_semaphore_values_.size());
+    timeline_info.pWaitSemaphoreValues    = wait_semaphore_values_.data();
 }
 
 void VulkanBindSparseInfoHelper::CopySignalValues()
 {
     VkTimelineSemaphoreSubmitInfo& timeline_info = timeline_semaphore_info_;
-    if (timeline_info.signalSemaphoreValueCount > 0 && timeline_info.pSignalSemaphoreValues != nullptr)
-    {
-        signal_semaphore_values_ =
-            std::vector<uint64_t>(timeline_info.pSignalSemaphoreValues,
-                                  timeline_info.pSignalSemaphoreValues + timeline_info.signalSemaphoreValueCount);
-    }
-    else
-    {
-        signal_semaphore_values_ = std::vector<uint64_t>(bind_info_.signalSemaphoreCount, 0);
-    }
+    signal_semaphore_values_                     = CopySemaphoreValues(
+        timeline_info.pSignalSemaphoreValues, timeline_info.signalSemaphoreValueCount, bind_info_.signalSemaphoreCount);
 
-    // Override signal semaphore values.
-    timeline_info.pSignalSemaphoreValues = signal_semaphore_values_.data();
+    // Override signal semaphore values and count.
+    timeline_info.signalSemaphoreValueCount = static_cast<uint32_t>(signal_semaphore_values_.size());
+    timeline_info.pSignalSemaphoreValues    = signal_semaphore_values_.data();
 }
 
 void VulkanBindSparseInfoHelper::CopyTimelineSemaphoreSubmitInfo()
