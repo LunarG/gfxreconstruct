@@ -69,7 +69,11 @@ set(GFXRECON_TEST_LAUNCHER_LINK_LIBRARIES
     gfxrecon-testapp-screenshot-frame-boundaries
     gfxrecon-testapp-dispatch-big-buffers
     gfxrecon-testapp-secondary-dispatch-twice
-    gfxrecon-testapp-secondary-draw-twice)
+    gfxrecon-testapp-secondary-draw-twice
+    gfxrecon-testapp-secondary-transfer-twice
+    gfxrecon-testapp-secondary-transfer-images-twice
+    gfxrecon-testapp-secondary-mixed-twice
+    gfxrecon-testapp-secondary-as-rebuild-twice)
 
 target_link_libraries(${PROJECT_NAME}
                       ${GFXRECON_TEST_LAUNCHER_LINK_LIBRARIES})
