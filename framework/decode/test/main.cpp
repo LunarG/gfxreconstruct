@@ -329,92 +329,166 @@ TEST_CASE("Test a roundtrip between SubmitInfo2Translator and SubmitInfoTranslat
 
 TEST_CASE("FilterSemaphores omits the filtered semaphores", "[semaphore]")
 {
-    const VkSemaphore kept_waits[2] = { gfxrecon::format::FromHandleId<VkSemaphore>(0x11),
-                                        gfxrecon::format::FromHandleId<VkSemaphore>(0x12) };
-    const VkSemaphore removed_a     = gfxrecon::format::FromHandleId<VkSemaphore>(0x21);
-    const VkSemaphore removed_b     = gfxrecon::format::FromHandleId<VkSemaphore>(0x22);
+    using gfxrecon::format::FromHandleId;
 
-    // pWaitSemaphores to submit
-    const VkSemaphore entry_waits[2][3] = { { kept_waits[0], removed_a, removed_b },
-                                            { removed_b, kept_waits[1], removed_a } };
+    constexpr uint32_t kSubmitCount = 2;
+    constexpr uint32_t kWaitCount   = 4;
+    constexpr uint32_t kSignalCount = 3;
+
+    const VkSemaphore kept_waits[4]      = { FromHandleId<VkSemaphore>(0x11),
+                                             FromHandleId<VkSemaphore>(0x12),
+                                             FromHandleId<VkSemaphore>(0x13),
+                                             FromHandleId<VkSemaphore>(0x14) };
+    const VkSemaphore removed_waits[2]   = { FromHandleId<VkSemaphore>(0x21), FromHandleId<VkSemaphore>(0x22) };
+    const VkSemaphore kept_signals[3]    = { FromHandleId<VkSemaphore>(0x31),
+                                             FromHandleId<VkSemaphore>(0x32),
+                                             FromHandleId<VkSemaphore>(0x33) };
+    const VkSemaphore removed_signals[2] = { FromHandleId<VkSemaphore>(0x41), FromHandleId<VkSemaphore>(0x42) };
+
+    // Semaphores and wait stages to submit. Kept and removed semaphores are interleaved so the kept ones have to move,
+    // and each wait in a submit has its own stage.
+    const VkSemaphore entry_waits[kSubmitCount][kWaitCount] = {
+        { kept_waits[0], removed_waits[0], kept_waits[1], removed_waits[1] },
+        { removed_waits[1], kept_waits[2], removed_waits[0], kept_waits[3] }
+    };
+    const VkPipelineStageFlags entry_wait_stages[kSubmitCount][kWaitCount] = {
+        { VK_PIPELINE_STAGE_VERTEX_SHADER_BIT,
+          VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+          VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+          VK_PIPELINE_STAGE_TRANSFER_BIT },
+        { VK_PIPELINE_STAGE_TRANSFER_BIT,
+          VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+          VK_PIPELINE_STAGE_VERTEX_SHADER_BIT,
+          VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT }
+    };
+    const VkSemaphore entry_signals[kSubmitCount][kSignalCount] = {
+        { removed_signals[0], kept_signals[0], removed_signals[1] },
+        { kept_signals[1], removed_signals[1], kept_signals[2] }
+    };
 
     std::unordered_map<uint32_t, gfxrecon::decode::SemaphoreFilter> filters;
-    filters[0].waits = { removed_a, removed_b };
-    filters[1].waits = { removed_a, removed_b };
+    for (uint32_t i = 0; i < kSubmitCount; ++i)
+    {
+        filters[i].waits   = { removed_waits[0], removed_waits[1] };
+        filters[i].signals = { removed_signals[0], removed_signals[1] };
+    }
 
-    // Semaphores expected to still be in the modiied submit after filtering
-    const std::vector<VkSemaphore> expected_waits[2] = { { kept_waits[0] }, { kept_waits[1] } };
+    // Semaphores and wait stages expected to still be in each modified submit after filtering.
+    const std::vector<VkSemaphore>          expected_waits[kSubmitCount]       = { { kept_waits[0], kept_waits[1] },
+                                                                                   { kept_waits[2], kept_waits[3] } };
+    const std::vector<VkPipelineStageFlags> expected_wait_stages[kSubmitCount] = {
+        { VK_PIPELINE_STAGE_VERTEX_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT },
+        { VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT }
+    };
+    const std::vector<VkSemaphore> expected_signals[kSubmitCount] = { { kept_signals[0] },
+                                                                      { kept_signals[1], kept_signals[2] } };
+
+    const auto to_vector = [](const auto* values, uint32_t count) { return std::vector(values, values + count); };
 
     SECTION("VkSubmitInfo")
     {
-        std::vector<VkSubmitInfo> submit_infos(2);
-        for (uint32_t i = 0; i < 2; ++i)
+        std::vector<VkSubmitInfo> submit_infos(kSubmitCount);
+        for (uint32_t i = 0; i < kSubmitCount; ++i)
         {
-            submit_infos[i].sType              = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-            submit_infos[i].waitSemaphoreCount = 3;
-            submit_infos[i].pWaitSemaphores    = entry_waits[i];
+            submit_infos[i].sType                = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+            submit_infos[i].waitSemaphoreCount   = kWaitCount;
+            submit_infos[i].pWaitSemaphores      = entry_waits[i];
+            submit_infos[i].pWaitDstStageMask    = entry_wait_stages[i];
+            submit_infos[i].signalSemaphoreCount = kSignalCount;
+            submit_infos[i].pSignalSemaphores    = entry_signals[i];
         }
 
         std::vector<std::unique_ptr<gfxrecon::decode::VulkanSubmitInfoHelper>> helpers;
         gfxrecon::decode::FilterSemaphores(submit_infos, filters, helpers);
 
-        for (uint32_t i = 0; i < 2; ++i)
+        for (uint32_t i = 0; i < kSubmitCount; ++i)
         {
             const VkSubmitInfo& info = submit_infos[i];
-            REQUIRE(std::vector<VkSemaphore>(info.pWaitSemaphores, info.pWaitSemaphores + info.waitSemaphoreCount) ==
-                    expected_waits[i]);
+            REQUIRE(to_vector(info.pWaitSemaphores, info.waitSemaphoreCount) == expected_waits[i]);
+            // pWaitDstStageMask has one entry per wait semaphore, so it shares waitSemaphoreCount.
+            REQUIRE(to_vector(info.pWaitDstStageMask, info.waitSemaphoreCount) == expected_wait_stages[i]);
+            REQUIRE(to_vector(info.pSignalSemaphores, info.signalSemaphoreCount) == expected_signals[i]);
         }
     }
 
     SECTION("VkSubmitInfo2")
     {
-        VkSemaphoreSubmitInfo wait_infos[2][3] = {};
-        for (uint32_t i = 0; i < 2; ++i)
+        VkSemaphoreSubmitInfo wait_infos[kSubmitCount][kWaitCount]     = {};
+        VkSemaphoreSubmitInfo signal_infos[kSubmitCount][kSignalCount] = {};
+        for (uint32_t i = 0; i < kSubmitCount; ++i)
         {
-            for (uint32_t j = 0; j < 3; ++j)
+            for (uint32_t j = 0; j < kWaitCount; ++j)
             {
                 wait_infos[i][j].sType     = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
                 wait_infos[i][j].semaphore = entry_waits[i][j];
+                wait_infos[i][j].stageMask = entry_wait_stages[i][j];
+            }
+            for (uint32_t j = 0; j < kSignalCount; ++j)
+            {
+                signal_infos[i][j].sType     = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+                signal_infos[i][j].semaphore = entry_signals[i][j];
             }
         }
 
-        std::vector<VkSubmitInfo2> submit_infos(2);
-        for (uint32_t i = 0; i < 2; ++i)
+        std::vector<VkSubmitInfo2> submit_infos(kSubmitCount);
+        for (uint32_t i = 0; i < kSubmitCount; ++i)
         {
-            submit_infos[i].sType                  = VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
-            submit_infos[i].waitSemaphoreInfoCount = 3;
-            submit_infos[i].pWaitSemaphoreInfos    = wait_infos[i];
+            submit_infos[i].sType                    = VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
+            submit_infos[i].waitSemaphoreInfoCount   = kWaitCount;
+            submit_infos[i].pWaitSemaphoreInfos      = wait_infos[i];
+            submit_infos[i].signalSemaphoreInfoCount = kSignalCount;
+            submit_infos[i].pSignalSemaphoreInfos    = signal_infos[i];
         }
 
         std::vector<std::unique_ptr<gfxrecon::decode::VulkanSubmitInfo2Helper>> helpers;
         gfxrecon::decode::FilterSemaphores(submit_infos, filters, helpers);
 
-        for (uint32_t i = 0; i < 2; ++i)
+        for (uint32_t i = 0; i < kSubmitCount; ++i)
         {
             const VkSubmitInfo2& info = submit_infos[i];
-            REQUIRE(info.waitSemaphoreInfoCount == expected_waits[i].size());
-            REQUIRE(info.pWaitSemaphoreInfos[0].semaphore == expected_waits[i][0]);
+
+            // VkSubmitInfo2 keeps each wait stage in its VkSemaphoreSubmitInfo, so the stage moves with the semaphore.
+            std::vector<VkSemaphore>          waits;
+            std::vector<VkPipelineStageFlags> wait_stages;
+            for (uint32_t j = 0; j < info.waitSemaphoreInfoCount; ++j)
+            {
+                waits.push_back(info.pWaitSemaphoreInfos[j].semaphore);
+                wait_stages.push_back(static_cast<VkPipelineStageFlags>(info.pWaitSemaphoreInfos[j].stageMask));
+            }
+
+            std::vector<VkSemaphore> signals;
+            for (uint32_t j = 0; j < info.signalSemaphoreInfoCount; ++j)
+            {
+                signals.push_back(info.pSignalSemaphoreInfos[j].semaphore);
+            }
+
+            REQUIRE(waits == expected_waits[i]);
+            REQUIRE(wait_stages == expected_wait_stages[i]);
+            REQUIRE(signals == expected_signals[i]);
         }
     }
 
     SECTION("VkBindSparseInfo")
     {
-        std::vector<VkBindSparseInfo> bind_infos(2);
-        for (uint32_t i = 0; i < 2; ++i)
+        // VkBindSparseInfo has no wait stages.
+        std::vector<VkBindSparseInfo> bind_infos(kSubmitCount);
+        for (uint32_t i = 0; i < kSubmitCount; ++i)
         {
-            bind_infos[i].sType              = VK_STRUCTURE_TYPE_BIND_SPARSE_INFO;
-            bind_infos[i].waitSemaphoreCount = 3;
-            bind_infos[i].pWaitSemaphores    = entry_waits[i];
+            bind_infos[i].sType                = VK_STRUCTURE_TYPE_BIND_SPARSE_INFO;
+            bind_infos[i].waitSemaphoreCount   = kWaitCount;
+            bind_infos[i].pWaitSemaphores      = entry_waits[i];
+            bind_infos[i].signalSemaphoreCount = kSignalCount;
+            bind_infos[i].pSignalSemaphores    = entry_signals[i];
         }
 
         std::vector<std::unique_ptr<gfxrecon::decode::VulkanBindSparseInfoHelper>> helpers;
         gfxrecon::decode::FilterSemaphores(bind_infos, filters, helpers);
 
-        for (uint32_t i = 0; i < 2; ++i)
+        for (uint32_t i = 0; i < kSubmitCount; ++i)
         {
             const VkBindSparseInfo& info = bind_infos[i];
-            REQUIRE(std::vector<VkSemaphore>(info.pWaitSemaphores, info.pWaitSemaphores + info.waitSemaphoreCount) ==
-                    expected_waits[i]);
+            REQUIRE(to_vector(info.pWaitSemaphores, info.waitSemaphoreCount) == expected_waits[i]);
+            REQUIRE(to_vector(info.pSignalSemaphores, info.signalSemaphoreCount) == expected_signals[i]);
         }
     }
 }
