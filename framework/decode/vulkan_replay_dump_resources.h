@@ -675,9 +675,9 @@ class VulkanReplayDumpResourcesBase
     // Like OverrideCmdBuildAccelerationStructuresKHR Handles population of acceleration_structures_context_ map.
     // In this case of copying AS it simply makes the new entry in the map to point at the src AS's entry.
     void OverrideCmdCopyAccelerationStructureKHR(const graphics::VulkanInjectedDeviceCalls& device_table,
-                                               const VulkanCommandBufferInfo*             original_command_buffer,
-                                               const VulkanAccelerationStructureKHRInfo*  src,
-                                               const VulkanAccelerationStructureKHRInfo*  dst);
+                                                 const VulkanCommandBufferInfo*             original_command_buffer,
+                                                 const VulkanAccelerationStructureKHRInfo*  src,
+                                                 const VulkanAccelerationStructureKHRInfo*  dst);
 
     void HandleDestroyAccelerationStructureKHR(const VulkanAccelerationStructureKHRInfo* as_info);
 

@@ -256,7 +256,9 @@ class TransferDumpingContext : public DumpingContextBase
                                   const VulkanDeviceInfo* pdi,
                                   format::HandleId        b,
                                   const uint8_t*          d_p,
-                                  uint64_t size) : TransferParamsBase(t, hb, pdi), dst_buffer(b), data(d_p, d_p + size)
+                                  uint64_t                size) :
+                TransferParamsBase(t, hb, pdi),
+                dst_buffer(b), data(d_p, d_p + size)
             {}
 
             format::HandleId dst_buffer;
@@ -273,7 +275,9 @@ class TransferDumpingContext : public DumpingContextBase
                                  const VulkanDeviceInfo* pdi,
                                  const VulkanImageInfo&  ii,
                                  VkImageAspectFlagBits   a,
-                                 VkImageLayout l) : TransferParamsBase(t, hb, pdi), dst_image(ii, l), aspect(a)
+                                 VkImageLayout           l) :
+                TransferParamsBase(t, hb, pdi),
+                dst_image(ii, l), aspect(a)
             {}
 
             // The image as it was when the command was replayed, and the layout the command left it in. The image
@@ -292,7 +296,8 @@ class TransferDumpingContext : public DumpingContextBase
                        const VulkanDeviceInfo* pdi,
                        format::HandleId        s,
                        const VulkanBufferInfo& d) :
-                TransferParamsBase(t, hb, pdi), src_buffer(s), dst_buffer(d.capture_id), dst_buffer_handle(d.handle)
+                TransferParamsBase(t, hb, pdi),
+                src_buffer(s), dst_buffer(d.capture_id), dst_buffer_handle(d.handle)
             {}
 
             format::HandleId src_buffer;
@@ -315,7 +320,8 @@ class TransferDumpingContext : public DumpingContextBase
                               format::HandleId        sb,
                               VkImageLayout           dil,
                               const VulkanImageInfo&  ii) :
-                TransferParamsBase(t, hb, pdi), src_buffer(sb), dst_image(ii, dil)
+                TransferParamsBase(t, hb, pdi),
+                src_buffer(sb), dst_image(ii, dil)
             {}
 
             format::HandleId src_buffer;
@@ -338,7 +344,9 @@ class TransferDumpingContext : public DumpingContextBase
                       const VulkanImageInfo&  si,
                       VkImageLayout           sl,
                       const VulkanImageInfo&  di,
-                      VkImageLayout           dl) : TransferParamsBase(t, hb, pdi), src_image(si, sl), dst_image(di, dl)
+                      VkImageLayout           dl) :
+                TransferParamsBase(t, hb, pdi),
+                src_image(si, sl), dst_image(di, dl)
             {}
 
             TransferedImageInfo src_image;
@@ -361,7 +369,8 @@ class TransferDumpingContext : public DumpingContextBase
                               const VulkanImageInfo&  si,
                               VkImageLayout           sl,
                               const VulkanBufferInfo& d) :
-                TransferParamsBase(t, hb, pdi), src_image(si, sl), dst_buffer(d.capture_id), dst_buffer_handle(d.handle)
+                TransferParamsBase(t, hb, pdi),
+                src_image(si, sl), dst_buffer(d.capture_id), dst_buffer_handle(d.handle)
             {}
 
             struct CopiedRegion
@@ -396,7 +405,9 @@ class TransferDumpingContext : public DumpingContextBase
                       VkImageLayout           sl,
                       const VulkanImageInfo&  di,
                       VkImageLayout           dl,
-                      VkFilter f) : TransferParamsBase(t, hb, pdi), src_image(si, sl), dst_image(di, dl), filter(f)
+                      VkFilter                f) :
+                TransferParamsBase(t, hb, pdi),
+                src_image(si, sl), dst_image(di, dl), filter(f)
             {}
 
             TransferedImageInfo src_image;
@@ -447,8 +458,8 @@ class TransferDumpingContext : public DumpingContextBase
                 BuildInfo(const VulkanAccelerationStructureKHRInfo* s,
                           const VulkanAccelerationStructureKHRInfo* d,
                           VkBuildAccelerationStructureModeKHR       m) :
-                    src_as(s != nullptr ? s->capture_id : format::kNullHandleId), dst_as(d->capture_id), mode(m),
-                    vk_objects(d)
+                    src_as(s != nullptr ? s->capture_id : format::kNullHandleId),
+                    dst_as(d->capture_id), mode(m), vk_objects(d)
                 {}
 
                 format::HandleId                    src_as;
@@ -472,7 +483,8 @@ class TransferDumpingContext : public DumpingContextBase
                                       format::HandleId                          s,
                                       const VulkanAccelerationStructureKHRInfo* d,
                                       VkCopyAccelerationStructureModeKHR        m) :
-                TransferParamsBase(t, hb, pdi), src_as(s), dst_as(d->capture_id), mode(m), vk_objects(d)
+                TransferParamsBase(t, hb, pdi),
+                src_as(s), dst_as(d->capture_id), mode(m), vk_objects(d)
             {}
 
             format::HandleId                   src_as;
@@ -511,7 +523,8 @@ class TransferDumpingContext : public DumpingContextBase
                        const VulkanBufferInfo& d,
                        const VulkanDeviceInfo* pdi,
                        bool                    bc,
-                       TransferCommandTypes    t) : params(std::make_unique<CopyBuffer>(t, bc, pdi, s, d))
+                       TransferCommandTypes    t) :
+            params(std::make_unique<CopyBuffer>(t, bc, pdi, s, d))
         {
             GFXRECON_ASSERT(t == TransferCommandTypes::kCmdCopyBuffer);
         }
@@ -522,7 +535,8 @@ class TransferDumpingContext : public DumpingContextBase
                        VkImageLayout           dil,
                        const VulkanDeviceInfo* pdi,
                        bool                    bc,
-                       TransferCommandTypes    t) : params(std::make_unique<CopyBufferToImage>(t, bc, pdi, sb, dil, ii))
+                       TransferCommandTypes    t) :
+            params(std::make_unique<CopyBufferToImage>(t, bc, pdi, sb, dil, ii))
         {
             GFXRECON_ASSERT(t == TransferCommandTypes::kCmdCopyBufferToImage);
         }
@@ -534,7 +548,8 @@ class TransferDumpingContext : public DumpingContextBase
                        VkImageLayout           dl,
                        const VulkanDeviceInfo* pdi,
                        bool                    bc,
-                       TransferCommandTypes    t) : params(std::make_unique<CopyImage>(t, bc, pdi, si, sl, di, dl))
+                       TransferCommandTypes    t) :
+            params(std::make_unique<CopyImage>(t, bc, pdi, si, sl, di, dl))
         {
             GFXRECON_ASSERT(t == TransferCommandTypes::kCmdCopyImage);
         }
@@ -545,7 +560,8 @@ class TransferDumpingContext : public DumpingContextBase
                        const VulkanBufferInfo& d,
                        const VulkanDeviceInfo* pdi,
                        bool                    bc,
-                       TransferCommandTypes    t) : params(std::make_unique<CopyImageToBuffer>(t, bc, pdi, si, sl, d))
+                       TransferCommandTypes    t) :
+            params(std::make_unique<CopyImageToBuffer>(t, bc, pdi, si, sl, d))
         {
             GFXRECON_ASSERT(t == TransferCommandTypes::kCmdCopyImageToBuffer);
         }
@@ -558,7 +574,8 @@ class TransferDumpingContext : public DumpingContextBase
                        VkFilter                f,
                        const VulkanDeviceInfo* pdi,
                        bool                    bc,
-                       TransferCommandTypes    t) : params(std::make_unique<BlitImage>(t, bc, pdi, si, sl, di, dl, f))
+                       TransferCommandTypes    t) :
+            params(std::make_unique<BlitImage>(t, bc, pdi, si, sl, di, dl, f))
         {
             GFXRECON_ASSERT(t == TransferCommandTypes::kCmdBlitImage);
         }

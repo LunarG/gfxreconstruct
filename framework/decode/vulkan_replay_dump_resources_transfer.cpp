@@ -1202,8 +1202,9 @@ StateSetupTransferDumpingContext::StateSetupTransferDumpingContext(
     const VulkanPerDeviceContexts&                    device_contexts,
     const DumpResourcesAccelerationStructuresContext& acceleration_structures_context,
     const util::Compressor*                           compressor) :
-    object_info_table_(object_info_table), instance_tables_(instance_tables), device_tables_(device_tables),
-    options_(options), delegate_(delegate), compressor_(compressor), device_contexts_(device_contexts),
+    object_info_table_(object_info_table),
+    instance_tables_(instance_tables), device_tables_(device_tables), options_(options), delegate_(delegate),
+    compressor_(compressor), device_contexts_(device_contexts),
     acceleration_structures_context_(acceleration_structures_context), instance_table_(nullptr), device_info_(nullptr)
 {
     if (transfer_indices != nullptr)
