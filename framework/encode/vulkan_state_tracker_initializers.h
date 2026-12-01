@@ -720,9 +720,6 @@ inline void InitializeState<VkDevice, vulkan_wrappers::BufferWrapper, VkBufferCr
     {
         wrapper->is_sparse_buffer = true;
     }
-
-    wrapper->queue_family_indices = graphics::GetConcurrentQueueFamilyIndices(
-        create_info->sharingMode, create_info->queueFamilyIndexCount, create_info->pQueueFamilyIndices);
 }
 
 template <>
@@ -803,9 +800,6 @@ inline void InitializeState<VkDevice, vulkan_wrappers::ImageWrapper, VkImageCrea
     {
         wrapper->is_sparse_image = true;
     }
-
-    wrapper->queue_family_indices = graphics::GetConcurrentQueueFamilyIndices(
-        create_info->sharingMode, create_info->queueFamilyIndexCount, create_info->pQueueFamilyIndices);
 
     auto* external_memory = graphics::vulkan_struct_get_pnext<VkExternalMemoryImageCreateInfo>(create_info);
     wrapper->external_memory_android =
