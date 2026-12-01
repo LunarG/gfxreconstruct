@@ -974,6 +974,11 @@ VkResult VulkanCaptureManager::OverrideCreateBuffer(VkDevice                    
         buffer_wrapper->usage          = pCreateInfo->usage;
         buffer_wrapper->modified_flags = modified_create_info->flags;
 
+        buffer_wrapper->queue_family_indices =
+            graphics::GetConcurrentQueueFamilyIndices(modified_create_info->sharingMode,
+                                                      modified_create_info->queueFamilyIndexCount,
+                                                      modified_create_info->pQueueFamilyIndices);
+
         if (uses_address)
         {
             // If the buffer has a device address, write the 'set buffer address' command before writing the API call to
