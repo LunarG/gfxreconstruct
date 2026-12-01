@@ -25,6 +25,7 @@
 #if defined(GFXRECON_ENABLE_VULKAN)
 // The modifier writes its block through gfxrecon_encode, we need to apply the same guard here
 #include "vulkan_aliasing_group_modifier.h"
+#include "vulkan_unused_descriptor_set_modifier.h"
 #endif
 #include "vulkan_file_optimizer.h"
 #include "decode/file_processor.h"
@@ -97,6 +98,7 @@ bool OptimizeVulkanFeature::ScanInput(const std::string&                    inpu
 #if defined(GFXRECON_ENABLE_VULKAN)
     // Runs even with the opt-out, to strip a block an earlier run wrote.
     candidates.push_back(std::make_unique<VulkanAliasingGroupModifier>(!args.IsOptionSet(kNoAliasingMetadata)));
+    candidates.push_back(std::make_unique<VulkanUnusedDescriptorSetModifier>());
 #endif
 
     decode::FileProcessor file_processor;
