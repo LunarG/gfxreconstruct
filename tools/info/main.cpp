@@ -196,15 +196,17 @@ class AnnotationRecorder : public gfxrecon::decode::AnnotationHandler
                 if (!formatted_data.starts_with(prefix) || !formatted_data.ends_with(suffix))
                 {
                     GFXRECON_LOG_WARNING("Invalid transformer annotation: \"%s\"", formatted_data.c_str());
+                    return;
                 }
 
                 formatted_data.erase(0, prefix.size());
-                formatted_data.erase(formatted_data.size() - 2, suffix.size());
+                formatted_data.erase(formatted_data.size() - suffix.size());
 
                 const auto input_end = formatted_data.find(output_separator);
                 if (input_end == std::string_view::npos)
                 {
                     GFXRECON_LOG_WARNING("Invalid transformer annotation: \"%s\"", formatted_data.c_str());
+                    return;
                 }
 
                 const auto output_start = input_end + output_separator.size();
@@ -212,6 +214,7 @@ class AnnotationRecorder : public gfxrecon::decode::AnnotationHandler
                 if (output_end == std::string_view::npos)
                 {
                     GFXRECON_LOG_WARNING("Invalid transformer annotation: \"%s\"", formatted_data.c_str());
+                    return;
                 }
 
                 json_obj = nlohmann::json{
