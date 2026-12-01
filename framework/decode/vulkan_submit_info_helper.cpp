@@ -41,6 +41,20 @@ static std::vector<uint64_t> CopySemaphoreValues(const uint64_t* values, uint32_
     return result;
 }
 
+template <typename Parent_T>
+static bool ReplaceTimelineSemaphoreSubmitInfo(Parent_T& parent, VkTimelineSemaphoreSubmitInfo& owned_info)
+{
+    const auto* existing_info = graphics::vulkan_struct_get_pnext<VkTimelineSemaphoreSubmitInfo>(&parent);
+    if (existing_info == nullptr)
+    {
+        return false;
+    }
+
+    owned_info = *existing_info;
+    graphics::vulkan_struct_add_pnext(&parent, &owned_info);
+    return true;
+}
+
 VulkanSubmitInfoHelper::VulkanSubmitInfoHelper(VkSubmitInfo& submit_info) : submit_info_(submit_info)
 {
     CopyTimelineSemaphoreSubmitInfo();
@@ -174,17 +188,11 @@ void VulkanSubmitInfoHelper::CopyWaitDstStageMasks()
 
 void VulkanSubmitInfoHelper::CopyTimelineSemaphoreSubmitInfo()
 {
-    if (auto* existing_info = graphics::vulkan_struct_get_pnext<VkTimelineSemaphoreSubmitInfo>(&submit_info_))
+    // Add*Semaphore methods can add timeline semaphores to an all-binary submit.
+    if (!ReplaceTimelineSemaphoreSubmitInfo(submit_info_, timeline_semaphore_info_))
     {
-        timeline_semaphore_info_ = *existing_info;
+        graphics::vulkan_struct_add_pnext(&submit_info_, &timeline_semaphore_info_);
     }
-    else
-    {
-        timeline_semaphore_info_ = VkTimelineSemaphoreSubmitInfo{ VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO };
-    }
-
-    // Insert owned timeline submit info, replacing any existing VkTimelineSemaphoreSubmitInfo.
-    graphics::vulkan_struct_add_pnext(&submit_info_, &timeline_semaphore_info_);
 }
 
 void VulkanSubmitInfoHelper::InjectSemaphore(VulkanInjectedSemaphore& semaphore)
@@ -374,11 +382,7 @@ void VulkanBindSparseInfoHelper::CopyTimelineSemaphoreSubmitInfo()
 {
     // Unlike VulkanSubmitInfoHelper, nothing adds timeline semaphores to a bind, so the owned timeline submit info is
     // only inserted in place of an existing one.
-    if (auto* existing_info = graphics::vulkan_struct_get_pnext<VkTimelineSemaphoreSubmitInfo>(&bind_info_))
-    {
-        timeline_semaphore_info_ = *existing_info;
-        graphics::vulkan_struct_add_pnext(&bind_info_, &timeline_semaphore_info_);
-    }
+    ReplaceTimelineSemaphoreSubmitInfo(bind_info_, timeline_semaphore_info_);
 }
 
 void VulkanBindSparseInfoHelper::RemoveSemaphores(const SemaphoreFilter& filter)
