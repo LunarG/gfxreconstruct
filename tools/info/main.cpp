@@ -220,7 +220,9 @@ class AnnotationRecorder : public gfxrecon::decode::AnnotationHandler
                     { "tool", std::string(formatted_data.substr(output_end + tool_separator.size())) },
                 };
             }
-            transform_annotations_.push_back(json_obj);
+
+            // insert at front, maintain sequential ordering
+            transform_annotations_.insert(transform_annotations_.begin(), json_obj);
         }
     }
 };
