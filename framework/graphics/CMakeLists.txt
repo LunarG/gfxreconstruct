@@ -109,6 +109,7 @@ if (${RUN_TESTS})
         ${CMAKE_CURRENT_LIST_DIR}/test/main.cpp
         ${CMAKE_CURRENT_LIST_DIR}/test/test_vulkan_image_layout_map.cpp
         ${CMAKE_CURRENT_LIST_DIR}/test/test_vulkan_struct_deep_copy.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/test/test_vulkan_util_queue_families.cpp
         ${CMAKE_CURRENT_LIST_DIR}/../../tools/platform_debug_helper.cpp)
     target_link_libraries(gfxrecon_graphics_test PRIVATE gfxrecon_graphics)
     if (MSVC)

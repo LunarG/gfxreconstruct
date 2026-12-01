@@ -224,6 +224,67 @@ uint32_t FindGraphicsOrComputeQueueFamilyIndex(const VulkanQueueFamilyFlags& fam
     return VK_QUEUE_FAMILY_IGNORED;
 }
 
+// Queue flags of a queue family that is enabled on the device, 0 for a family that is not.
+static VkQueueFlags GetEnabledQueueFamilyFlags(const VulkanQueueFamilyFlags& families, uint32_t queue_family_index)
+{
+    if ((queue_family_index < families.queue_family_index_enabled.size()) &&
+        families.queue_family_index_enabled[queue_family_index])
+    {
+        const auto flags_entry = families.queue_family_properties_flags.find(queue_family_index);
+        if (flags_entry != families.queue_family_properties_flags.end())
+        {
+            return flags_entry->second;
+        }
+    }
+
+    return 0;
+}
+
+bool QueueFamilySupportsGraphics(const VulkanQueueFamilyFlags& families, uint32_t queue_family_index)
+{
+    return (GetEnabledQueueFamilyFlags(families, queue_family_index) & VK_QUEUE_GRAPHICS_BIT) != 0;
+}
+
+std::vector<uint32_t> GetConcurrentQueueFamilyIndices(VkSharingMode   sharing_mode,
+                                                      uint32_t        queue_family_index_count,
+                                                      const uint32_t* queue_family_indices)
+{
+    if ((sharing_mode == VK_SHARING_MODE_CONCURRENT) && (queue_family_index_count > 0) &&
+        (queue_family_indices != nullptr))
+    {
+        return { queue_family_indices, queue_family_indices + queue_family_index_count };
+    }
+
+    return {};
+}
+
+uint32_t FindResourceQueueFamilyIndex(const VulkanQueueFamilyFlags& families,
+                                      std::span<const uint32_t>     resource_family_indices,
+                                      uint32_t                      default_family_index)
+{
+    if (resource_family_indices.empty() ||
+        (std::find(resource_family_indices.begin(), resource_family_indices.end(), default_family_index) !=
+         resource_family_indices.end()))
+    {
+        return default_family_index;
+    }
+
+    // The queue families of a resource only have to exist on the physical device, thus not all of them are enabled
+    // on the device. A transfer-only family comes last because it can restrict the regions of an image copy.
+    for (const VkQueueFlags queue_flag : { VK_QUEUE_GRAPHICS_BIT, VK_QUEUE_COMPUTE_BIT, VK_QUEUE_TRANSFER_BIT })
+    {
+        for (const uint32_t queue_family_index : resource_family_indices)
+        {
+            if ((GetEnabledQueueFamilyFlags(families, queue_family_index) & queue_flag) != 0)
+            {
+                return queue_family_index;
+            }
+        }
+    }
+
+    return VK_QUEUE_FAMILY_IGNORED;
+}
+
 std::vector<VkPipelineBindPoint> ShaderStageFlagsToPipelineBindPoints(VkShaderStageFlags flags)
 {
     std::vector<VkPipelineBindPoint> bind_points;

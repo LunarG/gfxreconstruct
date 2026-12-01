@@ -720,6 +720,9 @@ inline void InitializeState<VkDevice, vulkan_wrappers::BufferWrapper, VkBufferCr
     {
         wrapper->is_sparse_buffer = true;
     }
+
+    wrapper->queue_family_indices = graphics::GetConcurrentQueueFamilyIndices(
+        create_info->sharingMode, create_info->queueFamilyIndexCount, create_info->pQueueFamilyIndices);
 }
 
 template <>
@@ -756,6 +759,9 @@ inline void InitializeState<VkDevice, vulkan_wrappers::TensorARMWrapper, VkTenso
             wrapper->pStrides.push_back(desc->pStrides[i]);
         }
     }
+
+    wrapper->queue_family_indices = graphics::GetConcurrentQueueFamilyIndices(
+        create_info->sharingMode, create_info->queueFamilyIndexCount, create_info->pQueueFamilyIndices);
 
     const graphics::VulkanDeviceTable* device_table = vulkan_wrappers::GetDeviceTable(parent_handle);
     VkTensorMemoryRequirementsInfoARM  tensor_mem_req{};
@@ -797,6 +803,9 @@ inline void InitializeState<VkDevice, vulkan_wrappers::ImageWrapper, VkImageCrea
     {
         wrapper->is_sparse_image = true;
     }
+
+    wrapper->queue_family_indices = graphics::GetConcurrentQueueFamilyIndices(
+        create_info->sharingMode, create_info->queueFamilyIndexCount, create_info->pQueueFamilyIndices);
 
     auto* external_memory = graphics::vulkan_struct_get_pnext<VkExternalMemoryImageCreateInfo>(create_info);
     wrapper->external_memory_android =
@@ -845,6 +854,9 @@ inline void InitializeState<VkDevice, vulkan_wrappers::SwapchainKHRWrapper, VkSw
     wrapper->extent        = { create_info->imageExtent.width, create_info->imageExtent.height, 0 };
     wrapper->pre_transform = create_info->preTransform;
     wrapper->array_layers  = create_info->imageArrayLayers;
+
+    wrapper->queue_family_indices = graphics::GetConcurrentQueueFamilyIndices(
+        create_info->imageSharingMode, create_info->queueFamilyIndexCount, create_info->pQueueFamilyIndices);
 }
 
 // Swapchain Images retrieved with vkGetSwapchainImagesKHR.
@@ -869,13 +881,14 @@ inline void InitializeGroupObjectState<VkDevice, VkSwapchainKHR, vulkan_wrappers
     auto swapchain_wrapper = vulkan_wrappers::GetWrapper<vulkan_wrappers::SwapchainKHRWrapper>(swapchain_handle);
     assert(swapchain_wrapper != nullptr);
 
-    wrapper->image_type   = VK_IMAGE_TYPE_2D;
-    wrapper->format       = swapchain_wrapper->format;
-    wrapper->extent       = swapchain_wrapper->extent;
-    wrapper->mip_levels   = 1;
-    wrapper->array_layers = swapchain_wrapper->array_layers;
-    wrapper->samples      = VK_SAMPLE_COUNT_1_BIT;
-    wrapper->tiling       = VK_IMAGE_TILING_OPTIMAL;
+    wrapper->image_type           = VK_IMAGE_TYPE_2D;
+    wrapper->format               = swapchain_wrapper->format;
+    wrapper->extent               = swapchain_wrapper->extent;
+    wrapper->mip_levels           = 1;
+    wrapper->array_layers         = swapchain_wrapper->array_layers;
+    wrapper->samples              = VK_SAMPLE_COUNT_1_BIT;
+    wrapper->tiling               = VK_IMAGE_TILING_OPTIMAL;
+    wrapper->queue_family_indices = swapchain_wrapper->queue_family_indices;
 }
 
 template <>

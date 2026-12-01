@@ -1124,6 +1124,10 @@ VkResult VulkanCaptureManager::OverrideCreateImage(VkDevice                     
         image_wrapper->tiling         = modified_create_info.tiling;
         image_wrapper->samples        = modified_create_info.samples;
         image_wrapper->current_layout = modified_create_info.initialLayout;
+        image_wrapper->queue_family_indices =
+            graphics::GetConcurrentQueueFamilyIndices(modified_create_info.sharingMode,
+                                                      modified_create_info.queueFamilyIndexCount,
+                                                      modified_create_info.pQueueFamilyIndices);
 
         // VK_EXT_descriptor_buffer: opaque data for VkOpaqueCaptureDescriptorDataCreateInfoEXT at replay.
         // With both extensions on a device, images get the descriptor heap data.
@@ -2463,7 +2467,8 @@ void VulkanCaptureManager::ProcessImportFdForBuffer(VkDevice device, VkBuffer bu
     if (result == VK_SUCCESS)
     {
         std::vector<uint8_t> data;
-        result = resource_util.ReadFromBufferResource(buffer, buffer_wrapper->size, memoryOffset, data);
+        result = resource_util.ReadFromBufferResource(
+            buffer, buffer_wrapper->size, memoryOffset, data, buffer_wrapper->queue_family_indices);
         if (result == VK_SUCCESS)
         {
             WriteBeginResourceInitCmd(device_wrapper->handle_id, buffer_wrapper->size, buffer_wrapper->size);
@@ -2527,20 +2532,21 @@ void VulkanCaptureManager::ProcessImportFdForImage(VkDevice device, VkImage imag
 
     for (auto aspect : aspects)
     {
-        auto& image_resource           = image_resources.emplace_back();
-        image_resource.handle_id       = image_wrapper->handle_id;
-        image_resource.image           = image_wrapper->handle;
-        image_resource.format          = image_wrapper->format;
-        image_resource.type            = image_wrapper->image_type;
-        image_resource.extent          = image_wrapper->extent;
-        image_resource.level_count     = image_wrapper->mip_levels;
-        image_resource.layer_count     = image_wrapper->array_layers;
-        image_resource.tiling          = image_wrapper->tiling;
-        image_resource.sample_count    = image_wrapper->samples;
-        image_resource.layout          = image_wrapper->current_layout;
-        image_resource.external_format = image_wrapper->external_format;
-        image_resource.size            = image_wrapper->size;
-        image_resource.aspect          = aspect;
+        auto& image_resource                = image_resources.emplace_back();
+        image_resource.handle_id            = image_wrapper->handle_id;
+        image_resource.image                = image_wrapper->handle;
+        image_resource.format               = image_wrapper->format;
+        image_resource.type                 = image_wrapper->image_type;
+        image_resource.extent               = image_wrapper->extent;
+        image_resource.level_count          = image_wrapper->mip_levels;
+        image_resource.layer_count          = image_wrapper->array_layers;
+        image_resource.tiling               = image_wrapper->tiling;
+        image_resource.sample_count         = image_wrapper->samples;
+        image_resource.layout               = image_wrapper->current_layout;
+        image_resource.queue_family_indices = image_wrapper->queue_family_indices;
+        image_resource.external_format      = image_wrapper->external_format;
+        image_resource.size                 = image_wrapper->size;
+        image_resource.aspect               = aspect;
 
         num_staging_bytes += image_wrapper->size;
     }
