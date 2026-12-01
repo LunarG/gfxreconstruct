@@ -175,7 +175,7 @@ bool OptimizeVulkanFeature::WriteOptimizedFile(const std::string&               
 
     // Stream the input to the output, dropping unreferenced blocks and applying the modifiers.
     VulkanFileOptimizer file_optimizer(unreferenced_ids, unreferenced_blocks, std::move(modifiers));
-    if (!file_optimizer.Initialize(input_filename, output_filename))
+    if (!file_optimizer.Initialize(input_filename, output_filename, "optimize"))
     {
         return false;
     }
