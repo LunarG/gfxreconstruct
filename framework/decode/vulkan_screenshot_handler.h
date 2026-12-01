@@ -64,6 +64,10 @@ class VulkanScreenshotSource : public ScreenshotSource
         VkImageTiling         tiling{ VK_IMAGE_TILING_OPTIMAL };
         VkSampleCountFlagBits sample_count{ VK_SAMPLE_COUNT_1_BIT };
 
+        //! The queue families of an image that was created with VK_SHARING_MODE_CONCURRENT, which is
+        //! then read on one of them.  Empty for any other image.
+        std::vector<uint32_t> queue_family_indices;
+
         //! The layout of each layer.  The layers of one image do not have to hold the same
         //! layout, and the read-back barriers each layer from the layout that this gives for
         //! it.  A single entry stands for every layer.

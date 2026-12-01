@@ -235,12 +235,16 @@ struct AssetWrapperBase
     const void*                bind_pnext{ nullptr };
     std::unique_ptr<uint8_t[]> bind_pnext_memory;
 
+    // The queue families of a resource that was created with VK_SHARING_MODE_CONCURRENT, which can only be accessed
+    // from them (graphics::GetConcurrentQueueFamilyIndices). Empty for any other resource.
+    std::vector<uint32_t> queue_family_indices;
+
     format::HandleId bind_memory_id{ format::kNullHandleId };
     VkDeviceSize     bind_offset{ 0 };
 
-    VkDeviceSize                              size{ 0 };
-    bool                                      dirty{ true };
-    DescriptorSetLinks                        descriptor_sets_bound_to;
+    VkDeviceSize       size{ 0 };
+    bool               dirty{ true };
+    DescriptorSetLinks descriptor_sets_bound_to;
 };
 
 struct BufferViewWrapper;
@@ -294,8 +298,8 @@ struct ImageWrapper : public HandleWrapper<VkImage>, AssetWrapperBase
 
 struct SamplerWrapper : public HandleWrapper<VkSampler>
 {
-    format::HandleId                          device_id{ format::kNullHandleId };
-    DescriptorSetLinks                        descriptor_sets_bound_to;
+    format::HandleId   device_id{ format::kNullHandleId };
+    DescriptorSetLinks descriptor_sets_bound_to;
 
     // optional opaque descriptor-data used by VK_EXT_descriptor_buffer
     std::vector<uint8_t> opaque_descriptor_data;
@@ -661,6 +665,10 @@ struct SwapchainKHRWrapper : public HandleWrapper<VkSwapchainKHR>
     std::vector<ImageWrapper*> child_images;
     bool                       retired{ false };
 
+    // The queue families of the images when they are created with VK_SHARING_MODE_CONCURRENT, empty otherwise.
+    // See AssetWrapperBase::queue_family_indices.
+    std::vector<uint32_t> queue_family_indices;
+
     // Members for trimming state tracking.
     DeviceWrapper*                                    device{ nullptr };
     SurfaceKHRWrapper*                                surface{ nullptr };
@@ -732,8 +740,8 @@ struct TensorARMWrapper : public HandleWrapper<VkTensorARM>, AssetWrapperBase
 
 struct TensorViewARMWrapper : public HandleWrapper<VkTensorViewARM>
 {
-    TensorARMWrapper*                         tensor;
-    DescriptorSetLinks                        descriptor_sets_bound_to;
+    TensorARMWrapper*  tensor;
+    DescriptorSetLinks descriptor_sets_bound_to;
 };
 
 struct PipelineCacheWrapper : public HandleWrapper<VkPipelineCache>

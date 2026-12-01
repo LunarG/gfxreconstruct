@@ -960,7 +960,8 @@ VulkanResourcesUtil::VulkanResourcesUtil(VkDevice                               
     device_(device),
     device_table_(injected_device_calls), physical_device_(physical_device), instance_table_(instance_table),
     memory_properties_(memory_properties), physical_device_features_info_(physical_device_features_info),
-    device_version_extension_info_(device_version_extension_info), queue_lock_fn_(std::move(queue_lock_fn))
+    device_version_extension_info_(device_version_extension_info), queue_lock_fn_(std::move(queue_lock_fn)),
+    queue_family_flags_(queue_family_flags)
 
 {
     GFXRECON_ASSERT(device != VK_NULL_HANDLE);
@@ -973,10 +974,9 @@ VulkanResourcesUtil::VulkanResourcesUtil(VkDevice                               
 
     // Image reads go to a graphics family. Resolves and blits are graphics-only commands and so are copies of depth
     // and stencil aspects, and a graphics family puts no restrictions on the regions and buffer offsets of a copy.
-    image_queue_family_index_       = FindGraphicsQueueFamilyIndex(queue_family_flags);
-    image_queue_family_is_graphics_ = (image_queue_family_index_ != VK_QUEUE_FAMILY_IGNORED);
+    image_queue_family_index_ = FindGraphicsQueueFamilyIndex(queue_family_flags);
 
-    if (!image_queue_family_is_graphics_)
+    if (image_queue_family_index_ == VK_QUEUE_FAMILY_IGNORED)
     {
         // Only plain copies of color images are possible without a graphics family. A compute family is preferred
         // for them, because a transfer-only family can restrict the copy regions (minImageTransferGranularity) and
@@ -1820,6 +1820,16 @@ VkQueue VulkanResourcesUtil::GetQueue(uint32_t queue_family_index, uint32_t queu
     }
 
     return queue;
+}
+
+uint32_t VulkanResourcesUtil::SelectBufferQueueFamily(std::span<const uint32_t> queue_family_indices) const
+{
+    return FindResourceQueueFamilyIndex(queue_family_flags_, queue_family_indices, transfer_queue_family_index_);
+}
+
+uint32_t VulkanResourcesUtil::SelectImageQueueFamily(std::span<const uint32_t> queue_family_indices) const
+{
+    return FindResourceQueueFamilyIndex(queue_family_flags_, queue_family_indices, image_queue_family_index_);
 }
 
 VkResult VulkanResourcesUtil::SubmitCommandBuffer(VkCommandBuffer command_buffer, VkQueue queue)
@@ -2745,9 +2755,9 @@ VkResult VulkanResourcesUtil::ReadImageResources(const std::vector<ImageResource
         GFXRECON_ASSERT((img.aspect == VK_IMAGE_ASPECT_COLOR_BIT) || (img.aspect == VK_IMAGE_ASPECT_DEPTH_BIT) ||
                         (img.aspect == VK_IMAGE_ASPECT_STENCIL_BIT));
 
-        bool blit_supported = IsBlitSupported(img.format, img.tiling, dst_format);
-        tmp_data[i].scaling_supported =
-            IsScalingSupported(img.format, img.tiling, dst_format, img.type, img.extent, img.scale);
+        bool blit_supported = IsBlitSupported(img.format, img.tiling, dst_format, nullptr, img.queue_family_indices);
+        tmp_data[i].scaling_supported = IsScalingSupported(
+            img.format, img.tiling, dst_format, img.type, img.extent, img.scale, img.queue_family_indices);
 
         const bool scale_requested = (img.scale[0] != 1.0f) || (img.scale[1] != 1.0f);
 
@@ -2822,8 +2832,8 @@ VkResult VulkanResourcesUtil::ReadImageResources(const std::vector<ImageResource
 
     VkResult last_error = VK_SUCCESS;
 
-    const VkQueue queue = GetQueue(image_queue_family_index_, 0);
-    if (queue == VK_NULL_HANDLE)
+    // Without a default queue family the device has no suitable one for any image.
+    if (GetQueue(image_queue_family_index_, 0) == VK_NULL_HANDLE)
     {
         return VK_ERROR_INITIALIZATION_FAILED;
     }
@@ -2835,21 +2845,32 @@ VkResult VulkanResourcesUtil::ReadImageResources(const std::vector<ImageResource
     {
         auto start_time = std::chrono::high_resolution_clock::now();
 
-        // all images of a batch are recorded into one command-buffer
-        VkCommandBuffer command_buffer = CreateCommandBufferAndBegin(image_queue_family_index_);
-        if (command_buffer == VK_NULL_HANDLE)
-        {
-            return VK_ERROR_INITIALIZATION_FAILED;
-        }
+        // The images of a batch are recorded into one command-buffer for each queue family they are read on. That
+        // is a single one, unless an image was created with VK_SHARING_MODE_CONCURRENT without the default family.
+        std::unordered_map<uint32_t, VkCommandBuffer> command_buffer_map;
 
         // iterate over current batch
         for (uint32_t i = start_idx; i < end_idx; ++i)
         {
             const auto& img = image_resources[i];
 
+            const uint32_t queue_family_index = SelectImageQueueFamily(img.queue_family_indices);
+            if (queue_family_index == VK_QUEUE_FAMILY_IGNORED)
+            {
+                GFXRECON_LOG_ERROR_ONCE("Images with concurrent sharing mode cannot be read when none of their queue "
+                                        "families is enabled on the device");
+                last_error = VK_ERROR_INITIALIZATION_FAILED;
+
+                // free temporary resource, continue
+                tmp_data[i] = {};
+                continue;
+            }
+
+            const bool queue_family_is_graphics = QueueFamilySupportsGraphics(queue_family_flags_, queue_family_index);
+
             // Blits are graphics-only commands and are never selected without a graphics family (IsBlitSupported),
             // such images are read in their own format instead.
-            GFXRECON_ASSERT(image_queue_family_is_graphics_ || !tmp_data[i].use_blit);
+            GFXRECON_ASSERT(queue_family_is_graphics || !tmp_data[i].use_blit);
 
             // Resolves are graphics-only commands too. Copies of depth and stencil aspects need a graphics queue as
             // well, unless maintenance10 is enabled, which is not relied upon here.
@@ -2857,15 +2878,32 @@ VkResult VulkanResourcesUtil::ReadImageResources(const std::vector<ImageResource
                                         (img.aspect == VK_IMAGE_ASPECT_DEPTH_BIT) ||
                                         (img.aspect == VK_IMAGE_ASPECT_STENCIL_BIT);
 
-            if (needs_graphics && !image_queue_family_is_graphics_)
+            if (needs_graphics && !queue_family_is_graphics)
             {
                 GFXRECON_LOG_ERROR_ONCE("Images that are multisampled or have a depth/stencil aspect cannot be read: "
-                                        "no graphics queue family is enabled on the device");
+                                        "the device, or the queue families of an image with concurrent sharing "
+                                        "mode, have no enabled graphics queue family");
                 last_error = VK_ERROR_FEATURE_NOT_PRESENT;
 
                 // free temporary resource, continue
                 tmp_data[i] = {};
                 continue;
+            }
+
+            VkCommandBuffer command_buffer = VK_NULL_HANDLE;
+            if (const auto cmd_buf_it = command_buffer_map.find(queue_family_index);
+                cmd_buf_it != command_buffer_map.end())
+            {
+                command_buffer = cmd_buf_it->second;
+            }
+            else
+            {
+                command_buffer = CreateCommandBufferAndBegin(queue_family_index);
+                if (command_buffer == VK_NULL_HANDLE)
+                {
+                    return VK_ERROR_INITIALIZATION_FAILED;
+                }
+                command_buffer_map[queue_family_index] = command_buffer;
             }
 
             VkImage copy_image = img.image;
@@ -3033,8 +3071,16 @@ VkResult VulkanResourcesUtil::ReadImageResources(const std::vector<ImageResource
             }
         } // current batch, record commands
 
-        // submit recorded command-buffer
-        SubmitCommandBuffer(command_buffer, queue);
+        // submit recorded command-buffer(s)
+        for (const auto& [queue_family_index, command_buffer] : command_buffer_map)
+        {
+            const VkQueue queue = GetQueue(queue_family_index, 0);
+            if (queue == VK_NULL_HANDLE)
+            {
+                return VK_ERROR_INITIALIZATION_FAILED;
+            }
+            SubmitCommandBuffer(command_buffer, queue);
+        }
 
         result = MapStagingMemory(staging_buffer_.mem);
         if (result != VK_SUCCESS)
@@ -3093,8 +3139,11 @@ VkResult VulkanResourcesUtil::ReadImageResource(const VulkanResourcesUtil::Image
         0);
 }
 
-VkResult
-VulkanResourcesUtil::ReadFromBufferResource(VkBuffer buffer, uint64_t size, uint64_t offset, std::vector<uint8_t>& data)
+VkResult VulkanResourcesUtil::ReadFromBufferResource(VkBuffer                  buffer,
+                                                     uint64_t                  size,
+                                                     uint64_t                  offset,
+                                                     std::vector<uint8_t>&     data,
+                                                     std::span<const uint32_t> queue_family_indices)
 {
     GFXRECON_ASSERT(buffer != VK_NULL_HANDLE);
     GFXRECON_ASSERT(size);
@@ -3103,7 +3152,9 @@ VulkanResourcesUtil::ReadFromBufferResource(VkBuffer buffer, uint64_t size, uint
     // triggering multiple callbacks
     util::MarkInjectedCommandsHelper injected_commands_scope;
 
-    VkQueue queue = GetQueue(transfer_queue_family_index_, 0);
+    const uint32_t queue_family_index = SelectBufferQueueFamily(queue_family_indices);
+
+    VkQueue queue = GetQueue(queue_family_index, 0);
     if (queue == VK_NULL_HANDLE)
     {
         return VK_ERROR_INITIALIZATION_FAILED;
@@ -3115,7 +3166,7 @@ VulkanResourcesUtil::ReadFromBufferResource(VkBuffer buffer, uint64_t size, uint
         return result;
     }
 
-    VkCommandBuffer command_buffer = CreateCommandBufferAndBegin(transfer_queue_family_index_);
+    VkCommandBuffer command_buffer = CreateCommandBufferAndBegin(queue_family_index);
     GFXRECON_ASSERT(command_buffer != VK_NULL_HANDLE);
     if (command_buffer == VK_NULL_HANDLE)
     {
@@ -3146,7 +3197,8 @@ VulkanResourcesUtil::ReadFromBufferResource(VkBuffer buffer, uint64_t size, uint
 
 VkResult VulkanResourcesUtil::ReadFromTensorResource(VkTensorARM                   tensor,
                                                      const VkTensorDescriptionARM* desc,
-                                                     std::vector<uint8_t>&         data)
+                                                     std::vector<uint8_t>&         data,
+                                                     std::span<const uint32_t>     queue_family_indices)
 {
     GFXRECON_ASSERT(tensor != VK_NULL_HANDLE);
     GFXRECON_ASSERT(desc != nullptr);
@@ -3166,7 +3218,9 @@ VkResult VulkanResourcesUtil::ReadFromTensorResource(VkTensorARM                
         return VK_ERROR_FEATURE_NOT_PRESENT;
     }
 
-    const VkQueue queue = GetQueue(transfer_queue_family_index_, 0);
+    const uint32_t queue_family_index = SelectBufferQueueFamily(queue_family_indices);
+
+    const VkQueue queue = GetQueue(queue_family_index, 0);
     if (queue == VK_NULL_HANDLE)
     {
         return VK_ERROR_INITIALIZATION_FAILED;
@@ -3181,7 +3235,7 @@ VkResult VulkanResourcesUtil::ReadFromTensorResource(VkTensorARM                
         return result;
     }
 
-    VkCommandBuffer command_buffer = CreateCommandBufferAndBegin(transfer_queue_family_index_);
+    VkCommandBuffer command_buffer = CreateCommandBufferAndBegin(queue_family_index);
     GFXRECON_ASSERT(command_buffer != VK_NULL_HANDLE);
     if (command_buffer == VK_NULL_HANDLE)
     {
@@ -3284,8 +3338,8 @@ void VulkanResourcesUtil::ReadBufferResources(const std::vector<BufferResource>&
         return;
     }
 
-    const VkQueue queue = GetQueue(transfer_queue_family_index_, 0);
-    if (queue == VK_NULL_HANDLE)
+    // Without a default queue family the device has no suitable one for any buffer.
+    if (GetQueue(transfer_queue_family_index_, 0) == VK_NULL_HANDLE)
     {
         GFXRECON_ASSERT(false);
         return;
@@ -3295,21 +3349,46 @@ void VulkanResourcesUtil::ReadBufferResources(const std::vector<BufferResource>&
     {
         auto start_time = std::chrono::high_resolution_clock::now();
 
-        // all buffers of a batch are recorded into one command-buffer
-        VkCommandBuffer command_buffer = CreateCommandBufferAndBegin(transfer_queue_family_index_);
-        if (command_buffer == VK_NULL_HANDLE)
-        {
-            GFXRECON_ASSERT(false);
-            return;
-        }
+        // The buffers of a batch are recorded into one command-buffer for each queue family they are read on. That
+        // is a single one, unless a buffer was created with VK_SHARING_MODE_CONCURRENT without the default family.
+        std::unordered_map<uint32_t, VkCommandBuffer> command_buffer_map;
 
         // iterate over current batch
         for (uint32_t i = start_idx; i < end_idx; ++i)
         {
             const auto& buf = buffer_resources[i];
+
+            const uint32_t queue_family_index = SelectBufferQueueFamily(buf.queue_family_indices);
+            if (queue_family_index == VK_QUEUE_FAMILY_IGNORED)
+            {
+                // Not read, and thus not given to the callback either.
+                GFXRECON_LOG_ERROR_ONCE("Buffers with concurrent sharing mode cannot be read when none of their queue "
+                                        "families is enabled on the device");
+                continue;
+            }
+
+            VkCommandBuffer command_buffer = VK_NULL_HANDLE;
+            if (const auto cmd_buf_it = command_buffer_map.find(queue_family_index);
+                cmd_buf_it != command_buffer_map.end())
+            {
+                command_buffer = cmd_buf_it->second;
+            }
+            else
+            {
+                command_buffer = CreateCommandBufferAndBegin(queue_family_index);
+                if (command_buffer == VK_NULL_HANDLE)
+                {
+                    GFXRECON_ASSERT(false);
+                    return;
+                }
+                command_buffer_map[queue_family_index] = command_buffer;
+            }
+
             CopyBuffer(command_buffer, buf.buffer, staging_buffer_.buffer, buf.size, buf.offset, staging_offsets[i]);
         }
 
+        // submit recorded command-buffer(s)
+        for (const auto& [queue_family_index, command_buffer] : command_buffer_map)
         {
             // Cache flushing barrier. Make results visible to host
             VkBufferMemoryBarrier buffer_barrier;
@@ -3334,10 +3413,15 @@ void VulkanResourcesUtil::ReadBufferResources(const std::vector<BufferResource>&
                                          &buffer_barrier,
                                          0,
                                          nullptr);
-        }
 
-        // submit recorded command-buffer
-        SubmitCommandBuffer(command_buffer, queue);
+            const VkQueue queue = GetQueue(queue_family_index, 0);
+            if (queue == VK_NULL_HANDLE)
+            {
+                GFXRECON_ASSERT(false);
+                return;
+            }
+            SubmitCommandBuffer(command_buffer, queue);
+        }
 
         result = MapStagingMemory(staging_buffer_.mem);
         if (result != VK_SUCCESS)
@@ -3354,7 +3438,10 @@ void VulkanResourcesUtil::ReadBufferResources(const std::vector<BufferResource>&
         {
             const auto& buf     = buffer_resources[i];
             auto*       out_ptr = reinterpret_cast<const uint8_t*>(staging_buffer_.mem.mapped_ptr) + staging_offsets[i];
-            if (callback)
+
+            // A buffer that could not be read has no data in the staging buffer.
+            const bool was_read = (SelectBufferQueueFamily(buf.queue_family_indices) != VK_QUEUE_FAMILY_IGNORED);
+            if (callback && was_read)
             {
                 callback(buf, out_ptr);
             }
@@ -3650,14 +3737,15 @@ void UpdateSparseImageMemoryBindMap(VulkanSubresourceSparseImageMemoryBindMap& s
     }
 }
 
-bool VulkanResourcesUtil::IsBlitSupported(VkFormat       src_format,
-                                          VkImageTiling  src_image_tiling,
-                                          VkFormat       dst_format,
-                                          VkImageTiling* dst_image_tiling) const
+bool VulkanResourcesUtil::IsBlitSupported(VkFormat                  src_format,
+                                          VkImageTiling             src_image_tiling,
+                                          VkFormat                  dst_format,
+                                          VkImageTiling*            dst_image_tiling,
+                                          std::span<const uint32_t> queue_family_indices) const
 {
-    // A blit is a graphics-only command and is recorded on the queue family that reads images. Without a graphics
-    // family images are read in their own format and extent.
-    if (!image_queue_family_is_graphics_)
+    // A blit is a graphics-only command and is recorded on the queue family that reads the image. Without a graphics
+    // family the image is read in its own format and extent.
+    if (!QueueFamilySupportsGraphics(queue_family_flags_, SelectImageQueueFamily(queue_family_indices)))
     {
         return false;
     }
@@ -3720,10 +3808,12 @@ bool VulkanResourcesUtil::IsScalingSupported(VkFormat                    src_for
                                              VkFormat                    dst_format,
                                              VkImageType                 type,
                                              const VkExtent3D&           extent,
-                                             const std::array<float, 2>& scale) const
+                                             const std::array<float, 2>& scale,
+                                             std::span<const uint32_t>   queue_family_indices) const
 {
     VkImageTiling dst_image_tiling;
-    bool          is_blit_supported = IsBlitSupported(src_format, src_image_tiling, dst_format, &dst_image_tiling);
+    bool          is_blit_supported =
+        IsBlitSupported(src_format, src_image_tiling, dst_format, &dst_image_tiling, queue_family_indices);
 
     if (is_blit_supported && ((std::abs(scale[0]) > 1.0f) || (std::abs(scale[1]) > 1.0f)))
     {

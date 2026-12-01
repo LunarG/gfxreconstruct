@@ -2114,7 +2114,7 @@ void VulkanStateTracker::DestroyState(vulkan_wrappers::DeviceMemoryWrapper* wrap
                         buffer.bind_device->layer_table.GetBufferMemoryRequirements(
                             buffer.bind_device->handle, buffer.handle, &buffer.memory_requirements);
                         resource_util->second.ReadFromBufferResource(
-                            buffer.handle, buffer.created_size, 0, buffer.bytes);
+                            buffer.handle, buffer.created_size, 0, buffer.bytes, buffer_wrapper->queue_family_indices);
                     }
                 }
             });
@@ -2170,7 +2170,8 @@ void gfxrecon::encode::VulkanStateTracker::DestroyState(vulkan_wrappers::BufferW
                                                 MakeQueueLockFn(buffer.bind_device));
                 buffer.bind_device->layer_table.GetBufferMemoryRequirements(
                     buffer.bind_device->handle, buffer.handle, &buffer.memory_requirements);
-                resource_util->second.ReadFromBufferResource(buffer.handle, buffer.created_size, 0, buffer.bytes);
+                resource_util->second.ReadFromBufferResource(
+                    buffer.handle, buffer.created_size, 0, buffer.bytes, buffer_wrapper->queue_family_indices);
             }
         }
         if (acc_wrapper->buffer == buffer_wrapper)

@@ -2558,10 +2558,11 @@ void VulkanStateWriter::ProcessBufferMemory(const vulkan_wrappers::DeviceWrapper
         GFXRECON_ASSERT(buffer_wrapper != nullptr);
 
         BufferResource buffer_resource;
-        buffer_resource.handle_id = buffer_wrapper->handle_id;
-        buffer_resource.buffer    = buffer_wrapper->handle;
-        buffer_resource.size      = buffer_wrapper->size;
-        buffer_resource.offset    = 0;
+        buffer_resource.handle_id            = buffer_wrapper->handle_id;
+        buffer_resource.buffer               = buffer_wrapper->handle;
+        buffer_resource.size                 = buffer_wrapper->size;
+        buffer_resource.offset               = 0;
+        buffer_resource.queue_family_indices = buffer_wrapper->queue_family_indices;
 
         if (snapshot_entry.need_staging_copy)
         {
@@ -2684,10 +2685,11 @@ void VulkanStateWriter::ProcessBufferMemoryWithAssetFile(const vulkan_wrappers::
             buffer_wrapper->dirty = false;
 
             BufferResource buffer_resource;
-            buffer_resource.handle_id = buffer_wrapper->handle_id;
-            buffer_resource.buffer    = buffer_wrapper->handle;
-            buffer_resource.size      = buffer_wrapper->size;
-            buffer_resource.offset    = 0;
+            buffer_resource.handle_id            = buffer_wrapper->handle_id;
+            buffer_resource.buffer               = buffer_wrapper->handle;
+            buffer_resource.size                 = buffer_wrapper->size;
+            buffer_resource.offset               = 0;
+            buffer_resource.queue_family_indices = buffer_wrapper->queue_family_indices;
 
             if (snapshot_entry.need_staging_copy)
             {
@@ -2807,22 +2809,23 @@ void VulkanStateWriter::ProcessImageMemory(const vulkan_wrappers::DeviceWrapper*
             continue;
         }
 
-        ImageResource image_resource   = {};
-        image_resource.handle_id       = image_wrapper->handle_id;
-        image_resource.image           = image_wrapper->handle;
-        image_resource.format          = image_wrapper->format;
-        image_resource.type            = image_wrapper->image_type;
-        image_resource.extent          = image_wrapper->extent;
-        image_resource.level_count     = image_wrapper->mip_levels;
-        image_resource.layer_count     = image_wrapper->array_layers;
-        image_resource.tiling          = image_wrapper->tiling;
-        image_resource.sample_count    = image_wrapper->samples;
-        image_resource.layout          = image_wrapper->current_layout;
-        image_resource.external_format = image_wrapper->external_format;
-        image_resource.size            = image_wrapper->size;
-        image_resource.resource_size   = snapshot_entry.resource_size;
-        image_resource.level_sizes     = &snapshot_entry.level_sizes;
-        image_resource.aspect          = snapshot_entry.aspect;
+        ImageResource image_resource        = {};
+        image_resource.handle_id            = image_wrapper->handle_id;
+        image_resource.image                = image_wrapper->handle;
+        image_resource.format               = image_wrapper->format;
+        image_resource.type                 = image_wrapper->image_type;
+        image_resource.extent               = image_wrapper->extent;
+        image_resource.level_count          = image_wrapper->mip_levels;
+        image_resource.layer_count          = image_wrapper->array_layers;
+        image_resource.tiling               = image_wrapper->tiling;
+        image_resource.sample_count         = image_wrapper->samples;
+        image_resource.layout               = image_wrapper->current_layout;
+        image_resource.queue_family_indices = image_wrapper->queue_family_indices;
+        image_resource.external_format      = image_wrapper->external_format;
+        image_resource.size                 = image_wrapper->size;
+        image_resource.resource_size        = snapshot_entry.resource_size;
+        image_resource.level_sizes          = &snapshot_entry.level_sizes;
+        image_resource.aspect               = snapshot_entry.aspect;
 
         if (image_wrapper->external_memory_android)
         {
@@ -2997,6 +3000,7 @@ void VulkanStateWriter::ProcessImageMemoryWithAssetFile(const vulkan_wrappers::D
             image_resource.tiling                                       = image_wrapper->tiling;
             image_resource.sample_count                                 = image_wrapper->samples;
             image_resource.layout                                       = image_wrapper->current_layout;
+            image_resource.queue_family_indices                         = image_wrapper->queue_family_indices;
             image_resource.size                                         = image_wrapper->size;
             image_resource.resource_size                                = snapshot_entry.resource_size;
             image_resource.level_sizes                                  = &snapshot_entry.level_sizes;
@@ -5328,7 +5332,8 @@ void VulkanStateWriter::ProcessTensorMemory(const vulkan_wrappers::DeviceWrapper
             desc.pStrides       = tensor_wrapper->pStrides.empty() ? nullptr : tensor_wrapper->pStrides.data();
             desc.usage          = tensor_wrapper->usage;
 
-            VkResult result = resource_util.ReadFromTensorResource(tensor_wrapper->handle, &desc, data);
+            VkResult result = resource_util.ReadFromTensorResource(
+                tensor_wrapper->handle, &desc, data, tensor_wrapper->queue_family_indices);
 
             if (result == VK_SUCCESS)
             {

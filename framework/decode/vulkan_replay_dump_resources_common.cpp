@@ -99,12 +99,18 @@ ImageDumpResult CanDumpImage(const graphics::VulkanInstanceTable*              i
         return ImageDumpResult::kFormatNotSupported;
     }
 
-    // VulkanResourcesUtil can resolve an image and copy a depth or stencil aspect only on a graphics queue family
+    // VulkanResourcesUtil can resolve an image and copy a depth or stencil aspect only on a graphics queue family.
+    // An image with concurrent sharing mode is read on one of its own queue families.
+    const uint32_t queue_family_index =
+        graphics::FindResourceQueueFamilyIndex(queue_family_flags,
+                                               image_info->queue_family_indices,
+                                               graphics::FindGraphicsQueueFamilyIndex(queue_family_flags));
+
     if ((image_info->sample_count != VK_SAMPLE_COUNT_1_BIT || vkuFormatIsDepthOrStencil(image_info->format)) &&
-        graphics::FindGraphicsQueueFamilyIndex(queue_family_flags) == VK_QUEUE_FAMILY_IGNORED)
+        !graphics::QueueFamilySupportsGraphics(queue_family_flags, queue_family_index))
     {
-        GFXRECON_LOG_WARNING("Image with format %s and %s cannot be dumped: no graphics queue family is enabled on "
-                             "the device.",
+        GFXRECON_LOG_WARNING("Image with format %s and %s cannot be dumped: no graphics queue family that can access "
+                             "the image is enabled on the device.",
                              util::ToString<VkFormat>(image_info->format).c_str(),
                              util::ToString<VkSampleCountFlagBits>(image_info->sample_count).c_str());
         return ImageDumpResult::kNoGraphicsQueue;
@@ -416,8 +422,8 @@ VkResult DumpImage(DumpedImage&                               dumped_image,
         if (target_format != image_info->format)
         {
             // Check if we can convert the image into the desired format
-            const bool is_blit_supported =
-                resource_util.IsBlitSupported(image_info->format, image_info->tiling, target_format);
+            const bool is_blit_supported = resource_util.IsBlitSupported(
+                image_info->format, image_info->tiling, target_format, nullptr, image_info->queue_family_indices);
 
             // If we cannot convert then we will dump the image verbatim into a binary finaly
             dst_format = is_blit_supported ? target_format : image_info->format;
@@ -431,8 +437,13 @@ VkResult DumpImage(DumpedImage&                               dumped_image,
     // Scale can be greater than one so we need to check if we can scale that much
     const std::array<float, 2> scale_xy = { scale, scale };
 
-    const bool scaling_supported = resource_util.IsScalingSupported(
-        image_info->format, image_info->tiling, dst_format, image_info->type, image_info->extent, scale_xy);
+    const bool scaling_supported = resource_util.IsScalingSupported(image_info->format,
+                                                                    image_info->tiling,
+                                                                    dst_format,
+                                                                    image_info->type,
+                                                                    image_info->extent,
+                                                                    scale_xy,
+                                                                    image_info->queue_family_indices);
 
     dumped_image.scaling_failed = (scale != 1.0f && !scaling_supported);
     dumped_image.dumped_format  = dst_format;
@@ -487,13 +498,14 @@ VkResult DumpImage(DumpedImage&                               dumped_image,
         image_resource.tiling                                       = image_info->tiling;
         image_resource.sample_count                                 = image_info->sample_count;
         image_resource.layout = (layout == VK_IMAGE_LAYOUT_MAX_ENUM) ? image_info->intermediate_layout : layout;
-        image_resource.external_format = image_info->external_format;
-        image_resource.size            = image_info->size;
-        image_resource.level_sizes     = &subresource_sizes;
-        image_resource.aspect          = aspect;
-        image_resource.scale           = scale_xy;
-        image_resource.dst_format      = dst_format;
-        image_resource.dump_resources  = true;
+        image_resource.queue_family_indices = image_info->queue_family_indices;
+        image_resource.external_format      = image_info->external_format;
+        image_resource.size                 = image_info->size;
+        image_resource.level_sizes          = &subresource_sizes;
+        image_resource.aspect               = aspect;
+        image_resource.scale                = scale_xy;
+        image_resource.dst_format           = dst_format;
+        image_resource.dump_resources       = true;
 
         image_resource.resource_size = resource_util.GetImageSubresourceSizesDumpResources(dst_format,
                                                                                            image_info->type,
@@ -606,8 +618,18 @@ VkResult DumpBuffer(const DumpedBuffer&                        dumped_buffer,
     GFXRECON_ASSERT(dumped_buffer.offset != VK_WHOLE_SIZE);
 
     GFXRECON_ASSERT(dumped_buffer.buffer_info.handle != VK_NULL_HANDLE);
+
+    // A buffer with concurrent sharing mode is read on one of its own queue families. The handle can also be a
+    // buffer that dump resources created for the captured one, which has no such restriction.
+    std::span<const uint32_t> queue_family_indices;
+    const VulkanBufferInfo*   buffer_info = object_info_table.GetVkBufferInfo(dumped_buffer.buffer_info.capture_id);
+    if ((buffer_info != nullptr) && (buffer_info->handle == dumped_buffer.buffer_info.handle))
+    {
+        queue_family_indices = buffer_info->queue_family_indices;
+    }
+
     VkResult res = resource_util.ReadFromBufferResource(
-        dumped_buffer.buffer_info.handle, dumped_buffer.size, dumped_buffer.offset, data);
+        dumped_buffer.buffer_info.handle, dumped_buffer.size, dumped_buffer.offset, data, queue_family_indices);
     if (res != VK_SUCCESS)
     {
         GFXRECON_LOG_WARNING("Failed reading from buffer (%s)", util::ToString<VkResult>(res).c_str());
