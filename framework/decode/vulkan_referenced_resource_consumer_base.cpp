@@ -979,5 +979,15 @@ void VulkanReferencedResourceConsumerBase::Process_vkCreateRayTracingPipelinesKH
     Process_vkCreatePipelines(args.createInfoCount, &args.pCreateInfos, &args.pPipelines);
 }
 
+void VulkanReferencedResourceConsumerBase::Process_vkCreatePipelineBinariesKHR(const ApiCallInfo& call_info,
+                                                                               args::CreatePipelineBinariesKHR& args)
+{
+    // The binaries are made from the pipeline, so its creation must stay.
+    if (const auto* create_info = args.pCreateInfo.GetMetaStructPointer())
+    {
+        table_.MarkResourceAsUsed(create_info->pipeline);
+    }
+}
+
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)

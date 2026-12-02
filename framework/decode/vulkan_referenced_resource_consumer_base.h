@@ -156,6 +156,9 @@ class VulkanReferencedResourceConsumerBase : public VulkanConsumer
     void Process_vkCreateRayTracingPipelinesKHR(const ApiCallInfo&                  call_info,
                                                 args::CreateRayTracingPipelinesKHR& args) override;
 
+    void Process_vkCreatePipelineBinariesKHR(const ApiCallInfo&               call_info,
+                                             args::CreatePipelineBinariesKHR& args) override;
+
   protected:
     bool IsStateLoading() const { return loading_state_; }
 
@@ -277,25 +280,41 @@ class VulkanReferencedResourceConsumerBase : public VulkanConsumer
                       std::is_same_v<T, Decoded_VkComputePipelineCreateInfo> ||
                       std::is_same_v<T, Decoded_VkRayTracingPipelineCreateInfoKHR>);
 
+        // Base pipelines and libraries that the create infos name.
+        std::vector<format::HandleId> named_ids;
+
+        const auto add_libraries = [&named_ids](const Decoded_VkPipelineLibraryCreateInfoKHR* library_info) {
+            if (library_info != nullptr)
+            {
+                const format::HandleId* library_ids = library_info->pLibraries.GetPointer();
+                named_ids.insert(named_ids.end(), library_ids, library_ids + library_info->pLibraries.GetLength());
+            }
+        };
+
         for (uint32_t i = 0; i < createInfoCount; ++i)
         {
-            const format::HandleId pipeline_id = pPipelines->GetPointer()[i];
-            table_.AddResource(pipeline_id);
+            table_.AddResource(pPipelines->GetPointer()[i]);
 
             const auto* meta_create_info = pCreateInfos->GetMetaStructPointer() + i;
+            named_ids.push_back(meta_create_info->basePipelineHandle);
+            add_libraries(GetPNextMetaStruct<Decoded_VkPipelineLibraryCreateInfoKHR>(meta_create_info->pNext));
 
-            // Track the base pipeline of a derivative pipeline as a child, so that creation of the base pipeline is
-            // preserved whenever the derivative pipeline is referenced (its create info names the base handle).
-            table_.AddResource(pipeline_id, meta_create_info->basePipelineHandle);
-
-            if (auto* meta_pipeline_info =
-                    GetPNextMetaStruct<Decoded_VkPipelineLibraryCreateInfoKHR>(meta_create_info->pNext))
+            if constexpr (std::is_same_v<T, Decoded_VkRayTracingPipelineCreateInfoKHR>)
             {
-                for (uint32_t l = 0; l < meta_pipeline_info->pLibraries.GetLength(); ++l)
+                if (meta_create_info->pLibraryInfo != nullptr)
                 {
-                    const format::HandleId library_id = meta_pipeline_info->pLibraries.GetPointer()[l];
-                    table_.AddResource(pipeline_id, library_id);
+                    add_libraries(meta_create_info->pLibraryInfo->GetMetaStructPointer());
                 }
+            }
+        }
+
+        // The call is kept whole when one of its pipelines is used, so every handle it names is a child of
+        // every pipeline it creates.
+        for (uint32_t i = 0; i < createInfoCount; ++i)
+        {
+            for (const format::HandleId named_id : named_ids)
+            {
+                table_.AddResource(pPipelines->GetPointer()[i], named_id);
             }
         }
     }
