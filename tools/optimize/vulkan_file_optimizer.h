@@ -28,6 +28,7 @@
 
 #include "encode/parameter_buffer.h"
 #include "generated/generated_vulkan_decoder.h"
+#include "generated/generated_vulkan_referenced_block_consumer.h"
 #include "util/defines.h"
 #include "util/heap_buffer.h"
 #include "vulkan_modifier_base.h"
@@ -58,14 +59,11 @@ class VulkanFileOptimizer : public FileOptimizer
     /**
      * @brief   Create an optimizer for one input file.
      *
-     * @param   unreferenced_ids     handles never referenced by a command buffer submission, whose
-     *                               initialization data is dropped.
-     * @param   unreferenced_blocks  block indices belonging to those handles, dropped as a whole.
-     * @param   modifiers            the modifiers to run, in the order they should run.
+     * @param   unreferenced_ids  handles never referenced by a command buffer submission. Their
+     *                            initialization data and the calls that only name them are dropped.
+     * @param   modifiers         the modifiers to run, in the order they should run.
      */
-    VulkanFileOptimizer(const std::unordered_set<format::HandleId>& unreferenced_ids,
-                        const std::unordered_set<uint64_t>&         unreferenced_blocks,
-                        Modifiers                                   modifiers);
+    VulkanFileOptimizer(const std::unordered_set<format::HandleId>& unreferenced_ids, Modifiers modifiers);
 
   protected:
     /**
@@ -110,6 +108,14 @@ class VulkanFileOptimizer : public FileOptimizer
 
   private:
     /**
+     * @brief   Check if a function call only names unreferenced handles.
+     *
+     * @param   args  the decompressed call.
+     * @return  true if the call is dropped.
+     */
+    bool IsUnreferencedCall(const decode::FunctionCallArgs& args);
+
+    /**
      * @brief   Run the modifiers over a marker block and write the result.
      *
      * @param   parsed_block  the block read from the input file.
@@ -150,6 +156,10 @@ class VulkanFileOptimizer : public FileOptimizer
 
     Modifiers             modifiers_;
     decode::VulkanDecoder decoder_;
+
+    // Decides unreferenced calls while writing, so block indices are the ones of this pass.
+    decode::VulkanDecoder                 block_decoder_;
+    decode::VulkanReferencedBlockConsumer block_consumer_;
 
     constexpr static size_t kWorkingStoreInitialSize = 4096;
     util::HeapBuffer        working_uncompressed_store_;

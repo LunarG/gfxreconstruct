@@ -29,22 +29,53 @@
 
 #include <cstring>
 #include <string>
+#include <tuple>
+#include <utility>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 
+namespace
+{
+
+// Vulkan drops calls while writing, so the base class gets no block indices.
+const std::unordered_set<uint64_t> kNoBlocks;
+
+} // namespace
+
 VulkanFileOptimizer::VulkanFileOptimizer(const std::unordered_set<format::HandleId>& unreferenced_ids,
-                                         const std::unordered_set<uint64_t>&         unreferenced_blocks,
                                          Modifiers                                   modifiers) :
-    FileOptimizer(unreferenced_ids, unreferenced_blocks),
-    modifiers_(std::move(modifiers)), working_uncompressed_store_(kWorkingStoreInitialSize)
-{}
+    FileOptimizer(unreferenced_ids, kNoBlocks),
+    modifiers_(std::move(modifiers)), block_consumer_(unreferenced_ids),
+    working_uncompressed_store_(kWorkingStoreInitialSize)
+{
+    block_decoder_.AddConsumer(&block_consumer_);
+}
+
+bool VulkanFileOptimizer::IsUnreferencedCall(const decode::FunctionCallArgs& args)
+{
+    if (!decode::file_processor::DecoderSupportsDispatch(block_decoder_, args))
+    {
+        return false;
+    }
+
+    constexpr auto decode_method = decode::DispatchTraits<decode::FunctionCallArgs>::kDecoderMethod;
+    [[maybe_unused]] decode::DecoderAllocGuard<decode::DispatchTraits<decode::FunctionCallArgs>::kHasAllocGuard>
+        alloc_guard{};
+    decode::file_processor::SetDecoderApiCallId(block_decoder_, args);
+    std::apply(
+        [this, decode_method](auto&&... expanded_args) {
+            (block_decoder_.*decode_method)(std::forward<decltype(expanded_args)>(expanded_args)...);
+        },
+        args.GetTuple());
+
+    return block_consumer_.GetUnreferencedBlocks().contains(args.call_info.index);
+}
 
 bool VulkanFileOptimizer::ProcessFunctionCall(decode::ParsedBlock& parsed_block)
 {
     auto& args = parsed_block.Get<decode::FunctionCallArgs>();
 
-    // Blocks the base optimizer drops are never offered to the modifiers.
-    if (modifiers_.empty() || unreferenced_blocks_.contains(args.call_info.index))
+    if (unreferenced_ids_.empty() && modifiers_.empty())
     {
         return FileOptimizer::ProcessFunctionCall(parsed_block);
     }
@@ -52,6 +83,19 @@ bool VulkanFileOptimizer::ProcessFunctionCall(decode::ParsedBlock& parsed_block)
     if (!parsed_block.Decompress(GetCompressor(), working_uncompressed_store_))
     {
         return false;
+    }
+
+    // Unreferenced calls are never offered to the modifiers.
+    if (!unreferenced_ids_.empty() && IsUnreferencedCall(args))
+    {
+        ++num_removed_blocks_;
+        return WriteAnnotation(format::kAnnotationLabelRemovedFunctionCall,
+                               "Removed API call: " + std::to_string(static_cast<uint32_t>(args.call_id)));
+    }
+
+    if (modifiers_.empty())
+    {
+        return FileOptimizer::ProcessFunctionCall(parsed_block);
     }
 
     // A copy of the call parameters for the modifiers to read and rewrite.

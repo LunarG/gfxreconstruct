@@ -29,7 +29,6 @@
 #endif
 #include "vulkan_file_optimizer.h"
 #include "decode/file_processor.h"
-#include "generated/generated_vulkan_referenced_block_consumer.h"
 #include "generated/generated_vulkan_referenced_resource_consumer.h"
 #include "util/api_version_info.h"
 #include "util/feature_module_registry.h"
@@ -147,36 +146,8 @@ bool OptimizeVulkanFeature::WriteOptimizedFile(const std::string&               
                                                const std::unordered_set<format::HandleId>& unreferenced_ids,
                                                VulkanFileOptimizer::Modifiers              modifiers)
 {
-    uint64_t                     num_blocks = 0;
-    std::unordered_set<uint64_t> unreferenced_blocks;
-
-    if (!unreferenced_ids.empty())
-    {
-        // Collect the block indices that correspond to unreferenced resources.
-        decode::FileProcessor file_processor;
-        if (!file_processor.Initialize(input_filename))
-        {
-            return false;
-        }
-
-        decode::VulkanDecoder                 decoder;
-        decode::VulkanReferencedBlockConsumer block_ref_consumer(unreferenced_ids);
-        decoder.AddConsumer(&block_ref_consumer);
-        file_processor.AddDecoder(&decoder);
-        file_processor.ProcessAllFrames();
-
-        if (file_processor.GetErrorState() != decode::BlockIOError::kErrorNone)
-        {
-            GFXRECON_WRITE_CONSOLE("A failure has occurred during file processing");
-            return false;
-        }
-
-        num_blocks          = file_processor.GetCurrentBlockIndex();
-        unreferenced_blocks = block_ref_consumer.GetUnreferencedBlocks();
-    }
-
-    // Stream the input to the output, dropping unreferenced blocks and applying the modifiers.
-    VulkanFileOptimizer file_optimizer(unreferenced_ids, unreferenced_blocks, std::move(modifiers));
+    // Stream the input to the output, dropping unreferenced calls and data and applying the modifiers.
+    VulkanFileOptimizer file_optimizer(unreferenced_ids, std::move(modifiers));
     if (!file_optimizer.Initialize(input_filename, output_filename, "optimize"))
     {
         return false;
@@ -190,8 +161,8 @@ bool OptimizeVulkanFeature::WriteOptimizedFile(const std::string&               
         return false;
     }
 
-    GFXRECON_WRITE_CONSOLE(
-        "Resource filtering complete - Removed %zu / %" PRIu64 " blocks", unreferenced_blocks.size(), num_blocks);
+    GFXRECON_WRITE_CONSOLE("Resource filtering complete - Removed %" PRIu32 " blocks",
+                           file_optimizer.GetNumRemovedBlocks());
     GFXRECON_WRITE_CONSOLE("\tOriginal file size: %" PRIu64 " bytes", file_optimizer.GetNumBytesRead());
     GFXRECON_WRITE_CONSOLE("\tOptimized file size: %" PRIu64 " bytes", file_optimizer.GetNumBytesWritten());
     return true;
