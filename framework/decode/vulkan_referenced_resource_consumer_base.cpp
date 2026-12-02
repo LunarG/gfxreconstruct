@@ -989,5 +989,15 @@ void VulkanReferencedResourceConsumerBase::Process_vkCreatePipelineBinariesKHR(c
     }
 }
 
+void VulkanReferencedResourceConsumerBase::Process_vkGetAccelerationStructureDeviceAddressKHR(
+    const ApiCallInfo& call_info, args::GetAccelerationStructureDeviceAddressKHR& args)
+{
+    // Instance data can name the acceleration structure by this address, which the table does not follow.
+    if (const auto* info = args.pInfo.GetMetaStructPointer())
+    {
+        table_.MarkResourceAsUsed(info->accelerationStructure);
+    }
+}
+
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)

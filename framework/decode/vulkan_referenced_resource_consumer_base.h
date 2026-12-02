@@ -159,6 +159,10 @@ class VulkanReferencedResourceConsumerBase : public VulkanConsumer
     void Process_vkCreatePipelineBinariesKHR(const ApiCallInfo&               call_info,
                                              args::CreatePipelineBinariesKHR& args) override;
 
+    void
+    Process_vkGetAccelerationStructureDeviceAddressKHR(const ApiCallInfo&                              call_info,
+                                                       args::GetAccelerationStructureDeviceAddressKHR& args) override;
+
   protected:
     bool IsStateLoading() const { return loading_state_; }
 
