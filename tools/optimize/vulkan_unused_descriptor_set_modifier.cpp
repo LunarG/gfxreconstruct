@@ -25,30 +25,53 @@
 #include "util/logging.h"
 
 #include <algorithm>
-#include <ranges>
+#include <iterator>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 
-void VulkanUnusedDescriptorSetModifier::RecordCall(uint64_t                      block_index,
-                                                   std::vector<format::HandleId> written,
+namespace
+{
+
+void RemoveNullHandles(std::vector<format::HandleId>& sets)
+{
+    std::erase(sets, format::kNullHandleId);
+}
+
+} // namespace
+
+bool VulkanUnusedDescriptorSetModifier::IsDead(const std::vector<format::HandleId>& written) const
+{
+    return !written.empty() &&
+           std::none_of(written.begin(), written.end(), [&](format::HandleId set) { return live_sets_.contains(set); });
+}
+
+void VulkanUnusedDescriptorSetModifier::HandleCall(std::vector<format::HandleId> written,
                                                    std::vector<format::HandleId> read)
 {
-    calls_[block_index] = { std::move(written), std::move(read) };
+    RemoveNullHandles(written);
+    RemoveNullHandles(read);
+
+    // Decide from the call itself, since block indices differ between the passes when a capture uses an asset file.
+    if (IsModificationPass())
+    {
+        if (IsDead(written))
+        {
+            CurrentBlockEdit().DropBlock();
+        }
+    }
+    else
+    {
+        calls_.push_back({ std::move(written), std::move(read) });
+    }
 }
 
 void VulkanUnusedDescriptorSetModifier::RecordUse(const format::HandleId* sets, size_t count)
 {
     if (sets != nullptr)
     {
-        live_sets_.insert(sets, sets + count);
-    }
-}
-
-void VulkanUnusedDescriptorSetModifier::DropIfDead(uint64_t block_index)
-{
-    if (dropped_blocks_.contains(block_index))
-    {
-        CurrentBlockEdit().DropBlock();
+        std::copy_if(sets, sets + count, std::inserter(live_sets_, live_sets_.end()), [](format::HandleId set) {
+            return set != format::kNullHandleId;
+        });
     }
 }
 
@@ -63,39 +86,31 @@ void VulkanUnusedDescriptorSetModifier::DropIfDroppedSet(bool is_set, uint64_t o
 void VulkanUnusedDescriptorSetModifier::Process_vkAllocateDescriptorSets(const decode::ApiCallInfo& call_info,
                                                                          decode::args::AllocateDescriptorSets& args)
 {
-    if (IsModificationPass())
-    {
-        DropIfDead(call_info.index);
-    }
-    else if (!args.pDescriptorSets.IsNull())
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+
+    if (!args.pDescriptorSets.IsNull())
     {
         const format::HandleId* sets = args.pDescriptorSets.GetPointer();
-        RecordCall(call_info.index, { sets, sets + args.pDescriptorSets.GetLength() }, {});
+        HandleCall({ sets, sets + args.pDescriptorSets.GetLength() }, {});
     }
 }
 
 void VulkanUnusedDescriptorSetModifier::Process_vkFreeDescriptorSets(const decode::ApiCallInfo&        call_info,
                                                                      decode::args::FreeDescriptorSets& args)
 {
-    if (IsModificationPass())
-    {
-        DropIfDead(call_info.index);
-    }
-    else if (!args.pDescriptorSets.IsNull())
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+
+    if (!args.pDescriptorSets.IsNull())
     {
         const format::HandleId* sets = args.pDescriptorSets.GetPointer();
-        RecordCall(call_info.index, { sets, sets + args.pDescriptorSets.GetLength() }, {});
+        HandleCall({ sets, sets + args.pDescriptorSets.GetLength() }, {});
     }
 }
 
 void VulkanUnusedDescriptorSetModifier::Process_vkUpdateDescriptorSets(const decode::ApiCallInfo&          call_info,
                                                                        decode::args::UpdateDescriptorSets& args)
 {
-    if (IsModificationPass())
-    {
-        DropIfDead(call_info.index);
-        return;
-    }
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
 
     std::vector<format::HandleId> written;
     std::vector<format::HandleId> read;
@@ -117,33 +132,23 @@ void VulkanUnusedDescriptorSetModifier::Process_vkUpdateDescriptorSets(const dec
             read.push_back(copies[i].srcSet);
         }
     }
-    RecordCall(call_info.index, std::move(written), std::move(read));
+    HandleCall(std::move(written), std::move(read));
 }
 
 void VulkanUnusedDescriptorSetModifier::Process_vkUpdateDescriptorSetWithTemplate(
     const decode::ApiCallInfo& call_info, decode::args::UpdateDescriptorSetWithTemplate& args)
 {
-    if (IsModificationPass())
-    {
-        DropIfDead(call_info.index);
-    }
-    else
-    {
-        RecordCall(call_info.index, { args.descriptorSet }, {});
-    }
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+
+    HandleCall({ args.descriptorSet }, {});
 }
 
 void VulkanUnusedDescriptorSetModifier::Process_vkUpdateDescriptorSetWithTemplateKHR(
     const decode::ApiCallInfo& call_info, decode::args::UpdateDescriptorSetWithTemplateKHR& args)
 {
-    if (IsModificationPass())
-    {
-        DropIfDead(call_info.index);
-    }
-    else
-    {
-        RecordCall(call_info.index, { args.descriptorSet }, {});
-    }
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+
+    HandleCall({ args.descriptorSet }, {});
 }
 
 void VulkanUnusedDescriptorSetModifier::Process_vkCmdBindDescriptorSets(const decode::ApiCallInfo&           call_info,
@@ -257,11 +262,9 @@ bool VulkanUnusedDescriptorSetModifier::CanOptimize()
     while (changed)
     {
         changed = false;
-        for (const auto& call : calls_ | std::views::values)
+        for (const auto& call : calls_)
         {
-            if (std::none_of(call.written.begin(), call.written.end(), [&](format::HandleId set) {
-                    return live_sets_.contains(set);
-                }))
+            if (IsDead(call.written))
             {
                 continue;
             }
@@ -277,23 +280,22 @@ bool VulkanUnusedDescriptorSetModifier::CanOptimize()
     }
 
     // A call that names no live set is dropped, and so are the sets it names.
-    for (const auto& [index, call] : calls_)
+    size_t dropped_calls = 0;
+    for (const auto& call : calls_)
     {
-        if (!call.written.empty() && std::none_of(call.written.begin(), call.written.end(), [&](format::HandleId set) {
-                return live_sets_.contains(set);
-            }))
+        if (IsDead(call.written))
         {
-            dropped_blocks_.insert(index);
+            ++dropped_calls;
             dropped_sets_.insert(call.written.begin(), call.written.end());
         }
     }
 
     GFXRECON_LOG_INFO("Unused descriptor sets: dropping %zu of %zu call(s), %zu set(s) live.",
-                      dropped_blocks_.size(),
+                      dropped_calls,
                       calls_.size(),
                       live_sets_.size());
 
-    return !dropped_blocks_.empty();
+    return dropped_calls > 0;
 }
 
 GFXRECON_END_NAMESPACE(gfxrecon)

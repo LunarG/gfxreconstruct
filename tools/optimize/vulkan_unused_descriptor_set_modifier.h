@@ -26,7 +26,6 @@
 #include "vulkan_modifier_base.h"
 
 #include <cstdint>
-#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
@@ -80,16 +79,15 @@ class VulkanUnusedDescriptorSetModifier : public VulkanModifierBase
         std::vector<format::HandleId> read;
     };
 
-    void RecordCall(uint64_t block_index, std::vector<format::HandleId> written, std::vector<format::HandleId> read);
+    bool IsDead(const std::vector<format::HandleId>& written) const;
+    void HandleCall(std::vector<format::HandleId> written, std::vector<format::HandleId> read);
     void RecordUse(const format::HandleId* sets, size_t count);
-    void DropIfDead(uint64_t block_index);
     void DropIfDroppedSet(bool is_set, uint64_t object);
 
-    std::unordered_map<uint64_t, SetCall> calls_;
-    std::unordered_set<format::HandleId>  live_sets_;
+    std::vector<SetCall>                 calls_;
+    std::unordered_set<format::HandleId> live_sets_;
 
     // Decided by CanOptimize() at the end of the scan pass.
-    std::unordered_set<uint64_t>         dropped_blocks_;
     std::unordered_set<format::HandleId> dropped_sets_;
 };
 
