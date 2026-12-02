@@ -44,7 +44,8 @@ constexpr uint32_t kNoneSuitable = VK_QUEUE_FAMILY_IGNORED;
 VulkanQueueFamilyFlags MakeFamilies()
 {
     VulkanQueueFamilyFlags families;
-    families.queue_family_index_enabled = { true, true, true, false, true };
+    families.queue_family_index_enabled              = std::vector<bool>(kVideo + 1, true);
+    families.queue_family_index_enabled[kNotEnabled] = false;
 
     families.queue_family_properties_flags[kGraphics] =
         VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT | VK_QUEUE_TRANSFER_BIT;
