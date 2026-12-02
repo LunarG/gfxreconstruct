@@ -28,6 +28,7 @@
 #include "nlohmann/json.hpp"
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
@@ -39,6 +40,9 @@ struct StageNode
     nlohmann::json         params;
     std::vector<StageNode> next;
 };
+
+// Checks the format only. VulkanStagePipeline::Build() checks the stages.
+bool ParseStageTree(std::string_view json_text, StageNode& tree, std::string& error_message);
 
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)
