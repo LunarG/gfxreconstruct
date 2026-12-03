@@ -833,6 +833,47 @@ void VulkanReplayDumpResourcesBase::HandleCmdDrawIndexedIndirectCount(
     }
 }
 
+void VulkanReplayDumpResourcesBase::OverrideCmdDrawIndirectByteCountEXT(const ApiCallInfo&                call_info,
+                                                                        PFN_vkCmdDrawIndirectByteCountEXT func,
+                                                                        VkCommandBuffer         original_command_buffer,
+                                                                        uint32_t                instance_count,
+                                                                        uint32_t                first_instance,
+                                                                        const VulkanBufferInfo* counter_buffer_info,
+                                                                        VkDeviceSize            counter_buffer_offset,
+                                                                        uint32_t                counter_offset,
+                                                                        uint32_t                vertex_stride)
+{
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<DrawCallsDumpingContext>> dc_contexts =
+        FindDrawCallDumpingContexts(original_command_buffer);
+    for (const auto& dc_context : dc_contexts)
+    {
+        dc_context->BeforeDrawIndirectByteCount(call_info.index,
+                                                instance_count,
+                                                first_instance,
+                                                counter_buffer_info,
+                                                counter_buffer_offset,
+                                                counter_offset,
+                                                vertex_stride);
+    }
+
+    ForEachWorkCommandBuffer(original_command_buffer, [&](VkCommandBuffer command_buffer) {
+        func(command_buffer,
+             instance_count,
+             first_instance,
+             counter_buffer_info->handle,
+             counter_buffer_offset,
+             counter_offset,
+             vertex_stride);
+    });
+
+    for (const auto& dc_context : dc_contexts)
+    {
+        dc_context->AfterDraw(call_info.index);
+    }
+}
+
 void VulkanReplayDumpResourcesBase::OverrideCmdBeginRenderPass(
     const ApiCallInfo&                                   call_info,
     PFN_vkCmdBeginRenderPass                             func,

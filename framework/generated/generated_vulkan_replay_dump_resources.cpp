@@ -3408,23 +3408,16 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndirectByteCountEXT(
     VkCommandBuffer                             commandBuffer,
     uint32_t                                    instanceCount,
     uint32_t                                    firstInstance,
-    VkBuffer                                    counterBuffer,
+    const VulkanBufferInfo*                     counterBuffer,
     VkDeviceSize                                counterBufferOffset,
     uint32_t                                    counterOffset,
     uint32_t                                    vertexStride)
 {
     if (IsRecording())
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts = FindDumpingContextWindows(commandBuffer);
-        if (!windows_contexts.empty())
-        {
-            auto injected = device_table.Open();
-            const auto func = injected->CmdDrawIndirectByteCountEXT;
-            for (auto windows : windows_contexts)
-            {
-                func(windows->GetWorkCommandBuffer(), instanceCount, firstInstance, counterBuffer, counterBufferOffset, counterOffset, vertexStride);
-            }
-        }
+        auto injected = device_table.Open();
+        const auto func = injected->CmdDrawIndirectByteCountEXT;
+        OverrideCmdDrawIndirectByteCountEXT(call_info, func, commandBuffer, instanceCount, firstInstance, counterBuffer, counterBufferOffset, counterOffset, vertexStride);
     }
 }
 

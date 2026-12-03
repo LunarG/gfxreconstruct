@@ -46,6 +46,7 @@
 #include <secondary_transfer_images_twice_app.h>
 #include <secondary_mixed_twice_app.h>
 #include <secondary_as_rebuild_twice_app.h>
+#include <transform_feedback_byte_count_app.h>
 #ifdef VK_USE_PLATFORM_ANDROID_KHR
 #include <ahb_app.h>
 #endif
@@ -102,6 +103,8 @@ static const char* kAppNames[] = {
     "secondary-transfer-images-twice",
     "secondary-mixed-twice",
     "secondary-as-rebuild-twice",
+    "transform-feedback-byte-count",
+    "transform-feedback-byte-count-secondary",
 #ifdef __linux__
     "external-memory-fd-export",
     "external-memory-fd-import",
@@ -268,6 +271,16 @@ CreateTestApp(std::unique_ptr<gfxrecon::application::Application> application,
     else if (app_name == "secondary-as-rebuild-twice")
     {
         app = std::make_unique<gfxrecon::test_app::secondary_as_rebuild_twice::App>();
+    }
+    else if (app_name == "transform-feedback-byte-count")
+    {
+        using App = gfxrecon::test_app::transform_feedback_byte_count::App;
+        app       = std::make_unique<App>(App::DrawLevel::kPrimary);
+    }
+    else if (app_name == "transform-feedback-byte-count-secondary")
+    {
+        using App = gfxrecon::test_app::transform_feedback_byte_count::App;
+        app       = std::make_unique<App>(App::DrawLevel::kSecondary);
     }
 #ifdef __linux__
     else if (app_name == "external-memory-fd-export")
