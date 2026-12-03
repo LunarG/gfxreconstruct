@@ -479,6 +479,10 @@ struct VulkanBufferInfo : public VulkanObjectInfo<VkBuffer>
     VkDeviceSize       size{ 0 };
     uint32_t           queue_family_index{ 0 };
 
+    // The queue families of a buffer that was created with VK_SHARING_MODE_CONCURRENT, which can only be accessed
+    // from them (graphics::GetConcurrentQueueFamilyIndices). Empty for any other buffer.
+    std::vector<uint32_t> queue_family_indices;
+
     // map acceleration-structure capture-addresses to existing (alias) AS-handles
     std::unordered_map<VkDeviceAddress, std::unordered_set<const VulkanAccelerationStructureKHRInfo*>>
         acceleration_structures_capture_addresses;
@@ -520,6 +524,10 @@ struct VulkanImageInfo : public VulkanObjectInfo<VkImage>
     uint32_t              layer_count{ 0 };
     uint32_t              level_count{ 0 };
     uint32_t              queue_family_index{ 0 };
+
+    // The queue families of an image that was created with VK_SHARING_MODE_CONCURRENT, which can only be accessed
+    // from them (graphics::GetConcurrentQueueFamilyIndices). Empty for any other image.
+    std::vector<uint32_t> queue_family_indices;
 
     graphics::ImageLayoutMap subresource_layouts;
 
