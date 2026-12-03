@@ -20,7 +20,7 @@
 ** DEALINGS IN THE SOFTWARE.
 */
 
-// The lookup over an enumerant table: an `entries` array of Enumerant<ApiElement>.
+// The lookup over an enumerant table: an `entries` array of schema::Enumerant<ApiElement>.
 #ifndef GFXRECON_BINDING_ENUMERANTS_H
 #define GFXRECON_BINDING_ENUMERANTS_H
 
@@ -37,16 +37,6 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(binding)
 
-// Enumerant holds one enumerant of the type Element describes: its value and the name the API spells it with.
-template <typename Element>
-struct Enumerant
-{
-    using api_element = Element;
-
-    typename Element::element_type value;
-    std::string_view               name;
-};
-
 // EnumerantApiElementOf_t is the API element of the type whose enumerants Table holds.
 template <typename Table>
 using EnumerantApiElementOf_t = typename std::remove_cv_t<decltype(Table::entries)>::value_type::api_element;
@@ -61,8 +51,9 @@ struct EnumerantLookup
 
     using Index = util::KeyIndex<value_type, kSize>;
 
-    static constexpr Index index{ Table::entries,
-                                  [](const Enumerant<EnumerantApiElementOf_t<Table>>& entry) { return entry.value; } };
+    static constexpr Index index{ Table::entries, [](const schema::Enumerant<EnumerantApiElementOf_t<Table>>& entry) {
+                                     return entry.value;
+                                 } };
 };
 
 // Returns the name of an enumerant in Table, or an empty view when value is not one.

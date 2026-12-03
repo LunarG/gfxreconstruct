@@ -156,14 +156,13 @@ class VulkanSchemaGeneratorOptions(VulkanSchemaBaseGeneratorOptions):
 
 
 class VulkanCatalogGeneratorOptions(VulkanSchemaBaseGeneratorOptions):
-    """Holds the options for generated_vulkan_catalog.h: the catalog lists, TypeLists of API elements in
-    binding::vulkan::catalog.
+    """Holds the options for generated_vulkan_catalog.h: the catalog lists, structs derived from TypeLists of API
+    elements in binding::vulkan::catalog.
     """
 
     def add_part_headers(self, begin_end):
         begin_end.specific_headers.extend((
             'generated/generated_vulkan_schema_types.h',
-            'schema/schema.h',
             'util/defines.h',
             'util/type_list.h',
         ))
@@ -370,9 +369,9 @@ class VulkanSchemaEnumerantsGeneratorOptions(VulkanSchemaBaseGeneratorOptions):
 
     def add_part_headers(self, begin_end):
         begin_end.specific_headers.extend((
-            'binding/enumerants.h',
             'format/platform_types.h',
             'generated/generated_vulkan_schema_types.h',
+            'schema/api_element.h',
             'util/defines.h',
         ))
 
@@ -1692,42 +1691,61 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
         write('\n'.join(body), file=self.outFile)
 
     def catalog_type_list(self, name, comment, elements):
-        """Returns the lines of one catalog list that is written out: a TypeList alias of the given API elements."""
-        lines = [comment, 'using {} = util::TypeList<'.format(name)]
-        lines.append(',\n'.join('    schema::vulkan::api_elements::{}'.format(element) for element in elements) + '>;')
+        """Returns the lines of one catalog list: a struct derived from the TypeList of the given API elements."""
+        lines = [comment, 'struct {} : util::TypeList<'.format(name)]
+        lines.append(',\n'.join('    schema::vulkan::api_elements::{}'.format(element) for element in elements) + '>')
+        lines.append('{};')
         lines.append('')
         return lines
 
+    def get_extensible_structure_api_elements(self):
+        """Returns the structure API elements that have a structure type, in the order of the structures list."""
+        return [name for name in self.get_structure_api_elements() if self.get_structure_type(name) is not None]
+
+    def get_deep_copyable_structure_api_elements(self):
+        """Returns the extensible structure API elements that are not deep-copy exclusions, in the same order."""
+        excluded = set(self.get_deep_copy_excluded_api_elements())
+        return [name for name in self.get_extensible_structure_api_elements() if name not in excluded]
+
     def write_catalog(self):
-        """Writes the catalog: the two lists no rule over the schema states, written out, and the lists derived from
-        them, each one type-list operation."""
+        """Writes the catalog: four lists of structure API elements, each written out."""
         body = [
             'GFXRECON_BEGIN_NAMESPACE(binding)',
             'GFXRECON_BEGIN_NAMESPACE(vulkan)',
             '',
-            '// A catalog list is a TypeList of the API elements that meet one rule. structures and deep_copy_exclusions are',
-            '// written out: C++ cannot list the API elements, and the exclusions are a binding fact. Every other list is one',
-            '// type-list operation over those two and the schema. generated_vulkan_schema_checks.cpp asserts the size of each.',
+            '// A catalog list holds the structure API elements that meet one condition. Each list is a struct derived from the',
+            '// util::TypeList of its API elements, so a symbol that holds a list spells the struct\'s name and not every API',
+            '// element; the util::TypeList algorithms take either. structures and extensible_structures are API facts.',
+            '// deep_copy_exclusions and deep_copyable_structures are binding facts. The comment on each list states its source.',
+            '// generated_vulkan_schema_checks.cpp asserts the size of each list, and asserts extensible_structures and',
+            '// deep_copyable_structures against the type-list operation that gives each.',
             'GFXRECON_BEGIN_NAMESPACE(catalog)',
             '',
         ]
         body.extend(self.catalog_type_list(
-            'structures', '// structures lists every structure API element.', self.get_structure_api_elements()
+            'structures',
+            '// structures lists every structure API element: the structures of the registry, vk.xml and video.xml, and the\n'
+            '// platform structures of framework/generated/khronos_generators/vulkan_generators/platform_types.json "structs".',
+            self.get_structure_api_elements()
+        ))
+        body.extend(self.catalog_type_list(
+            'extensible_structures',
+            '// extensible_structures lists every structure with a structure_type: the registry gives its sType member a value.',
+            self.get_extensible_structure_api_elements()
         ))
         body.extend(self.catalog_type_list(
             'deep_copy_exclusions',
-            '// deep_copy_exclusions lists the structures vulkan_struct_deep_copy does not handle: blacklists.json\n'
-            '// "structures-deep-copy".',
+            '// deep_copy_exclusions lists the structures vulkan_struct_deep_copy has no body for.\n'
+            '// framework/generated/khronos_generators/vulkan_generators/blacklists.json "structures-deep-copy" lists them by\n'
+            '// name, and that list is the only source.',
             self.get_deep_copy_excluded_api_elements()
         ))
-        body.extend((
-            '// extensible_structures lists every structure with a structure_type.',
-            'using extensible_structures =',
-            '    decltype(util::TypeListKeep(structures{}, []<typename T>() { return schema::TypedStructApiElement<T>; }));',
-            '',
+        body.extend(self.catalog_type_list(
+            'deep_copyable_structures',
             '// deep_copyable_structures lists the extensible structures that are not deep-copy exclusions.',
-            'using deep_copyable_structures = decltype(util::TypeListExclude(extensible_structures{}, deep_copy_exclusions{}));',
-            '',
+            self.get_deep_copyable_structure_api_elements()
+        ))
+        body.extend((
             'GFXRECON_END_NAMESPACE(catalog)',
             '',
             'GFXRECON_END_NAMESPACE(vulkan)',
@@ -1924,22 +1942,40 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
 
         self.newline()
         self.newline()
-        typed = sum(1 for struct in self.get_structure_api_elements() if self.get_structure_type(struct) is not None)
 
         self.newline()
         write('// Catalog list sizes against the counts this generator computed.', file=self.outFile)
-        excluded = self.get_deep_copy_excluded_api_elements()
-        excluded_typed = [name for name in excluded if self.get_structure_type(name) is not None]
         for name, size in (
             ('structures', len(self.get_structure_api_elements())),
-            ('deep_copy_exclusions', len(excluded)),
-            ('extensible_structures', typed),
-            ('deep_copyable_structures', typed - len(excluded_typed)),
+            ('deep_copy_exclusions', len(self.get_deep_copy_excluded_api_elements())),
+            ('extensible_structures', len(self.get_extensible_structure_api_elements())),
+            ('deep_copyable_structures', len(self.get_deep_copyable_structure_api_elements())),
         ):
             write(
                 'static_assert(util::TypeListSize_v<binding::vulkan::catalog::{}> == {});'.format(name, size),
                 file=self.outFile
             )
+
+        self.newline()
+        write('// The two catalog lists a rule states, each against the list its type-list operation returns.', file=self.outFile)
+        write(
+            'static_assert(std::is_same_v<util::TypeListOf_t<binding::vulkan::catalog::extensible_structures>,',
+            file=self.outFile
+        )
+        write(
+            '                             decltype(util::TypeListKeep(binding::vulkan::catalog::structures{}, '
+            '[]<typename T>() { return schema::TypedStructApiElement<T>; }))>);',
+            file=self.outFile
+        )
+        write(
+            'static_assert(std::is_same_v<util::TypeListOf_t<binding::vulkan::catalog::deep_copyable_structures>,',
+            file=self.outFile
+        )
+        write(
+            '                             decltype(util::TypeListExclude(binding::vulkan::catalog::extensible_structures{}, '
+            'binding::vulkan::catalog::deep_copy_exclusions{}))>);',
+            file=self.outFile
+        )
 
         self.newline()
         write('// Each enumerated type\'s API element refers to its table, and each but a 64-bit flag-bits type is the', file=self.outFile)
@@ -2026,7 +2062,7 @@ class VulkanSchemaEnumerantsGenerator(VulkanSchemaBaseGenerator):
 
         for enum in self.get_enumerated_types():
             enumerants = self.enumEnumerants[enum]
-            entry = 'binding::Enumerant<{}>'.format(self.get_api_element_reference(self.get_api_element_name(enum)))
+            entry = 'Enumerant<{}>'.format(self.get_api_element_reference(self.get_api_element_name(enum)))
             write('struct {}'.format(enum), file=self.outFile)
             write('{', file=self.outFile)
             if enumerants:
@@ -2044,7 +2080,7 @@ class VulkanSchemaEnumerantsGenerator(VulkanSchemaBaseGenerator):
 
         write('// EmptyBitvalues and EmptyBitvalues64 are the empty tables for a mask the registry gives no bits enum.', file=self.outFile)
         for name in sorted(self.empty_bitvalues.values()):
-            entry = 'binding::Enumerant<{}>'.format(self.get_api_element_reference(name))
+            entry = 'Enumerant<{}>'.format(self.get_api_element_reference(name))
             write('struct {}'.format(name), file=self.outFile)
             write('{', file=self.outFile)
             write('    static constexpr std::array<{}, 0> entries{{}};'.format(entry), file=self.outFile)

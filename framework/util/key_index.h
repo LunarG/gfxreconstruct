@@ -63,7 +63,7 @@ class KeyIndex
 
     template <typename Element, typename KeyOfElement = std::identity>
     constexpr explicit KeyIndex(const std::array<Element, N>& elements, KeyOfElement key_of = {}) :
-        entries_(Sorted(elements, key_of))
+        entries_(MakeSortedEntries(elements, key_of))
     {}
 
     constexpr size_t Find(const Key& key) const
@@ -81,7 +81,7 @@ class KeyIndex
     };
 
     template <typename Element, typename KeyOfElement>
-    static constexpr std::array<Entry, N> Sorted(const std::array<Element, N>& elements, KeyOfElement key_of)
+    static constexpr std::array<Entry, N> MakeSortedEntries(const std::array<Element, N>& elements, KeyOfElement key_of)
     {
         std::array<Entry, N> entries{};
         for (size_t position = 0; position < N; ++position)

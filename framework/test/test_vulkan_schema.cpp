@@ -43,6 +43,7 @@
 #include "generated/generated_vulkan_capture_wrapper_of.h"
 #include "util/logging.h"
 
+#include "binding/enumerants.h"
 #include "binding/vulkan_wire_type.h"
 #include "decode/vulkan_decoder_args.h"
 #include "generated/generated_vulkan_api_element_of.h"

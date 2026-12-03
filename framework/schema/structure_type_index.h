@@ -32,7 +32,6 @@
 #include "util/type_list.h"
 
 #include <array>
-#include <concepts>
 #include <cstddef>
 #include <type_traits>
 #include <utility>
@@ -42,39 +41,28 @@ GFXRECON_BEGIN_NAMESPACE(schema)
 
 GFXRECON_BEGIN_NAMESPACE(detail)
 
-// Returns the structure_type of each API element, as an array parallel to the list. Every API element must have one,
-// of the first API element's enum type, or this fails to compile. When one has none, the failing static_assert
-// condition lists the API elements without one; the filter that builds that list is instantiated only then.
+// Returns the structure_type of each API element, as an array parallel to the list. The array's type is that of the
+// first API element's structure_type. Fails to compile at the return when an API element has no structure_type, or
+// has one that does not convert to that type.
 template <typename... Elements>
-constexpr auto StructureTypesOf(util::TypeList<Elements...>)
+constexpr auto MakeStructureTypeArray(util::TypeList<Elements...>)
 {
-    using List                       = util::TypeList<Elements...>;
-    constexpr auto kHasStructureType = []<typename Element>() { return TypedStructApiElement<Element>; };
-    if constexpr (util::TypeListCountIf(List{}, kHasStructureType) != sizeof...(Elements))
-    {
-        static_assert(std::same_as<decltype(util::TypeListDrop(List{}, kHasStructureType)), util::TypeList<>>,
-                      "StructureTypeIndex: API elements without a structure_type");
-    }
-    using Key                  = std::remove_cv_t<decltype(util::TypeListFront_t<List>::structure_type)>;
-    constexpr auto kHasKeyType = []<typename Element>() {
-        return std::is_same_v<Key, std::remove_cv_t<decltype(Element::structure_type)>>;
-    };
-    static_assert(util::TypeListCountIf(List{}, kHasKeyType) == sizeof...(Elements),
-                  "StructureTypeIndex: one structure type enum per list");
+    using Key = std::remove_cv_t<decltype(util::TypeListFront_t<util::TypeList<Elements...>>::structure_type)>;
     return std::array<Key, sizeof...(Elements)>{ Elements::structure_type... };
 }
 
 GFXRECON_END_NAMESPACE(detail)
 
 // Find returns the position of a structure_type in List, or End(). util::Visit takes a position that is not End().
+// List is a TypeList or a struct derived from one.
 template <typename List>
-requires util::IsTypeList_v<List>
+requires util::TypeListLike<List>
 class StructureTypeIndex
 {
   public:
     using list     = List;
     using position = util::IndexPosition<StructureTypeIndex>;
-    using key_type = typename decltype(detail::StructureTypesOf(List{}))::value_type;
+    using key_type = typename decltype(detail::MakeStructureTypeArray(List{}))::value_type;
 
     static constexpr size_t kSize = util::TypeListSize_v<List>;
 
@@ -82,7 +70,7 @@ class StructureTypeIndex
     static constexpr position End() { return position{ kSize }; }
 
   private:
-    static constexpr util::KeyIndex<key_type, kSize> kKeys{ detail::StructureTypesOf(List{}) };
+    static constexpr util::KeyIndex<key_type, kSize> kKeys{ detail::MakeStructureTypeArray(List{}) };
 };
 
 // Visits the API element in List whose structure_type is key: on_find.operator()<Element>(args...) when found,
@@ -96,10 +84,7 @@ decltype(auto) StructureTypeVisit(const Key& key, OnFind&& on_find, OnMiss&& on_
 
     if (const auto position = Index::Find(key); position != Index::End())
     {
-        auto visitor = [&on_find]<TypedStructApiElement Element>(Args&&... arg_pack) {
-            return on_find.template operator()<Element>(std::forward<Args>(arg_pack)...);
-        };
-        return util::Visit(position, visitor, std::forward<Args>(args)...);
+        return util::Visit(position, on_find, std::forward<Args>(args)...);
     }
     else
     {

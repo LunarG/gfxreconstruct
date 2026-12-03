@@ -139,6 +139,17 @@ struct ApiElementEnum : ApiElementBase<Name, ElementType, category::Enum>
     using enumerants = Table;
 };
 
+// Enumerant holds one enumerant of the type Element describes: its value and the name the API spells it with. An
+// enumerant table is an `entries` array of these.
+template <typename Element>
+struct Enumerant
+{
+    using api_element = Element;
+
+    typename Element::element_type value;
+    std::string_view               name;
+};
+
 // flags_type is the API element the typedef is declared over (Vulkan: VkFlags or VkFlags64). bitvalues is the bits
 // enum API element, or EmptyBitvalues or EmptyBitvalues64 when the API description gives no bits enum.
 template <util::FixedString Name, typename ElementType, typename FlagsType, typename Bitvalues>

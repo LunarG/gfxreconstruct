@@ -18753,6 +18753,12 @@ static_assert(util::TypeListSize_v<binding::vulkan::catalog::deep_copy_exclusion
 static_assert(util::TypeListSize_v<binding::vulkan::catalog::extensible_structures> == 1166);
 static_assert(util::TypeListSize_v<binding::vulkan::catalog::deep_copyable_structures> == 1158);
 
+// The two catalog lists a rule states, each against the list its type-list operation returns.
+static_assert(std::is_same_v<util::TypeListOf_t<binding::vulkan::catalog::extensible_structures>,
+                             decltype(util::TypeListKeep(binding::vulkan::catalog::structures{}, []<typename T>() { return schema::TypedStructApiElement<T>; }))>);
+static_assert(std::is_same_v<util::TypeListOf_t<binding::vulkan::catalog::deep_copyable_structures>,
+                             decltype(util::TypeListExclude(binding::vulkan::catalog::extensible_structures{}, binding::vulkan::catalog::deep_copy_exclusions{}))>);
+
 // Each enumerated type's API element refers to its table, and each but a 64-bit flag-bits type is the
 // binding::ApiElementOf of its C enum.
 static_assert(schema::EnumApiElement<schema::vulkan::api_elements::StdVideoAV1ChromaSamplePosition>);

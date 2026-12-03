@@ -25,10 +25,13 @@
 //   - TypeListFront_t, TypeListSole_t, TypeListSize_v and TypeListContains_v query the list;
 //   - TypeListForEach and ApplyFields call a function once per element, or once with every element;
 //   - IndexPosition and Visit go from a position an index found at run time to the element at that position.
-// A Schema's Field list and an API's generated catalog lists are TypeLists. Only the filters recurse on the list, 32
+// A Schema's Field list is a TypeList. An API's generated catalog lists are structs derived from one, so a symbol
+// that holds such a list spells the struct's name and not every element. Only the filters recurse on the list, 32
 // elements per step (see TypeListConcat); every other algorithm is flat.
 //
 // Limitations:
+//   - A filter returns a TypeList, never the struct it was given.
+//   - TypeListFront_t and TypeListSole_t accept a TypeList only; convert a struct with TypeListOf_t.
 //   - A predicate must be a captureless lambda or an empty struct; see below.
 //   - Visit instantiates the visitor for every element of the list, whether or not a call reaches it.
 //
@@ -66,6 +69,28 @@ struct IsTypeList<TypeList<Types...>> : std::true_type
 
 template <typename T>
 inline constexpr bool IsTypeList_v = IsTypeList<T>::value;
+
+GFXRECON_BEGIN_NAMESPACE(detail)
+
+// Declared only, for decltype. Deduction accepts a TypeList or a struct derived from one.
+template <typename... Types>
+TypeList<Types...> AsTypeList(const TypeList<Types...>&);
+
+GFXRECON_END_NAMESPACE(detail)
+
+// TypeListOf_t is the TypeList that List is or derives from.
+// NOTE: MUST NOT be a template argument of a function instantiated once per element: its symbol name spells every
+// element. Pass the struct there.
+template <typename List>
+using TypeListOf_t = decltype(detail::AsTypeList(std::declval<const List&>()));
+
+// TypeListLike matches a TypeList and a struct derived from one. Every algorithm here that takes the list as a
+// function argument accepts both.
+template <typename List>
+concept TypeListLike = requires
+{
+    typename TypeListOf_t<List>;
+};
 
 // Every algorithm here that reduces a pack does so through a braced array and a constexpr loop, never a fold
 // expression: clang instantiates a fold as nested binary expressions, one level per element, and stops at depth 256,
@@ -296,8 +321,20 @@ using TypeListSole_t = typename detail::TypeListSole<List>::type;
 
 GFXRECON_BEGIN_NAMESPACE(detail)
 
+// Calls visitor.operator()<Element>(args...). InvokerTable holds one instantiation per element.
+// NOTE: MUST NOT be a member of InvokerTable: a member's symbol name spells the table's whole list, once per element.
+template <typename Element, typename Result, typename Visitor, typename... Args>
+Result InvokeElement(Visitor& visitor, Args&&... args)
+{
+    // Exact, so no operator()<Element> converts its result silently. Relax to std::is_convertible_v if a visitor
+    // needs to return different types.
+    static_assert(std::is_same_v<Result, decltype(visitor.template operator()<Element>(std::forward<Args>(args)...))>,
+                  "Visit: every operator()<Element> must return one type");
+    return visitor.template operator()<Element>(std::forward<Args>(args)...);
+}
+
 // InvokerTable holds one invoker per element, in list order; each calls visitor.operator()<Element>(args...). Visit
-// indexes it at run time.
+// indexes it at run time. Result is what the visitor returns for the first element.
 template <typename Visitor, typename ArgsList, typename Elements>
 struct InvokerTable;
 
@@ -309,26 +346,13 @@ struct InvokerTable<Visitor, TypeList<Args...>, TypeList<Elements...>>
     using Result = decltype(std::declval<Visitor&>().template operator()<TypeListFront_t<TypeList<Elements...>>>(
         std::declval<Args>()...));
 
-    static_assert(
-        TypeListCountIf(TypeList<Elements...>{},
-                        []<typename Element>() {
-                            return std::is_same_v<Result,
-                                                  decltype(std::declval<Visitor&>().template operator()<Element>(
-                                                      std::declval<Args>()...))>;
-                        }) == sizeof...(Elements),
-        "Visit: every operator()<Element> must return one type");
-
     using Invoker = Result (*)(Visitor&, Args&&...);
 
-    template <typename Element>
-    static Result Invoke(Visitor& visitor, Args&&... args)
-    {
-        return visitor.template operator()<Element>(std::forward<Args>(args)...);
-    }
-
-    // Taking each address instantiates Invoke<Element>, and with it the visitor's operator()<Element>, for every
+    // Taking each address instantiates InvokeElement, and with it the visitor's operator()<Element>, for every
     // element of the list, whether or not a call ever reaches it.
-    static constexpr std::array<Invoker, sizeof...(Elements)> invokers{ &Invoke<Elements>... };
+    static constexpr std::array<Invoker, sizeof...(Elements)> invokers{
+        &InvokeElement<Elements, Result, Visitor, Args...>...
+    };
 };
 
 template <typename List>
@@ -338,9 +362,14 @@ template <typename... Types>
 struct TypeListSize<TypeList<Types...>> : std::integral_constant<size_t, sizeof...(Types)>
 {};
 
+// A struct derived from a TypeList has the size of that TypeList.
+template <typename List>
+requires(TypeListLike<List> && !IsTypeList_v<List>) struct TypeListSize<List> : TypeListSize<TypeListOf_t<List>>
+{};
+
 GFXRECON_END_NAMESPACE(detail)
 
-// TypeListSize_v is the element count.
+// TypeListSize_v is the element count of a TypeList or of a struct derived from one.
 template <typename List>
 inline constexpr size_t TypeListSize_v = detail::TypeListSize<List>::value;
 
@@ -371,7 +400,8 @@ class IndexPosition
 template <typename Index, typename Visitor, typename... Args>
 decltype(auto) Visit(IndexPosition<Index> position, Visitor&& visitor, Args&&... args)
 {
-    using Table = detail::InvokerTable<std::remove_reference_t<Visitor>, TypeList<Args...>, typename Index::list>;
+    using Table =
+        detail::InvokerTable<std::remove_reference_t<Visitor>, TypeList<Args...>, TypeListOf_t<typename Index::list>>;
     static_assert(Table::invokers.size() == Index::kSize, "Visit: the index and the invoker table are over one list");
     GFXRECON_ASSERT(position != Index::End());
     return Table::invokers[position.position_](visitor, std::forward<Args>(args)...);
