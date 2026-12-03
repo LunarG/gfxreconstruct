@@ -484,6 +484,75 @@ TEST_CASE("ReferencedResourceTable processes executed secondary command buffers"
     }
 }
 
+TEST_CASE("ReferencedResourceTable classifies child resources by their parents", "[optimize]")
+{
+    using gfxrecon::decode::ReferencedResourceTable;
+    using gfxrecon::format::HandleId;
+
+    constexpr HandleId kPool    = 1;
+    constexpr HandleId kCmd     = 2;
+    constexpr HandleId kLinked  = 3;
+    constexpr HandleId kLibrary = 4;
+    constexpr HandleId kNested  = 5;
+    constexpr HandleId kOther   = 6;
+
+    // Pipeline libraries are children of the pipeline that links them.
+    ReferencedResourceTable table;
+    table.AddUser(kPool, kCmd);
+    table.AddResource(kNested);
+    table.AddResource(kLibrary);
+    table.AddResource(kLibrary, kNested);
+    table.AddResource(kLinked);
+    table.AddResource(kLinked, kLibrary);
+
+    std::unordered_set<HandleId> referenced;
+    std::unordered_set<HandleId> unreferenced;
+
+    SECTION("libraries of an unused pipeline are unreferenced")
+    {
+        table.GetReferencedHandleIds(&referenced, &unreferenced);
+        REQUIRE(unreferenced.count(kLinked) == 1);
+        REQUIRE(unreferenced.count(kLibrary) == 1);
+        REQUIRE(unreferenced.count(kNested) == 1);
+        REQUIRE(referenced.empty());
+    }
+
+    SECTION("libraries of a used pipeline are referenced, also nested ones")
+    {
+        table.AddResourceToUser(kCmd, kLinked);
+        table.ProcessUserSubmission(kCmd);
+
+        table.GetReferencedHandleIds(&referenced, &unreferenced);
+        REQUIRE(unreferenced.empty());
+        REQUIRE(referenced.count(kLinked) == 1);
+        REQUIRE(referenced.count(kLibrary) == 1);
+        REQUIRE(referenced.count(kNested) == 1);
+    }
+
+    SECTION("a child with one used parent is referenced")
+    {
+        table.AddResource(kOther);
+        table.AddResource(kOther, kLibrary);
+        table.AddResourceToUser(kCmd, kOther);
+        table.ProcessUserSubmission(kCmd);
+
+        table.GetReferencedHandleIds(&referenced, &unreferenced);
+        REQUIRE(referenced.count(kLibrary) == 1);
+        REQUIRE(referenced.count(kNested) == 1);
+    }
+
+    SECTION("a parent marked without its children still references them")
+    {
+        table.MarkResourceAsUsed(kLinked);
+
+        table.GetReferencedHandleIds(&referenced, &unreferenced);
+        REQUIRE(unreferenced.count(kLibrary) == 0);
+        REQUIRE(unreferenced.count(kNested) == 0);
+        REQUIRE(referenced.count(kLibrary) == 1);
+        REQUIRE(referenced.count(kNested) == 1);
+    }
+}
+
 // ScreenshotController holds every part of a screenshot that is not an API
 // call.  None of this had a test: the frame selection lived in
 // ScreenshotHandlerBase and the rest lived in the Vulkan consumer.

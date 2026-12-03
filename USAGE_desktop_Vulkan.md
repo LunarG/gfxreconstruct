@@ -1256,6 +1256,10 @@ The pass runs by default. Pass `--no-aliasing-metadata` to leave the block out.
 A block already in the input is always removed, so re-optimizing a file never
 keeps more than one per device.
 
+The tool also drops descriptor sets that no recorded command buffer binds: their
+allocation, updates, freeing and debug names. A trimmed capture allocates and
+fills every set the application has, and a frame binds only a fraction of them.
+
 ```text
 gfxrecon-optimize - Remove unused resource initialization data from trimmed
                     GFXReconstruct capture files, and record the memory

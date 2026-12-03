@@ -979,5 +979,25 @@ void VulkanReferencedResourceConsumerBase::Process_vkCreateRayTracingPipelinesKH
     Process_vkCreatePipelines(args.createInfoCount, &args.pCreateInfos, &args.pPipelines);
 }
 
+void VulkanReferencedResourceConsumerBase::Process_vkCreatePipelineBinariesKHR(const ApiCallInfo& call_info,
+                                                                               args::CreatePipelineBinariesKHR& args)
+{
+    // The binaries are made from the pipeline, so its creation must stay.
+    if (const auto* create_info = args.pCreateInfo.GetMetaStructPointer())
+    {
+        table_.MarkResourceAsUsed(create_info->pipeline);
+    }
+}
+
+void VulkanReferencedResourceConsumerBase::Process_vkGetAccelerationStructureDeviceAddressKHR(
+    const ApiCallInfo& call_info, args::GetAccelerationStructureDeviceAddressKHR& args)
+{
+    // Instance data can name the acceleration structure by this address, which the table does not follow.
+    if (const auto* info = args.pInfo.GetMetaStructPointer())
+    {
+        table_.MarkResourceAsUsed(info->accelerationStructure);
+    }
+}
+
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)
