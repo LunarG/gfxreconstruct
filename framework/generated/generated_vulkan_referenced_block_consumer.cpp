@@ -1964,6 +1964,13 @@ void VulkanReferencedBlockConsumer::Process_vkCmdSetDepthClampRangeEXT(
     if (check_handle_id_unused(args.commandBuffer)){ set_block_index_unused(call_info.index); }
 }
 
+void VulkanReferencedBlockConsumer::Process_vkCmdConvertCooperativeVectorMatrixEXT(
+    const ApiCallInfo&                          call_info,
+    args::CmdConvertCooperativeVectorMatrixEXT& args)
+{
+    if (check_handle_id_unused(args.commandBuffer)){ set_block_index_unused(call_info.index); }
+}
+
 void VulkanReferencedBlockConsumer::Process_vkCmdConvertCooperativeVectorMatrixNV(
     const ApiCallInfo&                          call_info,
     args::CmdConvertCooperativeVectorMatrixNV&  args)

@@ -2382,13 +2382,13 @@ void MapStructHandles(Decoded_VkPhysicalDeviceRayTracingInvocationReorderPropert
 
 void MapStructHandles(Decoded_VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV* wrapper, const CommonObjectInfoTable& object_info_table);
 
-void MapStructHandles(Decoded_VkPhysicalDeviceCooperativeVectorPropertiesNV* wrapper, const CommonObjectInfoTable& object_info_table);
+void MapStructHandles(Decoded_VkPhysicalDeviceCooperativeVectorPropertiesEXT* wrapper, const CommonObjectInfoTable& object_info_table);
 
 void MapStructHandles(Decoded_VkPhysicalDeviceCooperativeVectorFeaturesNV* wrapper, const CommonObjectInfoTable& object_info_table);
 
-void MapStructHandles(Decoded_VkCooperativeVectorPropertiesNV* wrapper, const CommonObjectInfoTable& object_info_table);
+void MapStructHandles(Decoded_VkCooperativeVectorPropertiesEXT* wrapper, const CommonObjectInfoTable& object_info_table);
 
-void MapStructHandles(Decoded_VkConvertCooperativeVectorMatrixInfoNV* wrapper, const CommonObjectInfoTable& object_info_table);
+void MapStructHandles(Decoded_VkConvertCooperativeVectorMatrixInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table);
 
 void MapStructHandles(Decoded_VkPhysicalDeviceExtendedSparseAddressSpaceFeaturesNV* wrapper, const CommonObjectInfoTable& object_info_table);
 
@@ -2712,6 +2712,8 @@ void MapStructHandles(Decoded_VkComputeOccupancyPriorityParametersNV* wrapper, c
 
 void MapStructHandles(Decoded_VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV* wrapper, const CommonObjectInfoTable& object_info_table);
 
+void MapStructHandles(Decoded_VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX* wrapper, const CommonObjectInfoTable& object_info_table);
+
 void MapStructHandles(Decoded_VkCooperativeMatrixProperties2EXT* wrapper, const CommonObjectInfoTable& object_info_table);
 
 void MapStructHandles(Decoded_VkPhysicalDeviceCooperativeMatrixInfo2EXT* wrapper, const CommonObjectInfoTable& object_info_table);
@@ -2736,6 +2738,8 @@ void MapStructHandles(Decoded_VkDataGraphPipelineNeuralStatisticsCreateInfoARM* 
 
 void MapStructHandles(Decoded_VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM* wrapper, const CommonObjectInfoTable& object_info_table);
 
+void MapStructHandles(Decoded_VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT* wrapper, const CommonObjectInfoTable& object_info_table);
+
 void MapStructHandles(Decoded_VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT* wrapper, const CommonObjectInfoTable& object_info_table);
 
 void MapStructHandles(Decoded_VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT* wrapper, const CommonObjectInfoTable& object_info_table);
@@ -2746,6 +2750,10 @@ void MapStructHandles(Decoded_VkImageTilingControlCreateInfoEXT* wrapper, const 
 
 void MapStructHandles(Decoded_VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV* wrapper, const CommonObjectInfoTable& object_info_table);
 
+void MapStructHandles(Decoded_VkPhysicalDeviceCooperativeVectorFeaturesEXT* wrapper, const CommonObjectInfoTable& object_info_table);
+
+void MapStructHandles(Decoded_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT* wrapper, const CommonObjectInfoTable& object_info_table);
+
 void MapStructHandles(Decoded_VkPhysicalDevicePrivateDataBaseHandleFeaturesNV* wrapper, const CommonObjectInfoTable& object_info_table);
 
 void MapStructHandles(Decoded_VkPhysicalDeviceInfoPropertiesINTEL* wrapper, const CommonObjectInfoTable& object_info_table);
@@ -2755,6 +2763,10 @@ void MapStructHandles(Decoded_VkPhysicalDeviceBufferDeviceAddressAllocationAlign
 void MapStructHandles(Decoded_VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE* wrapper, const CommonObjectInfoTable& object_info_table);
 
 void MapStructHandles(Decoded_VkBufferDeviceAddressAlignmentAllocateInfoVALVE* wrapper, const CommonObjectInfoTable& object_info_table);
+
+void MapStructHandles(Decoded_VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV* wrapper, const CommonObjectInfoTable& object_info_table);
+
+void MapStructHandles(Decoded_VkYcbcrImageMipmapsImageFormatPropertiesNV* wrapper, const CommonObjectInfoTable& object_info_table);
 
 void MapStructHandles(Decoded_VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE* wrapper, const CommonObjectInfoTable& object_info_table);
 

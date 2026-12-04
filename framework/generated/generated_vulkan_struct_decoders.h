@@ -11273,11 +11273,11 @@ struct Decoded_VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV
     PNextNode* pNext{ nullptr };
 };
 
-struct Decoded_VkPhysicalDeviceCooperativeVectorPropertiesNV
+struct Decoded_VkPhysicalDeviceCooperativeVectorPropertiesEXT
 {
-    using struct_type = VkPhysicalDeviceCooperativeVectorPropertiesNV;
+    using struct_type = VkPhysicalDeviceCooperativeVectorPropertiesEXT;
 
-    VkPhysicalDeviceCooperativeVectorPropertiesNV* decoded_value{ nullptr };
+    VkPhysicalDeviceCooperativeVectorPropertiesEXT* decoded_value{ nullptr };
 
     PNextNode* pNext{ nullptr };
 };
@@ -11291,20 +11291,20 @@ struct Decoded_VkPhysicalDeviceCooperativeVectorFeaturesNV
     PNextNode* pNext{ nullptr };
 };
 
-struct Decoded_VkCooperativeVectorPropertiesNV
+struct Decoded_VkCooperativeVectorPropertiesEXT
 {
-    using struct_type = VkCooperativeVectorPropertiesNV;
+    using struct_type = VkCooperativeVectorPropertiesEXT;
 
-    VkCooperativeVectorPropertiesNV* decoded_value{ nullptr };
+    VkCooperativeVectorPropertiesEXT* decoded_value{ nullptr };
 
     PNextNode* pNext{ nullptr };
 };
 
-struct Decoded_VkConvertCooperativeVectorMatrixInfoNV
+struct Decoded_VkConvertCooperativeVectorMatrixInfoEXT
 {
-    using struct_type = VkConvertCooperativeVectorMatrixInfoNV;
+    using struct_type = VkConvertCooperativeVectorMatrixInfoEXT;
 
-    VkConvertCooperativeVectorMatrixInfoNV* decoded_value{ nullptr };
+    VkConvertCooperativeVectorMatrixInfoEXT* decoded_value{ nullptr };
 
     PNextNode* pNext{ nullptr };
     Decoded_VkDeviceOrHostAddressConstKHR* srcData{ nullptr };
@@ -12822,6 +12822,15 @@ struct Decoded_VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV
     PNextNode* pNext{ nullptr };
 };
 
+struct Decoded_VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX
+{
+    using struct_type = VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX;
+
+    VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX* decoded_value{ nullptr };
+
+    PNextNode* pNext{ nullptr };
+};
+
 struct Decoded_VkCooperativeMatrixProperties2EXT
 {
     using struct_type = VkCooperativeMatrixProperties2EXT;
@@ -12930,6 +12939,15 @@ struct Decoded_VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM
     PNextNode* pNext{ nullptr };
 };
 
+struct Decoded_VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT
+{
+    using struct_type = VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT;
+
+    VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT* decoded_value{ nullptr };
+
+    PNextNode* pNext{ nullptr };
+};
+
 struct Decoded_VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT
 {
     using struct_type = VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT;
@@ -12975,6 +12993,24 @@ struct Decoded_VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV
     PNextNode* pNext{ nullptr };
 };
 
+struct Decoded_VkPhysicalDeviceCooperativeVectorFeaturesEXT
+{
+    using struct_type = VkPhysicalDeviceCooperativeVectorFeaturesEXT;
+
+    VkPhysicalDeviceCooperativeVectorFeaturesEXT* decoded_value{ nullptr };
+
+    PNextNode* pNext{ nullptr };
+};
+
+struct Decoded_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT
+{
+    using struct_type = VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT;
+
+    VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT* decoded_value{ nullptr };
+
+    PNextNode* pNext{ nullptr };
+};
+
 struct Decoded_VkPhysicalDevicePrivateDataBaseHandleFeaturesNV
 {
     using struct_type = VkPhysicalDevicePrivateDataBaseHandleFeaturesNV;
@@ -13016,6 +13052,24 @@ struct Decoded_VkBufferDeviceAddressAlignmentAllocateInfoVALVE
     using struct_type = VkBufferDeviceAddressAlignmentAllocateInfoVALVE;
 
     VkBufferDeviceAddressAlignmentAllocateInfoVALVE* decoded_value{ nullptr };
+
+    PNextNode* pNext{ nullptr };
+};
+
+struct Decoded_VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV
+{
+    using struct_type = VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV;
+
+    VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV* decoded_value{ nullptr };
+
+    PNextNode* pNext{ nullptr };
+};
+
+struct Decoded_VkYcbcrImageMipmapsImageFormatPropertiesNV
+{
+    using struct_type = VkYcbcrImageMipmapsImageFormatPropertiesNV;
+
+    VkYcbcrImageMipmapsImageFormatPropertiesNV* decoded_value{ nullptr };
 
     PNextNode* pNext{ nullptr };
 };
@@ -13818,6 +13872,12 @@ typedef Decoded_VkRenderPassFragmentDensityMapOffsetEndInfoEXT Decoded_VkSubpass
 typedef Decoded_VkPhysicalDevicePipelineProtectedAccessFeatures Decoded_VkPhysicalDevicePipelineProtectedAccessFeaturesEXT;
 
 typedef Decoded_VkPipelineShaderStageRequiredSubgroupSizeCreateInfo Decoded_VkShaderRequiredSubgroupSizeCreateInfoEXT;
+
+typedef Decoded_VkPhysicalDeviceCooperativeVectorPropertiesEXT Decoded_VkPhysicalDeviceCooperativeVectorPropertiesNV;
+
+typedef Decoded_VkCooperativeVectorPropertiesEXT Decoded_VkCooperativeVectorPropertiesNV;
+
+typedef Decoded_VkConvertCooperativeVectorMatrixInfoEXT Decoded_VkConvertCooperativeVectorMatrixInfoNV;
 
 typedef Decoded_VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR Decoded_VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesEXT;
 

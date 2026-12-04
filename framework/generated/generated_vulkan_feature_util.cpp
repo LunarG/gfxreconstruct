@@ -6020,6 +6020,21 @@ void CheckUnsupportedFeatures(VkPhysicalDevice physicalDevice,
                 }
                 break;
             }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX:
+            {
+                const VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX* currentNext = reinterpret_cast<const VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX*>(next);
+                VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX query = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX, nullptr };
+                physicalDeviceFeatures2.pNext = &query;
+                GetPhysicalDeviceFeatures2(physicalDevice, &physicalDeviceFeatures2);
+                if ((currentNext->multiLevelAccelerationStructure == VK_TRUE) && (query.multiLevelAccelerationStructure == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature multiLevelAccelerationStructure %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX*>(currentNext)->multiLevelAccelerationStructure =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                break;
+            }
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_MAINTENANCE_1_FEATURES_EXT:
             {
                 const VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT* currentNext = reinterpret_cast<const VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT*>(next);
@@ -6195,6 +6210,21 @@ void CheckUnsupportedFeatures(VkPhysicalDevice physicalDevice,
                 }
                 break;
             }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT:
+            {
+                const VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT* currentNext = reinterpret_cast<const VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT*>(next);
+                VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT query = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT, nullptr };
+                physicalDeviceFeatures2.pNext = &query;
+                GetPhysicalDeviceFeatures2(physicalDevice, &physicalDeviceFeatures2);
+                if ((currentNext->externalSemaphoreDrmSyncobj == VK_TRUE) && (query.externalSemaphoreDrmSyncobj == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature externalSemaphoreDrmSyncobj %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT*>(currentNext)->externalSemaphoreDrmSyncobj =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                break;
+            }
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT:
             {
                 const VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT* currentNext = reinterpret_cast<const VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT*>(next);
@@ -6255,6 +6285,50 @@ void CheckUnsupportedFeatures(VkPhysicalDevice physicalDevice,
                 }
                 break;
             }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT:
+            {
+                const VkPhysicalDeviceCooperativeVectorFeaturesEXT* currentNext = reinterpret_cast<const VkPhysicalDeviceCooperativeVectorFeaturesEXT*>(next);
+                VkPhysicalDeviceCooperativeVectorFeaturesEXT query = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT, nullptr };
+                physicalDeviceFeatures2.pNext = &query;
+                GetPhysicalDeviceFeatures2(physicalDevice, &physicalDeviceFeatures2);
+                if ((currentNext->cooperativeVector == VK_TRUE) && (query.cooperativeVector == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature cooperativeVector %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDeviceCooperativeVectorFeaturesEXT*>(currentNext)->cooperativeVector =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->cooperativeVectorTraining == VK_TRUE) && (query.cooperativeVectorTraining == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature cooperativeVectorTraining %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDeviceCooperativeVectorFeaturesEXT*>(currentNext)->cooperativeVectorTraining =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->cooperativeVectorRobustBufferAccess == VK_TRUE) && (query.cooperativeVectorRobustBufferAccess == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature cooperativeVectorRobustBufferAccess %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDeviceCooperativeVectorFeaturesEXT*>(currentNext)->cooperativeVectorRobustBufferAccess =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                break;
+            }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT:
+            {
+                const VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT* currentNext = reinterpret_cast<const VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT*>(next);
+                VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT query = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT, nullptr };
+                physicalDeviceFeatures2.pNext = &query;
+                GetPhysicalDeviceFeatures2(physicalDevice, &physicalDeviceFeatures2);
+                if ((currentNext->shaderEarlyAndLateFragmentTests == VK_TRUE) && (query.shaderEarlyAndLateFragmentTests == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature shaderEarlyAndLateFragmentTests %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT*>(currentNext)->shaderEarlyAndLateFragmentTests =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                break;
+            }
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIVATE_DATA_BASE_HANDLE_FEATURES_NV:
             {
                 const VkPhysicalDevicePrivateDataBaseHandleFeaturesNV* currentNext = reinterpret_cast<const VkPhysicalDevicePrivateDataBaseHandleFeaturesNV*>(next);
@@ -6281,6 +6355,21 @@ void CheckUnsupportedFeatures(VkPhysicalDevice physicalDevice,
                     GFXRECON_LOG_WARNING("Feature bufferDeviceAddressAllocationAlignment %s", warn_message);
                     found_unsupported = true;
                     const_cast<VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE*>(currentNext)->bufferDeviceAddressAllocationAlignment =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                break;
+            }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV:
+            {
+                const VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV* currentNext = reinterpret_cast<const VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV*>(next);
+                VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV query = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV, nullptr };
+                physicalDeviceFeatures2.pNext = &query;
+                GetPhysicalDeviceFeatures2(physicalDevice, &physicalDeviceFeatures2);
+                if ((currentNext->ycbcrImageMipmaps == VK_TRUE) && (query.ycbcrImageMipmaps == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature ycbcrImageMipmaps %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV*>(currentNext)->ycbcrImageMipmaps =
                         remove_unsupported ? VK_FALSE : VK_TRUE;
                 }
                 break;
@@ -7059,6 +7148,7 @@ static const FeatureExtensionMapping kFeatureExtensionMappings[] = {
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_CACHE_INCREMENTAL_MODE_FEATURES_SEC, { "VK_SEC_pipeline_cache_incremental_mode" }, "VkPhysicalDevicePipelineCacheIncrementalModeFeaturesSEC" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_UNIFORM_BUFFER_UNSIZED_ARRAY_FEATURES_EXT, { "VK_EXT_shader_uniform_buffer_unsized_array" }, "VkPhysicalDeviceShaderUniformBufferUnsizedArrayFeaturesEXT" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMPUTE_OCCUPANCY_PRIORITY_FEATURES_NV, { "VK_NV_compute_occupancy_priority" }, "VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV" },
+    { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX, { "VK_AMDX_multi_level_acceleration_structure" }, "VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_MAINTENANCE_1_FEATURES_EXT, { "VK_EXT_cooperative_matrix_maintenance1" }, "VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SUBGROUP_PARTITIONED_FEATURES_EXT, { "VK_EXT_shader_subgroup_partitioned" }, "VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_LAYOUTS_FEATURES_ARM, { "VK_ARM_cooperative_matrix_layouts" }, "VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM" },
@@ -7066,12 +7156,16 @@ static const FeatureExtensionMapping kFeatureExtensionMappings[] = {
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MIXED_FLOAT_DOT_PRODUCT_FEATURES_VALVE, { "VK_VALVE_shader_mixed_float_dot_product" }, "VkPhysicalDeviceShaderMixedFloatDotProductFeaturesVALVE" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_THROTTLE_HINT_FEATURES_SEC, { "VK_SEC_throttle_hint" }, "VkPhysicalDeviceThrottleHintFeaturesSEC" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DATA_GRAPH_NEURAL_ACCELERATOR_STATISTICS_FEATURES_ARM, { "VK_ARM_data_graph_neural_accelerator_statistics" }, "VkPhysicalDeviceDataGraphNeuralAcceleratorStatisticsFeaturesARM" },
+    { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT, { "VK_EXT_external_semaphore_drm_syncobj" }, "VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT, { "VK_EXT_primitive_restart_index" }, "VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ADDRESS_BINDING_UNRESTRICTED_FEATURES_EXT, { "VK_EXT_vertex_address_binding_unrestricted" }, "VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_TILING_CONTROL_FEATURES_EXT, { "VK_EXT_image_tiling_control" }, "VkPhysicalDeviceImageTilingControlFeaturesEXT" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_DECODE_VECTOR_FEATURES_NV, { "VK_NV_cooperative_matrix_decode_vector" }, "VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV" },
+    { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT, { "VK_EXT_cooperative_vector" }, "VkPhysicalDeviceCooperativeVectorFeaturesEXT" },
+    { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT, { "VK_EXT_shader_early_and_late_fragment_tests" }, "VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIVATE_DATA_BASE_HANDLE_FEATURES_NV, { "VK_NV_private_data_base_handle" }, "VkPhysicalDevicePrivateDataBaseHandleFeaturesNV" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_ALLOCATION_ALIGNMENT_FEATURES_VALVE, { "VK_VALVE_buffer_device_address_allocation_alignment" }, "VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE" },
+    { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV, { "VK_NV_ycbcr_image_mipmaps" }, "VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE, { "VK_GOOGLE_hdr_smpte_st_209450_metadata" }, "VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR, { "VK_KHR_acceleration_structure" }, "VkPhysicalDeviceAccelerationStructureFeaturesKHR" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_PIPELINE_FEATURES_KHR, { "VK_KHR_ray_tracing_pipeline" }, "VkPhysicalDeviceRayTracingPipelineFeaturesKHR" },

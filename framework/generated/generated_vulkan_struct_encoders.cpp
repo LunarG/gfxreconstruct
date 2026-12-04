@@ -11130,7 +11130,7 @@ void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDeviceRayTracingInv
     encoder->EncodeUInt32Value(value.rayTracingInvocationReorder);
 }
 
-void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDeviceCooperativeVectorPropertiesNV& value)
+void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDeviceCooperativeVectorPropertiesEXT& value)
 {
     encoder->EncodeEnumValue(value.sType);
     EncodePNextStruct(encoder, value.pNext);
@@ -11148,7 +11148,7 @@ void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDeviceCooperativeVe
     encoder->EncodeUInt32Value(value.cooperativeVectorTraining);
 }
 
-void EncodeStruct(ParameterEncoder* encoder, const VkCooperativeVectorPropertiesNV& value)
+void EncodeStruct(ParameterEncoder* encoder, const VkCooperativeVectorPropertiesEXT& value)
 {
     encoder->EncodeEnumValue(value.sType);
     EncodePNextStructIfValid(encoder, value.pNext);
@@ -11160,7 +11160,7 @@ void EncodeStruct(ParameterEncoder* encoder, const VkCooperativeVectorProperties
     encoder->EncodeUInt32Value(value.transpose);
 }
 
-void EncodeStruct(ParameterEncoder* encoder, const VkConvertCooperativeVectorMatrixInfoNV& value)
+void EncodeStruct(ParameterEncoder* encoder, const VkConvertCooperativeVectorMatrixInfoEXT& value)
 {
     encoder->EncodeEnumValue(value.sType);
     EncodePNextStructIfValid(encoder, value.pNext);
@@ -12528,6 +12528,13 @@ void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDeviceComputeOccupa
     encoder->EncodeUInt32Value(value.computeOccupancyPriority);
 }
 
+void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX& value)
+{
+    encoder->EncodeEnumValue(value.sType);
+    EncodePNextStruct(encoder, value.pNext);
+    encoder->EncodeUInt32Value(value.multiLevelAccelerationStructure);
+}
+
 void EncodeStruct(ParameterEncoder* encoder, const VkCooperativeMatrixProperties2EXT& value)
 {
     encoder->EncodeEnumValue(value.sType);
@@ -12631,6 +12638,13 @@ void EncodeStruct(ParameterEncoder* encoder, const VkDataGraphPipelineSessionNeu
     encoder->EncodeEnumValue(value.mode);
 }
 
+void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT& value)
+{
+    encoder->EncodeEnumValue(value.sType);
+    EncodePNextStruct(encoder, value.pNext);
+    encoder->EncodeUInt32Value(value.externalSemaphoreDrmSyncobj);
+}
+
 void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT& value)
 {
     encoder->EncodeEnumValue(value.sType);
@@ -12664,6 +12678,22 @@ void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDeviceCooperativeMa
     encoder->EncodeEnumValue(value.sType);
     EncodePNextStruct(encoder, value.pNext);
     encoder->EncodeUInt32Value(value.cooperativeMatrixDecodeVector);
+}
+
+void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDeviceCooperativeVectorFeaturesEXT& value)
+{
+    encoder->EncodeEnumValue(value.sType);
+    EncodePNextStruct(encoder, value.pNext);
+    encoder->EncodeUInt32Value(value.cooperativeVector);
+    encoder->EncodeUInt32Value(value.cooperativeVectorTraining);
+    encoder->EncodeUInt32Value(value.cooperativeVectorRobustBufferAccess);
+}
+
+void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT& value)
+{
+    encoder->EncodeEnumValue(value.sType);
+    EncodePNextStruct(encoder, value.pNext);
+    encoder->EncodeUInt32Value(value.shaderEarlyAndLateFragmentTests);
 }
 
 void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDevicePrivateDataBaseHandleFeaturesNV& value)
@@ -12701,6 +12731,22 @@ void EncodeStruct(ParameterEncoder* encoder, const VkBufferDeviceAddressAlignmen
     encoder->EncodeEnumValue(value.sType);
     EncodePNextStruct(encoder, value.pNext);
     encoder->EncodeUInt32Value(value.alignment);
+}
+
+void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV& value)
+{
+    encoder->EncodeEnumValue(value.sType);
+    EncodePNextStruct(encoder, value.pNext);
+    encoder->EncodeUInt32Value(value.ycbcrImageMipmaps);
+}
+
+void EncodeStruct(ParameterEncoder* encoder, const VkYcbcrImageMipmapsImageFormatPropertiesNV& value)
+{
+    encoder->EncodeEnumValue(value.sType);
+    EncodePNextStruct(encoder, value.pNext);
+    encoder->EncodeUInt32Value(value.multiLevelViews);
+    encoder->EncodeUInt32Value(value.multiLevelYcbcrConversion);
+    encoder->EncodeUInt32Value(value.preciseLevelDimensions);
 }
 
 void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE& value)
