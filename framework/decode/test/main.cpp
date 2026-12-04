@@ -31,6 +31,7 @@
 #include "decode/vulkan_screenshot_handler.h"
 #include "decode/vulkan_handle_mapping_util.h"
 #include "decode/vulkan_object_info.h"
+#include "decode/vulkan_submit_info_helper.h"
 #include "decode/common_object_info_table.h"
 #include "decode/frame_loop_lifetime_tracker.h"
 #include "format/format.h"
@@ -357,6 +358,306 @@ TEST_CASE("Test a roundtrip between SubmitInfo2Translator and SubmitInfoTranslat
     for (uint32_t i = 0; i < submit_info.signalSemaphoreCount; ++i)
     {
         REQUIRE(r_device_group->pSignalSemaphoreDeviceIndices[i] == signal_device_indices[i]);
+    }
+}
+
+TEST_CASE("FilterSemaphores omits the filtered semaphores", "[semaphore]")
+{
+    using gfxrecon::format::FromHandleId;
+
+    constexpr uint32_t kSubmitCount = 2;
+    constexpr uint32_t kWaitCount   = 4;
+    constexpr uint32_t kSignalCount = 3;
+
+    const VkSemaphore kept_waits[4]      = { FromHandleId<VkSemaphore>(0x11),
+                                             FromHandleId<VkSemaphore>(0x12),
+                                             FromHandleId<VkSemaphore>(0x13),
+                                             FromHandleId<VkSemaphore>(0x14) };
+    const VkSemaphore removed_waits[2]   = { FromHandleId<VkSemaphore>(0x21), FromHandleId<VkSemaphore>(0x22) };
+    const VkSemaphore kept_signals[3]    = { FromHandleId<VkSemaphore>(0x31),
+                                             FromHandleId<VkSemaphore>(0x32),
+                                             FromHandleId<VkSemaphore>(0x33) };
+    const VkSemaphore removed_signals[2] = { FromHandleId<VkSemaphore>(0x41), FromHandleId<VkSemaphore>(0x42) };
+
+    // Semaphores and wait stages to submit. Kept and removed semaphores are interleaved so the kept ones have to move,
+    // and each wait in a submit has its own stage.
+    const VkSemaphore entry_waits[kSubmitCount][kWaitCount] = {
+        { kept_waits[0], removed_waits[0], kept_waits[1], removed_waits[1] },
+        { removed_waits[1], kept_waits[2], removed_waits[0], kept_waits[3] }
+    };
+    const VkPipelineStageFlags entry_wait_stages[kSubmitCount][kWaitCount] = {
+        { VK_PIPELINE_STAGE_VERTEX_SHADER_BIT,
+          VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+          VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+          VK_PIPELINE_STAGE_TRANSFER_BIT },
+        { VK_PIPELINE_STAGE_TRANSFER_BIT,
+          VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+          VK_PIPELINE_STAGE_VERTEX_SHADER_BIT,
+          VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT }
+    };
+    const VkSemaphore entry_signals[kSubmitCount][kSignalCount] = {
+        { removed_signals[0], kept_signals[0], removed_signals[1] },
+        { kept_signals[1], removed_signals[1], kept_signals[2] }
+    };
+
+    std::unordered_map<uint32_t, gfxrecon::decode::SemaphoreFilter> filters;
+    for (uint32_t i = 0; i < kSubmitCount; ++i)
+    {
+        filters[i].waits   = { removed_waits[0], removed_waits[1] };
+        filters[i].signals = { removed_signals[0], removed_signals[1] };
+    }
+
+    // Semaphores and wait stages expected to still be in each modified submit after filtering.
+    const std::vector<VkSemaphore>          expected_waits[kSubmitCount]       = { { kept_waits[0], kept_waits[1] },
+                                                                                   { kept_waits[2], kept_waits[3] } };
+    const std::vector<VkPipelineStageFlags> expected_wait_stages[kSubmitCount] = {
+        { VK_PIPELINE_STAGE_VERTEX_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT },
+        { VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT }
+    };
+    const std::vector<VkSemaphore> expected_signals[kSubmitCount] = { { kept_signals[0] },
+                                                                      { kept_signals[1], kept_signals[2] } };
+
+    const auto to_vector = [](const auto* values, uint32_t count) { return std::vector(values, values + count); };
+
+    SECTION("VkSubmitInfo")
+    {
+        std::vector<VkSubmitInfo> submit_infos(kSubmitCount);
+        for (uint32_t i = 0; i < kSubmitCount; ++i)
+        {
+            submit_infos[i].sType                = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+            submit_infos[i].waitSemaphoreCount   = kWaitCount;
+            submit_infos[i].pWaitSemaphores      = entry_waits[i];
+            submit_infos[i].pWaitDstStageMask    = entry_wait_stages[i];
+            submit_infos[i].signalSemaphoreCount = kSignalCount;
+            submit_infos[i].pSignalSemaphores    = entry_signals[i];
+        }
+
+        std::vector<std::unique_ptr<gfxrecon::decode::VulkanSubmitInfoHelper>> helpers;
+        gfxrecon::decode::FilterSemaphores(submit_infos, filters, helpers);
+
+        for (uint32_t i = 0; i < kSubmitCount; ++i)
+        {
+            const VkSubmitInfo& info = submit_infos[i];
+            REQUIRE(to_vector(info.pWaitSemaphores, info.waitSemaphoreCount) == expected_waits[i]);
+            // pWaitDstStageMask has one entry per wait semaphore, so it shares waitSemaphoreCount.
+            REQUIRE(to_vector(info.pWaitDstStageMask, info.waitSemaphoreCount) == expected_wait_stages[i]);
+            REQUIRE(to_vector(info.pSignalSemaphores, info.signalSemaphoreCount) == expected_signals[i]);
+        }
+    }
+
+    SECTION("VkSubmitInfo2")
+    {
+        VkSemaphoreSubmitInfo wait_infos[kSubmitCount][kWaitCount]     = {};
+        VkSemaphoreSubmitInfo signal_infos[kSubmitCount][kSignalCount] = {};
+        for (uint32_t i = 0; i < kSubmitCount; ++i)
+        {
+            for (uint32_t j = 0; j < kWaitCount; ++j)
+            {
+                wait_infos[i][j].sType     = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+                wait_infos[i][j].semaphore = entry_waits[i][j];
+                wait_infos[i][j].stageMask = entry_wait_stages[i][j];
+            }
+            for (uint32_t j = 0; j < kSignalCount; ++j)
+            {
+                signal_infos[i][j].sType     = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+                signal_infos[i][j].semaphore = entry_signals[i][j];
+            }
+        }
+
+        std::vector<VkSubmitInfo2> submit_infos(kSubmitCount);
+        for (uint32_t i = 0; i < kSubmitCount; ++i)
+        {
+            submit_infos[i].sType                    = VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
+            submit_infos[i].waitSemaphoreInfoCount   = kWaitCount;
+            submit_infos[i].pWaitSemaphoreInfos      = wait_infos[i];
+            submit_infos[i].signalSemaphoreInfoCount = kSignalCount;
+            submit_infos[i].pSignalSemaphoreInfos    = signal_infos[i];
+        }
+
+        std::vector<std::unique_ptr<gfxrecon::decode::VulkanSubmitInfo2Helper>> helpers;
+        gfxrecon::decode::FilterSemaphores(submit_infos, filters, helpers);
+
+        for (uint32_t i = 0; i < kSubmitCount; ++i)
+        {
+            const VkSubmitInfo2& info = submit_infos[i];
+
+            // VkSubmitInfo2 keeps each wait stage in its VkSemaphoreSubmitInfo, so the stage moves with the semaphore.
+            std::vector<VkSemaphore>          waits;
+            std::vector<VkPipelineStageFlags> wait_stages;
+            for (uint32_t j = 0; j < info.waitSemaphoreInfoCount; ++j)
+            {
+                waits.push_back(info.pWaitSemaphoreInfos[j].semaphore);
+                wait_stages.push_back(static_cast<VkPipelineStageFlags>(info.pWaitSemaphoreInfos[j].stageMask));
+            }
+
+            std::vector<VkSemaphore> signals;
+            for (uint32_t j = 0; j < info.signalSemaphoreInfoCount; ++j)
+            {
+                signals.push_back(info.pSignalSemaphoreInfos[j].semaphore);
+            }
+
+            REQUIRE(waits == expected_waits[i]);
+            REQUIRE(wait_stages == expected_wait_stages[i]);
+            REQUIRE(signals == expected_signals[i]);
+        }
+    }
+
+    SECTION("VkBindSparseInfo")
+    {
+        // VkBindSparseInfo has no wait stages.
+        std::vector<VkBindSparseInfo> bind_infos(kSubmitCount);
+        for (uint32_t i = 0; i < kSubmitCount; ++i)
+        {
+            bind_infos[i].sType                = VK_STRUCTURE_TYPE_BIND_SPARSE_INFO;
+            bind_infos[i].waitSemaphoreCount   = kWaitCount;
+            bind_infos[i].pWaitSemaphores      = entry_waits[i];
+            bind_infos[i].signalSemaphoreCount = kSignalCount;
+            bind_infos[i].pSignalSemaphores    = entry_signals[i];
+        }
+
+        std::vector<std::unique_ptr<gfxrecon::decode::VulkanBindSparseInfoHelper>> helpers;
+        gfxrecon::decode::FilterSemaphores(bind_infos, filters, helpers);
+
+        for (uint32_t i = 0; i < kSubmitCount; ++i)
+        {
+            const VkBindSparseInfo& info = bind_infos[i];
+            REQUIRE(to_vector(info.pWaitSemaphores, info.waitSemaphoreCount) == expected_waits[i]);
+            REQUIRE(to_vector(info.pSignalSemaphores, info.signalSemaphoreCount) == expected_signals[i]);
+        }
+    }
+}
+
+// Fake device calls so a VulkanInjectedSemaphore can be created without a device.
+static VKAPI_ATTR VkResult VKAPI_CALL FakeCreateSemaphore(VkDevice,
+                                                          const VkSemaphoreCreateInfo*,
+                                                          const VkAllocationCallbacks*,
+                                                          VkSemaphore* semaphore)
+{
+    *semaphore = gfxrecon::format::FromHandleId<VkSemaphore>(0x31);
+    return VK_SUCCESS;
+}
+
+static VKAPI_ATTR void VKAPI_CALL FakeDestroySemaphore(VkDevice, VkSemaphore, const VkAllocationCallbacks*) {}
+
+static VKAPI_ATTR VkResult VKAPI_CALL FakeGetSemaphoreCounterValue(VkDevice, VkSemaphore, uint64_t* value)
+{
+    // Report the target value as reached so destroying the semaphore does not log an error.
+    *value = UINT64_MAX;
+    return VK_SUCCESS;
+}
+
+TEST_CASE("Submit helpers keep one timeline value per semaphore", "[semaphore]")
+{
+    using gfxrecon::format::FromHandleId;
+
+    // All app semaphores are binary, so the chained VkTimelineSemaphoreSubmitInfo counts do not have to match the
+    // semaphore counts (VUID-VkSubmitInfo-pNext-03240/03241 only apply when a timeline semaphore is present).
+    const VkSemaphore waits[3]         = { FromHandleId<VkSemaphore>(0x11),
+                                           FromHandleId<VkSemaphore>(0x12),
+                                           FromHandleId<VkSemaphore>(0x13) };
+    const VkSemaphore signals[2]       = { FromHandleId<VkSemaphore>(0x21), FromHandleId<VkSemaphore>(0x22) };
+    const uint64_t    garbage          = 0xbad;
+    const uint64_t    wait_values[4]   = { 7, 8, 9, garbage }; // More values than wait semaphores.
+    const uint64_t    signal_values[1] = { 5 };                // Fewer values than signal semaphores.
+
+    VkTimelineSemaphoreSubmitInfo app_timeline_info{ VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO };
+    app_timeline_info.waitSemaphoreValueCount   = 4;
+    app_timeline_info.pWaitSemaphoreValues      = wait_values;
+    app_timeline_info.signalSemaphoreValueCount = 1;
+    app_timeline_info.pSignalSemaphoreValues    = signal_values;
+
+    gfxrecon::decode::SemaphoreFilter filter;
+    filter.waits   = { waits[1] };
+    filter.signals = { signals[0] };
+
+    const auto get_values = [](const uint64_t* values, uint32_t count) {
+        return std::vector<uint64_t>(values, values + count);
+    };
+
+    // Checks the counts and values of the timeline info a helper chained in place of app_timeline_info.
+    const auto require_timeline_values = [&](const auto&                  info,
+                                             const std::vector<uint64_t>& expected_wait_values,
+                                             const std::vector<uint64_t>& expected_signal_values) {
+        const auto* timeline_info = gfxrecon::graphics::vulkan_struct_get_pnext<VkTimelineSemaphoreSubmitInfo>(&info);
+        REQUIRE(timeline_info != nullptr);
+        REQUIRE(timeline_info != &app_timeline_info);
+        REQUIRE(timeline_info->waitSemaphoreValueCount == info.waitSemaphoreCount);
+        REQUIRE(timeline_info->signalSemaphoreValueCount == info.signalSemaphoreCount);
+        REQUIRE(get_values(timeline_info->pWaitSemaphoreValues, timeline_info->waitSemaphoreValueCount) ==
+                expected_wait_values);
+        REQUIRE(get_values(timeline_info->pSignalSemaphoreValues, timeline_info->signalSemaphoreValueCount) ==
+                expected_signal_values);
+    };
+
+    const auto require_semaphores = [&](const auto& info) {
+        REQUIRE(std::vector<VkSemaphore>(info.pWaitSemaphores, info.pWaitSemaphores + info.waitSemaphoreCount) ==
+                std::vector<VkSemaphore>{ waits[0], waits[2] });
+        REQUIRE(std::vector<VkSemaphore>(info.pSignalSemaphores, info.pSignalSemaphores + info.signalSemaphoreCount) ==
+                std::vector<VkSemaphore>{ signals[1] });
+    };
+
+    VkSubmitInfo submit_info{ VK_STRUCTURE_TYPE_SUBMIT_INFO };
+    submit_info.pNext                = &app_timeline_info;
+    submit_info.waitSemaphoreCount   = 3;
+    submit_info.pWaitSemaphores      = waits;
+    submit_info.signalSemaphoreCount = 2;
+    submit_info.pSignalSemaphores    = signals;
+
+    SECTION("VkSubmitInfo RemoveSemaphores")
+    {
+        gfxrecon::decode::VulkanSubmitInfoHelper helper(submit_info);
+        require_timeline_values(submit_info, { 7, 8, 9 }, { 5, 0 });
+
+        helper.RemoveSemaphores(filter);
+        require_semaphores(submit_info);
+        REQUIRE(submit_info.pWaitDstStageMask != nullptr);
+        require_timeline_values(submit_info, { 7, 9 }, { 0 });
+    }
+
+    SECTION("VkSubmitInfo InjectSemaphore")
+    {
+        gfxrecon::graphics::VulkanDeviceTable device_table;
+        device_table.CreateSemaphore          = FakeCreateSemaphore;
+        device_table.DestroySemaphore         = FakeDestroySemaphore;
+        device_table.GetSemaphoreCounterValue = FakeGetSemaphoreCounterValue;
+
+        gfxrecon::decode::VulkanDeviceInfo device_info;
+        device_info.handle = FromHandleId<VkDevice>(kDeviceId);
+
+        gfxrecon::decode::VulkanInjectedSemaphore injected(
+            &device_info, gfxrecon::graphics::VulkanInjectedDeviceCalls(&device_table));
+        injected.IncreaseTargetValue(); // Keep the injected values distinct from the zero padding.
+
+        gfxrecon::decode::VulkanSubmitInfoHelper helper(submit_info);
+        helper.InjectSemaphore(injected);
+
+        // The injected timeline semaphore makes the driver read the values, so each injected value must sit at the
+        // injected semaphore's index rather than after the app's extra or missing values.
+        REQUIRE(submit_info.waitSemaphoreCount == 4);
+        REQUIRE(submit_info.pWaitSemaphores[3] == injected.GetHandle());
+        REQUIRE(submit_info.signalSemaphoreCount == 3);
+        REQUIRE(submit_info.pSignalSemaphores[2] == injected.GetHandle());
+        require_timeline_values(submit_info, { 7, 8, 9, 1 }, { 5, 0, 2 });
+    }
+
+    SECTION("VkBindSparseInfo RemoveSemaphores")
+    {
+        // Also cover a NULL values pointer with a nonzero count.
+        app_timeline_info.pSignalSemaphoreValues = nullptr;
+
+        VkBindSparseInfo bind_info{ VK_STRUCTURE_TYPE_BIND_SPARSE_INFO };
+        bind_info.pNext                = &app_timeline_info;
+        bind_info.waitSemaphoreCount   = 3;
+        bind_info.pWaitSemaphores      = waits;
+        bind_info.signalSemaphoreCount = 2;
+        bind_info.pSignalSemaphores    = signals;
+
+        gfxrecon::decode::VulkanBindSparseInfoHelper helper(bind_info);
+        require_timeline_values(bind_info, { 7, 8, 9 }, { 0, 0 });
+
+        helper.RemoveSemaphores(filter);
+        require_semaphores(bind_info);
+        require_timeline_values(bind_info, { 7, 9 }, { 0 });
     }
 }
 
