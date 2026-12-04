@@ -175,16 +175,23 @@ def getExtraVulkanHeaders(extraHeadersDir):
 
 
 def extend_xml(dest_tree, src_xml, debug=False):
-    '''Extend the parsed vk.xml registry tree with content from another xml file'''
+    '''Extend the parsed vk.xml registry tree with content from another xml file.'''
     def merge(dest, src):
         '''Perform a recursive merge of src into dest'''
         leaf_tags = ('command', 'enums', 'extension', 'feature', 'format',
                      'platform', 'spirvcapability', 'spirvextension', 'tag', 'type')
         for src_child in src:
             dest_child = dest.find(src_child.tag)
-            if (src_child.tag in leaf_tags) or (dest_child is not None):
+            if (src_child.tag in leaf_tags) or (dest_child is None):
                 # stop descent and copy if the heirarchy diverges or we reach a leaf tag
-                dest.append(src_child)
+                name = src_child.get('name')
+                # replace existing element with the same name, if it exists
+                existing = dest.find(f"{src_child.tag}[@name='{name}']") if name is not None else None
+                if existing is not None:
+                    dest.insert(list(dest).index(existing), src_child)
+                    dest.remove(existing)
+                else:
+                    dest.append(src_child)
             else:
                 merge(dest_child, src_child)
     merge(dest_tree.getroot(), etree.parse(src_xml).getroot())

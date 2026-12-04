@@ -4817,6 +4817,24 @@ struct Decoded_VkPhysicalDeviceShaderBfloat16FeaturesKHR
     PNextNode* pNext{ nullptr };
 };
 
+struct Decoded_VkPhysicalDevicePortabilitySubsetFeaturesKHR
+{
+    using struct_type = VkPhysicalDevicePortabilitySubsetFeaturesKHR;
+
+    VkPhysicalDevicePortabilitySubsetFeaturesKHR* decoded_value{ nullptr };
+
+    PNextNode* pNext{ nullptr };
+};
+
+struct Decoded_VkPhysicalDevicePortabilitySubsetPropertiesKHR
+{
+    using struct_type = VkPhysicalDevicePortabilitySubsetPropertiesKHR;
+
+    VkPhysicalDevicePortabilitySubsetPropertiesKHR* decoded_value{ nullptr };
+
+    PNextNode* pNext{ nullptr };
+};
+
 struct Decoded_VkPhysicalDeviceShaderClockFeaturesKHR
 {
     using struct_type = VkPhysicalDeviceShaderClockFeaturesKHR;

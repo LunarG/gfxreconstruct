@@ -10662,6 +10662,48 @@ std::string GenerateStruct_VkPhysicalDeviceShaderBfloat16FeaturesKHR(std::ostrea
 }
 
 
+std::string GenerateStruct_VkPhysicalDevicePortabilitySubsetFeaturesKHR(std::ostream &out, const VkPhysicalDevicePortabilitySubsetFeaturesKHR* structInfo, Decoded_VkPhysicalDevicePortabilitySubsetFeaturesKHR* metaInfo, VulkanCppConsumerBase &consumer){
+    std::stringstream struct_body;
+    std::string pnext_name = GenerateExtension(out, structInfo->pNext, metaInfo->pNext, consumer);
+    struct_body << "\t" << "VkStructureType(" << structInfo->sType << ")" << "," << std::endl;
+    struct_body << "\t\t\t" << pnext_name << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->constantAlphaColorBlendFactors << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->events << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->imageViewFormatReinterpretation << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->imageViewFormatSwizzle << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->imageView2DOn3DImage << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->multisampleArrayImage << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->mutableComparisonSamplers << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->pointPolygons << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->samplerMipLodBias << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->separateStencilMaskRef << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->shaderSampleRateInterpolationFunctions << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->tessellationIsolines << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->tessellationPointMode << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->triangleFans << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->vertexAttributeAccessBeyondStride << ",";
+    std::string variable_name = consumer.AddStruct(struct_body, "physicalDevicePortabilitySubsetFeaturesKHR");
+    out << "\t\t" << "VkPhysicalDevicePortabilitySubsetFeaturesKHR " << variable_name << " {" << std::endl;
+    out << "\t\t" << struct_body.str() << std::endl;
+    out << "\t\t" << "};" << std::endl;
+    return variable_name;
+}
+
+
+std::string GenerateStruct_VkPhysicalDevicePortabilitySubsetPropertiesKHR(std::ostream &out, const VkPhysicalDevicePortabilitySubsetPropertiesKHR* structInfo, Decoded_VkPhysicalDevicePortabilitySubsetPropertiesKHR* metaInfo, VulkanCppConsumerBase &consumer){
+    std::stringstream struct_body;
+    std::string pnext_name = GenerateExtension(out, structInfo->pNext, metaInfo->pNext, consumer);
+    struct_body << "\t" << "VkStructureType(" << structInfo->sType << ")" << "," << std::endl;
+    struct_body << "\t\t\t" << pnext_name << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->minVertexInputBindingStrideAlignment << ",";
+    std::string variable_name = consumer.AddStruct(struct_body, "physicalDevicePortabilitySubsetPropertiesKHR");
+    out << "\t\t" << "VkPhysicalDevicePortabilitySubsetPropertiesKHR " << variable_name << " {" << std::endl;
+    out << "\t\t" << struct_body.str() << std::endl;
+    out << "\t\t" << "};" << std::endl;
+    return variable_name;
+}
+
+
 std::string GenerateStruct_VkPhysicalDeviceShaderClockFeaturesKHR(std::ostream &out, const VkPhysicalDeviceShaderClockFeaturesKHR* structInfo, Decoded_VkPhysicalDeviceShaderClockFeaturesKHR* metaInfo, VulkanCppConsumerBase &consumer){
     std::stringstream struct_body;
     std::string pnext_name = GenerateExtension(out, structInfo->pNext, metaInfo->pNext, consumer);
