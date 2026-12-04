@@ -6341,12 +6341,34 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthClampRangeEXT(
     }
 }
 
+void VulkanReplayDumpResources::Process_vkCmdConvertCooperativeVectorMatrixEXT(
+    const ApiCallInfo&                          call_info,
+    const graphics::VulkanInjectedDeviceCalls&  device_table,
+    VkCommandBuffer                             commandBuffer,
+    uint32_t                                    infoCount,
+    const VkConvertCooperativeVectorMatrixInfoEXT* pInfos)
+{
+    if (IsRecording())
+    {
+        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts = FindDumpingContextWindows(commandBuffer);
+        if (!windows_contexts.empty())
+        {
+            auto injected = device_table.Open();
+            const auto func = injected->CmdConvertCooperativeVectorMatrixEXT;
+            for (auto windows : windows_contexts)
+            {
+                func(windows->GetWorkCommandBuffer(), infoCount, pInfos);
+            }
+        }
+    }
+}
+
 void VulkanReplayDumpResources::Process_vkCmdConvertCooperativeVectorMatrixNV(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
     uint32_t                                    infoCount,
-    const VkConvertCooperativeVectorMatrixInfoNV* pInfos)
+    const VkConvertCooperativeVectorMatrixInfoEXT* pInfos)
 {
     if (IsRecording())
     {

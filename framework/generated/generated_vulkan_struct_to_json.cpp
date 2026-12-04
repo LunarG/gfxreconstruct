@@ -7992,46 +7992,6 @@ void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDeviceSh
     }
 }
 
-void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDevicePortabilitySubsetFeaturesKHR* data)
-{
-    if (data && data->decoded_value)
-    {
-        const VkPhysicalDevicePortabilitySubsetFeaturesKHR& decoded_value = *data->decoded_value;
-        const Decoded_VkPhysicalDevicePortabilitySubsetFeaturesKHR& meta_struct = *data;
-
-        jdata["sType"] = decoded_value.sType;
-        jdata["constantAlphaColorBlendFactors"] = static_cast<bool>(decoded_value.constantAlphaColorBlendFactors);
-        jdata["events"] = static_cast<bool>(decoded_value.events);
-        jdata["imageViewFormatReinterpretation"] = static_cast<bool>(decoded_value.imageViewFormatReinterpretation);
-        jdata["imageViewFormatSwizzle"] = static_cast<bool>(decoded_value.imageViewFormatSwizzle);
-        jdata["imageView2DOn3DImage"] = static_cast<bool>(decoded_value.imageView2DOn3DImage);
-        jdata["multisampleArrayImage"] = static_cast<bool>(decoded_value.multisampleArrayImage);
-        jdata["mutableComparisonSamplers"] = static_cast<bool>(decoded_value.mutableComparisonSamplers);
-        jdata["pointPolygons"] = static_cast<bool>(decoded_value.pointPolygons);
-        jdata["samplerMipLodBias"] = static_cast<bool>(decoded_value.samplerMipLodBias);
-        jdata["separateStencilMaskRef"] = static_cast<bool>(decoded_value.separateStencilMaskRef);
-        jdata["shaderSampleRateInterpolationFunctions"] = static_cast<bool>(decoded_value.shaderSampleRateInterpolationFunctions);
-        jdata["tessellationIsolines"] = static_cast<bool>(decoded_value.tessellationIsolines);
-        jdata["tessellationPointMode"] = static_cast<bool>(decoded_value.tessellationPointMode);
-        jdata["triangleFans"] = static_cast<bool>(decoded_value.triangleFans);
-        jdata["vertexAttributeAccessBeyondStride"] = static_cast<bool>(decoded_value.vertexAttributeAccessBeyondStride);
-        FieldToJson(jdata["pNext"], meta_struct.pNext);
-    }
-}
-
-void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDevicePortabilitySubsetPropertiesKHR* data)
-{
-    if (data && data->decoded_value)
-    {
-        const VkPhysicalDevicePortabilitySubsetPropertiesKHR& decoded_value = *data->decoded_value;
-        const Decoded_VkPhysicalDevicePortabilitySubsetPropertiesKHR& meta_struct = *data;
-
-        jdata["sType"] = decoded_value.sType;
-        jdata["minVertexInputBindingStrideAlignment"] = decoded_value.minVertexInputBindingStrideAlignment;
-        FieldToJson(jdata["pNext"], meta_struct.pNext);
-    }
-}
-
 void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDeviceShaderClockFeaturesKHR* data)
 {
     if (data && data->decoded_value)
@@ -18067,12 +18027,12 @@ void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDeviceRa
     }
 }
 
-void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDeviceCooperativeVectorPropertiesNV* data)
+void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDeviceCooperativeVectorPropertiesEXT* data)
 {
     if (data && data->decoded_value)
     {
-        const VkPhysicalDeviceCooperativeVectorPropertiesNV& decoded_value = *data->decoded_value;
-        const Decoded_VkPhysicalDeviceCooperativeVectorPropertiesNV& meta_struct = *data;
+        const VkPhysicalDeviceCooperativeVectorPropertiesEXT& decoded_value = *data->decoded_value;
+        const Decoded_VkPhysicalDeviceCooperativeVectorPropertiesEXT& meta_struct = *data;
 
         jdata["sType"] = decoded_value.sType;
         jdata["cooperativeVectorSupportedStages"] = VkShaderStageFlags_t{decoded_value.cooperativeVectorSupportedStages};
@@ -18097,12 +18057,12 @@ void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDeviceCo
     }
 }
 
-void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkCooperativeVectorPropertiesNV* data)
+void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkCooperativeVectorPropertiesEXT* data)
 {
     if (data && data->decoded_value)
     {
-        const VkCooperativeVectorPropertiesNV& decoded_value = *data->decoded_value;
-        const Decoded_VkCooperativeVectorPropertiesNV& meta_struct = *data;
+        const VkCooperativeVectorPropertiesEXT& decoded_value = *data->decoded_value;
+        const Decoded_VkCooperativeVectorPropertiesEXT& meta_struct = *data;
 
         jdata["sType"] = decoded_value.sType;
         jdata["inputType"] = decoded_value.inputType;
@@ -18115,12 +18075,12 @@ void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkCooperativeVecto
     }
 }
 
-void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkConvertCooperativeVectorMatrixInfoNV* data)
+void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkConvertCooperativeVectorMatrixInfoEXT* data)
 {
     if (data && data->decoded_value)
     {
-        const VkConvertCooperativeVectorMatrixInfoNV& decoded_value = *data->decoded_value;
-        const Decoded_VkConvertCooperativeVectorMatrixInfoNV& meta_struct = *data;
+        const VkConvertCooperativeVectorMatrixInfoEXT& decoded_value = *data->decoded_value;
+        const Decoded_VkConvertCooperativeVectorMatrixInfoEXT& meta_struct = *data;
 
         jdata["sType"] = decoded_value.sType;
         jdata["srcSize"] = decoded_value.srcSize;
@@ -20455,6 +20415,19 @@ void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDeviceCo
     }
 }
 
+void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX* data)
+{
+    if (data && data->decoded_value)
+    {
+        const VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX& decoded_value = *data->decoded_value;
+        const Decoded_VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX& meta_struct = *data;
+
+        jdata["sType"] = decoded_value.sType;
+        jdata["multiLevelAccelerationStructure"] = static_cast<bool>(decoded_value.multiLevelAccelerationStructure);
+        FieldToJson(jdata["pNext"], meta_struct.pNext);
+    }
+}
+
 void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkCooperativeMatrixProperties2EXT* data)
 {
     if (data && data->decoded_value)
@@ -20630,6 +20603,19 @@ void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkDataGraphPipelin
     }
 }
 
+void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT* data)
+{
+    if (data && data->decoded_value)
+    {
+        const VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT& decoded_value = *data->decoded_value;
+        const Decoded_VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT& meta_struct = *data;
+
+        jdata["sType"] = decoded_value.sType;
+        jdata["externalSemaphoreDrmSyncobj"] = static_cast<bool>(decoded_value.externalSemaphoreDrmSyncobj);
+        FieldToJson(jdata["pNext"], meta_struct.pNext);
+    }
+}
+
 void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT* data)
 {
     if (data && data->decoded_value)
@@ -20691,6 +20677,34 @@ void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDeviceCo
 
         jdata["sType"] = decoded_value.sType;
         jdata["cooperativeMatrixDecodeVector"] = static_cast<bool>(decoded_value.cooperativeMatrixDecodeVector);
+        FieldToJson(jdata["pNext"], meta_struct.pNext);
+    }
+}
+
+void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDeviceCooperativeVectorFeaturesEXT* data)
+{
+    if (data && data->decoded_value)
+    {
+        const VkPhysicalDeviceCooperativeVectorFeaturesEXT& decoded_value = *data->decoded_value;
+        const Decoded_VkPhysicalDeviceCooperativeVectorFeaturesEXT& meta_struct = *data;
+
+        jdata["sType"] = decoded_value.sType;
+        jdata["cooperativeVector"] = static_cast<bool>(decoded_value.cooperativeVector);
+        jdata["cooperativeVectorTraining"] = static_cast<bool>(decoded_value.cooperativeVectorTraining);
+        jdata["cooperativeVectorRobustBufferAccess"] = static_cast<bool>(decoded_value.cooperativeVectorRobustBufferAccess);
+        FieldToJson(jdata["pNext"], meta_struct.pNext);
+    }
+}
+
+void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT* data)
+{
+    if (data && data->decoded_value)
+    {
+        const VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT& decoded_value = *data->decoded_value;
+        const Decoded_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT& meta_struct = *data;
+
+        jdata["sType"] = decoded_value.sType;
+        jdata["shaderEarlyAndLateFragmentTests"] = static_cast<bool>(decoded_value.shaderEarlyAndLateFragmentTests);
         FieldToJson(jdata["pNext"], meta_struct.pNext);
     }
 }
@@ -20758,6 +20772,34 @@ void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkBufferDeviceAddr
 
         jdata["sType"] = decoded_value.sType;
         jdata["alignment"] = decoded_value.alignment;
+        FieldToJson(jdata["pNext"], meta_struct.pNext);
+    }
+}
+
+void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV* data)
+{
+    if (data && data->decoded_value)
+    {
+        const VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV& decoded_value = *data->decoded_value;
+        const Decoded_VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV& meta_struct = *data;
+
+        jdata["sType"] = decoded_value.sType;
+        jdata["ycbcrImageMipmaps"] = static_cast<bool>(decoded_value.ycbcrImageMipmaps);
+        FieldToJson(jdata["pNext"], meta_struct.pNext);
+    }
+}
+
+void FieldToJson(nlohmann::ordered_json& jdata, const Decoded_VkYcbcrImageMipmapsImageFormatPropertiesNV* data)
+{
+    if (data && data->decoded_value)
+    {
+        const VkYcbcrImageMipmapsImageFormatPropertiesNV& decoded_value = *data->decoded_value;
+        const Decoded_VkYcbcrImageMipmapsImageFormatPropertiesNV& meta_struct = *data;
+
+        jdata["sType"] = decoded_value.sType;
+        jdata["multiLevelViews"] = static_cast<bool>(decoded_value.multiLevelViews);
+        jdata["multiLevelYcbcrConversion"] = static_cast<bool>(decoded_value.multiLevelYcbcrConversion);
+        jdata["preciseLevelDimensions"] = static_cast<bool>(decoded_value.preciseLevelDimensions);
         FieldToJson(jdata["pNext"], meta_struct.pNext);
     }
 }
@@ -21878,9 +21920,9 @@ void FieldToJson(nlohmann::ordered_json& jdata, const PNextNode* data)
                 break;
             }
 
-            case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV:
+            case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT:
             {
-                const auto* pnext = reinterpret_cast<const Decoded_VkConvertCooperativeVectorMatrixInfoNV*>(data->GetMetaStructPointer());
+                const auto* pnext = reinterpret_cast<const Decoded_VkConvertCooperativeVectorMatrixInfoEXT*>(data->GetMetaStructPointer());
                 FieldToJson(jdata, pnext);
                 break;
             }
@@ -21913,9 +21955,9 @@ void FieldToJson(nlohmann::ordered_json& jdata, const PNextNode* data)
                 break;
             }
 
-            case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV:
+            case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT:
             {
-                const auto* pnext = reinterpret_cast<const Decoded_VkCooperativeVectorPropertiesNV*>(data->GetMetaStructPointer());
+                const auto* pnext = reinterpret_cast<const Decoded_VkCooperativeVectorPropertiesEXT*>(data->GetMetaStructPointer());
                 FieldToJson(jdata, pnext);
                 break;
             }
@@ -24454,6 +24496,13 @@ void FieldToJson(nlohmann::ordered_json& jdata, const PNextNode* data)
                 break;
             }
 
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT:
+            {
+                const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDeviceCooperativeVectorFeaturesEXT*>(data->GetMetaStructPointer());
+                FieldToJson(jdata, pnext);
+                break;
+            }
+
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_NV:
             {
                 const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDeviceCooperativeVectorFeaturesNV*>(data->GetMetaStructPointer());
@@ -24461,9 +24510,9 @@ void FieldToJson(nlohmann::ordered_json& jdata, const PNextNode* data)
                 break;
             }
 
-            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV:
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT:
             {
-                const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDeviceCooperativeVectorPropertiesNV*>(data->GetMetaStructPointer());
+                const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDeviceCooperativeVectorPropertiesEXT*>(data->GetMetaStructPointer());
                 FieldToJson(jdata, pnext);
                 break;
             }
@@ -24912,6 +24961,13 @@ void FieldToJson(nlohmann::ordered_json& jdata, const PNextNode* data)
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_MEMORY_RDMA_FEATURES_NV:
             {
                 const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDeviceExternalMemoryRDMAFeaturesNV*>(data->GetMetaStructPointer());
+                FieldToJson(jdata, pnext);
+                break;
+            }
+
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT:
+            {
+                const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT*>(data->GetMetaStructPointer());
                 FieldToJson(jdata, pnext);
                 break;
             }
@@ -25637,6 +25693,13 @@ void FieldToJson(nlohmann::ordered_json& jdata, const PNextNode* data)
                 break;
             }
 
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX:
+            {
+                const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX*>(data->GetMetaStructPointer());
+                FieldToJson(jdata, pnext);
+                break;
+            }
+
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_FEATURES_EXT:
             {
                 const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDeviceMultisampledRenderToSingleSampledFeaturesEXT*>(data->GetMetaStructPointer());
@@ -25892,20 +25955,6 @@ void FieldToJson(nlohmann::ordered_json& jdata, const PNextNode* data)
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_POINT_CLIPPING_PROPERTIES:
             {
                 const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDevicePointClippingProperties*>(data->GetMetaStructPointer());
-                FieldToJson(jdata, pnext);
-                break;
-            }
-
-            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR:
-            {
-                const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(data->GetMetaStructPointer());
-                FieldToJson(jdata, pnext);
-                break;
-            }
-
-            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR:
-            {
-                const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDevicePortabilitySubsetPropertiesKHR*>(data->GetMetaStructPointer());
                 FieldToJson(jdata, pnext);
                 break;
             }
@@ -26410,6 +26459,13 @@ void FieldToJson(nlohmann::ordered_json& jdata, const PNextNode* data)
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_AMD:
             {
                 const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesAMD*>(data->GetMetaStructPointer());
+                FieldToJson(jdata, pnext);
+                break;
+            }
+
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT:
+            {
+                const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT*>(data->GetMetaStructPointer());
                 FieldToJson(jdata, pnext);
                 break;
             }
@@ -27075,6 +27131,13 @@ void FieldToJson(nlohmann::ordered_json& jdata, const PNextNode* data)
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_ARRAYS_FEATURES_EXT:
             {
                 const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDeviceYcbcrImageArraysFeaturesEXT*>(data->GetMetaStructPointer());
+                FieldToJson(jdata, pnext);
+                break;
+            }
+
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV:
+            {
+                const auto* pnext = reinterpret_cast<const Decoded_VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV*>(data->GetMetaStructPointer());
                 FieldToJson(jdata, pnext);
                 break;
             }
@@ -29329,6 +29392,13 @@ void FieldToJson(nlohmann::ordered_json& jdata, const PNextNode* data)
             case VK_STRUCTURE_TYPE_XLIB_SURFACE_CREATE_INFO_KHR:
             {
                 const auto* pnext = reinterpret_cast<const Decoded_VkXlibSurfaceCreateInfoKHR*>(data->GetMetaStructPointer());
+                FieldToJson(jdata, pnext);
+                break;
+            }
+
+            case VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV:
+            {
+                const auto* pnext = reinterpret_cast<const Decoded_VkYcbcrImageMipmapsImageFormatPropertiesNV*>(data->GetMetaStructPointer());
                 FieldToJson(jdata, pnext);
                 break;
             }

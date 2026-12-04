@@ -2099,12 +2099,19 @@ void Process_vkCmdSetDepthClampRangeEXT(
     VkDepthClampModeEXT                         depthClampMode,
     const VkDepthClampRangeEXT*                 pDepthClampRange);
 
+void Process_vkCmdConvertCooperativeVectorMatrixEXT(
+    const ApiCallInfo&                          call_info,
+    const graphics::VulkanInjectedDeviceCalls&  device_table,
+    VkCommandBuffer                             commandBuffer,
+    uint32_t                                    infoCount,
+    const VkConvertCooperativeVectorMatrixInfoEXT* pInfos);
+
 void Process_vkCmdConvertCooperativeVectorMatrixNV(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
     uint32_t                                    infoCount,
-    const VkConvertCooperativeVectorMatrixInfoNV* pInfos);
+    const VkConvertCooperativeVectorMatrixInfoEXT* pInfos);
 
 void Process_vkCmdDispatchDataGraphARM(
     const ApiCallInfo&                          call_info,

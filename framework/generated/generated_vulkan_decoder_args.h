@@ -7512,14 +7512,35 @@ struct GetDynamicRenderingTilePropertiesQCOM
 };
 
 
+struct GetPhysicalDeviceCooperativeVectorPropertiesEXT
+{
+    VkResult result;
+    format::HandleId physicalDevice;
+    PointerDecoder<uint32_t> pPropertyCount;
+    StructPointerDecoder<Decoded_VkCooperativeVectorPropertiesEXT> pProperties;
+
+    auto GetTuple() const { return std::tie(result, physicalDevice, pPropertyCount, pProperties); }
+};
+
+
 struct GetPhysicalDeviceCooperativeVectorPropertiesNV
 {
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pPropertyCount;
-    StructPointerDecoder<Decoded_VkCooperativeVectorPropertiesNV> pProperties;
+    StructPointerDecoder<Decoded_VkCooperativeVectorPropertiesEXT> pProperties;
 
     auto GetTuple() const { return std::tie(result, physicalDevice, pPropertyCount, pProperties); }
+};
+
+
+struct ConvertCooperativeVectorMatrixEXT
+{
+    VkResult result;
+    format::HandleId device;
+    StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoEXT> pInfo;
+
+    auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
 
 
@@ -7527,9 +7548,19 @@ struct ConvertCooperativeVectorMatrixNV
 {
     VkResult result;
     format::HandleId device;
-    StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoNV> pInfo;
+    StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoEXT> pInfo;
 
     auto GetTuple() const { return std::tie(result, device, pInfo); }
+};
+
+
+struct CmdConvertCooperativeVectorMatrixEXT
+{
+    format::HandleId commandBuffer;
+    uint32_t infoCount;
+    StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoEXT> pInfos;
+
+    auto GetTuple() const { return std::tie(commandBuffer, infoCount, pInfos); }
 };
 
 
@@ -7537,7 +7568,7 @@ struct CmdConvertCooperativeVectorMatrixNV
 {
     format::HandleId commandBuffer;
     uint32_t infoCount;
-    StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoNV> pInfos;
+    StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoEXT> pInfos;
 
     auto GetTuple() const { return std::tie(commandBuffer, infoCount, pInfos); }
 };

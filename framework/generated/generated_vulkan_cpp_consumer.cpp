@@ -15435,6 +15435,38 @@ void VulkanCppConsumer::Process_vkGetFramebufferTilePropertiesQCOM(
     fprintf(file, "\t}\n");
     Post_APICall(format::ApiCallId::ApiCall_vkGetFramebufferTilePropertiesQCOM);
 }
+void VulkanCppConsumer::Process_vkCmdConvertCooperativeVectorMatrixEXT(
+    const ApiCallInfo&                          call_info,
+    args::CmdConvertCooperativeVectorMatrixEXT& args)
+{
+    FILE* file = GetFrameFile();
+    fprintf(file, "\t{\n");
+    std::stringstream stream_pinfos;
+    std::string pinfos_array = "NULL";
+    PointerPairContainer<decltype(args.pInfos.GetPointer()), decltype(args.pInfos.GetMetaStructPointer())> pinfos_pair{ args.pInfos.GetPointer(), args.pInfos.GetMetaStructPointer(), args.infoCount };
+    std::string pinfos_names = toStringJoin(pinfos_pair.begin(),
+                                            pinfos_pair.end(),
+                                            [&](auto pair) {{ return GenerateStruct_VkConvertCooperativeVectorMatrixInfoEXT(stream_pinfos, pair.t1, pair.t2, *this); }},
+                                            ", ");
+    if (stream_pinfos.str().length() > 0) {
+        fprintf(file, "%s", stream_pinfos.str().c_str());
+        if (args.infoCount == 1) {
+            pinfos_array = "&" + pinfos_names;
+        } else if (args.infoCount > 1) {
+            pinfos_array = "pInfos_" + std::to_string(this->GetNextId());
+            fprintf(file, "\t\tVkConvertCooperativeVectorMatrixInfoEXT %s[] = { %s };\n", pinfos_array.c_str(), pinfos_names.c_str());
+        }
+    }
+    pfn_loader_.AddMethodName("vkCmdConvertCooperativeVectorMatrixEXT");
+    fprintf(file,
+            "\t\tloaded_vkCmdConvertCooperativeVectorMatrixEXT(%s, %u, %s);\n",
+            this->GetHandle(args.commandBuffer).c_str(),
+            args.infoCount,
+            pinfos_array.c_str());
+    fprintf(file, "\t}\n");
+    Post_APICall(format::ApiCallId::ApiCall_vkCmdConvertCooperativeVectorMatrixEXT);
+}
+
 void VulkanCppConsumer::Process_vkCmdConvertCooperativeVectorMatrixNV(
     const ApiCallInfo&                          call_info,
     args::CmdConvertCooperativeVectorMatrixNV&  args)
@@ -15446,7 +15478,7 @@ void VulkanCppConsumer::Process_vkCmdConvertCooperativeVectorMatrixNV(
     PointerPairContainer<decltype(args.pInfos.GetPointer()), decltype(args.pInfos.GetMetaStructPointer())> pinfos_pair{ args.pInfos.GetPointer(), args.pInfos.GetMetaStructPointer(), args.infoCount };
     std::string pinfos_names = toStringJoin(pinfos_pair.begin(),
                                             pinfos_pair.end(),
-                                            [&](auto pair) {{ return GenerateStruct_VkConvertCooperativeVectorMatrixInfoNV(stream_pinfos, pair.t1, pair.t2, *this); }},
+                                            [&](auto pair) {{ return GenerateStruct_VkConvertCooperativeVectorMatrixInfoEXT(stream_pinfos, pair.t1, pair.t2, *this); }},
                                             ", ");
     if (stream_pinfos.str().length() > 0) {
         fprintf(file, "%s", stream_pinfos.str().c_str());
@@ -15454,7 +15486,7 @@ void VulkanCppConsumer::Process_vkCmdConvertCooperativeVectorMatrixNV(
             pinfos_array = "&" + pinfos_names;
         } else if (args.infoCount > 1) {
             pinfos_array = "pInfos_" + std::to_string(this->GetNextId());
-            fprintf(file, "\t\tVkConvertCooperativeVectorMatrixInfoNV %s[] = { %s };\n", pinfos_array.c_str(), pinfos_names.c_str());
+            fprintf(file, "\t\tVkConvertCooperativeVectorMatrixInfoEXT %s[] = { %s };\n", pinfos_array.c_str(), pinfos_names.c_str());
         }
     }
     pfn_loader_.AddMethodName("vkCmdConvertCooperativeVectorMatrixNV");
@@ -15467,6 +15499,28 @@ void VulkanCppConsumer::Process_vkCmdConvertCooperativeVectorMatrixNV(
     Post_APICall(format::ApiCallId::ApiCall_vkCmdConvertCooperativeVectorMatrixNV);
 }
 
+void VulkanCppConsumer::Process_vkConvertCooperativeVectorMatrixEXT(
+    const ApiCallInfo&                          call_info,
+    args::ConvertCooperativeVectorMatrixEXT&    args)
+{
+    FILE* file = GetFrameFile();
+    fprintf(file, "\t{\n");
+    std::stringstream stream_pinfo;
+    std::string pinfo_struct = GenerateStruct_VkConvertCooperativeVectorMatrixInfoEXT(stream_pinfo,
+                                                                                      args.pInfo.GetPointer(),
+                                                                                      args.pInfo.GetMetaStructPointer(),
+                                                                                      *this);
+    fprintf(file, "%s", stream_pinfo.str().c_str());
+    pfn_loader_.AddMethodName("vkConvertCooperativeVectorMatrixEXT");
+    fprintf(file,
+            "\t\tVK_CALL_CHECK(loaded_vkConvertCooperativeVectorMatrixEXT(%s, &%s), %s);\n",
+            this->GetHandle(args.device).c_str(),
+            pinfo_struct.c_str(),
+            util::ToString<VkResult>(args.result).c_str());
+    fprintf(file, "\t}\n");
+    Post_APICall(format::ApiCallId::ApiCall_vkConvertCooperativeVectorMatrixEXT);
+}
+
 void VulkanCppConsumer::Process_vkConvertCooperativeVectorMatrixNV(
     const ApiCallInfo&                          call_info,
     args::ConvertCooperativeVectorMatrixNV&     args)
@@ -15474,10 +15528,10 @@ void VulkanCppConsumer::Process_vkConvertCooperativeVectorMatrixNV(
     FILE* file = GetFrameFile();
     fprintf(file, "\t{\n");
     std::stringstream stream_pinfo;
-    std::string pinfo_struct = GenerateStruct_VkConvertCooperativeVectorMatrixInfoNV(stream_pinfo,
-                                                                                     args.pInfo.GetPointer(),
-                                                                                     args.pInfo.GetMetaStructPointer(),
-                                                                                     *this);
+    std::string pinfo_struct = GenerateStruct_VkConvertCooperativeVectorMatrixInfoEXT(stream_pinfo,
+                                                                                      args.pInfo.GetPointer(),
+                                                                                      args.pInfo.GetMetaStructPointer(),
+                                                                                      *this);
     fprintf(file, "%s", stream_pinfo.str().c_str());
     pfn_loader_.AddMethodName("vkConvertCooperativeVectorMatrixNV");
     fprintf(file,
@@ -15487,6 +15541,35 @@ void VulkanCppConsumer::Process_vkConvertCooperativeVectorMatrixNV(
             util::ToString<VkResult>(args.result).c_str());
     fprintf(file, "\t}\n");
     Post_APICall(format::ApiCallId::ApiCall_vkConvertCooperativeVectorMatrixNV);
+}
+
+void VulkanCppConsumer::Process_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(
+    const ApiCallInfo&                          call_info,
+    args::GetPhysicalDeviceCooperativeVectorPropertiesEXT& args)
+{
+    FILE* file = GetFrameFile();
+    fprintf(file, "\t{\n");
+    std::string pproperty_count_name = "NULL";
+    if (!args.pPropertyCount.IsNull()) {
+        pproperty_count_name = "pPropertyCount_" + std::to_string(this->GetNextId());
+        fprintf(file, "\t\tuint32_t %s = %s;\n", pproperty_count_name.c_str(), util::ToString(*args.pPropertyCount.GetPointer()).c_str());
+        pproperty_count_name.insert(0, "&");
+    }
+    std::string pproperties_name = "NULL";
+    if (!args.pProperties.IsNull()) {
+        const uint32_t* in_pproperty_count = args.pPropertyCount.GetPointer();
+        pproperties_name = "pProperties_" + std::to_string(this->GetNextId());
+        fprintf(file, "\t\tVkCooperativeVectorPropertiesEXT %s[%d] = {};\n", pproperties_name.c_str(), *in_pproperty_count);
+    }
+    pfn_loader_.AddMethodName("vkGetPhysicalDeviceCooperativeVectorPropertiesEXT");
+    fprintf(file,
+            "\t\tVK_CALL_CHECK(loaded_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(%s, %s, %s), %s);\n",
+            this->GetHandle(args.physicalDevice).c_str(),
+            pproperty_count_name.c_str(),
+            pproperties_name.c_str(),
+            util::ToString<VkResult>(args.result).c_str());
+    fprintf(file, "\t}\n");
+    Post_APICall(format::ApiCallId::ApiCall_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT);
 }
 
 void VulkanCppConsumer::Process_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(
@@ -15505,7 +15588,7 @@ void VulkanCppConsumer::Process_vkGetPhysicalDeviceCooperativeVectorPropertiesNV
     if (!args.pProperties.IsNull()) {
         const uint32_t* in_pproperty_count = args.pPropertyCount.GetPointer();
         pproperties_name = "pProperties_" + std::to_string(this->GetNextId());
-        fprintf(file, "\t\tVkCooperativeVectorPropertiesNV %s[%d] = {};\n", pproperties_name.c_str(), *in_pproperty_count);
+        fprintf(file, "\t\tVkCooperativeVectorPropertiesEXT %s[%d] = {};\n", pproperties_name.c_str(), *in_pproperty_count);
     }
     pfn_loader_.AddMethodName("vkGetPhysicalDeviceCooperativeVectorPropertiesNV");
     fprintf(file,
