@@ -258,6 +258,32 @@ DrawCallsDumpingContext::InsertNewDrawIndexedIndirectCountParameters(uint64_t   
     return entry_it->second.get();
 }
 
+DrawCallsDumpingContext::DrawCallParams*
+DrawCallsDumpingContext::InsertNewDrawIndirectByteCountParameters(uint64_t                index,
+                                                                  uint32_t                instance_count,
+                                                                  uint32_t                first_instance,
+                                                                  const VulkanBufferInfo* counter_buffer_info,
+                                                                  VkDeviceSize            counter_buffer_offset,
+                                                                  uint32_t                counter_offset,
+                                                                  uint32_t                vertex_stride)
+{
+    auto [entry_it, success] =
+        draw_call_params_.insert({ index,
+                                   std::make_shared<DrawCallParams>(DrawCallType::kDrawIndirectByteCountEXT,
+                                                                    windows_->GetCommandBufferLevel(),
+                                                                    index,
+                                                                    instance_count,
+                                                                    first_instance,
+                                                                    counter_buffer_info,
+                                                                    counter_buffer_offset,
+                                                                    counter_offset,
+                                                                    vertex_stride) });
+    GFXRECON_ASSERT(success);
+    SnapshotState(*entry_it->second);
+
+    return entry_it->second.get();
+}
+
 void DrawCallsDumpingContext::FinalizeBeforeWindow()
 {
     if (options_.dump_resources_before)
@@ -357,6 +383,27 @@ void DrawCallsDumpingContext::BeforeDrawIndexedIndirectCount(uint64_t           
     }
 }
 
+void DrawCallsDumpingContext::BeforeDrawIndirectByteCount(uint64_t                dc_index,
+                                                          uint32_t                instance_count,
+                                                          uint32_t                first_instance,
+                                                          const VulkanBufferInfo* counter_buffer_info,
+                                                          VkDeviceSize            counter_buffer_offset,
+                                                          uint32_t                counter_offset,
+                                                          uint32_t                vertex_stride)
+{
+    if (MustDumpDrawCall(dc_index))
+    {
+        FinalizeBeforeWindow();
+        InsertNewDrawIndirectByteCountParameters(dc_index,
+                                                 instance_count,
+                                                 first_instance,
+                                                 counter_buffer_info,
+                                                 counter_buffer_offset,
+                                                 counter_offset,
+                                                 vertex_stride);
+    }
+}
+
 void DrawCallsDumpingContext::AfterDraw(uint64_t dc_index)
 {
     if (MustDumpDrawCall(dc_index))
@@ -376,7 +423,43 @@ VkResult DrawCallsDumpingContext::CopyDrawIndirectParameters(DrawCallParams& dc_
     // triggering multiple callbacks
     util::MarkInjectedCommandsHelper injected_commands_scope;
 
-    if (IsDrawCallIndirectCount(dc_params.type))
+    if (IsDrawCallIndirectByteCount(dc_params.type))
+    {
+        DrawCallParams::DrawCallParamsUnion::DrawIndirectByteCountParams& bc_params =
+            dc_params.dc_params_union.draw_indirect_byte_count;
+
+        // Create a buffer to copy the byte count into. The counter is copied each time a window of the draw call
+        // closes (more than once when a secondary is executed multiple times or with --dump-resources-before) and
+        // is fetched before the next one executes, so one buffer serves all the copies.
+        const VkDeviceSize counter_size = sizeof(uint32_t);
+        GFXRECON_ASSERT(bc_params.counter_buffer_offset + counter_size <= bc_params.counter_buffer_info->size);
+        if (bc_params.new_counter_buffer == VK_NULL_HANDLE)
+        {
+            VkResult res =
+                CreateVkBuffer(counter_size,
+                               device_table_,
+                               object_info_table_.GetVkDeviceInfo(bc_params.counter_buffer_info->parent_id)->handle,
+                               nullptr,
+                               nullptr,
+                               replay_device_phys_mem_props_,
+                               VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                               &bc_params.new_counter_buffer,
+                               &bc_params.new_counter_memory);
+            if (res != VK_SUCCESS)
+            {
+                GFXRECON_LOG_ERROR("Failed cloning vk buffer (%s).", util::ToString<VkResult>(res).c_str())
+                return res;
+            }
+        }
+
+        // Inject a cmdCopyBuffer to copy the byte count into the new buffer
+        const std::vector<VkBufferCopy> copy_region{ VkBufferCopy{ bc_params.counter_buffer_offset, 0, counter_size } };
+
+        VkCommandBuffer cmd_buf = windows_->GetWorkCommandBuffer();
+        CopyBufferAndBarrier(
+            cmd_buf, device_table_, bc_params.counter_buffer_info->handle, bc_params.new_counter_buffer, copy_region);
+    }
+    else if (IsDrawCallIndirectCount(dc_params.type))
     {
         DrawCallParams::DrawCallParamsUnion::DrawIndirectCountParams& ic_params =
             dc_params.dc_params_union.draw_indirect_count;
@@ -1752,7 +1835,31 @@ VkResult DrawCallsDumpingContext::FetchDrawIndirectParams(DrawCallParams& dc_par
         return VK_SUCCESS;
     }
 
-    if (IsDrawCallIndirectCount(dc_params.type))
+    if (IsDrawCallIndirectByteCount(dc_params.type))
+    {
+        DrawCallParams::DrawCallParamsUnion::DrawIndirectByteCountParams& bc_params =
+            dc_params.dc_params_union.draw_indirect_byte_count;
+
+        // Fetch the byte count
+        std::vector<uint8_t> data;
+        VkResult             res = resource_util.ReadFromBufferResource(
+            bc_params.new_counter_buffer, sizeof(uint32_t), 0, transfer_queue_index, data);
+        if (res != VK_SUCCESS)
+        {
+            GFXRECON_LOG_ERROR("Reading from buffer resource failed (%s).", util::ToString<VkResult>(res).c_str())
+            return res;
+        }
+
+        GFXRECON_ASSERT(data.size() == sizeof(uint32_t));
+        util::platform::MemoryCopy(&bc_params.byte_count, sizeof(uint32_t), data.data(), data.size());
+
+        // The vertex count as the draw call derives it: floor(max(0, byte count - counterOffset) / vertexStride).
+        // A zero vertexStride is not valid usage.
+        bc_params.vertex_count = (bc_params.byte_count > bc_params.counter_offset && bc_params.vertex_stride != 0)
+                                     ? (bc_params.byte_count - bc_params.counter_offset) / bc_params.vertex_stride
+                                     : 0;
+    }
+    else if (IsDrawCallIndirectCount(dc_params.type))
     {
         DrawCallParams::DrawCallParamsUnion::DrawIndirectCountParams& ic_params =
             dc_params.dc_params_union.draw_indirect_count;
@@ -2121,7 +2228,20 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
         }
         else
         {
-            if (IsDrawCallIndirect(dc_params.type))
+            if (IsDrawCallIndirectByteCount(dc_params.type))
+            {
+                const DrawCallParams::DrawCallParamsUnion::DrawIndirectByteCountParams& bc_params =
+                    dc_params.dc_params_union.draw_indirect_byte_count;
+
+                // The effective firstVertex of these draw calls is zero
+                if (bc_params.instance_count)
+                {
+                    vertex_count   = bc_params.vertex_count;
+                    instance_count = bc_params.instance_count;
+                    first_instance = bc_params.first_instance;
+                }
+            }
+            else if (IsDrawCallIndirect(dc_params.type))
             {
                 first_vertex = std::numeric_limits<uint32_t>::max();
 
@@ -2539,7 +2659,15 @@ void DrawCallsDumpingContext::ResetFetchedIndirectParams()
         DrawCallParams& dc_params = *dc_param_entry.second;
         if (IsDrawCallIndirect(dc_params.type))
         {
-            if (IsDrawCallIndirectCount(dc_params.type))
+            if (IsDrawCallIndirectByteCount(dc_params.type))
+            {
+                DrawCallParams::DrawCallParamsUnion::DrawIndirectByteCountParams& bc_params =
+                    dc_params.dc_params_union.draw_indirect_byte_count;
+
+                bc_params.byte_count   = 0;
+                bc_params.vertex_count = 0;
+            }
+            else if (IsDrawCallIndirectCount(dc_params.type))
             {
                 DrawCallParams::DrawCallParamsUnion::DrawIndirectCountParams& ic_params =
                     dc_params.dc_params_union.draw_indirect_count;
@@ -2597,7 +2725,24 @@ void DrawCallsDumpingContext::ReleaseIndirectParams()
         DrawCallParams& dc_params = *dc_param_entry.second;
         if (IsDrawCallIndirect(dc_params.type))
         {
-            if (IsDrawCallIndirectCount(dc_params.type))
+            if (IsDrawCallIndirectByteCount(dc_params.type))
+            {
+                DrawCallParams::DrawCallParamsUnion::DrawIndirectByteCountParams& bc_params =
+                    dc_params.dc_params_union.draw_indirect_byte_count;
+
+                if (bc_params.new_counter_buffer != VK_NULL_HANDLE)
+                {
+                    injected->DestroyBuffer(device_info->handle, bc_params.new_counter_buffer, nullptr);
+                    bc_params.new_counter_buffer = VK_NULL_HANDLE;
+                }
+
+                if (bc_params.new_counter_memory != VK_NULL_HANDLE)
+                {
+                    injected->FreeMemory(device_info->handle, bc_params.new_counter_memory, nullptr);
+                    bc_params.new_counter_memory = VK_NULL_HANDLE;
+                }
+            }
+            else if (IsDrawCallIndirectCount(dc_params.type))
             {
                 DrawCallParams::DrawCallParamsUnion::DrawIndirectCountParams& ic_params =
                     dc_params.dc_params_union.draw_indirect_count;

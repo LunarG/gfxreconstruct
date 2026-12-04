@@ -6298,7 +6298,7 @@ void VulkanReplayConsumer::Process_vkCmdDrawIndirectByteCountEXT(
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdDrawIndirectByteCountEXT(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, args.instanceCount, args.firstInstance, in_counterBuffer, args.counterBufferOffset, args.counterOffset, args.vertexStride);
+        resource_dumper_->Process_vkCmdDrawIndirectByteCountEXT(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, args.instanceCount, args.firstInstance, GetObjectInfoTable().GetVkBufferInfo(args.counterBuffer), args.counterBufferOffset, args.counterOffset, args.vertexStride);
     }
 }
 

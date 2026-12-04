@@ -42,6 +42,7 @@
     "vkCmdDrawIndexedIndirectCount": "OverrideCmdDrawIndexedIndirectCount",
     "vkCmdDrawIndexedIndirectCountKHR": "OverrideCmdDrawIndexedIndirectCountKHR",
     "vkCmdDrawIndexedIndirectCountAMD": "OverrideCmdDrawIndexedIndirectCountAMD",
+    "vkCmdDrawIndirectByteCountEXT": "OverrideCmdDrawIndirectByteCountEXT",
     "vkCmdBindVertexBuffers": "OverrideCmdBindVertexBuffers",
     "vkCmdBindIndexBuffer": "OverrideCmdBindIndexBuffer",
     "vkCmdSetVertexInputEXT": "OverrideCmdSetVertexInputEXT",

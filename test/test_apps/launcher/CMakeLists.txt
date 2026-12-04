@@ -62,6 +62,7 @@ set(GFXRECON_TEST_LAUNCHER_LINK_LIBRARIES
     gfxrecon-testapp-secondary-transfer-images-twice
     gfxrecon-testapp-secondary-mixed-twice
     gfxrecon-testapp-secondary-as-rebuild-twice
+    gfxrecon-testapp-transform-feedback-byte-count
 )
 
 if(CMAKE_SYSTEM_NAME MATCHES "Linux|BSD|GNU")

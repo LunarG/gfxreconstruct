@@ -63,7 +63,7 @@ example above, all four commands use the `VkCommandBuffer` with object ID `80`.
 
 | Kind      | Commands |
 |-----------|----------|
-| Draw      | `vkCmdDraw`, `vkCmdDrawIndexed`, `vkCmdDrawIndirect`, `vkCmdDrawIndexedIndirect`, `vkCmdDrawIndirectCount[KHR]`, `vkCmdDrawIndexedIndirectCount[KHR]` |
+| Draw      | `vkCmdDraw`, `vkCmdDrawIndexed`, `vkCmdDrawIndirect`, `vkCmdDrawIndexedIndirect`, `vkCmdDrawIndirectCount[KHR]`, `vkCmdDrawIndexedIndirectCount[KHR]`, `vkCmdDrawIndirectByteCountEXT` |
 | Dispatch  | `vkCmdDispatch`, `vkCmdDispatchIndirect` |
 | TraceRays | `vkCmdTraceRaysKHR`, `vkCmdTraceRaysIndirectKHR` |
 | Transfer  | See [Transfer commands](#transfer-commands) below |

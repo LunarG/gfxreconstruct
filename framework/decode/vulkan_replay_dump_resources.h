@@ -234,6 +234,16 @@ class VulkanReplayDumpResourcesBase
                                           DrawCallsDumpingContext::kDrawIndexedIndirectCountAMD);
     }
 
+    void OverrideCmdDrawIndirectByteCountEXT(const ApiCallInfo&                call_info,
+                                             PFN_vkCmdDrawIndirectByteCountEXT func,
+                                             VkCommandBuffer                   original_command_buffer,
+                                             uint32_t                          instance_count,
+                                             uint32_t                          first_instance,
+                                             const VulkanBufferInfo*           counter_buffer_info,
+                                             VkDeviceSize                      counter_buffer_offset,
+                                             uint32_t                          counter_offset,
+                                             uint32_t                          vertex_stride);
+
     void OverrideCmdBeginRenderPass(const ApiCallInfo&                                   call_info,
                                     PFN_vkCmdBeginRenderPass                             func,
                                     VkCommandBuffer                                      original_command_buffer,

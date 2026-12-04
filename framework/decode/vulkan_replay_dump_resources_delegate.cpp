@@ -1013,6 +1013,21 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
         }
         break;
 
+        case DrawCallsDumpingContext::DrawCallType::kDrawIndirectByteCountEXT:
+        {
+            const auto& draw_call_parameters = dc_params->dc_params_union.draw_indirect_byte_count;
+
+            dc_params_json_entry["instanceCount"] = draw_call_parameters.instance_count;
+            dc_params_json_entry["firstInstance"] = draw_call_parameters.first_instance;
+            dc_params_json_entry["counterOffset"] = draw_call_parameters.counter_offset;
+            dc_params_json_entry["vertexStride"]  = draw_call_parameters.vertex_stride;
+
+            // The value of the counter buffer when the draw call was executed and the vertex count derived from it
+            dc_params_json_entry["byteCount"]   = draw_call_parameters.byte_count;
+            dc_params_json_entry["vertexCount"] = draw_call_parameters.vertex_count;
+        }
+        break;
+
         case DrawCallsDumpingContext::DrawCallType::kDrawIndexedIndirectCount:
         case DrawCallsDumpingContext::DrawCallType::kDrawIndexedIndirectCountKHR:
         case DrawCallsDumpingContext::DrawCallType::kDrawIndexedIndirectCountAMD:

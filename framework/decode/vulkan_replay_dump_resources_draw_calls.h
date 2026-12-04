@@ -68,6 +68,7 @@ class DrawCallsDumpingContext : public DumpingContextBase
         kDrawIndirectCount,
         kDrawIndirectCountKHR,
         kDrawIndirectCountAMD,
+        kDrawIndirectByteCountEXT,
         kDrawIndexed,
         kDrawIndexedIndirect,
         kDrawIndexedIndirectCount,
@@ -128,6 +129,14 @@ class DrawCallsDumpingContext : public DumpingContextBase
                                         uint32_t                              max_draw_count,
                                         uint32_t                              stride,
                                         DrawCallsDumpingContext::DrawCallType drawcall_type);
+
+    void BeforeDrawIndirectByteCount(uint64_t                index,
+                                     uint32_t                instance_count,
+                                     uint32_t                first_instance,
+                                     const VulkanBufferInfo* counter_buffer_info,
+                                     VkDeviceSize            counter_buffer_offset,
+                                     uint32_t                counter_offset,
+                                     uint32_t                vertex_stride);
 
     void AfterDraw(uint64_t index);
 
@@ -253,6 +262,14 @@ class DrawCallsDumpingContext : public DumpingContextBase
                                                                 uint32_t                stride,
                                                                 DrawCallType            drawcall_type);
 
+    DrawCallParams* InsertNewDrawIndirectByteCountParameters(uint64_t                index,
+                                                             uint32_t                instance_count,
+                                                             uint32_t                first_instance,
+                                                             const VulkanBufferInfo* counter_buffer_info,
+                                                             VkDeviceSize            counter_buffer_offset,
+                                                             uint32_t                counter_offset,
+                                                             uint32_t                vertex_stride);
+
     void DestroyMutableResourceBackups();
 
     void ReleaseIndirectParams();
@@ -372,6 +389,8 @@ class DrawCallsDumpingContext : public DumpingContextBase
                 return "vkCmdDrawIndirectCountKHR";
             case kDrawIndirectCountAMD:
                 return "vkCmdDrawIndirectCountAMD";
+            case kDrawIndirectByteCountEXT:
+                return "vkCmdDrawIndirectByteCountEXT";
             case kDrawIndexed:
                 return "vkCmdDrawIndexed";
             case kDrawIndexedIndirect:
@@ -397,6 +416,7 @@ class DrawCallsDumpingContext : public DumpingContextBase
             case kDrawIndirectCount:
             case kDrawIndirectCountKHR:
             case kDrawIndirectCountAMD:
+            case kDrawIndirectByteCountEXT:
                 return false;
 
             case kDrawIndexed:
@@ -425,6 +445,7 @@ class DrawCallsDumpingContext : public DumpingContextBase
             case kDrawIndirectCount:
             case kDrawIndirectCountKHR:
             case kDrawIndirectCountAMD:
+            case kDrawIndirectByteCountEXT:
             case kDrawIndexedIndirect:
             case kDrawIndexedIndirectCount:
             case kDrawIndexedIndirectCountKHR:
@@ -446,6 +467,7 @@ class DrawCallsDumpingContext : public DumpingContextBase
             case kDrawIndexed:
             case kDrawIndirect:
             case kDrawIndexedIndirect:
+            case kDrawIndirectByteCountEXT:
                 return false;
 
             case kDrawIndirectCount:
@@ -460,6 +482,9 @@ class DrawCallsDumpingContext : public DumpingContextBase
                 return false;
         }
     }
+
+    // Draw calls that take their vertex count from a transform feedback counter buffer
+    static bool IsDrawCallIndirectByteCount(DrawCallType dc_type) { return dc_type == kDrawIndirectByteCountEXT; }
 
     struct DrawCallParams
     {
@@ -524,6 +549,26 @@ class DrawCallsDumpingContext : public DumpingContextBase
 
             DrawIndirectCountParams draw_indirect_count;
 
+            struct DrawIndirectByteCountParams
+            {
+                uint32_t                instance_count;
+                uint32_t                first_instance;
+                const VulkanBufferInfo* counter_buffer_info;
+                VkDeviceSize            counter_buffer_offset;
+                uint32_t                counter_offset;
+                uint32_t                vertex_stride;
+
+                VkBuffer       new_counter_buffer;
+                VkDeviceMemory new_counter_memory;
+
+                // The byte count read back from the counter buffer after executing on the gpu and the vertex count
+                // that the draw call derives from it
+                uint32_t byte_count;
+                uint32_t vertex_count;
+            };
+
+            DrawIndirectByteCountParams draw_indirect_byte_count;
+
             // Constructor for vkCmdDraw
             DrawCallParamsUnion(uint32_t vertex_count,
                                 uint32_t instance_count,
@@ -571,6 +616,25 @@ class DrawCallsDumpingContext : public DumpingContextBase
                                      nullptr,
                                      nullptr,
                                      std::numeric_limits<uint32_t>::max() }
+            {}
+
+            // Constructor for vkCmdDrawIndirectByteCountEXT
+            DrawCallParamsUnion(uint32_t                instance_count,
+                                uint32_t                first_instance,
+                                const VulkanBufferInfo* counter_buffer_info,
+                                VkDeviceSize            counter_buffer_offset,
+                                uint32_t                counter_offset,
+                                uint32_t                vertex_stride) :
+                draw_indirect_byte_count{ instance_count,
+                                          first_instance,
+                                          counter_buffer_info,
+                                          counter_buffer_offset,
+                                          counter_offset,
+                                          vertex_stride,
+                                          VK_NULL_HANDLE,
+                                          VK_NULL_HANDLE,
+                                          0,
+                                          0 }
             {}
         } dc_params_union;
 
@@ -638,6 +702,28 @@ class DrawCallsDumpingContext : public DumpingContextBase
                 type == DrawCallType::kDrawIndirectCount || type == DrawCallType::kDrawIndexedIndirectCount ||
                 type == DrawCallType::kDrawIndirectCountKHR || type == DrawCallType::kDrawIndexedIndirectCountKHR ||
                 type == DrawCallType::kDrawIndirectCountAMD || type == DrawCallType::kDrawIndexedIndirectCountAMD);
+        }
+
+        // Constructor for vkCmdDrawIndirectByteCountEXT
+        DrawCallParams(DrawCallType                    type,
+                       DumpResourcesCommandBufferLevel lvl,
+                       Index                           dc_index,
+                       uint32_t                        instance_count,
+                       uint32_t                        first_instance,
+                       const VulkanBufferInfo*         counter_buffer_info,
+                       VkDeviceSize                    counter_buffer_offset,
+                       uint32_t                        counter_offset,
+                       uint32_t                        vertex_stride) :
+            dc_params_union(instance_count,
+                            first_instance,
+                            counter_buffer_info,
+                            counter_buffer_offset,
+                            counter_offset,
+                            vertex_stride),
+            type(type), draw_call_index(dc_index), command_buffer_level(lvl), updated_referenced_descriptors(false),
+            updated_bound_vertex_buffers(false), updated_bound_index_buffer(false)
+        {
+            GFXRECON_ASSERT(type == DrawCallType::kDrawIndirectByteCountEXT);
         }
 
         DrawCallType type;
