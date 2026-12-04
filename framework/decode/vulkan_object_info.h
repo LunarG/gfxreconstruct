@@ -89,7 +89,7 @@ enum PhysicalDeviceArrayIndices : uint32_t
     kVideoSessionKHRArrayGetVideoSessionMemoryRequirementsKHR                            = 20,
     kShaderEXTArrayGetShaderBinaryDataEXT                                                = 21,
     kPhysicalDeviceArrayGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV = 22,
-    kPhysicalDeviceArrayGetPhysicalDeviceCooperativeVectorPropertiesNV                   = 23,
+    kPhysicalDeviceArrayGetPhysicalDeviceCooperativeVectorPropertiesEXT                  = 23,
     kPhysicalDeviceArrayEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM = 24,
     kPhysicalDeviceArrayGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM               = 25,
 
@@ -99,6 +99,10 @@ enum PhysicalDeviceArrayIndices : uint32_t
     kPhysicalDeviceArrayGetPhysicalDeviceSparseImageFormatProperties2KHR =
         kPhysicalDeviceArrayGetPhysicalDeviceSparseImageFormatProperties2,
     kPhysicalDeviceArrayGetPhysicalDeviceToolPropertiesEXT = kPhysicalDeviceArrayGetPhysicalDeviceToolProperties,
+
+    // Aliases for extension functions that were promoted to other extensions.
+    kPhysicalDeviceArrayGetPhysicalDeviceCooperativeVectorPropertiesNV =
+        kPhysicalDeviceArrayGetPhysicalDeviceCooperativeVectorPropertiesEXT,
 };
 
 enum DeviceArrayIndices : uint32_t
