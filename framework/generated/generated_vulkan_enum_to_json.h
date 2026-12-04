@@ -594,7 +594,7 @@ void to_json(nlohmann::ordered_json& jdata, const VkCompositeAlphaFlagBitsKHR& v
 void to_json(nlohmann::ordered_json& jdata, const VkConditionalRenderingFlagBitsEXT& value);
 void to_json(nlohmann::ordered_json& jdata, const VkConservativeRasterizationModeEXT& value);
 void to_json(nlohmann::ordered_json& jdata, const VkCooperativeMatrixFlagBitsEXT& value);
-void to_json(nlohmann::ordered_json& jdata, const VkCooperativeVectorMatrixLayoutNV& value);
+void to_json(nlohmann::ordered_json& jdata, const VkCooperativeVectorMatrixLayoutEXT& value);
 void to_json(nlohmann::ordered_json& jdata, const VkCopyAccelerationStructureModeKHR& value);
 void to_json(nlohmann::ordered_json& jdata, const VkCopyMicromapModeEXT& value);
 void to_json(nlohmann::ordered_json& jdata, const VkCoverageModulationModeNV& value);

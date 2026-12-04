@@ -13053,6 +13053,25 @@ size_t VulkanDecoder::Decode_vkGetDynamicRenderingTilePropertiesQCOM(const ApiCa
     return bytes_read;
 }
 
+size_t VulkanDecoder::Decode_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(const ApiCallInfo& call_info, const uint8_t* parameter_buffer, size_t buffer_size)
+{
+    size_t bytes_read = 0;
+
+    args::GetPhysicalDeviceCooperativeVectorPropertiesEXT args;
+
+    bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
+
+    for (auto consumer : GetConsumers())
+    {
+        consumer->Process_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(call_info, args);
+    }
+
+    return bytes_read;
+}
+
 size_t VulkanDecoder::Decode_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(const ApiCallInfo& call_info, const uint8_t* parameter_buffer, size_t buffer_size)
 {
     size_t bytes_read = 0;
@@ -13072,6 +13091,24 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(co
     return bytes_read;
 }
 
+size_t VulkanDecoder::Decode_vkConvertCooperativeVectorMatrixEXT(const ApiCallInfo& call_info, const uint8_t* parameter_buffer, size_t buffer_size)
+{
+    size_t bytes_read = 0;
+
+    args::ConvertCooperativeVectorMatrixEXT args;
+
+    bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
+
+    for (auto consumer : GetConsumers())
+    {
+        consumer->Process_vkConvertCooperativeVectorMatrixEXT(call_info, args);
+    }
+
+    return bytes_read;
+}
+
 size_t VulkanDecoder::Decode_vkConvertCooperativeVectorMatrixNV(const ApiCallInfo& call_info, const uint8_t* parameter_buffer, size_t buffer_size)
 {
     size_t bytes_read = 0;
@@ -13085,6 +13122,24 @@ size_t VulkanDecoder::Decode_vkConvertCooperativeVectorMatrixNV(const ApiCallInf
     for (auto consumer : GetConsumers())
     {
         consumer->Process_vkConvertCooperativeVectorMatrixNV(call_info, args);
+    }
+
+    return bytes_read;
+}
+
+size_t VulkanDecoder::Decode_vkCmdConvertCooperativeVectorMatrixEXT(const ApiCallInfo& call_info, const uint8_t* parameter_buffer, size_t buffer_size)
+{
+    size_t bytes_read = 0;
+
+    args::CmdConvertCooperativeVectorMatrixEXT args;
+
+    bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
+    bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.infoCount);
+    bytes_read += args.pInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+
+    for (auto consumer : GetConsumers())
+    {
+        consumer->Process_vkCmdConvertCooperativeVectorMatrixEXT(call_info, args);
     }
 
     return bytes_read;
@@ -16421,11 +16476,20 @@ void VulkanDecoder::DecodeFunctionCall(format::ApiCallId             call_id,
     case format::ApiCallId::ApiCall_vkGetDynamicRenderingTilePropertiesQCOM:
         Decode_vkGetDynamicRenderingTilePropertiesQCOM(call_info, parameter_buffer, buffer_size);
         break;
+    case format::ApiCallId::ApiCall_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT:
+        Decode_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(call_info, parameter_buffer, buffer_size);
+        break;
     case format::ApiCallId::ApiCall_vkGetPhysicalDeviceCooperativeVectorPropertiesNV:
         Decode_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(call_info, parameter_buffer, buffer_size);
         break;
+    case format::ApiCallId::ApiCall_vkConvertCooperativeVectorMatrixEXT:
+        Decode_vkConvertCooperativeVectorMatrixEXT(call_info, parameter_buffer, buffer_size);
+        break;
     case format::ApiCallId::ApiCall_vkConvertCooperativeVectorMatrixNV:
         Decode_vkConvertCooperativeVectorMatrixNV(call_info, parameter_buffer, buffer_size);
+        break;
+    case format::ApiCallId::ApiCall_vkCmdConvertCooperativeVectorMatrixEXT:
+        Decode_vkCmdConvertCooperativeVectorMatrixEXT(call_info, parameter_buffer, buffer_size);
         break;
     case format::ApiCallId::ApiCall_vkCmdConvertCooperativeVectorMatrixNV:
         Decode_vkCmdConvertCooperativeVectorMatrixNV(call_info, parameter_buffer, buffer_size);

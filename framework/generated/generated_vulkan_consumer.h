@@ -2833,13 +2833,25 @@ class VulkanConsumer : public VulkanConsumerBase
         const ApiCallInfo&                          call_info,
         args::GetDynamicRenderingTilePropertiesQCOM& args) {}
 
+    virtual void Process_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(
+        const ApiCallInfo&                          call_info,
+        args::GetPhysicalDeviceCooperativeVectorPropertiesEXT& args) {}
+
     virtual void Process_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(
         const ApiCallInfo&                          call_info,
         args::GetPhysicalDeviceCooperativeVectorPropertiesNV& args) {}
 
+    virtual void Process_vkConvertCooperativeVectorMatrixEXT(
+        const ApiCallInfo&                          call_info,
+        args::ConvertCooperativeVectorMatrixEXT&    args) {}
+
     virtual void Process_vkConvertCooperativeVectorMatrixNV(
         const ApiCallInfo&                          call_info,
         args::ConvertCooperativeVectorMatrixNV&     args) {}
+
+    virtual void Process_vkCmdConvertCooperativeVectorMatrixEXT(
+        const ApiCallInfo&                          call_info,
+        args::CmdConvertCooperativeVectorMatrixEXT& args) {}
 
     virtual void Process_vkCmdConvertCooperativeVectorMatrixNV(
         const ApiCallInfo&                          call_info,
@@ -7275,14 +7287,32 @@ class VulkanConsumer : public VulkanConsumerBase
 
     void Process(
         const ApiCallInfo&                          call_info,
+        args::GetPhysicalDeviceCooperativeVectorPropertiesEXT& args) {
+        Process_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(call_info, args);
+    }
+
+    void Process(
+        const ApiCallInfo&                          call_info,
         args::GetPhysicalDeviceCooperativeVectorPropertiesNV& args) {
         Process_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(call_info, args);
     }
 
     void Process(
         const ApiCallInfo&                          call_info,
+        args::ConvertCooperativeVectorMatrixEXT&    args) {
+        Process_vkConvertCooperativeVectorMatrixEXT(call_info, args);
+    }
+
+    void Process(
+        const ApiCallInfo&                          call_info,
         args::ConvertCooperativeVectorMatrixNV&     args) {
         Process_vkConvertCooperativeVectorMatrixNV(call_info, args);
+    }
+
+    void Process(
+        const ApiCallInfo&                          call_info,
+        args::CmdConvertCooperativeVectorMatrixEXT& args) {
+        Process_vkCmdConvertCooperativeVectorMatrixEXT(call_info, args);
     }
 
     void Process(
