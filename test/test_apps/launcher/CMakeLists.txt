@@ -58,6 +58,10 @@ set(GFXRECON_TEST_LAUNCHER_LINK_LIBRARIES
     gfxrecon-testapp-dispatch-big-buffers
     gfxrecon-testapp-secondary-dispatch-twice
     gfxrecon-testapp-secondary-draw-twice
+    gfxrecon-testapp-secondary-transfer-twice
+    gfxrecon-testapp-secondary-transfer-images-twice
+    gfxrecon-testapp-secondary-mixed-twice
+    gfxrecon-testapp-secondary-as-rebuild-twice
 )
 
 if(CMAKE_SYSTEM_NAME MATCHES "Linux|BSD|GNU")

@@ -1418,14 +1418,8 @@ void VulkanReplayConsumerBase::ProcessInitImageCommand(format::HandleId         
 
             if (options_.dumping_resources)
             {
-                VkCommandBuffer command_buffer = VK_NULL_HANDLE;
-                if (!copy_regions.empty())
-                {
-                    initializer->BeginCommandBuffer(image_info->queue_family_index, &command_buffer);
-                }
-
                 resource_dumper_->ProcessInitImageCommand(
-                    command_buffer, block_index_, device_id, image_id, data_size, aspect, layout, level_sizes, data);
+                    block_index_, device_id, image_id, data_size, aspect, layout, level_sizes, data);
             }
         }
     }
@@ -7682,7 +7676,7 @@ VulkanReplayConsumerBase::OverrideCreateImage(PFN_vkCreateImage                 
             image_info->queue_family_index = 0;
         }
 
-        image_info->external_format = has_external_format;
+        image_info->external_format  = has_external_format;
         image_info->heap_create_info = std::move(heap_create_info);
 
         image_info->external_memory_android =
@@ -11019,7 +11013,7 @@ void VulkanReplayConsumerBase::OverrideCmdCopyAccelerationStructureKHR(
         const auto* info_meta = pInfo->GetMetaStructPointer();
         const auto* src       = object_info_table_->GetVkAccelerationStructureKHRInfo(info_meta->src);
         const auto* dst       = object_info_table_->GetVkAccelerationStructureKHRInfo(info_meta->dst);
-        resource_dumper_->HandleCmdCopyAccelerationStructureKHR(
+        resource_dumper_->OverrideCmdCopyAccelerationStructureKHR(
             GetInjectedDeviceCalls(device_info->handle), command_buffer_info, src, dst);
     }
 
@@ -14092,7 +14086,7 @@ void VulkanReplayConsumerBase::ProcessVulkanCopyAccelerationStructuresCommand(
             {
                 const auto* src = object_info_table_->GetVkAccelerationStructureKHRInfo(info_meta->src);
                 const auto* dst = object_info_table_->GetVkAccelerationStructureKHRInfo(info_meta->dst);
-                resource_dumper_->HandleCmdCopyAccelerationStructureKHR(
+                resource_dumper_->OverrideCmdCopyAccelerationStructureKHR(
                     GetInjectedDeviceCalls(device_info->handle), nullptr, src, dst);
             }
         }
@@ -14146,8 +14140,7 @@ void VulkanReplayConsumerBase::ProcessVulkanBuildAccelerationStructuresCommand(
                                                                           VK_NULL_HANDLE,
                                                                           info_count,
                                                                           pInfos,
-                                                                          ppRangeInfos,
-                                                                          false);
+                                                                          ppRangeInfos);
         }
     }
 }

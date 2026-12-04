@@ -31,9 +31,11 @@
 #include "graphics/vulkan_injected_calls.h"
 #include "util/defines.h"
 
+#include <memory>
 #include <variant>
 #include <unordered_map>
 #include <utility>
+#include <vector>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
@@ -107,14 +109,20 @@ struct AccelerationStructureDumpResourcesContext
     } serialized_data;
 
     // Clones buffers used as inputs in vkCmdBuildAccelerationStructuresKHR command.
-    VkResult CloneBuildAccelerationStructuresInputBuffers(VkCommandBuffer original_command_buffer,
+    //
+    // The clones are created once and the commands that fill them are recorded into every command buffer of
+    // command_buffers: a command buffer that is dumped is executed through its clones, never as it was recorded, so
+    // the copies must be in each stream that can run the build. When command_buffers is empty (the meta commands of
+    // the state setup section have no command buffer) a temporary command buffer is used, and submitted before
+    // returning.
+    VkResult CloneBuildAccelerationStructuresInputBuffers(const std::vector<VkCommandBuffer>& command_buffers,
                                                           const VkAccelerationStructureBuildGeometryInfoKHR& build_info,
                                                           const VkAccelerationStructureBuildRangeInfoKHR* range_infos,
                                                           bool dump_as_build_input_buffers,
                                                           bool after_address_replacer);
 
-    // Clones input buffers from src_context
-    VkResult CloneBuildAccelerationStructuresInputBuffers(VkCommandBuffer original_command_buffer,
+    // Clones input buffers from src_context. command_buffers as above.
+    VkResult CloneBuildAccelerationStructuresInputBuffers(const std::vector<VkCommandBuffer>& command_buffers,
                                                           const AccelerationStructureDumpResourcesContext& src_context,
                                                           bool dump_as_build_input_buffers);
 

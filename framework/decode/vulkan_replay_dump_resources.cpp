@@ -118,18 +118,25 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
         active_delegate_->Open();
     }
 
-    // The windows are the only execution of a command buffer that draw calls, dispatches or trace rays are dumped
-    // from, and every dumped command of it is a slot. The dumping contexts own the slots of their commands.
+    // The windows are the only execution of a command buffer that draw calls, dispatches, trace rays or transfer
+    // commands are dumped from, and every dumped command of it is a slot. The dumping contexts own the slots of their
+    // commands.
     const auto create_windows = [&](const CommandIndices* draw_indices,
                                     const CommandIndices* dispatch_indices,
                                     const CommandIndices* trace_rays_indices,
+                                    const CommandIndices* transfer_indices,
                                     size_t                dump_args_row,
                                     decode::Index         bcb_index,
                                     decode::Index         qs_index) {
         const auto* renderpass_indices =
             dump_args_row < options.RenderPass_Indices.size() ? &options.RenderPass_Indices[dump_args_row] : nullptr;
-        const auto& windows = std::make_shared<DumpingContextWindows>(
-            draw_indices, dispatch_indices, trace_rays_indices, renderpass_indices, *object_info_table, options);
+        const auto& windows = std::make_shared<DumpingContextWindows>(draw_indices,
+                                                                      dispatch_indices,
+                                                                      trace_rays_indices,
+                                                                      transfer_indices,
+                                                                      renderpass_indices,
+                                                                      *object_info_table,
+                                                                      options);
         dumping_context_windows_.emplace(std::make_pair(bcb_index, qs_index), windows);
         return windows;
     };
@@ -168,6 +175,22 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
             dispatch_ray_contexts_.emplace(std::make_pair(bcb_index, qs_index), dr_context);
         };
 
+    const auto create_transfer_context =
+        [&](const std::shared_ptr<DumpingContextWindows>& windows, decode::Index bcb_index, decode::Index qs_index) {
+            auto transfer_context = std::make_shared<TransferDumpingContext>(windows,
+                                                                             bcb_index,
+                                                                             qs_index,
+                                                                             *object_info_table_,
+                                                                             options,
+                                                                             *active_delegate_,
+                                                                             compressor_.get(),
+                                                                             acceleration_structures_context_,
+                                                                             replaced_acceleration_structures_context_,
+                                                                             device_contexts);
+            windows->SetSlotOwner(WindowSlot::Kind::kTransfer, transfer_context);
+            transfer_contexts_.emplace(std::make_pair(bcb_index, qs_index), transfer_context);
+        };
+
     for (size_t i = 0; i < BeginCommandBufferQueueSubmit_Indices_.size(); ++i)
     {
         const decode::Index qs_index  = BeginCommandBufferQueueSubmit_Indices_[i].second;
@@ -186,10 +209,19 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
                 ? &options.TraceRays_Indices[i]
                 : nullptr;
 
-        if (has_draw || has_dispatch)
+        // Zero BeginCommandBuffer and QueueSubmit indices indicates that there is request to dump transfer commands
+        // from the state setup section.
+        const bool state_setup = !qs_index && !bcb_index;
+
+        // The transfer commands of a command buffer are slots of its windows, like every other dumped command. The
+        // meta commands of the state setup section are not recorded in a command buffer, so they have no windows.
+        const CommandIndices* transfer_indices =
+            (has_transfer && !state_setup) ? &options.Transfer_Indices[i] : nullptr;
+
+        if (has_draw || has_dispatch || transfer_indices != nullptr)
         {
-            const std::shared_ptr<DumpingContextWindows> windows =
-                create_windows(draw_indices, dispatch_indices, trace_rays_indices, i, bcb_index, qs_index);
+            const std::shared_ptr<DumpingContextWindows> windows = create_windows(
+                draw_indices, dispatch_indices, trace_rays_indices, transfer_indices, i, bcb_index, qs_index);
 
             if (has_draw)
             {
@@ -200,30 +232,30 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
             {
                 create_dispatch_trace_rays_context(windows, bcb_index, qs_index);
             }
+
+            if (transfer_indices != nullptr)
+            {
+                create_transfer_context(windows, bcb_index, qs_index);
+            }
         }
 
-        if (has_transfer)
+        if (has_transfer && state_setup)
         {
-            transfer_contexts_.emplace(
-                std::piecewise_construct,
-                std::forward_as_tuple(bcb_index, qs_index),
-                std::forward_as_tuple(std::make_unique<TransferDumpingContext>(&options.Transfer_Indices[i],
-                                                                               bcb_index,
-                                                                               qs_index,
-                                                                               *object_info_table_,
-                                                                               instance_tables,
-                                                                               device_tables,
-                                                                               options,
-                                                                               *active_delegate_,
-                                                                               device_contexts,
-                                                                               acceleration_structures_context_,
-                                                                               compressor_.get())));
+            // The meta commands of the state setup section are not recorded in a command buffer
+            state_setup_transfer_context_ =
+                std::make_unique<StateSetupTransferDumpingContext>(&options.Transfer_Indices[i],
+                                                                   *object_info_table_,
+                                                                   instance_tables,
+                                                                   device_tables,
+                                                                   options,
+                                                                   *active_delegate_,
+                                                                   device_contexts,
+                                                                   acceleration_structures_context_,
+                                                                   compressor_.get());
         }
 
-        if (!qs_index && !bcb_index)
+        if (state_setup)
         {
-            // Zero BeginCommandBuffer and QueueSubmit indices indicates that there is request to dump transfer commands
-            // from the state setup section.
             active_contexts_ = 1;
         }
     }
@@ -273,7 +305,7 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
                 // that primary will not have windows created. Create them now.
                 if (primary_windows == nullptr)
                 {
-                    primary_windows = create_windows(nullptr, nullptr, nullptr, i, bcb_index, qs_index);
+                    primary_windows = create_windows(nullptr, nullptr, nullptr, nullptr, i, bcb_index, qs_index);
                 }
 
                 // The slots of the secondary become slots of the primary, which is the one submitted and dumped. So
@@ -289,6 +321,12 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
                     !primary_windows->HasSlotOwner(WindowSlot::Kind::kDispatch))
                 {
                     create_dispatch_trace_rays_context(primary_windows, bcb_index, qs_index);
+                }
+
+                if (secondary_windows->HasSlotOwner(WindowSlot::Kind::kTransfer) &&
+                    !primary_windows->HasSlotOwner(WindowSlot::Kind::kTransfer))
+                {
+                    create_transfer_context(primary_windows, bcb_index, qs_index);
                 }
 
                 primary_windows->AssignSecondary(execute_commands_index, secondary_windows);
@@ -348,10 +386,13 @@ void VulkanReplayDumpResourcesBase::Release()
     }
     draw_call_contexts_.clear();
     dispatch_ray_contexts_.clear();
+    transfer_contexts_.clear();
     dumping_context_windows_.clear();
+    state_setup_transfer_context_.reset();
     cb_bcb_map_.clear();
     BeginCommandBufferQueueSubmit_Indices_.clear();
 
+    replaced_acceleration_structures_context_.clear();
     acceleration_structures_context_.clear();
 }
 
@@ -464,35 +505,31 @@ VulkanReplayDumpResourcesBase::FindDispatchTraceRaysContexts(VkCommandBuffer ori
 }
 
 std::vector<std::shared_ptr<TransferDumpingContext>>
-VulkanReplayDumpResourcesBase::FindTransferContextCmdIndex(uint64_t cmd_index)
+VulkanReplayDumpResourcesBase::FindTransferContexts(VkCommandBuffer original_command_buffer)
 {
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts;
-    for (auto& transf_context : transfer_contexts_)
+    const auto begin_entry = cb_bcb_map_.find(original_command_buffer);
+    if (begin_entry == cb_bcb_map_.end())
     {
-        const CommandIndices& cmd_indices = transf_context.second->GetCommandIndices();
-        if (std::find(cmd_indices.begin(), cmd_indices.end(), cmd_index) != cmd_indices.end())
-        {
-            transf_contexts.push_back(transf_context.second);
-        }
+        return {};
     }
 
-    return transf_contexts;
+    return FindTransferContexts(begin_entry->second);
 }
 
-std::vector<std::shared_ptr<const TransferDumpingContext>>
-VulkanReplayDumpResourcesBase::FindTransferContextBcbIndex(uint64_t bcb_index) const
+std::vector<std::shared_ptr<TransferDumpingContext>>
+VulkanReplayDumpResourcesBase::FindTransferContexts(uint64_t bcb_id)
 {
-    std::vector<std::shared_ptr<const TransferDumpingContext>> transf_contexts;
+    std::vector<std::shared_ptr<TransferDumpingContext>> contexts;
 
-    for (auto& transf_context : transfer_contexts_)
+    for (auto it = transfer_contexts_.begin(); it != transfer_contexts_.end(); ++it)
     {
-        if (transf_context.first.first == bcb_index)
+        if (it->first.first == bcb_id)
         {
-            transf_contexts.push_back(transf_context.second);
+            contexts.push_back(it->second);
         }
     }
 
-    return transf_contexts;
+    return contexts;
 }
 
 template <typename MapOfContexts>
@@ -575,8 +612,17 @@ VkResult VulkanReplayDumpResourcesBase::BeginCommandBuffer(uint64_t             
         }
     }
 
-    const std::vector<std::shared_ptr<const TransferDumpingContext>> transf_contexts =
-        FindTransferContextBcbIndex(bcb_index);
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(bcb_index);
+    for (const auto& transf_context : transf_contexts)
+    {
+        VkResult res = transf_context->BeginCommandBuffer(original_command_buffer_info, device_table, inst_table);
+        if (res != VK_SUCCESS)
+        {
+            GFXRECON_LOG_ERROR("Beginning command buffer for dumping transfer commands failed (%s).",
+                               util::ToString<VkResult>(res).c_str())
+            return res;
+        }
+    }
 
     if (!windows_contexts.empty() || !transf_contexts.empty())
     {
@@ -1864,8 +1910,6 @@ VkResult VulkanReplayDumpResourcesBase::QueueSubmit2(std::span<const VkSubmitInf
         return _res_;                                                                                               \
     }
 
-    std::map<std::pair<Index, Index>, std::shared_ptr<TransferDumpingContext>> transfer_contexts;
-
     const VulkanDeviceInfo* device_info = object_info_table_->GetVkDeviceInfo(queue_info->parent_id);
     GFXRECON_ASSERT(device_info != nullptr);
 
@@ -1895,96 +1939,59 @@ VkResult VulkanReplayDumpResourcesBase::QueueSubmit2(std::span<const VkSubmitInf
             const bool            last_cmd_buf   = (cb == submit_infos[si].commandBufferInfoCount - 1);
             const VkCommandBuffer command_buffer = submit_infos[si].pCommandBufferInfos[cb].commandBuffer;
 
-            // The command_buffer (primary) is not marked for dumping
-            if (cb_bcb_map_.find(command_buffer) == cb_bcb_map_.end())
+            // Each command buffer executes exactly once. The windows run every command of the original, so the
+            // original itself is submitted only when no windows stand in for it in this queue submit: it is not
+            // marked for dumping, or it is marked for another queue submit.
+            const auto& windows = FindDumpingContextWindows(command_buffer, qs_index);
+            if (windows == nullptr)
             {
                 submit_cbs.push_back(VkCommandBufferSubmitInfo{
                     VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO, nullptr, command_buffer, 0 });
-
-                // Look for transfer contexts from secondaries. This case can happen when command_buffer is a primary
-                // which is not marked for dumping but contains vkCmdExecuteCommands with secondaries that are marked to
-                // dump transfer
-                for (auto& [bcb_qs_pair, transf_context] : transfer_contexts_)
-                {
-                    if (bcb_qs_pair.second == qs_index)
-                    {
-                        transfer_contexts.emplace(std::make_pair(static_cast<Index>(si), static_cast<Index>(cb)),
-                                                  transf_context);
-                    }
-                }
+                continue;
             }
-            else
+
+            // The windows are submitted one after the other and the dumping context that owns the slot of each one
+            // dumps it. Submit previous command buffers from this VkSubmitInfo before running the windows.
+            if (!submit_cbs.empty())
             {
-                // Look for transfer contexts (both primary and secondary) submitted in this queue submission.
-                bool has_transfer = false;
-                for (auto& [bcb_qs_pair, transf_context] : transfer_contexts_)
+                modified_submit_info.commandBufferInfoCount = static_cast<uint32_t>(submit_cbs.size());
+                modified_submit_info.pCommandBufferInfos    = submit_cbs.data();
+                res                                         = SubmitInfo2OnQueue(device_table,
+                                         device_info->version_extension_info,
+                                         queue_info->handle,
+                                         modified_submit_info,
+                                         submission_fence.handle);
+                CHECK_VK_ERROR(res, "QueueSubmit")
+
+                // The fence might be reused. Wait and reset
+                res = submission_fence.Wait();
+                CHECK_VK_ERROR(res, "WaitForFences")
+
+                // If there's nothing else to submit then don't reset the fence in case this is the fence provided
+                // in the original QueueSubmit and the application will do a wait on the fence after the submit
+                if (!last_submit_info || (last_submit_info && !last_cmd_buf))
                 {
-                    if (bcb_qs_pair.second == qs_index)
-                    {
-                        transfer_contexts.emplace(std::make_pair(static_cast<Index>(si), static_cast<Index>(cb)),
-                                                  transf_context);
-                        has_transfer = true;
-                    }
+                    res = submission_fence.Reset();
+                    CHECK_VK_ERROR(res, "ResetFences")
                 }
 
-                // Each command buffer executes exactly once. The windows run every command of the original,
-                // transfer snapshots included, so the original itself is submitted only when no windows stand in
-                // for it.
-                const auto& windows = FindDumpingContextWindows(command_buffer, qs_index);
-                if (has_transfer && windows == nullptr)
-                {
-                    submit_cbs.push_back(VkCommandBufferSubmitInfo{
-                        VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO, nullptr, command_buffer, 0 });
-                }
-
-                // Handle draw, dispatch and trace rays commands: the windows are submitted one after the other and
-                // the dumping context that owns the slot of each one dumps it
-                if (windows != nullptr)
-                {
-                    // Submit previous command buffers from this VkSubmitInfo before running the windows
-                    if (!submit_cbs.empty())
-                    {
-                        modified_submit_info.commandBufferInfoCount = static_cast<uint32_t>(submit_cbs.size());
-                        modified_submit_info.pCommandBufferInfos    = submit_cbs.data();
-                        res                                         = SubmitInfo2OnQueue(device_table,
-                                                 device_info->version_extension_info,
-                                                 queue_info->handle,
-                                                 modified_submit_info,
-                                                 submission_fence.handle);
-                        CHECK_VK_ERROR(res, "QueueSubmit")
-
-                        // The fence might be reused. Wait and reset
-                        res = submission_fence.Wait();
-                        CHECK_VK_ERROR(res, "WaitForFences")
-
-                        // If there's nothing else to submit then don't reset the fence in case this is the fence
-                        // provided in the original QueueSubmit and the application will do a wait on the fence after
-                        // the submit
-                        if (!last_submit_info || (last_submit_info && !last_cmd_buf))
-                        {
-                            res = submission_fence.Reset();
-                            CHECK_VK_ERROR(res, "ResetFences")
-                        }
-
-                        // The semaphores have been used up by the submission. Don't use them again.
-                        modified_submit_info.waitSemaphoreInfoCount   = 0;
-                        modified_submit_info.pWaitSemaphoreInfos      = nullptr;
-                        modified_submit_info.signalSemaphoreInfoCount = 0;
-                        modified_submit_info.pSignalSemaphoreInfos    = nullptr;
-                        submit_cbs.clear();
-                    }
-
-                    res = windows->SubmitAndDump(
-                        queue_info->handle, modified_submit_info, static_cast<Index>(si), static_cast<Index>(cb));
-                    CHECK_VK_ERROR(res, "SubmitAndDump")
-
-                    // The semaphores have been used up by the submission. Don't use them again.
-                    modified_submit_info.waitSemaphoreInfoCount   = 0;
-                    modified_submit_info.pWaitSemaphoreInfos      = nullptr;
-                    modified_submit_info.signalSemaphoreInfoCount = 0;
-                    modified_submit_info.pSignalSemaphoreInfos    = nullptr;
-                }
+                // The semaphores have been used up by the submission. Don't use them again.
+                modified_submit_info.waitSemaphoreInfoCount   = 0;
+                modified_submit_info.pWaitSemaphoreInfos      = nullptr;
+                modified_submit_info.signalSemaphoreInfoCount = 0;
+                modified_submit_info.pSignalSemaphoreInfos    = nullptr;
+                submit_cbs.clear();
             }
+
+            res = windows->SubmitAndDump(
+                queue_info->handle, modified_submit_info, static_cast<Index>(si), static_cast<Index>(cb));
+            CHECK_VK_ERROR(res, "SubmitAndDump")
+
+            // The semaphores have been used up by the submission. Don't use them again.
+            modified_submit_info.waitSemaphoreInfoCount   = 0;
+            modified_submit_info.pWaitSemaphoreInfos      = nullptr;
+            modified_submit_info.signalSemaphoreInfoCount = 0;
+            modified_submit_info.pSignalSemaphoreInfos    = nullptr;
         }
 
         // clones 'may' have contained all the work already.
@@ -2007,12 +2014,6 @@ VkResult VulkanReplayDumpResourcesBase::QueueSubmit2(std::span<const VkSubmitInf
 
             submit_cbs.clear();
         }
-    }
-
-    for (auto& [pair, transfer_context] : transfer_contexts)
-    {
-        VkResult res = transfer_context->DumpTransferCommands(pair.first, pair.second);
-        CHECK_VK_ERROR(res, "DumpTransferCommands")
     }
 
     if (!output_json_per_command)
@@ -2060,6 +2061,13 @@ void VulkanReplayDumpResourcesBase::ResetCommandBuffer(VkCommandBuffer original_
     for (auto dr_context : dr_contexts)
     {
         dr_context->Release();
+    }
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts =
+        FindTransferContexts(original_command_buffer);
+    for (const auto& transf_context : transf_contexts)
+    {
+        transf_context->Release();
     }
 }
 
@@ -2200,6 +2208,24 @@ void VulkanReplayDumpResourcesBase::OverrideCmdExecuteCommands(const ApiCallInfo
     const std::vector<std::shared_ptr<DumpingContextWindows>> primary_windows_contexts =
         FindDumpingContextWindows(commandBuffer);
 
+    // The commands of a secondary are dumped through the windows of the primary that executes it, at a
+    // vkCmdExecuteCommands listed in the request. Windows that no primary was assigned are never run: this command
+    // buffer executes the original as it was recorded, and nothing is dumped from it.
+    for (uint32_t i = 0; i < commandBufferCount; ++i)
+    {
+        for (const auto& secondary_windows : FindDumpingContextWindows(pCommandBuffers[i]))
+        {
+            if (secondary_windows->IsPrimary())
+            {
+                GFXRECON_LOG_ERROR("Dump resources: commands are requested from a command buffer that is executed "
+                                   "as a secondary by the vkCmdExecuteCommands with block index %" PRIu64
+                                   ", but the request does not list that vkCmdExecuteCommands under the primary "
+                                   "command buffer. They will not be dumped.",
+                                   call_info.index);
+            }
+        }
+    }
+
     for (auto primary_windows : primary_windows_contexts)
     {
         CommandBufferIterator primary_first, primary_last;
@@ -2207,6 +2233,16 @@ void VulkanReplayDumpResourcesBase::OverrideCmdExecuteCommands(const ApiCallInfo
 
         std::vector<std::shared_ptr<DumpingContextWindows>> secondaries_to_execute =
             primary_windows->SecondariesToExecute(call_info.index);
+
+        // The windows of the secondaries run in the primary's windows of the slots that were merged for this
+        // vkCmdExecuteCommands. When a command requested before it was never replayed, the primary is still at the
+        // window of that command, which stays open until the command buffer ends, and nothing more is dumped from
+        // this command buffer (see DumpingContextWindows::EndCommandBuffer). The secondaries are plain work then.
+        if (!secondaries_to_execute.empty() && !primary_windows->IsNextSlotOfExecuteCommands(call_info.index))
+        {
+            secondaries_to_execute.clear();
+        }
+
         if (!secondaries_to_execute.empty())
         {
             // Reorder this primary's slots to follow the pCommandBuffers order in
@@ -2303,6 +2339,8 @@ void VulkanReplayDumpResourcesBase::OverrideCmdExecuteCommands(const ApiCallInfo
     }
 }
 
+// Handles population of acceleration_structures_context_ map. For each AS that is build an entry in that map is
+// created and the input buffers are cloned
 void VulkanReplayDumpResourcesBase::OverrideCmdBuildAccelerationStructuresKHR(
     const VulkanCommandBufferInfo*                                             original_command_buffer,
     const graphics::VulkanInjectedDeviceCalls&                                 device_table,
@@ -2314,6 +2352,10 @@ void VulkanReplayDumpResourcesBase::OverrideCmdBuildAccelerationStructuresKHR(
     const auto*                                            p_infos      = pInfos->GetPointer();
     const VkAccelerationStructureBuildRangeInfoKHR* const* range_infos  = ppBuildRangeInfos->GetPointer();
 
+    const std::vector<VkCommandBuffer> command_buffers = AllExecutionsOfCommandBuffer(original_command_buffer);
+
+    replaced_acceleration_structures_context_.clear();
+
     for (uint32_t i = 0; i < infoCount; ++i)
     {
         const auto* dst_as =
@@ -2321,6 +2363,9 @@ void VulkanReplayDumpResourcesBase::OverrideCmdBuildAccelerationStructuresKHR(
         GFXRECON_ASSERT(dst_as != nullptr);
 
         auto entry = acceleration_structures_context_.find(dst_as);
+        KeepReplacedAccelerationStructureContext(
+            dst_as, entry != acceleration_structures_context_.end() ? entry->second : nullptr);
+
         if (entry != acceleration_structures_context_.end())
         {
             // Call destructor to release any resources
@@ -2333,11 +2378,7 @@ void VulkanReplayDumpResourcesBase::OverrideCmdBuildAccelerationStructuresKHR(
                                                          dst_as, device_table, *object_info_table_, device_contexts_));
 
         VkResult res = new_entry.first->second->CloneBuildAccelerationStructuresInputBuffers(
-            (original_command_buffer != nullptr) ? original_command_buffer->handle : VK_NULL_HANDLE,
-            p_infos[i],
-            range_infos[i],
-            dump_as_build_input_buffers_,
-            false);
+            command_buffers, p_infos[i], range_infos[i], dump_as_build_input_buffers_, false);
         if (res != VK_SUCCESS)
         {
             return;
@@ -2345,7 +2386,7 @@ void VulkanReplayDumpResourcesBase::OverrideCmdBuildAccelerationStructuresKHR(
     }
 }
 
-void VulkanReplayDumpResourcesBase::HandleCmdCopyAccelerationStructureKHR(
+void VulkanReplayDumpResourcesBase::OverrideCmdCopyAccelerationStructureKHR(
     const graphics::VulkanInjectedDeviceCalls& device_table,
     const VulkanCommandBufferInfo*             original_command_buffer,
     const VulkanAccelerationStructureKHRInfo*  src,
@@ -2354,6 +2395,8 @@ void VulkanReplayDumpResourcesBase::HandleCmdCopyAccelerationStructureKHR(
     GFXRECON_ASSERT(src != nullptr);
     GFXRECON_ASSERT(dst != nullptr);
 
+    replaced_acceleration_structures_context_.clear();
+
     const auto src_context_entry = acceleration_structures_context_.find(src);
     if (src_context_entry == acceleration_structures_context_.end())
     {
@@ -2361,6 +2404,9 @@ void VulkanReplayDumpResourcesBase::HandleCmdCopyAccelerationStructureKHR(
     }
 
     const auto dst_context_entry = acceleration_structures_context_.find(dst);
+    KeepReplacedAccelerationStructureContext(
+        dst, dst_context_entry != acceleration_structures_context_.end() ? dst_context_entry->second : nullptr);
+
     if (dst_context_entry != acceleration_structures_context_.end())
     {
         acceleration_structures_context_.erase(dst_context_entry);
@@ -2371,9 +2417,44 @@ void VulkanReplayDumpResourcesBase::HandleCmdCopyAccelerationStructureKHR(
                                                  std::make_shared<AccelerationStructureDumpResourcesContext>(
                                                      dst, device_table, *object_info_table_, device_contexts_));
     new_entry.first->second->CloneBuildAccelerationStructuresInputBuffers(
-        (original_command_buffer != nullptr) ? original_command_buffer->handle : VK_NULL_HANDLE,
+        AllExecutionsOfCommandBuffer(original_command_buffer),
         *src_context_entry->second,
         dump_as_build_input_buffers_);
+}
+
+void VulkanReplayDumpResourcesBase::KeepReplacedAccelerationStructureContext(
+    const VulkanAccelerationStructureKHRInfo*                         as_info,
+    const std::shared_ptr<AccelerationStructureDumpResourcesContext>& replaced_context)
+{
+    // Only a transfer context dumping the command before it executes needs what the command replaces, and it is
+    // told about the command right after this, while the contexts are still recording
+    if (dump_resources_before_ && IsRecording())
+    {
+        replaced_acceleration_structures_context_[as_info] = replaced_context;
+    }
+}
+
+std::vector<VkCommandBuffer>
+VulkanReplayDumpResourcesBase::AllExecutionsOfCommandBuffer(const VulkanCommandBufferInfo* original_command_buffer)
+{
+    // The meta commands of the state setup section are not recorded in a command buffer
+    if (original_command_buffer == nullptr)
+    {
+        return {};
+    }
+
+    // A command buffer that is dumped from is executed through its windows and never as the application recorded it,
+    // so what is injected into the original alone would not run for those submissions. The original is still what
+    // runs in every queue submit it is not dumped from.
+    std::vector<VkCommandBuffer> command_buffers{ original_command_buffer->handle };
+    if (IsRecording())
+    {
+        const std::vector<VkCommandBuffer> work_command_buffers =
+            GetWorkCommandBuffers(original_command_buffer->handle);
+        command_buffers.insert(command_buffers.end(), work_command_buffers.begin(), work_command_buffers.end());
+    }
+
+    return command_buffers;
 }
 
 void VulkanReplayDumpResourcesBase::HandleDestroyAccelerationStructureKHR(
@@ -2392,15 +2473,13 @@ void VulkanReplayDumpResourcesBase::HandleDestroyAccelerationStructureKHR(
 void VulkanReplayDumpResourcesBase::ProcessInitBufferCommand(
     uint64_t cmd_index, format::HandleId device_id, format::HandleId buffer_id, uint64_t data_size, const uint8_t* data)
 {
-    std::shared_ptr<TransferDumpingContext> transf_context = FindContext(transfer_contexts_, 0, 0);
-    if (transf_context != nullptr)
+    if (state_setup_transfer_context_ != nullptr)
     {
-        transf_context->HandleInitBufferCommand(cmd_index, device_id, buffer_id, data_size, data);
+        state_setup_transfer_context_->HandleInitBufferCommand(cmd_index, device_id, buffer_id, data_size, data);
     }
 }
 
-void VulkanReplayDumpResourcesBase::ProcessInitImageCommand(VkCommandBuffer              command_buffer,
-                                                            uint64_t                     cmd_index,
+void VulkanReplayDumpResourcesBase::ProcessInitImageCommand(uint64_t                     cmd_index,
                                                             format::HandleId             device_id,
                                                             format::HandleId             image_id,
                                                             uint64_t                     data_size,
@@ -2409,18 +2488,18 @@ void VulkanReplayDumpResourcesBase::ProcessInitImageCommand(VkCommandBuffer     
                                                             const std::vector<uint64_t>& level_sizes,
                                                             const uint8_t*               data)
 {
-    std::shared_ptr<TransferDumpingContext> transf_context = FindContext(transfer_contexts_, 0, 0);
-    if (transf_context != nullptr)
+    // The image is read when the state setup section ends, so the data it is initialized with is not needed
+    GFXRECON_UNREFERENCED_PARAMETER(data_size);
+    GFXRECON_UNREFERENCED_PARAMETER(level_sizes);
+    GFXRECON_UNREFERENCED_PARAMETER(data);
+
+    if (state_setup_transfer_context_ != nullptr)
     {
-        transf_context->HandleInitImageCommand(command_buffer,
-                                               cmd_index,
-                                               device_id,
-                                               image_id,
-                                               data_size,
-                                               static_cast<VkImageAspectFlagBits>(aspect),
-                                               static_cast<VkImageLayout>(layout),
-                                               level_sizes,
-                                               data);
+        state_setup_transfer_context_->HandleInitImageCommand(cmd_index,
+                                                              device_id,
+                                                              image_id,
+                                                              static_cast<VkImageAspectFlagBits>(aspect),
+                                                              static_cast<VkImageLayout>(layout));
     }
 }
 
@@ -2430,34 +2509,23 @@ void VulkanReplayDumpResourcesBase::OverrideCmdCopyBuffer(const ApiCallInfo&    
                                                           const VulkanBufferInfo*                     srcBuffer,
                                                           const VulkanBufferInfo*                     dstBuffer,
                                                           uint32_t                                    regionCount,
-                                                          StructPointerDecoder<Decoded_VkBufferCopy>* pRegions,
-                                                          bool                                        before_command)
+                                                          StructPointerDecoder<Decoded_VkBufferCopy>* pRegions)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(),
-                 srcBuffer->handle,
-                 dstBuffer->handle,
-                 regionCount,
-                 pRegions->GetPointer());
-        }
+        transf_context->BeforeCopyBuffer(call_info.index, srcBuffer, dstBuffer, regionCount, pRegions->GetPointer());
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(commandBuffer, [&](VkCommandBuffer command_buffer) {
+        func(command_buffer, srcBuffer->handle, dstBuffer->handle, regionCount, pRegions->GetPointer());
+    });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdCopyBuffer(call_info,
-                                            TransferRecordingCommandBuffer(commandBuffer),
-                                            srcBuffer,
-                                            dstBuffer,
-                                            regionCount,
-                                            pRegions->GetPointer(),
-                                            before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2465,25 +2533,22 @@ void VulkanReplayDumpResourcesBase::OverrideCmdCopyBuffer2(
     const ApiCallInfo&                               call_info,
     PFN_vkCmdCopyBuffer2                             func,
     VkCommandBuffer                                  commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo,
-    bool                                             before_command)
+    StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(), pCopyBufferInfo->GetPointer());
-        }
+        transf_context->BeforeCopyBuffer2(call_info.index, pCopyBufferInfo);
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(
+        commandBuffer, [&](VkCommandBuffer command_buffer) { func(command_buffer, pCopyBufferInfo->GetPointer()); });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdCopyBuffer2(
-            call_info, TransferRecordingCommandBuffer(commandBuffer), pCopyBufferInfo, before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2491,25 +2556,22 @@ void VulkanReplayDumpResourcesBase::OverrideCmdCopyBuffer2KHR(
     const ApiCallInfo&                               call_info,
     PFN_vkCmdCopyBuffer2KHR                          func,
     VkCommandBuffer                                  commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo,
-    bool                                             before_command)
+    StructPointerDecoder<Decoded_VkCopyBufferInfo2>* pCopyBufferInfo)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(), pCopyBufferInfo->GetPointer());
-        }
+        transf_context->BeforeCopyBuffer2(call_info.index, pCopyBufferInfo);
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(
+        commandBuffer, [&](VkCommandBuffer command_buffer) { func(command_buffer, pCopyBufferInfo->GetPointer()); });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdCopyBuffer2(
-            call_info, TransferRecordingCommandBuffer(commandBuffer), pCopyBufferInfo, before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2521,36 +2583,24 @@ void VulkanReplayDumpResourcesBase::OverrideCmdCopyBufferToImage(
     const VulkanImageInfo*                           dstImage,
     VkImageLayout                                    dstImageLayout,
     uint32_t                                         regionCount,
-    StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions,
-    bool                                             before_command)
+    StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(),
-                 srcBuffer->handle,
-                 dstImage->handle,
-                 dstImageLayout,
-                 regionCount,
-                 pRegions->GetPointer());
-        }
+        transf_context->BeforeCopyBufferToImage(
+            call_info.index, srcBuffer, dstImage, dstImageLayout, regionCount, pRegions->GetPointer());
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(commandBuffer, [&](VkCommandBuffer command_buffer) {
+        func(command_buffer, srcBuffer->handle, dstImage->handle, dstImageLayout, regionCount, pRegions->GetPointer());
+    });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdCopyBufferToImage(call_info,
-                                                   TransferRecordingCommandBuffer(commandBuffer),
-                                                   srcBuffer,
-                                                   dstImage,
-                                                   dstImageLayout,
-                                                   regionCount,
-                                                   pRegions->GetPointer(),
-                                                   before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2558,25 +2608,23 @@ void VulkanReplayDumpResourcesBase::OverrideCmdCopyBufferToImage2(
     const ApiCallInfo&                                      call_info,
     PFN_vkCmdCopyBufferToImage2                             func,
     VkCommandBuffer                                         commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo,
-    bool                                                    before_command)
+    StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(), pCopyBufferToImageInfo->GetPointer());
-        }
+        transf_context->BeforeCopyBufferToImage2(call_info.index, pCopyBufferToImageInfo);
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(commandBuffer, [&](VkCommandBuffer command_buffer) {
+        func(command_buffer, pCopyBufferToImageInfo->GetPointer());
+    });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdCopyBufferToImage2(
-            call_info, TransferRecordingCommandBuffer(commandBuffer), pCopyBufferToImageInfo, before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2584,25 +2632,23 @@ void VulkanReplayDumpResourcesBase::OverrideCmdCopyBufferToImage2KHR(
     const ApiCallInfo&                                      call_info,
     PFN_vkCmdCopyBufferToImage2KHR                          func,
     VkCommandBuffer                                         commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo,
-    bool                                                    before_command)
+    StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2>* pCopyBufferToImageInfo)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(), pCopyBufferToImageInfo->GetPointer());
-        }
+        transf_context->BeforeCopyBufferToImage2(call_info.index, pCopyBufferToImageInfo);
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(commandBuffer, [&](VkCommandBuffer command_buffer) {
+        func(command_buffer, pCopyBufferToImageInfo->GetPointer());
+    });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdCopyBufferToImage2(
-            call_info, TransferRecordingCommandBuffer(commandBuffer), pCopyBufferToImageInfo, before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2614,38 +2660,30 @@ void VulkanReplayDumpResourcesBase::OverrideCmdCopyImage(const ApiCallInfo&     
                                                          const VulkanImageInfo*                     dstImage,
                                                          VkImageLayout                              dstImageLayout,
                                                          uint32_t                                   regionCount,
-                                                         StructPointerDecoder<Decoded_VkImageCopy>* pRegions,
-                                                         bool                                       before_command)
+                                                         StructPointerDecoder<Decoded_VkImageCopy>* pRegions)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(),
-                 srcImage->handle,
-                 srcImageLayout,
-                 dstImage->handle,
-                 dstImageLayout,
-                 regionCount,
-                 pRegions->GetPointer());
-        }
+        transf_context->BeforeCopyImage(
+            call_info.index, srcImage, srcImageLayout, dstImage, dstImageLayout, regionCount, pRegions->GetPointer());
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(commandBuffer, [&](VkCommandBuffer command_buffer) {
+        func(command_buffer,
+             srcImage->handle,
+             srcImageLayout,
+             dstImage->handle,
+             dstImageLayout,
+             regionCount,
+             pRegions->GetPointer());
+    });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdCopyImage(call_info,
-                                           TransferRecordingCommandBuffer(commandBuffer),
-                                           srcImage,
-                                           srcImageLayout,
-                                           dstImage,
-                                           dstImageLayout,
-                                           regionCount,
-                                           pRegions->GetPointer(),
-                                           before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2653,25 +2691,22 @@ void VulkanReplayDumpResourcesBase::OverrideCmdCopyImage2(
     const ApiCallInfo&                              call_info,
     PFN_vkCmdCopyImage2                             func,
     VkCommandBuffer                                 commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo,
-    bool                                            before_command)
+    StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(), pCopyImageInfo->GetPointer());
-        }
+        transf_context->BeforeCopyImage2(call_info.index, pCopyImageInfo);
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(
+        commandBuffer, [&](VkCommandBuffer command_buffer) { func(command_buffer, pCopyImageInfo->GetPointer()); });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdCopyImage2(
-            call_info, TransferRecordingCommandBuffer(commandBuffer), pCopyImageInfo, before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2679,25 +2714,22 @@ void VulkanReplayDumpResourcesBase::OverrideCmdCopyImage2KHR(
     const ApiCallInfo&                              call_info,
     PFN_vkCmdCopyImage2KHR                          func,
     VkCommandBuffer                                 commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo,
-    bool                                            before_command)
+    StructPointerDecoder<Decoded_VkCopyImageInfo2>* pCopyImageInfo)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(), pCopyImageInfo->GetPointer());
-        }
+        transf_context->BeforeCopyImage2(call_info.index, pCopyImageInfo);
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(
+        commandBuffer, [&](VkCommandBuffer command_buffer) { func(command_buffer, pCopyImageInfo->GetPointer()); });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdCopyImage2(
-            call_info, TransferRecordingCommandBuffer(commandBuffer), pCopyImageInfo, before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2709,36 +2741,24 @@ void VulkanReplayDumpResourcesBase::OverrideCmdCopyImageToBuffer(
     VkImageLayout                                    srcImageLayout,
     const VulkanBufferInfo*                          dstBuffer,
     uint32_t                                         regionCount,
-    StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions,
-    bool                                             before_command)
+    StructPointerDecoder<Decoded_VkBufferImageCopy>* pRegions)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(),
-                 srcImage->handle,
-                 srcImageLayout,
-                 dstBuffer->handle,
-                 regionCount,
-                 pRegions->GetPointer());
-        }
+        transf_context->BeforeCopyImageToBuffer(
+            call_info.index, srcImage, srcImageLayout, dstBuffer, regionCount, pRegions->GetPointer());
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(commandBuffer, [&](VkCommandBuffer command_buffer) {
+        func(command_buffer, srcImage->handle, srcImageLayout, dstBuffer->handle, regionCount, pRegions->GetPointer());
+    });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdCopyImageToBuffer(call_info,
-                                                   TransferRecordingCommandBuffer(commandBuffer),
-                                                   srcImage,
-                                                   srcImageLayout,
-                                                   dstBuffer,
-                                                   regionCount,
-                                                   pRegions->GetPointer(),
-                                                   before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2746,25 +2766,23 @@ void VulkanReplayDumpResourcesBase::OverrideCmdCopyImageToBuffer2(
     const ApiCallInfo&                                      call_info,
     PFN_vkCmdCopyImageToBuffer2                             func,
     VkCommandBuffer                                         commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo,
-    bool                                                    before_command)
+    StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(), pCopyImageToBufferInfo->GetPointer());
-        }
+        transf_context->BeforeCopyImageToBuffer2(call_info.index, pCopyImageToBufferInfo);
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(commandBuffer, [&](VkCommandBuffer command_buffer) {
+        func(command_buffer, pCopyImageToBufferInfo->GetPointer());
+    });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdCopyImageToBuffer2(
-            call_info, TransferRecordingCommandBuffer(commandBuffer), pCopyImageToBufferInfo, before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2772,25 +2790,23 @@ void VulkanReplayDumpResourcesBase::OverrideCmdCopyImageToBuffer2KHR(
     const ApiCallInfo&                                      call_info,
     PFN_vkCmdCopyImageToBuffer2                             func,
     VkCommandBuffer                                         commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo,
-    bool                                                    before_command)
+    StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2>* pCopyImageToBufferInfo)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(), pCopyImageToBufferInfo->GetPointer());
-        }
+        transf_context->BeforeCopyImageToBuffer2(call_info.index, pCopyImageToBufferInfo);
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(commandBuffer, [&](VkCommandBuffer command_buffer) {
+        func(command_buffer, pCopyImageToBufferInfo->GetPointer());
+    });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdCopyImageToBuffer2(
-            call_info, TransferRecordingCommandBuffer(commandBuffer), pCopyImageToBufferInfo, before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2803,40 +2819,37 @@ void VulkanReplayDumpResourcesBase::OverrideCmdBlitImage(const ApiCallInfo&     
                                                          VkImageLayout                              dstImageLayout,
                                                          uint32_t                                   regionCount,
                                                          StructPointerDecoder<Decoded_VkImageBlit>* pRegions,
-                                                         VkFilter                                   filter,
-                                                         bool                                       before_command)
+                                                         VkFilter                                   filter)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(),
-                 srcImage->handle,
-                 srcImageLayout,
-                 dstImage->handle,
-                 dstImageLayout,
-                 regionCount,
-                 pRegions->GetPointer(),
-                 filter);
-        }
+        transf_context->BeforeBlitImage(call_info.index,
+                                        srcImage,
+                                        srcImageLayout,
+                                        dstImage,
+                                        dstImageLayout,
+                                        regionCount,
+                                        pRegions->GetPointer(),
+                                        filter);
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(commandBuffer, [&](VkCommandBuffer command_buffer) {
+        func(command_buffer,
+             srcImage->handle,
+             srcImageLayout,
+             dstImage->handle,
+             dstImageLayout,
+             regionCount,
+             pRegions->GetPointer(),
+             filter);
+    });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdBlitImage(call_info,
-                                           TransferRecordingCommandBuffer(commandBuffer),
-                                           srcImage,
-                                           srcImageLayout,
-                                           dstImage,
-                                           dstImageLayout,
-                                           regionCount,
-                                           pRegions->GetPointer(),
-                                           filter,
-                                           before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2844,25 +2857,22 @@ void VulkanReplayDumpResourcesBase::OverrideCmdBlitImage2(
     const ApiCallInfo&                              call_info,
     PFN_vkCmdBlitImage2                             func,
     VkCommandBuffer                                 commandBuffer,
-    StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo,
-    bool                                            before_command)
+    StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(), pBlitImageInfo->GetPointer());
-        }
+        transf_context->BeforeBlitImage2(call_info.index, pBlitImageInfo);
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(
+        commandBuffer, [&](VkCommandBuffer command_buffer) { func(command_buffer, pBlitImageInfo->GetPointer()); });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdBlitImage2(
-            call_info, TransferRecordingCommandBuffer(commandBuffer), pBlitImageInfo, before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2870,25 +2880,22 @@ void VulkanReplayDumpResourcesBase::OverrideCmdBlitImage2KHR(
     const ApiCallInfo&                              call_info,
     PFN_vkCmdBlitImage2KHR                          func,
     VkCommandBuffer                                 commandBuffer,
-    StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo,
-    bool                                            before_command)
+    StructPointerDecoder<Decoded_VkBlitImageInfo2>* pBlitImageInfo)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
-            FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(), pBlitImageInfo->GetPointer());
-        }
+        transf_context->BeforeBlitImage2(call_info.index, pBlitImageInfo);
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(
+        commandBuffer, [&](VkCommandBuffer command_buffer) { func(command_buffer, pBlitImageInfo->GetPointer()); });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdBlitImage2(
-            call_info, TransferRecordingCommandBuffer(commandBuffer), pBlitImageInfo, before_command);
+        transf_context->AfterTransfer(call_info.index);
     }
 }
 
@@ -2898,75 +2905,89 @@ void VulkanReplayDumpResourcesBase::OverrideCmdBuildAccelerationStructuresKHR(
     VkCommandBuffer                                                            commandBuffer,
     uint32_t                                                                   infoCount,
     StructPointerDecoder<Decoded_VkAccelerationStructureBuildGeometryInfoKHR>* pInfos,
-    StructPointerDecoder<Decoded_VkAccelerationStructureBuildRangeInfoKHR*>*   ppBuildRangeInfos,
-    bool                                                                       before_command)
+    StructPointerDecoder<Decoded_VkAccelerationStructureBuildRangeInfoKHR*>*   ppBuildRangeInfos)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command && commandBuffer != VK_NULL_HANDLE)
-    {
-        VkAccelerationStructureBuildGeometryInfoKHR* build_geometry_infos = pInfos->GetPointer();
-        VkAccelerationStructureBuildRangeInfoKHR**   build_range_infos    = ppBuildRangeInfos->GetPointer();
+    GFXRECON_ASSERT(IsRecording());
 
-        std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts = FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
+    // The build meta command of the state setup section. It has no command buffer and has already been executed.
+    if (commandBuffer == VK_NULL_HANDLE)
+    {
+        if (state_setup_transfer_context_ != nullptr)
         {
-            func(windows->GetWorkCommandBuffer(), infoCount, build_geometry_infos, build_range_infos);
+            state_setup_transfer_context_->HandleBuildAccelerationStructures(
+                call_info.index, infoCount, pInfos, ppBuildRangeInfos);
         }
+
+        replaced_acceleration_structures_context_.clear();
+        return;
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    // The consumer has already replayed the command: acceleration_structures_context_ holds the new entries of the
+    // destinations, the ones they replaced are in replaced_acceleration_structures_context_, and the address replacer
+    // has run on the build infos, so they hold replay addresses.
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdBuildAccelerationStructuresKHR(call_info,
-                                                                TransferRecordingCommandBuffer(commandBuffer),
-                                                                infoCount,
-                                                                pInfos,
-                                                                ppBuildRangeInfos,
-                                                                before_command);
+        transf_context->BeforeBuildAccelerationStructures(call_info.index, infoCount, pInfos, ppBuildRangeInfos);
     }
+
+    ForEachWorkCommandBuffer(commandBuffer, [&](VkCommandBuffer command_buffer) {
+        func(command_buffer, infoCount, pInfos->GetPointer(), ppBuildRangeInfos->GetPointer());
+    });
+
+    for (const auto& transf_context : transf_contexts)
+    {
+        transf_context->AfterBuildAccelerationStructures(call_info.index, infoCount, pInfos, ppBuildRangeInfos);
+    }
+
+    replaced_acceleration_structures_context_.clear();
 }
 
 void VulkanReplayDumpResourcesBase::OverrideCmdCopyAccelerationStructureKHR(
     const ApiCallInfo&                                                call_info,
     PFN_vkCmdCopyAccelerationStructureKHR                             func,
     VkCommandBuffer                                                   commandBuffer,
-    StructPointerDecoder<Decoded_VkCopyAccelerationStructureInfoKHR>* pInfo,
-    bool                                                              before_command)
+    StructPointerDecoder<Decoded_VkCopyAccelerationStructureInfoKHR>* pInfo)
 {
-    // In case DumpBeforeCommand is true, draw call and compute/ray tracing contexts need to be handled only once
-    if (!before_command)
+    GFXRECON_ASSERT(IsRecording());
+
+    // The consumer has already replayed the command: acceleration_structures_context_ holds the new entry of the
+    // destination and the one it replaced is in replaced_acceleration_structures_context_.
+    const std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContexts(commandBuffer);
+    for (const auto& transf_context : transf_contexts)
     {
-        std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts = FindDumpingContextWindows(commandBuffer);
-        for (const auto& windows : windows_contexts)
-        {
-            func(windows->GetWorkCommandBuffer(), pInfo->GetPointer());
-        }
+        transf_context->BeforeCopyAccelerationStructure(call_info.index, pInfo);
     }
 
-    std::vector<std::shared_ptr<TransferDumpingContext>> transf_contexts = FindTransferContextCmdIndex(call_info.index);
-    for (auto transf_context : transf_contexts)
+    ForEachWorkCommandBuffer(commandBuffer,
+                             [&](VkCommandBuffer command_buffer) { func(command_buffer, pInfo->GetPointer()); });
+
+    for (const auto& transf_context : transf_contexts)
     {
-        transf_context->HandleCmdCopyAccelerationStructureKHR(
-            call_info, TransferRecordingCommandBuffer(commandBuffer), pInfo, before_command);
+        transf_context->AfterCopyAccelerationStructure(call_info.index, pInfo);
     }
+
+    replaced_acceleration_structures_context_.clear();
 }
 
 void VulkanReplayDumpResourcesBase::ProcessStateEndMarker()
 {
-    std::shared_ptr<TransferDumpingContext> transfer_context = FindContext(transfer_contexts_, 0, 0);
-    if (transfer_context != nullptr)
+    if (state_setup_transfer_context_ != nullptr)
     {
-        VkResult res = transfer_context->DumpTransferCommands(0, 0);
+        VkResult res = state_setup_transfer_context_->Dump();
         if (res != VK_SUCCESS)
         {
             Release();
             GFXRECON_LOG_FATAL("Dumping transfer commands from state setup section failed (%s)",
                                util::ToString<VkResult>(res).c_str());
+            return;
         }
 
-        // ProcessStateEndMarker marks the end of the state setup section. If a TransferDumpingContext was assigned to
-        // dump transfer commands from there then now it becomes inactive.
-        ReleaseDumpingContexts(transfer_contexts_, 0);
+        // ProcessStateEndMarker marks the end of the state setup section. The context that was assigned to dump
+        // transfer commands from there now becomes inactive.
+        state_setup_transfer_context_.reset();
+        GFXRECON_ASSERT(active_contexts_);
+        --active_contexts_;
     }
 }
 
