@@ -1786,6 +1786,119 @@ void CheckUnsupportedFeatures(VkPhysicalDevice physicalDevice,
                 }
                 break;
             }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR:
+            {
+                const VkPhysicalDevicePortabilitySubsetFeaturesKHR* currentNext = reinterpret_cast<const VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(next);
+                VkPhysicalDevicePortabilitySubsetFeaturesKHR query = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR, nullptr };
+                physicalDeviceFeatures2.pNext = &query;
+                GetPhysicalDeviceFeatures2(physicalDevice, &physicalDeviceFeatures2);
+                if ((currentNext->constantAlphaColorBlendFactors == VK_TRUE) && (query.constantAlphaColorBlendFactors == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature constantAlphaColorBlendFactors %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->constantAlphaColorBlendFactors =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->events == VK_TRUE) && (query.events == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature events %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->events =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->imageViewFormatReinterpretation == VK_TRUE) && (query.imageViewFormatReinterpretation == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature imageViewFormatReinterpretation %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->imageViewFormatReinterpretation =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->imageViewFormatSwizzle == VK_TRUE) && (query.imageViewFormatSwizzle == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature imageViewFormatSwizzle %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->imageViewFormatSwizzle =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->imageView2DOn3DImage == VK_TRUE) && (query.imageView2DOn3DImage == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature imageView2DOn3DImage %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->imageView2DOn3DImage =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->multisampleArrayImage == VK_TRUE) && (query.multisampleArrayImage == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature multisampleArrayImage %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->multisampleArrayImage =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->mutableComparisonSamplers == VK_TRUE) && (query.mutableComparisonSamplers == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature mutableComparisonSamplers %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->mutableComparisonSamplers =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->pointPolygons == VK_TRUE) && (query.pointPolygons == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature pointPolygons %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->pointPolygons =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->samplerMipLodBias == VK_TRUE) && (query.samplerMipLodBias == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature samplerMipLodBias %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->samplerMipLodBias =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->separateStencilMaskRef == VK_TRUE) && (query.separateStencilMaskRef == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature separateStencilMaskRef %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->separateStencilMaskRef =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->shaderSampleRateInterpolationFunctions == VK_TRUE) && (query.shaderSampleRateInterpolationFunctions == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature shaderSampleRateInterpolationFunctions %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->shaderSampleRateInterpolationFunctions =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->tessellationIsolines == VK_TRUE) && (query.tessellationIsolines == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature tessellationIsolines %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->tessellationIsolines =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->tessellationPointMode == VK_TRUE) && (query.tessellationPointMode == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature tessellationPointMode %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->tessellationPointMode =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->triangleFans == VK_TRUE) && (query.triangleFans == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature triangleFans %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->triangleFans =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                if ((currentNext->vertexAttributeAccessBeyondStride == VK_TRUE) && (query.vertexAttributeAccessBeyondStride == VK_FALSE))
+                {
+                    GFXRECON_LOG_WARNING("Feature vertexAttributeAccessBeyondStride %s", warn_message);
+                    found_unsupported = true;
+                    const_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(currentNext)->vertexAttributeAccessBeyondStride =
+                        remove_unsupported ? VK_FALSE : VK_TRUE;
+                }
+                break;
+            }
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CLOCK_FEATURES_KHR:
             {
                 const VkPhysicalDeviceShaderClockFeaturesKHR* currentNext = reinterpret_cast<const VkPhysicalDeviceShaderClockFeaturesKHR*>(next);
@@ -6833,6 +6946,7 @@ struct FeatureExtensionMapping {
 static const FeatureExtensionMapping kFeatureExtensionMappings[] = {
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PERFORMANCE_QUERY_FEATURES_KHR, { "VK_KHR_performance_query" }, "VkPhysicalDevicePerformanceQueryFeaturesKHR" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_BFLOAT16_FEATURES_KHR, { "VK_KHR_shader_bfloat16" }, "VkPhysicalDeviceShaderBfloat16FeaturesKHR" },
+    { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR, { "VK_KHR_portability_subset" }, "VkPhysicalDevicePortabilitySubsetFeaturesKHR" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CLOCK_FEATURES_KHR, { "VK_KHR_shader_clock" }, "VkPhysicalDeviceShaderClockFeaturesKHR" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_FEATURES_KHR, { "VK_KHR_fragment_shading_rate" }, "VkPhysicalDeviceFragmentShadingRateFeaturesKHR" },
     { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CONSTANT_DATA_FEATURES_KHR, { "VK_KHR_shader_constant_data" }, "VkPhysicalDeviceShaderConstantDataFeaturesKHR" },

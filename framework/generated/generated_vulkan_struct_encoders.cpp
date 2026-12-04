@@ -5105,6 +5105,34 @@ void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDeviceShaderBfloat1
     encoder->EncodeUInt32Value(value.shaderBFloat16CooperativeMatrix);
 }
 
+void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDevicePortabilitySubsetFeaturesKHR& value)
+{
+    encoder->EncodeEnumValue(value.sType);
+    EncodePNextStruct(encoder, value.pNext);
+    encoder->EncodeUInt32Value(value.constantAlphaColorBlendFactors);
+    encoder->EncodeUInt32Value(value.events);
+    encoder->EncodeUInt32Value(value.imageViewFormatReinterpretation);
+    encoder->EncodeUInt32Value(value.imageViewFormatSwizzle);
+    encoder->EncodeUInt32Value(value.imageView2DOn3DImage);
+    encoder->EncodeUInt32Value(value.multisampleArrayImage);
+    encoder->EncodeUInt32Value(value.mutableComparisonSamplers);
+    encoder->EncodeUInt32Value(value.pointPolygons);
+    encoder->EncodeUInt32Value(value.samplerMipLodBias);
+    encoder->EncodeUInt32Value(value.separateStencilMaskRef);
+    encoder->EncodeUInt32Value(value.shaderSampleRateInterpolationFunctions);
+    encoder->EncodeUInt32Value(value.tessellationIsolines);
+    encoder->EncodeUInt32Value(value.tessellationPointMode);
+    encoder->EncodeUInt32Value(value.triangleFans);
+    encoder->EncodeUInt32Value(value.vertexAttributeAccessBeyondStride);
+}
+
+void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDevicePortabilitySubsetPropertiesKHR& value)
+{
+    encoder->EncodeEnumValue(value.sType);
+    EncodePNextStruct(encoder, value.pNext);
+    encoder->EncodeUInt32Value(value.minVertexInputBindingStrideAlignment);
+}
+
 void EncodeStruct(ParameterEncoder* encoder, const VkPhysicalDeviceShaderClockFeaturesKHR& value)
 {
     encoder->EncodeEnumValue(value.sType);

@@ -407,6 +407,8 @@ template <> constexpr VkStructureType GetSType<VkDisplayModeProperties2KHR>(){ r
 template <> constexpr VkStructureType GetSType<VkDisplayPlaneInfo2KHR>(){ return VK_STRUCTURE_TYPE_DISPLAY_PLANE_INFO_2_KHR; }
 template <> constexpr VkStructureType GetSType<VkDisplayPlaneCapabilities2KHR>(){ return VK_STRUCTURE_TYPE_DISPLAY_PLANE_CAPABILITIES_2_KHR; }
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceShaderBfloat16FeaturesKHR>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_BFLOAT16_FEATURES_KHR; }
+template <> constexpr VkStructureType GetSType<VkPhysicalDevicePortabilitySubsetFeaturesKHR>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR; }
+template <> constexpr VkStructureType GetSType<VkPhysicalDevicePortabilitySubsetPropertiesKHR>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR; }
 template <> constexpr VkStructureType GetSType<VkPhysicalDeviceShaderClockFeaturesKHR>(){ return VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CLOCK_FEATURES_KHR; }
 template <> constexpr VkStructureType GetSType<VkFragmentShadingRateAttachmentInfoKHR>(){ return VK_STRUCTURE_TYPE_FRAGMENT_SHADING_RATE_ATTACHMENT_INFO_KHR; }
 template <> constexpr VkStructureType GetSType<VkPipelineFragmentShadingRateStateCreateInfoKHR>(){ return VK_STRUCTURE_TYPE_PIPELINE_FRAGMENT_SHADING_RATE_STATE_CREATE_INFO_KHR; }

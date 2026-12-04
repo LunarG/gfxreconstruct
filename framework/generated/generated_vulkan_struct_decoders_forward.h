@@ -533,6 +533,8 @@ struct Decoded_VkDisplayModeProperties2KHR;
 struct Decoded_VkDisplayPlaneInfo2KHR;
 struct Decoded_VkDisplayPlaneCapabilities2KHR;
 struct Decoded_VkPhysicalDeviceShaderBfloat16FeaturesKHR;
+struct Decoded_VkPhysicalDevicePortabilitySubsetFeaturesKHR;
+struct Decoded_VkPhysicalDevicePortabilitySubsetPropertiesKHR;
 struct Decoded_VkPhysicalDeviceShaderClockFeaturesKHR;
 struct Decoded_VkFragmentShadingRateAttachmentInfoKHR;
 struct Decoded_VkPipelineFragmentShadingRateStateCreateInfoKHR;
@@ -1919,6 +1921,8 @@ size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded
 size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkDisplayPlaneInfo2KHR* wrapper);
 size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkDisplayPlaneCapabilities2KHR* wrapper);
 size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkPhysicalDeviceShaderBfloat16FeaturesKHR* wrapper);
+size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkPhysicalDevicePortabilitySubsetFeaturesKHR* wrapper);
+size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkPhysicalDevicePortabilitySubsetPropertiesKHR* wrapper);
 size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkPhysicalDeviceShaderClockFeaturesKHR* wrapper);
 size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkFragmentShadingRateAttachmentInfoKHR* wrapper);
 size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkPipelineFragmentShadingRateStateCreateInfoKHR* wrapper);

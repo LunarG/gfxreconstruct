@@ -771,6 +771,10 @@ void UnwrapStructHandles(VkDisplayPlaneCapabilities2KHR* value, HandleUnwrapMemo
 
 void UnwrapStructHandles(VkPhysicalDeviceShaderBfloat16FeaturesKHR* value, HandleUnwrapMemory* unwrap_memory);
 
+void UnwrapStructHandles(VkPhysicalDevicePortabilitySubsetFeaturesKHR* value, HandleUnwrapMemory* unwrap_memory);
+
+void UnwrapStructHandles(VkPhysicalDevicePortabilitySubsetPropertiesKHR* value, HandleUnwrapMemory* unwrap_memory);
+
 void UnwrapStructHandles(VkPhysicalDeviceShaderClockFeaturesKHR* value, HandleUnwrapMemory* unwrap_memory);
 
 void UnwrapStructHandles(VkFragmentShadingRateAttachmentInfoKHR* value, HandleUnwrapMemory* unwrap_memory);
