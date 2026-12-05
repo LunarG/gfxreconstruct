@@ -43,7 +43,11 @@ struct Decoded_VkDataGraphPipelineConstantARM;
 
 size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearColorValue* wrapper);
 size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearValue* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPipelineExecutableStatisticValueKHR* wrapper);
+// Called by the schema-driven decode of VkPipelineExecutableStatisticKHR. It ignores format.
+size_t DecodeUnion(const uint8_t*                                 buffer,
+                   size_t                                         buffer_size,
+                   Decoded_VkPipelineExecutableStatisticValueKHR* wrapper,
+                   VkPipelineExecutableStatisticFormatKHR         format);
 size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDeviceOrHostAddressKHR* wrapper);
 size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDeviceOrHostAddressConstKHR* wrapper);
 size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkAccelerationStructureGeometryDataKHR* wrapper);
