@@ -898,10 +898,16 @@ VkResult DrawCallsDumpingContext::DumpSlot(const WindowSlot& slot,
     const bool is_before_command =
         !options_.dump_resources_before || (options_.dump_resources_before && !(window_index % 2));
 
+    // The last window of the draw call is the one that executes it: the "after" command buffer with
+    // --dump-resources-before, otherwise its only one.
+    const bool is_last_window = !options_.dump_resources_before || (window_index % 2);
+
     VkResult res = VK_SUCCESS;
 
     // Fetch draw params for all Indirect and IndirectCount draw calls from the buffers into the DrawCallParams.
-    if (is_before_command)
+    // The copy of the parameters is recorded in one of the windows of the draw call, which for a draw call of this
+    // command buffer is the last one, so they are fetched once all the windows have executed.
+    if (is_last_window)
     {
         res = FetchDrawIndirectParams(dc_params);
         if (res != VK_SUCCESS)
@@ -948,8 +954,8 @@ VkResult DrawCallsDumpingContext::DumpSlot(const WindowSlot& slot,
         dc_params.dumped_resources.execute_cmds_index = secondary_indices.execute_cmds_index;
     }
 
-    // Dump vertex/index buffers
-    if (options_.dump_resources_dump_vertex_index_buffer && is_before_command)
+    // Dump vertex/index buffers. The range an indirect draw call uses depends on its fetched parameters.
+    if (options_.dump_resources_dump_vertex_index_buffer && is_last_window)
     {
         res = DumpVertexIndexBuffers(window_index, dc_params, dumped_resource_base);
         if (res != VK_SUCCESS)
@@ -978,7 +984,7 @@ VkResult DrawCallsDumpingContext::DumpSlot(const WindowSlot& slot,
         }
     }
 
-    if (!options_.dump_resources_before || (options_.dump_resources_before && (window_index % 2)))
+    if (is_last_window)
     {
         const VulkanDelegateDumpDrawCallContext draw_call_info{
             DumpResourcesPipelineStage::kGraphics, instance_table_, device_table_, &dc_params
