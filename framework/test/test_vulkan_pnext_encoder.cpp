@@ -60,7 +60,7 @@ TEST_CASE("EncodePNextStruct dispatches every extensible structure to its encode
     };
 
     size_t visited = 0;
-    util::TypeListForEach<ExtensibleStructures>([&]<typename Element>() {
+    util::TypeListForEach<ExtensibleStructures>([&]<typename Element>(Element) {
         using Struct = typename Element::element_type;
         INFO(binding::NameOf(Element::structure_type));
 

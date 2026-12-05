@@ -22,9 +22,9 @@
 
 // EncodeStructAction: the schema::WalkFields Action that encodes an API structure. Callers: EncodeStruct, EncodeUnion.
 //
-// One Apply per declaration shape: value, pointer, array, fixed array. Each Apply holds the framing for its shape, the
-// count and the clamp, and branches once on the category of the Field's API element to select the encoder call. A
-// scalar, enum or bitmask is written as binding::WireTypeOf of its API element.
+// One Apply per shape of type description: value, pointer, array, fixed array. Each Apply holds the framing for its
+// shape, the count and the clamp, and branches once on the category of the Field's API element to select the encoder
+// call. A scalar, enum or bitmask is written as binding::WireTypeOf of its API element.
 //
 // Limitations:
 //   - A category an Apply has no encoder call for fails a static_assert in that Apply. No call takes a pointer to a

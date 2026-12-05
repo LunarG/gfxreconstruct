@@ -32,7 +32,9 @@
 #include "util/type_list.h"
 
 #include <algorithm>
+#include <array>
 #include <concepts>
+#include <initializer_list>
 #include <type_traits>
 #include <utility>
 
@@ -68,7 +70,7 @@ concept HasSchemaFields = requires
 };
 
 // kIsReturnField treats an absent is_return member as false, so only a command's return Field states it.
-inline constexpr auto kIsReturnField = []<typename Field>() {
+inline constexpr auto kIsReturnField = []<typename Field>(Field) {
     return requires
     {
         requires Field::is_return;
@@ -98,22 +100,28 @@ concept FieldActionFor = requires(Action& action, Storage& storage, Field field)
     action.Apply(storage, field);
 };
 
+GFXRECON_BEGIN_NAMESPACE(detail)
+
+// Calls action.Apply(storage, Field{}) for each Field of the list, in list order.
+// NOTE: the expansion MUST stay a braced list and never become a fold expression; util/type_list.h states why.
+template <typename Action, typename Storage, typename... Fields>
+void WalkFieldsImpl(Action& action, Storage& storage, util::TypeList<Fields...>)
+{
+    static_assert(util::CountOf(std::array<bool, sizeof...(Fields)>{ FieldActionFor<Action, Storage, Fields>... }) ==
+                      sizeof...(Fields),
+                  "Action must support Apply(Storage&, Field)");
+    (void)std::initializer_list<int>{ (action.Apply(storage, Fields{}), 0)... };
+}
+
+GFXRECON_END_NAMESPACE(detail)
+
 // Calls action.Apply(storage, Field{}) for each Field in Schema order; overload resolution selects the Apply from the
-// Field's declaration shape. If no overload accepts a Field, the static_assert below stops the compile and the
-// diagnostic shows the Field.
+// Field's type description. If no overload accepts a Field, the static_assert in detail::WalkFieldsImpl stops the
+// compile, and the compiler's error on the Apply call shows the Field.
 template <HasSchemaFields ApiElement, typename Action, typename Storage>
 void WalkFields(Action& action, Storage& storage)
 {
-    util::TypeListForEach<typename Schema<ApiElement>::Fields>([&]<typename Field>() {
-        if constexpr (FieldActionFor<Action, Storage, Field>)
-        {
-            action.Apply(storage, Field{});
-        }
-        else
-        {
-            static_assert(FieldActionFor<Action, Storage, Field>, "Action must support Apply(Storage&, Field)");
-        }
-    });
+    detail::WalkFieldsImpl(action, storage, typename Schema<ApiElement>::Fields{});
 }
 
 // Calls action.Apply(storage, Alternative{}) for the Alternative of Union whose selections hold selector_value, and
@@ -123,7 +131,7 @@ void WalkFields(Action& action, Storage& storage)
 template <UnionApiElement Union, typename Action, typename Storage, typename Selector>
 void WalkSelectedAlternative(Action& action, Storage& storage, const Selector& selector_value)
 {
-    util::TypeListForEach<typename Schema<Union>::Alternatives>([&]<typename Alternative>() {
+    util::TypeListForEach<typename Schema<Union>::Alternatives>([&]<typename Alternative>(Alternative) {
         if constexpr (FieldActionFor<Action, Storage, Alternative>)
         {
             const auto& selections = Alternative::selections;

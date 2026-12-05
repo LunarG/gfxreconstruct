@@ -1471,7 +1471,8 @@ struct structures : util::TypeList<
     schema::vulkan::api_elements::VkYcbcrImageMipmapsImageFormatPropertiesNV>
 {};
 
-// extensible_structures lists every structure with a structure_type: the registry gives its sType member a value.
+// extensible_structures lists every structure with both a structure_type and an extension chain member (Vulkan: an
+// sType the registry gives a value, and pNext).
 struct extensible_structures : util::TypeList<
     schema::vulkan::api_elements::VkAccelerationStructureBuildGeometryInfoKHR,
     schema::vulkan::api_elements::VkAccelerationStructureBuildSizesInfoKHR,

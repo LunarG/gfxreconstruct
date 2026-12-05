@@ -29,6 +29,15 @@
 // that holds such a list spells the struct's name and not every element. Only the filters recurse on the list, 32
 // elements per step (see TypeListConcat); every other algorithm is flat.
 //
+// Calling convention: every algorithm here hands an element to its callee as a tag, the value T{}, and never as a
+// template argument: function(T{}), visitor(Element{}, args...), Predicate{}(T{}). This is one convention on purpose.
+// A callee selects its body by overload, so one element gets a body of its own with one more overload, and any
+// callable works: a lambda, a struct with overloads, a function.
+// NOTE: a list that one of these algorithms walks MUST hold tag types only: empty structs that stand for something,
+// as an API element, a Field and a semantic token do. It MUST NOT hold a C type such as VkBuffer or a structure,
+// because the algorithm constructs an element for every call. A TypeList that only carries a pack, as the argument
+// list of InvokerTable does, can hold any type.
+//
 // Limitations:
 //   - A filter returns a TypeList, never the struct it was given.
 //   - TypeListFront_t and TypeListSole_t accept a TypeList only; convert a struct with TypeListOf_t.
@@ -36,7 +45,7 @@
 //   - Visit instantiates the visitor for every element of the list, whether or not a call reaches it.
 //
 // Typical pattern:
-//   using Kept = decltype(util::TypeListKeep(List{}, []<typename T>() { return std::is_enum_v<T>; }));
+//   using Kept = decltype(util::TypeListKeep(List{}, []<typename T>(T) { return requires { T::structure_type; }; }));
 #ifndef GFXRECON_UTIL_TYPE_LIST_H
 #define GFXRECON_UTIL_TYPE_LIST_H
 
@@ -107,13 +116,13 @@ constexpr size_t CountOf(const std::array<bool, N>& values)
     return count;
 }
 
-// A predicate over types is a captureless lambda with a template call operator and no parameters,
-// []<typename T>() { return ...; }, the shape TypeListForEach's visitors take; it wraps a concept in one line. The
-// algorithms call Predicate{}, not the argument, so the call is a constant expression. A capturing lambda fails to
-// compile: it is not default constructible.
-// NOTE: a predicate written inside a function template that takes the list MUST be a struct with a template call
-// operator, as detail::ContainedIn is. A lambda there carries the whole list in its type, and GCC then writes one
-// symbol that long per element: 4.6 s per including file on a 1,365-element list.
+// A predicate over types is a captureless lambda that takes the element as a tag, []<typename T>(T) { return ...; },
+// the shape TypeListForEach's visitors take; it wraps a concept in one line. The algorithms call Predicate{}(T{}), not
+// the argument, so the call is a constant expression. A capturing lambda fails to compile: it is not default
+// constructible.
+// NOTE: a predicate written inside a function template that takes the list MUST be a struct with a call operator,
+// as detail::ContainedIn is. A lambda there carries the whole list in its type, and GCC then writes one symbol that
+// long per element: 4.6 s per including file on a 1,365-element list.
 
 GFXRECON_BEGIN_NAMESPACE(detail)
 
@@ -122,22 +131,22 @@ template <typename Predicate>
 struct Not
 {
     template <typename T>
-    constexpr bool operator()() const
+    constexpr bool operator()(T) const
     {
-        return !Predicate{}.template operator()<T>();
+        return !Predicate{}(T{});
     }
 };
 
 template <typename... Types, typename Predicate>
 constexpr size_t TypeListCountIfImpl(TypeList<Types...>, Predicate)
 {
-    return CountOf(std::array<bool, sizeof...(Types)>{ Predicate{}.template operator()<Types>()... });
+    return CountOf(std::array<bool, sizeof...(Types)>{ Predicate{}(Types{})... });
 }
 
 template <typename... Types, typename Function>
 constexpr void TypeListForEachImpl(TypeList<Types...>, Function&& function)
 {
-    (void)std::initializer_list<int>{ (function.template operator()<Types>(), 0)... };
+    (void)std::initializer_list<int>{ (function(Types{}), 0)... };
 }
 
 template <typename... Fields, typename Accessor, typename Function>
@@ -156,7 +165,7 @@ constexpr size_t TypeListCountIf(List, Predicate)
     return detail::TypeListCountIfImpl(List{}, Predicate{});
 }
 
-// Calls function.operator()<T>() once per element, in list order.
+// Calls function(T{}) once per element, in list order.
 template <typename List, typename Function>
 constexpr void TypeListForEach(Function&& function)
 {
@@ -177,7 +186,7 @@ template <typename T>
 struct SameAs
 {
     template <typename U>
-    constexpr bool operator()() const
+    constexpr bool operator()(U) const
     {
         return std::is_same_v<T, U>;
     }
@@ -196,7 +205,7 @@ template <typename List>
 struct ContainedIn
 {
     template <typename T>
-    constexpr bool operator()() const
+    constexpr bool operator()(T) const
     {
         return TypeListContains_v<List, T>;
     }
@@ -266,8 +275,7 @@ struct TypeListConcat<TypeList<T0...>,  TypeList<T1...>,  TypeList<T2...>,  Type
 template <typename... Types, typename Predicate>
 constexpr auto TypeListKeepImpl(TypeList<Types...>, Predicate)
 {
-    return typename TypeListConcat<
-        std::conditional_t<Predicate{}.template operator()<Types>(), TypeList<Types>, TypeList<>>...>::type{};
+    return typename TypeListConcat<std::conditional_t<Predicate{}(Types{}), TypeList<Types>, TypeList<>>...>::type{};
 }
 
 template <typename List>
@@ -321,20 +329,20 @@ using TypeListSole_t = typename detail::TypeListSole<List>::type;
 
 GFXRECON_BEGIN_NAMESPACE(detail)
 
-// Calls visitor.operator()<Element>(args...). InvokerTable holds one instantiation per element.
+// Calls visitor(Element{}, args...). InvokerTable holds one instantiation per element.
 // NOTE: MUST NOT be a member of InvokerTable: a member's symbol name spells the table's whole list, once per element.
 template <typename Element, typename Result, typename Visitor, typename... Args>
 Result InvokeElement(Visitor& visitor, Args&&... args)
 {
-    // Exact, so no operator()<Element> converts its result silently. Relax to std::is_convertible_v if a visitor
-    // needs to return different types.
-    static_assert(std::is_same_v<Result, decltype(visitor.template operator()<Element>(std::forward<Args>(args)...))>,
-                  "Visit: every operator()<Element> must return one type");
-    return visitor.template operator()<Element>(std::forward<Args>(args)...);
+    // Exact, so no call converts its result silently. Relax to std::is_convertible_v if a visitor needs to return
+    // different types.
+    static_assert(std::is_same_v<Result, decltype(visitor(Element{}, std::forward<Args>(args)...))>,
+                  "Visit: the visitor must return one type for every element");
+    return visitor(Element{}, std::forward<Args>(args)...);
 }
 
-// InvokerTable holds one invoker per element, in list order; each calls visitor.operator()<Element>(args...). Visit
-// indexes it at run time. Result is what the visitor returns for the first element.
+// InvokerTable holds one invoker per element, in list order; each calls visitor(Element{}, args...). Visit indexes it
+// at run time. Result is what the visitor returns for the first element.
 template <typename Visitor, typename ArgsList, typename Elements>
 struct InvokerTable;
 
@@ -343,12 +351,11 @@ struct InvokerTable<Visitor, TypeList<Args...>, TypeList<Elements...>>
 {
     static_assert(sizeof...(Elements) > 0, "Visit: the list is empty");
 
-    using Result = decltype(std::declval<Visitor&>().template operator()<TypeListFront_t<TypeList<Elements...>>>(
-        std::declval<Args>()...));
+    using Result = std::invoke_result_t<Visitor&, TypeListFront_t<TypeList<Elements...>>, Args...>;
 
     using Invoker = Result (*)(Visitor&, Args&&...);
 
-    // Taking each address instantiates InvokeElement, and with it the visitor's operator()<Element>, for every
+    // Taking each address instantiates InvokeElement, and with it the visitor's body for that element, for every
     // element of the list, whether or not a call ever reaches it.
     static constexpr std::array<Invoker, sizeof...(Elements)> invokers{
         &InvokeElement<Elements, Result, Visitor, Args...>...
@@ -395,7 +402,7 @@ class IndexPosition
     size_t position_;
 };
 
-// Calls visitor.operator()<Element>(args...) for the element of the index's list at `position`. Asserts in DEBUG that
+// Calls visitor(Element{}, args...) for the element of the index's list at `position`. Asserts in DEBUG that
 // `position` is not Index::End(); compare it against End() before the call.
 template <typename Index, typename Visitor, typename... Args>
 decltype(auto) Visit(IndexPosition<Index> position, Visitor&& visitor, Args&&... args)

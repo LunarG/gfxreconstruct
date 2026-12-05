@@ -20,8 +20,8 @@
 ** DEALINGS IN THE SOFTWARE.
 */
 
-// A Field is one structure member or command parameter: its name and its declaration, an API element under the forms
-// Const, Pointer, Array and FixedArray, with a length expression for a run.
+// A Field is one structure member or command parameter: its name and its type description, an API element under the
+// declarators Const, Pointer, Array and FixedArray, with a length expression for a run.
 
 #ifndef GFXRECON_SCHEMA_FIELD_H
 #define GFXRECON_SCHEMA_FIELD_H
@@ -48,29 +48,30 @@ struct ExpressionValueBase
 template <typename T>
 concept ExpressionValue = std::derived_from<T, ExpressionValueBase>;
 
-// A Field's declaration is an API element, or a form over a declaration. The forms nest as the C declarator nests:
-// `const T* const*` with length n is Array<Const<Pointer<Const<T>>>, n>, and the API element is the leaf. Pointer,
-// Array and FixedArray derive from Declaration<D>, whose type is D, the declaration inside the form. Const has no such
-// member. Each form also derives from its tag type below, which the form concepts test.
-struct DeclarationBase
+// A Field's type description is an API element, or a declarator over a type description. The declarators nest as the
+// C declarator nests: `const T* const*` with length n is Array<Const<Pointer<Const<T>>>, n>, and the API element is
+// the leaf. Pointer, Array and FixedArray derive from Declarator<D>, whose type is D, the type description inside the
+// declarator. Const has no such member. Each declarator also derives from its tag type below, which the form concepts
+// test.
+struct DeclaratorBase
 {};
 
 template <typename D>
-struct Declaration : DeclarationBase
+struct Declarator : DeclaratorBase
 {
     using type = D;
 };
 
 template <typename T>
-inline constexpr bool IsDeclaration_v = ApiElement<T> || std::is_base_of_v<DeclarationBase, T>;
+inline constexpr bool IsTypeDescription_v = ApiElement<T> || std::is_base_of_v<DeclaratorBase, T>;
 
-struct ConstDeclaration
+struct ConstDeclarator
 {};
-struct PointerDeclaration
+struct PointerDeclarator
 {};
-struct ArrayDeclaration
+struct ArrayDeclarator
 {};
-struct FixedArrayDeclaration
+struct FixedArrayDeclarator
 {};
 
 // UseCapacity, NullTerminated and UnknownLength are the length tokens, used in place of an expression value.
@@ -89,22 +90,22 @@ struct UnknownLength
 template <typename T>
 concept LengthDescriptor = ExpressionValue<T> || std::same_as<T, UnknownLength> || std::same_as<T, NullTerminated>;
 
-// Const applies const at this level of the declaration.
+// Const applies const at this level of the type description.
 template <typename D>
-requires IsDeclaration_v<D>
-struct Const : DeclarationBase, ConstDeclaration
+requires IsTypeDescription_v<D>
+struct Const : DeclaratorBase, ConstDeclarator
 {};
 
 // Pointer declares a pointer to one D.
 template <typename D>
-requires IsDeclaration_v<D>
-struct Pointer : Declaration<D>, PointerDeclaration
+requires IsTypeDescription_v<D>
+struct Pointer : Declarator<D>, PointerDeclarator
 {};
 
 // Array declares a pointer to Length items of D.
 template <typename D, LengthDescriptor Length>
-requires IsDeclaration_v<D>
-struct Array : Declaration<D>, ArrayDeclaration
+requires IsTypeDescription_v<D>
+struct Array : Declarator<D>, ArrayDeclarator
 {
     using length = Length;
 };
@@ -112,8 +113,8 @@ struct Array : Declaration<D>, ArrayDeclaration
 // FixedArray declares an array of N items of D inside the storage type, with Length of them valid: UseCapacity for all
 // N, NullTerminated for a string, or the expression value of a sibling count member.
 template <typename D, typename Length, size_t N>
-requires IsDeclaration_v<D>
-struct FixedArray : Declaration<D>, FixedArrayDeclaration
+requires IsTypeDescription_v<D>
+struct FixedArray : Declarator<D>, FixedArrayDeclarator
 {
     static_assert(ExpressionValue<Length> || std::same_as<Length, UseCapacity> || std::same_as<Length, NullTerminated>,
                   "A FixedArray's length is UseCapacity, NullTerminated or an expression value");
@@ -123,8 +124,10 @@ struct FixedArray : Declaration<D>, FixedArrayDeclaration
 
 GFXRECON_BEGIN_NAMESPACE(detail)
 
-// RemoveConst strips outer Const levels. Const is transparent to shape: the form concepts read the form under it.
+// RemoveConst strips outer Const levels of a type description. Const is transparent to shape: the form concepts read
+// the declarator under it.
 template <typename D>
+requires IsTypeDescription_v<D>
 struct RemoveConst
 {
     using type = D;
@@ -136,32 +139,34 @@ struct RemoveConst<Const<D>>
     using type = typename RemoveConst<D>::type;
 };
 
-// RemoveDeclarators yields the declaration with every declarator removed: the API element at its leaf.
+// RemoveAllDeclarators yields the type description with the declarators of every level removed: the API element at
+// its leaf.
 template <typename D>
-struct RemoveDeclarators
+struct RemoveAllDeclarators
 {
     using type = D;
 };
 
 template <typename D>
-struct RemoveDeclarators<Const<D>> : RemoveDeclarators<D>
+struct RemoveAllDeclarators<Const<D>> : RemoveAllDeclarators<D>
 {};
 
 template <typename D>
-struct RemoveDeclarators<Pointer<D>> : RemoveDeclarators<D>
+struct RemoveAllDeclarators<Pointer<D>> : RemoveAllDeclarators<D>
 {};
 
 template <typename D, typename L>
-struct RemoveDeclarators<Array<D, L>> : RemoveDeclarators<D>
+struct RemoveAllDeclarators<Array<D, L>> : RemoveAllDeclarators<D>
 {};
 
 template <typename D, typename L, size_t N>
-struct RemoveDeclarators<FixedArray<D, L, N>> : RemoveDeclarators<D>
+struct RemoveAllDeclarators<FixedArray<D, L, N>> : RemoveAllDeclarators<D>
 {};
 
-// ApiTypeOf rebuilds the C type a declaration spells from the API element's element_type: const at the level it was
-// written, a star for Pointer and Array, an extent for FixedArray. add_const_t on an array type qualifies its items, as
-// C does. generated/generated_<api>_schema_checks.cpp static_asserts the result against each member's decltype.
+// ApiTypeOf rebuilds the C type a type description spells from the API element's element_type: const at the level it
+// was written, a star for Pointer and Array, an extent for FixedArray. add_const_t on an array type qualifies its
+// items, as C does. generated/generated_<api>_schema_checks.cpp static_asserts the result against each member's
+// decltype.
 template <typename D>
 struct ApiTypeOf
 {
@@ -195,7 +200,7 @@ struct ApiTypeOf<FixedArray<D, L, N>>
 GFXRECON_END_NAMESPACE(detail)
 
 template <typename D>
-using RemoveDeclarators_t = typename detail::RemoveDeclarators<D>::type;
+using RemoveAllDeclarators_t = typename detail::RemoveAllDeclarators<D>::type;
 
 template <typename D>
 using ApiTypeOf_t = typename detail::ApiTypeOf<D>::type;
@@ -205,15 +210,15 @@ using RemoveConst_t = typename detail::RemoveConst<D>::type;
 
 GFXRECON_BEGIN_NAMESPACE(detail)
 
-// InnerType_t is the declaration inside a Pointer, Array or FixedArray Field, without Const: for
+// InnerType_t is the type description inside a Pointer, Array or FixedArray Field, without Const: for
 // Array<Const<Pointer<T>>, n> it is Pointer<T>.
 template <typename Field>
-using InnerType_t = RemoveConst_t<typename RemoveConst_t<typename Field::declaration>::type>;
+using InnerType_t = RemoveConst_t<typename RemoveConst_t<typename Field::type_description>::type>;
 
 GFXRECON_END_NAMESPACE(detail)
 
-// A semantic token states a fact about a Field that its declaration cannot. On a pointer to Void it states what the
-// pointer holds. A Field lists its tokens in semantics.
+// A semantic token states a fact about a Field that its type description cannot. On a pointer to Void it states what
+// the pointer holds. A Field lists its tokens in semantics.
 GFXRECON_BEGIN_NAMESPACE(semantic)
 
 // ExtensionChain: the pointer holds a chain of structures, and the type of each is selected at run time by the
@@ -235,12 +240,12 @@ struct FieldBase
 {};
 
 template <util::FixedString Name, typename D>
-requires IsDeclaration_v<D>
+requires IsTypeDescription_v<D>
 struct Field : FieldBase
 {
-    using declaration = D;
-    using api_element = RemoveDeclarators_t<D>;
-    using semantics   = util::TypeList<>;
+    using type_description = D;
+    using api_element      = RemoveAllDeclarators_t<D>;
+    using semantics        = util::TypeList<>;
 
     static constexpr std::string_view field_name = Name.view();
 };
@@ -251,8 +256,8 @@ inline constexpr bool IsField_v = std::is_base_of_v<FieldBase, T>;
 // A Field has only the members below. A Field states what one use is. category and element_type are read from
 // api_element, never restated on the Field.
 //
-//   declaration       Every Field, from the Field base: the API element, or a form over it as C declares it.
-//   api_element       Every Field, from the Field base: the API element at the leaf of declaration.
+//   type_description  Every Field, from the Field base: the API element, or declarators over it as C declares it.
+//   api_element       Every Field, from the Field base: the API element at the leaf of type_description.
 //   field_name        Every Field, from the Field base: the member or parameter name in the API description, for
 //                     diagnostics. Not `name`: an API can declare a member called name (Vulkan does), and a member
 //                     cannot share the name of its class.
@@ -281,19 +286,20 @@ using CategoryOf_t = typename E::category;
 // LengthOf_t is the length of an Array or FixedArray Field: an expression value (FieldValue, Literal, Sum, Product,
 // Quotient), UseCapacity, NullTerminated, or UnknownLength.
 template <typename Field>
-using LengthOf_t = typename RemoveConst_t<typename Field::declaration>::length;
+using LengthOf_t = typename RemoveConst_t<typename Field::type_description>::length;
 
 // DeclaredExtentsMatch is true when ArrayType, the type storage declares the member as, has the rank and extents of
-// the Field's declaration.
+// the Field's type description.
 template <typename ArrayType, typename Field, typename Indices = std::make_index_sequence<std::rank_v<ArrayType>>>
 struct DeclaredExtentsMatch;
 
 template <typename ArrayType, typename Field, size_t... I>
 struct DeclaredExtentsMatch<ArrayType, Field, std::index_sequence<I...>>
 {
-    using Declared = ApiTypeOf_t<typename Field::declaration>;
+    using Declared = ApiTypeOf_t<typename Field::type_description>;
 
-    // rank_matches catches a declaration with more dimensions than ArrayType; the fold compares ArrayType's only.
+    // rank_matches catches a type description with more dimensions than ArrayType; the fold compares only the
+    // dimensions of ArrayType.
     static constexpr bool rank_matches = std::rank_v<ArrayType> == std::rank_v<Declared>;
     static constexpr bool value = rank_matches && ((std::extent_v<ArrayType, I> == std::extent_v<Declared, I>)&&...);
 };
@@ -396,23 +402,23 @@ requires StorageFor<Storage, Field>
 using StoredTypeOf_t =
     std::remove_cvref_t<decltype(schema::Get(std::declval<const Storage&>(), std::declval<Field>()))>;
 
-// The form concepts below each take a Field and test its declaration under any outer Const (RemoveConst_t).
+// The form concepts below each take a Field and test its type description under any outer Const (RemoveConst_t).
 
 // VoidReturnField matches a void command's return Field: Void by value, with no runtime value and no storage member.
 // Every command has exactly one is_return Field, Void for a void command, so ReturnFields_t finds exactly one and
 // ParameterFields_t drops it.
 template <typename Field>
-concept VoidReturnField = ApiElement<RemoveConst_t<typename Field::declaration>> &&
-    std::same_as<typename RemoveConst_t<typename Field::declaration>::category, category::Void>;
+concept VoidReturnField = ApiElement<RemoveConst_t<typename Field::type_description>> &&
+    std::same_as<typename RemoveConst_t<typename Field::type_description>::category, category::Void>;
 
-// ValueField matches a directly held value: the declaration is an API element. A void return has no value and is not
-// a ValueField.
+// ValueField matches a directly held value: the type description is an API element. A void return has no value and
+// is not a ValueField.
 template <typename Field>
-concept ValueField = ApiElement<RemoveConst_t<typename Field::declaration>> && !VoidReturnField<Field>;
+concept ValueField = ApiElement<RemoveConst_t<typename Field::type_description>> && !VoidReturnField<Field>;
 
 // PointerField matches a pointer to one item.
 template <typename Field>
-concept PointerField = std::is_base_of_v<PointerDeclaration, RemoveConst_t<typename Field::declaration>>;
+concept PointerField = std::is_base_of_v<PointerDeclarator, RemoveConst_t<typename Field::type_description>>;
 
 // ExtensionChainField matches a structure's pNext Field: a PointerField whose Field carries the ExtensionChain token.
 template <typename Field>
@@ -422,41 +428,40 @@ concept ExtensionChainField =
 // PointerToPointerField matches a pointer to a pointer: an output slot the callee fills with an address (void** ppData,
 // AHardwareBuffer** pBuffer). Only command parameters have this form; no structure member does.
 template <typename Field>
-concept PointerToPointerField =
-    PointerField<Field> && std::is_base_of_v<PointerDeclaration, detail::InnerType_t<Field>>;
+concept PointerToPointerField = PointerField<Field> && std::is_base_of_v<PointerDeclarator, detail::InnerType_t<Field>>;
 
 // ArrayField matches a pointer to a run of items, with a length.
 template <typename Field>
-concept ArrayField = std::is_base_of_v<ArrayDeclaration, RemoveConst_t<typename Field::declaration>>;
+concept ArrayField = std::is_base_of_v<ArrayDeclarator, RemoveConst_t<typename Field::type_description>>;
 
 // PointerArrayField matches an ArrayField whose item is a Pointer: count pointers, each to one item, and nothing more.
 template <typename Field>
-concept PointerArrayField = ArrayField<Field> && std::is_base_of_v<PointerDeclaration, detail::InnerType_t<Field>>;
+concept PointerArrayField = ArrayField<Field> && std::is_base_of_v<PointerDeclarator, detail::InnerType_t<Field>>;
 
 // FixedArrayField matches a fixed-extent array declared in the storage type itself.
 template <typename Field>
-concept FixedArrayField = std::is_base_of_v<FixedArrayDeclaration, RemoveConst_t<typename Field::declaration>>;
+concept FixedArrayField = std::is_base_of_v<FixedArrayDeclarator, RemoveConst_t<typename Field::type_description>>;
 
 GFXRECON_BEGIN_NAMESPACE(detail)
 
 template <typename T>
 concept CharacterType = std::same_as<T, char> || std::same_as<T, wchar_t>;
 
-// StringDeclaration matches the declaration of a string: an Array or FixedArray of char or wchar_t whose length is
-// NullTerminated.
+// StringTypeDescription matches the type description of a string: an Array or FixedArray of char or wchar_t whose
+// length is NullTerminated.
 template <typename D>
-concept StringDeclaration =
+concept StringTypeDescription =
     std::same_as<typename D::length, NullTerminated> && CharacterType<ApiTypeOf_t<RemoveConst_t<typename D::type>>>;
 
 GFXRECON_END_NAMESPACE(detail)
 
-// StringField matches a Field whose declaration is a string.
+// StringField matches a Field whose type description is a string.
 // StringArrayField matches a counted run of strings, const char* const*: an ArrayField whose inner type is a string.
 template <typename Field>
-concept StringField = detail::StringDeclaration<RemoveConst_t<typename Field::declaration>>;
+concept StringField = detail::StringTypeDescription<RemoveConst_t<typename Field::type_description>>;
 
 template <typename Field>
-concept StringArrayField = ArrayField<Field> && detail::StringDeclaration<detail::InnerType_t<Field>>;
+concept StringArrayField = ArrayField<Field> && detail::StringTypeDescription<detail::InnerType_t<Field>>;
 
 // Category concepts take an API element, a Field's api_element; form concepts take the Field. Combine them:
 // VoidApiElement<typename F::api_element> && PointerField<F> is a pointer to void.
