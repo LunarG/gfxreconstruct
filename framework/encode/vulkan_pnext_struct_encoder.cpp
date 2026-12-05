@@ -52,7 +52,7 @@ namespace
 struct EncodeNode
 {
     template <schema::TypedStructApiElement Element>
-    void operator()(ParameterEncoder* encoder, const VkBaseInStructure* base) const
+    void operator()(Element, ParameterEncoder* encoder, const VkBaseInStructure* base) const
     {
         EncodeStructPtr(encoder, binding::StructureTypeCast<Element>(base));
     }

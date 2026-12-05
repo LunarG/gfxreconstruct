@@ -23,9 +23,9 @@
 // DecodeStructAction: the schema::WalkFields Action that decodes a Decoded_ wrapper. Callers: DecodeStruct,
 // DecodeUnion.
 //
-// One Apply per declaration shape: value, pointer, array, fixed array. Each Apply branches once on the category of the
-// Field's API element. A scalar, enum, bitmask or identifier decodes as binding::WireTypeOf of its API element, so a
-// new width is a WireTypeOf specialization, not a new Decode method.
+// One Apply per shape of type description: value, pointer, array, fixed array. Each Apply branches once on the
+// category of the Field's API element. A scalar, enum, bitmask or identifier decodes as binding::WireTypeOf of its API
+// element, so a new width is a WireTypeOf specialization, not a new Decode method.
 //
 // Limitations: a pointer to a pointer, a Pointer or an Array of pointers to handles, and a run of function-pointer
 // API elements fail a static_assert in their Apply.

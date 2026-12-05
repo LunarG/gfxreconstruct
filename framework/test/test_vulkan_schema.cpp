@@ -1594,14 +1594,14 @@ TEST_CASE("Schema EncodeStruct matches pointer-array wire bytes", "[schema][enco
     static_assert(schema::StringArrayField<instance_field::ppEnabledLayerNames>);
     static_assert(!schema::PointerArrayField<instance_field::ppEnabledLayerNames>);
     static_assert(std::is_pointer_v<
-                  std::remove_pointer_t<schema::ApiTypeOf_t<instance_field::ppEnabledLayerNames::declaration>>>);
+                  std::remove_pointer_t<schema::ApiTypeOf_t<instance_field::ppEnabledLayerNames::type_description>>>);
     static_assert(std::is_same_v<schema::LengthOf_t<instance_field::ppEnabledExtensionNames>,
                                  schema::FieldValue<instance_field::enabledExtensionCount>>);
 
     static_assert(schema::PointerArrayField<micromap_field::ppUsageCounts>);
     static_assert(schema::StructOrUnionApiElement<micromap_field::ppUsageCounts::api_element>);
     static_assert(
-        std::is_pointer_v<std::remove_pointer_t<schema::ApiTypeOf_t<micromap_field::ppUsageCounts::declaration>>>);
+        std::is_pointer_v<std::remove_pointer_t<schema::ApiTypeOf_t<micromap_field::ppUsageCounts::type_description>>>);
     static_assert(std::is_same_v<schema::LengthOf_t<micromap_field::ppUsageCounts>,
                                  schema::FieldValue<micromap_field::usageCountsCount>>);
     static_assert(schema::ArrayField<micromap_field::pUsageCounts>);
@@ -1766,7 +1766,7 @@ TEST_CASE("Schema EncodeStruct matches computed-count wire bytes", "[schema][enc
     // Checks run lengths that are vk.xml altlen arithmetic rather than one count Field, one per operator: a size_t
     // Field over a constant (VkShaderModuleCreateInfo, codeSize / 4), an enum Field plus a constant over a constant
     // (VkPipelineMultisampleStateCreateInfo, (rasterizationSamples + 31) / 32), and two constants with no Field at all
-    // (VkMicromapVersionInfoEXT, 2*VK_UUID_SIZE). The Field's Array declaration holds the expression as ExpressionValue
+    // (VkMicromapVersionInfoEXT, 2*VK_UUID_SIZE). The Field's Array holds the expression as ExpressionValue
     // types, and EncodeStructAction's counted-run Apply evaluates it through LengthOf_t::Get.
     namespace shader_field      = schema::vulkan::fields::VkShaderModuleCreateInfo;
     namespace multisample_field = schema::vulkan::fields::VkPipelineMultisampleStateCreateInfo;

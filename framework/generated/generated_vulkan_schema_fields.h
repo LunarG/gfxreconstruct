@@ -62,8 +62,8 @@ GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(schema)
 
 // Fields: one namespace per structure, union and command, holding one Field per member or
-// parameter, and a command's Return Field. A Field holds its declaration: its API element and the
-// declarators over it, and the accessor that reads its member from a storage type.
+// parameter, and a command's Return Field. A Field holds its type description: its API element and
+// the declarators over it, and the accessor that reads its member from a storage type.
 GFXRECON_BEGIN_NAMESPACE(vulkan)
 GFXRECON_BEGIN_NAMESPACE(fields)
 

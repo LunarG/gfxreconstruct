@@ -116,7 +116,7 @@ util::TypeList<Tag<Is>...> MakeTags(std::index_sequence<Is...>);
 constexpr size_t kWide = 300;
 using Wide             = decltype(MakeTags(std::make_index_sequence<kWide>{}));
 
-constexpr auto kIsEven = []<typename T>() { return (T::value % 2) == 0; };
+constexpr auto kIsEven = []<typename T>(T) { return (T::value % 2) == 0; };
 
 using Evens = decltype(util::TypeListKeep(Wide{}, kIsEven));
 using Odds  = decltype(util::TypeListDrop(Wide{}, kIsEven));
@@ -156,7 +156,7 @@ TEST_CASE("KeyIndex builds from elements through a key projection", "[util][keyi
 
 TEST_CASE("Visit hands the element at a position to the visitor", "[util][typelist]")
 {
-    auto match = []<typename Element>() { return Element::id; };
+    auto match = []<typename Element>(Element) { return Element::id; };
 
     CHECK(util::Visit(ColorsIndex::Find(Color::Red), match) == RedTag::id);
     CHECK(util::Visit(ColorsIndex::Find(Color::Green), match) == GreenTag::id);
@@ -166,7 +166,7 @@ TEST_CASE("Visit hands the element at a position to the visitor", "[util][typeli
 TEST_CASE("Visit passes the caller's functor and arguments through", "[util][typelist]")
 {
     int  handled = 0;
-    auto match   = [&]<typename Element>(uint32_t scale) {
+    auto match   = [&]<typename Element>(Element, uint32_t scale) {
         ++handled;
         return static_cast<uint32_t>(Element::value) * scale;
     };
@@ -190,7 +190,7 @@ TEST_CASE("TypeListForEach walks a list wider than the fold limit, in order", "[
 {
     size_t count = 0;
     size_t sum   = 0;
-    util::TypeListForEach<Wide>([&]<typename T>() {
+    util::TypeListForEach<Wide>([&]<typename T>(T) {
         CHECK(T::value == count);
         ++count;
         sum += T::value;

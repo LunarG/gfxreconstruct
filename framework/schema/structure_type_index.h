@@ -73,9 +73,9 @@ class StructureTypeIndex
     static constexpr util::KeyIndex<key_type, kSize> kKeys{ detail::MakeStructureTypeArray(List{}) };
 };
 
-// Visits the API element in List whose structure_type is key: on_find.operator()<Element>(args...) when found,
-// on_miss(args...) when not. The two take the same arguments and return the same type. Every API element's
-// operator() is instantiated, so on_find's constraint must hold for all of List.
+// Visits the API element in List whose structure_type is key: on_find(Element{}, args...) when found,
+// on_miss(args...) when not. on_find takes the API element as a tag, then the arguments on_miss takes, and the two
+// return the same type. on_find is instantiated for every API element, so its constraint must hold for all of List.
 template <typename List, typename Key, typename OnFind, typename OnMiss, typename... Args>
 decltype(auto) StructureTypeVisit(const Key& key, OnFind&& on_find, OnMiss&& on_miss, Args&&... args)
 {

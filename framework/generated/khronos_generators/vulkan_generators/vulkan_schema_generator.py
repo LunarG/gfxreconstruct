@@ -46,8 +46,8 @@ standing for the type pointed at, with the pointer on the Field and the typedef 
 that compare the element to the header. A typedef whose definition is not a pointer, DWORD, ANativeWindow, is an
 element under its own name, categorized by its definition. See add_platform_api_type.
 
-A Field's declaration is its API element, or Const, Pointer, Array or FixedArray over a declaration, nested as the C
-declarator nests. It is read from the registry's full type, so each level's const lands where the header wrote it.
+A Field's type description is its API element, or Const, Pointer, Array or FixedArray over a type description, nested
+as the C declarator nests. It is read from the registry's full type, so each level's const lands where the header wrote it.
 """
 
 import json
@@ -734,7 +734,7 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
 
     def get_element_type(self, base_type):
         """Returns the API element's element_type, e.g. ::VkExtent2D. This is not the declared type of any field: a
-        field's declaration adds the const, pointer and array levels around it, so a `const char* const*` member's
+        field's type description adds the const, pointer and array levels around it, so a `const char* const*` member's
         API element is Char, whose element_type is char."""
         resolved = self.resolve_type_alias(base_type)
 
@@ -938,7 +938,7 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
 
     def get_field_shape(self, value):
         """Returns the field's shape, how it packages its API element at this use: Value, Pointer, Array,
-        PointerArray, StaticArray or ExtensionChain. The length and declaration logic read it; it is not emitted."""
+        PointerArray, StaticArray or ExtensionChain. The length and type description logic read it; it is not emitted."""
         if self.is_extension_chain(value):
             return 'ExtensionChain'
 
@@ -1143,9 +1143,9 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
         return [part.strip() for part in value.array_capacity.split(',')]
 
     def make_field_definition(self, value, members, generic_handles, owner):
-        """Returns one Field definition: its name and its declaration, plus selector_field, objecttype_field,
+        """Returns one Field definition: its name and its type description, plus selector_field, objecttype_field,
         selections, semantics, source_length_expression and bit_width where they apply, and its accessor. It restates
-        no type fact the declaration carries."""
+        no type fact the type description carries."""
         shape = self.get_field_shape(value)
 
         # selector_field is the registry's selector on a union-typed member: the sibling whose value chooses the
@@ -1159,9 +1159,9 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
         api_element = self.get_api_element_reference(self.get_field_element_name(value))
 
         length = self.get_field_length(value, members)
-        declaration = self.make_declaration(value, api_element, shape, length, self.is_null_terminated(value))
+        type_description = self.make_type_description(value, api_element, shape, length, self.is_null_terminated(value))
 
-        # Facts the declarator does not spell are members of the derived struct.
+        # Facts the type description does not spell are members of the derived struct.
         parts = []
 
         if selector is not None:
@@ -1197,7 +1197,7 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
 
         parts.extend(self.make_field_accessor(value.name, value.bitfield_width))
 
-        return self.make_field_struct(value.name, declaration, parts)
+        return self.make_field_struct(value.name, type_description, parts)
 
     def make_field_accessor(self, name, bitfield_width=None):
         """Returns the member lines that read the Field's member from any storage type that spells it by the Field's
@@ -1217,15 +1217,15 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
             '{{ return (storage.{0}); }}'.format(name)
         ]
 
-    def make_field_struct(self, name, declaration, parts):
+    def make_field_struct(self, name, type_description, parts):
         """Returns the Field struct, one member per line."""
-        lines = ['struct {} : Field<"{}", {}>'.format(name, name, declaration), '{']
+        lines = ['struct {} : Field<"{}", {}>'.format(name, name, type_description), '{']
         lines.extend('    ' + part for part in parts)
         lines.append('};')
         return '\n'.join(lines)
 
-    def make_declaration(self, value, api_element, shape, length, null_terminated):
-        """Returns the declaration of one field use: the API element, or Const, Pointer, Array or FixedArray over
+    def make_type_description(self, value, api_element, shape, length, null_terminated):
+        """Returns the type description of one field use: the API element, or Const, Pointer, Array or FixedArray over
         it as the C declarator nests. It is read from the registry's full type, with a platform typedef replaced by
         its replaceWith, so each level's const lands where the header wrote it and a typedef's hidden star is a level.
         A string's innermost level takes the NullTerminated length."""
@@ -1239,21 +1239,21 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
         segments = value.full_type.split('*')
         levels = segments[1:]
 
-        declaration = element
+        type_description = element
 
         if 'const' in segments[0]:
-            declaration = 'Const<{}>'.format(declaration)
+            type_description = 'Const<{}>'.format(type_description)
 
         for index, segment in enumerate(levels):
             if null_terminated and index == 0:
-                declaration = 'Array<{}, NullTerminated>'.format(declaration)
+                type_description = 'Array<{}, NullTerminated>'.format(type_description)
             elif index == len(levels) - 1 and shape in ('Array', 'PointerArray'):
-                declaration = 'Array<{}, {}>'.format(declaration, length if length else 'UnknownLength')
+                type_description = 'Array<{}, {}>'.format(type_description, length if length else 'UnknownLength')
             else:
-                declaration = 'Pointer<{}>'.format(declaration)
+                type_description = 'Pointer<{}>'.format(type_description)
 
             if 'const' in segment:
-                declaration = 'Const<{}>'.format(declaration)
+                type_description = 'Const<{}>'.format(type_description)
 
         if shape == 'StaticArray':
             # Nests from the innermost extent outward; a bounded array's sibling length sits on the outermost level,
@@ -1268,9 +1268,9 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
                     extent_length = length
                 else:
                     extent_length = 'UseCapacity'
-                declaration = 'FixedArray<{}, {}, {}>'.format(declaration, extent_length, extent)
+                type_description = 'FixedArray<{}, {}, {}>'.format(type_description, extent_length, extent)
 
-        return declaration
+        return type_description
 
     def make_return_field_definition(self, return_type):
         """Returns the command's Return Field definition. Every command has one; a void command's Return Field
@@ -1546,8 +1546,8 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
     def write_fields(self):
         write(
             '// Fields: one namespace per structure, union and command, holding one Field per member or\n'
-            '// parameter, and a command\'s Return Field. A Field holds its declaration: its API element and the\n'
-            '// declarators over it, and the accessor that reads its member from a storage type.',
+            '// parameter, and a command\'s Return Field. A Field holds its type description: its API element and\n'
+            '// the declarators over it, and the accessor that reads its member from a storage type.',
             file=self.outFile
         )
         write('GFXRECON_BEGIN_NAMESPACE(vulkan)', file=self.outFile)
@@ -1699,8 +1699,13 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
         return lines
 
     def get_extensible_structure_api_elements(self):
-        """Returns the structure API elements that have a structure type, in the order of the structures list."""
-        return [name for name in self.get_structure_api_elements() if self.get_structure_type(name) is not None]
+        """Returns the structure API elements that have both a structure type and an extension chain member, in the
+        order of the structures list."""
+        return [
+            name for name in self.get_structure_api_elements()
+            if self.get_structure_type(name) is not None and
+            any(self.is_extension_chain(value) for value in self.all_struct_members.get(name, ()))
+        ]
 
     def get_deep_copyable_structure_api_elements(self):
         """Returns the extensible structure API elements that are not deep-copy exclusions, in the same order."""
@@ -1730,7 +1735,8 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
         ))
         body.extend(self.catalog_type_list(
             'extensible_structures',
-            '// extensible_structures lists every structure with a structure_type: the registry gives its sType member a value.',
+            '// extensible_structures lists every structure with both a structure_type and an extension chain member (Vulkan: an\n'
+            '// sType the registry gives a value, and pNext).',
             self.get_extensible_structure_api_elements()
         ))
         body.extend(self.catalog_type_list(
@@ -1855,7 +1861,7 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
             )
 
         self.newline()
-        write('// Each structure and union member\'s C++ type against ApiTypeOf_t of its Field\'s declaration. ApiTypeOf_t', file=self.outFile)
+        write('// Each structure and union member\'s C++ type against ApiTypeOf_t of its Field\'s type description. ApiTypeOf_t', file=self.outFile)
         write('// rebuilds the C type from the API element and the declarators -- const at each level, a star per Pointer', file=self.outFile)
         write('// or Array, an extent per FixedArray -- so a header revision that changes a member fails here. Commands', file=self.outFile)
         write('// are not checked: a parameter has no member to compare against. Skipped: the base structures\' pNext,', file=self.outFile)
@@ -1867,7 +1873,7 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
                     continue
 
                 write(
-                    'static_assert(std::is_same_v<decltype({struct}::{name}), schema::ApiTypeOf_t<{field}::declaration>>);'.format(
+                    'static_assert(std::is_same_v<decltype({struct}::{name}), schema::ApiTypeOf_t<{field}::type_description>>);'.format(
                         struct=struct, name=value.name, field='schema::' + self.get_field_path(struct, value.name)
                     ),
                     file=self.outFile
@@ -1964,7 +1970,7 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
         )
         write(
             '                             decltype(util::TypeListKeep(binding::vulkan::catalog::structures{}, '
-            '[]<typename T>() { return schema::TypedStructApiElement<T>; }))>);',
+            '[]<typename T>(T) { return schema::TypedStructApiElement<T>; }))>);',
             file=self.outFile
         )
         write(
@@ -2030,7 +2036,7 @@ class VulkanSchemaBaseGenerator(VulkanBaseGenerator):
             )
         write(
             'static_assert(util::TypeListCountIf(binding::vulkan::catalog::structures{{}}, '
-            '[]<typename T>() {{ return schema::HasSchemaFields<T>; }}) == {});'.format(
+            '[]<typename T>(T) {{ return schema::HasSchemaFields<T>; }}) == {});'.format(
                 len(self.get_structure_api_elements()) - len(external)
             ),
             file=self.outFile
