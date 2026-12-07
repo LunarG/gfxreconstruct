@@ -301,7 +301,8 @@ void VulkanCapturedSwapchain::ProcessSetSwapchainImageStateCommand(
     uint32_t                                            last_presented_image,
     const std::vector<format::SwapchainImageStateInfo>& image_info,
     const CommonObjectInfoTable&                        object_info_table,
-    SwapchainImageTracker&                              swapchain_image_tracker)
+    SwapchainImageTracker&                              swapchain_image_tracker,
+    const graphics::VulkanInjectedDeviceCalls&          injected_calls)
 {
     VkDevice       device    = device_info->handle;
     VkSwapchainKHR swapchain = swapchain_info->handle;
@@ -309,17 +310,19 @@ void VulkanCapturedSwapchain::ProcessSetSwapchainImageStateCommand(
     VkPhysicalDevice physical_device = device_info->parent;
     assert(physical_device != VK_NULL_HANDLE);
 
+    // A swapchain backed by a disabled surface (--surface-index) was never created: there are no real swapchain
+    // images to acquire. Its surface ID is reset when its creation is skipped, so there may be no surface info.
     const VulkanSurfaceKHRInfo* surface_info = object_info_table.GetVkSurfaceKHRInfo(swapchain_info->surface_id);
-    if (surface_info->surface_creation_skipped)
+    if ((surface_info == nullptr) || surface_info->surface_creation_skipped)
     {
         return;
     }
 
     VkSurfaceKHR surface = swapchain_info->surface;
-    assert((surface_info != nullptr) && (instance_table_ != nullptr) && injected_calls_.has_value());
+    assert((instance_table_ != nullptr) && injected_calls.IsValid());
 
     // Trim-state setup: none of the calls below have a corresponding block in the capture file.
-    auto injected = injected_calls_->Open();
+    auto injected = injected_calls.Open();
 
     VkSurfaceCapabilitiesKHR surface_caps;
     uint32_t                 image_count = 0;
@@ -357,12 +360,12 @@ void VulkanCapturedSwapchain::ProcessSetSwapchainImageStateCommand(
         {
             // Cannot acquire all images at the same time.
             ProcessSetSwapchainImageStateQueueSubmit(
-                device_info, swapchain_info, last_presented_image, image_info, object_info_table);
+                device_info, swapchain_info, last_presented_image, image_info, object_info_table, injected_calls);
         }
         else
         {
             ProcessSetSwapchainImageStatePreAcquire(
-                device_info, swapchain_info, image_info, object_info_table, swapchain_image_tracker);
+                device_info, swapchain_info, image_info, object_info_table, swapchain_image_tracker, injected_calls);
         }
     }
     else
@@ -379,13 +382,14 @@ void VulkanCapturedSwapchain::ProcessSetSwapchainImageStatePreAcquire(
     VulkanSwapchainKHRInfo*                             swapchain_info,
     const std::vector<format::SwapchainImageStateInfo>& image_info,
     const CommonObjectInfoTable&                        object_info_table,
-    SwapchainImageTracker&                              swapchain_image_tracker)
+    SwapchainImageTracker&                              swapchain_image_tracker,
+    const graphics::VulkanInjectedDeviceCalls&          injected_calls)
 {
     VkDevice device = device_info->handle;
-    assert(injected_calls_.has_value());
+    assert(injected_calls.IsValid());
 
     // Trim-state setup: none of the calls below have a corresponding block in the capture file.
-    auto injected = injected_calls_->Open();
+    auto injected = injected_calls.Open();
 
     VkResult        result             = VK_SUCCESS;
     VkQueue         transition_queue   = VK_NULL_HANDLE;
@@ -580,13 +584,14 @@ void VulkanCapturedSwapchain::ProcessSetSwapchainImageStateQueueSubmit(
     VulkanSwapchainKHRInfo*                             swapchain_info,
     uint32_t                                            last_presented_image,
     const std::vector<format::SwapchainImageStateInfo>& image_info,
-    const CommonObjectInfoTable&                        object_info_table)
+    const CommonObjectInfoTable&                        object_info_table,
+    const graphics::VulkanInjectedDeviceCalls&          injected_calls)
 {
     auto device = device_info->handle;
-    assert(injected_calls_.has_value());
+    assert(injected_calls.IsValid());
 
     // Trim-state setup: none of the calls below have a corresponding block in the capture file.
-    auto injected = injected_calls_->Open();
+    auto injected = injected_calls.Open();
 
     VkResult        result             = VK_SUCCESS;
     VkQueue         queue              = VK_NULL_HANDLE;

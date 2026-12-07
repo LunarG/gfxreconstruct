@@ -1045,7 +1045,8 @@ void VulkanReplayConsumerBase::ProcessSetSwapchainImageStateCommand(
                                                          last_presented_image,
                                                          image_info,
                                                          *object_info_table_,
-                                                         swapchain_image_tracker_);
+                                                         swapchain_image_tracker_,
+                                                         GetInjectedDeviceCalls(device_info->handle));
     }
     else
     {
