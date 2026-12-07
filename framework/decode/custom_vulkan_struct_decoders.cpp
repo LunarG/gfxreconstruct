@@ -34,8 +34,6 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
-size_t DecodePNextStruct(const uint8_t* buffer, size_t buffer_size, PNextNode** pNext);
-
 size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearColorValue* wrapper)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
@@ -63,7 +61,11 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearVa
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPipelineExecutableStatisticValueKHR* wrapper)
+// The union is decoded as u64 for every format.
+size_t DecodeUnion(const uint8_t*                                 buffer,
+                   size_t                                         buffer_size,
+                   Decoded_VkPipelineExecutableStatisticValueKHR* wrapper,
+                   VkPipelineExecutableStatisticFormatKHR)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
