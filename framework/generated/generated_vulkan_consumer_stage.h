@@ -2833,13 +2833,25 @@ class VulkanConsumerStage : public VulkanConsumerStageBase
         const ApiCallInfo&                          call_info,
         args::GetDynamicRenderingTilePropertiesQCOM& args) override { Forward(call_info, args); }
 
+    virtual void Process_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(
+        const ApiCallInfo&                          call_info,
+        args::GetPhysicalDeviceCooperativeVectorPropertiesEXT& args) override { Forward(call_info, args); }
+
     virtual void Process_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(
         const ApiCallInfo&                          call_info,
         args::GetPhysicalDeviceCooperativeVectorPropertiesNV& args) override { Forward(call_info, args); }
 
+    virtual void Process_vkConvertCooperativeVectorMatrixEXT(
+        const ApiCallInfo&                          call_info,
+        args::ConvertCooperativeVectorMatrixEXT&    args) override { Forward(call_info, args); }
+
     virtual void Process_vkConvertCooperativeVectorMatrixNV(
         const ApiCallInfo&                          call_info,
         args::ConvertCooperativeVectorMatrixNV&     args) override { Forward(call_info, args); }
+
+    virtual void Process_vkCmdConvertCooperativeVectorMatrixEXT(
+        const ApiCallInfo&                          call_info,
+        args::CmdConvertCooperativeVectorMatrixEXT& args) override { Forward(call_info, args); }
 
     virtual void Process_vkCmdConvertCooperativeVectorMatrixNV(
         const ApiCallInfo&                          call_info,

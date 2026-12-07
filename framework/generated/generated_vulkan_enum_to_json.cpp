@@ -862,6 +862,9 @@ void to_json(nlohmann::ordered_json& jdata, const VkPipelineCreateFlagBits2_t& v
         case VK_PIPELINE_CREATE_2_64_BIT_INDEXING_BIT_EXT:
             jdata = "VK_PIPELINE_CREATE_2_64_BIT_INDEXING_BIT_EXT";
             break;
+        case VK_PIPELINE_CREATE_2_RAY_TRACING_ALLOW_MULTI_LEVEL_ACCELERATION_STRUCTURES_BIT_AMDX:
+            jdata = "VK_PIPELINE_CREATE_2_RAY_TRACING_ALLOW_MULTI_LEVEL_ACCELERATION_STRUCTURES_BIT_AMDX";
+            break;
         default:
             jdata = gfxrecon::decode::to_hex_fixed_width(static_cast<VkPipelineCreateFlagBits2>(value));
             break;
@@ -997,9 +1000,6 @@ void to_json(nlohmann::ordered_json& jdata, const VkPipelineStageFlagBits2_t& va
         case VK_PIPELINE_STAGE_2_OPTICAL_FLOW_BIT_NV:
             jdata = "VK_PIPELINE_STAGE_2_OPTICAL_FLOW_BIT_NV";
             break;
-        case VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV:
-            jdata = "VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV";
-            break;
         case VK_PIPELINE_STAGE_2_DATA_GRAPH_BIT_ARM:
             jdata = "VK_PIPELINE_STAGE_2_DATA_GRAPH_BIT_ARM";
             break;
@@ -1008,6 +1008,9 @@ void to_json(nlohmann::ordered_json& jdata, const VkPipelineStageFlagBits2_t& va
             break;
         case VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT:
             jdata = "VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT";
+            break;
+        case VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_EXT:
+            jdata = "VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_EXT";
             break;
         default:
             jdata = gfxrecon::decode::to_hex_fixed_width(static_cast<VkPipelineStageFlagBits2>(value));
@@ -2560,6 +2563,8 @@ void to_json(nlohmann::ordered_json& jdata, const VkExternalSemaphoreHandleTypeF
                 return std::string("VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_SYNC_FD_BIT");
             case VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_ZIRCON_EVENT_BIT_FUCHSIA:
                 return std::string("VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_ZIRCON_EVENT_BIT_FUCHSIA");
+            case VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_DRM_SYNCOBJ_BIT_EXT:
+                return std::string("VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_DRM_SYNCOBJ_BIT_EXT");
         }
         return to_hex_fixed_width(flags);
     });
@@ -4103,6 +4108,8 @@ void to_json(nlohmann::ordered_json& jdata, const VkPipelineCreateFlags2_t& flag
                 return std::string("VK_PIPELINE_CREATE_2_OPACITY_MICROMAP_DISALLOW_MIXED_SPECIAL_INDEX_BIT_KHR");
             case VK_PIPELINE_CREATE_2_64_BIT_INDEXING_BIT_EXT:
                 return std::string("VK_PIPELINE_CREATE_2_64_BIT_INDEXING_BIT_EXT");
+            case VK_PIPELINE_CREATE_2_RAY_TRACING_ALLOW_MULTI_LEVEL_ACCELERATION_STRUCTURES_BIT_AMDX:
+                return std::string("VK_PIPELINE_CREATE_2_RAY_TRACING_ALLOW_MULTI_LEVEL_ACCELERATION_STRUCTURES_BIT_AMDX");
         }
         return to_hex_fixed_width(flags);
     });
@@ -4395,14 +4402,14 @@ void to_json(nlohmann::ordered_json& jdata, const VkPipelineStageFlags2_t& flags
                 return std::string("VK_PIPELINE_STAGE_2_CLUSTER_CULLING_SHADER_BIT_HUAWEI");
             case VK_PIPELINE_STAGE_2_OPTICAL_FLOW_BIT_NV:
                 return std::string("VK_PIPELINE_STAGE_2_OPTICAL_FLOW_BIT_NV");
-            case VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV:
-                return std::string("VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV");
             case VK_PIPELINE_STAGE_2_DATA_GRAPH_BIT_ARM:
                 return std::string("VK_PIPELINE_STAGE_2_DATA_GRAPH_BIT_ARM");
             case VK_PIPELINE_STAGE_2_COPY_INDIRECT_BIT_KHR:
                 return std::string("VK_PIPELINE_STAGE_2_COPY_INDIRECT_BIT_KHR");
             case VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT:
                 return std::string("VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT");
+            case VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_EXT:
+                return std::string("VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_EXT");
         }
         return to_hex_fixed_width(flags);
     });
@@ -7357,6 +7364,9 @@ void to_json(nlohmann::ordered_json& jdata, const VkAccelerationStructureTypeKHR
         case VK_ACCELERATION_STRUCTURE_TYPE_OPACITY_MICROMAP_KHR:
             jdata = "VK_ACCELERATION_STRUCTURE_TYPE_OPACITY_MICROMAP_KHR";
             break;
+        case VK_ACCELERATION_STRUCTURE_TYPE_MID_LEVEL_AMDX:
+            jdata = "VK_ACCELERATION_STRUCTURE_TYPE_MID_LEVEL_AMDX";
+            break;
         default:
             jdata = gfxrecon::decode::to_hex_fixed_width(value);
             break;
@@ -8400,12 +8410,6 @@ void to_json(nlohmann::ordered_json& jdata, const VkComponentTypeKHR& value)
         case VK_COMPONENT_TYPE_BFLOAT16_KHR:
             jdata = "VK_COMPONENT_TYPE_BFLOAT16_KHR";
             break;
-        case VK_COMPONENT_TYPE_SINT8_PACKED_NV:
-            jdata = "VK_COMPONENT_TYPE_SINT8_PACKED_NV";
-            break;
-        case VK_COMPONENT_TYPE_UINT8_PACKED_NV:
-            jdata = "VK_COMPONENT_TYPE_UINT8_PACKED_NV";
-            break;
         case VK_COMPONENT_TYPE_FLOAT8_E4M3_EXT:
             jdata = "VK_COMPONENT_TYPE_FLOAT8_E4M3_EXT";
             break;
@@ -8426,6 +8430,12 @@ void to_json(nlohmann::ordered_json& jdata, const VkComponentTypeKHR& value)
             break;
         case VK_COMPONENT_TYPE_MXINT8_EXT:
             jdata = "VK_COMPONENT_TYPE_MXINT8_EXT";
+            break;
+        case VK_COMPONENT_TYPE_SINT8_PACKED_EXT:
+            jdata = "VK_COMPONENT_TYPE_SINT8_PACKED_EXT";
+            break;
+        case VK_COMPONENT_TYPE_UINT8_PACKED_EXT:
+            jdata = "VK_COMPONENT_TYPE_UINT8_PACKED_EXT";
             break;
         default:
             jdata = gfxrecon::decode::to_hex_fixed_width(value);
@@ -8496,20 +8506,20 @@ void to_json(nlohmann::ordered_json& jdata, const VkCooperativeMatrixFlagBitsEXT
     }
 }
 
-void to_json(nlohmann::ordered_json& jdata, const VkCooperativeVectorMatrixLayoutNV& value)
+void to_json(nlohmann::ordered_json& jdata, const VkCooperativeVectorMatrixLayoutEXT& value)
 {
     switch (value) {
-        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_NV:
-            jdata = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_NV";
+        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_EXT:
+            jdata = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_EXT";
             break;
-        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_NV:
-            jdata = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_NV";
+        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_EXT:
+            jdata = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_EXT";
             break;
-        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_NV:
-            jdata = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_NV";
+        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_EXT:
+            jdata = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_EXT";
             break;
-        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_NV:
-            jdata = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_NV";
+        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_EXT:
+            jdata = "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_EXT";
             break;
         default:
             jdata = gfxrecon::decode::to_hex_fixed_width(value);
@@ -10172,6 +10182,9 @@ void to_json(nlohmann::ordered_json& jdata, const VkExternalSemaphoreHandleTypeF
             break;
         case VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_ZIRCON_EVENT_BIT_FUCHSIA:
             jdata = "VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_ZIRCON_EVENT_BIT_FUCHSIA";
+            break;
+        case VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_DRM_SYNCOBJ_BIT_EXT:
+            jdata = "VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_DRM_SYNCOBJ_BIT_EXT";
             break;
         default:
             jdata = gfxrecon::decode::to_hex_fixed_width(value);
@@ -18241,15 +18254,6 @@ void to_json(nlohmann::ordered_json& jdata, const VkStructureType& value)
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_NV:
             jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_NV";
             break;
-        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV:
-            jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV";
-            break;
-        case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV:
-            jdata = "VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV";
-            break;
-        case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV:
-            jdata = "VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV";
-            break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_SPARSE_ADDRESS_SPACE_FEATURES_NV:
             jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_SPARSE_ADDRESS_SPACE_FEATURES_NV";
             break;
@@ -19033,6 +19037,9 @@ void to_json(nlohmann::ordered_json& jdata, const VkStructureType& value)
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMPUTE_OCCUPANCY_PRIORITY_FEATURES_NV:
             jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMPUTE_OCCUPANCY_PRIORITY_FEATURES_NV";
             break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX:
+            jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX";
+            break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_LIBRARY_GROUP_HANDLES_FEATURES_KHR:
             jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_LIBRARY_GROUP_HANDLES_FEATURES_KHR";
             break;
@@ -19102,6 +19109,9 @@ void to_json(nlohmann::ordered_json& jdata, const VkStructureType& value)
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DATA_GRAPH_NEURAL_ACCELERATOR_STATISTICS_FEATURES_ARM:
             jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DATA_GRAPH_NEURAL_ACCELERATOR_STATISTICS_FEATURES_ARM";
             break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT:
+            jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT";
+            break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT:
             jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT";
             break;
@@ -19123,6 +19133,21 @@ void to_json(nlohmann::ordered_json& jdata, const VkStructureType& value)
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_DECODE_VECTOR_FEATURES_NV:
             jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_DECODE_VECTOR_FEATURES_NV";
             break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT:
+            jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT";
+            break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT:
+            jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT";
+            break;
+        case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT:
+            jdata = "VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT";
+            break;
+        case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT:
+            jdata = "VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT";
+            break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT:
+            jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT";
+            break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIVATE_DATA_BASE_HANDLE_FEATURES_NV:
             jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIVATE_DATA_BASE_HANDLE_FEATURES_NV";
             break;
@@ -19137,6 +19162,12 @@ void to_json(nlohmann::ordered_json& jdata, const VkStructureType& value)
             break;
         case VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE:
             jdata = "VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE";
+            break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV:
+            jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV";
+            break;
+        case VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV:
+            jdata = "VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV";
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE:
             jdata = "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE";

@@ -23319,7 +23319,7 @@ std::string GenerateStruct_VkPhysicalDeviceRayTracingInvocationReorderProperties
 }
 
 
-std::string GenerateStruct_VkConvertCooperativeVectorMatrixInfoNV(std::ostream &out, const VkConvertCooperativeVectorMatrixInfoNV* structInfo, Decoded_VkConvertCooperativeVectorMatrixInfoNV* metaInfo, VulkanCppConsumerBase &consumer){
+std::string GenerateStruct_VkConvertCooperativeVectorMatrixInfoEXT(std::ostream &out, const VkConvertCooperativeVectorMatrixInfoEXT* structInfo, Decoded_VkConvertCooperativeVectorMatrixInfoEXT* metaInfo, VulkanCppConsumerBase &consumer){
     std::stringstream struct_body;
     std::string pnext_name = GenerateExtension(out, structInfo->pNext, metaInfo->pNext, consumer);
     struct_body << "\t" << "VkStructureType(" << structInfo->sType << ")" << "," << std::endl;
@@ -23333,19 +23333,19 @@ std::string GenerateStruct_VkConvertCooperativeVectorMatrixInfoNV(std::ostream &
     struct_body << "\t\t\t" << "VkComponentTypeKHR(" << structInfo->dstComponentType << ")" << "," << std::endl;
     struct_body << "\t\t\t" << structInfo->numRows << "," << std::endl;
     struct_body << "\t\t\t" << structInfo->numColumns << "," << std::endl;
-    struct_body << "\t\t\t" << "VkCooperativeVectorMatrixLayoutNV(" << structInfo->srcLayout << ")" << "," << std::endl;
+    struct_body << "\t\t\t" << "VkCooperativeVectorMatrixLayoutEXT(" << structInfo->srcLayout << ")" << "," << std::endl;
     struct_body << "\t\t\t" << structInfo->srcStride << "," << std::endl;
-    struct_body << "\t\t\t" << "VkCooperativeVectorMatrixLayoutNV(" << structInfo->dstLayout << ")" << "," << std::endl;
+    struct_body << "\t\t\t" << "VkCooperativeVectorMatrixLayoutEXT(" << structInfo->dstLayout << ")" << "," << std::endl;
     struct_body << "\t\t\t" << structInfo->dstStride << ",";
-    std::string variable_name = consumer.AddStruct(struct_body, "convertCooperativeVectorMatrixInfoNV");
-    out << "\t\t" << "VkConvertCooperativeVectorMatrixInfoNV " << variable_name << " {" << std::endl;
+    std::string variable_name = consumer.AddStruct(struct_body, "convertCooperativeVectorMatrixInfoEXT");
+    out << "\t\t" << "VkConvertCooperativeVectorMatrixInfoEXT " << variable_name << " {" << std::endl;
     out << "\t\t" << struct_body.str() << std::endl;
     out << "\t\t" << "};" << std::endl;
     return variable_name;
 }
 
 
-std::string GenerateStruct_VkCooperativeVectorPropertiesNV(std::ostream &out, const VkCooperativeVectorPropertiesNV* structInfo, Decoded_VkCooperativeVectorPropertiesNV* metaInfo, VulkanCppConsumerBase &consumer){
+std::string GenerateStruct_VkCooperativeVectorPropertiesEXT(std::ostream &out, const VkCooperativeVectorPropertiesEXT* structInfo, Decoded_VkCooperativeVectorPropertiesEXT* metaInfo, VulkanCppConsumerBase &consumer){
     std::stringstream struct_body;
     std::string pnext_name = GenerateExtension(out, structInfo->pNext, metaInfo->pNext, consumer);
     struct_body << "\t" << "VkStructureType(" << structInfo->sType << ")" << "," << std::endl;
@@ -23356,8 +23356,8 @@ std::string GenerateStruct_VkCooperativeVectorPropertiesNV(std::ostream &out, co
     struct_body << "\t\t\t" << "VkComponentTypeKHR(" << structInfo->biasInterpretation << ")" << "," << std::endl;
     struct_body << "\t\t\t" << "VkComponentTypeKHR(" << structInfo->resultType << ")" << "," << std::endl;
     struct_body << "\t\t\t" << structInfo->transpose << ",";
-    std::string variable_name = consumer.AddStruct(struct_body, "cooperativeVectorPropertiesNV");
-    out << "\t\t" << "VkCooperativeVectorPropertiesNV " << variable_name << " {" << std::endl;
+    std::string variable_name = consumer.AddStruct(struct_body, "cooperativeVectorPropertiesEXT");
+    out << "\t\t" << "VkCooperativeVectorPropertiesEXT " << variable_name << " {" << std::endl;
     out << "\t\t" << struct_body.str() << std::endl;
     out << "\t\t" << "};" << std::endl;
     return variable_name;
@@ -23379,7 +23379,7 @@ std::string GenerateStruct_VkPhysicalDeviceCooperativeVectorFeaturesNV(std::ostr
 }
 
 
-std::string GenerateStruct_VkPhysicalDeviceCooperativeVectorPropertiesNV(std::ostream &out, const VkPhysicalDeviceCooperativeVectorPropertiesNV* structInfo, Decoded_VkPhysicalDeviceCooperativeVectorPropertiesNV* metaInfo, VulkanCppConsumerBase &consumer){
+std::string GenerateStruct_VkPhysicalDeviceCooperativeVectorPropertiesEXT(std::ostream &out, const VkPhysicalDeviceCooperativeVectorPropertiesEXT* structInfo, Decoded_VkPhysicalDeviceCooperativeVectorPropertiesEXT* metaInfo, VulkanCppConsumerBase &consumer){
     std::stringstream struct_body;
     std::string pnext_name = GenerateExtension(out, structInfo->pNext, metaInfo->pNext, consumer);
     struct_body << "\t" << "VkStructureType(" << structInfo->sType << ")" << "," << std::endl;
@@ -23388,8 +23388,8 @@ std::string GenerateStruct_VkPhysicalDeviceCooperativeVectorPropertiesNV(std::os
     struct_body << "\t\t\t" << structInfo->cooperativeVectorTrainingFloat16Accumulation << "," << std::endl;
     struct_body << "\t\t\t" << structInfo->cooperativeVectorTrainingFloat32Accumulation << "," << std::endl;
     struct_body << "\t\t\t" << structInfo->maxCooperativeVectorComponents << ",";
-    std::string variable_name = consumer.AddStruct(struct_body, "physicalDeviceCooperativeVectorPropertiesNV");
-    out << "\t\t" << "VkPhysicalDeviceCooperativeVectorPropertiesNV " << variable_name << " {" << std::endl;
+    std::string variable_name = consumer.AddStruct(struct_body, "physicalDeviceCooperativeVectorPropertiesEXT");
+    out << "\t\t" << "VkPhysicalDeviceCooperativeVectorPropertiesEXT " << variable_name << " {" << std::endl;
     out << "\t\t" << struct_body.str() << std::endl;
     out << "\t\t" << "};" << std::endl;
     return variable_name;
@@ -26116,6 +26116,20 @@ std::string GenerateStruct_VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV(st
 }
 
 
+std::string GenerateStruct_VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX(std::ostream &out, const VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX* structInfo, Decoded_VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX* metaInfo, VulkanCppConsumerBase &consumer){
+    std::stringstream struct_body;
+    std::string pnext_name = GenerateExtension(out, structInfo->pNext, metaInfo->pNext, consumer);
+    struct_body << "\t" << "VkStructureType(" << structInfo->sType << ")" << "," << std::endl;
+    struct_body << "\t\t\t" << pnext_name << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->multiLevelAccelerationStructure << ",";
+    std::string variable_name = consumer.AddStruct(struct_body, "physicalDeviceMultiLevelAccelerationStructureFeaturesAMDX");
+    out << "\t\t" << "VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX " << variable_name << " {" << std::endl;
+    out << "\t\t" << struct_body.str() << std::endl;
+    out << "\t\t" << "};" << std::endl;
+    return variable_name;
+}
+
+
 std::string GenerateStruct_VkCooperativeMatrixProperties2EXT(std::ostream &out, const VkCooperativeMatrixProperties2EXT* structInfo, Decoded_VkCooperativeMatrixProperties2EXT* metaInfo, VulkanCppConsumerBase &consumer){
     std::stringstream struct_body;
     std::string pnext_name = GenerateExtension(out, structInfo->pNext, metaInfo->pNext, consumer);
@@ -26303,6 +26317,20 @@ std::string GenerateStruct_VkPhysicalDeviceDataGraphNeuralAcceleratorStatisticsF
 }
 
 
+std::string GenerateStruct_VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT(std::ostream &out, const VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT* structInfo, Decoded_VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer){
+    std::stringstream struct_body;
+    std::string pnext_name = GenerateExtension(out, structInfo->pNext, metaInfo->pNext, consumer);
+    struct_body << "\t" << "VkStructureType(" << structInfo->sType << ")" << "," << std::endl;
+    struct_body << "\t\t\t" << pnext_name << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->externalSemaphoreDrmSyncobj << ",";
+    std::string variable_name = consumer.AddStruct(struct_body, "physicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT");
+    out << "\t\t" << "VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT " << variable_name << " {" << std::endl;
+    out << "\t\t" << struct_body.str() << std::endl;
+    out << "\t\t" << "};" << std::endl;
+    return variable_name;
+}
+
+
 std::string GenerateStruct_VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT(std::ostream &out, const VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT* structInfo, Decoded_VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer){
     std::stringstream struct_body;
     std::string pnext_name = GenerateExtension(out, structInfo->pNext, metaInfo->pNext, consumer);
@@ -26367,6 +26395,36 @@ std::string GenerateStruct_VkPhysicalDeviceCooperativeMatrixDecodeVectorFeatures
     struct_body << "\t\t\t" << structInfo->cooperativeMatrixDecodeVector << ",";
     std::string variable_name = consumer.AddStruct(struct_body, "physicalDeviceCooperativeMatrixDecodeVectorFeaturesNV");
     out << "\t\t" << "VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV " << variable_name << " {" << std::endl;
+    out << "\t\t" << struct_body.str() << std::endl;
+    out << "\t\t" << "};" << std::endl;
+    return variable_name;
+}
+
+
+std::string GenerateStruct_VkPhysicalDeviceCooperativeVectorFeaturesEXT(std::ostream &out, const VkPhysicalDeviceCooperativeVectorFeaturesEXT* structInfo, Decoded_VkPhysicalDeviceCooperativeVectorFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer){
+    std::stringstream struct_body;
+    std::string pnext_name = GenerateExtension(out, structInfo->pNext, metaInfo->pNext, consumer);
+    struct_body << "\t" << "VkStructureType(" << structInfo->sType << ")" << "," << std::endl;
+    struct_body << "\t\t\t" << pnext_name << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->cooperativeVector << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->cooperativeVectorTraining << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->cooperativeVectorRobustBufferAccess << ",";
+    std::string variable_name = consumer.AddStruct(struct_body, "physicalDeviceCooperativeVectorFeaturesEXT");
+    out << "\t\t" << "VkPhysicalDeviceCooperativeVectorFeaturesEXT " << variable_name << " {" << std::endl;
+    out << "\t\t" << struct_body.str() << std::endl;
+    out << "\t\t" << "};" << std::endl;
+    return variable_name;
+}
+
+
+std::string GenerateStruct_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT(std::ostream &out, const VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT* structInfo, Decoded_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer){
+    std::stringstream struct_body;
+    std::string pnext_name = GenerateExtension(out, structInfo->pNext, metaInfo->pNext, consumer);
+    struct_body << "\t" << "VkStructureType(" << structInfo->sType << ")" << "," << std::endl;
+    struct_body << "\t\t\t" << pnext_name << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->shaderEarlyAndLateFragmentTests << ",";
+    std::string variable_name = consumer.AddStruct(struct_body, "physicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT");
+    out << "\t\t" << "VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT " << variable_name << " {" << std::endl;
     out << "\t\t" << struct_body.str() << std::endl;
     out << "\t\t" << "};" << std::endl;
     return variable_name;
@@ -26439,6 +26497,36 @@ std::string GenerateStruct_VkPhysicalDeviceBufferDeviceAddressAllocationAlignmen
     struct_body << "\t\t\t" << structInfo->maxBufferDeviceAddressAllocationAlignment << ",";
     std::string variable_name = consumer.AddStruct(struct_body, "physicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE");
     out << "\t\t" << "VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE " << variable_name << " {" << std::endl;
+    out << "\t\t" << struct_body.str() << std::endl;
+    out << "\t\t" << "};" << std::endl;
+    return variable_name;
+}
+
+
+std::string GenerateStruct_VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV(std::ostream &out, const VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV* structInfo, Decoded_VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV* metaInfo, VulkanCppConsumerBase &consumer){
+    std::stringstream struct_body;
+    std::string pnext_name = GenerateExtension(out, structInfo->pNext, metaInfo->pNext, consumer);
+    struct_body << "\t" << "VkStructureType(" << structInfo->sType << ")" << "," << std::endl;
+    struct_body << "\t\t\t" << pnext_name << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->ycbcrImageMipmaps << ",";
+    std::string variable_name = consumer.AddStruct(struct_body, "physicalDeviceYcbcrImageMipmapsFeaturesNV");
+    out << "\t\t" << "VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV " << variable_name << " {" << std::endl;
+    out << "\t\t" << struct_body.str() << std::endl;
+    out << "\t\t" << "};" << std::endl;
+    return variable_name;
+}
+
+
+std::string GenerateStruct_VkYcbcrImageMipmapsImageFormatPropertiesNV(std::ostream &out, const VkYcbcrImageMipmapsImageFormatPropertiesNV* structInfo, Decoded_VkYcbcrImageMipmapsImageFormatPropertiesNV* metaInfo, VulkanCppConsumerBase &consumer){
+    std::stringstream struct_body;
+    std::string pnext_name = GenerateExtension(out, structInfo->pNext, metaInfo->pNext, consumer);
+    struct_body << "\t" << "VkStructureType(" << structInfo->sType << ")" << "," << std::endl;
+    struct_body << "\t\t\t" << pnext_name << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->multiLevelViews << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->multiLevelYcbcrConversion << "," << std::endl;
+    struct_body << "\t\t\t" << structInfo->preciseLevelDimensions << ",";
+    std::string variable_name = consumer.AddStruct(struct_body, "ycbcrImageMipmapsImageFormatPropertiesNV");
+    out << "\t\t" << "VkYcbcrImageMipmapsImageFormatPropertiesNV " << variable_name << " {" << std::endl;
     out << "\t\t" << struct_body.str() << std::endl;
     out << "\t\t" << "};" << std::endl;
     return variable_name;

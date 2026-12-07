@@ -1156,6 +1156,10 @@ class VulkanReferencedBlockConsumer : public VulkanReferencedBlockConsumerBase
         const ApiCallInfo&                          call_info,
         args::CmdSetDepthClampRangeEXT&             args) override;
 
+    void Process_vkCmdConvertCooperativeVectorMatrixEXT(
+        const ApiCallInfo&                          call_info,
+        args::CmdConvertCooperativeVectorMatrixEXT& args) override;
+
     void Process_vkCmdConvertCooperativeVectorMatrixNV(
         const ApiCallInfo&                          call_info,
         args::CmdConvertCooperativeVectorMatrixNV&  args) override;
