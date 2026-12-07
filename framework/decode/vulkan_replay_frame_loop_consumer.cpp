@@ -692,7 +692,7 @@ void VulkanReplayFrameLoopConsumer::RecordBufferStates()
     CommonObjectInfoTable& table = GetObjectInfoTable();
 
     std::unordered_map<format::HandleId, std::vector<format::HandleId>> device_buffers;
-    table.VisitVkBufferInfo([this, &table, &device_buffers](const VulkanBufferInfo* buffer_info) {
+    table.VisitVkBufferInfo([&table, &device_buffers](const VulkanBufferInfo* buffer_info) {
         if (buffer_info == nullptr || buffer_info->handle == VK_NULL_HANDLE || buffer_info->size == 0)
         {
             return;
