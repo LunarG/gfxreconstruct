@@ -116,7 +116,7 @@ class VulkanSubmitInfoHelper
     /// Backing storage for this submit's timeline wait-semaphore values.
     std::vector<uint64_t> wait_semaphore_values_;
 
-    /// Owned `VkTimelineSemaphoreSubmitInfo` inserted into this submit's pNext chain.
+    /// Owned `VkTimelineSemaphoreSubmitInfo`.
     VkTimelineSemaphoreSubmitInfo timeline_semaphore_info_{ VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO };
 
     /// Backing storage for this submit's wait dst stage masks.

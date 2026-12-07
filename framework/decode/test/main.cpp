@@ -408,6 +408,9 @@ TEST_CASE("FilterSemaphores omits the filtered semaphores", "[semaphore]")
             // pWaitDstStageMask has one entry per wait semaphore, so it shares waitSemaphoreCount.
             REQUIRE(to_vector(info.pWaitDstStageMask, info.waitSemaphoreCount) == expected_wait_stages[i]);
             REQUIRE(to_vector(info.pSignalSemaphores, info.signalSemaphoreCount) == expected_signals[i]);
+
+            // The submits have no VkTimelineSemaphoreSubmitInfo.
+            REQUIRE(info.pNext == nullptr);
         }
     }
 
@@ -569,6 +572,15 @@ TEST_CASE("Submit helpers keep one timeline value per semaphore", "[semaphore]")
     submit_info.signalSemaphoreCount = 2;
     submit_info.pSignalSemaphores    = signals;
 
+    // Fake device for the sections that inject a timeline semaphore.
+    gfxrecon::graphics::VulkanDeviceTable device_table;
+    device_table.CreateSemaphore          = FakeCreateSemaphore;
+    device_table.DestroySemaphore         = FakeDestroySemaphore;
+    device_table.GetSemaphoreCounterValue = FakeGetSemaphoreCounterValue;
+
+    gfxrecon::decode::VulkanDeviceInfo device_info;
+    device_info.handle = FromHandleId<VkDevice>(kDeviceId);
+
     SECTION("VkSubmitInfo RemoveSemaphores")
     {
         gfxrecon::decode::VulkanSubmitInfoHelper helper(submit_info);
@@ -582,14 +594,6 @@ TEST_CASE("Submit helpers keep one timeline value per semaphore", "[semaphore]")
 
     SECTION("VkSubmitInfo InjectSemaphore")
     {
-        gfxrecon::graphics::VulkanDeviceTable device_table;
-        device_table.CreateSemaphore          = FakeCreateSemaphore;
-        device_table.DestroySemaphore         = FakeDestroySemaphore;
-        device_table.GetSemaphoreCounterValue = FakeGetSemaphoreCounterValue;
-
-        gfxrecon::decode::VulkanDeviceInfo device_info;
-        device_info.handle = FromHandleId<VkDevice>(kDeviceId);
-
         gfxrecon::decode::VulkanInjectedSemaphore injected(
             &device_info, gfxrecon::graphics::VulkanInjectedDeviceCalls(&device_table));
         injected.IncreaseTargetValue(); // Keep the injected values distinct from the zero padding.

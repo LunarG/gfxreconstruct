@@ -98,10 +98,15 @@ void VulkanSubmitInfoHelper::AddWaitSemaphore(const graphics::VulkanSemaphore& s
 {
     AddWaitSemaphore(semaphore.semaphore);
     wait_semaphore_values_.back() = semaphore.timeline_value;
+
+    // VulkanSemaphore does not record the semaphore type, so assume it may be a timeline semaphore.
+    graphics::vulkan_struct_add_pnext(&submit_info_, &timeline_semaphore_info_);
 }
 
 void VulkanSubmitInfoHelper::AddWaitSemaphore(const VulkanInjectedSemaphore& semaphore)
 {
+    graphics::vulkan_struct_add_pnext(&submit_info_, &timeline_semaphore_info_);
+
     wait_semaphores_.push_back(semaphore.GetHandle());
     submit_info_.pWaitSemaphores    = wait_semaphores_.data();
     submit_info_.waitSemaphoreCount = static_cast<uint32_t>(wait_semaphores_.size());
@@ -119,6 +124,8 @@ void VulkanSubmitInfoHelper::AddWaitSemaphore(const VulkanInjectedSemaphore& sem
 
 void VulkanSubmitInfoHelper::AddSignalSemaphore(const VulkanInjectedSemaphore& semaphore)
 {
+    graphics::vulkan_struct_add_pnext(&submit_info_, &timeline_semaphore_info_);
+
     signal_semaphores_.push_back(semaphore.GetHandle());
     submit_info_.pSignalSemaphores    = signal_semaphores_.data();
     submit_info_.signalSemaphoreCount = static_cast<uint32_t>(signal_semaphores_.size());
@@ -188,11 +195,8 @@ void VulkanSubmitInfoHelper::CopyWaitDstStageMasks()
 
 void VulkanSubmitInfoHelper::CopyTimelineSemaphoreSubmitInfo()
 {
-    // Add*Semaphore methods can add timeline semaphores to an all-binary submit.
-    if (!ReplaceTimelineSemaphoreSubmitInfo(submit_info_, timeline_semaphore_info_))
-    {
-        graphics::vulkan_struct_add_pnext(&submit_info_, &timeline_semaphore_info_);
-    }
+    // Only replace an existing timeline submit info here.
+    ReplaceTimelineSemaphoreSubmitInfo(submit_info_, timeline_semaphore_info_);
 }
 
 void VulkanSubmitInfoHelper::InjectSemaphore(VulkanInjectedSemaphore& semaphore)
