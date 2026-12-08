@@ -445,8 +445,8 @@ struct GpuRvRootParameter
     D3D12_GPU_DESCRIPTOR_HANDLE table{ 0 };
 };
 
-// What the GPU translator clobbers with its pass and must re-establish afterwards. Replay-space
-// pointers; reset with the list.
+// What the GPU translator clobbers with its pass and must re-establish afterwards, plus the recording's translator
+// allocations. Replay-space pointers; reset with the list.
 struct GpuRvListState
 {
     ID3D12RootSignature*            compute_root_signature{ nullptr };
@@ -459,6 +459,12 @@ struct GpuRvListState
     uint32_t                        render_pass_depth{ 0 };
     // The recording used ID3D12GraphicsCommandList7::Barrier.
     bool enhanced_barriers{ false };
+
+    // The translator passes of the recording and the buffers they use.
+    uint32_t              pass_count{ 0 };
+    std::vector<uint32_t> shadow_ids;
+    std::vector<uint32_t> stats_ids;
+    uint32_t              table_id{ UINT32_MAX }; ///< UINT32_MAX if the recording has no table.
 };
 
 struct D3D12CommandListInfo : DxObjectExtraInfo

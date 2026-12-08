@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2021 LunarG, Inc.
+** Copyright (c) 2021-2026 LunarG, Inc.
 ** Copyright (c) 2021-2026 Advanced Micro Devices, Inc. All rights reserved.
 ** Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
 **
@@ -75,6 +75,8 @@ typedef _com_ptr_t<_com_IIID<ID3D12Resource, &__uuidof(ID3D12Resource)>>        
 typedef _com_ptr_t<_com_IIID<ID3D12PipelineState, &__uuidof(ID3D12PipelineState)>>       ID3D12PipelineStateComPtr;
 typedef _com_ptr_t<_com_IIID<ID3D12CommandQueue, &__uuidof(ID3D12CommandQueue)>>         ID3D12CommandQueueComPtr;
 typedef _com_ptr_t<_com_IIID<ID3D12CommandAllocator, &__uuidof(ID3D12CommandAllocator)>> ID3D12CommandAllocatorComPtr;
+typedef _com_ptr_t<_com_IIID<ID3D12RootSignature, &__uuidof(ID3D12RootSignature)>>       ID3D12RootSignatureComPtr;
+typedef _com_ptr_t<_com_IIID<ID3DBlob, &__uuidof(ID3DBlob)>>                             ID3DBlobComPtr;
 typedef _com_ptr_t<_com_IIID<ID3D12GraphicsCommandList, &__uuidof(ID3D12GraphicsCommandList)>>
     ID3D12GraphicsCommandListComPtr;
 typedef _com_ptr_t<_com_IIID<ID3D12GraphicsCommandList1, &__uuidof(ID3D12GraphicsCommandList1)>>

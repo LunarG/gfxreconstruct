@@ -3517,6 +3517,10 @@ void Dx12ReplayConsumerBase::DestroyObjectExtraInfo(DxObjectInfo* info, bool rel
     if (info->extra_info != nullptr)
     {
         auto extra_info = info->extra_info.get();
+        if ((extra_info->extra_info_type == DxObjectInfoType::kID3D12CommandListInfo) && (rv_translator_ != nullptr))
+        {
+            rv_translator_->RemoveCommandList(info);
+        }
         if (extra_info->extra_info_type == DxObjectInfoType::kID3D12ResourceInfo)
         {
             auto resource_info = static_cast<D3D12ResourceInfo*>(extra_info);
@@ -4523,6 +4527,11 @@ void Dx12ReplayConsumerBase::OverrideBuildRaytracingAccelerationStructure(
 
     auto command_list4 = static_cast<ID3D12GraphicsCommandList4*>(command_list4_object_info->object);
 
+    if (rv_translator_ != nullptr)
+    {
+        rv_translator_->PreProcessBuildRaytracingAccelerationStructure(command_list4_object_info, desc);
+    }
+
     command_list4->BuildRaytracingAccelerationStructure(
         desc->GetPointer(), num_post_build_info_descs, post_build_info_descs->GetPointer());
 
@@ -5029,6 +5038,10 @@ void Dx12ReplayConsumerBase::ApplyFillMemoryResourceValueCommand(uint64_t       
 
 void Dx12ReplayConsumerBase::PostReplay()
 {
+    if (rv_translator_ != nullptr)
+    {
+        rv_translator_->PostReplay();
+    }
     if (ContainsOptFillMem() == false)
     {
         bool rv_mappings_performed = false;
