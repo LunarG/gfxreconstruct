@@ -59,16 +59,28 @@ constexpr uint32_t kStatsCapacity      = 8;
 constexpr uint32_t kThreadsPerGroup    = 64;
 constexpr uint32_t kMaxUnmappedLines   = 64;
 constexpr uint64_t kInstanceDescBytes  = sizeof(D3D12_RAYTRACING_INSTANCE_DESC);
-constexpr uint32_t kZeroBytes          = 256;
 constexpr uint32_t kMaxElementsPerPass = D3D12_CS_DISPATCH_MAX_THREAD_GROUPS_PER_DIMENSION * kThreadsPerGroup;
 
-// The kinds of a value: 1 and 2 in layout entries, all three in statistics samples.
+// The kinds of a value: 1 and 2 in layout entries, all four in statistics samples.
 constexpr uint32_t kKindGpuVa      = 1;
 constexpr uint32_t kKindHandle     = 2;
+constexpr uint32_t kKindTableStart = 3;
 constexpr uint32_t kKindArgumentVa = 4;
 
 // GPU VAs per command that the indirect pass takes as root constants.
 constexpr uint32_t kMaxIndirectVas = 16;
+
+// The zero buffer holds zeros for the stats clear, then the start value of a pool cursor.
+constexpr uint32_t kZeroBytes      = 512;
+constexpr uint32_t kPoolInitOffset = 256;
+
+// A shadow pool starts with its cursor, and its shader tables are 64-byte aligned. It doubles after an overflow.
+constexpr uint32_t kPoolHeader       = 64;
+constexpr uint64_t kDefaultPoolBytes = 4u << 20;
+constexpr uint64_t kMaxPoolBytes     = 256u << 20;
+
+// An argument record of the records pass: RecordParams, the source view and the dispatch arguments.
+constexpr uint32_t kRecordArgsStride = 64;
 
 struct TlasParams
 {
@@ -94,14 +106,20 @@ struct IndirectParams
     uint32_t max_commands;
     uint32_t stride;
     uint32_t arg_offset;
+    uint32_t desc_offset;
     uint32_t count_present;
     uint32_t count_offset;
+    uint32_t pool_bytes;
+    uint32_t pool_va_lo;
+    uint32_t pool_va_hi;
     uint32_t stats_capacity;
+    uint32_t record_data_offset;
+    uint32_t desc_present;
     uint32_t va_count;
-    uint32_t unused; // The offsets below start a 16-byte row of the constant buffer.
+    uint32_t unused[3]; // The offsets below start a 16-byte row of the constant buffer.
     uint32_t va_offsets[kMaxIndirectVas];
 };
-static_assert(sizeof(IndirectParams) == 24 * sizeof(uint32_t),
+static_assert(sizeof(IndirectParams) == 32 * sizeof(uint32_t),
               "IndirectParams must match dx12_gpu_rv_translator.hlsl.");
 
 struct ShaderEntry
@@ -213,7 +231,8 @@ Dx12GpuResourceValueTranslator::Dx12GpuResourceValueTranslator(
     std::function<uint64_t()>                         get_current_frame_func) :
     Dx12ResourceValueTranslator(get_object_info_func),
     gpu_va_map_(gpu_va_map), shader_id_map_(shader_id_map), descriptor_map_(descriptor_map),
-    get_current_block_index_func_(get_current_block_index_func), get_current_frame_func_(get_current_frame_func)
+    get_current_block_index_func_(get_current_block_index_func), get_current_frame_func_(get_current_frame_func),
+    pool_bytes_(kDefaultPoolBytes)
 {}
 
 Dx12GpuResourceValueTranslator::~Dx12GpuResourceValueTranslator()
@@ -506,6 +525,8 @@ bool Dx12GpuResourceValueTranslator::InitializeDevice(ID3D12GraphicsCommandList*
         Descriptor(D3D12_ROOT_PARAMETER_TYPE_SRV, 2),
         Descriptor(D3D12_ROOT_PARAMETER_TYPE_UAV, 0),
         Descriptor(D3D12_ROOT_PARAMETER_TYPE_UAV, 1),
+        Descriptor(D3D12_ROOT_PARAMETER_TYPE_UAV, 2),
+        Descriptor(D3D12_ROOT_PARAMETER_TYPE_UAV, 3),
     };
     D3D12_ROOT_SIGNATURE_DESC indirect_desc{};
     indirect_desc.NumParameters = static_cast<UINT>(sizeof(indirect_params) / sizeof(indirect_params[0]));
@@ -515,6 +536,26 @@ bool Dx12GpuResourceValueTranslator::InitializeDevice(ID3D12GraphicsCommandList*
     if ((tlas_root_signature_ == nullptr) || (records_root_signature_ == nullptr) ||
         (indirect_root_signature_ == nullptr))
     {
+        return false;
+    }
+
+    // The records pass run from GPU data: the constants and the source view per command, then the dispatch.
+    D3D12_INDIRECT_ARGUMENT_DESC record_args[3]{};
+    record_args[0].Type                                  = D3D12_INDIRECT_ARGUMENT_TYPE_CONSTANT;
+    record_args[0].Constant.RootParameterIndex           = 0;
+    record_args[0].Constant.DestOffsetIn32BitValues      = 0;
+    record_args[0].Constant.Num32BitValuesToSet          = sizeof(RecordParams) / sizeof(uint32_t);
+    record_args[1].Type                                  = D3D12_INDIRECT_ARGUMENT_TYPE_SHADER_RESOURCE_VIEW;
+    record_args[1].ShaderResourceView.RootParameterIndex = 1;
+    record_args[2].Type                                  = D3D12_INDIRECT_ARGUMENT_TYPE_DISPATCH;
+    D3D12_COMMAND_SIGNATURE_DESC records_signature_desc{};
+    records_signature_desc.ByteStride       = kRecordArgsStride;
+    records_signature_desc.NumArgumentDescs = 3;
+    records_signature_desc.pArgumentDescs   = record_args;
+    if (FAILED(device->CreateCommandSignature(
+            &records_signature_desc, records_root_signature_, IID_PPV_ARGS(&records_signature_))))
+    {
+        GFXRECON_LOG_ERROR("GPU RV translator: CreateCommandSignature failed for the records pass.");
         return false;
     }
 
@@ -529,8 +570,8 @@ bool Dx12GpuResourceValueTranslator::InitializeDevice(ID3D12GraphicsCommandList*
         return false;
     }
 
-    // The stats clear source is an upload buffer that the CPU zeroes, so the clear does not depend on the initial
-    // contents of a new buffer.
+    // The stats clear source and the start value of a pool cursor are in an upload buffer that the CPU writes, so
+    // neither depends on the initial contents of a new buffer.
     zero_ = CreateBuffer(
         device, kZeroBytes, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_FLAG_NONE, L"gfxrecon GPU RV translator zero");
     if (zero_ == nullptr)
@@ -545,6 +586,8 @@ bool Dx12GpuResourceValueTranslator::InitializeDevice(ID3D12GraphicsCommandList*
         return false;
     }
     std::memset(zero_mapped, 0, kZeroBytes);
+    const uint32_t pool_start = kPoolHeader;
+    std::memcpy(static_cast<uint8_t*>(zero_mapped) + kPoolInitOffset, &pool_start, sizeof(pool_start));
     zero_->Unmap(0, nullptr);
     fence_event_ = CreateEventA(nullptr, FALSE, FALSE, nullptr);
     if (fence_event_ == nullptr)
@@ -916,6 +959,17 @@ void Dx12GpuResourceValueTranslator::DispatchPass(ID3D12GraphicsCommandList* com
     command_list->Dispatch((count + kThreadsPerGroup - 1) / kThreadsPerGroup, 1, 1);
 }
 
+void Dx12GpuResourceValueTranslator::DispatchPassIndirect(ID3D12GraphicsCommandList* command_list,
+                                                          const GpuRvListState&      state,
+                                                          ID3D12CommandSignature*    signature,
+                                                          uint32_t                   max_commands,
+                                                          ID3D12Resource*            arguments)
+{
+    command_list->SetComputeRootShaderResourceView(kTableRootParameter,
+                                                   tables_[state.table_id].resource->GetGPUVirtualAddress());
+    command_list->ExecuteIndirect(signature, max_commands, arguments, 0, nullptr, 0);
+}
+
 uint32_t Dx12GpuResourceValueTranslator::AcquireStats()
 {
     if (!free_stats_.empty())
@@ -986,15 +1040,59 @@ void Dx12GpuResourceValueTranslator::ReadStats(StatsSlot& slot)
             }
             break;
         case PassKind::kIndirect:
+        {
             what = "An ExecuteIndirect";
             unit = "commands";
             ++indirect_passes_read_;
+            records_unknown_id_ += unknown_ids;
+
+            uint32_t overflows  = 0;
+            uint32_t bad_tables = 0;
+            std::memcpy(&overflows, slot.mapped + 240, 4);
+            std::memcpy(&bad_tables, slot.mapped + 244, 4);
+            uint32_t pool_needed = 0;
+            std::memcpy(&pool_needed, slot.mapped + 248, 4);
+            max_pool_bytes_needed_ = std::max<uint64_t>(max_pool_bytes_needed_, pool_needed);
+            indirect_bad_tables_ += bad_tables;
+            if (bad_tables > 0)
+            {
+                GFXRECON_LOG_WARNING_ONCE(
+                    "GPU RV translator: An indirect DispatchRays names a shader table with a size, stride or "
+                    "alignment that is not handled (frame %" PRIu64 ", block %" PRIu64
+                    "). Its records are translated in part or not at all.",
+                    slot.frame,
+                    slot.block);
+            }
+            if (overflows > 0)
+            {
+                indirect_pool_overflows_ += overflows;
+                const uint64_t grown = std::min<uint64_t>(pool_bytes_ * 2, kMaxPoolBytes);
+                if (grown != pool_bytes_)
+                {
+                    GFXRECON_LOG_ERROR("GPU RV translator: %u shader tables of an indirect DispatchRays (frame %" PRIu64
+                                       ", block %" PRIu64 ") did not fit the %" PRIu64
+                                       " MB shadow pool and were not translated. Later calls get %" PRIu64 " MB.",
+                                       overflows,
+                                       slot.frame,
+                                       slot.block,
+                                       pool_bytes_ >> 20,
+                                       grown >> 20);
+                }
+                else
+                {
+                    GFXRECON_LOG_ERROR_ONCE("GPU RV translator: The shader tables of an indirect DispatchRays do not "
+                                            "fit the largest shadow pool (%" PRIu64 " MB). They are not translated.",
+                                            pool_bytes_ >> 20);
+                }
+                pool_bytes_ = grown;
+            }
             if (unmapped > 0)
             {
                 ++indirect_passes_with_unmapped_;
                 indirect_unmapped_total_ += unmapped;
             }
             break;
+        }
     }
 
     if ((unmapped > 0) && (unmapped_lines_logged_ < kMaxUnmappedLines))
@@ -1034,6 +1132,15 @@ void Dx12GpuResourceValueTranslator::ReadStats(StatsSlot& slot)
                               " [command %u +%u VA 0x%" PRIx64 "]",
                               sample[0],
                               sample[1] & 0xffff,
+                              address);
+            }
+            else if (value_kind == kKindTableStart)
+            {
+                n += snprintf(line + n,
+                              sizeof(line) - n,
+                              " [command %u table %u start 0x%" PRIx64 "]",
+                              sample[0],
+                              sample[1] >> 24,
                               address);
             }
             else
@@ -1542,13 +1649,15 @@ bool Dx12GpuResourceValueTranslator::TranslateExecuteIndirect(ID3D12GraphicsComm
         return false;
     }
 
-    // The signature's GPU VAs (vertex and index buffer views, root views) go to the pass as root constants. A
-    // signature with more of them, with another kind of address argument, or with a size the pass cannot step replays
-    // untranslated.
+    // The signature's GPU VAs (vertex and index buffer views, root views) go to the pass as root constants, and a
+    // DISPATCH_RAYS desc by its offset. A signature with more of them, with another kind of address argument, or with
+    // a size the pass cannot step replays untranslated.
     const uint32_t stride     = signature_info->byte_stride;
     const uint64_t args_bytes = static_cast<uint64_t>(max_command_count) * stride;
     uint32_t       va_count   = 0;
-    bool unsupported = ((stride % 4) != 0) || (max_command_count > kMaxElementsPerPass) || (args_bytes > UINT32_MAX);
+    bool unsupported  = ((stride % 4) != 0) || (max_command_count > kMaxElementsPerPass) || (args_bytes > UINT32_MAX);
+    bool desc_present = false;
+    uint64_t       desc_offset = 0;
     IndirectParams params{};
     for (const ResourceValueInfo& value : signature_info->resource_value_infos)
     {
@@ -1557,6 +1666,12 @@ bool Dx12GpuResourceValueTranslator::TranslateExecuteIndirect(ID3D12GraphicsComm
             (va_count < kMaxIndirectVas))
         {
             params.va_offsets[va_count++] = static_cast<uint32_t>(value.offset);
+        }
+        else if ((value.type == ResourceValueType::kIndirectArgumentDispatchRays) && !desc_present &&
+                 ((value.offset + sizeof(D3D12_DISPATCH_RAYS_DESC)) <= stride))
+        {
+            desc_present = true;
+            desc_offset  = value.offset;
         }
         else
         {
@@ -1607,12 +1722,36 @@ bool Dx12GpuResourceValueTranslator::TranslateExecuteIndirect(ID3D12GraphicsComm
         ++skipped_indirect_no_buffer_;
         return false;
     }
-    Shadow&    args  = shadows_[args_id];
-    StatsSlot& stats = stats_[stats_id];
-    stats.kind       = PassKind::kIndirect;
-    stats.block      = block_index;
-    stats.frame      = frame;
-    stats.count      = max_command_count;
+    // The argument records of the records pass and the shadow pool exist only for a DISPATCH_RAYS desc. Without one
+    // their root parameters name the argument shadow, and the pass does not touch them.
+    uint32_t record_args_id = UINT32_MAX;
+    uint32_t pool_id        = UINT32_MAX;
+    if (desc_present)
+    {
+        record_args_id = AcquireShadow(static_cast<uint64_t>(max_command_count) * 4 * kRecordArgsStride);
+        pool_id        = AcquireShadow(pool_bytes_);
+        if ((record_args_id == UINT32_MAX) || (pool_id == UINT32_MAX))
+        {
+            for (uint32_t id : { args_id, record_args_id, pool_id })
+            {
+                if (id != UINT32_MAX)
+                {
+                    free_shadows_.push_back(id);
+                }
+            }
+            free_stats_.push_back(stats_id);
+            ++skipped_indirect_no_buffer_;
+            return false;
+        }
+    }
+    Shadow&    args        = shadows_[args_id];
+    Shadow&    record_args = desc_present ? shadows_[record_args_id] : args;
+    Shadow&    pool        = desc_present ? shadows_[pool_id] : args;
+    StatsSlot& stats       = stats_[stats_id];
+    stats.kind             = PassKind::kIndirect;
+    stats.block            = block_index;
+    stats.frame            = frame;
+    stats.count            = max_command_count;
 
     // Without a count buffer the count view names the argument buffer, and the pass does not read it.
     D3D12_GPU_VIRTUAL_ADDRESS arg_va   = argument_buffer->GetGPUVirtualAddress() + argument_buffer_offset;
@@ -1620,20 +1759,36 @@ bool Dx12GpuResourceValueTranslator::TranslateExecuteIndirect(ID3D12GraphicsComm
     D3D12_GPU_VIRTUAL_ADDRESS count_va =
         (count_buffer != nullptr) ? (count_buffer->GetGPUVirtualAddress() + count_buffer_offset) : arg_base;
     D3D12_GPU_VIRTUAL_ADDRESS count_base = count_va & ~static_cast<D3D12_GPU_VIRTUAL_ADDRESS>(15);
+    D3D12_GPU_VIRTUAL_ADDRESS pool_va    = pool.resource->GetGPUVirtualAddress();
 
-    params.max_commands   = max_command_count;
-    params.stride         = stride;
-    params.arg_offset     = static_cast<uint32_t>(arg_va - arg_base);
-    params.count_present  = (count_buffer != nullptr) ? 1 : 0;
-    params.count_offset   = static_cast<uint32_t>(count_va - count_base);
-    params.stats_capacity = kStatsCapacity;
-    params.va_count       = va_count;
+    params.max_commands       = max_command_count;
+    params.stride             = stride;
+    params.arg_offset         = static_cast<uint32_t>(arg_va - arg_base);
+    params.desc_offset        = static_cast<uint32_t>(desc_offset);
+    params.count_present      = (count_buffer != nullptr) ? 1 : 0;
+    params.count_offset       = static_cast<uint32_t>(count_va - count_base);
+    params.pool_bytes         = desc_present ? static_cast<uint32_t>(pool.size) : 0;
+    params.pool_va_lo         = static_cast<uint32_t>(pool_va);
+    params.pool_va_hi         = static_cast<uint32_t>(pool_va >> 32);
+    params.stats_capacity     = kStatsCapacity;
+    params.record_data_offset = kRecordDataOffset;
+    params.desc_present       = desc_present ? 1 : 0;
+    params.va_count           = va_count;
 
     BeginPass(command_list, state, stats);
     ReadAccess arg_access   = BeginRead(command_list, list_info, argument_buffer, argument_buffer_id);
     ReadAccess count_access = ((count_buffer != nullptr) && (count_buffer != argument_buffer))
                                   ? BeginRead(command_list, list_info, count_buffer, count_buffer_id)
                                   : ReadAccess{};
+    if (desc_present)
+    {
+        // Set the pool cursor to its start value, which promotes the pool to COPY_DEST. Both passes write the pool.
+        command_list->CopyBufferRegion(pool.resource, 0, zero_, kPoolInitOffset, 16);
+        D3D12_RESOURCE_BARRIER pool_to_uav =
+            Transition(pool.resource, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+        command_list->ResourceBarrier(1, &pool_to_uav);
+    }
+
     command_list->SetComputeRootSignature(indirect_root_signature_);
     command_list->SetPipelineState(indirect_pipeline_);
     command_list->SetComputeRoot32BitConstants(0, sizeof(params) / sizeof(uint32_t), &params, 0);
@@ -1641,13 +1796,44 @@ bool Dx12GpuResourceValueTranslator::TranslateExecuteIndirect(ID3D12GraphicsComm
     command_list->SetComputeRootShaderResourceView(3, count_base);
     command_list->SetComputeRootUnorderedAccessView(4, args.resource->GetGPUVirtualAddress());
     command_list->SetComputeRootUnorderedAccessView(5, stats.gpu->GetGPUVirtualAddress());
+    command_list->SetComputeRootUnorderedAccessView(6, record_args.resource->GetGPUVirtualAddress());
+    command_list->SetComputeRootUnorderedAccessView(7, pool_va);
     DispatchPass(command_list, state, max_command_count);
+
+    if (desc_present)
+    {
+        D3D12_RESOURCE_BARRIER after_first[3]{};
+        after_first[0] = Transition(
+            record_args.resource, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT);
+        after_first[1].Type          = D3D12_RESOURCE_BARRIER_TYPE_UAV;
+        after_first[1].UAV.pResource = pool.resource;
+        after_first[2].Type          = D3D12_RESOURCE_BARRIER_TYPE_UAV;
+        after_first[2].UAV.pResource = stats.gpu;
+        command_list->ResourceBarrier(3, after_first);
+
+        // One command per shader table of each command, with the application's shader table as its source.
+        command_list->SetComputeRootSignature(records_root_signature_);
+        command_list->SetPipelineState(records_pipeline_);
+        command_list->SetComputeRootUnorderedAccessView(3, pool_va);
+        command_list->SetComputeRootUnorderedAccessView(4, stats.gpu->GetGPUVirtualAddress());
+        DispatchPassIndirect(command_list, state, records_signature_, max_command_count * 4, record_args.resource);
+
+        D3D12_RESOURCE_BARRIER pool_done = Transition(
+            pool.resource, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
+        command_list->ResourceBarrier(1, &pool_done);
+    }
     EndRead(command_list, count_access);
     EndRead(command_list, arg_access);
     EndPass(command_list, state, args, D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT, stats);
 
     *shadow_arguments = args.resource;
     state.shadow_ids.push_back(args_id);
+    if (desc_present)
+    {
+        state.shadow_ids.push_back(record_args_id);
+        state.shadow_ids.push_back(pool_id);
+        ++indirect_passes_with_desc_;
+    }
     state.stats_ids.push_back(stats_id);
     ++state.pass_count;
     ++indirect_passes_recorded_;
@@ -1854,6 +2040,15 @@ void Dx12GpuResourceValueTranslator::Report()
         skipped_indirect_in_bundles_,
         skipped_indirect_unsupported_,
         skipped_indirect_no_buffer_);
+    GFXRECON_LOG_INFO("GPU RV translator: %" PRIu64 " of the ExecuteIndirect calls had a DispatchRays desc. %" PRIu64
+                      " of their shader tables did not fit the shadow pool and %" PRIu64
+                      " had a size, stride or alignment that is not handled. The most one call needed of its shadow "
+                      "pool: %" PRIu64 " of %" PRIu64 " bytes.",
+                      indirect_passes_with_desc_,
+                      indirect_pool_overflows_,
+                      indirect_bad_tables_,
+                      max_pool_bytes_needed_,
+                      pool_bytes_);
     GFXRECON_LOG_INFO("GPU RV translator: Largest GPU VA map: %zu of %u ranges. Largest record data: %" PRIu64
                       " of %u bytes. Tables written at submission: %" PRIu64 " (%" PRIu64
                       " already current). Waits for a resubmitted command list: %" PRIu64

@@ -48,8 +48,11 @@ GFXRECON_BEGIN_NAMESPACE(decode)
 // shader earlier in the same submission -- and nothing needs reverting.
 //
 // Tiers so far: TLAS instance descriptors in the ARRAY layout, the four shader tables of a direct DispatchRays, and
-// the address arguments of ExecuteIndirect calls (vertex and index buffer views, root views). Consumers inside render
-// passes and bundles replay untranslated with an error, and are counted.
+// the address arguments of ExecuteIndirect calls (vertex and index buffer views, root views, a
+// D3D12_DISPATCH_RAYS_DESC). Where the bytes to translate sit at addresses only the GPU knows (the shader tables of an
+// indirect DispatchRays), a first pass reads the descs and writes argument records, and a second pass driven by a
+// replay-owned command signature translates from those addresses. Consumers inside render passes and bundles replay
+// untranslated with an error, and are counted.
 //
 // The passes look values up in a table buffer that belongs to the command list recording. A pass binds the buffer's
 // address when it is recorded, and the CPU writes the buffer when the list is submitted, so every execution reads the
@@ -132,7 +135,7 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
                                uint64_t                   frame);
 
     // Record time. On success *shadow_arguments is the argument buffer the ExecuteIndirect must use instead, at offset
-    // 0. The count buffer stays the application's.
+    // 0. The count buffer stays the application's. Handles the signature's GPU VAs and a DISPATCH_RAYS desc.
     bool TranslateExecuteIndirect(ID3D12GraphicsCommandList*       command_list,
                                   D3D12CommandListInfo*            list_info,
                                   const D3D12CommandSignatureInfo* signature_info,
@@ -248,8 +251,14 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
     uint32_t AcquireStats();
     // Takes a shadow, a statistics slot and, for the first pass of a recording, the recording's table.
     bool AcquireBuffers(GpuRvListState& state, uint64_t shadow_bytes, uint32_t& shadow_id, uint32_t& stats_id);
-    // Every pass is dispatched here: one thread per element, with the recording's table bound.
+    // Every pass is dispatched by one of these two, with the recording's table bound: one thread per element, or
+    // through a replay-owned command signature whose argument records an earlier pass wrote.
     void DispatchPass(ID3D12GraphicsCommandList* command_list, const GpuRvListState& state, uint32_t count);
+    void DispatchPassIndirect(ID3D12GraphicsCommandList* command_list,
+                              const GpuRvListState&      state,
+                              ID3D12CommandSignature*    signature,
+                              uint32_t                   max_commands,
+                              ID3D12Resource*            arguments);
     void Reclaim();
     void ReadStats(StatsSlot& slot);
     void BeginPass(ID3D12GraphicsCommandList* command_list, const GpuRvListState& state, StatsSlot& stats);
@@ -275,16 +284,17 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
          submit_lists_; ///< The submission between Pre- and PostProcessExecuteCommandLists.
     bool failed_{ false };
 
-    graphics::dx12::ID3D12DeviceComPtr        device_;
-    graphics::dx12::ID3D12RootSignatureComPtr tlas_root_signature_;
-    graphics::dx12::ID3D12PipelineStateComPtr tlas_pipeline_;
-    graphics::dx12::ID3D12RootSignatureComPtr records_root_signature_;
-    graphics::dx12::ID3D12PipelineStateComPtr records_pipeline_;
-    graphics::dx12::ID3D12RootSignatureComPtr indirect_root_signature_;
-    graphics::dx12::ID3D12PipelineStateComPtr indirect_pipeline_;
-    graphics::dx12::ID3D12ResourceComPtr      zero_; ///< UPLOAD heap: zeros.
-    HANDLE                                    fence_event_{ nullptr };
-    std::map<ID3D12CommandQueue*, QueueState> queues_;
+    graphics::dx12::ID3D12DeviceComPtr           device_;
+    graphics::dx12::ID3D12RootSignatureComPtr    tlas_root_signature_;
+    graphics::dx12::ID3D12PipelineStateComPtr    tlas_pipeline_;
+    graphics::dx12::ID3D12RootSignatureComPtr    records_root_signature_;
+    graphics::dx12::ID3D12PipelineStateComPtr    records_pipeline_;
+    graphics::dx12::ID3D12CommandSignatureComPtr records_signature_; ///< Runs the records pass from GPU data.
+    graphics::dx12::ID3D12RootSignatureComPtr    indirect_root_signature_;
+    graphics::dx12::ID3D12PipelineStateComPtr    indirect_pipeline_;
+    graphics::dx12::ID3D12ResourceComPtr         zero_; ///< UPLOAD heap: zeros, then the start value of a pool cursor.
+    HANDLE                                       fence_event_{ nullptr };
+    std::map<ID3D12CommandQueue*, QueueState>    queues_;
 
     // The GPU VA map as the tables hold it, rebuilt when the map changed before a submission.
     std::vector<Range> ranges_;
@@ -318,6 +328,7 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
     std::vector<StatsSlot> stats_;
     std::vector<uint32_t>  free_stats_;
     std::vector<uint32_t>  retired_stats_;
+    uint64_t               pool_bytes_; ///< Shadow pool of an indirect DispatchRays. Doubles after an overflow.
 
     // Totals for Report().
     uint64_t tlas_passes_recorded_{ 0 };
@@ -341,9 +352,13 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
     uint64_t indirect_passes_recorded_{ 0 };
     uint64_t indirect_commands_recorded_{ 0 };
     uint64_t indirect_addresses_recorded_{ 0 }; ///< GPU VAs of the commands (vertex, index and root views).
+    uint64_t indirect_passes_with_desc_{ 0 };   ///< The calls above with a DISPATCH_RAYS desc.
     uint64_t indirect_passes_read_{ 0 };
     uint64_t indirect_passes_with_unmapped_{ 0 };
     uint64_t indirect_unmapped_total_{ 0 };
+    uint64_t indirect_pool_overflows_{ 0 };
+    uint64_t indirect_bad_tables_{ 0 };
+    uint64_t max_pool_bytes_needed_{ 0 }; ///< The most bytes one indirect DispatchRays needed of its shadow pool.
     uint64_t skipped_indirect_in_render_pass_{ 0 };
     uint64_t skipped_indirect_in_bundles_{ 0 };
     uint64_t skipped_indirect_unsupported_{ 0 };

@@ -38,7 +38,9 @@
 // the table (records pass), 16 + 16*i sample i:
 //   TLAS pass:    { index, dword at +48 of the desc (InstanceID:24 | InstanceMask:8), address lo, hi }
 //   records pass: { record, shader table:8 | kind:8 | offset:16, address lo, hi }
-//   indirect pass: { command, kind:8 (4 = argument GPU VA) | offset:16, address lo, hi }
+//   indirect pass: { command, kind:8 (4 = argument GPU VA) | offset:16, address lo, hi } or
+//                  { command, shader table:8 | kind:8 (3 = shader table start) | offset in the desc:16, address lo, hi }
+// The indirect pass keeps more at 240 and up (see it).
 
 // 64-bit compare and add on uint2 (x low, y high): every DXR-capable GPU has 64-bit integers, but the
 // pair form needs no shader model feature and is exact.
@@ -343,22 +345,42 @@ void main_records(uint3 id : SV_DispatchThreadID)
 // ---------------------------------------------------------------------------------------------------
 // ExecuteIndirect with address arguments: one thread per command. The command is copied verbatim
 // into the shadow argument buffer, and for a live command (below the count) every GPU VA the
-// signature carries (vertex and index buffer views, root views) is translated in place.
+// signature carries (vertex and index buffer views, root views) is translated in place. A
+// DISPATCH_RAYS argument goes further: each shader table named by its desc gets space in a shadow
+// pool (bump allocation, 64-byte aligned, data from offset 64), the desc in the shadow arguments is
+// pointed at that space, and one argument record for the records pass is written per (command,
+// shader table): the RecordParams constants, the root SRV (the application's shader table at its
+// replay address, floored to 16) and the dispatch size. Commands past the count, empty shader tables
+// and pool overflow produce empty dispatches.
+//
+// Records pass argument record (64 bytes): 0..31 RecordParams, 32 SRV VA (8), 40 dispatch groups (12).
+// Extra statistics: 240 shader tables that did not fit the pool, 244 shader tables the pass does not
+// handle (size, stride or alignment), 248 the most pool bytes needed (the cursor after an allocation).
 
 cbuffer IndirectParams : register(b2)
 {
     uint  e_max_commands;
-    uint  e_stride;         // bytes per command in the argument buffer
-    uint  e_arg_offset;     // byte offset of command 0 in `src` (the view starts at the 16-byte floor)
-    uint  e_count_present;  // 1 = min(count buffer value, max_commands)
-    uint  e_count_offset;   // byte offset of the count in `count_src`
-    uint  e_stats_capacity; // samples `stats` can hold
-    uint  e_va_count;       // GPU VAs per command, at the offsets below
-    uint  e_unused;
-    uint4 e_va_offsets[4];  // 16 byte offsets within a command
+    uint  e_stride;             // bytes per command in the argument buffer
+    uint  e_arg_offset;         // byte offset of command 0 in `src` (the view starts at the 16-byte floor)
+    uint  e_desc_offset;        // D3D12_DISPATCH_RAYS_DESC within a command
+    uint  e_count_present;      // 1 = min(count buffer value, max_commands)
+    uint  e_count_offset;       // byte offset of the count in `count_src`
+    uint  e_pool_bytes;         // size of `pool`
+    uint  e_pool_va_lo;         // GPU VA of `pool`
+    uint  e_pool_va_hi;
+    uint  e_stats_capacity;     // samples `stats` can hold
+    uint  e_record_data_offset; // byte offset of the record data in `table`, for the records pass
+    uint  e_desc_present;       // 1 = the signature carries a DISPATCH_RAYS desc (`record_args` and `pool` are bound)
+    uint  e_va_count;           // GPU VAs per command, at the offsets below
+    uint  e_unused0;
+    uint  e_unused1;
+    uint  e_unused2;
+    uint4 e_va_offsets[4];      // 16 byte offsets within a command
 };
 
-ByteAddressBuffer count_src : register(t2);
+ByteAddressBuffer   count_src   : register(t2);
+RWByteAddressBuffer record_args : register(u2);
+RWByteAddressBuffer pool        : register(u3);
 
 [numthreads(64, 1, 1)]
 void main_indirect(uint3 id : SV_DispatchThreadID)
@@ -378,6 +400,20 @@ void main_indirect(uint3 id : SV_DispatchThreadID)
     for (; off + 4 <= e_stride; off += 4)
     {
         dst.Store(out_base + off, src.Load(in_base + off));
+    }
+
+    // Empty argument records first. Live shader tables overwrite theirs below.
+    if (e_desc_present != 0)
+    {
+        for (uint t0 = 0; t0 < 4; ++t0)
+        {
+            uint arg = (i * 4 + t0) * 64;
+            for (uint w = 0; w < 64; w += 16)
+            {
+                record_args.Store4(arg + w, uint4(0, 0, 0, 0));
+            }
+            record_args.Store3(arg + 40, uint3(0, 1, 1));
+        }
     }
 
     uint count = e_max_commands;
@@ -414,5 +450,76 @@ void main_indirect(uint3 id : SV_DispatchThreadID)
                 stats.InterlockedAdd(4, 1, unused);
             }
         }
+    }
+    if (e_desc_present == 0)
+    {
+        return;
+    }
+
+    uint  desc    = in_base + e_desc_offset;
+    uint2 pool_va = uint2(e_pool_va_lo, e_pool_va_hi);
+    for (uint t = 0; t < 4; ++t)
+    {
+        // D3D12_DISPATCH_RAYS_DESC: raygen {start, size} at 0; miss, hit group, callable
+        // {start, size, stride} at 16, 40, 64.
+        uint  field  = (t == 0) ? 0 : 16 + (t - 1) * 24;
+        // The size and stride are 64-bit. A shader table with a high dword set is not handled.
+        uint2 start    = src.Load2(desc + field);
+        uint2 size64   = src.Load2(desc + field + 8);
+        uint2 stride64 = (t == 0) ? size64 : src.Load2(desc + field + 16);
+        uint  size     = size64.x;
+        uint  stride   = stride64.x;
+        if ((start.x | start.y) == 0 || (size64.x | size64.y) == 0)
+        {
+            continue;
+        }
+        uint  record_bytes = (stride != 0) ? stride : size;
+        bool  found;
+        uint2 src_va = Translate(start, found);
+        if (!found)
+        {
+            uint n;
+            stats.InterlockedAdd(0, 1, n);
+            if (n < e_stats_capacity)
+            {
+                stats.Store4(16 + n * 16, uint4(i, (t << 24) | (3u << 16) | field, start.x, start.y));
+                stats.InterlockedAdd(4, 1, unused);
+            }
+            continue;
+        }
+        // 4194240 records is the most one dispatch of 64-thread groups can cover.
+        if (size64.y != 0 || stride64.y != 0 || record_bytes < 32 || (record_bytes & 3) != 0 ||
+            (start.x & 63) != 0 || size / record_bytes > 4194240)
+        {
+            // Not a shader table the records pass can step: the desc names the application's shader table, its
+            // records untranslated, counted.
+            stats.InterlockedAdd(244, 1, unused);
+            dst.Store2(out_base + e_desc_offset + field, src_va);
+            continue;
+        }
+        if ((size % record_bytes) != 0)
+        {
+            // D3D12 requires the size to be a multiple of the stride. The whole records are translated, as the CPU
+            // translator does, counted.
+            stats.InterlockedAdd(244, 1, unused);
+        }
+        uint alloc = (size + 63) & ~63u;
+        uint at;
+        pool.InterlockedAdd(0, alloc, at);
+        stats.InterlockedMax(248, at + alloc, unused);
+        if (at + alloc > e_pool_bytes)
+        {
+            // No room: the desc keeps the application's shader table (records untranslated), counted.
+            stats.InterlockedAdd(240, 1, unused);
+            dst.Store2(out_base + e_desc_offset + field, src_va);
+            continue;
+        }
+        dst.Store2(out_base + e_desc_offset + field, Add(pool_va, uint2(at, 0)));
+
+        uint arg = (i * 4 + t) * 64;
+        record_args.Store4(arg, uint4(size / record_bytes, record_bytes, src_va.x & 15u, at));
+        record_args.Store4(arg + 16, uint4(e_record_data_offset, t, e_stats_capacity, 0));
+        record_args.Store2(arg + 32, uint2(src_va.x & ~15u, src_va.y));
+        record_args.Store3(arg + 40, uint3((size / record_bytes + 63) / 64, 1, 1));
     }
 }

@@ -76,6 +76,7 @@ typedef _com_ptr_t<_com_IIID<ID3D12PipelineState, &__uuidof(ID3D12PipelineState)
 typedef _com_ptr_t<_com_IIID<ID3D12CommandQueue, &__uuidof(ID3D12CommandQueue)>>         ID3D12CommandQueueComPtr;
 typedef _com_ptr_t<_com_IIID<ID3D12CommandAllocator, &__uuidof(ID3D12CommandAllocator)>> ID3D12CommandAllocatorComPtr;
 typedef _com_ptr_t<_com_IIID<ID3D12RootSignature, &__uuidof(ID3D12RootSignature)>>       ID3D12RootSignatureComPtr;
+typedef _com_ptr_t<_com_IIID<ID3D12CommandSignature, &__uuidof(ID3D12CommandSignature)>> ID3D12CommandSignatureComPtr;
 typedef _com_ptr_t<_com_IIID<ID3DBlob, &__uuidof(ID3DBlob)>>                             ID3DBlobComPtr;
 typedef _com_ptr_t<_com_IIID<ID3D12GraphicsCommandList, &__uuidof(ID3D12GraphicsCommandList)>>
     ID3D12GraphicsCommandListComPtr;
