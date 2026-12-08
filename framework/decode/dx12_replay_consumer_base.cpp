@@ -2885,12 +2885,12 @@ void Dx12ReplayConsumerBase::OverrideExecuteCommandLists(DxObjectInfo*          
     // Add a command queue signal and CPU wait after command list execution.
     bool do_sync_after_execute = options_.sync_queue_submissions && !command_lists->IsNull() && !needs_mapping;
 
-    // TODO: Determine why a sync is required after executing commands lists that contain DispatchRays or
-    // BuildRayTracingAccelerationStructures.
-    // Check if the command list requires sync after mapping.
+    // Command lists with DXR or ExecuteIndirect commands require a sync after execution: in a DXR optimized file a
+    // later FillMemoryCommand can rewrite translated values that a submitted command list has yet to read.
     // If resource value mapping is needed, it will sync after command lists execution, so we don't need to add an
     // extra sync here.
-    if (!needs_mapping)
+    // The GPU translator never writes replay values to application memory, so no sync is added.
+    if (!needs_mapping && !gpu_rv_translation_)
     {
         for (UINT i = 0; (i < num_command_lists) && !do_sync_after_execute; ++i)
         {
