@@ -625,6 +625,7 @@ class CommonCaptureManager
     bool                                    page_guard_track_ahb_memory_;
     bool                                    page_guard_unblock_sigsegv_;
     bool                                    page_guard_signal_handler_watcher_;
+    bool                                    page_guard_hook_file_reads_;
     uint32_t                                page_guard_signal_handler_watcher_max_restores_;
     PageGuardMemoryMode                     page_guard_memory_mode_;
     bool                                    page_guard_separate_read_;
