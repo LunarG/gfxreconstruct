@@ -31,6 +31,7 @@
 #include "decode/dx12_object_info.h"
 #include "decode/dx12_object_mapping_util.h"
 #include "decode/dx12_cpu_rv_translator.h"
+#include "decode/dx12_gpu_rv_translator.h"
 #include "decode/dx12_dump_resources.h"
 #include "decode/window.h"
 #include "format/format.h"
@@ -1269,6 +1270,7 @@ class Dx12ReplayConsumerBase : public Dx12Consumer
         }
     }
 
+    // Null unless the CPU translator runs: --rv-translation gpu and a DXR optimized file turn it off.
     Dx12CpuResourceValueTranslator* GetCpuResourceValueTranslator()
     {
         return cpu_rv_translator_;

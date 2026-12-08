@@ -217,7 +217,7 @@ Usage:
                         [--fwo <x,y> | --force-windowed-origin <x,y>]
                         [--log-level <level>] [--log-file <file>] [--log-debugview]
                         [--batching-memory-usage <pct>]
-                        [--batching-heap-size <MB>]
+                        [--batching-heap-size <MB>] [--rv-translation <mode>]
                         [--dump-resources <submit-index,command-index,draw-call-index>]
                         [--dump-resources-before-draw]
                         [--dump-resources-dir <dir>]
@@ -330,6 +330,16 @@ Optional arguments:
                         cost of creating a buffer for each resource. The heap size is also limited by the
                         available memory and by the value of --batching-memory-usage. Default is 256. 0
                         disables the heap, and each resource is staged through its own buffer.
+  --rv-translation <mode>
+                        Where replay translates the GPU virtual addresses, descriptor handles and shader
+                        identifiers that DXR and ExecuteIndirect read from application memory. Available modes:
+                            cpu (default)  Read back and patch the application's buffers around each
+                                           submission.
+                            gpu            Translate into replay-owned copies with a compute pass before each
+                                           consumer, which also covers values that the GPU wrote. Ignores the
+                                           data that gfxrecon-optimize --dxr adds to a capture file. Needs a
+                                           replay tool built with dxc.exe available and is not supported with
+                                           --dump-resources. Replay stops with an error in both cases.
   --dump-resources <submit-index,command-index,draw-call-index>
                         Output binary resources for a specific draw call.  The draw call is specified as a
                         submit index, command index, and draw call index triplet.  The output includes vertex,

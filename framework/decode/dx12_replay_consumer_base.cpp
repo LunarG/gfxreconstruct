@@ -170,10 +170,41 @@ Dx12ReplayConsumerBase::Dx12ReplayConsumerBase(std::shared_ptr<application::Appl
     DetectAdapters();
 
     auto get_object_func = std::bind(&Dx12ReplayConsumerBase::GetObjectInfo, this, std::placeholders::_1);
-    auto cpu_rv_translator =
-        std::make_unique<Dx12CpuResourceValueTranslator>(get_object_func, shader_id_map_, gpu_va_map_, descriptor_map_);
-    cpu_rv_translator_ = cpu_rv_translator.get();
-    rv_translator_     = std::move(cpu_rv_translator);
+    if (options_.rv_translation == RvTranslation::kGpu)
+    {
+        if (options_.enable_dump_resources)
+        {
+            // Dump resources re-records the target command lists, which the GPU translator's passes are not part of.
+            GFXRECON_LOG_FATAL("--rv-translation gpu is not supported with --dump-resources. Replay cannot continue.");
+        }
+        else if (!Dx12GpuResourceValueTranslator::IsAvailable())
+        {
+            GFXRECON_LOG_FATAL("--rv-translation gpu needs the translator shaders, which this build of replay does not "
+                               "carry (dxc.exe was not found when it was built). Replay cannot continue.");
+        }
+        else
+        {
+            gpu_rv_translation_ = true;
+        }
+    }
+    if (gpu_rv_translation_)
+    {
+        GFXRECON_LOG_INFO("Resource values are translated on the GPU before each consumer (--rv-translation gpu).");
+        rv_translator_ = std::make_unique<Dx12GpuResourceValueTranslator>(
+            get_object_func,
+            gpu_va_map_,
+            shader_id_map_,
+            descriptor_map_,
+            [this]() { return GetCurrentBlockIndex(); },
+            [this]() { return frame_end_marker_count_; });
+    }
+    else
+    {
+        auto cpu_rv_translator = std::make_unique<Dx12CpuResourceValueTranslator>(
+            get_object_func, shader_id_map_, gpu_va_map_, descriptor_map_);
+        cpu_rv_translator_ = cpu_rv_translator.get();
+        rv_translator_     = std::move(cpu_rv_translator);
+    }
 }
 
 #ifdef GFXRECON_AGS_SUPPORT
@@ -373,6 +404,17 @@ void Dx12ReplayConsumerBase::ProcessFillMemoryResourceValueCommand(
     // should use and clear fill_memory_resource_value_info_.
     GFXRECON_ASSERT(fill_memory_resource_value_info_.expected_block_index == 0);
 
+    opt_fillmem_ = true;
+
+    // The GPU translator reads capture values where they are consumed; replay values written here would be
+    // translated a second time.
+    if (gpu_rv_translation_)
+    {
+        GFXRECON_LOG_INFO_ONCE("This capture was optimized for DXR and ExecuteIndirect replay. --rv-translation gpu "
+                               "ignores the optimization data.");
+        return;
+    }
+
     // The next block should be the FillMemoryCommand the resource data is associated with.
     fill_memory_resource_value_info_.expected_block_index = GetCurrentBlockIndex() + 1;
 
@@ -410,8 +452,6 @@ void Dx12ReplayConsumerBase::ProcessFillMemoryResourceValueCommand(
                                "commands that require additional replay processing.");
         }
     }
-
-    opt_fillmem_ = true;
 }
 
 void Dx12ReplayConsumerBase::ProcessCreateHeapAllocationCommand(uint64_t allocation_id, uint64_t allocation_size)
@@ -5064,7 +5104,8 @@ void Dx12ReplayConsumerBase::PostReplay()
     {
         rv_translator_->PostReplay();
     }
-    if (ContainsOptFillMem() == false)
+    // The optimizer's data is what speeds up CPU translation.
+    if (!ContainsOptFillMem() && !gpu_rv_translation_)
     {
         bool rv_mappings_performed = false;
         if (GetCpuResourceValueTranslator() != nullptr)
