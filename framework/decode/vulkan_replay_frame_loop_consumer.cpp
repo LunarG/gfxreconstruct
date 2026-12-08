@@ -2382,22 +2382,54 @@ void VulkanReplayFrameLoopConsumer::Process_vkQueueBindSparse(const ApiCallInfo&
     }
 }
 
+static std::vector<format::HandleId> GetCommandBufferIds(const StructPointerDecoder<Decoded_VkSubmitInfo>& submits)
+{
+    std::vector<format::HandleId> command_buffer_ids;
+    if (submits.IsNull() || !submits.HasData())
+    {
+        return command_buffer_ids;
+    }
+
+    for (const Decoded_VkSubmitInfo& submit : submits.GetMetaStructSpan())
+    {
+        const format::HandleId* ids = submit.pCommandBuffers.GetPointer();
+        if (ids != nullptr)
+        {
+            command_buffer_ids.insert(command_buffer_ids.end(), ids, ids + submit.pCommandBuffers.GetLength());
+        }
+    }
+    return command_buffer_ids;
+}
+
+static std::vector<format::HandleId> GetCommandBufferIds(const StructPointerDecoder<Decoded_VkSubmitInfo2>& submits)
+{
+    std::vector<format::HandleId> command_buffer_ids;
+    if (submits.IsNull() || !submits.HasData())
+    {
+        return command_buffer_ids;
+    }
+
+    for (const Decoded_VkSubmitInfo2& submit : submits.GetMetaStructSpan())
+    {
+        if (submit.pCommandBufferInfos == nullptr)
+        {
+            continue;
+        }
+
+        for (const Decoded_VkCommandBufferSubmitInfo& info : submit.pCommandBufferInfos->GetMetaStructSpan())
+        {
+            command_buffer_ids.push_back(info.commandBuffer);
+        }
+    }
+    return command_buffer_ids;
+}
+
 void VulkanReplayFrameLoopConsumer::Process_vkQueueSubmit(const ApiCallInfo& call_info, args::QueueSubmit& args)
 {
     // Shadow before the submit runs, while the buffers it writes still hold their pre-write contents.
-    if (frame_loop_info_.IsFirstIteration() && !args.pSubmits.IsNull() && args.pSubmits.HasData())
+    if (frame_loop_info_.IsFirstIteration())
     {
-        std::vector<format::HandleId> command_buffer_ids;
-        const auto                    submits = args.pSubmits.GetMetaStructPointer();
-        for (size_t i = 0; i < args.pSubmits.GetLength(); ++i)
-        {
-            const auto ids = submits[i].pCommandBuffers.GetPointer();
-            if (ids != nullptr)
-            {
-                command_buffer_ids.insert(command_buffer_ids.end(), ids, ids + submits[i].pCommandBuffers.GetLength());
-            }
-        }
-        ShadowBufferWrites(command_buffer_ids);
+        ShadowBufferWrites(GetCommandBufferIds(args.pSubmits));
     }
 
     VulkanReplayConsumer::Process_vkQueueSubmit(call_info, args);
@@ -2420,25 +2452,9 @@ void VulkanReplayFrameLoopConsumer::Process_vkQueueSubmit(const ApiCallInfo& cal
 void VulkanReplayFrameLoopConsumer::Process_vkQueueSubmit2(const ApiCallInfo& call_info, args::QueueSubmit2& args)
 {
     // Shadow before the submit runs, while the buffers it writes still hold their pre-write contents.
-    if (frame_loop_info_.IsFirstIteration() && !args.pSubmits.IsNull() && args.pSubmits.HasData())
+    if (frame_loop_info_.IsFirstIteration())
     {
-        std::vector<format::HandleId> command_buffer_ids;
-        const auto                    submits = args.pSubmits.GetMetaStructPointer();
-        for (size_t i = 0; i < args.pSubmits.GetLength(); ++i)
-        {
-            const auto* command_buffer_infos = submits[i].pCommandBufferInfos;
-            if (command_buffer_infos == nullptr)
-            {
-                continue;
-            }
-
-            const auto infos = command_buffer_infos->GetMetaStructPointer();
-            for (size_t j = 0; j < command_buffer_infos->GetLength(); ++j)
-            {
-                command_buffer_ids.push_back(infos[j].commandBuffer);
-            }
-        }
-        ShadowBufferWrites(command_buffer_ids);
+        ShadowBufferWrites(GetCommandBufferIds(args.pSubmits));
     }
 
     VulkanReplayConsumer::Process_vkQueueSubmit2(call_info, args);
@@ -2461,25 +2477,9 @@ void VulkanReplayFrameLoopConsumer::Process_vkQueueSubmit2(const ApiCallInfo& ca
 void VulkanReplayFrameLoopConsumer::Process_vkQueueSubmit2KHR(const ApiCallInfo& call_info, args::QueueSubmit2KHR& args)
 {
     // Shadow before the submit runs, while the buffers it writes still hold their pre-write contents.
-    if (frame_loop_info_.IsFirstIteration() && !args.pSubmits.IsNull() && args.pSubmits.HasData())
+    if (frame_loop_info_.IsFirstIteration())
     {
-        std::vector<format::HandleId> command_buffer_ids;
-        const auto                    submits = args.pSubmits.GetMetaStructPointer();
-        for (size_t i = 0; i < args.pSubmits.GetLength(); ++i)
-        {
-            const auto* command_buffer_infos = submits[i].pCommandBufferInfos;
-            if (command_buffer_infos == nullptr)
-            {
-                continue;
-            }
-
-            const auto infos = command_buffer_infos->GetMetaStructPointer();
-            for (size_t j = 0; j < command_buffer_infos->GetLength(); ++j)
-            {
-                command_buffer_ids.push_back(infos[j].commandBuffer);
-            }
-        }
-        ShadowBufferWrites(command_buffer_ids);
+        ShadowBufferWrites(GetCommandBufferIds(args.pSubmits));
     }
 
     VulkanReplayConsumer::Process_vkQueueSubmit2KHR(call_info, args);
