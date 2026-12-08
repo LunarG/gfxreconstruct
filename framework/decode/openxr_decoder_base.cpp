@@ -104,6 +104,8 @@ size_t OpenXrDecoderBase::Decode_xrEnumerateSwapchainImages(const ApiCallInfo& c
                                                             const uint8_t*     parameter_buffer,
                                                             size_t             buffer_size)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
+
     size_t bytes_read = 0;
 
     format::HandleId                                          swapchain;
@@ -121,7 +123,7 @@ size_t OpenXrDecoderBase::Decode_xrEnumerateSwapchainImages(const ApiCallInfo& c
         ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &swapchain);
     bytes_read += ValueDecoder::DecodeUInt32Value(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &imageCapacityInput);
-    bytes_read += imageCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += imageCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     bool     is_null    = false;
     bool     is_struct  = false;
@@ -142,34 +144,34 @@ size_t OpenXrDecoderBase::Decode_xrEnumerateSwapchainImages(const ApiCallInfo& c
             case XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_KHR:
             {
                 assert(!is_null && is_struct && has_length);
-                bytes_read += opengl_images.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                bytes_read += opengl_images.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                 image_ptr = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainImageBaseHeader>*>(&opengl_images);
                 break;
             }
             case XR_TYPE_SWAPCHAIN_IMAGE_VULKAN_KHR:
             {
                 assert(!is_null && is_struct && has_length);
-                bytes_read += vulkan_images.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                bytes_read += vulkan_images.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                 image_ptr = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainImageBaseHeader>*>(&vulkan_images);
                 break;
             }
             case XR_TYPE_SWAPCHAIN_IMAGE_D3D11_KHR:
             {
                 assert(!is_null && is_struct && has_length);
-                bytes_read += d3d11_images.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                bytes_read += d3d11_images.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                 image_ptr = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainImageBaseHeader>*>(&d3d11_images);
                 break;
             }
             case XR_TYPE_SWAPCHAIN_IMAGE_D3D12_KHR:
             {
                 assert(!is_null && is_struct && has_length);
-                bytes_read += d3d12_images.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                bytes_read += d3d12_images.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                 image_ptr = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainImageBaseHeader>*>(&d3d12_images);
                 break;
             }
             default:
             {
-                bytes_read += base_images.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                bytes_read += base_images.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                 image_ptr = &base_images;
                 break;
             }
@@ -190,6 +192,8 @@ size_t OpenXrDecoderBase::Decode_xrEnumerateSwapchainImages(const ApiCallInfo& c
 size_t
 OpenXrDecoderBase::Decode_xrPollEvent(const ApiCallInfo& call_info, const uint8_t* parameter_buffer, size_t buffer_size)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
+
     size_t bytes_read = 0;
 
     format::HandleId                                instance;
@@ -205,7 +209,8 @@ OpenXrDecoderBase::Decode_xrPollEvent(const ApiCallInfo& call_info, const uint8_
 
     bytes_read +=
         ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += event_data_base_header->DecodeBaseHeader((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read +=
+        event_data_base_header->DecodeBaseHeader((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read +=
         ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 

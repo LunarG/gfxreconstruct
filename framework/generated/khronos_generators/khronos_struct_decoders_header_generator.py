@@ -122,7 +122,7 @@ class KhronosStructDecodersHeaderGenerator():
 
         # Each parent struct requires a "AllocateAppropriate" function which will determine what
         # child structure is coming in and allocate it appropriately (especially in the case it is an array)
-        body += '    static Decoded_{}* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize = false)\n'.format(
+        body += '    static Decoded_{}* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize, util::MonotonicAllocator& arena)\n'.format(
             struct
         )
         body += '    {\n'
@@ -138,13 +138,13 @@ class KhronosStructDecodersHeaderGenerator():
         body += '        switch ({})\n'.format(var_name)
         body += '        {\n'
         body += '            default:\n'
-        body += '                return_type = DecodeAllocator::Allocate<Decoded_{}>(len, initialize);\n'.format(
+        body += '                return_type = arena.Allocate<Decoded_{}>(len, initialize);\n'.format(
             struct
         )
         body += '                break;\n'
         for child in self.children_structs[struct]:
             body += '         case {}:\n'.format(self.struct_type_names[child])
-            body += '             return_type = reinterpret_cast<Decoded_{}*>(DecodeAllocator::Allocate<Decoded_{}>(len, initialize));\n'.format(
+            body += '             return_type = reinterpret_cast<Decoded_{}*>(arena.Allocate<Decoded_{}>(len, initialize));\n'.format(
                 struct, child
             )
             body += '             break;\n'
@@ -152,7 +152,7 @@ class KhronosStructDecodersHeaderGenerator():
         body += '        return return_type;\n'
         body += '    }\n'
         body += '\n'
-        body += '    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_{}* dest)\n'.format(
+        body += '    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_{}* dest, util::MonotonicAllocator& arena)\n'.format(
             struct
         )
         body += '    {\n'
@@ -168,7 +168,7 @@ class KhronosStructDecodersHeaderGenerator():
         body += '        switch ({})\n'.format(var_name)
         body += '        {\n'
         body += '            default:\n'
-        body += '                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest);\n'
+        body += '                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest, arena);\n'
         body += '                break;\n'
         for child in self.children_structs[struct]:
             body += '            case {}:\n'.format(
@@ -178,7 +178,7 @@ class KhronosStructDecodersHeaderGenerator():
             body += '                Decoded_{}* local_dest = reinterpret_cast<Decoded_{}*>(dest);\n'.format(
                 child, child
             )
-            body += '                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);\n'
+            body += '                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);\n'
             body += '                break;\n'
             body += '            }\n'
         body += '        }\n'

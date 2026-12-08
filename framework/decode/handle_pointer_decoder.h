@@ -26,6 +26,7 @@
 
 #include "decode/decode_allocator.h"
 #include "decode/pointer_decoder.h"
+#include "util/monotonic_allocator.h"
 
 #include <cassert>
 #include <memory>
@@ -112,9 +113,9 @@ class HandlePointerDecoder
 
     std::span<const T> GetHandleSpan() const { return std::span<const T>(GetHandlePointer(), GetHandleLength()); }
 
-    size_t Decode(const uint8_t* buffer, size_t buffer_size)
+    size_t Decode(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)
     {
-        size_t bytes_read = decoder_.DecodeHandleId(buffer, buffer_size);
+        size_t bytes_read = decoder_.DecodeHandleId(buffer, buffer_size, arena);
 
         if (is_memory_external_ && !decoder_.IsNull())
         {

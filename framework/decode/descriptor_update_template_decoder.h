@@ -29,6 +29,7 @@
 #include "format/format.h"
 #include "generated/generated_vulkan_struct_decoders_forward.h"
 #include "util/defines.h"
+#include "util/monotonic_allocator.h"
 
 #include <memory>
 
@@ -81,7 +82,7 @@ class DescriptorUpdateTemplateDecoder : public PointerDecoderBase
     }
     const uint8_t* GetInlineUniformBlockPointer() const { return inline_uniform_block_; }
 
-    size_t Decode(const uint8_t* buffer, size_t buffer_size);
+    size_t Decode(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena);
 
   private:
     uint8_t* template_memory_;

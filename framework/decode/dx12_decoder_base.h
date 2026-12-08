@@ -242,13 +242,15 @@ class Dx12DecoderBase : public ApiDecoder
                                           const uint8_t*   parameter_buffer,
                                           size_t           buffer_size)
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
+
         size_t bytes_read = 0;
 
         StructPointerDecoder<T> feature_data;
         UINT                    feature_data_size;
         HRESULT                 return_value;
 
-        bytes_read += feature_data.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+        bytes_read += feature_data.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
         bytes_read += ValueDecoder::DecodeUInt32Value(
             (parameter_buffer + bytes_read), (buffer_size - bytes_read), &feature_data_size);
         bytes_read +=

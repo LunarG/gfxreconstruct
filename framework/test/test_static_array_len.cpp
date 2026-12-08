@@ -92,7 +92,7 @@ DecodeResult DecodeAndCheckSync(const encode::ParameterBuffer& buffer)
 
     const uint8_t* data       = buffer.GetData();
     size_t         size       = buffer.GetDataSize();
-    size_t         bytes_read = decode::DecodeStruct(data, size, &wrapper);
+    size_t         bytes_read = decode::DecodeStruct(data, size, &wrapper, decode::DecodeAllocator::GetBlockArena());
     result.array_length       = wrapper.priorities.GetLength();
 
     uint32_t sentinel = 0;
@@ -235,7 +235,7 @@ TEST_CASE("Counted static struct array encodes the counted elements", "[enc/dec]
 
     const uint8_t* data       = buffer->GetData();
     size_t         size       = buffer->GetDataSize();
-    size_t         bytes_read = decode::DecodeStruct(data, size, &wrapper);
+    size_t         bytes_read = decode::DecodeStruct(data, size, &wrapper, decode::DecodeAllocator::GetBlockArena());
 
     uint32_t sentinel = 0;
     bytes_read += decode::ValueDecoder::DecodeUInt32Value(data + bytes_read, size - bytes_read, &sentinel);

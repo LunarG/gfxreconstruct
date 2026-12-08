@@ -26,6 +26,7 @@
 
 #include "format/platform_types.h"
 #include "util/defines.h"
+#include "util/monotonic_allocator.h"
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
@@ -41,14 +42,36 @@ struct Decoded_VkPerformanceValueDataINTEL;
 struct Decoded_VkDescriptorDataEXT;
 struct Decoded_VkDataGraphPipelineConstantARM;
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearColorValue* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearValue* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPipelineExecutableStatisticValueKHR* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDeviceOrHostAddressKHR* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDeviceOrHostAddressConstKHR* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkAccelerationStructureGeometryDataKHR* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDescriptorDataEXT* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDataGraphPipelineConstantARM* wrapper);
+size_t DecodeStruct(const uint8_t*             buffer,
+                    size_t                     buffer_size,
+                    Decoded_VkClearColorValue* wrapper,
+                    util::MonotonicAllocator&  arena);
+size_t
+DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearValue* wrapper, util::MonotonicAllocator& arena);
+size_t DecodeStruct(const uint8_t*                                 buffer,
+                    size_t                                         buffer_size,
+                    Decoded_VkPipelineExecutableStatisticValueKHR* wrapper,
+                    util::MonotonicAllocator&                      arena);
+size_t DecodeStruct(const uint8_t*                    buffer,
+                    size_t                            buffer_size,
+                    Decoded_VkDeviceOrHostAddressKHR* wrapper,
+                    util::MonotonicAllocator&         arena);
+size_t DecodeStruct(const uint8_t*                         buffer,
+                    size_t                                 buffer_size,
+                    Decoded_VkDeviceOrHostAddressConstKHR* wrapper,
+                    util::MonotonicAllocator&              arena);
+size_t DecodeStruct(const uint8_t*                                  buffer,
+                    size_t                                          buffer_size,
+                    Decoded_VkAccelerationStructureGeometryDataKHR* wrapper,
+                    util::MonotonicAllocator&                       arena);
+size_t DecodeStruct(const uint8_t*               buffer,
+                    size_t                       buffer_size,
+                    Decoded_VkDescriptorDataEXT* wrapper,
+                    util::MonotonicAllocator&    arena);
+size_t DecodeStruct(const uint8_t*                          buffer,
+                    size_t                                  buffer_size,
+                    Decoded_VkDataGraphPipelineConstantARM* wrapper,
+                    util::MonotonicAllocator&               arena);
 
 // Decoded struct wrappers for Vulkan structures that require special processing.
 struct Decoded_VkDescriptorImageInfo;
@@ -63,26 +86,65 @@ struct Decoded_VkImageToMemoryCopy;
 struct Decoded_VkLayerSettingEXT;
 struct Decoded_VkDescriptorGetInfoEXT;
 
-size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkDescriptorImageInfo* wrapper);
-size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkWriteDescriptorSet* wrapper);
-size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkPerformanceValueINTEL* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkAccelerationStructureGeometryKHR* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPushDescriptorSetWithTemplateInfo* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkCopyMemoryToImageInfo* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkMemoryToImageCopy* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkCopyImageToMemoryInfo* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkImageToMemoryCopy* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkLayerSettingEXT* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDescriptorGetInfoEXT* wrapper);
+size_t DecodeStruct(const uint8_t*                 parameter_buffer,
+                    size_t                         buffer_size,
+                    Decoded_VkDescriptorImageInfo* wrapper,
+                    util::MonotonicAllocator&      arena);
+size_t DecodeStruct(const uint8_t*                parameter_buffer,
+                    size_t                        buffer_size,
+                    Decoded_VkWriteDescriptorSet* wrapper,
+                    util::MonotonicAllocator&     arena);
+size_t DecodeStruct(const uint8_t*                   parameter_buffer,
+                    size_t                           buffer_size,
+                    Decoded_VkPerformanceValueINTEL* wrapper,
+                    util::MonotonicAllocator&        arena);
+size_t DecodeStruct(const uint8_t*                              buffer,
+                    size_t                                      buffer_size,
+                    Decoded_VkAccelerationStructureGeometryKHR* wrapper,
+                    util::MonotonicAllocator&                   arena);
+size_t DecodeStruct(const uint8_t*                               buffer,
+                    size_t                                       buffer_size,
+                    Decoded_VkPushDescriptorSetWithTemplateInfo* wrapper,
+                    util::MonotonicAllocator&                    arena);
+size_t DecodeStruct(const uint8_t*                   buffer,
+                    size_t                           buffer_size,
+                    Decoded_VkCopyMemoryToImageInfo* wrapper,
+                    util::MonotonicAllocator&        arena);
+size_t DecodeStruct(const uint8_t*               buffer,
+                    size_t                       buffer_size,
+                    Decoded_VkMemoryToImageCopy* wrapper,
+                    util::MonotonicAllocator&    arena);
+size_t DecodeStruct(const uint8_t*                   buffer,
+                    size_t                           buffer_size,
+                    Decoded_VkCopyImageToMemoryInfo* wrapper,
+                    util::MonotonicAllocator&        arena);
+size_t DecodeStruct(const uint8_t*               buffer,
+                    size_t                       buffer_size,
+                    Decoded_VkImageToMemoryCopy* wrapper,
+                    util::MonotonicAllocator&    arena);
+size_t DecodeStruct(const uint8_t*             buffer,
+                    size_t                     buffer_size,
+                    Decoded_VkLayerSettingEXT* wrapper,
+                    util::MonotonicAllocator&  arena);
+size_t DecodeStruct(const uint8_t*                  buffer,
+                    size_t                          buffer_size,
+                    Decoded_VkDescriptorGetInfoEXT* wrapper,
+                    util::MonotonicAllocator&       arena);
 
 // Decoded struct wrappers for SECURITY_ATTRIBUTES and related WIN32 structures.
 struct Decoded_ACL;
 struct Decoded_SECURITY_DESCRIPTOR;
 struct Decoded_SECURITY_ATTRIBUTES;
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_ACL* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_SECURITY_DESCRIPTOR* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_SECURITY_ATTRIBUTES* wrapper);
+size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_ACL* wrapper, util::MonotonicAllocator& arena);
+size_t DecodeStruct(const uint8_t*               buffer,
+                    size_t                       buffer_size,
+                    Decoded_SECURITY_DESCRIPTOR* wrapper,
+                    util::MonotonicAllocator&    arena);
+size_t DecodeStruct(const uint8_t*               buffer,
+                    size_t                       buffer_size,
+                    Decoded_SECURITY_ATTRIBUTES* wrapper,
+                    util::MonotonicAllocator&    arena);
 
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)

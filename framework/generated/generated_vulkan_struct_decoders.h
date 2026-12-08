@@ -13898,7 +13898,7 @@ struct Decoded_VkBaseOutStructure
     VkBaseOutStructure* decoded_value{ nullptr };
     PNextNode*          pNext{ nullptr };
 
-    static Decoded_VkBaseOutStructure* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize = false)
+    static Decoded_VkBaseOutStructure* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize, util::MonotonicAllocator& arena)
     {
         Decoded_VkBaseOutStructure* return_type = nullptr;
 
@@ -13910,19 +13910,19 @@ struct Decoded_VkBaseOutStructure
         {
             default:
                 GFXRECON_LOG_WARNING_ONCE("Decoded_VkBaseOutStructure::AllocateAppropriate: unrecognized sType 0x%x", peek_structure_type);
-                return_type = DecodeAllocator::Allocate<Decoded_VkBaseOutStructure>(len, initialize);
+                return_type = arena.Allocate<Decoded_VkBaseOutStructure>(len, initialize);
                 break;
             case VK_STRUCTURE_TYPE_QUEUE_FAMILY_DATA_GRAPH_OPTICAL_FLOW_PROPERTIES_ARM:
-                return_type = reinterpret_cast<Decoded_VkBaseOutStructure*>(DecodeAllocator::Allocate<Decoded_VkQueueFamilyDataGraphOpticalFlowPropertiesARM>(len, initialize));
+                return_type = reinterpret_cast<Decoded_VkBaseOutStructure*>(arena.Allocate<Decoded_VkQueueFamilyDataGraphOpticalFlowPropertiesARM>(len, initialize));
                 break;
             case VK_STRUCTURE_TYPE_QUEUE_FAMILY_DATA_GRAPH_PROCESSING_ENGINE_PROPERTIES_ARM:
-                return_type = reinterpret_cast<Decoded_VkBaseOutStructure*>(DecodeAllocator::Allocate<Decoded_VkQueueFamilyDataGraphProcessingEnginePropertiesARM>(len, initialize));
+                return_type = reinterpret_cast<Decoded_VkBaseOutStructure*>(arena.Allocate<Decoded_VkQueueFamilyDataGraphProcessingEnginePropertiesARM>(len, initialize));
                 break;
         }
         return return_type;
     }
 
-    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_VkBaseOutStructure* dest)
+    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_VkBaseOutStructure* dest, util::MonotonicAllocator& arena)
     {
         size_t bytes_read = 0;
 
@@ -13934,18 +13934,18 @@ struct Decoded_VkBaseOutStructure
         {
             default:
                 GFXRECON_LOG_WARNING_ONCE("Decoded_VkBaseOutStructure::DecodeAppropriate: unrecognized sType 0x%x", peek_structure_type);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest, arena);
                 break;
             case VK_STRUCTURE_TYPE_QUEUE_FAMILY_DATA_GRAPH_OPTICAL_FLOW_PROPERTIES_ARM:
             {
                 Decoded_VkQueueFamilyDataGraphOpticalFlowPropertiesARM* local_dest = reinterpret_cast<Decoded_VkQueueFamilyDataGraphOpticalFlowPropertiesARM*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case VK_STRUCTURE_TYPE_QUEUE_FAMILY_DATA_GRAPH_PROCESSING_ENGINE_PROPERTIES_ARM:
             {
                 Decoded_VkQueueFamilyDataGraphProcessingEnginePropertiesARM* local_dest = reinterpret_cast<Decoded_VkQueueFamilyDataGraphProcessingEnginePropertiesARM*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
         }

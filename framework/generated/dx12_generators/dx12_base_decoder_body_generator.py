@@ -99,6 +99,8 @@ class Dx12BaseDecoderBodyGenerator():
             else:
                 body += '    {} return_value;\n'.format(return_type)
 
+        declarations_end = len(body)
+
         # Blank line after declarations.
         if values or return_type:
             body += '\n'
@@ -117,6 +119,8 @@ class Dx12BaseDecoderBodyGenerator():
                 body += Dx12BaseDecoderBodyGenerator.make_decode_invocation(
                     self, ValueInfo('return_value', return_type, return_type)
                 )
+
+        body = self.declare_arena(body, declarations_end)
 
         # Blank line after Decode() method invocations.
         if values or return_type:
@@ -143,6 +147,13 @@ class Dx12BaseDecoderBodyGenerator():
         body += '    }\n'
 
         return body
+
+    def declare_arena(self, body, declarations_end):
+        """Return body with the arena declared where the declarations end, if a decode call takes the arena."""
+        if ', arena)' not in body[declarations_end:]:
+            return body
+        declaration = '    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();\n'
+        return body[:declarations_end] + declaration + body[declarations_end:]
 
     def make_decode_invocation(self, value):
         """Generate parameter decode function/method invocation."""
@@ -173,7 +184,7 @@ class Dx12BaseDecoderBodyGenerator():
             if not is_class and type_name in self.EXTERNAL_OBJECT_TYPES and not value.is_array:
                 if value.pointer_count > 1:
                     # Pointer to a pointer to an unknown object type (void**), encoded as a pointer to a 64-bit integer ID.
-                    body += '    bytes_read += {}.DecodeVoidPtr({});\n'.format(
+                    body += '    bytes_read += {}.DecodeVoidPtr({}, arena);\n'.format(
                         value.name, buffer_args
                     )
                 else:
@@ -185,7 +196,7 @@ class Dx12BaseDecoderBodyGenerator():
                 if is_struct or is_string or is_handle or (
                     is_class and value.pointer_count > 1
                 ):
-                    body += '    bytes_read += {}.Decode({});\n'.format(
+                    body += '    bytes_read += {}.Decode({}, arena);\n'.format(
                         value.name, buffer_args
                     )
                 elif is_class and value.pointer_count == 1:
@@ -194,16 +205,16 @@ class Dx12BaseDecoderBodyGenerator():
                     )
                 elif self.has_basetype(value.base_type):
                     base_type = self.get_basetype(value.base_type)
-                    body += '    bytes_read += {}.Decode{}({});\n'.format(
+                    body += '    bytes_read += {}.Decode{}({}, arena);\n'.format(
                         value.name, self.encode_types[base_type], buffer_args
                     )
                 else:
-                    body += '    bytes_read += {}.Decode{}({});\n'.format(
+                    body += '    bytes_read += {}.Decode{}({}, arena);\n'.format(
                         value.name, type_name, buffer_args
                     )
         else:
             if is_struct:
-                body += '    bytes_read += DecodeStruct({}, &{});\n'.format(
+                body += '    bytes_read += DecodeStruct({}, &{}, arena);\n'.format(
                     buffer_args, value.name
                 )
             elif is_funcp:

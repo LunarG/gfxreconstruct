@@ -4224,7 +4224,7 @@ struct Decoded_XrSwapchainImageBaseHeader
 
     XrSwapchainImageBaseHeader* decoded_value{ nullptr };
 
-    static Decoded_XrSwapchainImageBaseHeader* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize = false)
+    static Decoded_XrSwapchainImageBaseHeader* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize, util::MonotonicAllocator& arena)
     {
         Decoded_XrSwapchainImageBaseHeader* return_type = nullptr;
 
@@ -4236,28 +4236,28 @@ struct Decoded_XrSwapchainImageBaseHeader
         switch (xr_type)
         {
             default:
-                return_type = DecodeAllocator::Allocate<Decoded_XrSwapchainImageBaseHeader>(len, initialize);
+                return_type = arena.Allocate<Decoded_XrSwapchainImageBaseHeader>(len, initialize);
                 break;
          case XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_KHR:
-             return_type = reinterpret_cast<Decoded_XrSwapchainImageBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrSwapchainImageOpenGLKHR>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrSwapchainImageBaseHeader*>(arena.Allocate<Decoded_XrSwapchainImageOpenGLKHR>(len, initialize));
              break;
          case XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_ES_KHR:
-             return_type = reinterpret_cast<Decoded_XrSwapchainImageBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrSwapchainImageOpenGLESKHR>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrSwapchainImageBaseHeader*>(arena.Allocate<Decoded_XrSwapchainImageOpenGLESKHR>(len, initialize));
              break;
          case XR_TYPE_SWAPCHAIN_IMAGE_VULKAN_KHR:
-             return_type = reinterpret_cast<Decoded_XrSwapchainImageBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrSwapchainImageVulkanKHR>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrSwapchainImageBaseHeader*>(arena.Allocate<Decoded_XrSwapchainImageVulkanKHR>(len, initialize));
              break;
          case XR_TYPE_SWAPCHAIN_IMAGE_D3D11_KHR:
-             return_type = reinterpret_cast<Decoded_XrSwapchainImageBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrSwapchainImageD3D11KHR>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrSwapchainImageBaseHeader*>(arena.Allocate<Decoded_XrSwapchainImageD3D11KHR>(len, initialize));
              break;
          case XR_TYPE_SWAPCHAIN_IMAGE_D3D12_KHR:
-             return_type = reinterpret_cast<Decoded_XrSwapchainImageBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrSwapchainImageD3D12KHR>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrSwapchainImageBaseHeader*>(arena.Allocate<Decoded_XrSwapchainImageD3D12KHR>(len, initialize));
              break;
         }
         return return_type;
     }
 
-    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrSwapchainImageBaseHeader* dest)
+    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrSwapchainImageBaseHeader* dest, util::MonotonicAllocator& arena)
     {
         size_t   bytes_read          = 0;
 
@@ -4269,36 +4269,36 @@ struct Decoded_XrSwapchainImageBaseHeader
         switch (xr_type)
         {
             default:
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest, arena);
                 break;
             case XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_KHR:
             {
                 Decoded_XrSwapchainImageOpenGLKHR* local_dest = reinterpret_cast<Decoded_XrSwapchainImageOpenGLKHR*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_ES_KHR:
             {
                 Decoded_XrSwapchainImageOpenGLESKHR* local_dest = reinterpret_cast<Decoded_XrSwapchainImageOpenGLESKHR*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_SWAPCHAIN_IMAGE_VULKAN_KHR:
             {
                 Decoded_XrSwapchainImageVulkanKHR* local_dest = reinterpret_cast<Decoded_XrSwapchainImageVulkanKHR*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_SWAPCHAIN_IMAGE_D3D11_KHR:
             {
                 Decoded_XrSwapchainImageD3D11KHR* local_dest = reinterpret_cast<Decoded_XrSwapchainImageD3D11KHR*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_SWAPCHAIN_IMAGE_D3D12_KHR:
             {
                 Decoded_XrSwapchainImageD3D12KHR* local_dest = reinterpret_cast<Decoded_XrSwapchainImageD3D12KHR*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
         }
@@ -4393,7 +4393,7 @@ struct Decoded_XrCompositionLayerBaseHeader
 
     XrCompositionLayerBaseHeader* decoded_value{ nullptr };
 
-    static Decoded_XrCompositionLayerBaseHeader* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize = false)
+    static Decoded_XrCompositionLayerBaseHeader* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize, util::MonotonicAllocator& arena)
     {
         Decoded_XrCompositionLayerBaseHeader* return_type = nullptr;
 
@@ -4405,37 +4405,37 @@ struct Decoded_XrCompositionLayerBaseHeader
         switch (xr_type)
         {
             default:
-                return_type = DecodeAllocator::Allocate<Decoded_XrCompositionLayerBaseHeader>(len, initialize);
+                return_type = arena.Allocate<Decoded_XrCompositionLayerBaseHeader>(len, initialize);
                 break;
          case XR_TYPE_COMPOSITION_LAYER_PROJECTION:
-             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrCompositionLayerProjection>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(arena.Allocate<Decoded_XrCompositionLayerProjection>(len, initialize));
              break;
          case XR_TYPE_COMPOSITION_LAYER_QUAD:
-             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrCompositionLayerQuad>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(arena.Allocate<Decoded_XrCompositionLayerQuad>(len, initialize));
              break;
          case XR_TYPE_COMPOSITION_LAYER_CUBE_KHR:
-             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrCompositionLayerCubeKHR>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(arena.Allocate<Decoded_XrCompositionLayerCubeKHR>(len, initialize));
              break;
          case XR_TYPE_COMPOSITION_LAYER_CYLINDER_KHR:
-             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrCompositionLayerCylinderKHR>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(arena.Allocate<Decoded_XrCompositionLayerCylinderKHR>(len, initialize));
              break;
          case XR_TYPE_COMPOSITION_LAYER_EQUIRECT_KHR:
-             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrCompositionLayerEquirectKHR>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(arena.Allocate<Decoded_XrCompositionLayerEquirectKHR>(len, initialize));
              break;
          case XR_TYPE_COMPOSITION_LAYER_EQUIRECT2_KHR:
-             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrCompositionLayerEquirect2KHR>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(arena.Allocate<Decoded_XrCompositionLayerEquirect2KHR>(len, initialize));
              break;
          case XR_TYPE_COMPOSITION_LAYER_PASSTHROUGH_FB:
-             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrCompositionLayerPassthroughFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(arena.Allocate<Decoded_XrCompositionLayerPassthroughFB>(len, initialize));
              break;
          case XR_TYPE_COMPOSITION_LAYER_PASSTHROUGH_HTC:
-             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrCompositionLayerPassthroughHTC>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrCompositionLayerBaseHeader*>(arena.Allocate<Decoded_XrCompositionLayerPassthroughHTC>(len, initialize));
              break;
         }
         return return_type;
     }
 
-    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrCompositionLayerBaseHeader* dest)
+    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrCompositionLayerBaseHeader* dest, util::MonotonicAllocator& arena)
     {
         size_t   bytes_read          = 0;
 
@@ -4447,54 +4447,54 @@ struct Decoded_XrCompositionLayerBaseHeader
         switch (xr_type)
         {
             default:
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest, arena);
                 break;
             case XR_TYPE_COMPOSITION_LAYER_PROJECTION:
             {
                 Decoded_XrCompositionLayerProjection* local_dest = reinterpret_cast<Decoded_XrCompositionLayerProjection*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_COMPOSITION_LAYER_QUAD:
             {
                 Decoded_XrCompositionLayerQuad* local_dest = reinterpret_cast<Decoded_XrCompositionLayerQuad*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_COMPOSITION_LAYER_CUBE_KHR:
             {
                 Decoded_XrCompositionLayerCubeKHR* local_dest = reinterpret_cast<Decoded_XrCompositionLayerCubeKHR*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_COMPOSITION_LAYER_CYLINDER_KHR:
             {
                 Decoded_XrCompositionLayerCylinderKHR* local_dest = reinterpret_cast<Decoded_XrCompositionLayerCylinderKHR*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_COMPOSITION_LAYER_EQUIRECT_KHR:
             {
                 Decoded_XrCompositionLayerEquirectKHR* local_dest = reinterpret_cast<Decoded_XrCompositionLayerEquirectKHR*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_COMPOSITION_LAYER_EQUIRECT2_KHR:
             {
                 Decoded_XrCompositionLayerEquirect2KHR* local_dest = reinterpret_cast<Decoded_XrCompositionLayerEquirect2KHR*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_COMPOSITION_LAYER_PASSTHROUGH_FB:
             {
                 Decoded_XrCompositionLayerPassthroughFB* local_dest = reinterpret_cast<Decoded_XrCompositionLayerPassthroughFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_COMPOSITION_LAYER_PASSTHROUGH_HTC:
             {
                 Decoded_XrCompositionLayerPassthroughHTC* local_dest = reinterpret_cast<Decoded_XrCompositionLayerPassthroughHTC*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
         }
@@ -4615,7 +4615,7 @@ struct Decoded_XrHapticBaseHeader
 
     XrHapticBaseHeader* decoded_value{ nullptr };
 
-    static Decoded_XrHapticBaseHeader* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize = false)
+    static Decoded_XrHapticBaseHeader* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize, util::MonotonicAllocator& arena)
     {
         Decoded_XrHapticBaseHeader* return_type = nullptr;
 
@@ -4627,22 +4627,22 @@ struct Decoded_XrHapticBaseHeader
         switch (xr_type)
         {
             default:
-                return_type = DecodeAllocator::Allocate<Decoded_XrHapticBaseHeader>(len, initialize);
+                return_type = arena.Allocate<Decoded_XrHapticBaseHeader>(len, initialize);
                 break;
          case XR_TYPE_HAPTIC_VIBRATION:
-             return_type = reinterpret_cast<Decoded_XrHapticBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrHapticVibration>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrHapticBaseHeader*>(arena.Allocate<Decoded_XrHapticVibration>(len, initialize));
              break;
          case XR_TYPE_HAPTIC_AMPLITUDE_ENVELOPE_VIBRATION_FB:
-             return_type = reinterpret_cast<Decoded_XrHapticBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrHapticAmplitudeEnvelopeVibrationFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrHapticBaseHeader*>(arena.Allocate<Decoded_XrHapticAmplitudeEnvelopeVibrationFB>(len, initialize));
              break;
          case XR_TYPE_HAPTIC_PCM_VIBRATION_FB:
-             return_type = reinterpret_cast<Decoded_XrHapticBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrHapticPcmVibrationFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrHapticBaseHeader*>(arena.Allocate<Decoded_XrHapticPcmVibrationFB>(len, initialize));
              break;
         }
         return return_type;
     }
 
-    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrHapticBaseHeader* dest)
+    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrHapticBaseHeader* dest, util::MonotonicAllocator& arena)
     {
         size_t   bytes_read          = 0;
 
@@ -4654,24 +4654,24 @@ struct Decoded_XrHapticBaseHeader
         switch (xr_type)
         {
             default:
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest, arena);
                 break;
             case XR_TYPE_HAPTIC_VIBRATION:
             {
                 Decoded_XrHapticVibration* local_dest = reinterpret_cast<Decoded_XrHapticVibration*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_HAPTIC_AMPLITUDE_ENVELOPE_VIBRATION_FB:
             {
                 Decoded_XrHapticAmplitudeEnvelopeVibrationFB* local_dest = reinterpret_cast<Decoded_XrHapticAmplitudeEnvelopeVibrationFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_HAPTIC_PCM_VIBRATION_FB:
             {
                 Decoded_XrHapticPcmVibrationFB* local_dest = reinterpret_cast<Decoded_XrHapticPcmVibrationFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
         }
@@ -4760,7 +4760,7 @@ struct Decoded_XrEventDataBaseHeader
 
     XrEventDataBaseHeader* decoded_value{ nullptr };
 
-    static Decoded_XrEventDataBaseHeader* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize = false)
+    static Decoded_XrEventDataBaseHeader* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize, util::MonotonicAllocator& arena)
     {
         Decoded_XrEventDataBaseHeader* return_type = nullptr;
 
@@ -4772,79 +4772,79 @@ struct Decoded_XrEventDataBaseHeader
         switch (xr_type)
         {
             default:
-                return_type = DecodeAllocator::Allocate<Decoded_XrEventDataBaseHeader>(len, initialize);
+                return_type = arena.Allocate<Decoded_XrEventDataBaseHeader>(len, initialize);
                 break;
          case XR_TYPE_EVENT_DATA_EVENTS_LOST:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataEventsLost>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataEventsLost>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_INSTANCE_LOSS_PENDING:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataInstanceLossPending>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataInstanceLossPending>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataSessionStateChanged>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataSessionStateChanged>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_REFERENCE_SPACE_CHANGE_PENDING:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataReferenceSpaceChangePending>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataReferenceSpaceChangePending>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_INTERACTION_PROFILE_CHANGED:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataInteractionProfileChanged>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataInteractionProfileChanged>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_VISIBILITY_MASK_CHANGED_KHR:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataVisibilityMaskChangedKHR>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataVisibilityMaskChangedKHR>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_PERF_SETTINGS_EXT:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataPerfSettingsEXT>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataPerfSettingsEXT>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_MAIN_SESSION_VISIBILITY_CHANGED_EXTX:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataMainSessionVisibilityChangedEXTX>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataMainSessionVisibilityChangedEXTX>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_DISPLAY_REFRESH_RATE_CHANGED_FB:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataDisplayRefreshRateChangedFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataDisplayRefreshRateChangedFB>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_VIVE_TRACKER_CONNECTED_HTCX:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataViveTrackerConnectedHTCX>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataViveTrackerConnectedHTCX>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_SPATIAL_ANCHOR_CREATE_COMPLETE_FB:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataSpatialAnchorCreateCompleteFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataSpatialAnchorCreateCompleteFB>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_SPACE_SET_STATUS_COMPLETE_FB:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataSpaceSetStatusCompleteFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataSpaceSetStatusCompleteFB>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_MARKER_TRACKING_UPDATE_VARJO:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataMarkerTrackingUpdateVARJO>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataMarkerTrackingUpdateVARJO>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_LOCALIZATION_CHANGED_ML:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataLocalizationChangedML>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataLocalizationChangedML>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_SPACE_QUERY_RESULTS_AVAILABLE_FB:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataSpaceQueryResultsAvailableFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataSpaceQueryResultsAvailableFB>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_SPACE_QUERY_COMPLETE_FB:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataSpaceQueryCompleteFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataSpaceQueryCompleteFB>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_SPACE_SAVE_COMPLETE_FB:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataSpaceSaveCompleteFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataSpaceSaveCompleteFB>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_SPACE_ERASE_COMPLETE_FB:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataSpaceEraseCompleteFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataSpaceEraseCompleteFB>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_SPACE_SHARE_COMPLETE_FB:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataSpaceShareCompleteFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataSpaceShareCompleteFB>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_SPACE_LIST_SAVE_COMPLETE_FB:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataSpaceListSaveCompleteFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataSpaceListSaveCompleteFB>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_HEADSET_FIT_CHANGED_ML:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataHeadsetFitChangedML>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataHeadsetFitChangedML>(len, initialize));
              break;
          case XR_TYPE_EVENT_DATA_EYE_CALIBRATION_CHANGED_ML:
-             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(DecodeAllocator::Allocate<Decoded_XrEventDataEyeCalibrationChangedML>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrEventDataBaseHeader*>(arena.Allocate<Decoded_XrEventDataEyeCalibrationChangedML>(len, initialize));
              break;
         }
         return return_type;
     }
 
-    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrEventDataBaseHeader* dest)
+    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrEventDataBaseHeader* dest, util::MonotonicAllocator& arena)
     {
         size_t   bytes_read          = 0;
 
@@ -4856,138 +4856,138 @@ struct Decoded_XrEventDataBaseHeader
         switch (xr_type)
         {
             default:
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest, arena);
                 break;
             case XR_TYPE_EVENT_DATA_EVENTS_LOST:
             {
                 Decoded_XrEventDataEventsLost* local_dest = reinterpret_cast<Decoded_XrEventDataEventsLost*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_INSTANCE_LOSS_PENDING:
             {
                 Decoded_XrEventDataInstanceLossPending* local_dest = reinterpret_cast<Decoded_XrEventDataInstanceLossPending*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED:
             {
                 Decoded_XrEventDataSessionStateChanged* local_dest = reinterpret_cast<Decoded_XrEventDataSessionStateChanged*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_REFERENCE_SPACE_CHANGE_PENDING:
             {
                 Decoded_XrEventDataReferenceSpaceChangePending* local_dest = reinterpret_cast<Decoded_XrEventDataReferenceSpaceChangePending*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_INTERACTION_PROFILE_CHANGED:
             {
                 Decoded_XrEventDataInteractionProfileChanged* local_dest = reinterpret_cast<Decoded_XrEventDataInteractionProfileChanged*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_VISIBILITY_MASK_CHANGED_KHR:
             {
                 Decoded_XrEventDataVisibilityMaskChangedKHR* local_dest = reinterpret_cast<Decoded_XrEventDataVisibilityMaskChangedKHR*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_PERF_SETTINGS_EXT:
             {
                 Decoded_XrEventDataPerfSettingsEXT* local_dest = reinterpret_cast<Decoded_XrEventDataPerfSettingsEXT*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_MAIN_SESSION_VISIBILITY_CHANGED_EXTX:
             {
                 Decoded_XrEventDataMainSessionVisibilityChangedEXTX* local_dest = reinterpret_cast<Decoded_XrEventDataMainSessionVisibilityChangedEXTX*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_DISPLAY_REFRESH_RATE_CHANGED_FB:
             {
                 Decoded_XrEventDataDisplayRefreshRateChangedFB* local_dest = reinterpret_cast<Decoded_XrEventDataDisplayRefreshRateChangedFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_VIVE_TRACKER_CONNECTED_HTCX:
             {
                 Decoded_XrEventDataViveTrackerConnectedHTCX* local_dest = reinterpret_cast<Decoded_XrEventDataViveTrackerConnectedHTCX*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_SPATIAL_ANCHOR_CREATE_COMPLETE_FB:
             {
                 Decoded_XrEventDataSpatialAnchorCreateCompleteFB* local_dest = reinterpret_cast<Decoded_XrEventDataSpatialAnchorCreateCompleteFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_SPACE_SET_STATUS_COMPLETE_FB:
             {
                 Decoded_XrEventDataSpaceSetStatusCompleteFB* local_dest = reinterpret_cast<Decoded_XrEventDataSpaceSetStatusCompleteFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_MARKER_TRACKING_UPDATE_VARJO:
             {
                 Decoded_XrEventDataMarkerTrackingUpdateVARJO* local_dest = reinterpret_cast<Decoded_XrEventDataMarkerTrackingUpdateVARJO*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_LOCALIZATION_CHANGED_ML:
             {
                 Decoded_XrEventDataLocalizationChangedML* local_dest = reinterpret_cast<Decoded_XrEventDataLocalizationChangedML*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_SPACE_QUERY_RESULTS_AVAILABLE_FB:
             {
                 Decoded_XrEventDataSpaceQueryResultsAvailableFB* local_dest = reinterpret_cast<Decoded_XrEventDataSpaceQueryResultsAvailableFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_SPACE_QUERY_COMPLETE_FB:
             {
                 Decoded_XrEventDataSpaceQueryCompleteFB* local_dest = reinterpret_cast<Decoded_XrEventDataSpaceQueryCompleteFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_SPACE_SAVE_COMPLETE_FB:
             {
                 Decoded_XrEventDataSpaceSaveCompleteFB* local_dest = reinterpret_cast<Decoded_XrEventDataSpaceSaveCompleteFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_SPACE_ERASE_COMPLETE_FB:
             {
                 Decoded_XrEventDataSpaceEraseCompleteFB* local_dest = reinterpret_cast<Decoded_XrEventDataSpaceEraseCompleteFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_SPACE_SHARE_COMPLETE_FB:
             {
                 Decoded_XrEventDataSpaceShareCompleteFB* local_dest = reinterpret_cast<Decoded_XrEventDataSpaceShareCompleteFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_SPACE_LIST_SAVE_COMPLETE_FB:
             {
                 Decoded_XrEventDataSpaceListSaveCompleteFB* local_dest = reinterpret_cast<Decoded_XrEventDataSpaceListSaveCompleteFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_HEADSET_FIT_CHANGED_ML:
             {
                 Decoded_XrEventDataHeadsetFitChangedML* local_dest = reinterpret_cast<Decoded_XrEventDataHeadsetFitChangedML*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_EVENT_DATA_EYE_CALIBRATION_CHANGED_ML:
             {
                 Decoded_XrEventDataEyeCalibrationChangedML* local_dest = reinterpret_cast<Decoded_XrEventDataEyeCalibrationChangedML*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
         }
@@ -5245,7 +5245,7 @@ struct Decoded_XrLoaderInitInfoBaseHeaderKHR
 
     XrLoaderInitInfoBaseHeaderKHR* decoded_value{ nullptr };
 
-    static Decoded_XrLoaderInitInfoBaseHeaderKHR* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize = false)
+    static Decoded_XrLoaderInitInfoBaseHeaderKHR* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize, util::MonotonicAllocator& arena)
     {
         Decoded_XrLoaderInitInfoBaseHeaderKHR* return_type = nullptr;
 
@@ -5257,16 +5257,16 @@ struct Decoded_XrLoaderInitInfoBaseHeaderKHR
         switch (xr_type)
         {
             default:
-                return_type = DecodeAllocator::Allocate<Decoded_XrLoaderInitInfoBaseHeaderKHR>(len, initialize);
+                return_type = arena.Allocate<Decoded_XrLoaderInitInfoBaseHeaderKHR>(len, initialize);
                 break;
          case XR_TYPE_LOADER_INIT_INFO_ANDROID_KHR:
-             return_type = reinterpret_cast<Decoded_XrLoaderInitInfoBaseHeaderKHR*>(DecodeAllocator::Allocate<Decoded_XrLoaderInitInfoAndroidKHR>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrLoaderInitInfoBaseHeaderKHR*>(arena.Allocate<Decoded_XrLoaderInitInfoAndroidKHR>(len, initialize));
              break;
         }
         return return_type;
     }
 
-    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrLoaderInitInfoBaseHeaderKHR* dest)
+    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrLoaderInitInfoBaseHeaderKHR* dest, util::MonotonicAllocator& arena)
     {
         size_t   bytes_read          = 0;
 
@@ -5278,12 +5278,12 @@ struct Decoded_XrLoaderInitInfoBaseHeaderKHR
         switch (xr_type)
         {
             default:
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest, arena);
                 break;
             case XR_TYPE_LOADER_INIT_INFO_ANDROID_KHR:
             {
                 Decoded_XrLoaderInitInfoAndroidKHR* local_dest = reinterpret_cast<Decoded_XrLoaderInitInfoAndroidKHR*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
         }
@@ -5332,7 +5332,7 @@ struct Decoded_XrBindingModificationBaseHeaderKHR
 
     XrBindingModificationBaseHeaderKHR* decoded_value{ nullptr };
 
-    static Decoded_XrBindingModificationBaseHeaderKHR* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize = false)
+    static Decoded_XrBindingModificationBaseHeaderKHR* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize, util::MonotonicAllocator& arena)
     {
         Decoded_XrBindingModificationBaseHeaderKHR* return_type = nullptr;
 
@@ -5344,19 +5344,19 @@ struct Decoded_XrBindingModificationBaseHeaderKHR
         switch (xr_type)
         {
             default:
-                return_type = DecodeAllocator::Allocate<Decoded_XrBindingModificationBaseHeaderKHR>(len, initialize);
+                return_type = arena.Allocate<Decoded_XrBindingModificationBaseHeaderKHR>(len, initialize);
                 break;
          case XR_TYPE_INTERACTION_PROFILE_DPAD_BINDING_EXT:
-             return_type = reinterpret_cast<Decoded_XrBindingModificationBaseHeaderKHR*>(DecodeAllocator::Allocate<Decoded_XrInteractionProfileDpadBindingEXT>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrBindingModificationBaseHeaderKHR*>(arena.Allocate<Decoded_XrInteractionProfileDpadBindingEXT>(len, initialize));
              break;
          case XR_TYPE_INTERACTION_PROFILE_ANALOG_THRESHOLD_VALVE:
-             return_type = reinterpret_cast<Decoded_XrBindingModificationBaseHeaderKHR*>(DecodeAllocator::Allocate<Decoded_XrInteractionProfileAnalogThresholdVALVE>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrBindingModificationBaseHeaderKHR*>(arena.Allocate<Decoded_XrInteractionProfileAnalogThresholdVALVE>(len, initialize));
              break;
         }
         return return_type;
     }
 
-    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrBindingModificationBaseHeaderKHR* dest)
+    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrBindingModificationBaseHeaderKHR* dest, util::MonotonicAllocator& arena)
     {
         size_t   bytes_read          = 0;
 
@@ -5368,18 +5368,18 @@ struct Decoded_XrBindingModificationBaseHeaderKHR
         switch (xr_type)
         {
             default:
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest, arena);
                 break;
             case XR_TYPE_INTERACTION_PROFILE_DPAD_BINDING_EXT:
             {
                 Decoded_XrInteractionProfileDpadBindingEXT* local_dest = reinterpret_cast<Decoded_XrInteractionProfileDpadBindingEXT*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_INTERACTION_PROFILE_ANALOG_THRESHOLD_VALVE:
             {
                 Decoded_XrInteractionProfileAnalogThresholdVALVE* local_dest = reinterpret_cast<Decoded_XrInteractionProfileAnalogThresholdVALVE*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
         }
@@ -5440,7 +5440,7 @@ struct Decoded_XrSwapchainStateBaseHeaderFB
 
     XrSwapchainStateBaseHeaderFB* decoded_value{ nullptr };
 
-    static Decoded_XrSwapchainStateBaseHeaderFB* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize = false)
+    static Decoded_XrSwapchainStateBaseHeaderFB* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize, util::MonotonicAllocator& arena)
     {
         Decoded_XrSwapchainStateBaseHeaderFB* return_type = nullptr;
 
@@ -5452,25 +5452,25 @@ struct Decoded_XrSwapchainStateBaseHeaderFB
         switch (xr_type)
         {
             default:
-                return_type = DecodeAllocator::Allocate<Decoded_XrSwapchainStateBaseHeaderFB>(len, initialize);
+                return_type = arena.Allocate<Decoded_XrSwapchainStateBaseHeaderFB>(len, initialize);
                 break;
          case XR_TYPE_SWAPCHAIN_STATE_FOVEATION_FB:
-             return_type = reinterpret_cast<Decoded_XrSwapchainStateBaseHeaderFB*>(DecodeAllocator::Allocate<Decoded_XrSwapchainStateFoveationFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrSwapchainStateBaseHeaderFB*>(arena.Allocate<Decoded_XrSwapchainStateFoveationFB>(len, initialize));
              break;
          case XR_TYPE_SWAPCHAIN_STATE_ANDROID_SURFACE_DIMENSIONS_FB:
-             return_type = reinterpret_cast<Decoded_XrSwapchainStateBaseHeaderFB*>(DecodeAllocator::Allocate<Decoded_XrSwapchainStateAndroidSurfaceDimensionsFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrSwapchainStateBaseHeaderFB*>(arena.Allocate<Decoded_XrSwapchainStateAndroidSurfaceDimensionsFB>(len, initialize));
              break;
          case XR_TYPE_SWAPCHAIN_STATE_SAMPLER_OPENGL_ES_FB:
-             return_type = reinterpret_cast<Decoded_XrSwapchainStateBaseHeaderFB*>(DecodeAllocator::Allocate<Decoded_XrSwapchainStateSamplerOpenGLESFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrSwapchainStateBaseHeaderFB*>(arena.Allocate<Decoded_XrSwapchainStateSamplerOpenGLESFB>(len, initialize));
              break;
          case XR_TYPE_SWAPCHAIN_STATE_SAMPLER_VULKAN_FB:
-             return_type = reinterpret_cast<Decoded_XrSwapchainStateBaseHeaderFB*>(DecodeAllocator::Allocate<Decoded_XrSwapchainStateSamplerVulkanFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrSwapchainStateBaseHeaderFB*>(arena.Allocate<Decoded_XrSwapchainStateSamplerVulkanFB>(len, initialize));
              break;
         }
         return return_type;
     }
 
-    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrSwapchainStateBaseHeaderFB* dest)
+    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrSwapchainStateBaseHeaderFB* dest, util::MonotonicAllocator& arena)
     {
         size_t   bytes_read          = 0;
 
@@ -5482,30 +5482,30 @@ struct Decoded_XrSwapchainStateBaseHeaderFB
         switch (xr_type)
         {
             default:
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest, arena);
                 break;
             case XR_TYPE_SWAPCHAIN_STATE_FOVEATION_FB:
             {
                 Decoded_XrSwapchainStateFoveationFB* local_dest = reinterpret_cast<Decoded_XrSwapchainStateFoveationFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_SWAPCHAIN_STATE_ANDROID_SURFACE_DIMENSIONS_FB:
             {
                 Decoded_XrSwapchainStateAndroidSurfaceDimensionsFB* local_dest = reinterpret_cast<Decoded_XrSwapchainStateAndroidSurfaceDimensionsFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_SWAPCHAIN_STATE_SAMPLER_OPENGL_ES_FB:
             {
                 Decoded_XrSwapchainStateSamplerOpenGLESFB* local_dest = reinterpret_cast<Decoded_XrSwapchainStateSamplerOpenGLESFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_SWAPCHAIN_STATE_SAMPLER_VULKAN_FB:
             {
                 Decoded_XrSwapchainStateSamplerVulkanFB* local_dest = reinterpret_cast<Decoded_XrSwapchainStateSamplerVulkanFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
         }
@@ -5583,7 +5583,7 @@ struct Decoded_XrSpaceQueryInfoBaseHeaderFB
 
     XrSpaceQueryInfoBaseHeaderFB* decoded_value{ nullptr };
 
-    static Decoded_XrSpaceQueryInfoBaseHeaderFB* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize = false)
+    static Decoded_XrSpaceQueryInfoBaseHeaderFB* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize, util::MonotonicAllocator& arena)
     {
         Decoded_XrSpaceQueryInfoBaseHeaderFB* return_type = nullptr;
 
@@ -5595,16 +5595,16 @@ struct Decoded_XrSpaceQueryInfoBaseHeaderFB
         switch (xr_type)
         {
             default:
-                return_type = DecodeAllocator::Allocate<Decoded_XrSpaceQueryInfoBaseHeaderFB>(len, initialize);
+                return_type = arena.Allocate<Decoded_XrSpaceQueryInfoBaseHeaderFB>(len, initialize);
                 break;
          case XR_TYPE_SPACE_QUERY_INFO_FB:
-             return_type = reinterpret_cast<Decoded_XrSpaceQueryInfoBaseHeaderFB*>(DecodeAllocator::Allocate<Decoded_XrSpaceQueryInfoFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrSpaceQueryInfoBaseHeaderFB*>(arena.Allocate<Decoded_XrSpaceQueryInfoFB>(len, initialize));
              break;
         }
         return return_type;
     }
 
-    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrSpaceQueryInfoBaseHeaderFB* dest)
+    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrSpaceQueryInfoBaseHeaderFB* dest, util::MonotonicAllocator& arena)
     {
         size_t   bytes_read          = 0;
 
@@ -5616,12 +5616,12 @@ struct Decoded_XrSpaceQueryInfoBaseHeaderFB
         switch (xr_type)
         {
             default:
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest, arena);
                 break;
             case XR_TYPE_SPACE_QUERY_INFO_FB:
             {
                 Decoded_XrSpaceQueryInfoFB* local_dest = reinterpret_cast<Decoded_XrSpaceQueryInfoFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
         }
@@ -5670,7 +5670,7 @@ struct Decoded_XrSpaceFilterInfoBaseHeaderFB
 
     XrSpaceFilterInfoBaseHeaderFB* decoded_value{ nullptr };
 
-    static Decoded_XrSpaceFilterInfoBaseHeaderFB* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize = false)
+    static Decoded_XrSpaceFilterInfoBaseHeaderFB* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize, util::MonotonicAllocator& arena)
     {
         Decoded_XrSpaceFilterInfoBaseHeaderFB* return_type = nullptr;
 
@@ -5682,19 +5682,19 @@ struct Decoded_XrSpaceFilterInfoBaseHeaderFB
         switch (xr_type)
         {
             default:
-                return_type = DecodeAllocator::Allocate<Decoded_XrSpaceFilterInfoBaseHeaderFB>(len, initialize);
+                return_type = arena.Allocate<Decoded_XrSpaceFilterInfoBaseHeaderFB>(len, initialize);
                 break;
          case XR_TYPE_SPACE_UUID_FILTER_INFO_FB:
-             return_type = reinterpret_cast<Decoded_XrSpaceFilterInfoBaseHeaderFB*>(DecodeAllocator::Allocate<Decoded_XrSpaceUuidFilterInfoFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrSpaceFilterInfoBaseHeaderFB*>(arena.Allocate<Decoded_XrSpaceUuidFilterInfoFB>(len, initialize));
              break;
          case XR_TYPE_SPACE_COMPONENT_FILTER_INFO_FB:
-             return_type = reinterpret_cast<Decoded_XrSpaceFilterInfoBaseHeaderFB*>(DecodeAllocator::Allocate<Decoded_XrSpaceComponentFilterInfoFB>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrSpaceFilterInfoBaseHeaderFB*>(arena.Allocate<Decoded_XrSpaceComponentFilterInfoFB>(len, initialize));
              break;
         }
         return return_type;
     }
 
-    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrSpaceFilterInfoBaseHeaderFB* dest)
+    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrSpaceFilterInfoBaseHeaderFB* dest, util::MonotonicAllocator& arena)
     {
         size_t   bytes_read          = 0;
 
@@ -5706,18 +5706,18 @@ struct Decoded_XrSpaceFilterInfoBaseHeaderFB
         switch (xr_type)
         {
             default:
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest, arena);
                 break;
             case XR_TYPE_SPACE_UUID_FILTER_INFO_FB:
             {
                 Decoded_XrSpaceUuidFilterInfoFB* local_dest = reinterpret_cast<Decoded_XrSpaceUuidFilterInfoFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
             case XR_TYPE_SPACE_COMPONENT_FILTER_INFO_FB:
             {
                 Decoded_XrSpaceComponentFilterInfoFB* local_dest = reinterpret_cast<Decoded_XrSpaceComponentFilterInfoFB*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
         }
@@ -5775,7 +5775,7 @@ struct Decoded_XrFutureCompletionBaseHeaderEXT
 
     XrFutureCompletionBaseHeaderEXT* decoded_value{ nullptr };
 
-    static Decoded_XrFutureCompletionBaseHeaderEXT* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize = false)
+    static Decoded_XrFutureCompletionBaseHeaderEXT* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize, util::MonotonicAllocator& arena)
     {
         Decoded_XrFutureCompletionBaseHeaderEXT* return_type = nullptr;
 
@@ -5787,16 +5787,16 @@ struct Decoded_XrFutureCompletionBaseHeaderEXT
         switch (xr_type)
         {
             default:
-                return_type = DecodeAllocator::Allocate<Decoded_XrFutureCompletionBaseHeaderEXT>(len, initialize);
+                return_type = arena.Allocate<Decoded_XrFutureCompletionBaseHeaderEXT>(len, initialize);
                 break;
          case XR_TYPE_FUTURE_COMPLETION_EXT:
-             return_type = reinterpret_cast<Decoded_XrFutureCompletionBaseHeaderEXT*>(DecodeAllocator::Allocate<Decoded_XrFutureCompletionEXT>(len, initialize));
+             return_type = reinterpret_cast<Decoded_XrFutureCompletionBaseHeaderEXT*>(arena.Allocate<Decoded_XrFutureCompletionEXT>(len, initialize));
              break;
         }
         return return_type;
     }
 
-    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrFutureCompletionBaseHeaderEXT* dest)
+    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_XrFutureCompletionBaseHeaderEXT* dest, util::MonotonicAllocator& arena)
     {
         size_t   bytes_read          = 0;
 
@@ -5808,12 +5808,12 @@ struct Decoded_XrFutureCompletionBaseHeaderEXT
         switch (xr_type)
         {
             default:
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest, arena);
                 break;
             case XR_TYPE_FUTURE_COMPLETION_EXT:
             {
                 Decoded_XrFutureCompletionEXT* local_dest = reinterpret_cast<Decoded_XrFutureCompletionEXT*>(dest);
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);
+                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);
                 break;
             }
         }

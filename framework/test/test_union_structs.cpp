@@ -156,7 +156,8 @@ template <typename Decoded>
 void Decode(const Bytes& bytes, Decoded* wrapper, typename Decoded::struct_type* value)
 {
     wrapper->decoded_value = value;
-    REQUIRE(decode::DecodeStruct(bytes.data(), bytes.size(), wrapper) == bytes.size());
+    REQUIRE(decode::DecodeStruct(bytes.data(), bytes.size(), wrapper, decode::DecodeAllocator::GetBlockArena()) ==
+            bytes.size());
 }
 
 struct LogScope

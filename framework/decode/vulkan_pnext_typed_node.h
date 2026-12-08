@@ -27,6 +27,7 @@
 #include "decode/struct_pointer_decoder.h"
 #include "format/format.h"
 #include "util/defines.h"
+#include "util/monotonic_allocator.h"
 
 #include <cassert>
 #include <memory>
@@ -54,9 +55,9 @@ class PNextTypedNode : public PNextNode
 
     virtual const void* GetMetaStructPointer() const override { return struct_pointer_.GetMetaStructPointer(); }
 
-    virtual size_t Decode(const uint8_t* buffer, size_t buffer_size) override
+    virtual size_t Decode(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena) override
     {
-        return struct_pointer_.Decode(buffer, buffer_size);
+        return struct_pointer_.Decode(buffer, buffer_size, arena);
     }
 
   private:

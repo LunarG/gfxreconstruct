@@ -44,6 +44,10 @@ class DecodeAllocator
         return instance_->can_allocate_ ? instance_->allocator_.Allocate<T>(count, initialize) : nullptr;
     }
 
+    // Decoders pass this arena to the functions that decode a call, so the arena that each function fills shows in
+    // its signature. Valid between Begin and End, like Allocate.
+    static util::MonotonicAllocator& GetBlockArena();
+
     // End must be called to release any allocations made since last call to Begin. Currently allocated system memory
     // is re-used for future allocations.
     static void End();

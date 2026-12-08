@@ -90,6 +90,8 @@ void AgsDecoder::DecodeFunctionCall(format::ApiCallId  call_id,
 size_t
 AgsDecoder::Decode_agsInitialize(const ApiCallInfo& call_info, const uint8_t* parameter_buffer, size_t buffer_size)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
+
     size_t bytes_read = 0;
 
     int           agsVersion = 0;
@@ -101,12 +103,12 @@ AgsDecoder::Decode_agsInitialize(const ApiCallInfo& call_info, const uint8_t* pa
 
     StructPointerDecoder<Decoded_AGS_CONFIGURATION> pConfiguration;
 
-    bytes_read += pConfiguration.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pConfiguration.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeVoidPtr(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), reinterpret_cast<uint64_t*>(&context));
 
     StructPointerDecoder<Decoded_AGS_GPU_INFO> pGPUInfo;
-    bytes_read += pGPUInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pGPUInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), reinterpret_cast<int32_t*>(&result));
 
@@ -148,6 +150,8 @@ size_t AgsDecoder::Decode_agsDriverExtensionsDX12_CreateDevice_620(const ApiCall
                                                                    const uint8_t*     parameter_buffer,
                                                                    size_t             buffer_size)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
+
     size_t bytes_read = 0;
 
     AGSContext*   context = nullptr;
@@ -157,13 +161,13 @@ size_t AgsDecoder::Decode_agsDriverExtensionsDX12_CreateDevice_620(const ApiCall
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), reinterpret_cast<uint64_t*>(&context));
 
     StructPointerDecoder<Decoded_AGS_DX12_DEVICE_CREATION_PARAMS> pCreationParams;
-    bytes_read += pCreationParams.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pCreationParams.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     StructPointerDecoder<Decoded_AGS_DX12_EXTENSION_PARAMS> pExtensionParams;
-    bytes_read += pExtensionParams.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pExtensionParams.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     StructPointerDecoder<Decoded_AGS_DX12_RETURN_PARAMS> pReturnParams;
-    bytes_read += pReturnParams.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pReturnParams.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     bytes_read += ValueDecoder::DecodeInt32Value(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), reinterpret_cast<int32_t*>(&result));
@@ -190,6 +194,8 @@ size_t AgsDecoder::Decode_agsDriverExtensionsDX12_DestroyDevice(const ApiCallInf
                                                                 const uint8_t*     parameter_buffer,
                                                                 size_t             buffer_size)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
+
     size_t bytes_read = 0;
 
     AGSContext*          context          = nullptr;
@@ -202,7 +208,7 @@ size_t AgsDecoder::Decode_agsDriverExtensionsDX12_DestroyDevice(const ApiCallInf
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), reinterpret_cast<uint64_t*>(&context));
     bytes_read +=
         ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pDevice);
-    bytes_read += pDeviceReferences.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDeviceReferences.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), reinterpret_cast<int32_t*>(&result));
 
@@ -219,14 +225,17 @@ size_t AgsDecoder::Decode_agsCheckDriverVersion(const ApiCallInfo& call_info,
                                                 const uint8_t*     parameter_buffer,
                                                 size_t             buffer_size)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
+
     size_t bytes_read = 0;
 
     AGSDriverVersionResult result = AGSDriverVersionResult::AGS_SOFTWAREVERSIONCHECK_UNDEFINED;
     StringDecoder          radeonSoftwareVersionReported;
-    char*        pRadeonSoftwareVersionReported = DecodeAllocator::Allocate<char>(kDriverSoftwareStringSize, true);
+    char*                  pRadeonSoftwareVersionReported = arena.Allocate<char>(kDriverSoftwareStringSize, true);
     unsigned int radeonSoftwareVersionRequired  = 0;
     radeonSoftwareVersionReported.SetExternalMemory(pRadeonSoftwareVersionReported, kDriverSoftwareStringSize);
-    bytes_read += radeonSoftwareVersionReported.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read +=
+        radeonSoftwareVersionReported.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read),
                                                   (buffer_size - bytes_read),
@@ -264,6 +273,8 @@ size_t AgsDecoder::Decode_agsGetVersionNumber(const ApiCallInfo& call_info,
 size_t
 AgsDecoder::Decode_agsSetDisplayMode(const ApiCallInfo& call_info, const uint8_t* parameter_buffer, size_t buffer_size)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
+
     size_t bytes_read = 0;
 
     AGSContext*   context      = nullptr;
@@ -279,8 +290,8 @@ AgsDecoder::Decode_agsSetDisplayMode(const ApiCallInfo& call_info, const uint8_t
         ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &displayIndex);
 
     Decoded_AGS_DISPLAY_SETTINGS settings;
-    settings.decoded_value = DecodeAllocator::Allocate<AGSDisplaySettings>();
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &settings);
+    settings.decoded_value = arena.Allocate<AGSDisplaySettings>();
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &settings, arena);
 
     bytes_read += ValueDecoder::DecodeInt32Value(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), reinterpret_cast<int32_t*>(&result));
@@ -298,12 +309,14 @@ size_t AgsDecoder::Decode_agsDriverExtensionsDX12_PushMarker(const ApiCallInfo& 
                                                              const uint8_t*     parameter_buffer,
                                                              size_t             buffer_size)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
+
     size_t bytes_read = 0;
 
     AGSContext*      context      = nullptr;
     format::HandleId pCommandList = 0;
     StringDecoder    markerDataDecoder;
-    char*            pMarkerData = DecodeAllocator::Allocate<char>(kDriverSoftwareStringSize, true);
+    char*            pMarkerData = arena.Allocate<char>(kDriverSoftwareStringSize, true);
     markerDataDecoder.SetExternalMemory(pMarkerData, kDriverSoftwareStringSize);
     AGSReturnCode result = AGS_SUCCESS;
 
@@ -311,7 +324,7 @@ size_t AgsDecoder::Decode_agsDriverExtensionsDX12_PushMarker(const ApiCallInfo& 
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), reinterpret_cast<uint64_t*>(&context));
     bytes_read +=
         ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pCommandList);
-    bytes_read += markerDataDecoder.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += markerDataDecoder.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     bytes_read += ValueDecoder::DecodeInt32Value(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), reinterpret_cast<int32_t*>(&result));
@@ -354,12 +367,14 @@ size_t AgsDecoder::Decode_agsDriverExtensionsDX12_SetMarker(const ApiCallInfo& c
                                                             const uint8_t*     parameter_buffer,
                                                             size_t             buffer_size)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
+
     size_t bytes_read = 0;
 
     AGSContext*      context      = nullptr;
     format::HandleId pCommandList = 0;
     StringDecoder    markerDataDecoder;
-    char*            pMarkerData = DecodeAllocator::Allocate<char>(kDriverSoftwareStringSize, true);
+    char*            pMarkerData = arena.Allocate<char>(kDriverSoftwareStringSize, true);
     markerDataDecoder.SetExternalMemory(pMarkerData, kDriverSoftwareStringSize);
     AGSReturnCode result = AGS_SUCCESS;
 
@@ -367,7 +382,7 @@ size_t AgsDecoder::Decode_agsDriverExtensionsDX12_SetMarker(const ApiCallInfo& c
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), reinterpret_cast<uint64_t*>(&context));
     bytes_read +=
         ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pCommandList);
-    bytes_read += markerDataDecoder.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += markerDataDecoder.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     bytes_read += ValueDecoder::DecodeInt32Value(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), reinterpret_cast<int32_t*>(&result));

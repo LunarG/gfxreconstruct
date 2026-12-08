@@ -74,7 +74,7 @@ class KhronosDecodeExtendedStructGenerator():
         current_api_data = self.get_api_data()
 
         write(
-            'size_t Decode{func}Struct(const uint8_t* parameter_buffer, size_t buffer_size, {node}Node** {})'
+            'size_t Decode{func}Struct(const uint8_t* parameter_buffer, size_t buffer_size, {node}Node** {}, util::MonotonicAllocator& arena)'
             .format(
                 current_api_data.extended_struct_variable,
                 func=current_api_data.extended_struct_func_prefix,
@@ -195,7 +195,7 @@ class KhronosDecodeExtendedStructGenerator():
             stype = self.struct_type_names[struct]
             write('            case {}:'.format(stype), file=self.outFile)
             write(
-                '                (*{var}) = DecodeAllocator::Allocate<{node}TypedNode<Decoded_{type}>>();'
+                '                (*{var}) = arena.Allocate<{node}TypedNode<Decoded_{type}>>();'
                 .format(
                     var=current_api_data.extended_struct_variable,
                     node=current_api_data.extended_struct_node_prefix,
@@ -204,7 +204,7 @@ class KhronosDecodeExtendedStructGenerator():
                 file=self.outFile
             )
             write(
-                '                bytes_read = (*{})->Decode(parameter_buffer, buffer_size);'
+                '                bytes_read = (*{})->Decode(parameter_buffer, buffer_size, arena);'
                 .format(current_api_data.extended_struct_variable),
                 file=self.outFile
             )

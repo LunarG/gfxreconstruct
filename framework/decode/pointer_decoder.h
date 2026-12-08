@@ -29,6 +29,7 @@
 #include "decode/value_decoder.h"
 #include "format/format.h"
 #include "util/defines.h"
+#include "util/monotonic_allocator.h"
 #include "util/logging.h"
 
 #include <cassert>
@@ -137,42 +138,42 @@ class PointerDecoder : public PointerDecoderBase
     }
 
     // clang-format off
-    size_t DecodeInt8(const uint8_t* buffer, size_t buffer_size)         { return DecodeFrom<int8_t>(buffer, buffer_size); }
-    size_t DecodeInt16(const uint8_t* buffer, size_t buffer_size)        { return DecodeFrom<int16_t>(buffer, buffer_size); }
-    size_t DecodeUInt16(const uint8_t* buffer, size_t buffer_size)       { return DecodeFrom<uint16_t>(buffer, buffer_size); }
-    size_t DecodeInt32(const uint8_t* buffer, size_t buffer_size)        { return DecodeFrom<int32_t>(buffer, buffer_size); }
-    size_t DecodeUInt32(const uint8_t* buffer, size_t buffer_size)       { return DecodeFrom<uint32_t>(buffer, buffer_size); }
-    size_t DecodeInt64(const uint8_t* buffer, size_t buffer_size)        { return DecodeFrom<int64_t>(buffer, buffer_size); }
-    size_t DecodeUInt64(const uint8_t* buffer, size_t buffer_size)       { return DecodeFrom<uint64_t>(buffer, buffer_size); }
-    size_t DecodeFloat(const uint8_t* buffer, size_t buffer_size)        { return DecodeFrom<float>(buffer, buffer_size); }
-    size_t DecodeDouble(const uint8_t* buffer, size_t buffer_size)       { return DecodeFrom<double>(buffer, buffer_size); }
+    size_t DecodeInt8(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)         { return DecodeFrom<int8_t>(buffer, buffer_size, arena); }
+    size_t DecodeInt16(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)        { return DecodeFrom<int16_t>(buffer, buffer_size, arena); }
+    size_t DecodeUInt16(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)       { return DecodeFrom<uint16_t>(buffer, buffer_size, arena); }
+    size_t DecodeInt32(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)        { return DecodeFrom<int32_t>(buffer, buffer_size, arena); }
+    size_t DecodeUInt32(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)       { return DecodeFrom<uint32_t>(buffer, buffer_size, arena); }
+    size_t DecodeInt64(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)        { return DecodeFrom<int64_t>(buffer, buffer_size, arena); }
+    size_t DecodeUInt64(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)       { return DecodeFrom<uint64_t>(buffer, buffer_size, arena); }
+    size_t DecodeFloat(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)        { return DecodeFrom<float>(buffer, buffer_size, arena); }
+    size_t DecodeDouble(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)       { return DecodeFrom<double>(buffer, buffer_size, arena); }
 
     // Decode pointer to a void pointer, encoded with ParameterEncoder::EncodeVoidPtrPtr.
-    size_t DecodeVoidPtr(const uint8_t* buffer, size_t buffer_size)      { return DecodeFrom<format::AddressEncodeType>(buffer, buffer_size); }
+    size_t DecodeVoidPtr(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)      { return DecodeFrom<format::AddressEncodeType>(buffer, buffer_size, arena); }
     
 #if ENABLE_OPENXR_SUPPORT
-    size_t DecodeXrTime(const uint8_t* buffer, size_t buffer_size) { return DecodeFrom<XrTime>(buffer, buffer_size); }
+    size_t DecodeXrTime(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena) { return DecodeFrom<XrTime>(buffer, buffer_size, arena); }
 #endif
 
     // Decode for array of bytes.
-    size_t DecodeUInt8(const uint8_t* buffer, size_t buffer_size)        { return DecodeFrom<uint8_t>(buffer, buffer_size); }
-    size_t DecodeVoid(const uint8_t* buffer, size_t buffer_size)         { return DecodeFrom<uint8_t>(buffer, buffer_size); }
+    size_t DecodeUInt8(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)        { return DecodeFrom<uint8_t>(buffer, buffer_size, arena); }
+    size_t DecodeVoid(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)         { return DecodeFrom<uint8_t>(buffer, buffer_size, arena); }
 
     // Decode for special types that may require conversion.
-    size_t DecodeEnum(const uint8_t* buffer, size_t buffer_size)            { return DecodeFrom<format::EnumEncodeType>(buffer, buffer_size); }
-    size_t DecodeFlags(const uint8_t* buffer, size_t buffer_size)           { return DecodeFrom<format::FlagsEncodeType>(buffer, buffer_size); }
-    size_t DecodeVkSampleMask(const uint8_t* buffer, size_t buffer_size)    { return DecodeFrom<format::SampleMaskEncodeType>(buffer, buffer_size); }
-    size_t DecodeHandleId(const uint8_t* buffer, size_t buffer_size)        { return DecodeFrom<format::HandleEncodeType>(buffer, buffer_size); }
-    size_t DecodeVkDeviceSize(const uint8_t* buffer, size_t buffer_size)    { return DecodeFrom<format::DeviceSizeEncodeType>(buffer, buffer_size); }
-    size_t DecodeVkDeviceAddress(const uint8_t* buffer, size_t buffer_size) { return DecodeFrom<format::DeviceAddressEncodeType>(buffer, buffer_size); }
-    size_t DecodeSizeT(const uint8_t* buffer, size_t buffer_size)           { return DecodeFrom<format::SizeTEncodeType>(buffer, buffer_size); }
-    size_t DecodeLARGE_INTEGER(const uint8_t* buffer, size_t buffer_size) { return DecodeFrom<int64_t>(buffer, buffer_size); }
-    size_t DecodeLUID(const uint8_t* buffer, size_t buffer_size) { return DecodeFrom<int64_t>(buffer, buffer_size); }
+    size_t DecodeEnum(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)            { return DecodeFrom<format::EnumEncodeType>(buffer, buffer_size, arena); }
+    size_t DecodeFlags(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)           { return DecodeFrom<format::FlagsEncodeType>(buffer, buffer_size, arena); }
+    size_t DecodeVkSampleMask(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)    { return DecodeFrom<format::SampleMaskEncodeType>(buffer, buffer_size, arena); }
+    size_t DecodeHandleId(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)        { return DecodeFrom<format::HandleEncodeType>(buffer, buffer_size, arena); }
+    size_t DecodeVkDeviceSize(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)    { return DecodeFrom<format::DeviceSizeEncodeType>(buffer, buffer_size, arena); }
+    size_t DecodeVkDeviceAddress(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena) { return DecodeFrom<format::DeviceAddressEncodeType>(buffer, buffer_size, arena); }
+    size_t DecodeSizeT(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)           { return DecodeFrom<format::SizeTEncodeType>(buffer, buffer_size, arena); }
+    size_t DecodeLARGE_INTEGER(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena) { return DecodeFrom<int64_t>(buffer, buffer_size, arena); }
+    size_t DecodeLUID(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena) { return DecodeFrom<int64_t>(buffer, buffer_size, arena); }
     // clang-format on
 
   private:
     template <typename SrcT>
-    size_t DecodeFrom(const uint8_t* buffer, size_t buffer_size)
+    size_t DecodeFrom(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)
     {
         size_t bytes_read = DecodeAttributes(buffer, buffer_size);
 
@@ -187,7 +188,7 @@ class PointerDecoder : public PointerDecoderBase
         {
             if (!is_memory_external_)
             {
-                bytes_read += DecodeInternal<SrcT>((buffer + bytes_read), (buffer_size - bytes_read));
+                bytes_read += DecodeInternal<SrcT>((buffer + bytes_read), (buffer_size - bytes_read), arena);
             }
             else
             {
@@ -199,7 +200,7 @@ class PointerDecoder : public PointerDecoderBase
     }
 
     template <typename SrcT>
-    size_t DecodeInternal(const uint8_t* buffer, size_t buffer_size)
+    size_t DecodeInternal(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)
     {
         assert(data_ == nullptr);
 
@@ -208,13 +209,13 @@ class PointerDecoder : public PointerDecoderBase
 
         if (HasData())
         {
-            data_      = DecodeAllocator::Allocate<T>(len, false);
+            data_      = arena.Allocate<T>(len, false);
             bytes_read = ValueDecoder::DecodeArrayFrom<SrcT>(buffer, buffer_size, data_, len);
         }
         else
         {
             // Allocate and default initialize
-            data_ = DecodeAllocator::Allocate<T>(len);
+            data_ = arena.Allocate<T>(len);
         }
 
         return bytes_read;
@@ -286,36 +287,36 @@ class PointerDecoder<T*> : public PointerDecoderBase
     }
 
     // clang-format off
-    size_t DecodeInt32(const uint8_t* buffer, size_t buffer_size)           { return DecodeFrom<int32_t>(buffer, buffer_size); }
-    size_t DecodeUInt32(const uint8_t* buffer, size_t buffer_size)          { return DecodeFrom<uint32_t>(buffer, buffer_size); }
-    size_t DecodeInt64(const uint8_t* buffer, size_t buffer_size)           { return DecodeFrom<int64_t>(buffer, buffer_size); }
-    size_t DecodeUInt64(const uint8_t* buffer, size_t buffer_size)          { return DecodeFrom<uint64_t>(buffer, buffer_size); }
-    size_t DecodeFloat(const uint8_t* buffer, size_t buffer_size)           { return DecodeFrom<float>(buffer, buffer_size); }
+    size_t DecodeInt32(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)           { return DecodeFrom<int32_t>(buffer, buffer_size, arena); }
+    size_t DecodeUInt32(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)          { return DecodeFrom<uint32_t>(buffer, buffer_size, arena); }
+    size_t DecodeInt64(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)           { return DecodeFrom<int64_t>(buffer, buffer_size, arena); }
+    size_t DecodeUInt64(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)          { return DecodeFrom<uint64_t>(buffer, buffer_size, arena); }
+    size_t DecodeFloat(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)           { return DecodeFrom<float>(buffer, buffer_size, arena); }
 
 #if ENABLE_OPENXR_SUPPORT
-    size_t DecodeXrTime(const uint8_t* buffer, size_t buffer_size) { return DecodeFrom<XrTime>(buffer, buffer_size); }
+    size_t DecodeXrTime(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena) { return DecodeFrom<XrTime>(buffer, buffer_size, arena); }
 #endif
 
     // Decode pointer to a void pointer, encoded with ParameterEncoder::EncodeVoidPtrPtr.
-    size_t DecodeVoidPtr(const uint8_t* buffer, size_t buffer_size)         { return DecodeFrom<format::AddressEncodeType>(buffer, buffer_size); }
+    size_t DecodeVoidPtr(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)         { return DecodeFrom<format::AddressEncodeType>(buffer, buffer_size, arena); }
 
     // Decode for array of bytes.
-    size_t DecodeUInt8(const uint8_t* buffer, size_t buffer_size)           { return DecodeFrom<uint8_t>(buffer, buffer_size); }
-    size_t DecodeVoid(const uint8_t* buffer, size_t buffer_size)            { return DecodeFrom<uint8_t>(buffer, buffer_size); }
+    size_t DecodeUInt8(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)           { return DecodeFrom<uint8_t>(buffer, buffer_size, arena); }
+    size_t DecodeVoid(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)            { return DecodeFrom<uint8_t>(buffer, buffer_size, arena); }
 
     // Decode for special types that may require conversion.
-    size_t DecodeEnum(const uint8_t* buffer, size_t buffer_size)            { return DecodeFrom<format::EnumEncodeType>(buffer, buffer_size); }
-    size_t DecodeFlags(const uint8_t* buffer, size_t buffer_size)           { return DecodeFrom<format::FlagsEncodeType>(buffer, buffer_size); }
-    size_t DecodeVkSampleMask(const uint8_t* buffer, size_t buffer_size)    { return DecodeFrom<format::SampleMaskEncodeType>(buffer, buffer_size); }
-    size_t DecodeHandleId(const uint8_t* buffer, size_t buffer_size)        { return DecodeFrom<format::HandleEncodeType>(buffer, buffer_size); }
-    size_t DecodeVkDeviceSize(const uint8_t* buffer, size_t buffer_size)    { return DecodeFrom<format::DeviceSizeEncodeType>(buffer, buffer_size); }
-    size_t DecodeVkDeviceAddress(const uint8_t* buffer, size_t buffer_size) { return DecodeFrom<format::DeviceAddressEncodeType>(buffer, buffer_size); }
-    size_t DecodeSizeT(const uint8_t* buffer, size_t buffer_size)           { return DecodeFrom<format::SizeTEncodeType>(buffer, buffer_size); }
+    size_t DecodeEnum(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)            { return DecodeFrom<format::EnumEncodeType>(buffer, buffer_size, arena); }
+    size_t DecodeFlags(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)           { return DecodeFrom<format::FlagsEncodeType>(buffer, buffer_size, arena); }
+    size_t DecodeVkSampleMask(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)    { return DecodeFrom<format::SampleMaskEncodeType>(buffer, buffer_size, arena); }
+    size_t DecodeHandleId(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)        { return DecodeFrom<format::HandleEncodeType>(buffer, buffer_size, arena); }
+    size_t DecodeVkDeviceSize(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)    { return DecodeFrom<format::DeviceSizeEncodeType>(buffer, buffer_size, arena); }
+    size_t DecodeVkDeviceAddress(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena) { return DecodeFrom<format::DeviceAddressEncodeType>(buffer, buffer_size, arena); }
+    size_t DecodeSizeT(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)           { return DecodeFrom<format::SizeTEncodeType>(buffer, buffer_size, arena); }
     // clang-format on
 
   private:
     template <typename SrcT>
-    size_t DecodeFrom(const uint8_t* buffer, size_t buffer_size)
+    size_t DecodeFrom(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)
     {
         size_t bytes_read = DecodeAttributes(buffer, buffer_size);
 
@@ -329,22 +330,22 @@ class PointerDecoder<T*> : public PointerDecoderBase
 
         if (!IsNull() && HasData())
         {
-            bytes_read += DecodeInternal<SrcT>((buffer + bytes_read), (buffer_size - bytes_read));
+            bytes_read += DecodeInternal<SrcT>((buffer + bytes_read), (buffer_size - bytes_read), arena);
         }
 
         return bytes_read;
     }
 
     template <typename SrcT>
-    size_t DecodeInternal(const uint8_t* buffer, size_t buffer_size)
+    size_t DecodeInternal(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)
     {
         assert(data_ == nullptr);
 
         size_t bytes_read = 0;
         size_t len        = GetLength();
 
-        data_          = DecodeAllocator::Allocate<T*>(len, false);
-        inner_lengths_ = DecodeAllocator::Allocate<size_t>(len);
+        data_          = arena.Allocate<T*>(len, false);
+        inner_lengths_ = arena.Allocate<size_t>(len);
 
         for (size_t i = 0; i < len; ++i)
         {
@@ -374,7 +375,7 @@ class PointerDecoder<T*> : public PointerDecoderBase
                 bytes_read +=
                     ValueDecoder::DecodeSizeTValue((buffer + bytes_read), (buffer_size - bytes_read), &inner_len);
 
-                T* inner_data = DecodeAllocator::Allocate<T>(inner_len);
+                T* inner_data = arena.Allocate<T>(inner_len);
                 bytes_read += ValueDecoder::DecodeArrayFrom<SrcT>(
                     (buffer + bytes_read), (buffer_size - bytes_read), inner_data, inner_len);
 

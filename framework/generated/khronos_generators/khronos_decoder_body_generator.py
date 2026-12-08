@@ -107,6 +107,8 @@ class KhronosDecoderBodyGenerator():
         if return_type and return_type != 'void':
             main_body += '    {} return_value;\n'.format(return_type)
 
+        declarations_end = len(main_body)
+
         # Blank line after declarations.
         if values or return_type:
             main_body += '\n'
@@ -127,6 +129,8 @@ class KhronosDecoderBodyGenerator():
             preamble, main_body, epilogue = KhronosDecoderBodyGenerator.make_decode_invocation(
                 self, ValueInfo('return_value', return_type, return_type), preamble, main_body, epilogue
             )
+
+        main_body = self.declare_arena(main_body, declarations_end)
 
         # Blank line after Decode() method invocations.
         if values or return_type:
@@ -151,6 +155,13 @@ class KhronosDecoderBodyGenerator():
         body = preamble + main_body + epilogue
 
         return body
+
+    def declare_arena(self, body, declarations_end):
+        """Return body with the arena declared where the declarations end, if a decode call takes the arena."""
+        if ', arena)' not in body[declarations_end:]:
+            return body
+        declaration = '    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();\n'
+        return body[:declarations_end] + declaration + body[declarations_end:]
 
     def make_decode_invocation(self, value, preamble, main_body, epilogue, target_prefix=''):
         """Generate parameter decode function/method invocation."""
@@ -179,7 +190,7 @@ class KhronosDecoderBodyGenerator():
             if type_name in self.EXTERNAL_OBJECT_TYPES and not value.is_array:
                 if value.pointer_count > 1:
                     # Pointer to a pointer to an unknown object type (void**), encoded as a pointer to a 64-bit integer ID.
-                    main_body += '    bytes_read += {}.DecodeVoidPtr({});\n'.format(
+                    main_body += '    bytes_read += {}.DecodeVoidPtr({}, arena);\n'.format(
                         lvalue, buffer_args
                     )
                 else:
@@ -190,7 +201,7 @@ class KhronosDecoderBodyGenerator():
             else:
                 if is_struct or is_string or is_handle_like:
                     if type_name == self.get_base_output_structure_name():
-                        main_body += '    bytes_read += {}.DecodeBaseHeader({});\n'.format(
+                        main_body += '    bytes_read += {}.DecodeBaseHeader({}, arena);\n'.format(
                             lvalue, buffer_args
                         )
                     elif type_name in self.children_structs.keys():
@@ -210,12 +221,12 @@ class KhronosDecoderBodyGenerator():
                             switch_type = self.struct_type_names[child]
                             main_body += f'             case {switch_type}:\n'
                             child_var = self.make_simple_var_name(child)
-                            main_body += f'                 bytes_read += {child_var}.Decode({buffer_args});\n'
+                            main_body += f'                 bytes_read += {child_var}.Decode({buffer_args}, arena);\n'
                             main_body += f'                 {lvalue} = reinterpret_cast<StructPointerDecoder<Decoded_{value.base_type}>*>(&{child_var});\n'
                             main_body += '                 break;\n'
 
                         main_body += '             default:\n'
-                        main_body += f'                 bytes_read += {base_type_name}.Decode({buffer_args});\n'
+                        main_body += f'                 bytes_read += {base_type_name}.Decode({buffer_args}, arena);\n'
                         main_body += f'                 {lvalue} = &{base_type_name};\n'
                         main_body += '                 break;\n'
                         main_body += '         }\n'
@@ -233,26 +244,26 @@ class KhronosDecoderBodyGenerator():
                             epilogue += '    {\n'
                             epilogue += f'        delete[] {value.name}_store;\n'
                             epilogue += '    }\n'
-                        main_body += '    bytes_read += {}.Decode({});\n'.format(
+                        main_body += '    bytes_read += {}.Decode({}, arena);\n'.format(
                                 lvalue, buffer_args
                             )
                     else:
-                        main_body += '    bytes_read += {}.Decode({});\n'.format(
+                        main_body += '    bytes_read += {}.Decode({}, arena);\n'.format(
                             lvalue, buffer_args
                         )
                 elif self.has_basetype(value.base_type):
                     base_type = self.get_basetype(value.base_type)
-                    main_body += '    bytes_read += {}.Decode{}({});\n'.format(
+                    main_body += '    bytes_read += {}.Decode{}({}, arena);\n'.format(
                         lvalue, self.encode_types[base_type], buffer_args
                     )
  
                 else:
-                    main_body += '    bytes_read += {}.Decode{}({});\n'.format(
+                    main_body += '    bytes_read += {}.Decode{}({}, arena);\n'.format(
                         lvalue, type_name, buffer_args
                     )
         else:
             if is_struct:
-                main_body += '    bytes_read += DecodeStruct({}, &{});\n'.format(
+                main_body += '    bytes_read += DecodeStruct({}, &{}, arena);\n'.format(
                     buffer_args, lvalue
                 )
             elif is_funcp:

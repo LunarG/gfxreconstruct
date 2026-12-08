@@ -25,6 +25,7 @@
 
 #include "generated/generated_dx12_struct_decoders_forward.h"
 #include "util/defines.h"
+#include "util/monotonic_allocator.h"
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
@@ -32,7 +33,10 @@ GFXRECON_BEGIN_NAMESPACE(decode)
 // Descriptor handles.
 struct Decoded_D3D12_CPU_DESCRIPTOR_HANDLE;
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_CPU_DESCRIPTOR_HANDLE* wrapper);
+size_t DecodeStruct(const uint8_t*                       buffer,
+                    size_t                               buffer_size,
+                    Decoded_D3D12_CPU_DESCRIPTOR_HANDLE* wrapper,
+                    util::MonotonicAllocator&            arena);
 
 // Unions.
 struct Decoded_D3D12_CLEAR_VALUE;
@@ -52,40 +56,98 @@ struct Decoded_D3D12_VERSIONED_DEVICE_REMOVED_EXTENDED_DATA;
 struct Decoded_D3D12_RENDER_PASS_BEGINNING_ACCESS;
 struct Decoded_D3D12_RENDER_PASS_ENDING_ACCESS;
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_CLEAR_VALUE* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_RESOURCE_BARRIER* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_TEXTURE_COPY_LOCATION* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_SHADER_RESOURCE_VIEW_DESC* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_UNORDERED_ACCESS_VIEW_DESC* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_RENDER_TARGET_VIEW_DESC* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_DEPTH_STENCIL_VIEW_DESC* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_ROOT_PARAMETER* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_ROOT_PARAMETER1* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_VERSIONED_ROOT_SIGNATURE_DESC* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_INDIRECT_ARGUMENT_DESC* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_RAYTRACING_GEOMETRY_DESC* wrapper);
+size_t DecodeStruct(const uint8_t*             buffer,
+                    size_t                     buffer_size,
+                    Decoded_D3D12_CLEAR_VALUE* wrapper,
+                    util::MonotonicAllocator&  arena);
+size_t DecodeStruct(const uint8_t*                  buffer,
+                    size_t                          buffer_size,
+                    Decoded_D3D12_RESOURCE_BARRIER* wrapper,
+                    util::MonotonicAllocator&       arena);
+size_t DecodeStruct(const uint8_t*                       buffer,
+                    size_t                               buffer_size,
+                    Decoded_D3D12_TEXTURE_COPY_LOCATION* wrapper,
+                    util::MonotonicAllocator&            arena);
+size_t DecodeStruct(const uint8_t*                           buffer,
+                    size_t                                   buffer_size,
+                    Decoded_D3D12_SHADER_RESOURCE_VIEW_DESC* wrapper,
+                    util::MonotonicAllocator&                arena);
+size_t DecodeStruct(const uint8_t*                            buffer,
+                    size_t                                    buffer_size,
+                    Decoded_D3D12_UNORDERED_ACCESS_VIEW_DESC* wrapper,
+                    util::MonotonicAllocator&                 arena);
+size_t DecodeStruct(const uint8_t*                         buffer,
+                    size_t                                 buffer_size,
+                    Decoded_D3D12_RENDER_TARGET_VIEW_DESC* wrapper,
+                    util::MonotonicAllocator&              arena);
+size_t DecodeStruct(const uint8_t*                         buffer,
+                    size_t                                 buffer_size,
+                    Decoded_D3D12_DEPTH_STENCIL_VIEW_DESC* wrapper,
+                    util::MonotonicAllocator&              arena);
+size_t DecodeStruct(const uint8_t*                buffer,
+                    size_t                        buffer_size,
+                    Decoded_D3D12_ROOT_PARAMETER* wrapper,
+                    util::MonotonicAllocator&     arena);
+size_t DecodeStruct(const uint8_t*                 buffer,
+                    size_t                         buffer_size,
+                    Decoded_D3D12_ROOT_PARAMETER1* wrapper,
+                    util::MonotonicAllocator&      arena);
+size_t DecodeStruct(const uint8_t*                               buffer,
+                    size_t                                       buffer_size,
+                    Decoded_D3D12_VERSIONED_ROOT_SIGNATURE_DESC* wrapper,
+                    util::MonotonicAllocator&                    arena);
+size_t DecodeStruct(const uint8_t*                        buffer,
+                    size_t                                buffer_size,
+                    Decoded_D3D12_INDIRECT_ARGUMENT_DESC* wrapper,
+                    util::MonotonicAllocator&             arena);
+size_t DecodeStruct(const uint8_t*                          buffer,
+                    size_t                                  buffer_size,
+                    Decoded_D3D12_RAYTRACING_GEOMETRY_DESC* wrapper,
+                    util::MonotonicAllocator&               arena);
 size_t DecodeStruct(const uint8_t*                                                buffer,
                     size_t                                                        buffer_size,
-                    Decoded_D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS* wrapper);
-size_t
-DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_VERSIONED_DEVICE_REMOVED_EXTENDED_DATA* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_RENDER_PASS_BEGINNING_ACCESS* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_RENDER_PASS_ENDING_ACCESS* wrapper);
+                    Decoded_D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS* wrapper,
+                    util::MonotonicAllocator&                                     arena);
+size_t DecodeStruct(const uint8_t*                                        buffer,
+                    size_t                                                buffer_size,
+                    Decoded_D3D12_VERSIONED_DEVICE_REMOVED_EXTENDED_DATA* wrapper,
+                    util::MonotonicAllocator&                             arena);
+size_t DecodeStruct(const uint8_t*                              buffer,
+                    size_t                                      buffer_size,
+                    Decoded_D3D12_RENDER_PASS_BEGINNING_ACCESS* wrapper,
+                    util::MonotonicAllocator&                   arena);
+size_t DecodeStruct(const uint8_t*                           buffer,
+                    size_t                                   buffer_size,
+                    Decoded_D3D12_RENDER_PASS_ENDING_ACCESS* wrapper,
+                    util::MonotonicAllocator&                arena);
 size_t DecodeStruct(const uint8_t*                                                      buffer,
                     size_t                                                              buffer_size,
-                    Decoded_D3D12_SERIALIZED_RAYTRACING_ACCELERATION_STRUCTURE_HEADER1* wrapper);
+                    Decoded_D3D12_SERIALIZED_RAYTRACING_ACCELERATION_STRUCTURE_HEADER1* wrapper,
+                    util::MonotonicAllocator&                                           arena);
 size_t DecodeStruct(const uint8_t*                                                                     buffer,
                     size_t                                                                             buffer_size,
-                    Decoded_D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_SERIALIZATION_DESC* wrapper);
-size_t
-DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_FEATURE_DATA_SHADERCACHE_ABI_SUPPORT* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_APPLICATION_DESC* wrapper);
+                    Decoded_D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_SERIALIZATION_DESC* wrapper,
+                    util::MonotonicAllocator&                                                          arena);
+size_t DecodeStruct(const uint8_t*                                      buffer,
+                    size_t                                              buffer_size,
+                    Decoded_D3D12_FEATURE_DATA_SHADERCACHE_ABI_SUPPORT* wrapper,
+                    util::MonotonicAllocator&                           arena);
+size_t DecodeStruct(const uint8_t*                  buffer,
+                    size_t                          buffer_size,
+                    Decoded_D3D12_APPLICATION_DESC* wrapper,
+                    util::MonotonicAllocator&       arena);
 
 // Platform types.
 struct Decoded_LARGE_INTEGER;
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_LARGE_INTEGER* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_RAYTRACING_OPACITY_MICROMAP_DESC* wrapper);
+size_t DecodeStruct(const uint8_t*            buffer,
+                    size_t                    buffer_size,
+                    Decoded_LARGE_INTEGER*    wrapper,
+                    util::MonotonicAllocator& arena);
+size_t DecodeStruct(const uint8_t*                                  buffer,
+                    size_t                                          buffer_size,
+                    Decoded_D3D12_RAYTRACING_OPACITY_MICROMAP_DESC* wrapper,
+                    util::MonotonicAllocator&                       arena);
 
 // Types requiring special processing.
 struct Decoded_D3D12_PIPELINE_STATE_STREAM_DESC;
@@ -99,17 +161,48 @@ struct Decoded_D3D12_NODE;
 struct Decoded_D3D12_SET_PROGRAM_DESC;
 struct Decoded_D3D12_DISPATCH_GRAPH_DESC;
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_PIPELINE_STATE_STREAM_DESC* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_STATE_OBJECT_DESC* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_STATE_SUBOBJECT* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_SUBOBJECT_TO_EXPORTS_ASSOCIATION* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_GENERIC_PROGRAM_DESC* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_BARRIER_GROUP* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_SAMPLER_DESC2* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_SHADER_NODE* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_NODE* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_SET_PROGRAM_DESC* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_DISPATCH_GRAPH_DESC* wrapper);
+size_t DecodeStruct(const uint8_t*                            buffer,
+                    size_t                                    buffer_size,
+                    Decoded_D3D12_PIPELINE_STATE_STREAM_DESC* wrapper,
+                    util::MonotonicAllocator&                 arena);
+size_t DecodeStruct(const uint8_t*                   buffer,
+                    size_t                           buffer_size,
+                    Decoded_D3D12_STATE_OBJECT_DESC* wrapper,
+                    util::MonotonicAllocator&        arena);
+size_t DecodeStruct(const uint8_t*                 buffer,
+                    size_t                         buffer_size,
+                    Decoded_D3D12_STATE_SUBOBJECT* wrapper,
+                    util::MonotonicAllocator&      arena);
+size_t DecodeStruct(const uint8_t*                                  buffer,
+                    size_t                                          buffer_size,
+                    Decoded_D3D12_SUBOBJECT_TO_EXPORTS_ASSOCIATION* wrapper,
+                    util::MonotonicAllocator&                       arena);
+size_t DecodeStruct(const uint8_t*                      buffer,
+                    size_t                              buffer_size,
+                    Decoded_D3D12_GENERIC_PROGRAM_DESC* wrapper,
+                    util::MonotonicAllocator&           arena);
+size_t DecodeStruct(const uint8_t*               buffer,
+                    size_t                       buffer_size,
+                    Decoded_D3D12_BARRIER_GROUP* wrapper,
+                    util::MonotonicAllocator&    arena);
+size_t DecodeStruct(const uint8_t*               buffer,
+                    size_t                       buffer_size,
+                    Decoded_D3D12_SAMPLER_DESC2* wrapper,
+                    util::MonotonicAllocator&    arena);
+size_t DecodeStruct(const uint8_t*             buffer,
+                    size_t                     buffer_size,
+                    Decoded_D3D12_SHADER_NODE* wrapper,
+                    util::MonotonicAllocator&  arena);
+size_t
+DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_D3D12_NODE* wrapper, util::MonotonicAllocator& arena);
+size_t DecodeStruct(const uint8_t*                  buffer,
+                    size_t                          buffer_size,
+                    Decoded_D3D12_SET_PROGRAM_DESC* wrapper,
+                    util::MonotonicAllocator&       arena);
+size_t DecodeStruct(const uint8_t*                     buffer,
+                    size_t                             buffer_size,
+                    Decoded_D3D12_DISPATCH_GRAPH_DESC* wrapper,
+                    util::MonotonicAllocator&          arena);
 
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)

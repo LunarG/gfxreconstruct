@@ -1718,11 +1718,12 @@ size_t Dx12Decoder::Decode_D3D12SerializeRootSignature(const ApiCallInfo& call_i
     HandlePointerDecoder<ID3D10Blob*> ppBlob;
     HandlePointerDecoder<ID3D10Blob*> ppErrorBlob;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pRootSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRootSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Version);
-    bytes_read += ppBlob.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += ppErrorBlob.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppBlob.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += ppErrorBlob.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1744,11 +1745,12 @@ size_t Dx12Decoder::Decode_D3D12CreateRootSignatureDeserializer(const ApiCallInf
     pRootSignatureDeserializerInterface.decoded_value = &value_pRootSignatureDeserializerInterface;
     HandlePointerDecoder<void*> ppRootSignatureDeserializer;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pSrcData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSrcData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SrcDataSizeInBytes);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pRootSignatureDeserializerInterface);
-    bytes_read += ppRootSignatureDeserializer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pRootSignatureDeserializerInterface, arena);
+    bytes_read += ppRootSignatureDeserializer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1767,10 +1769,11 @@ size_t Dx12Decoder::Decode_D3D12SerializeVersionedRootSignature(const ApiCallInf
     HandlePointerDecoder<ID3D10Blob*> ppBlob;
     HandlePointerDecoder<ID3D10Blob*> ppErrorBlob;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pRootSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += ppBlob.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += ppErrorBlob.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRootSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += ppBlob.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += ppErrorBlob.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1792,11 +1795,12 @@ size_t Dx12Decoder::Decode_D3D12CreateVersionedRootSignatureDeserializer(const A
     pRootSignatureDeserializerInterface.decoded_value = &value_pRootSignatureDeserializerInterface;
     HandlePointerDecoder<void*> ppRootSignatureDeserializer;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pSrcData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSrcData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SrcDataSizeInBytes);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pRootSignatureDeserializerInterface);
-    bytes_read += ppRootSignatureDeserializer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pRootSignatureDeserializerInterface, arena);
+    bytes_read += ppRootSignatureDeserializer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1819,12 +1823,13 @@ size_t Dx12Decoder::Decode_D3D12CreateVersionedRootSignatureDeserializerFromSubo
     pRootSignatureDeserializerInterface.decoded_value = &value_pRootSignatureDeserializerInterface;
     PointerDecoder<uint64_t, void*> ppRootSignatureDeserializer;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pSrcData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSrcData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SrcDataSizeInBytes);
-    bytes_read += RootSignatureSubobjectName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pRootSignatureDeserializerInterface);
-    bytes_read += ppRootSignatureDeserializer.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += RootSignatureSubobjectName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pRootSignatureDeserializerInterface, arena);
+    bytes_read += ppRootSignatureDeserializer.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1846,11 +1851,12 @@ size_t Dx12Decoder::Decode_D3D12CreateDevice(const ApiCallInfo& call_info, const
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppDevice;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pAdapter);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &MinimumFeatureLevel);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1870,9 +1876,10 @@ size_t Dx12Decoder::Decode_D3D12GetDebugInterface(const ApiCallInfo& call_info, 
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvDebug;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvDebug.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvDebug.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1892,11 +1899,12 @@ size_t Dx12Decoder::Decode_D3D12EnableExperimentalFeatures(const ApiCallInfo& ca
     PointerDecoder<uint8_t> pConfigurationStructs;
     PointerDecoder<UINT> pConfigurationStructSizes;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumFeatures);
-    bytes_read += pIIDs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pConfigurationStructs.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pConfigurationStructSizes.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pIIDs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pConfigurationStructs.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pConfigurationStructSizes.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1919,10 +1927,11 @@ size_t Dx12Decoder::Decode_D3D12GetInterface(const ApiCallInfo& call_info, const
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvDebug;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &rclsid);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvDebug.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &rclsid, arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvDebug.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1942,9 +1951,10 @@ size_t Dx12Decoder::Decode_CreateDXGIFactory(const ApiCallInfo& call_info, const
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppFactory;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppFactory.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppFactory.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1964,9 +1974,10 @@ size_t Dx12Decoder::Decode_CreateDXGIFactory1(const ApiCallInfo& call_info, cons
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppFactory;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppFactory.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppFactory.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1987,10 +1998,11 @@ size_t Dx12Decoder::Decode_CreateDXGIFactory2(const ApiCallInfo& call_info, cons
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppFactory;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Flags);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppFactory.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppFactory.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2011,10 +2023,11 @@ size_t Dx12Decoder::Decode_DXGIGetDebugInterface1(const ApiCallInfo& call_info, 
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> pDebug;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Flags);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += pDebug.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += pDebug.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2051,10 +2064,11 @@ size_t Dx12Decoder::Decode_ID3D12Object_GetPrivateData(format::HandleId object_i
     PointerDecoder<UINT> pDataSize;
     PointerDecoder<uint8_t> pData;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &guid);
-    bytes_read += pDataSize.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &guid, arena);
+    bytes_read += pDataSize.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2075,10 +2089,11 @@ size_t Dx12Decoder::Decode_ID3D12Object_SetPrivateData(format::HandleId object_i
     UINT DataSize;
     PointerDecoder<uint8_t> pData;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &guid);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &guid, arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DataSize);
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2098,8 +2113,9 @@ size_t Dx12Decoder::Decode_ID3D12Object_SetPrivateDataInterface(format::HandleId
     guid.decoded_value = &value_guid;
     format::HandleId pData;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &guid);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &guid, arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pData);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -2117,8 +2133,9 @@ size_t Dx12Decoder::Decode_ID3D12Object_SetName(format::HandleId object_id, cons
 
     WStringDecoder Name;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += Name.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += Name.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2138,9 +2155,10 @@ size_t Dx12Decoder::Decode_ID3D12DeviceChild_GetDevice(format::HandleId object_i
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvDevice;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2174,8 +2192,9 @@ size_t Dx12Decoder::Decode_ID3D12RootSignature1_GetSerializedData(format::Handle
     PointerDecoder<uint8_t> pData;
     SIZE_T Size;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Size);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -2192,8 +2211,9 @@ size_t Dx12Decoder::Decode_ID3D12RootSignatureDeserializer_GetRootSignatureDesc(
     size_t bytes_read = 0;
 
     StructPointerDecoder<Decoded_D3D12_ROOT_SIGNATURE_DESC> return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += return_value.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += return_value.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2210,9 +2230,10 @@ size_t Dx12Decoder::Decode_ID3D12VersionedRootSignatureDeserializer_GetRootSigna
     D3D_ROOT_SIGNATURE_VERSION convertToVersion;
     StructPointerDecoder<Decoded_D3D12_VERSIONED_ROOT_SIGNATURE_DESC> ppDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &convertToVersion);
-    bytes_read += ppDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2228,8 +2249,9 @@ size_t Dx12Decoder::Decode_ID3D12VersionedRootSignatureDeserializer_GetUnconvert
     size_t bytes_read = 0;
 
     StructPointerDecoder<Decoded_D3D12_VERSIONED_ROOT_SIGNATURE_DESC> return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += return_value.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += return_value.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2246,8 +2268,9 @@ size_t Dx12Decoder::Decode_ID3D12Heap_GetDesc(format::HandleId object_id, const 
     Decoded_D3D12_HEAP_DESC return_value;
     D3D12_HEAP_DESC value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2265,10 +2288,11 @@ size_t Dx12Decoder::Decode_ID3D12Resource_Map(format::HandleId object_id, const 
     StructPointerDecoder<Decoded_D3D12_RANGE> pReadRange;
     PointerDecoder<uint64_t, void*> ppData;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Subresource);
-    bytes_read += pReadRange.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += ppData.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pReadRange.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += ppData.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2285,9 +2309,10 @@ size_t Dx12Decoder::Decode_ID3D12Resource_Unmap(format::HandleId object_id, cons
 
     UINT Subresource;
     StructPointerDecoder<Decoded_D3D12_RANGE> pWrittenRange;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Subresource);
-    bytes_read += pWrittenRange.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pWrittenRange.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2304,8 +2329,9 @@ size_t Dx12Decoder::Decode_ID3D12Resource_GetDesc(format::HandleId object_id, co
     Decoded_D3D12_RESOURCE_DESC return_value;
     D3D12_RESOURCE_DESC value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2341,12 +2367,13 @@ size_t Dx12Decoder::Decode_ID3D12Resource_ReadFromSubresource(format::HandleId o
     UINT SrcSubresource;
     StructPointerDecoder<Decoded_D3D12_BOX> pSrcBox;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pDstData);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DstRowPitch);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DstDepthPitch);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SrcSubresource);
-    bytes_read += pSrcBox.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSrcBox.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2364,9 +2391,10 @@ size_t Dx12Decoder::Decode_ID3D12Resource_GetHeapProperties(format::HandleId obj
     StructPointerDecoder<Decoded_D3D12_HEAP_PROPERTIES> pHeapProperties;
     PointerDecoder<D3D12_HEAP_FLAGS> pHeapFlags;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pHeapProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pHeapFlags.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pHeapProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pHeapFlags.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2469,8 +2497,9 @@ size_t Dx12Decoder::Decode_ID3D12PipelineState_GetCachedBlob(format::HandleId ob
 
     HandlePointerDecoder<ID3D10Blob*> ppBlob;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += ppBlob.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppBlob.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2490,9 +2519,10 @@ size_t Dx12Decoder::Decode_ID3D12PipelineState1_GetRootSignature(format::HandleI
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvRootSignature;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvRootSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvRootSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2510,8 +2540,9 @@ size_t Dx12Decoder::Decode_ID3D12DescriptorHeap_GetDesc(format::HandleId object_
     Decoded_D3D12_DESCRIPTOR_HEAP_DESC return_value;
     D3D12_DESCRIPTOR_HEAP_DESC value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2528,8 +2559,9 @@ size_t Dx12Decoder::Decode_ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapSta
     Decoded_D3D12_CPU_DESCRIPTOR_HANDLE return_value;
     D3D12_CPU_DESCRIPTOR_HANDLE value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2546,8 +2578,9 @@ size_t Dx12Decoder::Decode_ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapSta
     Decoded_D3D12_GPU_DESCRIPTOR_HANDLE return_value;
     D3D12_GPU_DESCRIPTOR_HANDLE value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2725,13 +2758,14 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_CopyTextureRegion(format::H
     UINT DstZ;
     StructPointerDecoder<Decoded_D3D12_TEXTURE_COPY_LOCATION> pSrc;
     StructPointerDecoder<Decoded_D3D12_BOX> pSrcBox;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDst.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDst.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DstX);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DstY);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DstZ);
-    bytes_read += pSrc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pSrcBox.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSrc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pSrcBox.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2769,10 +2803,11 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_CopyTiles(format::HandleId 
     format::HandleId pBuffer;
     UINT64 BufferStartOffsetInBytes;
     D3D12_TILE_COPY_FLAGS Flags;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pTiledResource);
-    bytes_read += pTileRegionStartCoordinate.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pTileRegionSize.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pTileRegionStartCoordinate.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pTileRegionSize.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pBuffer);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &BufferStartOffsetInBytes);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Flags);
@@ -2831,9 +2866,10 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_RSSetViewports(format::Hand
 
     UINT NumViewports;
     StructPointerDecoder<Decoded_D3D12_VIEWPORT> pViewports;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumViewports);
-    bytes_read += pViewports.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pViewports.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2849,9 +2885,10 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_RSSetScissorRects(format::H
 
     UINT NumRects;
     StructPointerDecoder<Decoded_tagRECT> pRects;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumRects);
-    bytes_read += pRects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2866,8 +2903,9 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_OMSetBlendFactor(format::Ha
     size_t bytes_read = 0;
 
     PointerDecoder<FLOAT> BlendFactor;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += BlendFactor.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += BlendFactor.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2915,9 +2953,10 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_ResourceBarrier(format::Han
 
     UINT NumBarriers;
     StructPointerDecoder<Decoded_D3D12_RESOURCE_BARRIER> pBarriers;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumBarriers);
-    bytes_read += pBarriers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pBarriers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2949,9 +2988,10 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_SetDescriptorHeaps(format::
 
     UINT NumDescriptorHeaps;
     HandlePointerDecoder<ID3D12DescriptorHeap*> ppDescriptorHeaps;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumDescriptorHeaps);
-    bytes_read += ppDescriptorHeaps.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppDescriptorHeaps.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3001,9 +3041,10 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_SetComputeRootDescriptorTab
     Decoded_D3D12_GPU_DESCRIPTOR_HANDLE BaseDescriptor;
     D3D12_GPU_DESCRIPTOR_HANDLE value_BaseDescriptor;
     BaseDescriptor.decoded_value = &value_BaseDescriptor;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &RootParameterIndex);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &BaseDescriptor);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &BaseDescriptor, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3021,9 +3062,10 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTa
     Decoded_D3D12_GPU_DESCRIPTOR_HANDLE BaseDescriptor;
     D3D12_GPU_DESCRIPTOR_HANDLE value_BaseDescriptor;
     BaseDescriptor.decoded_value = &value_BaseDescriptor;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &RootParameterIndex);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &BaseDescriptor);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &BaseDescriptor, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3081,10 +3123,11 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_SetComputeRoot32BitConstant
     UINT Num32BitValuesToSet;
     PointerDecoder<uint8_t> pSrcData;
     UINT DestOffsetIn32BitValues;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &RootParameterIndex);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Num32BitValuesToSet);
-    bytes_read += pSrcData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSrcData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestOffsetIn32BitValues);
 
     for (auto consumer : GetConsumers())
@@ -3103,10 +3146,11 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstan
     UINT Num32BitValuesToSet;
     PointerDecoder<uint8_t> pSrcData;
     UINT DestOffsetIn32BitValues;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &RootParameterIndex);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Num32BitValuesToSet);
-    bytes_read += pSrcData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSrcData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestOffsetIn32BitValues);
 
     for (auto consumer : GetConsumers())
@@ -3230,8 +3274,9 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_IASetIndexBuffer(format::Ha
     size_t bytes_read = 0;
 
     StructPointerDecoder<Decoded_D3D12_INDEX_BUFFER_VIEW> pView;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pView.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pView.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3248,10 +3293,11 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_IASetVertexBuffers(format::
     UINT StartSlot;
     UINT NumViews;
     StructPointerDecoder<Decoded_D3D12_VERTEX_BUFFER_VIEW> pViews;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &StartSlot);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumViews);
-    bytes_read += pViews.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pViews.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3268,10 +3314,11 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_SOSetTargets(format::Handle
     UINT StartSlot;
     UINT NumViews;
     StructPointerDecoder<Decoded_D3D12_STREAM_OUTPUT_BUFFER_VIEW> pViews;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &StartSlot);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumViews);
-    bytes_read += pViews.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pViews.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3289,11 +3336,12 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_OMSetRenderTargets(format::
     StructPointerDecoder<Decoded_D3D12_CPU_DESCRIPTOR_HANDLE> pRenderTargetDescriptors;
     BOOL RTsSingleHandleToDescriptorRange;
     StructPointerDecoder<Decoded_D3D12_CPU_DESCRIPTOR_HANDLE> pDepthStencilDescriptor;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumRenderTargetDescriptors);
-    bytes_read += pRenderTargetDescriptors.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRenderTargetDescriptors.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &RTsSingleHandleToDescriptorRange);
-    bytes_read += pDepthStencilDescriptor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDepthStencilDescriptor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3315,13 +3363,14 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_ClearDepthStencilView(forma
     UINT8 Stencil;
     UINT NumRects;
     StructPointerDecoder<Decoded_tagRECT> pRects;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DepthStencilView);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DepthStencilView, arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ClearFlags);
     bytes_read += ValueDecoder::DecodeFloatValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Depth);
     bytes_read += ValueDecoder::DecodeUInt8Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Stencil);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumRects);
-    bytes_read += pRects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3341,11 +3390,12 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_ClearRenderTargetView(forma
     PointerDecoder<FLOAT> ColorRGBA;
     UINT NumRects;
     StructPointerDecoder<Decoded_tagRECT> pRects;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &RenderTargetView);
-    bytes_read += ColorRGBA.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &RenderTargetView, arena);
+    bytes_read += ColorRGBA.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumRects);
-    bytes_read += pRects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3369,13 +3419,14 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_ClearUnorderedAccessViewUin
     PointerDecoder<UINT> Values;
     UINT NumRects;
     StructPointerDecoder<Decoded_tagRECT> pRects;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ViewGPUHandleInCurrentHeap);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ViewCPUHandle);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ViewGPUHandleInCurrentHeap, arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ViewCPUHandle, arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
-    bytes_read += Values.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += Values.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumRects);
-    bytes_read += pRects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3399,13 +3450,14 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_ClearUnorderedAccessViewFlo
     PointerDecoder<FLOAT> Values;
     UINT NumRects;
     StructPointerDecoder<Decoded_tagRECT> pRects;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ViewGPUHandleInCurrentHeap);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ViewCPUHandle);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ViewGPUHandleInCurrentHeap, arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ViewCPUHandle, arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
-    bytes_read += Values.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += Values.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumRects);
-    bytes_read += pRects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3421,9 +3473,10 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_DiscardResource(format::Han
 
     format::HandleId pResource;
     StructPointerDecoder<Decoded_D3D12_DISCARD_REGION> pRegion;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
-    bytes_read += pRegion.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRegion.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3526,9 +3579,10 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_SetMarker(format::HandleId 
     UINT Metadata;
     PointerDecoder<uint8_t> pData;
     UINT Size;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Metadata);
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Size);
 
     for (auto consumer : GetConsumers())
@@ -3546,9 +3600,10 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList_BeginEvent(format::HandleId
     UINT Metadata;
     PointerDecoder<uint8_t> pData;
     UINT Size;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Metadata);
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Size);
 
     for (auto consumer : GetConsumers())
@@ -3610,14 +3665,15 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList1_AtomicCopyBufferUINT(forma
     UINT Dependencies;
     HandlePointerDecoder<ID3D12Resource*> ppDependentResources;
     StructPointerDecoder<Decoded_D3D12_SUBRESOURCE_RANGE_UINT64> pDependentSubresourceRanges;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pDstBuffer);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DstOffset);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pSrcBuffer);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SrcOffset);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Dependencies);
-    bytes_read += ppDependentResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pDependentSubresourceRanges.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppDependentResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pDependentSubresourceRanges.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3638,14 +3694,15 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList1_AtomicCopyBufferUINT64(for
     UINT Dependencies;
     HandlePointerDecoder<ID3D12Resource*> ppDependentResources;
     StructPointerDecoder<Decoded_D3D12_SUBRESOURCE_RANGE_UINT64> pDependentSubresourceRanges;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pDstBuffer);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DstOffset);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pSrcBuffer);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SrcOffset);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Dependencies);
-    bytes_read += ppDependentResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pDependentSubresourceRanges.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppDependentResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pDependentSubresourceRanges.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3680,10 +3737,11 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList1_SetSamplePositions(format:
     UINT NumSamplesPerPixel;
     UINT NumPixels;
     StructPointerDecoder<Decoded_D3D12_SAMPLE_POSITION> pSamplePositions;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumSamplesPerPixel);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumPixels);
-    bytes_read += pSamplePositions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSamplePositions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3706,6 +3764,7 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList1_ResolveSubresourceRegion(f
     StructPointerDecoder<Decoded_tagRECT> pSrcRect;
     DXGI_FORMAT Format;
     D3D12_RESOLVE_MODE ResolveMode;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pDstResource);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DstSubresource);
@@ -3713,7 +3772,7 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList1_ResolveSubresourceRegion(f
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DstY);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pSrcResource);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SrcSubresource);
-    bytes_read += pSrcRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSrcRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Format);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ResolveMode);
 
@@ -3748,10 +3807,11 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList2_WriteBufferImmediate(forma
     UINT Count;
     StructPointerDecoder<Decoded_D3D12_WRITEBUFFERIMMEDIATE_PARAMETER> pParams;
     PointerDecoder<D3D12_WRITEBUFFERIMMEDIATE_MODE> pModes;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Count);
-    bytes_read += pParams.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pModes.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pParams.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pModes.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3775,16 +3835,17 @@ size_t Dx12Decoder::Decode_ID3D12CommandQueue_UpdateTileMappings(format::HandleI
     PointerDecoder<UINT> pHeapRangeStartOffsets;
     PointerDecoder<UINT> pRangeTileCounts;
     D3D12_TILE_MAPPING_FLAGS Flags;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumResourceRegions);
-    bytes_read += pResourceRegionStartCoordinates.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pResourceRegionSizes.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pResourceRegionStartCoordinates.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pResourceRegionSizes.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pHeap);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumRanges);
-    bytes_read += pRangeFlags.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pHeapRangeStartOffsets.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pRangeTileCounts.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRangeFlags.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pHeapRangeStartOffsets.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pRangeTileCounts.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Flags);
 
     for (auto consumer : GetConsumers())
@@ -3805,12 +3866,13 @@ size_t Dx12Decoder::Decode_ID3D12CommandQueue_CopyTileMappings(format::HandleId 
     StructPointerDecoder<Decoded_D3D12_TILED_RESOURCE_COORDINATE> pSrcRegionStartCoordinate;
     StructPointerDecoder<Decoded_D3D12_TILE_REGION_SIZE> pRegionSize;
     D3D12_TILE_MAPPING_FLAGS Flags;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pDstResource);
-    bytes_read += pDstRegionStartCoordinate.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDstRegionStartCoordinate.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pSrcResource);
-    bytes_read += pSrcRegionStartCoordinate.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pRegionSize.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSrcRegionStartCoordinate.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pRegionSize.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Flags);
 
     for (auto consumer : GetConsumers())
@@ -3827,9 +3889,10 @@ size_t Dx12Decoder::Decode_ID3D12CommandQueue_ExecuteCommandLists(format::Handle
 
     UINT NumCommandLists;
     HandlePointerDecoder<ID3D12CommandList*> ppCommandLists;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumCommandLists);
-    bytes_read += ppCommandLists.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppCommandLists.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3846,9 +3909,10 @@ size_t Dx12Decoder::Decode_ID3D12CommandQueue_SetMarker(format::HandleId object_
     UINT Metadata;
     PointerDecoder<uint8_t> pData;
     UINT Size;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Metadata);
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Size);
 
     for (auto consumer : GetConsumers())
@@ -3866,9 +3930,10 @@ size_t Dx12Decoder::Decode_ID3D12CommandQueue_BeginEvent(format::HandleId object
     UINT Metadata;
     PointerDecoder<uint8_t> pData;
     UINT Size;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Metadata);
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Size);
 
     for (auto consumer : GetConsumers())
@@ -3939,8 +4004,9 @@ size_t Dx12Decoder::Decode_ID3D12CommandQueue_GetTimestampFrequency(format::Hand
 
     PointerDecoder<UINT64> pFrequency;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pFrequency.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pFrequency.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3958,9 +4024,10 @@ size_t Dx12Decoder::Decode_ID3D12CommandQueue_GetClockCalibration(format::Handle
     PointerDecoder<UINT64> pGpuTimestamp;
     PointerDecoder<UINT64> pCpuTimestamp;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pGpuTimestamp.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pCpuTimestamp.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pGpuTimestamp.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pCpuTimestamp.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3978,8 +4045,9 @@ size_t Dx12Decoder::Decode_ID3D12CommandQueue_GetDesc(format::HandleId object_id
     Decoded_D3D12_COMMAND_QUEUE_DESC return_value;
     D3D12_COMMAND_QUEUE_DESC value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4013,8 +4081,9 @@ size_t Dx12Decoder::Decode_ID3D12CommandQueue1_GetProcessPriority(format::Handle
 
     PointerDecoder<D3D12_COMMAND_QUEUE_PROCESS_PRIORITY> pOutValue;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pOutValue.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOutValue.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4049,8 +4118,9 @@ size_t Dx12Decoder::Decode_ID3D12CommandQueue1_GetGlobalPriority(format::HandleI
 
     PointerDecoder<D3D12_COMMAND_QUEUE_GLOBAL_PRIORITY> pOutValue;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pOutValue.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOutValue.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4087,10 +4157,11 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateCommandQueue(format::HandleId obje
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppCommandQueue;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppCommandQueue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppCommandQueue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4111,10 +4182,11 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateCommandAllocator(format::HandleId 
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppCommandAllocator;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &type);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppCommandAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppCommandAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4135,10 +4207,11 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateGraphicsPipelineState(format::Hand
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppPipelineState;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppPipelineState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppPipelineState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4159,10 +4232,11 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateComputePipelineState(format::Handl
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppPipelineState;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppPipelineState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppPipelineState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4186,13 +4260,14 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateCommandList(format::HandleId objec
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppCommandList;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &nodeMask);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &type);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pCommandAllocator);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pInitialState);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppCommandList.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppCommandList.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4213,10 +4288,11 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateDescriptorHeap(format::HandleId ob
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvHeap;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDescriptorHeapDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDescriptorHeapDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4257,12 +4333,13 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateRootSignature(format::HandleId obj
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvRootSignature;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &nodeMask);
-    bytes_read += pBlobWithRootSignature.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pBlobWithRootSignature.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &blobLengthInBytes);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvRootSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvRootSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4281,9 +4358,10 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateConstantBufferView(format::HandleI
     Decoded_D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor;
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4302,10 +4380,11 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateShaderResourceView(format::HandleI
     Decoded_D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor;
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4325,11 +4404,12 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateUnorderedAccessView(format::Handle
     Decoded_D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor;
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pCounterResource);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4348,10 +4428,11 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateRenderTargetView(format::HandleId 
     Decoded_D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor;
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4370,10 +4451,11 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateDepthStencilView(format::HandleId 
     Decoded_D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor;
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4391,9 +4473,10 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateSampler(format::HandleId object_id
     Decoded_D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor;
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4414,13 +4497,14 @@ size_t Dx12Decoder::Decode_ID3D12Device_CopyDescriptors(format::HandleId object_
     StructPointerDecoder<Decoded_D3D12_CPU_DESCRIPTOR_HANDLE> pSrcDescriptorRangeStarts;
     PointerDecoder<UINT> pSrcDescriptorRangeSizes;
     D3D12_DESCRIPTOR_HEAP_TYPE DescriptorHeapsType;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumDestDescriptorRanges);
-    bytes_read += pDestDescriptorRangeStarts.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pDestDescriptorRangeSizes.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDestDescriptorRangeStarts.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pDestDescriptorRangeSizes.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumSrcDescriptorRanges);
-    bytes_read += pSrcDescriptorRangeStarts.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pSrcDescriptorRangeSizes.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSrcDescriptorRangeStarts.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pSrcDescriptorRangeSizes.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DescriptorHeapsType);
 
     for (auto consumer : GetConsumers())
@@ -4443,10 +4527,11 @@ size_t Dx12Decoder::Decode_ID3D12Device_CopyDescriptorsSimple(format::HandleId o
     D3D12_CPU_DESCRIPTOR_HANDLE value_SrcDescriptorRangeStart;
     SrcDescriptorRangeStart.decoded_value = &value_SrcDescriptorRangeStart;
     D3D12_DESCRIPTOR_HEAP_TYPE DescriptorHeapsType;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumDescriptors);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptorRangeStart);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SrcDescriptorRangeStart);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptorRangeStart, arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SrcDescriptorRangeStart, arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DescriptorHeapsType);
 
     for (auto consumer : GetConsumers())
@@ -4467,11 +4552,12 @@ size_t Dx12Decoder::Decode_ID3D12Device_GetResourceAllocationInfo(format::Handle
     Decoded_D3D12_RESOURCE_ALLOCATION_INFO return_value;
     D3D12_RESOURCE_ALLOCATION_INFO value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &visibleMask);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &numResourceDescs);
-    bytes_read += pResourceDescs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += pResourceDescs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4490,10 +4576,11 @@ size_t Dx12Decoder::Decode_ID3D12Device_GetCustomHeapProperties(format::HandleId
     Decoded_D3D12_HEAP_PROPERTIES return_value;
     D3D12_HEAP_PROPERTIES value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &nodeMask);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &heapType);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4517,14 +4604,15 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateCommittedResource(format::HandleId
     riidResource.decoded_value = &value_riidResource;
     HandlePointerDecoder<void*> ppvResource;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pHeapProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pHeapProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &HeapFlags);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &InitialResourceState);
-    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riidResource);
-    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riidResource, arena);
+    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4545,10 +4633,11 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateHeap(format::HandleId object_id, c
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvHeap;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4573,14 +4662,15 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreatePlacedResource(format::HandleId ob
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvResource;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pHeap);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &HeapOffset);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &InitialState);
-    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4603,12 +4693,13 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateReservedResource(format::HandleId 
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvResource;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &InitialState);
-    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4629,12 +4720,13 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateSharedHandle(format::HandleId obje
     WStringDecoder Name;
     PointerDecoder<uint64_t, void*> pHandle;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pObject);
-    bytes_read += pAttributes.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pAttributes.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Access);
-    bytes_read += Name.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += Name.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4655,10 +4747,11 @@ size_t Dx12Decoder::Decode_ID3D12Device_OpenSharedHandle(format::HandleId object
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvObj;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NTHandle);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvObj.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvObj.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4677,10 +4770,11 @@ size_t Dx12Decoder::Decode_ID3D12Device_OpenSharedHandleByName(format::HandleId 
     DWORD Access;
     PointerDecoder<uint64_t, void*> pNTHandle;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += Name.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += Name.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Access);
-    bytes_read += pNTHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pNTHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4698,9 +4792,10 @@ size_t Dx12Decoder::Decode_ID3D12Device_MakeResident(format::HandleId object_id,
     UINT NumObjects;
     HandlePointerDecoder<ID3D12Pageable*> ppObjects;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumObjects);
-    bytes_read += ppObjects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppObjects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4718,9 +4813,10 @@ size_t Dx12Decoder::Decode_ID3D12Device_Evict(format::HandleId object_id, const 
     UINT NumObjects;
     HandlePointerDecoder<ID3D12Pageable*> ppObjects;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumObjects);
-    bytes_read += ppObjects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppObjects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4742,11 +4838,12 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateFence(format::HandleId object_id, 
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppFence;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &InitialValue);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Flags);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppFence.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppFence.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4785,15 +4882,16 @@ size_t Dx12Decoder::Decode_ID3D12Device_GetCopyableFootprints(format::HandleId o
     PointerDecoder<UINT> pNumRows;
     PointerDecoder<UINT64> pRowSizeInBytes;
     PointerDecoder<UINT64> pTotalBytes;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pResourceDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pResourceDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &FirstSubresource);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumSubresources);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &BaseOffset);
-    bytes_read += pLayouts.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pNumRows.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pRowSizeInBytes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pTotalBytes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pLayouts.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pNumRows.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pRowSizeInBytes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pTotalBytes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4813,10 +4911,11 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateQueryHeap(format::HandleId object_
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvHeap;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4856,11 +4955,12 @@ size_t Dx12Decoder::Decode_ID3D12Device_CreateCommandSignature(format::HandleId 
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvCommandSignature;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pRootSignature);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvCommandSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvCommandSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4882,14 +4982,15 @@ size_t Dx12Decoder::Decode_ID3D12Device_GetResourceTiling(format::HandleId objec
     PointerDecoder<UINT> pNumSubresourceTilings;
     UINT FirstSubresourceTilingToGet;
     StructPointerDecoder<Decoded_D3D12_SUBRESOURCE_TILING> pSubresourceTilingsForNonPackedMips;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pTiledResource);
-    bytes_read += pNumTilesForEntireResource.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pPackedMipDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pStandardTileShapeForNonPackedMips.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pNumSubresourceTilings.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pNumTilesForEntireResource.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pPackedMipDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pStandardTileShapeForNonPackedMips.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pNumSubresourceTilings.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &FirstSubresourceTilingToGet);
-    bytes_read += pSubresourceTilingsForNonPackedMips.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSubresourceTilingsForNonPackedMips.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4906,8 +5007,9 @@ size_t Dx12Decoder::Decode_ID3D12Device_GetAdapterLuid(format::HandleId object_i
     Decoded_LUID return_value;
     LUID value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4924,8 +5026,9 @@ size_t Dx12Decoder::Decode_ID3D12PipelineLibrary_StorePipeline(format::HandleId 
     WStringDecoder pName;
     format::HandleId pPipeline;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pPipeline);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -4948,11 +5051,12 @@ size_t Dx12Decoder::Decode_ID3D12PipelineLibrary_LoadGraphicsPipeline(format::Ha
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppPipelineState;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppPipelineState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppPipelineState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4974,11 +5078,12 @@ size_t Dx12Decoder::Decode_ID3D12PipelineLibrary_LoadComputePipeline(format::Han
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppPipelineState;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppPipelineState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppPipelineState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5012,8 +5117,9 @@ size_t Dx12Decoder::Decode_ID3D12PipelineLibrary_Serialize(format::HandleId obje
     PointerDecoder<uint8_t> pData;
     SIZE_T DataSizeInBytes;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DataSizeInBytes);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -5036,11 +5142,12 @@ size_t Dx12Decoder::Decode_ID3D12PipelineLibrary1_LoadPipeline(format::HandleId 
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppPipelineState;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppPipelineState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppPipelineState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5062,11 +5169,12 @@ size_t Dx12Decoder::Decode_ID3D12Device1_CreatePipelineLibrary(format::HandleId 
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppPipelineLibrary;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pLibraryBlob.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pLibraryBlob.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &BlobLength);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppPipelineLibrary.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppPipelineLibrary.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5087,9 +5195,10 @@ size_t Dx12Decoder::Decode_ID3D12Device1_SetEventOnMultipleFenceCompletion(forma
     D3D12_MULTIPLE_FENCE_WAIT_FLAGS Flags;
     uint64_t hEvent;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += ppFences.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pFenceValues.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppFences.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pFenceValues.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumFences);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Flags);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &hEvent);
@@ -5111,10 +5220,11 @@ size_t Dx12Decoder::Decode_ID3D12Device1_SetResidencyPriority(format::HandleId o
     HandlePointerDecoder<ID3D12Pageable*> ppObjects;
     PointerDecoder<D3D12_RESIDENCY_PRIORITY> pPriorities;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumObjects);
-    bytes_read += ppObjects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pPriorities.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppObjects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pPriorities.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5135,10 +5245,11 @@ size_t Dx12Decoder::Decode_ID3D12Device2_CreatePipelineState(format::HandleId ob
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppPipelineState;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppPipelineState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppPipelineState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5159,10 +5270,11 @@ size_t Dx12Decoder::Decode_ID3D12Device3_OpenExistingHeapFromAddress(format::Han
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvHeap;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pAddress);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5183,10 +5295,11 @@ size_t Dx12Decoder::Decode_ID3D12Device3_OpenExistingHeapFromFileMapping(format:
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvHeap;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &hFileMapping);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5207,10 +5320,11 @@ size_t Dx12Decoder::Decode_ID3D12Device3_EnqueueMakeResident(format::HandleId ob
     format::HandleId pFenceToSignal;
     UINT64 FenceValueToSignal;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Flags);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumObjects);
-    bytes_read += ppObjects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppObjects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pFenceToSignal);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &FenceValueToSignal);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
@@ -5232,9 +5346,10 @@ size_t Dx12Decoder::Decode_ID3D12ProtectedSession_GetStatusFence(format::HandleI
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppFence;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppFence.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppFence.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5268,8 +5383,9 @@ size_t Dx12Decoder::Decode_ID3D12ProtectedResourceSession_GetDesc(format::Handle
     Decoded_D3D12_PROTECTED_RESOURCE_SESSION_DESC return_value;
     D3D12_PROTECTED_RESOURCE_SESSION_DESC value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5291,12 +5407,13 @@ size_t Dx12Decoder::Decode_ID3D12Device4_CreateCommandList1(format::HandleId obj
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppCommandList;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &nodeMask);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &type);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &flags);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppCommandList.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppCommandList.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5317,10 +5434,11 @@ size_t Dx12Decoder::Decode_ID3D12Device4_CreateProtectedResourceSession(format::
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppSession;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5346,15 +5464,16 @@ size_t Dx12Decoder::Decode_ID3D12Device4_CreateCommittedResource1(format::Handle
     riidResource.decoded_value = &value_riidResource;
     HandlePointerDecoder<void*> ppvResource;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pHeapProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pHeapProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &HeapFlags);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &InitialResourceState);
-    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pProtectedSession);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riidResource);
-    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riidResource, arena);
+    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5376,11 +5495,12 @@ size_t Dx12Decoder::Decode_ID3D12Device4_CreateHeap1(format::HandleId object_id,
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvHeap;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pProtectedSession);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5404,13 +5524,14 @@ size_t Dx12Decoder::Decode_ID3D12Device4_CreateReservedResource1(format::HandleI
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvResource;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &InitialState);
-    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pProtectedSession);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5432,12 +5553,13 @@ size_t Dx12Decoder::Decode_ID3D12Device4_GetResourceAllocationInfo1(format::Hand
     Decoded_D3D12_RESOURCE_ALLOCATION_INFO return_value;
     D3D12_RESOURCE_ALLOCATION_INFO value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &visibleMask);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &numResourceDescs);
-    bytes_read += pResourceDescs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pResourceAllocationInfo1.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += pResourceDescs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pResourceAllocationInfo1.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5470,8 +5592,9 @@ size_t Dx12Decoder::Decode_ID3D12SwapChainAssistant_GetLUID(format::HandleId obj
     Decoded_LUID return_value;
     LUID value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5490,9 +5613,10 @@ size_t Dx12Decoder::Decode_ID3D12SwapChainAssistant_GetSwapChainObject(format::H
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppv;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppv.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppv.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5516,11 +5640,12 @@ size_t Dx12Decoder::Decode_ID3D12SwapChainAssistant_GetCurrentResourceAndCommand
     riidQueue.decoded_value = &value_riidQueue;
     HandlePointerDecoder<void*> ppvQueue;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riidResource);
-    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riidQueue);
-    bytes_read += ppvQueue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riidResource, arena);
+    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riidQueue, arena);
+    bytes_read += ppvQueue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5571,9 +5696,10 @@ size_t Dx12Decoder::Decode_ID3D12StateObjectProperties_GetShaderIdentifier(forma
 
     WStringDecoder pExportName;
     PointerDecoder<uint8_t> return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pExportName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += return_value.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pExportName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += return_value.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5589,8 +5715,9 @@ size_t Dx12Decoder::Decode_ID3D12StateObjectProperties_GetShaderStackSize(format
 
     WStringDecoder pExportName;
     UINT64 return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pExportName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pExportName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5641,9 +5768,10 @@ size_t Dx12Decoder::Decode_ID3D12StateObjectProperties1_GetProgramIdentifier(for
     Decoded_D3D12_PROGRAM_IDENTIFIER return_value;
     D3D12_PROGRAM_IDENTIFIER value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pProgramName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += pProgramName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5663,10 +5791,11 @@ size_t Dx12Decoder::Decode_ID3D12StateObjectProperties2_GetGlobalRootSignatureFo
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvRootSignature;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pProgramName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvRootSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pProgramName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvRootSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5687,10 +5816,11 @@ size_t Dx12Decoder::Decode_ID3D12StateObjectProperties2_GetGlobalRootSignatureFo
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvRootSignature;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pExportName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvRootSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pExportName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvRootSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5723,9 +5853,10 @@ size_t Dx12Decoder::Decode_ID3D12WorkGraphProperties_GetProgramName(format::Hand
 
     UINT WorkGraphIndex;
     WStringDecoder return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &WorkGraphIndex);
-    bytes_read += return_value.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += return_value.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5741,8 +5872,9 @@ size_t Dx12Decoder::Decode_ID3D12WorkGraphProperties_GetWorkGraphIndex(format::H
 
     WStringDecoder pProgramName;
     UINT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pProgramName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pProgramName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5780,10 +5912,11 @@ size_t Dx12Decoder::Decode_ID3D12WorkGraphProperties_GetNodeID(format::HandleId 
     Decoded_D3D12_NODE_ID return_value;
     D3D12_NODE_ID value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &WorkGraphIndex);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NodeIndex);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5802,9 +5935,10 @@ size_t Dx12Decoder::Decode_ID3D12WorkGraphProperties_GetNodeIndex(format::Handle
     D3D12_NODE_ID value_NodeID;
     NodeID.decoded_value = &value_NodeID;
     UINT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &WorkGraphIndex);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NodeID);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NodeID, arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5862,10 +5996,11 @@ size_t Dx12Decoder::Decode_ID3D12WorkGraphProperties_GetEntrypointID(format::Han
     Decoded_D3D12_NODE_ID return_value;
     D3D12_NODE_ID value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &WorkGraphIndex);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &EntrypointIndex);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5884,9 +6019,10 @@ size_t Dx12Decoder::Decode_ID3D12WorkGraphProperties_GetEntrypointIndex(format::
     D3D12_NODE_ID value_NodeID;
     NodeID.decoded_value = &value_NodeID;
     UINT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &WorkGraphIndex);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NodeID);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NodeID, arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5923,9 +6059,10 @@ size_t Dx12Decoder::Decode_ID3D12WorkGraphProperties_GetWorkGraphMemoryRequireme
 
     UINT WorkGraphIndex;
     StructPointerDecoder<Decoded_D3D12_WORK_GRAPH_MEMORY_REQUIREMENTS> pWorkGraphMemoryRequirements;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &WorkGraphIndex);
-    bytes_read += pWorkGraphMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pWorkGraphMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5965,10 +6102,11 @@ size_t Dx12Decoder::Decode_ID3D12Device5_CreateLifetimeTracker(format::HandleId 
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvTracker;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pOwner);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvTracker.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvTracker.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6000,9 +6138,10 @@ size_t Dx12Decoder::Decode_ID3D12Device5_EnumerateMetaCommands(format::HandleId 
     PointerDecoder<UINT> pNumMetaCommands;
     StructPointerDecoder<Decoded_D3D12_META_COMMAND_DESC> pDescs;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pNumMetaCommands.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pDescs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pNumMetaCommands.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pDescs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6025,12 +6164,13 @@ size_t Dx12Decoder::Decode_ID3D12Device5_EnumerateMetaCommandParameters(format::
     PointerDecoder<UINT> pParameterCount;
     StructPointerDecoder<Decoded_D3D12_META_COMMAND_PARAMETER_DESC> pParameterDescs;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &CommandId);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &CommandId, arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Stage);
-    bytes_read += pTotalStructureSizeInBytes.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pParameterCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pParameterDescs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pTotalStructureSizeInBytes.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pParameterCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pParameterDescs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6056,13 +6196,14 @@ size_t Dx12Decoder::Decode_ID3D12Device5_CreateMetaCommand(format::HandleId obje
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppMetaCommand;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &CommandId);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &CommandId, arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NodeMask);
-    bytes_read += pCreationParametersData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pCreationParametersData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &CreationParametersDataSizeInBytes);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppMetaCommand.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppMetaCommand.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6083,10 +6224,11 @@ size_t Dx12Decoder::Decode_ID3D12Device5_CreateStateObject(format::HandleId obje
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppStateObject;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppStateObject.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppStateObject.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6103,9 +6245,10 @@ size_t Dx12Decoder::Decode_ID3D12Device5_GetRaytracingAccelerationStructurePrebu
 
     StructPointerDecoder<Decoded_D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS> pDesc;
     StructPointerDecoder<Decoded_D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO> pInfo;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6122,9 +6265,10 @@ size_t Dx12Decoder::Decode_ID3D12Device5_CheckDriverMatchingIdentifier(format::H
     D3D12_SERIALIZED_DATA_TYPE SerializedDataType;
     StructPointerDecoder<Decoded_D3D12_SERIALIZED_DATA_DRIVER_MATCHING_IDENTIFIER> pIdentifierToCheck;
     D3D12_DRIVER_MATCHING_IDENTIFIER_STATUS return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SerializedDataType);
-    bytes_read += pIdentifierToCheck.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pIdentifierToCheck.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6221,8 +6365,9 @@ size_t Dx12Decoder::Decode_ID3D12DeviceRemovedExtendedData_GetAutoBreadcrumbsOut
 
     StructPointerDecoder<Decoded_D3D12_DRED_AUTO_BREADCRUMBS_OUTPUT> pOutput;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6239,8 +6384,9 @@ size_t Dx12Decoder::Decode_ID3D12DeviceRemovedExtendedData_GetPageFaultAllocatio
 
     StructPointerDecoder<Decoded_D3D12_DRED_PAGE_FAULT_OUTPUT> pOutput;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6257,8 +6403,9 @@ size_t Dx12Decoder::Decode_ID3D12DeviceRemovedExtendedData1_GetAutoBreadcrumbsOu
 
     StructPointerDecoder<Decoded_D3D12_DRED_AUTO_BREADCRUMBS_OUTPUT1> pOutput;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6275,8 +6422,9 @@ size_t Dx12Decoder::Decode_ID3D12DeviceRemovedExtendedData1_GetPageFaultAllocati
 
     StructPointerDecoder<Decoded_D3D12_DRED_PAGE_FAULT_OUTPUT1> pOutput;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6293,8 +6441,9 @@ size_t Dx12Decoder::Decode_ID3D12DeviceRemovedExtendedData2_GetPageFaultAllocati
 
     StructPointerDecoder<Decoded_D3D12_DRED_PAGE_FAULT_OUTPUT2> pOutput;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6330,11 +6479,12 @@ size_t Dx12Decoder::Decode_ID3D12Device6_SetBackgroundProcessingMode(format::Han
     uint64_t hEventToSignalUponCompletion;
     PointerDecoder<BOOL> pbFurtherMeasurementsDesired;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Mode);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &MeasurementsAction);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &hEventToSignalUponCompletion);
-    bytes_read += pbFurtherMeasurementsDesired.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pbFurtherMeasurementsDesired.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6352,8 +6502,9 @@ size_t Dx12Decoder::Decode_ID3D12ProtectedResourceSession1_GetDesc1(format::Hand
     Decoded_D3D12_PROTECTED_RESOURCE_SESSION_DESC1 return_value;
     D3D12_PROTECTED_RESOURCE_SESSION_DESC1 value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6374,11 +6525,12 @@ size_t Dx12Decoder::Decode_ID3D12Device7_AddToStateObject(format::HandleId objec
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppNewStateObject;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pAddition.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pAddition.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pStateObjectToGrowFrom);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppNewStateObject.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppNewStateObject.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6399,10 +6551,11 @@ size_t Dx12Decoder::Decode_ID3D12Device7_CreateProtectedResourceSession1(format:
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppSession;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6424,12 +6577,13 @@ size_t Dx12Decoder::Decode_ID3D12Device8_GetResourceAllocationInfo2(format::Hand
     Decoded_D3D12_RESOURCE_ALLOCATION_INFO return_value;
     D3D12_RESOURCE_ALLOCATION_INFO value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &visibleMask);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &numResourceDescs);
-    bytes_read += pResourceDescs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pResourceAllocationInfo1.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += pResourceDescs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pResourceAllocationInfo1.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6454,15 +6608,16 @@ size_t Dx12Decoder::Decode_ID3D12Device8_CreateCommittedResource2(format::Handle
     riidResource.decoded_value = &value_riidResource;
     HandlePointerDecoder<void*> ppvResource;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pHeapProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pHeapProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &HeapFlags);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &InitialResourceState);
-    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pProtectedSession);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riidResource);
-    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riidResource, arena);
+    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6487,14 +6642,15 @@ size_t Dx12Decoder::Decode_ID3D12Device8_CreatePlacedResource1(format::HandleId 
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvResource;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pHeap);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &HeapOffset);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &InitialState);
-    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6514,10 +6670,11 @@ size_t Dx12Decoder::Decode_ID3D12Device8_CreateSamplerFeedbackUnorderedAccessVie
     Decoded_D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor;
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pTargetedResource);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pFeedbackResource);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6539,15 +6696,16 @@ size_t Dx12Decoder::Decode_ID3D12Device8_GetCopyableFootprints1(format::HandleId
     PointerDecoder<UINT> pNumRows;
     PointerDecoder<UINT64> pRowSizeInBytes;
     PointerDecoder<UINT64> pTotalBytes;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pResourceDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pResourceDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &FirstSubresource);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumSubresources);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &BaseOffset);
-    bytes_read += pLayouts.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pNumRows.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pRowSizeInBytes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pTotalBytes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pLayouts.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pNumRows.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pRowSizeInBytes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pTotalBytes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6566,9 +6724,10 @@ size_t Dx12Decoder::Decode_ID3D12Resource1_GetProtectedResourceSession(format::H
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppProtectedSession;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppProtectedSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppProtectedSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6586,8 +6745,9 @@ size_t Dx12Decoder::Decode_ID3D12Resource2_GetDesc1(format::HandleId object_id, 
     Decoded_D3D12_RESOURCE_DESC1 return_value;
     D3D12_RESOURCE_DESC1 value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6606,9 +6766,10 @@ size_t Dx12Decoder::Decode_ID3D12Heap1_GetProtectedResourceSession(format::Handl
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppProtectedSession;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppProtectedSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppProtectedSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6663,10 +6824,11 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList4_BeginRenderPass(format::Ha
     StructPointerDecoder<Decoded_D3D12_RENDER_PASS_RENDER_TARGET_DESC> pRenderTargets;
     StructPointerDecoder<Decoded_D3D12_RENDER_PASS_DEPTH_STENCIL_DESC> pDepthStencil;
     D3D12_RENDER_PASS_FLAGS Flags;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumRenderTargets);
-    bytes_read += pRenderTargets.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pDepthStencil.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRenderTargets.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pDepthStencil.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Flags);
 
     for (auto consumer : GetConsumers())
@@ -6698,9 +6860,10 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList4_InitializeMetaCommand(form
     format::HandleId pMetaCommand;
     PointerDecoder<uint8_t> pInitializationParametersData;
     SIZE_T InitializationParametersDataSizeInBytes;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pMetaCommand);
-    bytes_read += pInitializationParametersData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pInitializationParametersData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &InitializationParametersDataSizeInBytes);
 
     for (auto consumer : GetConsumers())
@@ -6718,9 +6881,10 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList4_ExecuteMetaCommand(format:
     format::HandleId pMetaCommand;
     PointerDecoder<uint8_t> pExecutionParametersData;
     SIZE_T ExecutionParametersDataSizeInBytes;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pMetaCommand);
-    bytes_read += pExecutionParametersData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pExecutionParametersData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ExecutionParametersDataSizeInBytes);
 
     for (auto consumer : GetConsumers())
@@ -6738,10 +6902,11 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList4_BuildRaytracingAcceleratio
     StructPointerDecoder<Decoded_D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC> pDesc;
     UINT NumPostbuildInfoDescs;
     StructPointerDecoder<Decoded_D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_DESC> pPostbuildInfoDescs;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumPostbuildInfoDescs);
-    bytes_read += pPostbuildInfoDescs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pPostbuildInfoDescs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6758,10 +6923,11 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList4_EmitRaytracingAcceleration
     StructPointerDecoder<Decoded_D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_DESC> pDesc;
     UINT NumSourceAccelerationStructures;
     PointerDecoder<D3D12_GPU_VIRTUAL_ADDRESS> pSourceAccelerationStructureData;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumSourceAccelerationStructures);
-    bytes_read += pSourceAccelerationStructureData.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSourceAccelerationStructureData.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6812,8 +6978,9 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList4_DispatchRays(format::Handl
     size_t bytes_read = 0;
 
     StructPointerDecoder<Decoded_D3D12_DISPATCH_RAYS_DESC> pDesc;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6832,11 +6999,12 @@ size_t Dx12Decoder::Decode_ID3D12ShaderCacheSession_FindValue(format::HandleId o
     PointerDecoder<uint8_t> pValue;
     PointerDecoder<UINT> pValueSize;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &KeySize);
-    bytes_read += pValue.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pValueSize.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pValue.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pValueSize.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6856,10 +7024,11 @@ size_t Dx12Decoder::Decode_ID3D12ShaderCacheSession_StoreValue(format::HandleId 
     PointerDecoder<uint8_t> pValue;
     UINT ValueSize;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &KeySize);
-    bytes_read += pValue.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pValue.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ValueSize);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -6892,8 +7061,9 @@ size_t Dx12Decoder::Decode_ID3D12ShaderCacheSession_GetDesc(format::HandleId obj
     Decoded_D3D12_SHADER_CACHE_SESSION_DESC return_value;
     D3D12_SHADER_CACHE_SESSION_DESC value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6913,10 +7083,11 @@ size_t Dx12Decoder::Decode_ID3D12Device9_CreateShaderCacheSession(format::Handle
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvSession;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6960,11 +7131,12 @@ size_t Dx12Decoder::Decode_ID3D12Device9_CreateCommandQueue1(format::HandleId ob
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppCommandQueue;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &CreatorID);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppCommandQueue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &CreatorID, arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppCommandQueue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6992,17 +7164,18 @@ size_t Dx12Decoder::Decode_ID3D12Device10_CreateCommittedResource3(format::Handl
     riidResource.decoded_value = &value_riidResource;
     HandlePointerDecoder<void*> ppvResource;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pHeapProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pHeapProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &HeapFlags);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &InitialLayout);
-    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pProtectedSession);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumCastableFormats);
-    bytes_read += pCastableFormats.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riidResource);
-    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pCastableFormats.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riidResource, arena);
+    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7029,16 +7202,17 @@ size_t Dx12Decoder::Decode_ID3D12Device10_CreatePlacedResource2(format::HandleId
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvResource;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pHeap);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &HeapOffset);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &InitialLayout);
-    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumCastableFormats);
-    bytes_read += pCastableFormats.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pCastableFormats.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7064,15 +7238,16 @@ size_t Dx12Decoder::Decode_ID3D12Device10_CreateReservedResource2(format::Handle
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvResource;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &InitialLayout);
-    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pOptimizedClearValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pProtectedSession);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumCastableFormats);
-    bytes_read += pCastableFormats.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pCastableFormats.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7091,9 +7266,10 @@ size_t Dx12Decoder::Decode_ID3D12Device11_CreateSampler2(format::HandleId object
     Decoded_D3D12_CPU_DESCRIPTOR_HANDLE DestDescriptor;
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7116,14 +7292,15 @@ size_t Dx12Decoder::Decode_ID3D12Device12_GetResourceAllocationInfo3(format::Han
     Decoded_D3D12_RESOURCE_ALLOCATION_INFO return_value;
     D3D12_RESOURCE_ALLOCATION_INFO value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &visibleMask);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &numResourceDescs);
-    bytes_read += pResourceDescs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pNumCastableFormats.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += ppCastableFormats.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pResourceAllocationInfo1.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += pResourceDescs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pNumCastableFormats.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += ppCastableFormats.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pResourceAllocationInfo1.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7144,11 +7321,12 @@ size_t Dx12Decoder::Decode_ID3D12Device13_OpenExistingHeapFromAddress1(format::H
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvHeap;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pAddress);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &size);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7172,13 +7350,14 @@ size_t Dx12Decoder::Decode_ID3D12Device14_CreateRootSignatureFromSubobjectInLibr
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvRootSignature;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &nodeMask);
-    bytes_read += pLibraryBlob.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pLibraryBlob.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &blobLengthInBytes);
-    bytes_read += subobjectName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvRootSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += subobjectName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvRootSignature.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7195,8 +7374,9 @@ size_t Dx12Decoder::Decode_ID3D12Device15_RegisterTrimNotificationCallback(forma
 
     StructPointerDecoder<Decoded_D3D12_REGISTER_TRIM_NOTIFICATION> pData;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7235,10 +7415,11 @@ size_t Dx12Decoder::Decode_ID3D12Device15_TryCreateShaderResourceView(format::Ha
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7260,11 +7441,12 @@ size_t Dx12Decoder::Decode_ID3D12Device15_TryCreateUnorderedAccessView(format::H
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pCounterResource);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7284,9 +7466,10 @@ size_t Dx12Decoder::Decode_ID3D12Device15_TryCreateConstantBufferView(format::Ha
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7306,9 +7489,10 @@ size_t Dx12Decoder::Decode_ID3D12Device15_TryCreateSampler2(format::HandleId obj
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7329,10 +7513,11 @@ size_t Dx12Decoder::Decode_ID3D12Device15_TryCreateRenderTargetView(format::Hand
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7353,10 +7538,11 @@ size_t Dx12Decoder::Decode_ID3D12Device15_TryCreateDepthStencilView(format::Hand
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7377,10 +7563,11 @@ size_t Dx12Decoder::Decode_ID3D12Device15_TryCreateSamplerFeedbackUnorderedAcces
     D3D12_CPU_DESCRIPTOR_HANDLE value_DestDescriptor;
     DestDescriptor.decoded_value = &value_DestDescriptor;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pTargetedResource);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pFeedbackResource);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DestDescriptor, arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7402,11 +7589,12 @@ size_t Dx12Decoder::Decode_ID3D12Device15_CreateQueryHeap1(format::HandleId obje
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvHeap;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Flags);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvHeap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7427,12 +7615,13 @@ size_t Dx12Decoder::Decode_ID3D12Device15_ResolveQueryData(format::HandleId obje
     UINT NumQueries;
     PointerDecoder<uint8_t> pResolvedQueryData;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pQueryHeap);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Type);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &StartIndex);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumQueries);
-    bytes_read += pResolvedQueryData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pResolvedQueryData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7449,8 +7638,9 @@ size_t Dx12Decoder::Decode_ID3D12StateObjectDatabase_SetApplicationDesc(format::
 
     StructPointerDecoder<Decoded_D3D12_APPLICATION_DESC> pApplicationDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pApplicationDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pApplicationDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7490,11 +7680,12 @@ size_t Dx12Decoder::Decode_ID3D12StateObjectDatabase_StorePipelineStateDesc(form
     UINT Version;
     StructPointerDecoder<Decoded_D3D12_PIPELINE_STATE_STREAM_DESC> pDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &KeySize);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Version);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7514,8 +7705,9 @@ size_t Dx12Decoder::Decode_ID3D12StateObjectDatabase_FindPipelineStateDesc(forma
     uint64_t CallbackFunc;
     uint64_t pContext;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &KeySize);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &CallbackFunc);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pContext);
@@ -7540,12 +7732,13 @@ size_t Dx12Decoder::Decode_ID3D12StateObjectDatabase_StoreStateObjectDesc(format
     PointerDecoder<uint8_t> pStateObjectToGrowFromKey;
     UINT StateObjectToGrowFromKeySize;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &KeySize);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Version);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pStateObjectToGrowFromKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pStateObjectToGrowFromKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &StateObjectToGrowFromKeySize);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -7566,8 +7759,9 @@ size_t Dx12Decoder::Decode_ID3D12StateObjectDatabase_FindStateObjectDesc(format:
     uint64_t CallbackFunc;
     uint64_t pContext;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &KeySize);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &CallbackFunc);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pContext);
@@ -7589,10 +7783,11 @@ size_t Dx12Decoder::Decode_ID3D12StateObjectDatabase_FindObjectVersion(format::H
     UINT KeySize;
     PointerDecoder<UINT> pVersion;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pKey.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &KeySize);
-    bytes_read += pVersion.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pVersion.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7610,9 +7805,10 @@ size_t Dx12Decoder::Decode_ID3D12VirtualizationGuestDevice_ShareWithHost(format:
     format::HandleId pObject;
     PointerDecoder<uint64_t, void*> pHandle;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pObject);
-    bytes_read += pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7631,10 +7827,11 @@ size_t Dx12Decoder::Decode_ID3D12VirtualizationGuestDevice_CreateFenceFd(format:
     UINT64 FenceValue;
     PointerDecoder<int> pFenceFd;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pFence);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &FenceValue);
-    bytes_read += pFenceFd.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pFenceFd.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7684,8 +7881,9 @@ size_t Dx12Decoder::Decode_ID3D12Tools1_ReserveGPUVARangesAtCreate(format::Handl
     StructPointerDecoder<Decoded_D3D12_GPU_VIRTUAL_ADDRESS_RANGE> pRanges;
     UINT uiNumRanges;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pRanges.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRanges.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &uiNumRanges);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -7769,8 +7967,9 @@ size_t Dx12Decoder::Decode_ID3D12PageableTools_GetAllocation(format::HandleId ob
 
     StructPointerDecoder<Decoded_D3D12_GPU_VIRTUAL_ADDRESS_RANGE> pAllocation;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pAllocation.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pAllocation.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7803,8 +8002,9 @@ size_t Dx12Decoder::Decode_ID3D12DeviceTools1_GetApplicationSpecificDriverState(
 
     HandlePointerDecoder<ID3D10Blob*> ppBlob;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += ppBlob.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppBlob.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7838,9 +8038,10 @@ size_t Dx12Decoder::Decode_ID3D12SDKConfiguration_SetSDKVersion(format::HandleId
     UINT SDKVersion;
     StringDecoder SDKPath;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SDKVersion);
-    bytes_read += SDKPath.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += SDKPath.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7862,11 +8063,12 @@ size_t Dx12Decoder::Decode_ID3D12SDKConfiguration1_CreateDeviceFactory(format::H
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvFactory;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SDKVersion);
-    bytes_read += SDKPath.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvFactory.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += SDKPath.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvFactory.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7969,10 +8171,11 @@ size_t Dx12Decoder::Decode_ID3D12DeviceFactory_GetConfigurationInterface(format:
     iid.decoded_value = &value_iid;
     HandlePointerDecoder<void*> ppv;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &clsid);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &iid);
-    bytes_read += ppv.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &clsid, arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &iid, arena);
+    bytes_read += ppv.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -7992,11 +8195,12 @@ size_t Dx12Decoder::Decode_ID3D12DeviceFactory_EnableExperimentalFeatures(format
     PointerDecoder<uint8_t> pConfigurationStructs;
     PointerDecoder<UINT> pConfigurationStructSizes;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumFeatures);
-    bytes_read += pIIDs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pConfigurationStructs.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pConfigurationStructSizes.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pIIDs.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pConfigurationStructs.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pConfigurationStructSizes.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -8018,11 +8222,12 @@ size_t Dx12Decoder::Decode_ID3D12DeviceFactory_CreateDevice(format::HandleId obj
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvDevice;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &adapter);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &FeatureLevel);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -8040,8 +8245,9 @@ size_t Dx12Decoder::Decode_ID3D12DeviceConfiguration_GetDesc(format::HandleId ob
     Decoded_D3D12_DEVICE_CONFIGURATION_DESC return_value;
     D3D12_DEVICE_CONFIGURATION_DESC value_returned;
     return_value.decoded_value = &value_returned;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8058,8 +8264,9 @@ size_t Dx12Decoder::Decode_ID3D12DeviceConfiguration_GetEnabledExperimentalFeatu
     StructPointerDecoder<Decoded_GUID> pGuids;
     UINT NumGuids;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pGuids.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pGuids.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumGuids);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -8079,10 +8286,11 @@ size_t Dx12Decoder::Decode_ID3D12DeviceConfiguration_SerializeVersionedRootSigna
     HandlePointerDecoder<ID3D10Blob*> ppResult;
     HandlePointerDecoder<ID3D10Blob*> ppError;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += ppResult.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += ppError.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += ppResult.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += ppError.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -8104,11 +8312,12 @@ size_t Dx12Decoder::Decode_ID3D12DeviceConfiguration_CreateVersionedRootSignatur
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvDeserializer;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pBlob.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pBlob.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Size);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvDeserializer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvDeserializer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -8131,12 +8340,13 @@ size_t Dx12Decoder::Decode_ID3D12DeviceConfiguration1_CreateVersionedRootSignatu
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvDeserializer;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pLibraryBlob.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pLibraryBlob.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Size);
-    bytes_read += RootSignatureSubobjectName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvDeserializer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += RootSignatureSubobjectName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvDeserializer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -8158,11 +8368,12 @@ size_t Dx12Decoder::Decode_ID3D12StateObjectDatabaseFactory_CreateStateObjectDat
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvStateObjectDatabase;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDatabaseFile.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDatabaseFile.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &flags);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvStateObjectDatabase.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvStateObjectDatabase.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -8182,9 +8393,10 @@ size_t Dx12Decoder::Decode_ID3D12ApplicationIdentity_SetApplicationIdentity(form
     GUID value_AppId;
     AppId.decoded_value = &value_AppId;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &AppId);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &AppId, arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -8201,9 +8413,10 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList5_RSSetShadingRate(format::H
 
     D3D12_SHADING_RATE baseShadingRate;
     PointerDecoder<D3D12_SHADING_RATE_COMBINER> combiners;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &baseShadingRate);
-    bytes_read += combiners.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += combiners.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8255,9 +8468,10 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList7_Barrier(format::HandleId o
 
     UINT32 NumBarrierGroups;
     StructPointerDecoder<Decoded_D3D12_BARRIER_GROUP> pBarrierGroups;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumBarrierGroups);
-    bytes_read += pBarrierGroups.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pBarrierGroups.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8326,8 +8540,9 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList10_SetProgram(format::Handle
     size_t bytes_read = 0;
 
     StructPointerDecoder<Decoded_D3D12_SET_PROGRAM_DESC> pDesc;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8342,8 +8557,9 @@ size_t Dx12Decoder::Decode_ID3D12GraphicsCommandList10_DispatchGraph(format::Han
     size_t bytes_read = 0;
 
     StructPointerDecoder<Decoded_D3D12_DISPATCH_GRAPH_DESC> pDesc;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8364,11 +8580,12 @@ size_t Dx12Decoder::Decode_ID3D12DSRDeviceFactory_CreateDSRDevice(format::Handle
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvDSRDevice;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pD3D12Device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NodeMask);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvDSRDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvDSRDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -8387,9 +8604,10 @@ size_t Dx12Decoder::Decode_ID3D12GBVDiagnostics_GetGBVEntireSubresourceStatesDat
     PointerDecoder<int> pData;
     UINT DataSize;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
-    bytes_read += pData.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DataSize);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -8409,10 +8627,11 @@ size_t Dx12Decoder::Decode_ID3D12GBVDiagnostics_GetGBVSubresourceState(format::H
     UINT Subresource;
     PointerDecoder<int> pData;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Subresource);
-    bytes_read += pData.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -8430,9 +8649,10 @@ size_t Dx12Decoder::Decode_ID3D12GBVDiagnostics_GetGBVResourceUniformState(forma
     format::HandleId pResource;
     PointerDecoder<int> pData;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
-    bytes_read += pData.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -8452,11 +8672,12 @@ size_t Dx12Decoder::Decode_ID3D12GBVDiagnostics_GetGBVResourceInfo(format::Handl
     PointerDecoder<UINT32> pResourceHash;
     PointerDecoder<UINT32> pSubresourceStatesByteOffset;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pResource);
-    bytes_read += pResourceDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pResourceHash.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pSubresourceStatesByteOffset.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pResourceDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pResourceHash.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pSubresourceStatesByteOffset.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -8501,8 +8722,9 @@ size_t Dx12Decoder::Decode_ID3D12DeviceStatistics_GetStateObjectStatistics(forma
 
     StructPointerDecoder<Decoded_D3D12_STATE_OBJECT_STATISTICS> pStatistics;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pStatistics.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pStatistics.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -8553,10 +8775,11 @@ size_t Dx12Decoder::Decode_ID3DDestructionNotifier_RegisterDestructionCallback(f
     uint64_t pData;
     PointerDecoder<UINT> pCallbackID;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &callbackFn);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pData);
-    bytes_read += pCallbackID.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pCallbackID.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -8763,9 +8986,10 @@ size_t Dx12Decoder::Decode_ID3D12DebugDevice1_SetDebugParameter(format::HandleId
     PointerDecoder<uint8_t> pData;
     UINT DataSize;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Type);
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DataSize);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -8785,9 +9009,10 @@ size_t Dx12Decoder::Decode_ID3D12DebugDevice1_GetDebugParameter(format::HandleId
     PointerDecoder<uint8_t> pData;
     UINT DataSize;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Type);
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DataSize);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -8877,9 +9102,10 @@ size_t Dx12Decoder::Decode_ID3D12DebugDevice2_SetDebugParameter(format::HandleId
     PointerDecoder<uint8_t> pData;
     UINT DataSize;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Type);
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DataSize);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -8899,9 +9125,10 @@ size_t Dx12Decoder::Decode_ID3D12DebugDevice2_GetDebugParameter(format::HandleId
     PointerDecoder<uint8_t> pData;
     UINT DataSize;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Type);
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DataSize);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -9005,9 +9232,10 @@ size_t Dx12Decoder::Decode_ID3D12DebugCommandList1_SetDebugParameter(format::Han
     PointerDecoder<uint8_t> pData;
     UINT DataSize;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Type);
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DataSize);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -9027,9 +9255,10 @@ size_t Dx12Decoder::Decode_ID3D12DebugCommandList1_GetDebugParameter(format::Han
     PointerDecoder<uint8_t> pData;
     UINT DataSize;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Type);
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DataSize);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -9105,9 +9334,10 @@ size_t Dx12Decoder::Decode_ID3D12DebugCommandList2_SetDebugParameter(format::Han
     PointerDecoder<uint8_t> pData;
     UINT DataSize;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Type);
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DataSize);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -9127,9 +9357,10 @@ size_t Dx12Decoder::Decode_ID3D12DebugCommandList2_GetDebugParameter(format::Han
     PointerDecoder<uint8_t> pData;
     UINT DataSize;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Type);
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DataSize);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -9226,8 +9457,9 @@ size_t Dx12Decoder::Decode_ID3D12SharingContract_BeginCapturableWork(format::Han
     Decoded_GUID guid;
     GUID value_guid;
     guid.decoded_value = &value_guid;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &guid);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &guid, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9244,8 +9476,9 @@ size_t Dx12Decoder::Decode_ID3D12SharingContract_EndCapturableWork(format::Handl
     Decoded_GUID guid;
     GUID value_guid;
     guid.decoded_value = &value_guid;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &guid);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &guid, arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9261,9 +9494,10 @@ size_t Dx12Decoder::Decode_ID3D12ManualWriteTrackingResource_TrackWrite(format::
 
     UINT Subresource;
     StructPointerDecoder<Decoded_D3D12_RANGE> pWrittenRange;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Subresource);
-    bytes_read += pWrittenRange.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pWrittenRange.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9313,10 +9547,11 @@ size_t Dx12Decoder::Decode_ID3D12InfoQueue_GetMessage(format::HandleId object_id
     StructPointerDecoder<Decoded_D3D12_MESSAGE> pMessage;
     PointerDecoder<SIZE_T> pMessageByteLength;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &MessageIndex);
-    bytes_read += pMessage.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pMessageByteLength.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pMessage.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pMessageByteLength.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -9429,8 +9664,9 @@ size_t Dx12Decoder::Decode_ID3D12InfoQueue_AddStorageFilterEntries(format::Handl
 
     StructPointerDecoder<Decoded_D3D12_INFO_QUEUE_FILTER> pFilter;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pFilter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pFilter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -9448,9 +9684,10 @@ size_t Dx12Decoder::Decode_ID3D12InfoQueue_GetStorageFilter(format::HandleId obj
     StructPointerDecoder<Decoded_D3D12_INFO_QUEUE_FILTER> pFilter;
     PointerDecoder<SIZE_T> pFilterByteLength;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pFilter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pFilterByteLength.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pFilter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pFilterByteLength.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -9513,8 +9750,9 @@ size_t Dx12Decoder::Decode_ID3D12InfoQueue_PushStorageFilter(format::HandleId ob
 
     StructPointerDecoder<Decoded_D3D12_INFO_QUEUE_FILTER> pFilter;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pFilter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pFilter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -9561,8 +9799,9 @@ size_t Dx12Decoder::Decode_ID3D12InfoQueue_AddRetrievalFilterEntries(format::Han
 
     StructPointerDecoder<Decoded_D3D12_INFO_QUEUE_FILTER> pFilter;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pFilter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pFilter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -9580,9 +9819,10 @@ size_t Dx12Decoder::Decode_ID3D12InfoQueue_GetRetrievalFilter(format::HandleId o
     StructPointerDecoder<Decoded_D3D12_INFO_QUEUE_FILTER> pFilter;
     PointerDecoder<SIZE_T> pFilterByteLength;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pFilter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pFilterByteLength.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pFilter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pFilterByteLength.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -9645,8 +9885,9 @@ size_t Dx12Decoder::Decode_ID3D12InfoQueue_PushRetrievalFilter(format::HandleId 
 
     StructPointerDecoder<Decoded_D3D12_INFO_QUEUE_FILTER> pFilter;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pFilter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pFilter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -9696,11 +9937,12 @@ size_t Dx12Decoder::Decode_ID3D12InfoQueue_AddMessage(format::HandleId object_id
     D3D12_MESSAGE_ID ID;
     StringDecoder pDescription;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Category);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Severity);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ID);
-    bytes_read += pDescription.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDescription.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -9718,9 +9960,10 @@ size_t Dx12Decoder::Decode_ID3D12InfoQueue_AddApplicationMessage(format::HandleI
     D3D12_MESSAGE_SEVERITY Severity;
     StringDecoder pDescription;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Severity);
-    bytes_read += pDescription.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDescription.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -9886,11 +10129,12 @@ size_t Dx12Decoder::Decode_ID3D12InfoQueue1_RegisterMessageCallback(format::Hand
     uint64_t pContext;
     PointerDecoder<DWORD> pCallbackCookie;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &CallbackFunc);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &CallbackFilterFlags);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pContext);
-    bytes_read += pCallbackCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pCallbackCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -9929,10 +10173,11 @@ size_t Dx12Decoder::Decode_IDXGIObject_SetPrivateData(format::HandleId object_id
     UINT DataSize;
     PointerDecoder<uint8_t> pData;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Name);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Name, arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DataSize);
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -9952,8 +10197,9 @@ size_t Dx12Decoder::Decode_IDXGIObject_SetPrivateDataInterface(format::HandleId 
     Name.decoded_value = &value_Name;
     format::HandleId pUnknown;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Name);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Name, arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pUnknown);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -9975,10 +10221,11 @@ size_t Dx12Decoder::Decode_IDXGIObject_GetPrivateData(format::HandleId object_id
     PointerDecoder<UINT> pDataSize;
     PointerDecoder<uint8_t> pData;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Name);
-    bytes_read += pDataSize.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Name, arena);
+    bytes_read += pDataSize.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -9998,9 +10245,10 @@ size_t Dx12Decoder::Decode_IDXGIObject_GetParent(format::HandleId object_id, con
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppParent;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppParent.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppParent.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10020,9 +10268,10 @@ size_t Dx12Decoder::Decode_IDXGIDeviceSubObject_GetDevice(format::HandleId objec
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppDevice;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10039,8 +10288,9 @@ size_t Dx12Decoder::Decode_IDXGIResource_GetSharedHandle(format::HandleId object
 
     PointerDecoder<uint64_t, void*> pSharedHandle;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pSharedHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSharedHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10057,8 +10307,9 @@ size_t Dx12Decoder::Decode_IDXGIResource_GetUsage(format::HandleId object_id, co
 
     PointerDecoder<DXGI_USAGE> pUsage;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pUsage.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pUsage.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10093,8 +10344,9 @@ size_t Dx12Decoder::Decode_IDXGIResource_GetEvictionPriority(format::HandleId ob
 
     PointerDecoder<UINT> pEvictionPriority;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pEvictionPriority.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pEvictionPriority.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10149,8 +10401,9 @@ size_t Dx12Decoder::Decode_IDXGISurface_GetDesc(format::HandleId object_id, cons
 
     StructPointerDecoder<Decoded_DXGI_SURFACE_DESC> pDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10168,8 +10421,9 @@ size_t Dx12Decoder::Decode_IDXGISurface_Map(format::HandleId object_id, const Ap
     StructPointerDecoder<Decoded_DXGI_MAPPED_RECT> pLockedRect;
     UINT MapFlags;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pLockedRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pLockedRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &MapFlags);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -10204,9 +10458,10 @@ size_t Dx12Decoder::Decode_IDXGISurface1_GetDC(format::HandleId object_id, const
     BOOL Discard;
     PointerDecoder<uint64_t, void*> phdc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Discard);
-    bytes_read += phdc.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += phdc.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10223,8 +10478,9 @@ size_t Dx12Decoder::Decode_IDXGISurface1_ReleaseDC(format::HandleId object_id, c
 
     StructPointerDecoder<Decoded_tagRECT> pDirtyRect;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDirtyRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDirtyRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10242,9 +10498,10 @@ size_t Dx12Decoder::Decode_IDXGIAdapter_EnumOutputs(format::HandleId object_id, 
     UINT Output;
     HandlePointerDecoder<IDXGIOutput*> ppOutput;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Output);
-    bytes_read += ppOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10261,8 +10518,9 @@ size_t Dx12Decoder::Decode_IDXGIAdapter_GetDesc(format::HandleId object_id, cons
 
     StructPointerDecoder<Decoded_DXGI_ADAPTER_DESC> pDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10282,9 +10540,10 @@ size_t Dx12Decoder::Decode_IDXGIAdapter_CheckInterfaceSupport(format::HandleId o
     InterfaceName.decoded_value = &value_InterfaceName;
     StructPointerDecoder<Decoded_LARGE_INTEGER> pUMDVersion;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &InterfaceName);
-    bytes_read += pUMDVersion.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &InterfaceName, arena);
+    bytes_read += pUMDVersion.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10301,8 +10560,9 @@ size_t Dx12Decoder::Decode_IDXGIOutput_GetDesc(format::HandleId object_id, const
 
     StructPointerDecoder<Decoded_DXGI_OUTPUT_DESC> pDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10322,11 +10582,12 @@ size_t Dx12Decoder::Decode_IDXGIOutput_GetDisplayModeList(format::HandleId objec
     PointerDecoder<UINT> pNumModes;
     StructPointerDecoder<Decoded_DXGI_MODE_DESC> pDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &EnumFormat);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Flags);
-    bytes_read += pNumModes.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pNumModes.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10345,9 +10606,10 @@ size_t Dx12Decoder::Decode_IDXGIOutput_FindClosestMatchingMode(format::HandleId 
     StructPointerDecoder<Decoded_DXGI_MODE_DESC> pClosestMatch;
     format::HandleId pConcernedDevice;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pModeToMatch.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pClosestMatch.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pModeToMatch.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pClosestMatch.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pConcernedDevice);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -10415,8 +10677,9 @@ size_t Dx12Decoder::Decode_IDXGIOutput_GetGammaControlCapabilities(format::Handl
 
     StructPointerDecoder<Decoded_DXGI_GAMMA_CONTROL_CAPABILITIES> pGammaCaps;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pGammaCaps.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pGammaCaps.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10433,8 +10696,9 @@ size_t Dx12Decoder::Decode_IDXGIOutput_SetGammaControl(format::HandleId object_i
 
     StructPointerDecoder<Decoded_DXGI_GAMMA_CONTROL> pArray;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pArray.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pArray.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10451,8 +10715,9 @@ size_t Dx12Decoder::Decode_IDXGIOutput_GetGammaControl(format::HandleId object_i
 
     StructPointerDecoder<Decoded_DXGI_GAMMA_CONTROL> pArray;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pArray.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pArray.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10505,8 +10770,9 @@ size_t Dx12Decoder::Decode_IDXGIOutput_GetFrameStatistics(format::HandleId objec
 
     StructPointerDecoder<Decoded_DXGI_FRAME_STATISTICS> pStats;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pStats.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pStats.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10547,10 +10813,11 @@ size_t Dx12Decoder::Decode_IDXGISwapChain_GetBuffer(format::HandleId object_id, 
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppSurface;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Buffer);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10588,9 +10855,10 @@ size_t Dx12Decoder::Decode_IDXGISwapChain_GetFullscreenState(format::HandleId ob
     PointerDecoder<BOOL> pFullscreen;
     HandlePointerDecoder<IDXGIOutput*> ppTarget;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pFullscreen.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += ppTarget.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pFullscreen.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += ppTarget.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10607,8 +10875,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain_GetDesc(format::HandleId object_id, co
 
     StructPointerDecoder<Decoded_DXGI_SWAP_CHAIN_DESC> pDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10651,8 +10920,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain_ResizeTarget(format::HandleId object_i
 
     StructPointerDecoder<Decoded_DXGI_MODE_DESC> pNewTargetParameters;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pNewTargetParameters.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pNewTargetParameters.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10669,8 +10939,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain_GetContainingOutput(format::HandleId o
 
     HandlePointerDecoder<IDXGIOutput*> ppOutput;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += ppOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10687,8 +10958,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain_GetFrameStatistics(format::HandleId ob
 
     StructPointerDecoder<Decoded_DXGI_FRAME_STATISTICS> pStats;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pStats.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pStats.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10705,8 +10977,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain_GetLastPresentCount(format::HandleId o
 
     PointerDecoder<UINT> pLastPresentCount;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pLastPresentCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pLastPresentCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10724,9 +10997,10 @@ size_t Dx12Decoder::Decode_IDXGIFactory_EnumAdapters(format::HandleId object_id,
     UINT Adapter;
     HandlePointerDecoder<IDXGIAdapter*> ppAdapter;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Adapter);
-    bytes_read += ppAdapter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppAdapter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10763,8 +11037,9 @@ size_t Dx12Decoder::Decode_IDXGIFactory_GetWindowAssociation(format::HandleId ob
 
     PointerDecoder<uint64_t, void*> pWindowHandle;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pWindowHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pWindowHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10783,10 +11058,11 @@ size_t Dx12Decoder::Decode_IDXGIFactory_CreateSwapChain(format::HandleId object_
     StructPointerDecoder<Decoded_DXGI_SWAP_CHAIN_DESC> pDesc;
     HandlePointerDecoder<IDXGISwapChain*> ppSwapChain;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pDevice);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += ppSwapChain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += ppSwapChain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10804,9 +11080,10 @@ size_t Dx12Decoder::Decode_IDXGIFactory_CreateSoftwareAdapter(format::HandleId o
     uint64_t Module;
     HandlePointerDecoder<IDXGIAdapter*> ppAdapter;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Module);
-    bytes_read += ppAdapter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppAdapter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10823,8 +11100,9 @@ size_t Dx12Decoder::Decode_IDXGIDevice_GetAdapter(format::HandleId object_id, co
 
     HandlePointerDecoder<IDXGIAdapter*> pAdapter;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pAdapter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pAdapter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10845,12 +11123,13 @@ size_t Dx12Decoder::Decode_IDXGIDevice_CreateSurface(format::HandleId object_id,
     StructPointerDecoder<Decoded_DXGI_SHARED_RESOURCE> pSharedResource;
     HandlePointerDecoder<IDXGISurface*> ppSurface;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumSurfaces);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Usage);
-    bytes_read += pSharedResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += ppSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSharedResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += ppSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10869,9 +11148,10 @@ size_t Dx12Decoder::Decode_IDXGIDevice_QueryResourceResidency(format::HandleId o
     PointerDecoder<DXGI_RESIDENCY> pResidencyStatus;
     UINT NumResources;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += ppResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pResidencyStatus.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pResidencyStatus.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumResources);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -10907,8 +11187,9 @@ size_t Dx12Decoder::Decode_IDXGIDevice_GetGPUThreadPriority(format::HandleId obj
 
     PointerDecoder<INT> pPriority;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pPriority.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pPriority.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10926,9 +11207,10 @@ size_t Dx12Decoder::Decode_IDXGIFactory1_EnumAdapters1(format::HandleId object_i
     UINT Adapter;
     HandlePointerDecoder<IDXGIAdapter1*> ppAdapter;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Adapter);
-    bytes_read += ppAdapter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppAdapter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10961,8 +11243,9 @@ size_t Dx12Decoder::Decode_IDXGIAdapter1_GetDesc1(format::HandleId object_id, co
 
     StructPointerDecoder<Decoded_DXGI_ADAPTER_DESC1> pDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -10997,8 +11280,9 @@ size_t Dx12Decoder::Decode_IDXGIDevice1_GetMaximumFrameLatency(format::HandleId 
 
     PointerDecoder<UINT> pMaxLatency;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pMaxLatency.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pMaxLatency.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11046,8 +11330,9 @@ size_t Dx12Decoder::Decode_IDXGIOutputDuplication_GetDesc(format::HandleId objec
     size_t bytes_read = 0;
 
     StructPointerDecoder<Decoded_DXGI_OUTDUPL_DESC> pDesc;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11065,10 +11350,11 @@ size_t Dx12Decoder::Decode_IDXGIOutputDuplication_AcquireNextFrame(format::Handl
     StructPointerDecoder<Decoded_DXGI_OUTDUPL_FRAME_INFO> pFrameInfo;
     HandlePointerDecoder<IDXGIResource*> ppDesktopResource;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &TimeoutInMilliseconds);
-    bytes_read += pFrameInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += ppDesktopResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pFrameInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += ppDesktopResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11087,10 +11373,11 @@ size_t Dx12Decoder::Decode_IDXGIOutputDuplication_GetFrameDirtyRects(format::Han
     StructPointerDecoder<Decoded_tagRECT> pDirtyRectsBuffer;
     PointerDecoder<UINT> pDirtyRectsBufferSizeRequired;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DirtyRectsBufferSize);
-    bytes_read += pDirtyRectsBuffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pDirtyRectsBufferSizeRequired.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDirtyRectsBuffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pDirtyRectsBufferSizeRequired.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11109,10 +11396,11 @@ size_t Dx12Decoder::Decode_IDXGIOutputDuplication_GetFrameMoveRects(format::Hand
     StructPointerDecoder<Decoded_DXGI_OUTDUPL_MOVE_RECT> pMoveRectBuffer;
     PointerDecoder<UINT> pMoveRectsBufferSizeRequired;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &MoveRectsBufferSize);
-    bytes_read += pMoveRectBuffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pMoveRectsBufferSizeRequired.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pMoveRectBuffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pMoveRectsBufferSizeRequired.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11132,11 +11420,12 @@ size_t Dx12Decoder::Decode_IDXGIOutputDuplication_GetFramePointerShape(format::H
     PointerDecoder<UINT> pPointerShapeBufferSizeRequired;
     StructPointerDecoder<Decoded_DXGI_OUTDUPL_POINTER_SHAPE_INFO> pPointerShapeInfo;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &PointerShapeBufferSize);
-    bytes_read += pPointerShapeBuffer.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pPointerShapeBufferSizeRequired.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pPointerShapeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pPointerShapeBuffer.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pPointerShapeBufferSizeRequired.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pPointerShapeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11153,8 +11442,9 @@ size_t Dx12Decoder::Decode_IDXGIOutputDuplication_MapDesktopSurface(format::Hand
 
     StructPointerDecoder<Decoded_DXGI_MAPPED_RECT> pLockedRect;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pLockedRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pLockedRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11207,10 +11497,11 @@ size_t Dx12Decoder::Decode_IDXGISurface2_GetResource(format::HandleId object_id,
     HandlePointerDecoder<void*> ppParentResource;
     PointerDecoder<UINT> pSubresourceIndex;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppParentResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pSubresourceIndex.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppParentResource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pSubresourceIndex.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11228,9 +11519,10 @@ size_t Dx12Decoder::Decode_IDXGIResource1_CreateSubresourceSurface(format::Handl
     UINT index;
     HandlePointerDecoder<IDXGISurface2*> ppSurface;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &index);
-    bytes_read += ppSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11250,11 +11542,12 @@ size_t Dx12Decoder::Decode_IDXGIResource1_CreateSharedHandle(format::HandleId ob
     WStringDecoder lpName;
     PointerDecoder<uint64_t, void*> pHandle;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pAttributes.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pAttributes.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &dwAccess);
-    bytes_read += lpName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += lpName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11273,9 +11566,10 @@ size_t Dx12Decoder::Decode_IDXGIDevice2_OfferResources(format::HandleId object_i
     HandlePointerDecoder<IDXGIResource*> ppResources;
     DXGI_OFFER_RESOURCE_PRIORITY Priority;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumResources);
-    bytes_read += ppResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Priority);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -11295,10 +11589,11 @@ size_t Dx12Decoder::Decode_IDXGIDevice2_ReclaimResources(format::HandleId object
     HandlePointerDecoder<IDXGIResource*> ppResources;
     PointerDecoder<BOOL> pDiscarded;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumResources);
-    bytes_read += ppResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pDiscarded.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pDiscarded.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11333,8 +11628,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain1_GetDesc1(format::HandleId object_id, 
 
     StructPointerDecoder<Decoded_DXGI_SWAP_CHAIN_DESC1> pDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11351,8 +11647,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain1_GetFullscreenDesc(format::HandleId ob
 
     StructPointerDecoder<Decoded_DXGI_SWAP_CHAIN_FULLSCREEN_DESC> pDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11369,8 +11666,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain1_GetHwnd(format::HandleId object_id, c
 
     PointerDecoder<uint64_t, void*> pHwnd;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pHwnd.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pHwnd.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11390,9 +11688,10 @@ size_t Dx12Decoder::Decode_IDXGISwapChain1_GetCoreWindow(format::HandleId object
     refiid.decoded_value = &value_refiid;
     HandlePointerDecoder<void*> ppUnk;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &refiid);
-    bytes_read += ppUnk.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &refiid, arena);
+    bytes_read += ppUnk.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11411,10 +11710,11 @@ size_t Dx12Decoder::Decode_IDXGISwapChain1_Present1(format::HandleId object_id, 
     UINT PresentFlags;
     StructPointerDecoder<Decoded_DXGI_PRESENT_PARAMETERS> pPresentParameters;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SyncInterval);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &PresentFlags);
-    bytes_read += pPresentParameters.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pPresentParameters.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11447,8 +11747,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain1_GetRestrictToOutput(format::HandleId 
 
     HandlePointerDecoder<IDXGIOutput*> ppRestrictToOutput;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += ppRestrictToOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppRestrictToOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11465,8 +11766,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain1_SetBackgroundColor(format::HandleId o
 
     StructPointerDecoder<Decoded_D3DCOLORVALUE> pColor;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pColor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pColor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11483,8 +11785,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain1_GetBackgroundColor(format::HandleId o
 
     StructPointerDecoder<Decoded_D3DCOLORVALUE> pColor;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pColor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pColor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11519,8 +11822,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain1_GetRotation(format::HandleId object_i
 
     PointerDecoder<DXGI_MODE_ROTATION> pRotation;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pRotation.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRotation.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11558,13 +11862,14 @@ size_t Dx12Decoder::Decode_IDXGIFactory2_CreateSwapChainForHwnd(format::HandleId
     format::HandleId pRestrictToOutput;
     HandlePointerDecoder<IDXGISwapChain1*> ppSwapChain;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pDevice);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &hWnd);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pFullscreenDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pFullscreenDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pRestrictToOutput);
-    bytes_read += ppSwapChain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppSwapChain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11585,12 +11890,13 @@ size_t Dx12Decoder::Decode_IDXGIFactory2_CreateSwapChainForCoreWindow(format::Ha
     format::HandleId pRestrictToOutput;
     HandlePointerDecoder<IDXGISwapChain1*> ppSwapChain;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pDevice);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pWindow);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pRestrictToOutput);
-    bytes_read += ppSwapChain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppSwapChain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11608,9 +11914,10 @@ size_t Dx12Decoder::Decode_IDXGIFactory2_GetSharedResourceAdapterLuid(format::Ha
     uint64_t hResource;
     StructPointerDecoder<Decoded_LUID> pLuid;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &hResource);
-    bytes_read += pLuid.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pLuid.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11629,10 +11936,11 @@ size_t Dx12Decoder::Decode_IDXGIFactory2_RegisterStereoStatusWindow(format::Hand
     UINT wMsg;
     PointerDecoder<DWORD> pdwCookie;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &WindowHandle);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &wMsg);
-    bytes_read += pdwCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pdwCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11650,9 +11958,10 @@ size_t Dx12Decoder::Decode_IDXGIFactory2_RegisterStereoStatusEvent(format::Handl
     uint64_t hEvent;
     PointerDecoder<DWORD> pdwCookie;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &hEvent);
-    bytes_read += pdwCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pdwCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11687,10 +11996,11 @@ size_t Dx12Decoder::Decode_IDXGIFactory2_RegisterOcclusionStatusWindow(format::H
     UINT wMsg;
     PointerDecoder<DWORD> pdwCookie;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &WindowHandle);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &wMsg);
-    bytes_read += pdwCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pdwCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11708,9 +12018,10 @@ size_t Dx12Decoder::Decode_IDXGIFactory2_RegisterOcclusionStatusEvent(format::Ha
     uint64_t hEvent;
     PointerDecoder<DWORD> pdwCookie;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &hEvent);
-    bytes_read += pdwCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pdwCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11746,11 +12057,12 @@ size_t Dx12Decoder::Decode_IDXGIFactory2_CreateSwapChainForComposition(format::H
     format::HandleId pRestrictToOutput;
     HandlePointerDecoder<IDXGISwapChain1*> ppSwapChain;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pDevice);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pRestrictToOutput);
-    bytes_read += ppSwapChain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppSwapChain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11767,8 +12079,9 @@ size_t Dx12Decoder::Decode_IDXGIAdapter2_GetDesc2(format::HandleId object_id, co
 
     StructPointerDecoder<Decoded_DXGI_ADAPTER_DESC2> pDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11788,11 +12101,12 @@ size_t Dx12Decoder::Decode_IDXGIOutput1_GetDisplayModeList1(format::HandleId obj
     PointerDecoder<UINT> pNumModes;
     StructPointerDecoder<Decoded_DXGI_MODE_DESC1> pDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &EnumFormat);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Flags);
-    bytes_read += pNumModes.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pNumModes.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11811,9 +12125,10 @@ size_t Dx12Decoder::Decode_IDXGIOutput1_FindClosestMatchingMode1(format::HandleI
     StructPointerDecoder<Decoded_DXGI_MODE_DESC1> pClosestMatch;
     format::HandleId pConcernedDevice;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pModeToMatch.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pClosestMatch.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pModeToMatch.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pClosestMatch.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pConcernedDevice);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -11850,9 +12165,10 @@ size_t Dx12Decoder::Decode_IDXGIOutput1_DuplicateOutput(format::HandleId object_
     format::HandleId pDevice;
     HandlePointerDecoder<IDXGIOutputDuplication*> ppOutputDuplication;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pDevice);
-    bytes_read += ppOutputDuplication.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppOutputDuplication.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11904,9 +12220,10 @@ size_t Dx12Decoder::Decode_IDXGISwapChain2_GetSourceSize(format::HandleId object
     PointerDecoder<UINT> pWidth;
     PointerDecoder<UINT> pHeight;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pWidth.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pHeight.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pWidth.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pHeight.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11941,8 +12258,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain2_GetMaximumFrameLatency(format::Handle
 
     PointerDecoder<UINT> pMaxLatency;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pMaxLatency.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pMaxLatency.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11975,8 +12293,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain2_SetMatrixTransform(format::HandleId o
 
     StructPointerDecoder<Decoded_DXGI_MATRIX_3X2_F> pMatrix;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pMatrix.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pMatrix.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -11993,8 +12312,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChain2_GetMatrixTransform(format::HandleId o
 
     StructPointerDecoder<Decoded_DXGI_MATRIX_3X2_F> pMatrix;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pMatrix.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pMatrix.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12065,8 +12385,9 @@ size_t Dx12Decoder::Decode_IDXGIDecodeSwapChain_SetSourceRect(format::HandleId o
 
     StructPointerDecoder<Decoded_tagRECT> pRect;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12083,8 +12404,9 @@ size_t Dx12Decoder::Decode_IDXGIDecodeSwapChain_SetTargetRect(format::HandleId o
 
     StructPointerDecoder<Decoded_tagRECT> pRect;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12121,8 +12443,9 @@ size_t Dx12Decoder::Decode_IDXGIDecodeSwapChain_GetSourceRect(format::HandleId o
 
     StructPointerDecoder<Decoded_tagRECT> pRect;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12139,8 +12462,9 @@ size_t Dx12Decoder::Decode_IDXGIDecodeSwapChain_GetTargetRect(format::HandleId o
 
     StructPointerDecoder<Decoded_tagRECT> pRect;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pRect.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12158,9 +12482,10 @@ size_t Dx12Decoder::Decode_IDXGIDecodeSwapChain_GetDestSize(format::HandleId obj
     PointerDecoder<UINT> pWidth;
     PointerDecoder<UINT> pHeight;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pWidth.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pHeight.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pWidth.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pHeight.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12215,12 +12540,13 @@ size_t Dx12Decoder::Decode_IDXGIFactoryMedia_CreateSwapChainForCompositionSurfac
     format::HandleId pRestrictToOutput;
     HandlePointerDecoder<IDXGISwapChain1*> ppSwapChain;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pDevice);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &hSurface);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pRestrictToOutput);
-    bytes_read += ppSwapChain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppSwapChain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12242,13 +12568,14 @@ size_t Dx12Decoder::Decode_IDXGIFactoryMedia_CreateDecodeSwapChainForComposition
     format::HandleId pRestrictToOutput;
     HandlePointerDecoder<IDXGIDecodeSwapChain*> ppSwapChain;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pDevice);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &hSurface);
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pYuvDecodeBuffers);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pRestrictToOutput);
-    bytes_read += ppSwapChain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppSwapChain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12265,8 +12592,9 @@ size_t Dx12Decoder::Decode_IDXGISwapChainMedia_GetFrameStatisticsMedia(format::H
 
     StructPointerDecoder<Decoded_DXGI_FRAME_STATISTICS_MEDIA> pStats;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pStats.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pStats.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12303,10 +12631,11 @@ size_t Dx12Decoder::Decode_IDXGISwapChainMedia_CheckPresentDurationSupport(forma
     PointerDecoder<UINT> pClosestSmallerPresentDuration;
     PointerDecoder<UINT> pClosestLargerPresentDuration;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DesiredPresentDuration);
-    bytes_read += pClosestSmallerPresentDuration.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pClosestLargerPresentDuration.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pClosestSmallerPresentDuration.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pClosestLargerPresentDuration.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12325,10 +12654,11 @@ size_t Dx12Decoder::Decode_IDXGIOutput3_CheckOverlaySupport(format::HandleId obj
     format::HandleId pConcernedDevice;
     PointerDecoder<UINT> pFlags;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &EnumFormat);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pConcernedDevice);
-    bytes_read += pFlags.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pFlags.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12362,9 +12692,10 @@ size_t Dx12Decoder::Decode_IDXGISwapChain3_CheckColorSpaceSupport(format::Handle
     DXGI_COLOR_SPACE_TYPE ColorSpace;
     PointerDecoder<UINT> pColorSpaceSupport;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ColorSpace);
-    bytes_read += pColorSpaceSupport.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pColorSpaceSupport.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12405,14 +12736,15 @@ size_t Dx12Decoder::Decode_IDXGISwapChain3_ResizeBuffers1(format::HandleId objec
     PointerDecoder<UINT> pCreationNodeMask;
     HandlePointerDecoder<IUnknown*> ppPresentQueue;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &BufferCount);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Width);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Height);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Format);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SwapChainFlags);
-    bytes_read += pCreationNodeMask.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += ppPresentQueue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pCreationNodeMask.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += ppPresentQueue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12432,11 +12764,12 @@ size_t Dx12Decoder::Decode_IDXGIOutput4_CheckOverlayColorSpaceSupport(format::Ha
     format::HandleId pConcernedDevice;
     PointerDecoder<UINT> pFlags;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Format);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &ColorSpace);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pConcernedDevice);
-    bytes_read += pFlags.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pFlags.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12459,10 +12792,11 @@ size_t Dx12Decoder::Decode_IDXGIFactory4_EnumAdapterByLuid(format::HandleId obje
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvAdapter;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &AdapterLuid);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvAdapter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &AdapterLuid, arena);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvAdapter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12482,9 +12816,10 @@ size_t Dx12Decoder::Decode_IDXGIFactory4_EnumWarpAdapter(format::HandleId object
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvAdapter;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvAdapter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvAdapter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12502,9 +12837,10 @@ size_t Dx12Decoder::Decode_IDXGIAdapter3_RegisterHardwareContentProtectionTeardo
     uint64_t hEvent;
     PointerDecoder<DWORD> pdwCookie;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &hEvent);
-    bytes_read += pdwCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pdwCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12539,10 +12875,11 @@ size_t Dx12Decoder::Decode_IDXGIAdapter3_QueryVideoMemoryInfo(format::HandleId o
     DXGI_MEMORY_SEGMENT_GROUP MemorySegmentGroup;
     StructPointerDecoder<Decoded_DXGI_QUERY_VIDEO_MEMORY_INFO> pVideoMemoryInfo;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NodeIndex);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &MemorySegmentGroup);
-    bytes_read += pVideoMemoryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pVideoMemoryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12582,9 +12919,10 @@ size_t Dx12Decoder::Decode_IDXGIAdapter3_RegisterVideoMemoryBudgetChangeNotifica
     uint64_t hEvent;
     PointerDecoder<DWORD> pdwCookie;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &hEvent);
-    bytes_read += pdwCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pdwCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12621,12 +12959,13 @@ size_t Dx12Decoder::Decode_IDXGIOutput5_DuplicateOutput1(format::HandleId object
     PointerDecoder<DXGI_FORMAT> pSupportedFormats;
     HandlePointerDecoder<IDXGIOutputDuplication*> ppOutputDuplication;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pDevice);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Flags);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SupportedFormatsCount);
-    bytes_read += pSupportedFormats.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += ppOutputDuplication.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pSupportedFormats.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += ppOutputDuplication.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12645,10 +12984,11 @@ size_t Dx12Decoder::Decode_IDXGISwapChain4_SetHDRMetaData(format::HandleId objec
     UINT Size;
     PointerDecoder<uint8_t> pMetaData;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Type);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Size);
-    bytes_read += pMetaData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pMetaData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12668,9 +13008,10 @@ size_t Dx12Decoder::Decode_IDXGIDevice4_OfferResources1(format::HandleId object_
     DXGI_OFFER_RESOURCE_PRIORITY Priority;
     UINT Flags;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumResources);
-    bytes_read += ppResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Priority);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Flags);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
@@ -12691,10 +13032,11 @@ size_t Dx12Decoder::Decode_IDXGIDevice4_ReclaimResources1(format::HandleId objec
     HandlePointerDecoder<IDXGIResource*> ppResources;
     PointerDecoder<DXGI_RECLAIM_RESOURCE_RESULTS> pResults;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &NumResources);
-    bytes_read += ppResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pResults.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ppResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pResults.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12711,8 +13053,9 @@ size_t Dx12Decoder::Decode_IDXGIAdapter4_GetDesc3(format::HandleId object_id, co
 
     StructPointerDecoder<Decoded_DXGI_ADAPTER_DESC3> pDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12729,8 +13072,9 @@ size_t Dx12Decoder::Decode_IDXGIOutput6_GetDesc1(format::HandleId object_id, con
 
     StructPointerDecoder<Decoded_DXGI_OUTPUT_DESC1> pDesc;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDesc.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12747,8 +13091,9 @@ size_t Dx12Decoder::Decode_IDXGIOutput6_CheckHardwareCompositionSupport(format::
 
     PointerDecoder<UINT> pFlags;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += pFlags.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pFlags.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12770,11 +13115,12 @@ size_t Dx12Decoder::Decode_IDXGIFactory6_EnumAdapterByGpuPreference(format::Hand
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvAdapter;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &Adapter);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &GpuPreference);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvAdapter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvAdapter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12792,9 +13138,10 @@ size_t Dx12Decoder::Decode_IDXGIFactory7_RegisterAdaptersChangedEvent(format::Ha
     uint64_t hEvent;
     PointerDecoder<DWORD> pdwCookie;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &hEvent);
-    bytes_read += pdwCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pdwCookie.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -12832,9 +13179,10 @@ size_t Dx12Decoder::Decode_IUnknown_QueryInterface(format::HandleId object_id, c
     riid.decoded_value = &value_riid;
     HandlePointerDecoder<void*> ppvObject;
     HRESULT return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid);
-    bytes_read += ppvObject.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &riid, arena);
+    bytes_read += ppvObject.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())

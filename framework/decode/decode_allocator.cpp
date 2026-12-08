@@ -53,6 +53,12 @@ void DecodeAllocator::TurnOnEndCanClear()
     instance_->end_can_clear_ = true;
 }
 
+util::MonotonicAllocator& DecodeAllocator::GetBlockArena()
+{
+    assert((instance_ != nullptr) && instance_->can_allocate_);
+    return instance_->allocator_;
+}
+
 void DecodeAllocator::TurnOffEndCanClear()
 {
     instance_->end_can_clear_ = false;

@@ -82,7 +82,7 @@ class VulkanStructDecodersBodyGenerator(
 
     def write_base_out_struct_decoder(self):
         body = '\n'
-        body += 'size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkBaseOutStructure* wrapper)\n'
+        body += 'size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkBaseOutStructure* wrapper, util::MonotonicAllocator& arena)\n'
         body += '{\n'
         body += '    assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));\n'
         body += '\n'
@@ -90,7 +90,7 @@ class VulkanStructDecodersBodyGenerator(
         body += '    VkBaseOutStructure* value      = wrapper->decoded_value;\n'
         body += '\n'
         body += '    bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->sType));\n'
-        body += '    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext));\n'
+        body += '    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext), arena);\n'
         body += '    value->pNext = wrapper->pNext ? reinterpret_cast<VkBaseOutStructure*>(wrapper->pNext->GetPointer()) : nullptr;\n'
         body += '\n'
         body += '    return bytes_read;\n'

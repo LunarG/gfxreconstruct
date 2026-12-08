@@ -118,6 +118,8 @@ class VulkanDecoderBodyGenerator(VulkanBaseGenerator, KhronosDecoderBodyGenerato
         if len(values) > 0 or (return_type and return_type != 'void'):
             arg_names.append('args')
 
+        declarations_end = len(main_body)
+
         # Blank line after declarations.
         if values or return_type:
             main_body += '\n'
@@ -139,6 +141,8 @@ class VulkanDecoderBodyGenerator(VulkanBaseGenerator, KhronosDecoderBodyGenerato
             preamble, main_body, epilogue = KhronosDecoderBodyGenerator.make_decode_invocation(
                 self, ValueInfo('args.result', return_type, return_type, prefix=prefix), preamble, main_body, epilogue
             )
+
+        main_body = self.declare_arena(main_body, declarations_end)
 
         # Blank line after Decode() method invocations.
         if values or return_type:

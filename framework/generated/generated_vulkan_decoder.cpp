@@ -59,10 +59,11 @@ size_t VulkanDecoder::Decode_vkCreateInstance(const ApiCallInfo& call_info, cons
     size_t bytes_read = 0;
 
     args::CreateInstance args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pInstance.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pInstance.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -78,9 +79,10 @@ size_t VulkanDecoder::Decode_vkDestroyInstance(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::DestroyInstance args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -95,10 +97,11 @@ size_t VulkanDecoder::Decode_vkEnumeratePhysicalDevices(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::EnumeratePhysicalDevices args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pPhysicalDeviceCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPhysicalDevices.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPhysicalDeviceCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPhysicalDevices.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -114,9 +117,10 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceFeatures(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceFeatures args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pFeatures.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pFeatures.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -131,10 +135,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceFormatProperties(const ApiCallIn
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceFormatProperties args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.format);
-    bytes_read += args.pFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -149,6 +154,7 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceImageFormatProperties(const ApiC
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceImageFormatProperties args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.format);
@@ -156,7 +162,7 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceImageFormatProperties(const ApiC
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.tiling);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.usage);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.flags);
-    bytes_read += args.pImageFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pImageFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -172,9 +178,10 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceProperties(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceProperties args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -189,10 +196,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceQueueFamilyProperties(const ApiC
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceQueueFamilyProperties args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pQueueFamilyPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pQueueFamilyProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pQueueFamilyPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pQueueFamilyProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -207,9 +215,10 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceMemoryProperties(const ApiCallIn
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceMemoryProperties args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pMemoryProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -224,11 +233,12 @@ size_t VulkanDecoder::Decode_vkCreateDevice(const ApiCallInfo& call_info, const 
     size_t bytes_read = 0;
 
     args::CreateDevice args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -244,9 +254,10 @@ size_t VulkanDecoder::Decode_vkDestroyDevice(const ApiCallInfo& call_info, const
     size_t bytes_read = 0;
 
     args::DestroyDevice args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -261,11 +272,12 @@ size_t VulkanDecoder::Decode_vkGetDeviceQueue(const ApiCallInfo& call_info, cons
     size_t bytes_read = 0;
 
     args::GetDeviceQueue args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queueFamilyIndex);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queueIndex);
-    bytes_read += args.pQueue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pQueue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -280,10 +292,11 @@ size_t VulkanDecoder::Decode_vkQueueSubmit(const ApiCallInfo& call_info, const u
     size_t bytes_read = 0;
 
     args::QueueSubmit args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queue);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.submitCount);
-    bytes_read += args.pSubmits.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSubmits.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.fence);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
@@ -334,11 +347,12 @@ size_t VulkanDecoder::Decode_vkAllocateMemory(const ApiCallInfo& call_info, cons
     size_t bytes_read = 0;
 
     args::AllocateMemory args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pAllocateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemory.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemory.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -354,10 +368,11 @@ size_t VulkanDecoder::Decode_vkFreeMemory(const ApiCallInfo& call_info, const ui
     size_t bytes_read = 0;
 
     args::FreeMemory args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.memory);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -372,13 +387,14 @@ size_t VulkanDecoder::Decode_vkMapMemory(const ApiCallInfo& call_info, const uin
     size_t bytes_read = 0;
 
     args::MapMemory args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.memory);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.offset);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.size);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.flags);
-    bytes_read += args.ppData.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.ppData.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -411,10 +427,11 @@ size_t VulkanDecoder::Decode_vkFlushMappedMemoryRanges(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::FlushMappedMemoryRanges args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.memoryRangeCount);
-    bytes_read += args.pMemoryRanges.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryRanges.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -430,10 +447,11 @@ size_t VulkanDecoder::Decode_vkInvalidateMappedMemoryRanges(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::InvalidateMappedMemoryRanges args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.memoryRangeCount);
-    bytes_read += args.pMemoryRanges.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryRanges.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -449,10 +467,11 @@ size_t VulkanDecoder::Decode_vkGetDeviceMemoryCommitment(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::GetDeviceMemoryCommitment args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.memory);
-    bytes_read += args.pCommittedMemoryInBytes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCommittedMemoryInBytes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -507,10 +526,11 @@ size_t VulkanDecoder::Decode_vkGetBufferMemoryRequirements(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::GetBufferMemoryRequirements args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.buffer);
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -525,10 +545,11 @@ size_t VulkanDecoder::Decode_vkGetImageMemoryRequirements(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::GetImageMemoryRequirements args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.image);
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -543,11 +564,12 @@ size_t VulkanDecoder::Decode_vkGetImageSparseMemoryRequirements(const ApiCallInf
     size_t bytes_read = 0;
 
     args::GetImageSparseMemoryRequirements args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.image);
-    bytes_read += args.pSparseMemoryRequirementCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSparseMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSparseMemoryRequirementCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSparseMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -562,6 +584,7 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceSparseImageFormatProperties(cons
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceSparseImageFormatProperties args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.format);
@@ -569,8 +592,8 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceSparseImageFormatProperties(cons
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.samples);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.usage);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.tiling);
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -585,10 +608,11 @@ size_t VulkanDecoder::Decode_vkQueueBindSparse(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::QueueBindSparse args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queue);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindInfoCount);
-    bytes_read += args.pBindInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.fence);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
@@ -605,11 +629,12 @@ size_t VulkanDecoder::Decode_vkCreateFence(const ApiCallInfo& call_info, const u
     size_t bytes_read = 0;
 
     args::CreateFence args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pFence.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pFence.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -625,10 +650,11 @@ size_t VulkanDecoder::Decode_vkDestroyFence(const ApiCallInfo& call_info, const 
     size_t bytes_read = 0;
 
     args::DestroyFence args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.fence);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -643,10 +669,11 @@ size_t VulkanDecoder::Decode_vkResetFences(const ApiCallInfo& call_info, const u
     size_t bytes_read = 0;
 
     args::ResetFences args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.fenceCount);
-    bytes_read += args.pFences.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pFences.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -680,10 +707,11 @@ size_t VulkanDecoder::Decode_vkWaitForFences(const ApiCallInfo& call_info, const
     size_t bytes_read = 0;
 
     args::WaitForFences args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.fenceCount);
-    bytes_read += args.pFences.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pFences.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.waitAll);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.timeout);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
@@ -701,11 +729,12 @@ size_t VulkanDecoder::Decode_vkCreateSemaphore(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::CreateSemaphore args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSemaphore.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSemaphore.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -721,10 +750,11 @@ size_t VulkanDecoder::Decode_vkDestroySemaphore(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::DestroySemaphore args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.semaphore);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -739,11 +769,12 @@ size_t VulkanDecoder::Decode_vkCreateQueryPool(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::CreateQueryPool args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pQueryPool.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pQueryPool.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -759,10 +790,11 @@ size_t VulkanDecoder::Decode_vkDestroyQueryPool(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::DestroyQueryPool args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queryPool);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -777,13 +809,14 @@ size_t VulkanDecoder::Decode_vkGetQueryPoolResults(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::GetQueryPoolResults args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queryPool);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstQuery);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queryCount);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dataSize);
-    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.stride);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.flags);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
@@ -801,11 +834,12 @@ size_t VulkanDecoder::Decode_vkCreateBuffer(const ApiCallInfo& call_info, const 
     size_t bytes_read = 0;
 
     args::CreateBuffer args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pBuffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pBuffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -821,10 +855,11 @@ size_t VulkanDecoder::Decode_vkDestroyBuffer(const ApiCallInfo& call_info, const
     size_t bytes_read = 0;
 
     args::DestroyBuffer args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.buffer);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -839,11 +874,12 @@ size_t VulkanDecoder::Decode_vkCreateImage(const ApiCallInfo& call_info, const u
     size_t bytes_read = 0;
 
     args::CreateImage args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pImage.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pImage.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -859,10 +895,11 @@ size_t VulkanDecoder::Decode_vkDestroyImage(const ApiCallInfo& call_info, const 
     size_t bytes_read = 0;
 
     args::DestroyImage args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.image);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -877,11 +914,12 @@ size_t VulkanDecoder::Decode_vkGetImageSubresourceLayout(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::GetImageSubresourceLayout args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.image);
-    bytes_read += args.pSubresource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSubresource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -896,11 +934,12 @@ size_t VulkanDecoder::Decode_vkCreateImageView(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::CreateImageView args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pView.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pView.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -916,10 +955,11 @@ size_t VulkanDecoder::Decode_vkDestroyImageView(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::DestroyImageView args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.imageView);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -934,11 +974,12 @@ size_t VulkanDecoder::Decode_vkCreateCommandPool(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CreateCommandPool args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCommandPool.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCommandPool.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -954,10 +995,11 @@ size_t VulkanDecoder::Decode_vkDestroyCommandPool(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::DestroyCommandPool args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandPool);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -991,10 +1033,11 @@ size_t VulkanDecoder::Decode_vkAllocateCommandBuffers(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::AllocateCommandBuffers args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pAllocateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCommandBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCommandBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1010,11 +1053,12 @@ size_t VulkanDecoder::Decode_vkFreeCommandBuffers(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::FreeCommandBuffers args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandPool);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBufferCount);
-    bytes_read += args.pCommandBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCommandBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1029,9 +1073,10 @@ size_t VulkanDecoder::Decode_vkBeginCommandBuffer(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::BeginCommandBuffer args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1082,12 +1127,13 @@ size_t VulkanDecoder::Decode_vkCmdCopyBuffer(const ApiCallInfo& call_info, const
     size_t bytes_read = 0;
 
     args::CmdCopyBuffer args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.srcBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.regionCount);
-    bytes_read += args.pRegions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRegions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1102,6 +1148,7 @@ size_t VulkanDecoder::Decode_vkCmdCopyImage(const ApiCallInfo& call_info, const 
     size_t bytes_read = 0;
 
     args::CmdCopyImage args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.srcImage);
@@ -1109,7 +1156,7 @@ size_t VulkanDecoder::Decode_vkCmdCopyImage(const ApiCallInfo& call_info, const 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstImage);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstImageLayout);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.regionCount);
-    bytes_read += args.pRegions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRegions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1124,13 +1171,14 @@ size_t VulkanDecoder::Decode_vkCmdCopyBufferToImage(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CmdCopyBufferToImage args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.srcBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstImage);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstImageLayout);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.regionCount);
-    bytes_read += args.pRegions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRegions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1145,13 +1193,14 @@ size_t VulkanDecoder::Decode_vkCmdCopyImageToBuffer(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CmdCopyImageToBuffer args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.srcImage);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.srcImageLayout);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.regionCount);
-    bytes_read += args.pRegions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRegions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1166,12 +1215,13 @@ size_t VulkanDecoder::Decode_vkCmdUpdateBuffer(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::CmdUpdateBuffer args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstBuffer);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstOffset);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dataSize);
-    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1206,17 +1256,18 @@ size_t VulkanDecoder::Decode_vkCmdPipelineBarrier(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::CmdPipelineBarrier args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.srcStageMask);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstStageMask);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dependencyFlags);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.memoryBarrierCount);
-    bytes_read += args.pMemoryBarriers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryBarriers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bufferMemoryBarrierCount);
-    bytes_read += args.pBufferMemoryBarriers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBufferMemoryBarriers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.imageMemoryBarrierCount);
-    bytes_read += args.pImageMemoryBarriers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pImageMemoryBarriers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1329,10 +1380,11 @@ size_t VulkanDecoder::Decode_vkCmdExecuteCommands(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::CmdExecuteCommands args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBufferCount);
-    bytes_read += args.pCommandBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCommandBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1347,11 +1399,12 @@ size_t VulkanDecoder::Decode_vkCreateEvent(const ApiCallInfo& call_info, const u
     size_t bytes_read = 0;
 
     args::CreateEvent args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pEvent.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pEvent.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1367,10 +1420,11 @@ size_t VulkanDecoder::Decode_vkDestroyEvent(const ApiCallInfo& call_info, const 
     size_t bytes_read = 0;
 
     args::DestroyEvent args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.event);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1439,11 +1493,12 @@ size_t VulkanDecoder::Decode_vkCreateBufferView(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::CreateBufferView args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pView.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pView.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1459,10 +1514,11 @@ size_t VulkanDecoder::Decode_vkDestroyBufferView(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::DestroyBufferView args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bufferView);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1477,11 +1533,12 @@ size_t VulkanDecoder::Decode_vkCreateShaderModule(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::CreateShaderModule args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pShaderModule.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pShaderModule.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1497,10 +1554,11 @@ size_t VulkanDecoder::Decode_vkDestroyShaderModule(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::DestroyShaderModule args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.shaderModule);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1515,11 +1573,12 @@ size_t VulkanDecoder::Decode_vkCreatePipelineCache(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CreatePipelineCache args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPipelineCache.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPipelineCache.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1535,10 +1594,11 @@ size_t VulkanDecoder::Decode_vkDestroyPipelineCache(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::DestroyPipelineCache args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipelineCache);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1553,11 +1613,12 @@ size_t VulkanDecoder::Decode_vkGetPipelineCacheData(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::GetPipelineCacheData args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipelineCache);
-    bytes_read += args.pDataSize.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDataSize.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1573,11 +1634,12 @@ size_t VulkanDecoder::Decode_vkMergePipelineCaches(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::MergePipelineCaches args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstCache);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.srcCacheCount);
-    bytes_read += args.pSrcCaches.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSrcCaches.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1593,13 +1655,14 @@ size_t VulkanDecoder::Decode_vkCreateComputePipelines(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::CreateComputePipelines args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipelineCache);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.createInfoCount);
-    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPipelines.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPipelines.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1615,10 +1678,11 @@ size_t VulkanDecoder::Decode_vkDestroyPipeline(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::DestroyPipeline args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipeline);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1633,11 +1697,12 @@ size_t VulkanDecoder::Decode_vkCreatePipelineLayout(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CreatePipelineLayout args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPipelineLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPipelineLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1653,10 +1718,11 @@ size_t VulkanDecoder::Decode_vkDestroyPipelineLayout(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::DestroyPipelineLayout args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipelineLayout);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1671,11 +1737,12 @@ size_t VulkanDecoder::Decode_vkCreateSampler(const ApiCallInfo& call_info, const
     size_t bytes_read = 0;
 
     args::CreateSampler args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSampler.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSampler.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1691,10 +1758,11 @@ size_t VulkanDecoder::Decode_vkDestroySampler(const ApiCallInfo& call_info, cons
     size_t bytes_read = 0;
 
     args::DestroySampler args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.sampler);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1709,11 +1777,12 @@ size_t VulkanDecoder::Decode_vkCreateDescriptorSetLayout(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::CreateDescriptorSetLayout args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSetLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSetLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1729,10 +1798,11 @@ size_t VulkanDecoder::Decode_vkDestroyDescriptorSetLayout(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::DestroyDescriptorSetLayout args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorSetLayout);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1747,11 +1817,12 @@ size_t VulkanDecoder::Decode_vkCreateDescriptorPool(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CreateDescriptorPool args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pDescriptorPool.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pDescriptorPool.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1767,10 +1838,11 @@ size_t VulkanDecoder::Decode_vkDestroyDescriptorPool(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::DestroyDescriptorPool args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorPool);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1804,10 +1876,11 @@ size_t VulkanDecoder::Decode_vkAllocateDescriptorSets(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::AllocateDescriptorSets args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pAllocateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pDescriptorSets.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pDescriptorSets.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1823,11 +1896,12 @@ size_t VulkanDecoder::Decode_vkFreeDescriptorSets(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::FreeDescriptorSets args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorPool);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorSetCount);
-    bytes_read += args.pDescriptorSets.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDescriptorSets.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -1843,12 +1917,13 @@ size_t VulkanDecoder::Decode_vkUpdateDescriptorSets(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::UpdateDescriptorSets args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorWriteCount);
-    bytes_read += args.pDescriptorWrites.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDescriptorWrites.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorCopyCount);
-    bytes_read += args.pDescriptorCopies.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDescriptorCopies.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1881,15 +1956,16 @@ size_t VulkanDecoder::Decode_vkCmdBindDescriptorSets(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::CmdBindDescriptorSets args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipelineBindPoint);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.layout);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstSet);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorSetCount);
-    bytes_read += args.pDescriptorSets.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDescriptorSets.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dynamicOffsetCount);
-    bytes_read += args.pDynamicOffsets.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDynamicOffsets.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1904,13 +1980,14 @@ size_t VulkanDecoder::Decode_vkCmdClearColorImage(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::CmdClearColorImage args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.image);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.imageLayout);
-    bytes_read += args.pColor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pColor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.rangeCount);
-    bytes_read += args.pRanges.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRanges.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -1998,18 +2075,19 @@ size_t VulkanDecoder::Decode_vkCmdWaitEvents(const ApiCallInfo& call_info, const
     size_t bytes_read = 0;
 
     args::CmdWaitEvents args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.eventCount);
-    bytes_read += args.pEvents.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pEvents.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.srcStageMask);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstStageMask);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.memoryBarrierCount);
-    bytes_read += args.pMemoryBarriers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryBarriers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bufferMemoryBarrierCount);
-    bytes_read += args.pBufferMemoryBarriers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBufferMemoryBarriers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.imageMemoryBarrierCount);
-    bytes_read += args.pImageMemoryBarriers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pImageMemoryBarriers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2024,13 +2102,14 @@ size_t VulkanDecoder::Decode_vkCmdPushConstants(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::CmdPushConstants args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.layout);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.stageFlags);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.offset);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.size);
-    bytes_read += args.pValues.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pValues.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2045,13 +2124,14 @@ size_t VulkanDecoder::Decode_vkCreateGraphicsPipelines(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CreateGraphicsPipelines args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipelineCache);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.createInfoCount);
-    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPipelines.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPipelines.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -2067,11 +2147,12 @@ size_t VulkanDecoder::Decode_vkCreateFramebuffer(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CreateFramebuffer args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pFramebuffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pFramebuffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -2087,10 +2168,11 @@ size_t VulkanDecoder::Decode_vkDestroyFramebuffer(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::DestroyFramebuffer args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.framebuffer);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2105,11 +2187,12 @@ size_t VulkanDecoder::Decode_vkCreateRenderPass(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::CreateRenderPass args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pRenderPass.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pRenderPass.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -2125,10 +2208,11 @@ size_t VulkanDecoder::Decode_vkDestroyRenderPass(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::DestroyRenderPass args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.renderPass);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2143,10 +2227,11 @@ size_t VulkanDecoder::Decode_vkGetRenderAreaGranularity(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::GetRenderAreaGranularity args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.renderPass);
-    bytes_read += args.pGranularity.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGranularity.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2161,11 +2246,12 @@ size_t VulkanDecoder::Decode_vkCmdSetViewport(const ApiCallInfo& call_info, cons
     size_t bytes_read = 0;
 
     args::CmdSetViewport args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstViewport);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.viewportCount);
-    bytes_read += args.pViewports.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pViewports.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2180,11 +2266,12 @@ size_t VulkanDecoder::Decode_vkCmdSetScissor(const ApiCallInfo& call_info, const
     size_t bytes_read = 0;
 
     args::CmdSetScissor args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstScissor);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.scissorCount);
-    bytes_read += args.pScissors.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pScissors.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2235,9 +2322,10 @@ size_t VulkanDecoder::Decode_vkCmdSetBlendConstants(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CmdSetBlendConstants args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.blendConstants.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.blendConstants.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2343,12 +2431,13 @@ size_t VulkanDecoder::Decode_vkCmdBindVertexBuffers(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CmdBindVertexBuffers args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstBinding);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindingCount);
-    bytes_read += args.pBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pOffsets.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pOffsets.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2444,6 +2533,7 @@ size_t VulkanDecoder::Decode_vkCmdBlitImage(const ApiCallInfo& call_info, const 
     size_t bytes_read = 0;
 
     args::CmdBlitImage args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.srcImage);
@@ -2451,7 +2541,7 @@ size_t VulkanDecoder::Decode_vkCmdBlitImage(const ApiCallInfo& call_info, const 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstImage);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstImageLayout);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.regionCount);
-    bytes_read += args.pRegions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRegions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.filter);
 
     for (auto consumer : GetConsumers())
@@ -2467,13 +2557,14 @@ size_t VulkanDecoder::Decode_vkCmdClearDepthStencilImage(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::CmdClearDepthStencilImage args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.image);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.imageLayout);
-    bytes_read += args.pDepthStencil.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDepthStencil.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.rangeCount);
-    bytes_read += args.pRanges.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRanges.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2488,12 +2579,13 @@ size_t VulkanDecoder::Decode_vkCmdClearAttachments(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CmdClearAttachments args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.attachmentCount);
-    bytes_read += args.pAttachments.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAttachments.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.rectCount);
-    bytes_read += args.pRects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2508,6 +2600,7 @@ size_t VulkanDecoder::Decode_vkCmdResolveImage(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::CmdResolveImage args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.srcImage);
@@ -2515,7 +2608,7 @@ size_t VulkanDecoder::Decode_vkCmdResolveImage(const ApiCallInfo& call_info, con
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstImage);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstImageLayout);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.regionCount);
-    bytes_read += args.pRegions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRegions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2530,9 +2623,10 @@ size_t VulkanDecoder::Decode_vkCmdBeginRenderPass(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::CmdBeginRenderPass args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pRenderPassBegin.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRenderPassBegin.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.contents);
 
     for (auto consumer : GetConsumers())
@@ -2581,10 +2675,11 @@ size_t VulkanDecoder::Decode_vkBindBufferMemory2(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::BindBufferMemory2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindInfoCount);
-    bytes_read += args.pBindInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -2600,10 +2695,11 @@ size_t VulkanDecoder::Decode_vkBindImageMemory2(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::BindImageMemory2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindInfoCount);
-    bytes_read += args.pBindInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -2619,12 +2715,13 @@ size_t VulkanDecoder::Decode_vkGetDeviceGroupPeerMemoryFeatures(const ApiCallInf
     size_t bytes_read = 0;
 
     args::GetDeviceGroupPeerMemoryFeatures args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.heapIndex);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.localDeviceIndex);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.remoteDeviceIndex);
-    bytes_read += args.pPeerMemoryFeatures.DecodeFlags((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPeerMemoryFeatures.DecodeFlags((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2656,10 +2753,11 @@ size_t VulkanDecoder::Decode_vkEnumeratePhysicalDeviceGroups(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::EnumeratePhysicalDeviceGroups args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pPhysicalDeviceGroupCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPhysicalDeviceGroupProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPhysicalDeviceGroupCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPhysicalDeviceGroupProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -2675,10 +2773,11 @@ size_t VulkanDecoder::Decode_vkGetImageMemoryRequirements2(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::GetImageMemoryRequirements2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2693,10 +2792,11 @@ size_t VulkanDecoder::Decode_vkGetBufferMemoryRequirements2(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::GetBufferMemoryRequirements2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2711,11 +2811,12 @@ size_t VulkanDecoder::Decode_vkGetImageSparseMemoryRequirements2(const ApiCallIn
     size_t bytes_read = 0;
 
     args::GetImageSparseMemoryRequirements2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSparseMemoryRequirementCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSparseMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSparseMemoryRequirementCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSparseMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2730,9 +2831,10 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceFeatures2(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceFeatures2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pFeatures.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pFeatures.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2747,9 +2849,10 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceProperties2(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceProperties2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2764,10 +2867,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceFormatProperties2(const ApiCallI
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceFormatProperties2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.format);
-    bytes_read += args.pFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2782,10 +2886,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceImageFormatProperties2(const Api
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceImageFormatProperties2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pImageFormatInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pImageFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pImageFormatInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pImageFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -2801,10 +2906,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceQueueFamilyProperties2(const Api
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceQueueFamilyProperties2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pQueueFamilyPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pQueueFamilyProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pQueueFamilyPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pQueueFamilyProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2819,9 +2925,10 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceMemoryProperties2(const ApiCallI
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceMemoryProperties2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pMemoryProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2836,11 +2943,12 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceSparseImageFormatProperties2(con
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceSparseImageFormatProperties2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pFormatInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pFormatInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2873,10 +2981,11 @@ size_t VulkanDecoder::Decode_vkGetDeviceQueue2(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::GetDeviceQueue2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pQueueInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pQueue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pQueueInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pQueue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2891,10 +3000,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceExternalBufferProperties(const A
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceExternalBufferProperties args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pExternalBufferInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pExternalBufferProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExternalBufferInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pExternalBufferProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2909,10 +3019,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceExternalFenceProperties(const Ap
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceExternalFenceProperties args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pExternalFenceInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pExternalFenceProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExternalFenceInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pExternalFenceProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2927,10 +3038,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceExternalSemaphoreProperties(cons
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceExternalSemaphoreProperties args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pExternalSemaphoreInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pExternalSemaphoreProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExternalSemaphoreInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pExternalSemaphoreProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -2967,11 +3079,12 @@ size_t VulkanDecoder::Decode_vkCreateDescriptorUpdateTemplate(const ApiCallInfo&
     size_t bytes_read = 0;
 
     args::CreateDescriptorUpdateTemplate args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pDescriptorUpdateTemplate.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pDescriptorUpdateTemplate.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -2987,10 +3100,11 @@ size_t VulkanDecoder::Decode_vkDestroyDescriptorUpdateTemplate(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::DestroyDescriptorUpdateTemplate args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorUpdateTemplate);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3005,10 +3119,11 @@ size_t VulkanDecoder::Decode_vkGetDescriptorSetLayoutSupport(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::GetDescriptorSetLayoutSupport args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSupport.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSupport.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3023,11 +3138,12 @@ size_t VulkanDecoder::Decode_vkCreateSamplerYcbcrConversion(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::CreateSamplerYcbcrConversion args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pYcbcrConversion.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pYcbcrConversion.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -3043,10 +3159,11 @@ size_t VulkanDecoder::Decode_vkDestroySamplerYcbcrConversion(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::DestroySamplerYcbcrConversion args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.ycbcrConversion);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3080,10 +3197,11 @@ size_t VulkanDecoder::Decode_vkGetSemaphoreCounterValue(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::GetSemaphoreCounterValue args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.semaphore);
-    bytes_read += args.pValue.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pValue.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -3099,9 +3217,10 @@ size_t VulkanDecoder::Decode_vkWaitSemaphores(const ApiCallInfo& call_info, cons
     size_t bytes_read = 0;
 
     args::WaitSemaphores args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pWaitInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pWaitInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.timeout);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
@@ -3118,9 +3237,10 @@ size_t VulkanDecoder::Decode_vkSignalSemaphore(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::SignalSemaphore args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pSignalInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSignalInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -3136,9 +3256,10 @@ size_t VulkanDecoder::Decode_vkGetBufferDeviceAddress(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::GetBufferDeviceAddress args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -3154,9 +3275,10 @@ size_t VulkanDecoder::Decode_vkGetBufferOpaqueCaptureAddress(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::GetBufferOpaqueCaptureAddress args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -3172,9 +3294,10 @@ size_t VulkanDecoder::Decode_vkGetDeviceMemoryOpaqueCaptureAddress(const ApiCall
     size_t bytes_read = 0;
 
     args::GetDeviceMemoryOpaqueCaptureAddress args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -3234,11 +3357,12 @@ size_t VulkanDecoder::Decode_vkCreateRenderPass2(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CreateRenderPass2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pRenderPass.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pRenderPass.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -3254,10 +3378,11 @@ size_t VulkanDecoder::Decode_vkCmdBeginRenderPass2(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CmdBeginRenderPass2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pRenderPassBegin.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSubpassBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRenderPassBegin.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSubpassBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3272,10 +3397,11 @@ size_t VulkanDecoder::Decode_vkCmdNextSubpass2(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::CmdNextSubpass2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pSubpassBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSubpassEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSubpassBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSubpassEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3290,9 +3416,10 @@ size_t VulkanDecoder::Decode_vkCmdEndRenderPass2(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CmdEndRenderPass2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pSubpassEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSubpassEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3307,10 +3434,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceToolProperties(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceToolProperties args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pToolCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pToolProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pToolCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pToolProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -3326,11 +3454,12 @@ size_t VulkanDecoder::Decode_vkCreatePrivateDataSlot(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::CreatePrivateDataSlot args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPrivateDataSlot.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPrivateDataSlot.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -3346,10 +3475,11 @@ size_t VulkanDecoder::Decode_vkDestroyPrivateDataSlot(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::DestroyPrivateDataSlot args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.privateDataSlot);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3385,12 +3515,13 @@ size_t VulkanDecoder::Decode_vkGetPrivateData(const ApiCallInfo& call_info, cons
     size_t bytes_read = 0;
 
     args::GetPrivateData args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.objectType);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.objectHandle);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.privateDataSlot);
-    bytes_read += args.pData.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3405,9 +3536,10 @@ size_t VulkanDecoder::Decode_vkCmdPipelineBarrier2(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CmdPipelineBarrier2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pDependencyInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDependencyInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3441,10 +3573,11 @@ size_t VulkanDecoder::Decode_vkQueueSubmit2(const ApiCallInfo& call_info, const 
     size_t bytes_read = 0;
 
     args::QueueSubmit2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queue);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.submitCount);
-    bytes_read += args.pSubmits.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSubmits.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.fence);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
@@ -3461,9 +3594,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyBuffer2(const ApiCallInfo& call_info, cons
     size_t bytes_read = 0;
 
     args::CmdCopyBuffer2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCopyBufferInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyBufferInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3478,9 +3612,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyImage2(const ApiCallInfo& call_info, const
     size_t bytes_read = 0;
 
     args::CmdCopyImage2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCopyImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3495,9 +3630,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyBufferToImage2(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::CmdCopyBufferToImage2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCopyBufferToImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyBufferToImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3512,9 +3648,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyImageToBuffer2(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::CmdCopyImageToBuffer2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCopyImageToBufferInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyImageToBufferInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3529,10 +3666,11 @@ size_t VulkanDecoder::Decode_vkGetDeviceBufferMemoryRequirements(const ApiCallIn
     size_t bytes_read = 0;
 
     args::GetDeviceBufferMemoryRequirements args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3547,10 +3685,11 @@ size_t VulkanDecoder::Decode_vkGetDeviceImageMemoryRequirements(const ApiCallInf
     size_t bytes_read = 0;
 
     args::GetDeviceImageMemoryRequirements args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3565,11 +3704,12 @@ size_t VulkanDecoder::Decode_vkGetDeviceImageSparseMemoryRequirements(const ApiC
     size_t bytes_read = 0;
 
     args::GetDeviceImageSparseMemoryRequirements args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSparseMemoryRequirementCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSparseMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSparseMemoryRequirementCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSparseMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3584,10 +3724,11 @@ size_t VulkanDecoder::Decode_vkCmdSetEvent2(const ApiCallInfo& call_info, const 
     size_t bytes_read = 0;
 
     args::CmdSetEvent2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.event);
-    bytes_read += args.pDependencyInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDependencyInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3620,11 +3761,12 @@ size_t VulkanDecoder::Decode_vkCmdWaitEvents2(const ApiCallInfo& call_info, cons
     size_t bytes_read = 0;
 
     args::CmdWaitEvents2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.eventCount);
-    bytes_read += args.pEvents.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pDependencyInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pEvents.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pDependencyInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3639,9 +3781,10 @@ size_t VulkanDecoder::Decode_vkCmdBlitImage2(const ApiCallInfo& call_info, const
     size_t bytes_read = 0;
 
     args::CmdBlitImage2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pBlitImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBlitImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3656,9 +3799,10 @@ size_t VulkanDecoder::Decode_vkCmdResolveImage2(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::CmdResolveImage2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pResolveImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pResolveImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3673,9 +3817,10 @@ size_t VulkanDecoder::Decode_vkCmdBeginRendering(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CmdBeginRendering args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pRenderingInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRenderingInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3757,10 +3902,11 @@ size_t VulkanDecoder::Decode_vkCmdSetViewportWithCount(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CmdSetViewportWithCount args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.viewportCount);
-    bytes_read += args.pViewports.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pViewports.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3775,10 +3921,11 @@ size_t VulkanDecoder::Decode_vkCmdSetScissorWithCount(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::CmdSetScissorWithCount args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.scissorCount);
-    bytes_read += args.pScissors.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pScissors.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3793,14 +3940,15 @@ size_t VulkanDecoder::Decode_vkCmdBindVertexBuffers2(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::CmdBindVertexBuffers2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstBinding);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindingCount);
-    bytes_read += args.pBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pOffsets.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSizes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pStrides.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pOffsets.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSizes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pStrides.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -3972,10 +4120,11 @@ size_t VulkanDecoder::Decode_vkMapMemory2(const ApiCallInfo& call_info, const ui
     size_t bytes_read = 0;
 
     args::MapMemory2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pMemoryMapInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.ppData.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryMapInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.ppData.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -3991,9 +4140,10 @@ size_t VulkanDecoder::Decode_vkUnmapMemory2(const ApiCallInfo& call_info, const 
     size_t bytes_read = 0;
 
     args::UnmapMemory2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pMemoryUnmapInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryUnmapInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4009,10 +4159,11 @@ size_t VulkanDecoder::Decode_vkGetDeviceImageSubresourceLayout(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::GetDeviceImageSubresourceLayout args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4027,11 +4178,12 @@ size_t VulkanDecoder::Decode_vkGetImageSubresourceLayout2(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::GetImageSubresourceLayout2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.image);
-    bytes_read += args.pSubresource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSubresource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4046,9 +4198,10 @@ size_t VulkanDecoder::Decode_vkCopyMemoryToImage(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CopyMemoryToImage args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCopyMemoryToImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyMemoryToImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4064,9 +4217,10 @@ size_t VulkanDecoder::Decode_vkCopyImageToMemory(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CopyImageToMemory args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCopyImageToMemoryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyImageToMemoryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4082,9 +4236,10 @@ size_t VulkanDecoder::Decode_vkCopyImageToImage(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::CopyImageToImage args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCopyImageToImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyImageToImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4100,10 +4255,11 @@ size_t VulkanDecoder::Decode_vkTransitionImageLayout(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::TransitionImageLayout args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.transitionCount);
-    bytes_read += args.pTransitions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pTransitions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4119,13 +4275,14 @@ size_t VulkanDecoder::Decode_vkCmdPushDescriptorSet(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CmdPushDescriptorSet args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipelineBindPoint);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.layout);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.set);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorWriteCount);
-    bytes_read += args.pDescriptorWrites.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDescriptorWrites.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4140,9 +4297,10 @@ size_t VulkanDecoder::Decode_vkCmdBindDescriptorSets2(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::CmdBindDescriptorSets2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pBindDescriptorSetsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindDescriptorSetsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4157,9 +4315,10 @@ size_t VulkanDecoder::Decode_vkCmdPushConstants2(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CmdPushConstants2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pPushConstantsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPushConstantsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4174,9 +4333,10 @@ size_t VulkanDecoder::Decode_vkCmdPushDescriptorSet2(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::CmdPushDescriptorSet2 args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pPushDescriptorSetInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPushDescriptorSetInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4229,10 +4389,11 @@ size_t VulkanDecoder::Decode_vkGetRenderingAreaGranularity(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::GetRenderingAreaGranularity args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pRenderingAreaInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pGranularity.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRenderingAreaInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pGranularity.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4247,9 +4408,10 @@ size_t VulkanDecoder::Decode_vkCmdSetRenderingAttachmentLocations(const ApiCallI
     size_t bytes_read = 0;
 
     args::CmdSetRenderingAttachmentLocations args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pLocationInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pLocationInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4264,9 +4426,10 @@ size_t VulkanDecoder::Decode_vkCmdSetRenderingInputAttachmentIndices(const ApiCa
     size_t bytes_read = 0;
 
     args::CmdSetRenderingInputAttachmentIndices args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInputAttachmentIndexInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInputAttachmentIndexInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4281,10 +4444,11 @@ size_t VulkanDecoder::Decode_vkDestroySurfaceKHR(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::DestroySurfaceKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.surface);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4299,11 +4463,12 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceSurfaceSupportKHR(const ApiCallI
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceSurfaceSupportKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queueFamilyIndex);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.surface);
-    bytes_read += args.pSupported.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSupported.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4319,10 +4484,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(const Api
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceSurfaceCapabilitiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.surface);
-    bytes_read += args.pSurfaceCapabilities.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSurfaceCapabilities.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4338,11 +4504,12 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceSurfaceFormatsKHR(const ApiCallI
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceSurfaceFormatsKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.surface);
-    bytes_read += args.pSurfaceFormatCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurfaceFormats.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSurfaceFormatCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurfaceFormats.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4358,11 +4525,12 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceSurfacePresentModesKHR(const Api
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceSurfacePresentModesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.surface);
-    bytes_read += args.pPresentModeCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPresentModes.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPresentModeCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPresentModes.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4378,11 +4546,12 @@ size_t VulkanDecoder::Decode_vkCreateSwapchainKHR(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::CreateSwapchainKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSwapchain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSwapchain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4398,10 +4567,11 @@ size_t VulkanDecoder::Decode_vkDestroySwapchainKHR(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::DestroySwapchainKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchain);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4416,11 +4586,12 @@ size_t VulkanDecoder::Decode_vkGetSwapchainImagesKHR(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::GetSwapchainImagesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchain);
-    bytes_read += args.pSwapchainImageCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSwapchainImages.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSwapchainImageCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSwapchainImages.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4436,13 +4607,14 @@ size_t VulkanDecoder::Decode_vkAcquireNextImageKHR(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::AcquireNextImageKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchain);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.timeout);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.semaphore);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.fence);
-    bytes_read += args.pImageIndex.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pImageIndex.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4458,9 +4630,10 @@ size_t VulkanDecoder::Decode_vkQueuePresentKHR(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::QueuePresentKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queue);
-    bytes_read += args.pPresentInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPresentInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4476,9 +4649,10 @@ size_t VulkanDecoder::Decode_vkGetDeviceGroupPresentCapabilitiesKHR(const ApiCal
     size_t bytes_read = 0;
 
     args::GetDeviceGroupPresentCapabilitiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pDeviceGroupPresentCapabilities.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDeviceGroupPresentCapabilities.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4494,10 +4668,11 @@ size_t VulkanDecoder::Decode_vkGetDeviceGroupSurfacePresentModesKHR(const ApiCal
     size_t bytes_read = 0;
 
     args::GetDeviceGroupSurfacePresentModesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.surface);
-    bytes_read += args.pModes.DecodeFlags((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pModes.DecodeFlags((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4513,11 +4688,12 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDevicePresentRectanglesKHR(const ApiCa
     size_t bytes_read = 0;
 
     args::GetPhysicalDevicePresentRectanglesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.surface);
-    bytes_read += args.pRectCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pRects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRectCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pRects.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4533,10 +4709,11 @@ size_t VulkanDecoder::Decode_vkAcquireNextImage2KHR(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::AcquireNextImage2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pAcquireInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pImageIndex.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAcquireInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pImageIndex.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4552,10 +4729,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceDisplayPropertiesKHR(const ApiCa
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceDisplayPropertiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4571,10 +4749,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceDisplayPlanePropertiesKHR(const 
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceDisplayPlanePropertiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4590,11 +4769,12 @@ size_t VulkanDecoder::Decode_vkGetDisplayPlaneSupportedDisplaysKHR(const ApiCall
     size_t bytes_read = 0;
 
     args::GetDisplayPlaneSupportedDisplaysKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.planeIndex);
-    bytes_read += args.pDisplayCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pDisplays.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDisplayCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pDisplays.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4610,11 +4790,12 @@ size_t VulkanDecoder::Decode_vkGetDisplayModePropertiesKHR(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::GetDisplayModePropertiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.display);
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4630,12 +4811,13 @@ size_t VulkanDecoder::Decode_vkCreateDisplayModeKHR(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CreateDisplayModeKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.display);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMode.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMode.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4651,11 +4833,12 @@ size_t VulkanDecoder::Decode_vkGetDisplayPlaneCapabilitiesKHR(const ApiCallInfo&
     size_t bytes_read = 0;
 
     args::GetDisplayPlaneCapabilitiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.mode);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.planeIndex);
-    bytes_read += args.pCapabilities.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCapabilities.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4671,11 +4854,12 @@ size_t VulkanDecoder::Decode_vkCreateDisplayPlaneSurfaceKHR(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::CreateDisplayPlaneSurfaceKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4691,12 +4875,13 @@ size_t VulkanDecoder::Decode_vkCreateSharedSwapchainsKHR(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::CreateSharedSwapchainsKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchainCount);
-    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSwapchains.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSwapchains.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4712,11 +4897,12 @@ size_t VulkanDecoder::Decode_vkCreateXlibSurfaceKHR(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CreateXlibSurfaceKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4752,11 +4938,12 @@ size_t VulkanDecoder::Decode_vkCreateXcbSurfaceKHR(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CreateXcbSurfaceKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4792,11 +4979,12 @@ size_t VulkanDecoder::Decode_vkCreateWaylandSurfaceKHR(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CreateWaylandSurfaceKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4831,11 +5019,12 @@ size_t VulkanDecoder::Decode_vkCreateAndroidSurfaceKHR(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CreateAndroidSurfaceKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4851,11 +5040,12 @@ size_t VulkanDecoder::Decode_vkCreateWin32SurfaceKHR(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::CreateWin32SurfaceKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4889,10 +5079,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceVideoCapabilitiesKHR(const ApiCa
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceVideoCapabilitiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pVideoProfile.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCapabilities.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pVideoProfile.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCapabilities.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4908,11 +5099,12 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceVideoFormatPropertiesKHR(const A
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceVideoFormatPropertiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pVideoFormatInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pVideoFormatPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pVideoFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pVideoFormatInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pVideoFormatPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pVideoFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4928,11 +5120,12 @@ size_t VulkanDecoder::Decode_vkCreateVideoSessionKHR(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::CreateVideoSessionKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pVideoSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pVideoSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4948,10 +5141,11 @@ size_t VulkanDecoder::Decode_vkDestroyVideoSessionKHR(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::DestroyVideoSessionKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.videoSession);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -4966,11 +5160,12 @@ size_t VulkanDecoder::Decode_vkGetVideoSessionMemoryRequirementsKHR(const ApiCal
     size_t bytes_read = 0;
 
     args::GetVideoSessionMemoryRequirementsKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.videoSession);
-    bytes_read += args.pMemoryRequirementsCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryRequirementsCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -4986,11 +5181,12 @@ size_t VulkanDecoder::Decode_vkBindVideoSessionMemoryKHR(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::BindVideoSessionMemoryKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.videoSession);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindSessionMemoryInfoCount);
-    bytes_read += args.pBindSessionMemoryInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindSessionMemoryInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5006,11 +5202,12 @@ size_t VulkanDecoder::Decode_vkCreateVideoSessionParametersKHR(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::CreateVideoSessionParametersKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pVideoSessionParameters.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pVideoSessionParameters.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5026,10 +5223,11 @@ size_t VulkanDecoder::Decode_vkUpdateVideoSessionParametersKHR(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::UpdateVideoSessionParametersKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.videoSessionParameters);
-    bytes_read += args.pUpdateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pUpdateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5045,10 +5243,11 @@ size_t VulkanDecoder::Decode_vkDestroyVideoSessionParametersKHR(const ApiCallInf
     size_t bytes_read = 0;
 
     args::DestroyVideoSessionParametersKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.videoSessionParameters);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5063,9 +5262,10 @@ size_t VulkanDecoder::Decode_vkCmdBeginVideoCodingKHR(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::CmdBeginVideoCodingKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5080,9 +5280,10 @@ size_t VulkanDecoder::Decode_vkCmdEndVideoCodingKHR(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CmdEndVideoCodingKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pEndCodingInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pEndCodingInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5097,9 +5298,10 @@ size_t VulkanDecoder::Decode_vkCmdControlVideoCodingKHR(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CmdControlVideoCodingKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCodingControlInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCodingControlInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5114,9 +5316,10 @@ size_t VulkanDecoder::Decode_vkCmdDecodeVideoKHR(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CmdDecodeVideoKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pDecodeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDecodeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5131,9 +5334,10 @@ size_t VulkanDecoder::Decode_vkCmdBeginRenderingKHR(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CmdBeginRenderingKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pRenderingInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRenderingInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5164,9 +5368,10 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceFeatures2KHR(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceFeatures2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pFeatures.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pFeatures.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5181,9 +5386,10 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceProperties2KHR(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceProperties2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5198,10 +5404,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceFormatProperties2KHR(const ApiCa
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceFormatProperties2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.format);
-    bytes_read += args.pFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5216,10 +5423,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceImageFormatProperties2KHR(const 
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceImageFormatProperties2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pImageFormatInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pImageFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pImageFormatInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pImageFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5235,10 +5443,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceQueueFamilyProperties2KHR(const 
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceQueueFamilyProperties2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pQueueFamilyPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pQueueFamilyProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pQueueFamilyPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pQueueFamilyProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5253,9 +5462,10 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceMemoryProperties2KHR(const ApiCa
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceMemoryProperties2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pMemoryProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5270,11 +5480,12 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceSparseImageFormatProperties2KHR(
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceSparseImageFormatProperties2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pFormatInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pFormatInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5289,12 +5500,13 @@ size_t VulkanDecoder::Decode_vkGetDeviceGroupPeerMemoryFeaturesKHR(const ApiCall
     size_t bytes_read = 0;
 
     args::GetDeviceGroupPeerMemoryFeaturesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.heapIndex);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.localDeviceIndex);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.remoteDeviceIndex);
-    bytes_read += args.pPeerMemoryFeatures.DecodeFlags((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPeerMemoryFeatures.DecodeFlags((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5366,10 +5578,11 @@ size_t VulkanDecoder::Decode_vkEnumeratePhysicalDeviceGroupsKHR(const ApiCallInf
     size_t bytes_read = 0;
 
     args::EnumeratePhysicalDeviceGroupsKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pPhysicalDeviceGroupCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPhysicalDeviceGroupProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPhysicalDeviceGroupCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPhysicalDeviceGroupProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5385,10 +5598,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceExternalBufferPropertiesKHR(cons
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceExternalBufferPropertiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pExternalBufferInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pExternalBufferProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExternalBufferInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pExternalBufferProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5403,10 +5617,11 @@ size_t VulkanDecoder::Decode_vkGetMemoryWin32HandleKHR(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::GetMemoryWin32HandleKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pGetWin32HandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGetWin32HandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5422,11 +5637,12 @@ size_t VulkanDecoder::Decode_vkGetMemoryWin32HandlePropertiesKHR(const ApiCallIn
     size_t bytes_read = 0;
 
     args::GetMemoryWin32HandlePropertiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.handleType);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.handle);
-    bytes_read += args.pMemoryWin32HandleProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryWin32HandleProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5442,10 +5658,11 @@ size_t VulkanDecoder::Decode_vkGetMemoryFdKHR(const ApiCallInfo& call_info, cons
     size_t bytes_read = 0;
 
     args::GetMemoryFdKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pGetFdInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pFd.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGetFdInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pFd.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5461,11 +5678,12 @@ size_t VulkanDecoder::Decode_vkGetMemoryFdPropertiesKHR(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::GetMemoryFdPropertiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.handleType);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.fd);
-    bytes_read += args.pMemoryFdProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryFdProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5481,10 +5699,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceExternalSemaphorePropertiesKHR(c
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceExternalSemaphorePropertiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pExternalSemaphoreInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pExternalSemaphoreProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExternalSemaphoreInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pExternalSemaphoreProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5499,9 +5718,10 @@ size_t VulkanDecoder::Decode_vkImportSemaphoreWin32HandleKHR(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::ImportSemaphoreWin32HandleKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pImportSemaphoreWin32HandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pImportSemaphoreWin32HandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5517,10 +5737,11 @@ size_t VulkanDecoder::Decode_vkGetSemaphoreWin32HandleKHR(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::GetSemaphoreWin32HandleKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pGetWin32HandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGetWin32HandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5536,9 +5757,10 @@ size_t VulkanDecoder::Decode_vkImportSemaphoreFdKHR(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::ImportSemaphoreFdKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pImportSemaphoreFdInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pImportSemaphoreFdInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5554,10 +5776,11 @@ size_t VulkanDecoder::Decode_vkGetSemaphoreFdKHR(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::GetSemaphoreFdKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pGetFdInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pFd.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGetFdInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pFd.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5573,13 +5796,14 @@ size_t VulkanDecoder::Decode_vkCmdPushDescriptorSetKHR(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CmdPushDescriptorSetKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipelineBindPoint);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.layout);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.set);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorWriteCount);
-    bytes_read += args.pDescriptorWrites.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDescriptorWrites.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5594,11 +5818,12 @@ size_t VulkanDecoder::Decode_vkCreateDescriptorUpdateTemplateKHR(const ApiCallIn
     size_t bytes_read = 0;
 
     args::CreateDescriptorUpdateTemplateKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pDescriptorUpdateTemplate.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pDescriptorUpdateTemplate.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5614,10 +5839,11 @@ size_t VulkanDecoder::Decode_vkDestroyDescriptorUpdateTemplateKHR(const ApiCallI
     size_t bytes_read = 0;
 
     args::DestroyDescriptorUpdateTemplateKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorUpdateTemplate);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5632,11 +5858,12 @@ size_t VulkanDecoder::Decode_vkCreateRenderPass2KHR(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CreateRenderPass2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pRenderPass.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pRenderPass.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5652,10 +5879,11 @@ size_t VulkanDecoder::Decode_vkCmdBeginRenderPass2KHR(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::CmdBeginRenderPass2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pRenderPassBegin.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSubpassBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRenderPassBegin.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSubpassBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5670,10 +5898,11 @@ size_t VulkanDecoder::Decode_vkCmdNextSubpass2KHR(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::CmdNextSubpass2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pSubpassBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSubpassEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSubpassBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSubpassEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5688,9 +5917,10 @@ size_t VulkanDecoder::Decode_vkCmdEndRenderPass2KHR(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CmdEndRenderPass2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pSubpassEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSubpassEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5723,10 +5953,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceExternalFencePropertiesKHR(const
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceExternalFencePropertiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pExternalFenceInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pExternalFenceProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExternalFenceInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pExternalFenceProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5741,9 +5972,10 @@ size_t VulkanDecoder::Decode_vkImportFenceWin32HandleKHR(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::ImportFenceWin32HandleKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pImportFenceWin32HandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pImportFenceWin32HandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5759,10 +5991,11 @@ size_t VulkanDecoder::Decode_vkGetFenceWin32HandleKHR(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::GetFenceWin32HandleKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pGetWin32HandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGetWin32HandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5778,9 +6011,10 @@ size_t VulkanDecoder::Decode_vkImportFenceFdKHR(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::ImportFenceFdKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pImportFenceFdInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pImportFenceFdInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5796,10 +6030,11 @@ size_t VulkanDecoder::Decode_vkGetFenceFdKHR(const ApiCallInfo& call_info, const
     size_t bytes_read = 0;
 
     args::GetFenceFdKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pGetFdInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pFd.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGetFdInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pFd.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5815,12 +6050,13 @@ size_t VulkanDecoder::Decode_vkEnumeratePhysicalDeviceQueueFamilyPerformanceQuer
     size_t bytes_read = 0;
 
     args::EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queueFamilyIndex);
-    bytes_read += args.pCounterCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCounters.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCounterDescriptions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCounterCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCounters.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCounterDescriptions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5836,10 +6072,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceQueueFamilyPerformanceQueryPasse
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pPerformanceQueryCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pNumPasses.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPerformanceQueryCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pNumPasses.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -5854,9 +6091,10 @@ size_t VulkanDecoder::Decode_vkAcquireProfilingLockKHR(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::AcquireProfilingLockKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5888,10 +6126,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceSurfaceCapabilities2KHR(const Ap
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceSurfaceCapabilities2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pSurfaceInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurfaceCapabilities.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSurfaceInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurfaceCapabilities.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5907,11 +6146,12 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceSurfaceFormats2KHR(const ApiCall
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceSurfaceFormats2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pSurfaceInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurfaceFormatCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurfaceFormats.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSurfaceInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurfaceFormatCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurfaceFormats.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5927,10 +6167,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceDisplayProperties2KHR(const ApiC
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceDisplayProperties2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5946,10 +6187,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceDisplayPlaneProperties2KHR(const
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceDisplayPlaneProperties2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5965,11 +6207,12 @@ size_t VulkanDecoder::Decode_vkGetDisplayModeProperties2KHR(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::GetDisplayModeProperties2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.display);
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -5985,10 +6228,11 @@ size_t VulkanDecoder::Decode_vkGetDisplayPlaneCapabilities2KHR(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::GetDisplayPlaneCapabilities2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pDisplayPlaneInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCapabilities.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDisplayPlaneInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCapabilities.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6004,10 +6248,11 @@ size_t VulkanDecoder::Decode_vkGetImageMemoryRequirements2KHR(const ApiCallInfo&
     size_t bytes_read = 0;
 
     args::GetImageMemoryRequirements2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6022,10 +6267,11 @@ size_t VulkanDecoder::Decode_vkGetBufferMemoryRequirements2KHR(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::GetBufferMemoryRequirements2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6040,11 +6286,12 @@ size_t VulkanDecoder::Decode_vkGetImageSparseMemoryRequirements2KHR(const ApiCal
     size_t bytes_read = 0;
 
     args::GetImageSparseMemoryRequirements2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSparseMemoryRequirementCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSparseMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSparseMemoryRequirementCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSparseMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6059,11 +6306,12 @@ size_t VulkanDecoder::Decode_vkCreateSamplerYcbcrConversionKHR(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::CreateSamplerYcbcrConversionKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pYcbcrConversion.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pYcbcrConversion.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6079,10 +6327,11 @@ size_t VulkanDecoder::Decode_vkDestroySamplerYcbcrConversionKHR(const ApiCallInf
     size_t bytes_read = 0;
 
     args::DestroySamplerYcbcrConversionKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.ycbcrConversion);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6097,10 +6346,11 @@ size_t VulkanDecoder::Decode_vkBindBufferMemory2KHR(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::BindBufferMemory2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindInfoCount);
-    bytes_read += args.pBindInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6116,10 +6366,11 @@ size_t VulkanDecoder::Decode_vkBindImageMemory2KHR(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::BindImageMemory2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindInfoCount);
-    bytes_read += args.pBindInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6135,10 +6386,11 @@ size_t VulkanDecoder::Decode_vkGetDescriptorSetLayoutSupportKHR(const ApiCallInf
     size_t bytes_read = 0;
 
     args::GetDescriptorSetLayoutSupportKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSupport.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSupport.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6197,10 +6449,11 @@ size_t VulkanDecoder::Decode_vkGetSemaphoreCounterValueKHR(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::GetSemaphoreCounterValueKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.semaphore);
-    bytes_read += args.pValue.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pValue.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6216,9 +6469,10 @@ size_t VulkanDecoder::Decode_vkWaitSemaphoresKHR(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::WaitSemaphoresKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pWaitInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pWaitInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.timeout);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
@@ -6235,9 +6489,10 @@ size_t VulkanDecoder::Decode_vkSignalSemaphoreKHR(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::SignalSemaphoreKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pSignalInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSignalInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6253,10 +6508,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceFragmentShadingRatesKHR(const Ap
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceFragmentShadingRatesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pFragmentShadingRateCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pFragmentShadingRates.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pFragmentShadingRateCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pFragmentShadingRates.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6272,10 +6528,11 @@ size_t VulkanDecoder::Decode_vkCmdSetFragmentShadingRateKHR(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::CmdSetFragmentShadingRateKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pFragmentSize.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.combinerOps.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pFragmentSize.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.combinerOps.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6290,9 +6547,10 @@ size_t VulkanDecoder::Decode_vkCmdSetRenderingAttachmentLocationsKHR(const ApiCa
     size_t bytes_read = 0;
 
     args::CmdSetRenderingAttachmentLocationsKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pLocationInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pLocationInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6307,9 +6565,10 @@ size_t VulkanDecoder::Decode_vkCmdSetRenderingInputAttachmentIndicesKHR(const Ap
     size_t bytes_read = 0;
 
     args::CmdSetRenderingInputAttachmentIndicesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInputAttachmentIndexInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInputAttachmentIndexInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6344,9 +6603,10 @@ size_t VulkanDecoder::Decode_vkGetBufferDeviceAddressKHR(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::GetBufferDeviceAddressKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6362,9 +6622,10 @@ size_t VulkanDecoder::Decode_vkGetBufferOpaqueCaptureAddressKHR(const ApiCallInf
     size_t bytes_read = 0;
 
     args::GetBufferOpaqueCaptureAddressKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6380,9 +6641,10 @@ size_t VulkanDecoder::Decode_vkGetDeviceMemoryOpaqueCaptureAddressKHR(const ApiC
     size_t bytes_read = 0;
 
     args::GetDeviceMemoryOpaqueCaptureAddressKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6398,10 +6660,11 @@ size_t VulkanDecoder::Decode_vkCreateDeferredOperationKHR(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::CreateDeferredOperationKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pDeferredOperation.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pDeferredOperation.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6417,10 +6680,11 @@ size_t VulkanDecoder::Decode_vkDestroyDeferredOperationKHR(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::DestroyDeferredOperationKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.operation);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6471,11 +6735,12 @@ size_t VulkanDecoder::Decode_vkGetPipelineExecutablePropertiesKHR(const ApiCallI
     size_t bytes_read = 0;
 
     args::GetPipelineExecutablePropertiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pPipelineInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pExecutableCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPipelineInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pExecutableCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6491,11 +6756,12 @@ size_t VulkanDecoder::Decode_vkGetPipelineExecutableStatisticsKHR(const ApiCallI
     size_t bytes_read = 0;
 
     args::GetPipelineExecutableStatisticsKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pExecutableInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pStatisticCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pStatistics.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExecutableInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pStatisticCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pStatistics.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6511,11 +6777,12 @@ size_t VulkanDecoder::Decode_vkGetPipelineExecutableInternalRepresentationsKHR(c
     size_t bytes_read = 0;
 
     args::GetPipelineExecutableInternalRepresentationsKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pExecutableInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pInternalRepresentationCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pInternalRepresentations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExecutableInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pInternalRepresentationCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pInternalRepresentations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6531,10 +6798,11 @@ size_t VulkanDecoder::Decode_vkMapMemory2KHR(const ApiCallInfo& call_info, const
     size_t bytes_read = 0;
 
     args::MapMemory2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pMemoryMapInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.ppData.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryMapInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.ppData.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6550,9 +6818,10 @@ size_t VulkanDecoder::Decode_vkUnmapMemory2KHR(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::UnmapMemory2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pMemoryUnmapInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryUnmapInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6568,10 +6837,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceVideoEncodeQualityLevelPropertie
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pQualityLevelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pQualityLevelProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pQualityLevelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pQualityLevelProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6587,12 +6857,13 @@ size_t VulkanDecoder::Decode_vkGetEncodedVideoSessionParametersKHR(const ApiCall
     size_t bytes_read = 0;
 
     args::GetEncodedVideoSessionParametersKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pVideoSessionParametersInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pFeedbackInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pDataSize.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pVideoSessionParametersInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pFeedbackInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pDataSize.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -6608,9 +6879,10 @@ size_t VulkanDecoder::Decode_vkCmdEncodeVideoKHR(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CmdEncodeVideoKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pEncodeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pEncodeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6625,10 +6897,11 @@ size_t VulkanDecoder::Decode_vkCmdSetEvent2KHR(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::CmdSetEvent2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.event);
-    bytes_read += args.pDependencyInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDependencyInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6661,11 +6934,12 @@ size_t VulkanDecoder::Decode_vkCmdWaitEvents2KHR(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CmdWaitEvents2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.eventCount);
-    bytes_read += args.pEvents.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pDependencyInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pEvents.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pDependencyInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6680,9 +6954,10 @@ size_t VulkanDecoder::Decode_vkCmdPipelineBarrier2KHR(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::CmdPipelineBarrier2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pDependencyInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDependencyInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6716,10 +6991,11 @@ size_t VulkanDecoder::Decode_vkQueueSubmit2KHR(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::QueueSubmit2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queue);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.submitCount);
-    bytes_read += args.pSubmits.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSubmits.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.fence);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
@@ -6736,9 +7012,10 @@ size_t VulkanDecoder::Decode_vkCmdBindIndexBuffer3KHR(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::CmdBindIndexBuffer3KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6753,11 +7030,12 @@ size_t VulkanDecoder::Decode_vkCmdBindVertexBuffers3KHR(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CmdBindVertexBuffers3KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstBinding);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindingCount);
-    bytes_read += args.pBindingInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindingInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6772,9 +7050,10 @@ size_t VulkanDecoder::Decode_vkCmdDrawIndirect2KHR(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CmdDrawIndirect2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6789,9 +7068,10 @@ size_t VulkanDecoder::Decode_vkCmdDrawIndexedIndirect2KHR(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::CmdDrawIndexedIndirect2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6806,9 +7086,10 @@ size_t VulkanDecoder::Decode_vkCmdDispatchIndirect2KHR(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CmdDispatchIndirect2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6823,9 +7104,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyMemoryKHR(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::CmdCopyMemoryKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCopyMemoryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyMemoryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6840,9 +7122,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyMemoryToImageKHR(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CmdCopyMemoryToImageKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCopyMemoryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyMemoryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6857,9 +7140,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyImageToMemoryKHR(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CmdCopyImageToMemoryKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCopyMemoryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyMemoryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6874,12 +7158,13 @@ size_t VulkanDecoder::Decode_vkCmdUpdateMemoryKHR(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::CmdUpdateMemoryKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pDstRange.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDstRange.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstFlags);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dataSize);
-    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6894,9 +7179,10 @@ size_t VulkanDecoder::Decode_vkCmdFillMemoryKHR(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::CmdFillMemoryKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pDstRange.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDstRange.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstFlags);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.data);
 
@@ -6913,12 +7199,13 @@ size_t VulkanDecoder::Decode_vkCmdCopyQueryPoolResultsToMemoryKHR(const ApiCallI
     size_t bytes_read = 0;
 
     args::CmdCopyQueryPoolResultsToMemoryKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queryPool);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstQuery);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queryCount);
-    bytes_read += args.pDstRange.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDstRange.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstFlags);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queryResultFlags);
 
@@ -6935,9 +7222,10 @@ size_t VulkanDecoder::Decode_vkCmdDrawIndirectCount2KHR(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CmdDrawIndirectCount2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6952,9 +7240,10 @@ size_t VulkanDecoder::Decode_vkCmdDrawIndexedIndirectCount2KHR(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::CmdDrawIndexedIndirectCount2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6969,9 +7258,10 @@ size_t VulkanDecoder::Decode_vkCmdBeginConditionalRendering2EXT(const ApiCallInf
     size_t bytes_read = 0;
 
     args::CmdBeginConditionalRendering2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pConditionalRenderingBegin.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pConditionalRenderingBegin.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -6986,11 +7276,12 @@ size_t VulkanDecoder::Decode_vkCmdBindTransformFeedbackBuffers2EXT(const ApiCall
     size_t bytes_read = 0;
 
     args::CmdBindTransformFeedbackBuffers2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstBinding);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindingCount);
-    bytes_read += args.pBindingInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindingInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7005,11 +7296,12 @@ size_t VulkanDecoder::Decode_vkCmdBeginTransformFeedback2EXT(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::CmdBeginTransformFeedback2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstCounterRange);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.counterRangeCount);
-    bytes_read += args.pCounterInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCounterInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7024,11 +7316,12 @@ size_t VulkanDecoder::Decode_vkCmdEndTransformFeedback2EXT(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::CmdEndTransformFeedback2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstCounterRange);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.counterRangeCount);
-    bytes_read += args.pCounterInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCounterInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7043,11 +7336,12 @@ size_t VulkanDecoder::Decode_vkCmdDrawIndirectByteCount2EXT(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::CmdDrawIndirectByteCount2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instanceCount);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstInstance);
-    bytes_read += args.pCounterInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCounterInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.counterOffset);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.vertexStride);
 
@@ -7064,9 +7358,10 @@ size_t VulkanDecoder::Decode_vkCmdDrawMeshTasksIndirect2EXT(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::CmdDrawMeshTasksIndirect2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7081,9 +7376,10 @@ size_t VulkanDecoder::Decode_vkCmdDrawMeshTasksIndirectCount2EXT(const ApiCallIn
     size_t bytes_read = 0;
 
     args::CmdDrawMeshTasksIndirectCount2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7098,9 +7394,10 @@ size_t VulkanDecoder::Decode_vkCmdWriteMarkerToMemoryAMD(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::CmdWriteMarkerToMemoryAMD args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7115,11 +7412,12 @@ size_t VulkanDecoder::Decode_vkCreateAccelerationStructure2KHR(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::CreateAccelerationStructure2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAccelerationStructure.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAccelerationStructure.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7135,9 +7433,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyBuffer2KHR(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CmdCopyBuffer2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCopyBufferInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyBufferInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7152,9 +7451,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyImage2KHR(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::CmdCopyImage2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCopyImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7169,9 +7469,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyBufferToImage2KHR(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CmdCopyBufferToImage2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCopyBufferToImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyBufferToImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7186,9 +7487,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyImageToBuffer2KHR(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CmdCopyImageToBuffer2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCopyImageToBufferInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyImageToBufferInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7203,9 +7505,10 @@ size_t VulkanDecoder::Decode_vkCmdBlitImage2KHR(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::CmdBlitImage2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pBlitImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBlitImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7220,9 +7523,10 @@ size_t VulkanDecoder::Decode_vkCmdResolveImage2KHR(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CmdResolveImage2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pResolveImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pResolveImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7254,10 +7558,11 @@ size_t VulkanDecoder::Decode_vkGetDeviceBufferMemoryRequirementsKHR(const ApiCal
     size_t bytes_read = 0;
 
     args::GetDeviceBufferMemoryRequirementsKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7272,10 +7577,11 @@ size_t VulkanDecoder::Decode_vkGetDeviceImageMemoryRequirementsKHR(const ApiCall
     size_t bytes_read = 0;
 
     args::GetDeviceImageMemoryRequirementsKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7290,11 +7596,12 @@ size_t VulkanDecoder::Decode_vkGetDeviceImageSparseMemoryRequirementsKHR(const A
     size_t bytes_read = 0;
 
     args::GetDeviceImageSparseMemoryRequirementsKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSparseMemoryRequirementCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSparseMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSparseMemoryRequirementCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSparseMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7329,10 +7636,11 @@ size_t VulkanDecoder::Decode_vkGetRenderingAreaGranularityKHR(const ApiCallInfo&
     size_t bytes_read = 0;
 
     args::GetRenderingAreaGranularityKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pRenderingAreaInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pGranularity.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRenderingAreaInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pGranularity.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7347,10 +7655,11 @@ size_t VulkanDecoder::Decode_vkGetDeviceImageSubresourceLayoutKHR(const ApiCallI
     size_t bytes_read = 0;
 
     args::GetDeviceImageSubresourceLayoutKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7365,11 +7674,12 @@ size_t VulkanDecoder::Decode_vkGetImageSubresourceLayout2KHR(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::GetImageSubresourceLayout2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.image);
-    bytes_read += args.pSubresource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSubresource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7384,10 +7694,11 @@ size_t VulkanDecoder::Decode_vkWaitForPresent2KHR(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::WaitForPresent2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchain);
-    bytes_read += args.pPresentWait2Info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPresentWait2Info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7403,11 +7714,12 @@ size_t VulkanDecoder::Decode_vkCreatePipelineBinariesKHR(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::CreatePipelineBinariesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pBinaries.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pBinaries.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7423,10 +7735,11 @@ size_t VulkanDecoder::Decode_vkDestroyPipelineBinaryKHR(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::DestroyPipelineBinaryKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipelineBinary);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7441,10 +7754,11 @@ size_t VulkanDecoder::Decode_vkGetPipelineKeyKHR(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::GetPipelineKeyKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pPipelineCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPipelineKey.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPipelineCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPipelineKey.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7460,12 +7774,13 @@ size_t VulkanDecoder::Decode_vkGetPipelineBinaryDataKHR(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::GetPipelineBinaryDataKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPipelineBinaryKey.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPipelineBinaryDataSize.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPipelineBinaryData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPipelineBinaryKey.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPipelineBinaryDataSize.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPipelineBinaryData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7481,10 +7796,11 @@ size_t VulkanDecoder::Decode_vkReleaseCapturedPipelineDataKHR(const ApiCallInfo&
     size_t bytes_read = 0;
 
     args::ReleaseCapturedPipelineDataKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7500,9 +7816,10 @@ size_t VulkanDecoder::Decode_vkReleaseSwapchainImagesKHR(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::ReleaseSwapchainImagesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pReleaseInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pReleaseInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7518,10 +7835,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR(c
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceCooperativeMatrixPropertiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7555,10 +7873,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR(cons
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceCalibrateableTimeDomainsKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pTimeDomainCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pTimeDomains.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pTimeDomainCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pTimeDomains.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7574,12 +7893,13 @@ size_t VulkanDecoder::Decode_vkGetCalibratedTimestampsKHR(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::GetCalibratedTimestampsKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.timestampCount);
-    bytes_read += args.pTimestampInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pTimestamps.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMaxDeviation.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pTimestampInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pTimestamps.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMaxDeviation.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7595,9 +7915,10 @@ size_t VulkanDecoder::Decode_vkCmdBindDescriptorSets2KHR(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::CmdBindDescriptorSets2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pBindDescriptorSetsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindDescriptorSetsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7612,9 +7933,10 @@ size_t VulkanDecoder::Decode_vkCmdPushConstants2KHR(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CmdPushConstants2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pPushConstantsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPushConstantsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7629,9 +7951,10 @@ size_t VulkanDecoder::Decode_vkCmdPushDescriptorSet2KHR(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CmdPushDescriptorSet2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pPushDescriptorSetInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPushDescriptorSetInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7646,9 +7969,10 @@ size_t VulkanDecoder::Decode_vkCmdSetDescriptorBufferOffsets2EXT(const ApiCallIn
     size_t bytes_read = 0;
 
     args::CmdSetDescriptorBufferOffsets2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pSetDescriptorBufferOffsetsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSetDescriptorBufferOffsetsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7663,9 +7987,10 @@ size_t VulkanDecoder::Decode_vkCmdBindDescriptorBufferEmbeddedSamplers2EXT(const
     size_t bytes_read = 0;
 
     args::CmdBindDescriptorBufferEmbeddedSamplers2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pBindDescriptorBufferEmbeddedSamplersInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindDescriptorBufferEmbeddedSamplersInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7680,9 +8005,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyMemoryIndirectKHR(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CmdCopyMemoryIndirectKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCopyMemoryIndirectInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyMemoryIndirectInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7697,9 +8023,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyMemoryToImageIndirectKHR(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::CmdCopyMemoryToImageIndirectKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCopyMemoryToImageIndirectInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyMemoryToImageIndirectInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7714,11 +8041,12 @@ size_t VulkanDecoder::Decode_vkGetDeviceFaultReportsKHR(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::GetDeviceFaultReportsKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.timeout);
-    bytes_read += args.pFaultCounts.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pFaultInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pFaultCounts.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pFaultInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7734,9 +8062,10 @@ size_t VulkanDecoder::Decode_vkGetDeviceFaultDebugInfoKHR(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::GetDeviceFaultDebugInfoKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pDebugInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDebugInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7752,9 +8081,10 @@ size_t VulkanDecoder::Decode_vkCmdEndRendering2KHR(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CmdEndRendering2KHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pRenderingEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRenderingEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7787,11 +8117,12 @@ size_t VulkanDecoder::Decode_vkCreateDebugReportCallbackEXT(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::CreateDebugReportCallbackEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCallback.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCallback.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7807,10 +8138,11 @@ size_t VulkanDecoder::Decode_vkDestroyDebugReportCallbackEXT(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::DestroyDebugReportCallbackEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.callback);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7825,6 +8157,7 @@ size_t VulkanDecoder::Decode_vkDebugReportMessageEXT(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::DebugReportMessageEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.flags);
@@ -7832,8 +8165,8 @@ size_t VulkanDecoder::Decode_vkDebugReportMessageEXT(const ApiCallInfo& call_inf
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.object);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.location);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.messageCode);
-    bytes_read += args.pLayerPrefix.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMessage.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pLayerPrefix.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMessage.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7848,9 +8181,10 @@ size_t VulkanDecoder::Decode_vkDebugMarkerSetObjectTagEXT(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::DebugMarkerSetObjectTagEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pTagInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pTagInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7866,9 +8200,10 @@ size_t VulkanDecoder::Decode_vkDebugMarkerSetObjectNameEXT(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::DebugMarkerSetObjectNameEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pNameInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pNameInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -7884,9 +8219,10 @@ size_t VulkanDecoder::Decode_vkCmdDebugMarkerBeginEXT(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::CmdDebugMarkerBeginEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pMarkerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMarkerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7917,9 +8253,10 @@ size_t VulkanDecoder::Decode_vkCmdDebugMarkerInsertEXT(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CmdDebugMarkerInsertEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pMarkerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMarkerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7934,13 +8271,14 @@ size_t VulkanDecoder::Decode_vkCmdBindTransformFeedbackBuffersEXT(const ApiCallI
     size_t bytes_read = 0;
 
     args::CmdBindTransformFeedbackBuffersEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstBinding);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindingCount);
-    bytes_read += args.pBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pOffsets.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSizes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pOffsets.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSizes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7955,12 +8293,13 @@ size_t VulkanDecoder::Decode_vkCmdBeginTransformFeedbackEXT(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::CmdBeginTransformFeedbackEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstCounterBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.counterBufferCount);
-    bytes_read += args.pCounterBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCounterBufferOffsets.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCounterBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCounterBufferOffsets.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -7975,12 +8314,13 @@ size_t VulkanDecoder::Decode_vkCmdEndTransformFeedbackEXT(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::CmdEndTransformFeedbackEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstCounterBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.counterBufferCount);
-    bytes_read += args.pCounterBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCounterBufferOffsets.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCounterBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCounterBufferOffsets.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8056,9 +8396,10 @@ size_t VulkanDecoder::Decode_vkGetImageViewHandleNVX(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::GetImageViewHandleNVX args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8074,9 +8415,10 @@ size_t VulkanDecoder::Decode_vkGetImageViewHandle64NVX(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::GetImageViewHandle64NVX args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8092,10 +8434,11 @@ size_t VulkanDecoder::Decode_vkGetImageViewAddressNVX(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::GetImageViewAddressNVX args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.imageView);
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8174,13 +8517,14 @@ size_t VulkanDecoder::Decode_vkGetShaderInfoAMD(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::GetShaderInfoAMD args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipeline);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.shaderStage);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.infoType);
-    bytes_read += args.pInfoSize.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pInfo.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfoSize.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pInfo.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8196,11 +8540,12 @@ size_t VulkanDecoder::Decode_vkCreateStreamDescriptorSurfaceGGP(const ApiCallInf
     size_t bytes_read = 0;
 
     args::CreateStreamDescriptorSurfaceGGP args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8216,6 +8561,7 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceExternalImageFormatPropertiesNV(
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceExternalImageFormatPropertiesNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.format);
@@ -8224,7 +8570,7 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceExternalImageFormatPropertiesNV(
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.usage);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.flags);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.externalHandleType);
-    bytes_read += args.pExternalImageFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExternalImageFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8240,11 +8586,12 @@ size_t VulkanDecoder::Decode_vkGetMemoryWin32HandleNV(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::GetMemoryWin32HandleNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.memory);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.handleType);
-    bytes_read += args.pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8260,11 +8607,12 @@ size_t VulkanDecoder::Decode_vkCreateViSurfaceNN(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CreateViSurfaceNN args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8280,9 +8628,10 @@ size_t VulkanDecoder::Decode_vkCmdBeginConditionalRenderingEXT(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::CmdBeginConditionalRenderingEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pConditionalRenderingBegin.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pConditionalRenderingBegin.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8313,11 +8662,12 @@ size_t VulkanDecoder::Decode_vkCmdSetViewportWScalingNV(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CmdSetViewportWScalingNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstViewport);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.viewportCount);
-    bytes_read += args.pViewportWScalings.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pViewportWScalings.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8369,11 +8719,12 @@ size_t VulkanDecoder::Decode_vkGetRandROutputDisplayEXT(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::GetRandROutputDisplayEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dpy);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.rrOutput);
-    bytes_read += args.pDisplay.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDisplay.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8389,10 +8740,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceSurfaceCapabilities2EXT(const Ap
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceSurfaceCapabilities2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.surface);
-    bytes_read += args.pSurfaceCapabilities.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSurfaceCapabilities.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8408,10 +8760,11 @@ size_t VulkanDecoder::Decode_vkDisplayPowerControlEXT(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::DisplayPowerControlEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.display);
-    bytes_read += args.pDisplayPowerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDisplayPowerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8427,11 +8780,12 @@ size_t VulkanDecoder::Decode_vkRegisterDeviceEventEXT(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::RegisterDeviceEventEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pDeviceEventInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pFence.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDeviceEventInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pFence.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8447,12 +8801,13 @@ size_t VulkanDecoder::Decode_vkRegisterDisplayEventEXT(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::RegisterDisplayEventEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.display);
-    bytes_read += args.pDisplayEventInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pFence.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDisplayEventInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pFence.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8468,11 +8823,12 @@ size_t VulkanDecoder::Decode_vkGetSwapchainCounterEXT(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::GetSwapchainCounterEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchain);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.counter);
-    bytes_read += args.pCounterValue.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCounterValue.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8488,10 +8844,11 @@ size_t VulkanDecoder::Decode_vkGetRefreshCycleDurationGOOGLE(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::GetRefreshCycleDurationGOOGLE args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchain);
-    bytes_read += args.pDisplayTimingProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDisplayTimingProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8507,11 +8864,12 @@ size_t VulkanDecoder::Decode_vkGetPastPresentationTimingGOOGLE(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::GetPastPresentationTimingGOOGLE args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchain);
-    bytes_read += args.pPresentationTimingCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPresentationTimings.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPresentationTimingCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPresentationTimings.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8527,11 +8885,12 @@ size_t VulkanDecoder::Decode_vkCmdSetDiscardRectangleEXT(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::CmdSetDiscardRectangleEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstDiscardRectangle);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.discardRectangleCount);
-    bytes_read += args.pDiscardRectangles.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDiscardRectangles.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8580,11 +8939,12 @@ size_t VulkanDecoder::Decode_vkSetHdrMetadataEXT(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::SetHdrMetadataEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchainCount);
-    bytes_read += args.pSwapchains.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMetadata.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSwapchains.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMetadata.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8599,11 +8959,12 @@ size_t VulkanDecoder::Decode_vkCreateIOSSurfaceMVK(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CreateIOSSurfaceMVK args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8619,11 +8980,12 @@ size_t VulkanDecoder::Decode_vkCreateMacOSSurfaceMVK(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::CreateMacOSSurfaceMVK args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8639,9 +9001,10 @@ size_t VulkanDecoder::Decode_vkSetDebugUtilsObjectNameEXT(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::SetDebugUtilsObjectNameEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pNameInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pNameInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8657,9 +9020,10 @@ size_t VulkanDecoder::Decode_vkSetDebugUtilsObjectTagEXT(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::SetDebugUtilsObjectTagEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pTagInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pTagInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8675,9 +9039,10 @@ size_t VulkanDecoder::Decode_vkQueueBeginDebugUtilsLabelEXT(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::QueueBeginDebugUtilsLabelEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queue);
-    bytes_read += args.pLabelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pLabelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8708,9 +9073,10 @@ size_t VulkanDecoder::Decode_vkQueueInsertDebugUtilsLabelEXT(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::QueueInsertDebugUtilsLabelEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queue);
-    bytes_read += args.pLabelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pLabelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8725,9 +9091,10 @@ size_t VulkanDecoder::Decode_vkCmdBeginDebugUtilsLabelEXT(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::CmdBeginDebugUtilsLabelEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pLabelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pLabelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8758,9 +9125,10 @@ size_t VulkanDecoder::Decode_vkCmdInsertDebugUtilsLabelEXT(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::CmdInsertDebugUtilsLabelEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pLabelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pLabelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8775,11 +9143,12 @@ size_t VulkanDecoder::Decode_vkCreateDebugUtilsMessengerEXT(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::CreateDebugUtilsMessengerEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMessenger.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMessenger.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8795,10 +9164,11 @@ size_t VulkanDecoder::Decode_vkDestroyDebugUtilsMessengerEXT(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::DestroyDebugUtilsMessengerEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.messenger);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8813,11 +9183,12 @@ size_t VulkanDecoder::Decode_vkSubmitDebugUtilsMessageEXT(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::SubmitDebugUtilsMessageEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.messageSeverity);
     bytes_read += ValueDecoder::DecodeFlagsValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.messageTypes);
-    bytes_read += args.pCallbackData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCallbackData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8832,10 +9203,11 @@ size_t VulkanDecoder::Decode_vkGetAndroidHardwareBufferPropertiesANDROID(const A
     size_t bytes_read = 0;
 
     args::GetAndroidHardwareBufferPropertiesANDROID args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.buffer);
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8851,10 +9223,11 @@ size_t VulkanDecoder::Decode_vkGetMemoryAndroidHardwareBufferANDROID(const ApiCa
     size_t bytes_read = 0;
 
     args::GetMemoryAndroidHardwareBufferANDROID args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pBuffer.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pBuffer.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8870,11 +9243,12 @@ size_t VulkanDecoder::Decode_vkCreateGpaSessionAMD(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CreateGpaSessionAMD args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pGpaSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pGpaSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8890,10 +9264,11 @@ size_t VulkanDecoder::Decode_vkDestroyGpaSessionAMD(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::DestroyGpaSessionAMD args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.gpaSession);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -8908,9 +9283,10 @@ size_t VulkanDecoder::Decode_vkSetGpaDeviceClockModeAMD(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::SetGpaDeviceClockModeAMD args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8926,9 +9302,10 @@ size_t VulkanDecoder::Decode_vkGetGpaDeviceClockInfoAMD(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::GetGpaDeviceClockInfoAMD args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -8980,11 +9357,12 @@ size_t VulkanDecoder::Decode_vkCmdBeginGpaSampleAMD(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CmdBeginGpaSampleAMD args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.gpaSession);
-    bytes_read += args.pGpaSampleBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSampleID.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGpaSampleBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSampleID.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9036,12 +9414,13 @@ size_t VulkanDecoder::Decode_vkGetGpaSessionResultsAMD(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::GetGpaSessionResultsAMD args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.gpaSession);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.sampleID);
-    bytes_read += args.pSizeInBytes.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSizeInBytes.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9092,11 +9471,12 @@ size_t VulkanDecoder::Decode_vkWriteSamplerDescriptorsEXT(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::WriteSamplerDescriptorsEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.samplerCount);
-    bytes_read += args.pSamplers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pDescriptors.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSamplers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pDescriptors.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9112,11 +9492,12 @@ size_t VulkanDecoder::Decode_vkWriteResourceDescriptorsEXT(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::WriteResourceDescriptorsEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.resourceCount);
-    bytes_read += args.pResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pDescriptors.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pResources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pDescriptors.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9132,9 +9513,10 @@ size_t VulkanDecoder::Decode_vkCmdBindSamplerHeapEXT(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::CmdBindSamplerHeapEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pBindInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9149,9 +9531,10 @@ size_t VulkanDecoder::Decode_vkCmdBindResourceHeapEXT(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::CmdBindResourceHeapEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pBindInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9166,9 +9549,10 @@ size_t VulkanDecoder::Decode_vkCmdPushDataEXT(const ApiCallInfo& call_info, cons
     size_t bytes_read = 0;
 
     args::CmdPushDataEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pPushDataInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPushDataInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9201,11 +9585,12 @@ size_t VulkanDecoder::Decode_vkRegisterCustomBorderColorEXT(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::RegisterCustomBorderColorEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pBorderColor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBorderColor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.requestIndex);
-    bytes_read += args.pIndex.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pIndex.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9238,9 +9623,10 @@ size_t VulkanDecoder::Decode_vkCmdSetSampleLocationsEXT(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CmdSetSampleLocationsEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pSampleLocationsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSampleLocationsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9255,10 +9641,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceMultisamplePropertiesEXT(const A
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceMultisamplePropertiesEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.samples);
-    bytes_read += args.pMultisampleProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMultisampleProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9273,10 +9660,11 @@ size_t VulkanDecoder::Decode_vkGetImageDrmFormatModifierPropertiesEXT(const ApiC
     size_t bytes_read = 0;
 
     args::GetImageDrmFormatModifierPropertiesEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.image);
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9292,11 +9680,12 @@ size_t VulkanDecoder::Decode_vkCreateValidationCacheEXT(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CreateValidationCacheEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pValidationCache.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pValidationCache.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9312,10 +9701,11 @@ size_t VulkanDecoder::Decode_vkDestroyValidationCacheEXT(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::DestroyValidationCacheEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.validationCache);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9330,11 +9720,12 @@ size_t VulkanDecoder::Decode_vkMergeValidationCachesEXT(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::MergeValidationCachesEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dstCache);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.srcCacheCount);
-    bytes_read += args.pSrcCaches.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSrcCaches.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9350,11 +9741,12 @@ size_t VulkanDecoder::Decode_vkGetValidationCacheDataEXT(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::GetValidationCacheDataEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.validationCache);
-    bytes_read += args.pDataSize.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDataSize.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9388,11 +9780,12 @@ size_t VulkanDecoder::Decode_vkCmdSetViewportShadingRatePaletteNV(const ApiCallI
     size_t bytes_read = 0;
 
     args::CmdSetViewportShadingRatePaletteNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstViewport);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.viewportCount);
-    bytes_read += args.pShadingRatePalettes.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pShadingRatePalettes.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9407,11 +9800,12 @@ size_t VulkanDecoder::Decode_vkCmdSetCoarseSampleOrderNV(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::CmdSetCoarseSampleOrderNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.sampleOrderType);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.customSampleOrderCount);
-    bytes_read += args.pCustomSampleOrders.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCustomSampleOrders.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9426,11 +9820,12 @@ size_t VulkanDecoder::Decode_vkCreateAccelerationStructureNV(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::CreateAccelerationStructureNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAccelerationStructure.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAccelerationStructure.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9446,10 +9841,11 @@ size_t VulkanDecoder::Decode_vkDestroyAccelerationStructureNV(const ApiCallInfo&
     size_t bytes_read = 0;
 
     args::DestroyAccelerationStructureNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.accelerationStructure);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9464,10 +9860,11 @@ size_t VulkanDecoder::Decode_vkGetAccelerationStructureMemoryRequirementsNV(cons
     size_t bytes_read = 0;
 
     args::GetAccelerationStructureMemoryRequirementsNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9482,10 +9879,11 @@ size_t VulkanDecoder::Decode_vkBindAccelerationStructureMemoryNV(const ApiCallIn
     size_t bytes_read = 0;
 
     args::BindAccelerationStructureMemoryNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindInfoCount);
-    bytes_read += args.pBindInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9501,9 +9899,10 @@ size_t VulkanDecoder::Decode_vkCmdBuildAccelerationStructureNV(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::CmdBuildAccelerationStructureNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instanceData);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instanceOffset);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.update);
@@ -9574,13 +9973,14 @@ size_t VulkanDecoder::Decode_vkCreateRayTracingPipelinesNV(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::CreateRayTracingPipelinesNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipelineCache);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.createInfoCount);
-    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPipelines.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPipelines.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9596,13 +9996,14 @@ size_t VulkanDecoder::Decode_vkGetRayTracingShaderGroupHandlesKHR(const ApiCallI
     size_t bytes_read = 0;
 
     args::GetRayTracingShaderGroupHandlesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipeline);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstGroup);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.groupCount);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dataSize);
-    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9618,13 +10019,14 @@ size_t VulkanDecoder::Decode_vkGetRayTracingShaderGroupHandlesNV(const ApiCallIn
     size_t bytes_read = 0;
 
     args::GetRayTracingShaderGroupHandlesNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipeline);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstGroup);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.groupCount);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dataSize);
-    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9640,11 +10042,12 @@ size_t VulkanDecoder::Decode_vkGetAccelerationStructureHandleNV(const ApiCallInf
     size_t bytes_read = 0;
 
     args::GetAccelerationStructureHandleNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.accelerationStructure);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dataSize);
-    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9660,10 +10063,11 @@ size_t VulkanDecoder::Decode_vkCmdWriteAccelerationStructuresPropertiesNV(const 
     size_t bytes_read = 0;
 
     args::CmdWriteAccelerationStructuresPropertiesNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.accelerationStructureCount);
-    bytes_read += args.pAccelerationStructures.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAccelerationStructures.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queryType);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queryPool);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstQuery);
@@ -9700,11 +10104,12 @@ size_t VulkanDecoder::Decode_vkGetMemoryHostPointerPropertiesEXT(const ApiCallIn
     size_t bytes_read = 0;
 
     args::GetMemoryHostPointerPropertiesEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.handleType);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pHostPointer);
-    bytes_read += args.pMemoryHostPointerProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryHostPointerProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9760,10 +10165,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceCalibrateableTimeDomainsEXT(cons
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceCalibrateableTimeDomainsEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pTimeDomainCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pTimeDomains.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pTimeDomainCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pTimeDomains.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9779,12 +10185,13 @@ size_t VulkanDecoder::Decode_vkGetCalibratedTimestampsEXT(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::GetCalibratedTimestampsEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.timestampCount);
-    bytes_read += args.pTimestampInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pTimestamps.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMaxDeviation.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pTimestampInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pTimestamps.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMaxDeviation.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9860,11 +10267,12 @@ size_t VulkanDecoder::Decode_vkCmdSetExclusiveScissorEnableNV(const ApiCallInfo&
     size_t bytes_read = 0;
 
     args::CmdSetExclusiveScissorEnableNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstExclusiveScissor);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.exclusiveScissorCount);
-    bytes_read += args.pExclusiveScissorEnables.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExclusiveScissorEnables.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9879,11 +10287,12 @@ size_t VulkanDecoder::Decode_vkCmdSetExclusiveScissorNV(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CmdSetExclusiveScissorNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstExclusiveScissor);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.exclusiveScissorCount);
-    bytes_read += args.pExclusiveScissors.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExclusiveScissors.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9915,10 +10324,11 @@ size_t VulkanDecoder::Decode_vkGetQueueCheckpointDataNV(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::GetQueueCheckpointDataNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queue);
-    bytes_read += args.pCheckpointDataCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCheckpointData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCheckpointDataCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCheckpointData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9933,10 +10343,11 @@ size_t VulkanDecoder::Decode_vkGetQueueCheckpointData2NV(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::GetQueueCheckpointData2NV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queue);
-    bytes_read += args.pCheckpointDataCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCheckpointData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCheckpointDataCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCheckpointData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -9970,11 +10381,12 @@ size_t VulkanDecoder::Decode_vkGetSwapchainTimingPropertiesEXT(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::GetSwapchainTimingPropertiesEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchain);
-    bytes_read += args.pSwapchainTimingProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSwapchainTimingPropertiesCounter.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSwapchainTimingProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSwapchainTimingPropertiesCounter.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -9990,11 +10402,12 @@ size_t VulkanDecoder::Decode_vkGetSwapchainTimeDomainPropertiesEXT(const ApiCall
     size_t bytes_read = 0;
 
     args::GetSwapchainTimeDomainPropertiesEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchain);
-    bytes_read += args.pSwapchainTimeDomainProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pTimeDomainsCounter.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSwapchainTimeDomainProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pTimeDomainsCounter.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10010,10 +10423,11 @@ size_t VulkanDecoder::Decode_vkGetPastPresentationTimingEXT(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::GetPastPresentationTimingEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pPastPresentationTimingInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPastPresentationTimingProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPastPresentationTimingInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPastPresentationTimingProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10029,9 +10443,10 @@ size_t VulkanDecoder::Decode_vkInitializePerformanceApiINTEL(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::InitializePerformanceApiINTEL args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInitializeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInitializeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10063,9 +10478,10 @@ size_t VulkanDecoder::Decode_vkCmdSetPerformanceMarkerINTEL(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::CmdSetPerformanceMarkerINTEL args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pMarkerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMarkerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10081,9 +10497,10 @@ size_t VulkanDecoder::Decode_vkCmdSetPerformanceStreamMarkerINTEL(const ApiCallI
     size_t bytes_read = 0;
 
     args::CmdSetPerformanceStreamMarkerINTEL args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pMarkerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMarkerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10099,9 +10516,10 @@ size_t VulkanDecoder::Decode_vkCmdSetPerformanceOverrideINTEL(const ApiCallInfo&
     size_t bytes_read = 0;
 
     args::CmdSetPerformanceOverrideINTEL args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pOverrideInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pOverrideInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10117,10 +10535,11 @@ size_t VulkanDecoder::Decode_vkAcquirePerformanceConfigurationINTEL(const ApiCal
     size_t bytes_read = 0;
 
     args::AcquirePerformanceConfigurationINTEL args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pAcquireInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pConfiguration.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAcquireInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pConfiguration.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10172,10 +10591,11 @@ size_t VulkanDecoder::Decode_vkGetPerformanceParameterINTEL(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::GetPerformanceParameterINTEL args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.parameter);
-    bytes_read += args.pValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pValue.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10209,11 +10629,12 @@ size_t VulkanDecoder::Decode_vkCreateImagePipeSurfaceFUCHSIA(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::CreateImagePipeSurfaceFUCHSIA args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10229,11 +10650,12 @@ size_t VulkanDecoder::Decode_vkCreateMetalSurfaceEXT(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::CreateMetalSurfaceEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10249,9 +10671,10 @@ size_t VulkanDecoder::Decode_vkGetBufferDeviceAddressEXT(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::GetBufferDeviceAddressEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10267,10 +10690,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceToolPropertiesEXT(const ApiCallI
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceToolPropertiesEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pToolCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pToolProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pToolCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pToolProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10286,10 +10710,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceCooperativeMatrixPropertiesNV(co
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceCooperativeMatrixPropertiesNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10305,10 +10730,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceSupportedFramebufferMixedSamples
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pCombinationCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCombinations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCombinationCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCombinations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10324,11 +10750,12 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceSurfacePresentModes2EXT(const Ap
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceSurfacePresentModes2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pSurfaceInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPresentModeCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPresentModes.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSurfaceInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPresentModeCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPresentModes.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10380,10 +10807,11 @@ size_t VulkanDecoder::Decode_vkGetDeviceGroupSurfacePresentModes2EXT(const ApiCa
     size_t bytes_read = 0;
 
     args::GetDeviceGroupSurfacePresentModes2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pSurfaceInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pModes.DecodeFlags((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSurfaceInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pModes.DecodeFlags((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10399,11 +10827,12 @@ size_t VulkanDecoder::Decode_vkCreateHeadlessSurfaceEXT(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CreateHeadlessSurfaceEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10507,10 +10936,11 @@ size_t VulkanDecoder::Decode_vkCmdSetViewportWithCountEXT(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::CmdSetViewportWithCountEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.viewportCount);
-    bytes_read += args.pViewports.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pViewports.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -10525,10 +10955,11 @@ size_t VulkanDecoder::Decode_vkCmdSetScissorWithCountEXT(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::CmdSetScissorWithCountEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.scissorCount);
-    bytes_read += args.pScissors.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pScissors.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -10543,14 +10974,15 @@ size_t VulkanDecoder::Decode_vkCmdBindVertexBuffers2EXT(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CmdBindVertexBuffers2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstBinding);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindingCount);
-    bytes_read += args.pBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pOffsets.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSizes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pStrides.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBuffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pOffsets.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSizes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pStrides.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -10671,9 +11103,10 @@ size_t VulkanDecoder::Decode_vkCopyMemoryToImageEXT(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CopyMemoryToImageEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCopyMemoryToImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyMemoryToImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10689,9 +11122,10 @@ size_t VulkanDecoder::Decode_vkCopyImageToMemoryEXT(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CopyImageToMemoryEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCopyImageToMemoryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyImageToMemoryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10707,9 +11141,10 @@ size_t VulkanDecoder::Decode_vkCopyImageToImageEXT(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CopyImageToImageEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCopyImageToImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyImageToImageInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10725,10 +11160,11 @@ size_t VulkanDecoder::Decode_vkTransitionImageLayoutEXT(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::TransitionImageLayoutEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.transitionCount);
-    bytes_read += args.pTransitions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pTransitions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10744,11 +11180,12 @@ size_t VulkanDecoder::Decode_vkGetImageSubresourceLayout2EXT(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::GetImageSubresourceLayout2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.image);
-    bytes_read += args.pSubresource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSubresource.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -10763,9 +11200,10 @@ size_t VulkanDecoder::Decode_vkReleaseSwapchainImagesEXT(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::ReleaseSwapchainImagesEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pReleaseInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pReleaseInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10781,10 +11219,11 @@ size_t VulkanDecoder::Decode_vkGetGeneratedCommandsMemoryRequirementsNV(const Ap
     size_t bytes_read = 0;
 
     args::GetGeneratedCommandsMemoryRequirementsNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -10799,9 +11238,10 @@ size_t VulkanDecoder::Decode_vkCmdPreprocessGeneratedCommandsNV(const ApiCallInf
     size_t bytes_read = 0;
 
     args::CmdPreprocessGeneratedCommandsNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pGeneratedCommandsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGeneratedCommandsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -10816,10 +11256,11 @@ size_t VulkanDecoder::Decode_vkCmdExecuteGeneratedCommandsNV(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::CmdExecuteGeneratedCommandsNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.isPreprocessed);
-    bytes_read += args.pGeneratedCommandsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGeneratedCommandsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -10853,11 +11294,12 @@ size_t VulkanDecoder::Decode_vkCreateIndirectCommandsLayoutNV(const ApiCallInfo&
     size_t bytes_read = 0;
 
     args::CreateIndirectCommandsLayoutNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pIndirectCommandsLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pIndirectCommandsLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10873,10 +11315,11 @@ size_t VulkanDecoder::Decode_vkDestroyIndirectCommandsLayoutNV(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::DestroyIndirectCommandsLayoutNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.indirectCommandsLayout);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -10891,9 +11334,10 @@ size_t VulkanDecoder::Decode_vkCmdSetDepthBias2EXT(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CmdSetDepthBias2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pDepthBiasInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDepthBiasInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -10927,11 +11371,12 @@ size_t VulkanDecoder::Decode_vkGetDrmDisplayEXT(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::GetDrmDisplayEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.drmFd);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.connectorId);
-    bytes_read += args.display.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.display.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10947,11 +11392,12 @@ size_t VulkanDecoder::Decode_vkCreatePrivateDataSlotEXT(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CreatePrivateDataSlotEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPrivateDataSlot.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPrivateDataSlot.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -10967,10 +11413,11 @@ size_t VulkanDecoder::Decode_vkDestroyPrivateDataSlotEXT(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::DestroyPrivateDataSlotEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.privateDataSlot);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11006,12 +11453,13 @@ size_t VulkanDecoder::Decode_vkGetPrivateDataEXT(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::GetPrivateDataEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.objectType);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.objectHandle);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.privateDataSlot);
-    bytes_read += args.pData.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11026,9 +11474,10 @@ size_t VulkanDecoder::Decode_vkQueueSetPerfHintQCOM(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::QueueSetPerfHintQCOM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queue);
-    bytes_read += args.pPerfHintInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPerfHintInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11044,9 +11493,10 @@ size_t VulkanDecoder::Decode_vkCmdDispatchTileQCOM(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CmdDispatchTileQCOM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pDispatchTileInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDispatchTileInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11061,9 +11511,10 @@ size_t VulkanDecoder::Decode_vkCmdBeginPerTileExecutionQCOM(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::CmdBeginPerTileExecutionQCOM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pPerTileBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPerTileBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11078,9 +11529,10 @@ size_t VulkanDecoder::Decode_vkCmdEndPerTileExecutionQCOM(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::CmdEndPerTileExecutionQCOM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pPerTileEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPerTileEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11095,10 +11547,11 @@ size_t VulkanDecoder::Decode_vkGetDescriptorSetLayoutSizeEXT(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::GetDescriptorSetLayoutSizeEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.layout);
-    bytes_read += args.pLayoutSizeInBytes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pLayoutSizeInBytes.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11113,11 +11566,12 @@ size_t VulkanDecoder::Decode_vkGetDescriptorSetLayoutBindingOffsetEXT(const ApiC
     size_t bytes_read = 0;
 
     args::GetDescriptorSetLayoutBindingOffsetEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.layout);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.binding);
-    bytes_read += args.pOffset.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pOffset.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11132,11 +11586,12 @@ size_t VulkanDecoder::Decode_vkGetDescriptorEXT(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::GetDescriptorEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pDescriptorInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDescriptorInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dataSize);
-    bytes_read += args.pDescriptor.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDescriptor.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11151,10 +11606,11 @@ size_t VulkanDecoder::Decode_vkCmdBindDescriptorBuffersEXT(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::CmdBindDescriptorBuffersEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bufferCount);
-    bytes_read += args.pBindingInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindingInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11169,14 +11625,15 @@ size_t VulkanDecoder::Decode_vkCmdSetDescriptorBufferOffsetsEXT(const ApiCallInf
     size_t bytes_read = 0;
 
     args::CmdSetDescriptorBufferOffsetsEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipelineBindPoint);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.layout);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstSet);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.setCount);
-    bytes_read += args.pBufferIndices.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pOffsets.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBufferIndices.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pOffsets.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11210,10 +11667,11 @@ size_t VulkanDecoder::Decode_vkCmdSetFragmentShadingRateEnumNV(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::CmdSetFragmentShadingRateEnumNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.shadingRate);
-    bytes_read += args.combinerOps.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.combinerOps.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11228,10 +11686,11 @@ size_t VulkanDecoder::Decode_vkGetDeviceFaultInfoEXT(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::GetDeviceFaultInfoEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pFaultCounts.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pFaultInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pFaultCounts.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pFaultInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11265,10 +11724,11 @@ size_t VulkanDecoder::Decode_vkGetWinrtDisplayNV(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::GetWinrtDisplayNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.deviceRelativeId);
-    bytes_read += args.pDisplay.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDisplay.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11284,11 +11744,12 @@ size_t VulkanDecoder::Decode_vkCreateDirectFBSurfaceEXT(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CreateDirectFBSurfaceEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11323,12 +11784,13 @@ size_t VulkanDecoder::Decode_vkCmdSetVertexInputEXT(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CmdSetVertexInputEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.vertexBindingDescriptionCount);
-    bytes_read += args.pVertexBindingDescriptions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pVertexBindingDescriptions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.vertexAttributeDescriptionCount);
-    bytes_read += args.pVertexAttributeDescriptions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pVertexAttributeDescriptions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11343,10 +11805,11 @@ size_t VulkanDecoder::Decode_vkGetMemoryZirconHandleFUCHSIA(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::GetMemoryZirconHandleFUCHSIA args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pGetZirconHandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pZirconHandle.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGetZirconHandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pZirconHandle.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11362,11 +11825,12 @@ size_t VulkanDecoder::Decode_vkGetMemoryZirconHandlePropertiesFUCHSIA(const ApiC
     size_t bytes_read = 0;
 
     args::GetMemoryZirconHandlePropertiesFUCHSIA args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.handleType);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.zirconHandle);
-    bytes_read += args.pMemoryZirconHandleProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryZirconHandleProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11382,9 +11846,10 @@ size_t VulkanDecoder::Decode_vkImportSemaphoreZirconHandleFUCHSIA(const ApiCallI
     size_t bytes_read = 0;
 
     args::ImportSemaphoreZirconHandleFUCHSIA args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pImportSemaphoreZirconHandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pImportSemaphoreZirconHandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11400,10 +11865,11 @@ size_t VulkanDecoder::Decode_vkGetSemaphoreZirconHandleFUCHSIA(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::GetSemaphoreZirconHandleFUCHSIA args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pGetZirconHandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pZirconHandle.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGetZirconHandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pZirconHandle.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11437,10 +11903,11 @@ size_t VulkanDecoder::Decode_vkGetMemoryRemoteAddressNV(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::GetMemoryRemoteAddressNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pMemoryGetRemoteAddressInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAddress.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryGetRemoteAddressInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAddress.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11541,11 +12008,12 @@ size_t VulkanDecoder::Decode_vkCreateScreenSurfaceQNX(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::CreateScreenSurfaceQNX args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instance);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSurface.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11580,10 +12048,11 @@ size_t VulkanDecoder::Decode_vkCmdSetColorWriteEnableEXT(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::CmdSetColorWriteEnableEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.attachmentCount);
-    bytes_read += args.pColorWriteEnables.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pColorWriteEnables.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11598,10 +12067,11 @@ size_t VulkanDecoder::Decode_vkCmdDrawMultiEXT(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::CmdDrawMultiEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.drawCount);
-    bytes_read += args.pVertexInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pVertexInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instanceCount);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstInstance);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.stride);
@@ -11619,14 +12089,15 @@ size_t VulkanDecoder::Decode_vkCmdDrawMultiIndexedEXT(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::CmdDrawMultiIndexedEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.drawCount);
-    bytes_read += args.pIndexInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pIndexInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.instanceCount);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstInstance);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.stride);
-    bytes_read += args.pVertexOffset.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pVertexOffset.DecodeInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11641,11 +12112,12 @@ size_t VulkanDecoder::Decode_vkCreateMicromapEXT(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CreateMicromapEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMicromap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMicromap.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11661,10 +12133,11 @@ size_t VulkanDecoder::Decode_vkDestroyMicromapEXT(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::DestroyMicromapEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.micromap);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11679,10 +12152,11 @@ size_t VulkanDecoder::Decode_vkCmdBuildMicromapsEXT(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::CmdBuildMicromapsEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.infoCount);
-    bytes_read += args.pInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11697,11 +12171,12 @@ size_t VulkanDecoder::Decode_vkBuildMicromapsEXT(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::BuildMicromapsEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.deferredOperation);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.infoCount);
-    bytes_read += args.pInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11717,10 +12192,11 @@ size_t VulkanDecoder::Decode_vkCopyMicromapEXT(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::CopyMicromapEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.deferredOperation);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11736,10 +12212,11 @@ size_t VulkanDecoder::Decode_vkCopyMicromapToMemoryEXT(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CopyMicromapToMemoryEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.deferredOperation);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11755,10 +12232,11 @@ size_t VulkanDecoder::Decode_vkCopyMemoryToMicromapEXT(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CopyMemoryToMicromapEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.deferredOperation);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -11774,13 +12252,14 @@ size_t VulkanDecoder::Decode_vkWriteMicromapsPropertiesEXT(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::WriteMicromapsPropertiesEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.micromapCount);
-    bytes_read += args.pMicromaps.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMicromaps.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queryType);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dataSize);
-    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.stride);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
@@ -11797,9 +12276,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyMicromapEXT(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::CmdCopyMicromapEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11814,9 +12294,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyMicromapToMemoryEXT(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::CmdCopyMicromapToMemoryEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11831,9 +12312,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyMemoryToMicromapEXT(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::CmdCopyMemoryToMicromapEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11848,10 +12330,11 @@ size_t VulkanDecoder::Decode_vkCmdWriteMicromapsPropertiesEXT(const ApiCallInfo&
     size_t bytes_read = 0;
 
     args::CmdWriteMicromapsPropertiesEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.micromapCount);
-    bytes_read += args.pMicromaps.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMicromaps.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queryType);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queryPool);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstQuery);
@@ -11869,10 +12352,11 @@ size_t VulkanDecoder::Decode_vkGetDeviceMicromapCompatibilityEXT(const ApiCallIn
     size_t bytes_read = 0;
 
     args::GetDeviceMicromapCompatibilityEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pVersionInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCompatibility.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pVersionInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCompatibility.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11887,11 +12371,12 @@ size_t VulkanDecoder::Decode_vkGetMicromapBuildSizesEXT(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::GetMicromapBuildSizesEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.buildType);
-    bytes_read += args.pBuildInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSizeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBuildInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSizeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11961,9 +12446,10 @@ size_t VulkanDecoder::Decode_vkCmdSetDispatchParametersARM(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::CmdSetDispatchParametersARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pDispatchParameters.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDispatchParameters.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11978,10 +12464,11 @@ size_t VulkanDecoder::Decode_vkGetDescriptorSetLayoutHostMappingInfoVALVE(const 
     size_t bytes_read = 0;
 
     args::GetDescriptorSetLayoutHostMappingInfoVALVE args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pBindingReference.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pHostMapping.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindingReference.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pHostMapping.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -11996,10 +12483,11 @@ size_t VulkanDecoder::Decode_vkGetDescriptorSetHostMappingVALVE(const ApiCallInf
     size_t bytes_read = 0;
 
     args::GetDescriptorSetHostMappingVALVE args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorSet);
-    bytes_read += args.ppData.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.ppData.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12014,10 +12502,11 @@ size_t VulkanDecoder::Decode_vkGetPipelineIndirectMemoryRequirementsNV(const Api
     size_t bytes_read = 0;
 
     args::GetPipelineIndirectMemoryRequirementsNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12050,9 +12539,10 @@ size_t VulkanDecoder::Decode_vkGetPipelineIndirectDeviceAddressNV(const ApiCallI
     size_t bytes_read = 0;
 
     args::GetPipelineIndirectDeviceAddressNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -12119,10 +12609,11 @@ size_t VulkanDecoder::Decode_vkCmdSetSampleMaskEXT(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CmdSetSampleMaskEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.samples);
-    bytes_read += args.pSampleMask.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSampleMask.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12188,11 +12679,12 @@ size_t VulkanDecoder::Decode_vkCmdSetColorBlendEnableEXT(const ApiCallInfo& call
     size_t bytes_read = 0;
 
     args::CmdSetColorBlendEnableEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstAttachment);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.attachmentCount);
-    bytes_read += args.pColorBlendEnables.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pColorBlendEnables.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12207,11 +12699,12 @@ size_t VulkanDecoder::Decode_vkCmdSetColorBlendEquationEXT(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::CmdSetColorBlendEquationEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstAttachment);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.attachmentCount);
-    bytes_read += args.pColorBlendEquations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pColorBlendEquations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12226,11 +12719,12 @@ size_t VulkanDecoder::Decode_vkCmdSetColorWriteMaskEXT(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CmdSetColorWriteMaskEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstAttachment);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.attachmentCount);
-    bytes_read += args.pColorWriteMasks.DecodeFlags((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pColorWriteMasks.DecodeFlags((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12347,11 +12841,12 @@ size_t VulkanDecoder::Decode_vkCmdSetColorBlendAdvancedEXT(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::CmdSetColorBlendAdvancedEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstAttachment);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.attachmentCount);
-    bytes_read += args.pColorBlendAdvanced.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pColorBlendAdvanced.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12451,11 +12946,12 @@ size_t VulkanDecoder::Decode_vkCmdSetViewportSwizzleNV(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CmdSetViewportSwizzleNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstViewport);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.viewportCount);
-    bytes_read += args.pViewportSwizzles.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pViewportSwizzles.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12538,10 +13034,11 @@ size_t VulkanDecoder::Decode_vkCmdSetCoverageModulationTableNV(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::CmdSetCoverageModulationTableNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.coverageModulationTableCount);
-    bytes_read += args.pCoverageModulationTable.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCoverageModulationTable.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12607,11 +13104,12 @@ size_t VulkanDecoder::Decode_vkCreateTensorARM(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::CreateTensorARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pTensor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pTensor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -12627,10 +13125,11 @@ size_t VulkanDecoder::Decode_vkDestroyTensorARM(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::DestroyTensorARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.tensor);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12645,11 +13144,12 @@ size_t VulkanDecoder::Decode_vkCreateTensorViewARM(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CreateTensorViewARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pView.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pView.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -12665,10 +13165,11 @@ size_t VulkanDecoder::Decode_vkDestroyTensorViewARM(const ApiCallInfo& call_info
     size_t bytes_read = 0;
 
     args::DestroyTensorViewARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.tensorView);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12683,10 +13184,11 @@ size_t VulkanDecoder::Decode_vkGetTensorMemoryRequirementsARM(const ApiCallInfo&
     size_t bytes_read = 0;
 
     args::GetTensorMemoryRequirementsARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12701,10 +13203,11 @@ size_t VulkanDecoder::Decode_vkBindTensorMemoryARM(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::BindTensorMemoryARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindInfoCount);
-    bytes_read += args.pBindInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -12720,10 +13223,11 @@ size_t VulkanDecoder::Decode_vkGetDeviceTensorMemoryRequirementsARM(const ApiCal
     size_t bytes_read = 0;
 
     args::GetDeviceTensorMemoryRequirementsARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12738,9 +13242,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyTensorARM(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::CmdCopyTensorARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pCopyTensorInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCopyTensorInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12755,10 +13260,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceExternalTensorPropertiesARM(cons
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceExternalTensorPropertiesARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pExternalTensorInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pExternalTensorProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExternalTensorInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pExternalTensorProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12773,10 +13279,11 @@ size_t VulkanDecoder::Decode_vkGetShaderModuleIdentifierEXT(const ApiCallInfo& c
     size_t bytes_read = 0;
 
     args::GetShaderModuleIdentifierEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.shaderModule);
-    bytes_read += args.pIdentifier.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pIdentifier.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12791,10 +13298,11 @@ size_t VulkanDecoder::Decode_vkGetShaderModuleCreateInfoIdentifierEXT(const ApiC
     size_t bytes_read = 0;
 
     args::GetShaderModuleCreateInfoIdentifierEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pIdentifier.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pIdentifier.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12809,11 +13317,12 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceOpticalFlowImageFormatsNV(const 
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceOpticalFlowImageFormatsNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pOpticalFlowImageFormatInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pFormatCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pImageFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pOpticalFlowImageFormatInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pFormatCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pImageFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -12829,11 +13338,12 @@ size_t VulkanDecoder::Decode_vkCreateOpticalFlowSessionNV(const ApiCallInfo& cal
     size_t bytes_read = 0;
 
     args::CreateOpticalFlowSessionNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -12849,10 +13359,11 @@ size_t VulkanDecoder::Decode_vkDestroyOpticalFlowSessionNV(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::DestroyOpticalFlowSessionNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.session);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12888,10 +13399,11 @@ size_t VulkanDecoder::Decode_vkCmdOpticalFlowExecuteNV(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CmdOpticalFlowExecuteNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.session);
-    bytes_read += args.pExecuteInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExecuteInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12906,9 +13418,10 @@ size_t VulkanDecoder::Decode_vkAntiLagUpdateAMD(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::AntiLagUpdateAMD args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12923,12 +13436,13 @@ size_t VulkanDecoder::Decode_vkCreateShadersEXT(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::CreateShadersEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.createInfoCount);
-    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pShaders.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pShaders.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -12944,10 +13458,11 @@ size_t VulkanDecoder::Decode_vkDestroyShaderEXT(const ApiCallInfo& call_info, co
     size_t bytes_read = 0;
 
     args::DestroyShaderEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.shader);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -12962,11 +13477,12 @@ size_t VulkanDecoder::Decode_vkGetShaderBinaryDataEXT(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::GetShaderBinaryDataEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.shader);
-    bytes_read += args.pDataSize.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDataSize.DecodeSizeT((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -12982,11 +13498,12 @@ size_t VulkanDecoder::Decode_vkCmdBindShadersEXT(const ApiCallInfo& call_info, c
     size_t bytes_read = 0;
 
     args::CmdBindShadersEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.stageCount);
-    bytes_read += args.pStages.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pShaders.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pStages.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pShaders.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13001,10 +13518,11 @@ size_t VulkanDecoder::Decode_vkCmdSetDepthClampRangeEXT(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CmdSetDepthClampRangeEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.depthClampMode);
-    bytes_read += args.pDepthClampRange.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDepthClampRange.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13019,11 +13537,12 @@ size_t VulkanDecoder::Decode_vkGetFramebufferTilePropertiesQCOM(const ApiCallInf
     size_t bytes_read = 0;
 
     args::GetFramebufferTilePropertiesQCOM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.framebuffer);
-    bytes_read += args.pPropertiesCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPropertiesCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13039,10 +13558,11 @@ size_t VulkanDecoder::Decode_vkGetDynamicRenderingTilePropertiesQCOM(const ApiCa
     size_t bytes_read = 0;
 
     args::GetDynamicRenderingTilePropertiesQCOM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pRenderingInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRenderingInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13058,10 +13578,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(c
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceCooperativeVectorPropertiesEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13077,10 +13598,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(co
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceCooperativeVectorPropertiesNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13096,9 +13618,10 @@ size_t VulkanDecoder::Decode_vkConvertCooperativeVectorMatrixEXT(const ApiCallIn
     size_t bytes_read = 0;
 
     args::ConvertCooperativeVectorMatrixEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13114,9 +13637,10 @@ size_t VulkanDecoder::Decode_vkConvertCooperativeVectorMatrixNV(const ApiCallInf
     size_t bytes_read = 0;
 
     args::ConvertCooperativeVectorMatrixNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13132,10 +13656,11 @@ size_t VulkanDecoder::Decode_vkCmdConvertCooperativeVectorMatrixEXT(const ApiCal
     size_t bytes_read = 0;
 
     args::CmdConvertCooperativeVectorMatrixEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.infoCount);
-    bytes_read += args.pInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13150,10 +13675,11 @@ size_t VulkanDecoder::Decode_vkCmdConvertCooperativeVectorMatrixNV(const ApiCall
     size_t bytes_read = 0;
 
     args::CmdConvertCooperativeVectorMatrixNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.infoCount);
-    bytes_read += args.pInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13168,10 +13694,11 @@ size_t VulkanDecoder::Decode_vkSetLatencySleepModeNV(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::SetLatencySleepModeNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchain);
-    bytes_read += args.pSleepModeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSleepModeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13187,10 +13714,11 @@ size_t VulkanDecoder::Decode_vkLatencySleepNV(const ApiCallInfo& call_info, cons
     size_t bytes_read = 0;
 
     args::LatencySleepNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchain);
-    bytes_read += args.pSleepInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pSleepInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13206,10 +13734,11 @@ size_t VulkanDecoder::Decode_vkSetLatencyMarkerNV(const ApiCallInfo& call_info, 
     size_t bytes_read = 0;
 
     args::SetLatencyMarkerNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchain);
-    bytes_read += args.pLatencyMarkerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pLatencyMarkerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13224,10 +13753,11 @@ size_t VulkanDecoder::Decode_vkGetLatencyTimingsNV(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::GetLatencyTimingsNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.swapchain);
-    bytes_read += args.pLatencyMarkerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pLatencyMarkerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13242,9 +13772,10 @@ size_t VulkanDecoder::Decode_vkQueueNotifyOutOfBandNV(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::QueueNotifyOutOfBandNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queue);
-    bytes_read += args.pQueueTypeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pQueueTypeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13259,14 +13790,15 @@ size_t VulkanDecoder::Decode_vkCreateDataGraphPipelinesARM(const ApiCallInfo& ca
     size_t bytes_read = 0;
 
     args::CreateDataGraphPipelinesARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.deferredOperation);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipelineCache);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.createInfoCount);
-    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPipelines.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPipelines.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13282,11 +13814,12 @@ size_t VulkanDecoder::Decode_vkCreateDataGraphPipelineSessionARM(const ApiCallIn
     size_t bytes_read = 0;
 
     args::CreateDataGraphPipelineSessionARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSession.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13302,11 +13835,12 @@ size_t VulkanDecoder::Decode_vkGetDataGraphPipelineSessionBindPointRequirementsA
     size_t bytes_read = 0;
 
     args::GetDataGraphPipelineSessionBindPointRequirementsARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pBindPointRequirementCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pBindPointRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pBindPointRequirementCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pBindPointRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13322,10 +13856,11 @@ size_t VulkanDecoder::Decode_vkGetDataGraphPipelineSessionMemoryRequirementsARM(
     size_t bytes_read = 0;
 
     args::GetDataGraphPipelineSessionMemoryRequirementsARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13340,10 +13875,11 @@ size_t VulkanDecoder::Decode_vkBindDataGraphPipelineSessionMemoryARM(const ApiCa
     size_t bytes_read = 0;
 
     args::BindDataGraphPipelineSessionMemoryARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.bindInfoCount);
-    bytes_read += args.pBindInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBindInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13359,10 +13895,11 @@ size_t VulkanDecoder::Decode_vkDestroyDataGraphPipelineSessionARM(const ApiCallI
     size_t bytes_read = 0;
 
     args::DestroyDataGraphPipelineSessionARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.session);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13377,10 +13914,11 @@ size_t VulkanDecoder::Decode_vkCmdDispatchDataGraphARM(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CmdDispatchDataGraphARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.session);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13395,11 +13933,12 @@ size_t VulkanDecoder::Decode_vkGetDataGraphPipelineAvailablePropertiesARM(const 
     size_t bytes_read = 0;
 
     args::GetDataGraphPipelineAvailablePropertiesARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pPipelineInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPropertiesCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPipelineInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPropertiesCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13415,11 +13954,12 @@ size_t VulkanDecoder::Decode_vkGetDataGraphPipelinePropertiesARM(const ApiCallIn
     size_t bytes_read = 0;
 
     args::GetDataGraphPipelinePropertiesARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pPipelineInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPipelineInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.propertiesCount);
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13435,11 +13975,12 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesAR
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queueFamilyIndex);
-    bytes_read += args.pQueueFamilyDataGraphPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pQueueFamilyDataGraphProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pQueueFamilyDataGraphPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pQueueFamilyDataGraphProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13455,10 +13996,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEn
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pQueueFamilyDataGraphProcessingEngineInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pQueueFamilyDataGraphProcessingEngineProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pQueueFamilyDataGraphProcessingEngineInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pQueueFamilyDataGraphProcessingEngineProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13490,9 +14032,10 @@ size_t VulkanDecoder::Decode_vkCmdBindTileMemoryQCOM(const ApiCallInfo& call_inf
     size_t bytes_read = 0;
 
     args::CmdBindTileMemoryQCOM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pTileMemoryBindInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pTileMemoryBindInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13507,9 +14050,10 @@ size_t VulkanDecoder::Decode_vkCmdDecompressMemoryEXT(const ApiCallInfo& call_in
     size_t bytes_read = 0;
 
     args::CmdDecompressMemoryEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pDecompressMemoryInfoEXT.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pDecompressMemoryInfoEXT.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13545,10 +14089,11 @@ size_t VulkanDecoder::Decode_vkGetPartitionedAccelerationStructuresBuildSizesNV(
     size_t bytes_read = 0;
 
     args::GetPartitionedAccelerationStructuresBuildSizesNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSizeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSizeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13563,9 +14108,10 @@ size_t VulkanDecoder::Decode_vkCmdBuildPartitionedAccelerationStructuresNV(const
     size_t bytes_read = 0;
 
     args::CmdBuildPartitionedAccelerationStructuresNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pBuildInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBuildInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13580,10 +14126,11 @@ size_t VulkanDecoder::Decode_vkGetGeneratedCommandsMemoryRequirementsEXT(const A
     size_t bytes_read = 0;
 
     args::GetGeneratedCommandsMemoryRequirementsEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMemoryRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13598,9 +14145,10 @@ size_t VulkanDecoder::Decode_vkCmdPreprocessGeneratedCommandsEXT(const ApiCallIn
     size_t bytes_read = 0;
 
     args::CmdPreprocessGeneratedCommandsEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pGeneratedCommandsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGeneratedCommandsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.stateCommandBuffer);
 
     for (auto consumer : GetConsumers())
@@ -13616,10 +14164,11 @@ size_t VulkanDecoder::Decode_vkCmdExecuteGeneratedCommandsEXT(const ApiCallInfo&
     size_t bytes_read = 0;
 
     args::CmdExecuteGeneratedCommandsEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.isPreprocessed);
-    bytes_read += args.pGeneratedCommandsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGeneratedCommandsInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13634,11 +14183,12 @@ size_t VulkanDecoder::Decode_vkCreateIndirectCommandsLayoutEXT(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::CreateIndirectCommandsLayoutEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pIndirectCommandsLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pIndirectCommandsLayout.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13654,10 +14204,11 @@ size_t VulkanDecoder::Decode_vkDestroyIndirectCommandsLayoutEXT(const ApiCallInf
     size_t bytes_read = 0;
 
     args::DestroyIndirectCommandsLayoutEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.indirectCommandsLayout);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13672,11 +14223,12 @@ size_t VulkanDecoder::Decode_vkCreateIndirectExecutionSetEXT(const ApiCallInfo& 
     size_t bytes_read = 0;
 
     args::CreateIndirectExecutionSetEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pIndirectExecutionSet.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pIndirectExecutionSet.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13692,10 +14244,11 @@ size_t VulkanDecoder::Decode_vkDestroyIndirectExecutionSetEXT(const ApiCallInfo&
     size_t bytes_read = 0;
 
     args::DestroyIndirectExecutionSetEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.indirectExecutionSet);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13710,11 +14263,12 @@ size_t VulkanDecoder::Decode_vkUpdateIndirectExecutionSetPipelineEXT(const ApiCa
     size_t bytes_read = 0;
 
     args::UpdateIndirectExecutionSetPipelineEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.indirectExecutionSet);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.executionSetWriteCount);
-    bytes_read += args.pExecutionSetWrites.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExecutionSetWrites.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13729,11 +14283,12 @@ size_t VulkanDecoder::Decode_vkUpdateIndirectExecutionSetShaderEXT(const ApiCall
     size_t bytes_read = 0;
 
     args::UpdateIndirectExecutionSetShaderEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.indirectExecutionSet);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.executionSetWriteCount);
-    bytes_read += args.pExecutionSetWrites.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pExecutionSetWrites.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13748,10 +14303,11 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensi
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13767,10 +14323,11 @@ size_t VulkanDecoder::Decode_vkGetMemoryMetalHandleEXT(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::GetMemoryMetalHandleEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pGetMetalHandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pGetMetalHandleInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pHandle.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13786,11 +14343,12 @@ size_t VulkanDecoder::Decode_vkGetMemoryMetalHandlePropertiesEXT(const ApiCallIn
     size_t bytes_read = 0;
 
     args::GetMemoryMetalHandlePropertiesEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.handleType);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pHandle);
-    bytes_read += args.pMemoryMetalHandleProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pMemoryMetalHandleProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13806,12 +14364,13 @@ size_t VulkanDecoder::Decode_vkEnumeratePhysicalDeviceQueueFamilyPerformanceCoun
     size_t bytes_read = 0;
 
     args::EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queueFamilyIndex);
-    bytes_read += args.pCounterCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCounters.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCounterDescriptions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCounterCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCounters.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCounterDescriptions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13827,9 +14386,10 @@ size_t VulkanDecoder::Decode_vkCmdEndRendering2EXT(const ApiCallInfo& call_info,
     size_t bytes_read = 0;
 
     args::CmdEndRendering2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pRenderingEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRenderingEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13844,9 +14404,10 @@ size_t VulkanDecoder::Decode_vkCmdBeginCustomResolveEXT(const ApiCallInfo& call_
     size_t bytes_read = 0;
 
     args::CmdBeginCustomResolveEXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pBeginCustomResolveInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBeginCustomResolveInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13861,13 +14422,14 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowI
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queueFamilyIndex);
-    bytes_read += args.pQueueFamilyDataGraphProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pOpticalFlowImageFormatInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pFormatCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pImageFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pQueueFamilyDataGraphProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pOpticalFlowImageFormatInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pFormatCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pImageFormatProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13883,11 +14445,12 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperat
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queueFamilyIndex);
-    bytes_read += args.pQueueFamilyDataGraphProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.DecodeBaseHeader((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pQueueFamilyDataGraphProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.DecodeBaseHeader((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13903,9 +14466,10 @@ size_t VulkanDecoder::Decode_vkCmdSetComputeOccupancyPriorityNV(const ApiCallInf
     size_t bytes_read = 0;
 
     args::CmdSetComputeOccupancyPriorityNV args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pParameters.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pParameters.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13920,11 +14484,12 @@ size_t VulkanDecoder::Decode_vkGetPhysicalDeviceCooperativeMatrixProperties2EXT(
     size_t bytes_read = 0;
 
     args::GetPhysicalDeviceCooperativeMatrixProperties2EXT args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.physicalDevice);
-    bytes_read += args.pCooperativeMatrixInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCooperativeMatrixInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pPropertyCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13957,11 +14522,12 @@ size_t VulkanDecoder::Decode_vkCreateAccelerationStructureKHR(const ApiCallInfo&
     size_t bytes_read = 0;
 
     args::CreateAccelerationStructureKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAccelerationStructure.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pAccelerationStructure.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -13977,10 +14543,11 @@ size_t VulkanDecoder::Decode_vkDestroyAccelerationStructureKHR(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::DestroyAccelerationStructureKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.accelerationStructure);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -13995,11 +14562,12 @@ size_t VulkanDecoder::Decode_vkCmdBuildAccelerationStructuresKHR(const ApiCallIn
     size_t bytes_read = 0;
 
     args::CmdBuildAccelerationStructuresKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.infoCount);
-    bytes_read += args.pInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.ppBuildRangeInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.ppBuildRangeInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -14014,13 +14582,14 @@ size_t VulkanDecoder::Decode_vkCmdBuildAccelerationStructuresIndirectKHR(const A
     size_t bytes_read = 0;
 
     args::CmdBuildAccelerationStructuresIndirectKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.infoCount);
-    bytes_read += args.pInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pIndirectDeviceAddresses.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pIndirectStrides.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.ppMaxPrimitiveCounts.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pIndirectDeviceAddresses.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pIndirectStrides.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.ppMaxPrimitiveCounts.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -14035,10 +14604,11 @@ size_t VulkanDecoder::Decode_vkCopyAccelerationStructureToMemoryKHR(const ApiCal
     size_t bytes_read = 0;
 
     args::CopyAccelerationStructureToMemoryKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.deferredOperation);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -14054,10 +14624,11 @@ size_t VulkanDecoder::Decode_vkCopyMemoryToAccelerationStructureKHR(const ApiCal
     size_t bytes_read = 0;
 
     args::CopyMemoryToAccelerationStructureKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.deferredOperation);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -14073,13 +14644,14 @@ size_t VulkanDecoder::Decode_vkWriteAccelerationStructuresPropertiesKHR(const Ap
     size_t bytes_read = 0;
 
     args::WriteAccelerationStructuresPropertiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.accelerationStructureCount);
-    bytes_read += args.pAccelerationStructures.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAccelerationStructures.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queryType);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dataSize);
-    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.stride);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
@@ -14096,9 +14668,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyAccelerationStructureKHR(const ApiCallInfo
     size_t bytes_read = 0;
 
     args::CmdCopyAccelerationStructureKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -14113,9 +14686,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyAccelerationStructureToMemoryKHR(const Api
     size_t bytes_read = 0;
 
     args::CmdCopyAccelerationStructureToMemoryKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -14130,9 +14704,10 @@ size_t VulkanDecoder::Decode_vkCmdCopyMemoryToAccelerationStructureKHR(const Api
     size_t bytes_read = 0;
 
     args::CmdCopyMemoryToAccelerationStructureKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -14147,9 +14722,10 @@ size_t VulkanDecoder::Decode_vkGetAccelerationStructureDeviceAddressKHR(const Ap
     size_t bytes_read = 0;
 
     args::GetAccelerationStructureDeviceAddressKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -14165,10 +14741,11 @@ size_t VulkanDecoder::Decode_vkCmdWriteAccelerationStructuresPropertiesKHR(const
     size_t bytes_read = 0;
 
     args::CmdWriteAccelerationStructuresPropertiesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.accelerationStructureCount);
-    bytes_read += args.pAccelerationStructures.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pAccelerationStructures.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queryType);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.queryPool);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstQuery);
@@ -14186,10 +14763,11 @@ size_t VulkanDecoder::Decode_vkGetDeviceAccelerationStructureCompatibilityKHR(co
     size_t bytes_read = 0;
 
     args::GetDeviceAccelerationStructureCompatibilityKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
-    bytes_read += args.pVersionInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCompatibility.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pVersionInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCompatibility.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -14204,12 +14782,13 @@ size_t VulkanDecoder::Decode_vkGetAccelerationStructureBuildSizesKHR(const ApiCa
     size_t bytes_read = 0;
 
     args::GetAccelerationStructureBuildSizesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.buildType);
-    bytes_read += args.pBuildInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMaxPrimitiveCounts.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pSizeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pBuildInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMaxPrimitiveCounts.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pSizeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     for (auto consumer : GetConsumers())
     {
@@ -14224,12 +14803,13 @@ size_t VulkanDecoder::Decode_vkCmdTraceRaysKHR(const ApiCallInfo& call_info, con
     size_t bytes_read = 0;
 
     args::CmdTraceRaysKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pRaygenShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMissShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pHitShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCallableShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRaygenShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMissShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pHitShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCallableShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.width);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.height);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.depth);
@@ -14247,13 +14827,14 @@ size_t VulkanDecoder::Decode_vkGetRayTracingCaptureReplayShaderGroupHandlesKHR(c
     size_t bytes_read = 0;
 
     args::GetRayTracingCaptureReplayShaderGroupHandlesKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.device);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipeline);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.firstGroup);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.groupCount);
     bytes_read += ValueDecoder::DecodeSizeTValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.dataSize);
-    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
     for (auto consumer : GetConsumers())
@@ -14269,12 +14850,13 @@ size_t VulkanDecoder::Decode_vkCmdTraceRaysIndirectKHR(const ApiCallInfo& call_i
     size_t bytes_read = 0;
 
     args::CmdTraceRaysIndirectKHR args;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read += args.pRaygenShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pMissShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pHitShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pCallableShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pRaygenShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pMissShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pHitShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCallableShaderBindingTable.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.indirectDeviceAddress);
 
     for (auto consumer : GetConsumers())

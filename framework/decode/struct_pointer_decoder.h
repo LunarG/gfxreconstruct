@@ -31,6 +31,7 @@
 #include "format/format.h"
 #include "generated/generated_vulkan_struct_decoders_forward.h"
 #include "util/defines.h"
+#include "util/monotonic_allocator.h"
 
 #if defined(D3D12_SUPPORT)
 #include "decode/custom_dx12_struct_decoders_forward.h"
@@ -134,7 +135,7 @@ class StructPointerDecoder : public PointerDecoderBase
         }
     }
 
-    size_t Decode(const uint8_t* buffer, size_t buffer_size)
+    size_t Decode(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)
     {
         size_t bytes_read = DecodeAttributes(buffer, buffer_size);
 
@@ -149,7 +150,7 @@ class StructPointerDecoder : public PointerDecoderBase
             {
                 assert(struct_memory_ == nullptr);
 
-                struct_memory_ = DecodeAllocator::Allocate<typename T::struct_type>(len);
+                struct_memory_ = arena.Allocate<typename T::struct_type>(len);
                 capacity_      = len;
             }
             else
@@ -168,12 +169,12 @@ class StructPointerDecoder : public PointerDecoderBase
                                          len);
 
                     is_memory_external_ = false;
-                    struct_memory_      = DecodeAllocator::Allocate<typename T::struct_type>(len);
+                    struct_memory_      = arena.Allocate<typename T::struct_type>(len);
                     capacity_           = len;
                 }
             }
 
-            decoded_structs_ = DecodeAllocator::Allocate<T>(len);
+            decoded_structs_ = arena.Allocate<T>(len);
 
             if (HasData())
             {
@@ -184,7 +185,8 @@ class StructPointerDecoder : public PointerDecoderBase
                     // Note: We only expect this class to be used with structs that have a decode_struct function.
                     //       If an error is encountered here due to a new struct type, the struct decoders need to be
                     //       updated to support the new type.
-                    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), &decoded_structs_[i]);
+                    bytes_read +=
+                        DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), &decoded_structs_[i], arena);
                 }
             }
         }
@@ -194,7 +196,7 @@ class StructPointerDecoder : public PointerDecoderBase
 
     // When a parent (BaseHeader) struct pointer was being decoded, determine what child is actually being used
     // and allocate and decode the appropriate child.
-    size_t DecodeBaseHeader(const uint8_t* buffer, size_t buffer_size)
+    size_t DecodeBaseHeader(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)
     {
         size_t bytes_read = DecodeAttributes(buffer, buffer_size);
 
@@ -210,8 +212,8 @@ class StructPointerDecoder : public PointerDecoderBase
             {
                 GFXRECON_ASSERT(struct_memory_ == nullptr);
 
-                struct_memory_ = reinterpret_cast<typename T::struct_type*>(
-                    DecodeAllocator::Allocate<typename T::union_size_type>(len));
+                struct_memory_ =
+                    reinterpret_cast<typename T::struct_type*>(arena.Allocate<typename T::union_size_type>(len));
                 capacity_ = len;
             }
             else
@@ -228,13 +230,14 @@ class StructPointerDecoder : public PointerDecoderBase
                                          len);
 
                     is_memory_external_ = false;
-                    struct_memory_      = reinterpret_cast<typename T::struct_type*>(
-                        DecodeAllocator::Allocate<typename T::union_size_type>(len));
+                    struct_memory_ =
+                        reinterpret_cast<typename T::struct_type*>(arena.Allocate<typename T::union_size_type>(len));
                     capacity_ = len;
                 }
             }
 
-            decoded_structs_ = T::AllocateAppropriate((buffer + bytes_read), (buffer_size - bytes_read), len, true);
+            decoded_structs_ =
+                T::AllocateAppropriate((buffer + bytes_read), (buffer_size - bytes_read), len, true, arena);
 
             if (HasData())
             {
@@ -245,8 +248,8 @@ class StructPointerDecoder : public PointerDecoderBase
                     // Note: We only expect this class to be used with structs that have a decode_struct function.
                     //       If an error is encountered here due to a new struct type, the struct decoders need to be
                     //       updated to support the new type.
-                    bytes_read +=
-                        T::DecodeAppropriate((buffer + bytes_read), (buffer_size - bytes_read), &decoded_structs_[i]);
+                    bytes_read += T::DecodeAppropriate(
+                        (buffer + bytes_read), (buffer_size - bytes_read), &decoded_structs_[i], arena);
                 }
             }
         }
@@ -283,7 +286,7 @@ class StructPointerDecoder<T*> : public PointerDecoderBase
 
     const typename T::struct_type** GetPointer() const { return struct_memory_; }
 
-    size_t Decode(const uint8_t* buffer, size_t buffer_size)
+    size_t Decode(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)
     {
         size_t bytes_read = DecodeAttributes(buffer, buffer_size);
 
@@ -296,8 +299,8 @@ class StructPointerDecoder<T*> : public PointerDecoderBase
             assert(struct_memory_ == nullptr);
 
             size_t len       = GetLength();
-            struct_memory_   = DecodeAllocator::Allocate<typename T::struct_type*>(len, false);
-            decoded_structs_ = DecodeAllocator::Allocate<T*>(len, false);
+            struct_memory_   = arena.Allocate<typename T::struct_type*>(len, false);
+            decoded_structs_ = arena.Allocate<T*>(len, false);
             inner_lens_.resize(len);
             for (size_t i = 0; i < len; ++i)
             {
@@ -320,11 +323,11 @@ class StructPointerDecoder<T*> : public PointerDecoderBase
                         (buffer + bytes_read), (buffer_size - bytes_read), &inner_lens_[i]);
 
                     typename T::struct_type* inner_struct_memory =
-                        DecodeAllocator::Allocate<typename T::struct_type>(inner_lens_[i]);
+                        arena.Allocate<typename T::struct_type>(inner_lens_[i]);
                     // TODO: We initialize == true because the nexe field isn't always cleared on kIsNull in the lower
                     //       level decoders.  If this is a performance bottleneck, can clean up the lower decoders to
                     //       initialize all fields.
-                    T* inner_decoded_structs = DecodeAllocator::Allocate<T>(inner_lens_[i], true);
+                    T* inner_decoded_structs = arena.Allocate<T>(inner_lens_[i], true);
 
                     for (size_t j = 0; j < inner_lens_[i]; ++j)
                     {
@@ -332,8 +335,8 @@ class StructPointerDecoder<T*> : public PointerDecoderBase
                         // Note: We only expect this class to be used with structs that have a decode_struct function.
                         //       If an error is encountered here due to a new struct type, the struct decoders need to
                         //       be updated to support the new type.
-                        bytes_read +=
-                            DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), &inner_decoded_structs[j]);
+                        bytes_read += DecodeStruct(
+                            (buffer + bytes_read), (buffer_size - bytes_read), &inner_decoded_structs[j], arena);
                     }
 
                     struct_memory_[i]   = inner_struct_memory;
@@ -354,7 +357,7 @@ class StructPointerDecoder<T*> : public PointerDecoderBase
 
     // When a parent (BaseHeader) struct pointer was being decoded, determine what child is actually being used
     // and allocate and decode the appropriate child.
-    size_t DecodeBaseHeader(const uint8_t* buffer, size_t buffer_size)
+    size_t DecodeBaseHeader(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)
     {
         size_t bytes_read = DecodeAttributes(buffer, buffer_size);
 
@@ -368,8 +371,8 @@ class StructPointerDecoder<T*> : public PointerDecoderBase
             GFXRECON_ASSERT(struct_memory_ == nullptr);
 
             size_t len       = GetLength();
-            struct_memory_   = DecodeAllocator::Allocate<typename T::struct_type*>(len, false);
-            decoded_structs_ = DecodeAllocator::Allocate<T*>(len, false);
+            struct_memory_   = arena.Allocate<typename T::struct_type*>(len, false);
+            decoded_structs_ = arena.Allocate<T*>(len, false);
             inner_lens_.resize(len);
             for (size_t i = 0; i < len; ++i)
             {
@@ -393,12 +396,12 @@ class StructPointerDecoder<T*> : public PointerDecoderBase
                         (buffer + bytes_read), (buffer_size - bytes_read), &inner_lens_[i]);
 
                     typename T::struct_type* inner_struct_memory = reinterpret_cast<typename T::struct_type*>(
-                        DecodeAllocator::Allocate<typename T::union_size_type>(inner_lens_[i]));
+                        arena.Allocate<typename T::union_size_type>(inner_lens_[i]));
                     // TODO: We initialize == true because the next field isn't always cleared on kIsNull in the lower
                     //       level decoders.  If this is a performance bottleneck, can clean up the lower decoders to
                     //       initialize all fields.
-                    T* inner_decoded_structs =
-                        T::AllocateAppropriate((buffer + bytes_read), (buffer_size - bytes_read), inner_lens_[i], true);
+                    T* inner_decoded_structs = T::AllocateAppropriate(
+                        (buffer + bytes_read), (buffer_size - bytes_read), inner_lens_[i], true, arena);
 
                     for (size_t j = 0; j < inner_lens_[i]; ++j)
                     {
@@ -407,7 +410,7 @@ class StructPointerDecoder<T*> : public PointerDecoderBase
                         //       If an error is encountered here due to a new struct type, the struct decoders need to
                         //       be updated to support the new type.
                         bytes_read += T::DecodeAppropriate(
-                            (buffer + bytes_read), (buffer_size - bytes_read), &inner_decoded_structs[j]);
+                            (buffer + bytes_read), (buffer_size - bytes_read), &inner_decoded_structs[j], arena);
                     }
 
                     struct_memory_[i]   = inner_struct_memory;
