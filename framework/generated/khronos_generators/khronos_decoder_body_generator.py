@@ -156,11 +156,11 @@ class KhronosDecoderBodyGenerator():
 
         return body
 
-    def declare_arena(self, body, declarations_end):
+    def declare_arena(self, body, declarations_end, source='DecodeAllocator::GetBlockArena()'):
         """Return body with the arena declared where the declarations end, if a decode call takes the arena."""
         if ', arena)' not in body[declarations_end:]:
             return body
-        declaration = '    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();\n'
+        declaration = f'    util::MonotonicAllocator& arena = {source};\n'
         return body[:declarations_end] + declaration + body[declarations_end:]
 
     def make_decode_invocation(self, value, preamble, main_body, epilogue, target_prefix=''):

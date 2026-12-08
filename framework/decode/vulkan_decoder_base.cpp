@@ -371,8 +371,6 @@ size_t VulkanDecoderBase::Decode_vkUpdateDescriptorSetWithTemplate(const ApiCall
                                                                    const uint8_t*     parameter_buffer,
                                                                    size_t             buffer_size)
 {
-    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
-
     size_t bytes_read = 0;
 
     args::UpdateDescriptorSetWithTemplate args;
@@ -383,7 +381,7 @@ size_t VulkanDecoderBase::Decode_vkUpdateDescriptorSetWithTemplate(const ApiCall
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorSet);
     bytes_read += ValueDecoder::DecodeHandleIdValue(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorUpdateTemplate);
-    bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
 
     for (auto consumer : consumers_)
     {
@@ -395,8 +393,7 @@ size_t VulkanDecoderBase::Decode_vkUpdateDescriptorSetWithTemplate(const ApiCall
 
 size_t VulkanDecoderBase::DecodeArgs_vkCmdPushDescriptorSetWithTemplate(const uint8_t* parameter_buffer,
                                                                         size_t         buffer_size,
-                                                                        args::CmdPushDescriptorSetWithTemplate& args,
-                                                                        util::MonotonicAllocator&               arena)
+                                                                        args::CmdPushDescriptorSetWithTemplate& args)
 {
     size_t bytes_read = 0;
 
@@ -408,7 +405,7 @@ size_t VulkanDecoderBase::DecodeArgs_vkCmdPushDescriptorSetWithTemplate(const ui
         ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.layout);
     bytes_read +=
         ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.set);
-    bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
 
     return bytes_read;
 }
@@ -417,10 +414,8 @@ size_t VulkanDecoderBase::Decode_vkCmdPushDescriptorSetWithTemplate(const ApiCal
                                                                     const uint8_t*     parameter_buffer,
                                                                     size_t             buffer_size)
 {
-    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
-
     args::CmdPushDescriptorSetWithTemplate args;
-    const size_t bytes_read = DecodeArgs_vkCmdPushDescriptorSetWithTemplate(parameter_buffer, buffer_size, args, arena);
+    const size_t bytes_read = DecodeArgs_vkCmdPushDescriptorSetWithTemplate(parameter_buffer, buffer_size, args);
 
     for (auto consumer : consumers_)
     {
@@ -434,10 +429,8 @@ size_t VulkanDecoderBase::Decode_vkCmdPushDescriptorSetWithTemplateKHR(const Api
                                                                        const uint8_t*     parameter_buffer,
                                                                        size_t             buffer_size)
 {
-    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
-
     args::CmdPushDescriptorSetWithTemplateKHR args;
-    const size_t bytes_read = DecodeArgs_vkCmdPushDescriptorSetWithTemplate(parameter_buffer, buffer_size, args, arena);
+    const size_t bytes_read = DecodeArgs_vkCmdPushDescriptorSetWithTemplate(parameter_buffer, buffer_size, args);
 
     for (auto consumer : consumers_)
     {
@@ -449,17 +442,16 @@ size_t VulkanDecoderBase::Decode_vkCmdPushDescriptorSetWithTemplateKHR(const Api
 
 size_t VulkanDecoderBase::DecodeArgs_vkCmdPushDescriptorSetWithTemplate2(const uint8_t* parameter_buffer,
                                                                          size_t         buffer_size,
-                                                                         args::CmdPushDescriptorSetWithTemplate2& args,
-                                                                         util::MonotonicAllocator&                arena)
+                                                                         args::CmdPushDescriptorSetWithTemplate2& args)
 {
     size_t bytes_read = 0;
 
     bytes_read += ValueDecoder::DecodeHandleIdValue(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
     bytes_read += args.pPushDescriptorSetWithTemplateInfo.Decode(
-        (parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+        (parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
     bytes_read += args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer()->pData.Decode(
-        (parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+        (parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
 
     return bytes_read;
 }
@@ -468,11 +460,8 @@ size_t VulkanDecoderBase::Decode_vkCmdPushDescriptorSetWithTemplate2(const ApiCa
                                                                      const uint8_t*     parameter_buffer,
                                                                      size_t             buffer_size)
 {
-    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
-
     args::CmdPushDescriptorSetWithTemplate2 args;
-    const size_t                            bytes_read =
-        DecodeArgs_vkCmdPushDescriptorSetWithTemplate2(parameter_buffer, buffer_size, args, arena);
+    const size_t bytes_read = DecodeArgs_vkCmdPushDescriptorSetWithTemplate2(parameter_buffer, buffer_size, args);
 
     for (auto consumer : consumers_)
     {
@@ -486,11 +475,8 @@ size_t VulkanDecoderBase::Decode_vkCmdPushDescriptorSetWithTemplate2KHR(const Ap
                                                                         const uint8_t*     parameter_buffer,
                                                                         size_t             buffer_size)
 {
-    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
-
     args::CmdPushDescriptorSetWithTemplate2KHR args;
-    const size_t                               bytes_read =
-        DecodeArgs_vkCmdPushDescriptorSetWithTemplate2(parameter_buffer, buffer_size, args, arena);
+    const size_t bytes_read = DecodeArgs_vkCmdPushDescriptorSetWithTemplate2(parameter_buffer, buffer_size, args);
 
     for (auto consumer : consumers_)
     {
@@ -504,8 +490,6 @@ size_t VulkanDecoderBase::Decode_vkUpdateDescriptorSetWithTemplateKHR(const ApiC
                                                                       const uint8_t*     parameter_buffer,
                                                                       size_t             buffer_size)
 {
-    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
-
     size_t bytes_read = 0;
 
     args::UpdateDescriptorSetWithTemplateKHR args;
@@ -516,7 +500,7 @@ size_t VulkanDecoderBase::Decode_vkUpdateDescriptorSetWithTemplateKHR(const ApiC
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorSet);
     bytes_read += ValueDecoder::DecodeHandleIdValue(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorUpdateTemplate);
-    bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
 
     for (auto consumer : consumers_)
     {

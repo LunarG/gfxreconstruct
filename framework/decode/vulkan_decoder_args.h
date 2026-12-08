@@ -25,6 +25,7 @@
 #define GFXRECON_DECODE_VULKAN_DECODER_ARGS_H
 
 #include "decode/custom_vulkan_struct_decoders.h"
+#include "decode/decode_allocator.h"
 #include "decode/handle_pointer_decoder.h"
 #include "decode/pointer_decoder.h"
 #include "decode/string_array_decoder.h"
@@ -34,6 +35,7 @@
 #include "format/format.h"
 #include "generated/generated_vulkan_struct_decoders.h"
 #include "util/defines.h"
+#include "util/monotonic_allocator.h"
 
 #include "vulkan/vulkan.h"
 #include "vk_video/vulkan_video_codec_h264std.h"
@@ -50,6 +52,7 @@ GFXRECON_BEGIN_NAMESPACE(args)
 
 struct UpdateDescriptorSetWithTemplate
 {
+    util::MonotonicAllocator        arena{ kArgsArenaBlockSize };
     format::HandleId                device;
     format::HandleId                descriptorSet;
     format::HandleId                descriptorUpdateTemplate;
@@ -58,6 +61,7 @@ struct UpdateDescriptorSetWithTemplate
 
 struct UpdateDescriptorSetWithTemplateKHR
 {
+    util::MonotonicAllocator        arena{ kArgsArenaBlockSize };
     format::HandleId                device;
     format::HandleId                descriptorSet;
     format::HandleId                descriptorUpdateTemplate;
@@ -66,6 +70,7 @@ struct UpdateDescriptorSetWithTemplateKHR
 
 struct CmdPushDescriptorSetWithTemplate
 {
+    util::MonotonicAllocator        arena{ kArgsArenaBlockSize };
     format::HandleId                commandBuffer;
     format::HandleId                descriptorUpdateTemplate;
     format::HandleId                layout;
@@ -79,6 +84,7 @@ struct CmdPushDescriptorSetWithTemplateKHR : CmdPushDescriptorSetWithTemplate
 
 struct CmdPushDescriptorSetWithTemplate2
 {
+    util::MonotonicAllocator                                          arena{ kArgsArenaBlockSize };
     format::HandleId                                                  commandBuffer;
     StructPointerDecoder<Decoded_VkPushDescriptorSetWithTemplateInfo> pPushDescriptorSetWithTemplateInfo;
 };

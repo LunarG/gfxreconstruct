@@ -30,6 +30,10 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
+// Block size of the arena that args own. Each decoded call takes and frees its own blocks, so a small block keeps that
+// cost low. Data larger than a block gets an allocation of its own.
+inline constexpr size_t kArgsArenaBlockSize{ 4 * 1024 };
+
 class DecodeAllocator
 {
   public:

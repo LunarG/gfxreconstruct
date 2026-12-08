@@ -142,7 +142,8 @@ class VulkanDecoderBodyGenerator(VulkanBaseGenerator, KhronosDecoderBodyGenerato
                 self, ValueInfo('args.result', return_type, return_type, prefix=prefix), preamble, main_body, epilogue
             )
 
-        main_body = self.declare_arena(main_body, declarations_end)
+        # The args own the memory of their wrappers, so the decoded call lives as long as the args.
+        main_body = self.declare_arena(main_body, declarations_end, 'args.arena')
 
         # Blank line after Decode() method invocations.
         if values or return_type:
