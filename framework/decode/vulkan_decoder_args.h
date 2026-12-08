@@ -95,6 +95,7 @@ struct CmdPushDescriptorSetWithTemplate2KHR : CmdPushDescriptorSetWithTemplate2
 
 struct CreateRayTracingPipelinesKHR
 {
+    util::MonotonicAllocator                                        arena{ kArgsArenaBlockSize };
     VkResult                                                        result;
     format::HandleId                                                device;
     format::HandleId                                                deferredOperation;

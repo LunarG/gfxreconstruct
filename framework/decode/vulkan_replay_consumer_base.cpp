@@ -14020,23 +14020,19 @@ void VulkanReplayConsumerBase::Process_vkCreateRayTracingPipelinesKHR(const ApiC
     auto in_deferredOperation = GetObjectInfoTable().GetVkDeferredOperationKHRInfo(args.deferredOperation);
     auto in_pipelineCache     = GetObjectInfoTable().GetVkPipelineCacheInfo(args.pipelineCache);
 
-    // A deferred operation keeps these wrappers until the join, so they and their output stay in the block arena,
-    // which the decoder keeps alive until then.
-    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
-
     MapStructArrayHandles(
-        args.pCreateInfos.GetMetaStructPointer(), args.pCreateInfos.GetLength(), GetObjectInfoTable(), arena);
+        args.pCreateInfos.GetMetaStructPointer(), args.pCreateInfos.GetLength(), GetObjectInfoTable(), args.arena);
 
     if (!args.pPipelines.IsNull())
     {
-        args.pPipelines.SetHandleLength(args.createInfoCount, arena);
+        args.pPipelines.SetHandleLength(args.createInfoCount, args.arena);
     }
 
     std::vector<VulkanPipelineInfo> handle_info(args.createInfoCount);
 
     for (size_t i = 0; i < args.createInfoCount; ++i)
     {
-        args.pPipelines.SetConsumerData(i, &handle_info[i], arena);
+        args.pPipelines.SetConsumerData(i, &handle_info[i], args.arena);
     }
 
     if (UseAsyncOperations())

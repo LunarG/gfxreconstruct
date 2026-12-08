@@ -514,8 +514,6 @@ size_t VulkanDecoderBase::Decode_vkCreateRayTracingPipelinesKHR(const ApiCallInf
                                                                 const uint8_t*     parameter_buffer,
                                                                 size_t             buffer_size)
 {
-    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
-
     size_t bytes_read = 0;
 
     args::CreateRayTracingPipelinesKHR args;
@@ -528,9 +526,9 @@ size_t VulkanDecoderBase::Decode_vkCreateRayTracingPipelinesKHR(const ApiCallInf
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipelineCache);
     bytes_read += ValueDecoder::DecodeUInt32Value(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.createInfoCount);
-    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
-    bytes_read += args.pPipelines.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
+    bytes_read += args.pPipelines.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
     bytes_read +=
         ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
@@ -541,12 +539,11 @@ size_t VulkanDecoderBase::Decode_vkCreateRayTracingPipelinesKHR(const ApiCallInf
 
     if (args.deferredOperation)
     {
-        DecodeAllocator::TurnOffEndCanClear();
-        DeferredOperationFunctionCallData record;
-        record.pCreateInfos                                             = std::move(args.pCreateInfos);
-        record.pAllocator                                               = std::move(args.pAllocator);
-        record.pPipelines                                               = std::move(args.pPipelines);
-        record_deferred_operation_function_call[args.deferredOperation] = std::move(record);
+        // A completed operation can be reused, and its new call replaces the old record. Emplace alone would keep the
+        // old record.
+        format::HandleId operation = args.deferredOperation;
+        record_deferred_operation_function_call.erase(operation);
+        record_deferred_operation_function_call.emplace(operation, std::move(args));
     }
     return bytes_read;
 }
@@ -571,12 +568,7 @@ size_t VulkanDecoderBase::Decode_vkDeferredOperationJoinKHR(const ApiCallInfo& c
         consumer->Process_vkDeferredOperationJoinKHR(call_info, args);
     }
 
-    DecodeAllocator::TurnOnEndCanClear();
-    auto it = record_deferred_operation_function_call.find(args.operation);
-    if (it != record_deferred_operation_function_call.end())
-    {
-        record_deferred_operation_function_call.erase(it);
-    }
+    record_deferred_operation_function_call.erase(args.operation);
     return bytes_read;
 }
 
