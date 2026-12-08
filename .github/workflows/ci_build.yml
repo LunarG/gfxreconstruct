@@ -403,13 +403,16 @@ jobs:
           java-version: 17
           distribution: "temurin"
       - name: Gradle build
+        # The init script resolves Maven Central dependencies through Google's
+        # mirror, because Maven Central rate limits (HTTP 429) the IP addresses
+        # that GitHub-hosted runners share.
         run: |
           cd android
           if [ "${{ matrix.config.type }}" == "release" ]
           then
-            sh gradlew assembleRelease -Parm64-v8a
+            sh gradlew --init-script gradle/maven-central-mirror.init.gradle assembleRelease -Parm64-v8a
           else
-            sh gradlew assembleDebug -Parm64-v8a
+            sh gradlew --init-script gradle/maven-central-mirror.init.gradle assembleDebug -Parm64-v8a
           fi
         env:
           SCCACHE_GHA_ENABLED: on
