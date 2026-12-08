@@ -671,6 +671,8 @@ class VulkanReplayFrameLoopConsumerBase : public VulkanReplayConsumer
         args::DestroyAccelerationStructureKHR&      args) override;
 
     protected:
+        virtual void TrackBufferWrite(format::HandleId commandBuffer, format::HandleId buffer) = 0;
+
         std::set<format::HandleId>                             allocatedLoopResources;
         std::unordered_map<format::HandleId, format::HandleId> boundMemory;
 };
