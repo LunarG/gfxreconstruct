@@ -28,3 +28,5 @@ vkEnumerateInstanceExtensionProperties
 vkEnumerateDeviceExtensionProperties
 vkNegotiateLoaderLayerInterfaceVersion
 xrNegotiateLoaderApiLayerInterface
+SetInjectedCommandCallbacks
+SetSignalTrimmingCallbacks
