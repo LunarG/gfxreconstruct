@@ -409,13 +409,20 @@ if (D3D12_SUPPORT AND DXC_EXE_PATH)
     file(MAKE_DIRECTORY ${GPU_RV_SHADER_DIR})
     set(GPU_RV_HLSL ${CMAKE_CURRENT_LIST_DIR}/dx12_gpu_rv_translator.hlsl)
     set(GPU_RV_TLAS_HEADER ${GPU_RV_SHADER_DIR}/dx12_gpu_rv_tlas_cs.h)
+    set(GPU_RV_RECORDS_HEADER ${GPU_RV_SHADER_DIR}/dx12_gpu_rv_records_cs.h)
     add_custom_command(OUTPUT ${GPU_RV_TLAS_HEADER}
                        COMMAND ${DXC_EXE_PATH} -nologo -T cs_6_0 -E main_tlas -O3 -Fh ${GPU_RV_TLAS_HEADER}
                                -Vn g_dx12_gpu_rv_tlas_cs ${GPU_RV_HLSL}
                        DEPENDS ${GPU_RV_HLSL}
                        COMMENT "Compiling the GPU RV translator TLAS shader"
                        VERBATIM)
-    target_sources(gfxrecon_decode PRIVATE ${GPU_RV_TLAS_HEADER})
+    add_custom_command(OUTPUT ${GPU_RV_RECORDS_HEADER}
+                       COMMAND ${DXC_EXE_PATH} -nologo -T cs_6_0 -E main_records -O3 -Fh ${GPU_RV_RECORDS_HEADER}
+                               -Vn g_dx12_gpu_rv_records_cs ${GPU_RV_HLSL}
+                       DEPENDS ${GPU_RV_HLSL}
+                       COMMENT "Compiling the GPU RV translator shader record shader"
+                       VERBATIM)
+    target_sources(gfxrecon_decode PRIVATE ${GPU_RV_TLAS_HEADER} ${GPU_RV_RECORDS_HEADER})
     target_include_directories(gfxrecon_decode PRIVATE ${GPU_RV_SHADER_DIR})
     target_compile_definitions(gfxrecon_decode PRIVATE GFXRECON_GPU_RV_TRANSLATION)
     message(STATUS "GPU RV translator shaders: ${DXC_EXE_PATH}")

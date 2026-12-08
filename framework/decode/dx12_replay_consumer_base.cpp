@@ -4758,6 +4758,12 @@ void Dx12ReplayConsumerBase::OverrideDispatchRays(DxObjectInfo* command_list4_ob
                                                   StructPointerDecoder<Decoded_D3D12_DISPATCH_RAYS_DESC>* desc_decoder)
 {
     auto command_list4 = static_cast<ID3D12GraphicsCommandList4*>(command_list4_object_info->object);
+
+    if (rv_translator_ != nullptr)
+    {
+        rv_translator_->PreProcessDispatchRays(command_list4_object_info, desc_decoder);
+    }
+
     command_list4->DispatchRays(desc_decoder->GetPointer());
 
     if (options_.enable_dump_resources)

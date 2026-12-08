@@ -31,6 +31,7 @@
 #include <cstring>
 
 #if defined(GFXRECON_GPU_RV_TRANSLATION)
+#include "dx12_gpu_rv_records_cs.h"
 #include "dx12_gpu_rv_tlas_cs.h"
 #endif
 
@@ -39,11 +40,18 @@ GFXRECON_BEGIN_NAMESPACE(decode)
 
 namespace
 {
-// A table buffer is a 16-byte header followed by the VA ranges. dx12_gpu_rv_translator.hlsl describes the layout.
+// A table buffer is a 16-byte header and the VA ranges, then the record data: a 16-byte header, the descriptor heaps,
+// the layout entries and the shader identifiers, packed. dx12_gpu_rv_translator.hlsl describes the layout.
 constexpr uint32_t kTableHeader        = 16;
 constexpr uint32_t kMaxRanges          = 1 << 14;
 constexpr uint32_t kRangeBytes         = 32;
-constexpr uint32_t kTableBytes         = kTableHeader + kMaxRanges * kRangeBytes;
+constexpr uint32_t kRecordDataOffset   = kTableHeader + kMaxRanges * kRangeBytes;
+constexpr uint32_t kRecordDataBytes    = 1 << 19;
+constexpr uint32_t kRecordDataHeader   = 16;
+constexpr uint32_t kHeapBytes          = 32;
+constexpr uint32_t kLayoutEntryBytes   = 8;
+constexpr uint32_t kShaderBytes        = 80;
+constexpr uint32_t kTableBytes         = kRecordDataOffset + kRecordDataBytes;
 constexpr uint32_t kTableRootParameter = 2;
 constexpr uint32_t kStatsBytes         = 256;
 constexpr uint32_t kStatsCapacity      = 8;
@@ -53,12 +61,57 @@ constexpr uint64_t kInstanceDescBytes  = sizeof(D3D12_RAYTRACING_INSTANCE_DESC);
 constexpr uint32_t kZeroBytes          = 256;
 constexpr uint32_t kMaxElementsPerPass = D3D12_CS_DISPATCH_MAX_THREAD_GROUPS_PER_DIMENSION * kThreadsPerGroup;
 
+// The kinds of a value, in layout entries and in statistics samples.
+constexpr uint32_t kKindGpuVa  = 1;
+constexpr uint32_t kKindHandle = 2;
+
 struct TlasParams
 {
     uint32_t num_descs;
     uint32_t src_offset;
     uint32_t stats_capacity;
 };
+
+struct RecordParams
+{
+    uint32_t num_records;
+    uint32_t record_bytes;
+    uint32_t src_offset;
+    uint32_t dst_offset;
+    uint32_t record_data_offset;
+    uint32_t shader_table;
+    uint32_t stats_capacity;
+    uint32_t unused;
+};
+
+struct ShaderEntry
+{
+    uint8_t  capture_id[D3D12_SHADER_IDENTIFIER_SIZE_IN_BYTES];
+    uint8_t  replay_id[D3D12_SHADER_IDENTIFIER_SIZE_IN_BYTES];
+    uint32_t layout_offset;
+    uint32_t layout_count;
+    uint32_t unused[2];
+};
+static_assert(sizeof(ShaderEntry) == kShaderBytes, "ShaderEntry must match dx12_gpu_rv_translator.hlsl.");
+static_assert(sizeof(GpuDescriptorHeapRange) == kHeapBytes,
+              "GpuDescriptorHeapRange must match dx12_gpu_rv_translator.hlsl.");
+
+// The shader compares identifiers as 256-bit numbers, dword 7 first, and the table must be sorted the same way.
+bool IdLess(const graphics::Dx12ShaderIdentifier& a, const graphics::Dx12ShaderIdentifier& b)
+{
+    for (int k = 7; k >= 0; --k)
+    {
+        uint32_t wa = 0;
+        uint32_t wb = 0;
+        std::memcpy(&wa, a.data() + 4 * k, 4);
+        std::memcpy(&wb, b.data() + 4 * k, 4);
+        if (wa != wb)
+        {
+            return wa < wb;
+        }
+    }
+    return false;
+}
 
 graphics::dx12::ID3D12RootSignatureComPtr CreateRootSignature(ID3D12Device*                    device,
                                                               const D3D12_ROOT_SIGNATURE_DESC& desc)
@@ -134,11 +187,13 @@ graphics::dx12::ID3D12PipelineStateComPtr CreateComputePipeline(
 Dx12GpuResourceValueTranslator::Dx12GpuResourceValueTranslator(
     std::function<DxObjectInfo*(format::HandleId id)> get_object_info_func,
     const graphics::Dx12GpuVaMap&                     gpu_va_map,
+    const graphics::Dx12ShaderIdMap&                  shader_id_map,
+    const Dx12DescriptorMap&                          descriptor_map,
     std::function<uint64_t()>                         get_current_block_index_func,
     std::function<uint64_t()>                         get_current_frame_func) :
     Dx12ResourceValueTranslator(get_object_info_func),
-    gpu_va_map_(gpu_va_map), get_current_block_index_func_(get_current_block_index_func),
-    get_current_frame_func_(get_current_frame_func)
+    gpu_va_map_(gpu_va_map), shader_id_map_(shader_id_map), descriptor_map_(descriptor_map),
+    get_current_block_index_func_(get_current_block_index_func), get_current_frame_func_(get_current_frame_func)
 {}
 
 Dx12GpuResourceValueTranslator::~Dx12GpuResourceValueTranslator()
@@ -210,6 +265,19 @@ bool Dx12GpuResourceValueTranslator::IsAvailable()
 #endif
 }
 
+void Dx12GpuResourceValueTranslator::PostProcessCreateStateObject(
+    HandlePointerDecoder<void*>*                           state_object_decoder,
+    StructPointerDecoder<Decoded_D3D12_STATE_OBJECT_DESC>* desc_decoder,
+    const D3D12StateObjectInfo*                            grow_from_state_object)
+{
+    Dx12ResourceValueTranslator::PostProcessCreateStateObject(
+        state_object_decoder, desc_decoder, grow_from_state_object);
+
+    // The object joins replay's object table after this call, so its info is read from the decoder.
+    StateObjectCreated(
+        GetExtraInfo<D3D12StateObjectInfo>(static_cast<DxObjectInfo*>(state_object_decoder->GetConsumerData(0))));
+}
+
 void Dx12GpuResourceValueTranslator::RemoveCommandList(DxObjectInfo* command_list_object_info)
 {
     CommandListReset(GetExtraInfo<D3D12CommandListInfo>(command_list_object_info));
@@ -229,6 +297,16 @@ void Dx12GpuResourceValueTranslator::PreProcessBuildRaytracingAccelerationStruct
                            desc->GetPointer(),
                            get_current_block_index_func_(),
                            get_current_frame_func_());
+}
+
+void Dx12GpuResourceValueTranslator::PreProcessDispatchRays(
+    DxObjectInfo* command_list4_object_info, StructPointerDecoder<Decoded_D3D12_DISPATCH_RAYS_DESC>* desc_decoder)
+{
+    TranslateDispatchRays(static_cast<ID3D12GraphicsCommandList4*>(command_list4_object_info->object),
+                          GetExtraInfo<D3D12CommandListInfo>(command_list4_object_info),
+                          desc_decoder->GetPointer(),
+                          get_current_block_index_func_(),
+                          get_current_frame_func_());
 }
 
 void Dx12GpuResourceValueTranslator::PreProcessExecuteCommandLists(
@@ -270,6 +348,46 @@ void Dx12GpuResourceValueTranslator::GetListInfos(UINT                          
         DxObjectInfo* list_object_info = get_object_info_func_(list_ids[i]);
         list_infos.push_back((list_object_info != nullptr) ? GetExtraInfo<D3D12CommandListInfo>(list_object_info)
                                                            : nullptr);
+    }
+}
+
+void Dx12GpuResourceValueTranslator::StateObjectCreated(const D3D12StateObjectInfo* info)
+{
+    if (info == nullptr)
+    {
+        return;
+    }
+    for (const auto& entry : info->shader_id_lrs_map)
+    {
+        Layout layout;
+        for (const auto& value : entry.second)
+        {
+            if (value.type == ResourceValueType::kGpuVirtualAddress)
+            {
+                layout.push_back({ static_cast<uint32_t>(value.offset), kKindGpuVa });
+            }
+            else if (value.type == ResourceValueType::kGpuDescriptorHandle)
+            {
+                layout.push_back({ static_cast<uint32_t>(value.offset), kKindHandle });
+            }
+        }
+        auto layout_iter = layout_index_.emplace(layout, static_cast<uint32_t>(layouts_.size()));
+        if (layout_iter.second)
+        {
+            layouts_.push_back(layout);
+        }
+        uint32_t index   = layout_iter.first->second;
+        auto     id_iter = replay_id_layout_.emplace(entry.first, index);
+        if (id_iter.second)
+        {
+            ++layout_version_;
+        }
+        else if ((id_iter.first->second != index) && !layout_conflict_reported_)
+        {
+            layout_conflict_reported_ = true;
+            GFXRECON_LOG_ERROR("GPU RV translator: A shader identifier has different local root signatures in "
+                               "different state objects. The first one is used for its shader records.");
+        }
     }
 }
 
@@ -315,14 +433,27 @@ bool Dx12GpuResourceValueTranslator::InitializeDevice(ID3D12GraphicsCommandList*
     tlas_desc.pParameters   = tlas_params;
     tlas_root_signature_    = CreateRootSignature(device, tlas_desc);
 
-    if (tlas_root_signature_ == nullptr)
+    // Every root signature has the table at kTableRootParameter.
+    D3D12_ROOT_PARAMETER records_params[] = {
+        Constants(1, sizeof(RecordParams) / sizeof(uint32_t)), Descriptor(D3D12_ROOT_PARAMETER_TYPE_SRV, 0),
+        Descriptor(D3D12_ROOT_PARAMETER_TYPE_SRV, 1),          Descriptor(D3D12_ROOT_PARAMETER_TYPE_UAV, 0),
+        Descriptor(D3D12_ROOT_PARAMETER_TYPE_UAV, 1),
+    };
+    D3D12_ROOT_SIGNATURE_DESC records_desc{};
+    records_desc.NumParameters = static_cast<UINT>(sizeof(records_params) / sizeof(records_params[0]));
+    records_desc.pParameters   = records_params;
+    records_root_signature_    = CreateRootSignature(device, records_desc);
+
+    if ((tlas_root_signature_ == nullptr) || (records_root_signature_ == nullptr))
     {
         return false;
     }
 
     tlas_pipeline_ = CreateComputePipeline(
         device, tlas_root_signature_, g_dx12_gpu_rv_tlas_cs, sizeof(g_dx12_gpu_rv_tlas_cs), "tlas");
-    if (tlas_pipeline_ == nullptr)
+    records_pipeline_ = CreateComputePipeline(
+        device, records_root_signature_, g_dx12_gpu_rv_records_cs, sizeof(g_dx12_gpu_rv_records_cs), "records");
+    if ((tlas_pipeline_ == nullptr) || (records_pipeline_ == nullptr))
     {
         return false;
     }
@@ -353,7 +484,9 @@ bool Dx12GpuResourceValueTranslator::InitializeDevice(ID3D12GraphicsCommandList*
 
     device_ = device;
     failed_ = false;
-    GFXRECON_LOG_INFO("GPU RV translator: Ready (table buffers of %u VA ranges).", kMaxRanges);
+    GFXRECON_LOG_INFO("GPU RV translator: Ready (table buffers of %u VA ranges and %u bytes of record data).",
+                      kMaxRanges,
+                      kRecordDataBytes);
     return true;
 #endif
 }
@@ -472,13 +605,110 @@ void Dx12GpuResourceValueTranslator::BuildVaRanges()
     ++ranges_version_;
 }
 
-// Write the current ranges into a submitted recording's table. The passes of the recording bound this buffer when they
-// were recorded, and they execute after this returns.
+// Pack the descriptor heaps, the layouts and the shader identifiers into record_data_, in that order. A part that does
+// not fit in a table is cut short, and reported.
+void Dx12GpuResourceValueTranslator::BuildRecordData()
+{
+    std::vector<GpuDescriptorHeapRange> heaps;
+    descriptor_map_.GetGpuHeaps(heaps);
+    std::sort(heaps.begin(), heaps.end(), [](const GpuDescriptorHeapRange& a, const GpuDescriptorHeapRange& b) {
+        return a.capture_begin < b.capture_begin;
+    });
+    std::vector<std::pair<graphics::Dx12ShaderIdentifier, graphics::Dx12ShaderIdentifier>> ids;
+    shader_id_map_.GetEntries(ids);
+    std::sort(ids.begin(), ids.end(), [](const auto& a, const auto& b) { return IdLess(a.first, b.first); });
+
+    uint64_t layout_entries = 0;
+    for (const auto& layout : layouts_)
+    {
+        layout_entries += layout.size();
+    }
+    uint64_t needed =
+        kRecordDataHeader + heaps.size() * kHeapBytes + layout_entries * kLayoutEntryBytes + ids.size() * kShaderBytes;
+    max_record_data_bytes_ = std::max(max_record_data_bytes_, needed);
+    if ((needed > kRecordDataBytes) && !record_data_overflow_reported_)
+    {
+        record_data_overflow_reported_ = true;
+        GFXRECON_LOG_ERROR("GPU RV translator: %zu descriptor heaps, %zu shader identifiers and %" PRIu64
+                           " local root argument entries need %" PRIu64
+                           " bytes and exceed the table capacity of %u. Shader records that use the excess will not "
+                           "be translated.",
+                           heaps.size(),
+                           ids.size(),
+                           layout_entries,
+                           needed,
+                           kRecordDataBytes);
+    }
+
+    uint32_t heap_count =
+        static_cast<uint32_t>(std::min<size_t>(heaps.size(), (kRecordDataBytes - kRecordDataHeader) / kHeapBytes));
+    uint32_t offset = kRecordDataHeader + heap_count * kHeapBytes;
+
+    // The layout entries come before the identifiers, so each identifier can name its entries. An identifier whose
+    // layout did not fit gets none, and only its identifier is translated.
+    std::vector<uint32_t> layout_offsets(layouts_.size(), 0);
+    std::vector<uint32_t> layout_counts(layouts_.size(), 0);
+    for (size_t i = 0; i < layouts_.size(); ++i)
+    {
+        uint64_t bytes = layouts_[i].size() * kLayoutEntryBytes;
+        if (bytes <= (kRecordDataBytes - offset))
+        {
+            layout_offsets[i] = offset;
+            layout_counts[i]  = static_cast<uint32_t>(layouts_[i].size());
+            offset += static_cast<uint32_t>(bytes);
+        }
+    }
+    uint32_t shaders_offset = offset;
+    uint32_t shader_count =
+        static_cast<uint32_t>(std::min<size_t>(ids.size(), (kRecordDataBytes - shaders_offset) / kShaderBytes));
+
+    record_data_.assign(shaders_offset + shader_count * kShaderBytes, 0);
+    uint8_t* data      = record_data_.data();
+    uint32_t header[4] = { heap_count, shader_count, shaders_offset, 0 };
+    std::memcpy(data, header, sizeof(header));
+    if (heap_count > 0)
+    {
+        std::memcpy(data + kRecordDataHeader, heaps.data(), static_cast<size_t>(heap_count) * kHeapBytes);
+    }
+    for (size_t i = 0; i < layouts_.size(); ++i)
+    {
+        uint8_t* at = data + layout_offsets[i];
+        for (uint32_t entry_i = 0; entry_i < layout_counts[i]; ++entry_i)
+        {
+            uint32_t entry[2] = { layouts_[i][entry_i].first, layouts_[i][entry_i].second };
+            std::memcpy(at, entry, sizeof(entry));
+            at += kLayoutEntryBytes;
+        }
+    }
+    for (uint32_t i = 0; i < shader_count; ++i)
+    {
+        ShaderEntry entry{};
+        std::memcpy(entry.capture_id, ids[i].first.data(), D3D12_SHADER_IDENTIFIER_SIZE_IN_BYTES);
+        std::memcpy(entry.replay_id, ids[i].second.data(), D3D12_SHADER_IDENTIFIER_SIZE_IN_BYTES);
+        auto iter = replay_id_layout_.find(ids[i].second);
+        if (iter != replay_id_layout_.end())
+        {
+            entry.layout_offset = layout_offsets[iter->second];
+            entry.layout_count  = layout_counts[iter->second];
+        }
+        std::memcpy(data + shaders_offset + i * kShaderBytes, &entry, sizeof(entry));
+    }
+
+    record_data_shader_version_ = shader_id_map_.Version();
+    record_data_heap_version_   = descriptor_map_.Version();
+    record_data_layout_version_ = layout_version_;
+    ++record_data_version_;
+}
+
+// Write the parts of a submitted recording's table that are not current. The passes of the recording bound this buffer
+// when they were recorded, and they execute after this returns.
 void Dx12GpuResourceValueTranslator::FillTable(Table& table)
 {
     static_assert(sizeof(Range) == kRangeBytes, "Range must match the table layout in dx12_gpu_rv_translator.hlsl.");
 
-    if (table.ranges_version == ranges_version_)
+    const bool ranges_current      = (table.ranges_version == ranges_version_);
+    const bool record_data_current = (table.record_data_version == record_data_version_);
+    if (ranges_current && record_data_current)
     {
         ++table_copy_skips_;
         return;
@@ -491,16 +721,25 @@ void Dx12GpuResourceValueTranslator::FillTable(Table& table)
         WaitFence(table.last_use);
     }
 
-    uint32_t count = static_cast<uint32_t>(std::min<size_t>(ranges_.size(), kMaxRanges));
-    std::memcpy(table.mapped, &count, sizeof(count));
-    std::memcpy(table.mapped + kTableHeader, ranges_.data(), static_cast<size_t>(count) * kRangeBytes);
-    table.ranges_version = ranges_version_;
+    if (!ranges_current)
+    {
+        uint32_t count = static_cast<uint32_t>(std::min<size_t>(ranges_.size(), kMaxRanges));
+        std::memcpy(table.mapped, &count, sizeof(count));
+        std::memcpy(table.mapped + kTableHeader, ranges_.data(), static_cast<size_t>(count) * kRangeBytes);
+        table.ranges_version = ranges_version_;
+    }
+    if (!record_data_current)
+    {
+        std::memcpy(table.mapped + kRecordDataOffset, record_data_.data(), record_data_.size());
+        table.record_data_version = record_data_version_;
+    }
     ++table_copies_;
 }
 
 uint32_t Dx12GpuResourceValueTranslator::AcquireTable()
 {
-    // Prefer the table written last: it is the most likely to still be current when the recording is submitted.
+    // Prefer the table whose ranges were written last: it is the most likely to still be current when the recording is
+    // submitted. The record data changes far less often.
     if (!free_tables_.empty())
     {
         size_t best_pos = 0;
@@ -643,34 +882,63 @@ void Dx12GpuResourceValueTranslator::ReadStats(StatsSlot& slot)
     {
         return;
     }
-    uint32_t unmapped = 0;
-    uint32_t samples  = 0;
+    uint32_t unmapped    = 0;
+    uint32_t samples     = 0;
+    uint32_t unknown_ids = 0;
     std::memcpy(&unmapped, slot.mapped, 4);
     std::memcpy(&samples, slot.mapped + 4, 4);
+    std::memcpy(&unknown_ids, slot.mapped + 8, 4);
 
-    ++tlas_passes_read_;
-    if (unmapped > 0)
+    const char* what = "";
+    const char* unit = "";
+    switch (slot.kind)
     {
-        ++tlas_passes_with_unmapped_;
-        tlas_unmapped_total_ += unmapped;
-        if (unmapped_lines_logged_ < kMaxUnmappedLines)
-        {
-            ++unmapped_lines_logged_;
-            char line[512];
-            int  n  = snprintf(line,
-                             sizeof(line),
-                             "GPU RV translator: A TLAS build (frame %" PRIu64 ", block %" PRIu64
-                             ") of %u descs has %u values that map to no resource. They are left as captured. First:",
-                             slot.frame,
-                             slot.block,
-                             slot.count,
-                             unmapped);
-            samples = std::min(samples, kStatsCapacity);
-            for (uint32_t i = 0; (i < samples) && (n > 0) && (n < static_cast<int>(sizeof(line))); ++i)
+        case PassKind::kTlas:
+            what = "A TLAS build";
+            unit = "descs";
+            ++tlas_passes_read_;
+            if (unmapped > 0)
             {
-                uint32_t sample[4];
-                std::memcpy(sample, slot.mapped + 16 + i * 16, 16);
-                uint64_t address = (static_cast<uint64_t>(sample[3]) << 32) | sample[2];
+                ++tlas_passes_with_unmapped_;
+                tlas_unmapped_total_ += unmapped;
+            }
+            break;
+        case PassKind::kRecords:
+            what = "A DispatchRays";
+            unit = "shader records";
+            ++record_passes_read_;
+            records_unknown_id_ += unknown_ids;
+            if (unmapped > 0)
+            {
+                ++record_passes_with_unmapped_;
+                record_unmapped_total_ += unmapped;
+            }
+            break;
+    }
+
+    if ((unmapped > 0) && (unmapped_lines_logged_ < kMaxUnmappedLines))
+    {
+        ++unmapped_lines_logged_;
+        char line[512];
+        int  n  = snprintf(line,
+                         sizeof(line),
+                         "GPU RV translator: %s (frame %" PRIu64 ", block %" PRIu64
+                         ") of %u %s has %u values that map to no resource. They are left as captured. First:",
+                         what,
+                         slot.frame,
+                         slot.block,
+                         slot.count,
+                         unit,
+                         unmapped);
+        samples = std::min(samples, kStatsCapacity);
+        for (uint32_t i = 0; (i < samples) && (n > 0) && (n < static_cast<int>(sizeof(line))); ++i)
+        {
+            uint32_t sample[4];
+            std::memcpy(sample, slot.mapped + 16 + i * 16, 16);
+            uint64_t address    = (static_cast<uint64_t>(sample[3]) << 32) | sample[2];
+            uint32_t value_kind = (sample[1] >> 16) & 0xff;
+            if (slot.kind == PassKind::kTlas)
+            {
                 n += snprintf(line + n,
                               sizeof(line) - n,
                               " [%u: 0x%" PRIx64 " mask 0x%02x]",
@@ -678,8 +946,19 @@ void Dx12GpuResourceValueTranslator::ReadStats(StatsSlot& slot)
                               address,
                               sample[1] >> 24);
             }
-            GFXRECON_LOG_WARNING("%s", line);
+            else
+            {
+                n += snprintf(line + n,
+                              sizeof(line) - n,
+                              " [table %u record %u +%u %s 0x%" PRIx64 "]",
+                              sample[1] >> 24,
+                              sample[0],
+                              sample[1] & 0xffff,
+                              (value_kind == kKindGpuVa) ? "VA" : "handle",
+                              address);
+            }
         }
+        GFXRECON_LOG_WARNING("%s", line);
     }
     slot.last_use = {};
 }
@@ -879,6 +1158,7 @@ bool Dx12GpuResourceValueTranslator::TranslateInstanceDescs(ID3D12GraphicsComman
     }
     Shadow&    shadow = shadows_[shadow_id];
     StatsSlot& stats  = stats_[stats_id];
+    stats.kind        = PassKind::kTlas;
     stats.block       = block_index;
     stats.frame       = frame;
     stats.count       = inputs.NumDescs;
@@ -910,6 +1190,179 @@ bool Dx12GpuResourceValueTranslator::TranslateInstanceDescs(ID3D12GraphicsComman
     return true;
 }
 
+bool Dx12GpuResourceValueTranslator::TranslateDispatchRays(ID3D12GraphicsCommandList* command_list,
+                                                           D3D12CommandListInfo*      list_info,
+                                                           D3D12_DISPATCH_RAYS_DESC*  desc,
+                                                           uint64_t                   block_index,
+                                                           uint64_t                   frame)
+{
+    if ((desc == nullptr) || (list_info == nullptr))
+    {
+        return false;
+    }
+    if ((desc->Width == 0) || (desc->Height == 0) || (desc->Depth == 0))
+    {
+        return false;
+    }
+    GpuRvListState& state = list_info->gpu_rv;
+    if (list_info->create_list_type == D3D12_COMMAND_LIST_TYPE_BUNDLE)
+    {
+        ++skipped_dispatches_in_bundles_;
+        GFXRECON_LOG_ERROR_ONCE("GPU RV translator: A DispatchRays inside a bundle cannot be translated (block %" PRIu64
+                                "). It replays untranslated.",
+                                block_index);
+        return false;
+    }
+    if (state.render_pass_depth > 0)
+    {
+        ++skipped_dispatches_in_render_pass_;
+        GFXRECON_LOG_ERROR_ONCE(
+            "GPU RV translator: A DispatchRays inside a render pass cannot be translated (block %" PRIu64
+            "). It replays untranslated.",
+            block_index);
+        return false;
+    }
+
+    struct ShaderTable
+    {
+        D3D12_GPU_VIRTUAL_ADDRESS* start;
+        uint64_t                   size;
+        uint64_t                   stride;
+        uint64_t                   dst_offset;
+        uint32_t                   records;
+        uint32_t                   record_bytes;
+    };
+    // A ray generation table is one record of the table's size.
+    ShaderTable shader_tables[4] = {
+        { &desc->RayGenerationShaderRecord.StartAddress, desc->RayGenerationShaderRecord.SizeInBytes, 0, 0, 0, 0 },
+        { &desc->MissShaderTable.StartAddress,
+          desc->MissShaderTable.SizeInBytes,
+          desc->MissShaderTable.StrideInBytes,
+          0,
+          0,
+          0 },
+        { &desc->HitGroupTable.StartAddress,
+          desc->HitGroupTable.SizeInBytes,
+          desc->HitGroupTable.StrideInBytes,
+          0,
+          0,
+          0 },
+        { &desc->CallableShaderTable.StartAddress,
+          desc->CallableShaderTable.SizeInBytes,
+          desc->CallableShaderTable.StrideInBytes,
+          0,
+          0,
+          0 },
+    };
+
+    // The shader tables are packed into one shadow, each at the alignment D3D12 requires of a shader table.
+    uint64_t total_bytes   = 0;
+    uint32_t total_records = 0;
+    for (auto& t : shader_tables)
+    {
+        if ((*t.start == 0) || (t.size == 0))
+        {
+            continue;
+        }
+        // A zero stride means one record of the table's size, which the CPU translator assumes too.
+        uint64_t record_bytes = (t.stride != 0) ? t.stride : t.size;
+        if (((*t.start % D3D12_RAYTRACING_SHADER_TABLE_BYTE_ALIGNMENT) != 0) || ((record_bytes % 4) != 0) ||
+            (record_bytes < D3D12_SHADER_IDENTIFIER_SIZE_IN_BYTES) || ((total_bytes + t.size) > UINT32_MAX) ||
+            ((t.size / record_bytes) > kMaxElementsPerPass))
+        {
+            ++skipped_dispatches_bad_tables_;
+            GFXRECON_LOG_ERROR_ONCE(
+                "GPU RV translator: A DispatchRays names a shader table that cannot be translated (start 0x%" PRIx64
+                ", size %" PRIu64 ", stride %" PRIu64 ", block %" PRIu64 "). It replays untranslated.",
+                *t.start,
+                t.size,
+                t.stride,
+                block_index);
+            return false;
+        }
+        if ((t.size % record_bytes) != 0)
+        {
+            // D3D12 requires the size to be a multiple of the stride. As the CPU translator does, translate the whole
+            // records.
+            GFXRECON_LOG_WARNING_ONCE("GPU RV translator: A DispatchRays shader table's size (%" PRIu64
+                                      ") is not a multiple of its stride (%" PRIu64
+                                      "). Only its whole records are translated.",
+                                      t.size,
+                                      t.stride);
+        }
+        t.records      = static_cast<uint32_t>(t.size / record_bytes);
+        t.record_bytes = static_cast<uint32_t>(record_bytes);
+        t.dst_offset   = total_bytes;
+        total_bytes += (t.size + D3D12_RAYTRACING_SHADER_TABLE_BYTE_ALIGNMENT - 1) &
+                       ~static_cast<uint64_t>(D3D12_RAYTRACING_SHADER_TABLE_BYTE_ALIGNMENT - 1);
+        total_records += t.records;
+    }
+    if (total_records == 0)
+    {
+        return false;
+    }
+    if (!EnsureDevice(command_list))
+    {
+        return false;
+    }
+
+    uint32_t shadow_id = UINT32_MAX;
+    uint32_t stats_id  = UINT32_MAX;
+    if (!AcquireBuffers(state, total_bytes, shadow_id, stats_id))
+    {
+        ++skipped_dispatches_no_buffer_;
+        return false;
+    }
+    Shadow&    shadow = shadows_[shadow_id];
+    StatsSlot& stats  = stats_[stats_id];
+    stats.kind        = PassKind::kRecords;
+    stats.block       = block_index;
+    stats.frame       = frame;
+    stats.count       = total_records;
+
+    BeginPass(command_list, state, stats);
+    command_list->SetComputeRootSignature(records_root_signature_);
+    command_list->SetPipelineState(records_pipeline_);
+    command_list->SetComputeRootUnorderedAccessView(3, shadow.resource->GetGPUVirtualAddress());
+    command_list->SetComputeRootUnorderedAccessView(4, stats.gpu->GetGPUVirtualAddress());
+    for (uint32_t i = 0; i < 4; ++i)
+    {
+        const ShaderTable& t = shader_tables[i];
+        if (t.records == 0)
+        {
+            continue;
+        }
+        D3D12_GPU_VIRTUAL_ADDRESS src_base = *t.start & ~static_cast<D3D12_GPU_VIRTUAL_ADDRESS>(15);
+        RecordParams              params{};
+        params.num_records        = t.records;
+        params.record_bytes       = t.record_bytes;
+        params.src_offset         = static_cast<uint32_t>(*t.start - src_base);
+        params.dst_offset         = static_cast<uint32_t>(t.dst_offset);
+        params.record_data_offset = kRecordDataOffset;
+        params.shader_table       = i;
+        params.stats_capacity     = kStatsCapacity;
+        command_list->SetComputeRoot32BitConstants(0, sizeof(params) / sizeof(uint32_t), &params, 0);
+        command_list->SetComputeRootShaderResourceView(1, src_base);
+        DispatchPass(command_list, state, t.records);
+    }
+    EndPass(command_list, state, shadow, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE, stats);
+
+    D3D12_GPU_VIRTUAL_ADDRESS shadow_base = shadow.resource->GetGPUVirtualAddress();
+    for (auto& t : shader_tables)
+    {
+        if (t.records != 0)
+        {
+            *t.start = shadow_base + t.dst_offset;
+        }
+    }
+    state.shadow_ids.push_back(shadow_id);
+    state.stats_ids.push_back(stats_id);
+    ++state.pass_count;
+    ++record_passes_recorded_;
+    records_recorded_ += total_records;
+    return true;
+}
+
 void Dx12GpuResourceValueTranslator::PreExecuteCommandLists(ID3D12CommandQueue*                       queue,
                                                             const std::vector<D3D12CommandListInfo*>& lists)
 {
@@ -930,10 +1383,15 @@ void Dx12GpuResourceValueTranslator::PreExecuteCommandLists(ID3D12CommandQueue* 
         return;
     }
 
-    // The tables are written before the application's lists are submitted, and hold the GPU VA map as it stands now.
+    // The tables are written before the application's lists are submitted, and hold the maps as they stand now.
     if ((ranges_version_ == 0) || (ranges_map_version_ != gpu_va_map_.Version()))
     {
         BuildVaRanges();
+    }
+    if ((record_data_version_ == 0) || (record_data_shader_version_ != shader_id_map_.Version()) ||
+        (record_data_heap_version_ != descriptor_map_.Version()) || (record_data_layout_version_ != layout_version_))
+    {
+        BuildRecordData();
     }
     for (auto* l : lists)
     {
@@ -1071,11 +1529,31 @@ void Dx12GpuResourceValueTranslator::Report()
                       skipped_builds_in_render_pass_,
                       skipped_builds_over_limit_,
                       skipped_builds_no_buffer_);
-    GFXRECON_LOG_INFO("GPU RV translator: Largest GPU VA map: %zu of %u ranges. Tables written at submission: %" PRIu64
-                      " (%" PRIu64 " already current). Waits for a resubmitted command list: %" PRIu64
+    GFXRECON_LOG_INFO(
+        "GPU RV translator: Translated %" PRIu64 " DispatchRays (%" PRIu64 " shader records, %" PRIu64
+        " of them copied as captured because their identifier is not in the shader identifier map). %" PRIu64
+        " of %" PRIu64 " dispatches read back had values that map to no resource (%" PRIu64
+        " values). Untranslated: %" PRIu64 " dispatches inside render passes, %" PRIu64
+        " dispatches in bundles, %" PRIu64 " dispatches with a shader table that cannot be translated, %" PRIu64
+        " dispatches without a buffer.",
+        record_passes_recorded_,
+        records_recorded_,
+        records_unknown_id_,
+        record_passes_with_unmapped_,
+        record_passes_read_,
+        record_unmapped_total_,
+        skipped_dispatches_in_render_pass_,
+        skipped_dispatches_in_bundles_,
+        skipped_dispatches_bad_tables_,
+        skipped_dispatches_no_buffer_);
+    GFXRECON_LOG_INFO("GPU RV translator: Largest GPU VA map: %zu of %u ranges. Largest record data: %" PRIu64
+                      " of %u bytes. Tables written at submission: %" PRIu64 " (%" PRIu64
+                      " already current). Waits for a resubmitted command list: %" PRIu64
                       ". Buffers created: %zu tables, %.1f MB in default heaps, %.1f MB in upload and readback heaps.",
                       max_ranges_,
                       kMaxRanges,
+                      max_record_data_bytes_,
+                      kRecordDataBytes,
                       table_copies_,
                       table_copy_skips_,
                       resubmit_waits_,

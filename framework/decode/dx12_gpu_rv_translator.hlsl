@@ -25,9 +25,19 @@
 // Table layout (ByteAddressBuffer `table`, one buffer per command list recording), all offsets in bytes:
 //   0   uint  count     VA ranges in the table, sorted by capture start, disjoint
 //   16  range 0, 48 range 1, ... 32 bytes each: capture_start(8) capture_end(8) replay_start(8) unused(8)
+// Record data, at record_data_offset in the table (a pass parameter). Offsets are relative to it:
+//   0   uint  heap_count     GPU-visible descriptor heaps, sorted by capture begin
+//   4   uint  shader_count   shader identifiers, sorted by capture identifier (256-bit compare, dword 7 first)
+//   8   uint  shaders_offset where the identifiers start (after the heaps and the layout entries)
+//   16  heap i, 32 bytes: capture_begin(8) capture_end(8) replay_begin(8) capture_increment(4) replay_increment(4)
+//   then layout entries, 8 bytes each: offset(4) kind(4) -- offset relative to the record's local root
+//        arguments (after the identifier), kind 1 = GPU VA, 2 = GPU descriptor handle
+//   shaders_offset  shader i, 80 bytes: capture_id(32) replay_id(32) layout_offset(4) layout_count(4) unused(8)
 //
-// Statistics (RWByteAddressBuffer `stats`, one per pass): 0 unmapped, 4 samples, 16 + 16*i sample i:
-//   TLAS pass:   { index, dword at +48 of the desc (InstanceID:24 | InstanceMask:8), address lo, hi }
+// Statistics (RWByteAddressBuffer `stats`, one per pass): 0 unmapped, 4 samples, 8 records whose identifier is not in
+// the table (records pass), 16 + 16*i sample i:
+//   TLAS pass:    { index, dword at +48 of the desc (InstanceID:24 | InstanceMask:8), address lo, hi }
+//   records pass: { record, shader table:8 | kind:8 | offset:16, address lo, hi }
 
 // 64-bit compare and add on uint2 (x low, y high): every DXR-capable GPU has 64-bit integers, but the
 // pair form needs no shader model feature and is exact.
@@ -92,6 +102,45 @@ uint2 Translate(uint2 address, out bool found)
     return Add(table.Load2(entry + 16), Sub(address, start));
 }
 
+// replay GPU descriptor handle of a capture handle, rescaled by the heap's increments. `heaps` is the
+// byte offset of heap 0 in the table.
+uint2 TranslateHandle(uint heaps, uint count, uint2 handle, out bool found)
+{
+    found  = false;
+    uint lo = 0;
+    uint hi = count;
+    while (lo < hi)
+    {
+        uint  mid   = (lo + hi) / 2;
+        uint2 start = table.Load2(heaps + mid * 32);
+        if (Less(handle, start))
+        {
+            hi = mid;
+        }
+        else
+        {
+            lo = mid + 1;
+        }
+    }
+    if (lo == 0)
+    {
+        return handle;
+    }
+    uint  entry = heaps + (lo - 1) * 32;
+    uint2 start = table.Load2(entry);
+    uint2 end   = table.Load2(entry + 8);
+    if (!Less(handle, end))
+    {
+        return handle;
+    }
+    found              = true;
+    uint capture_inc   = table.Load(entry + 24);
+    uint replay_inc    = table.Load(entry + 28);
+    uint offset        = Sub(handle, start).x; // heaps are far smaller than 4 GB
+    uint replay_offset = (capture_inc == replay_inc) ? offset : (offset / capture_inc) * replay_inc;
+    return Add(table.Load2(entry + 16), uint2(replay_offset, 0));
+}
+
 // ---------------------------------------------------------------------------------------------------
 // TLAS instance descriptors: one thread per 64-byte desc, translate the AccelerationStructure at +56.
 
@@ -145,4 +194,147 @@ void main_tlas(uint3 id : SV_DispatchThreadID)
     dst.Store4(out_base + 16, d1);
     dst.Store4(out_base + 32, d2);
     dst.Store4(out_base + 48, d3);
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Shader tables of a direct DispatchRays: one thread per record. The record is copied verbatim, then
+// its identifier is looked up; a hit rewrites the identifier and the local root arguments its layout
+// names. A miss (or an all-zero identifier) is not a record -- what the CPU translator does too --
+// and stays a plain copy.
+
+cbuffer RecordParams : register(b1)
+{
+    uint r_num_records;
+    uint r_record_bytes;       // stride, or the table size for a single-record table
+    uint r_src_offset;         // byte offset of record 0 in `src` (the view starts at the 16-byte floor)
+    uint r_dst_offset;         // byte offset of record 0 in `dst` (this shader table's place in the shadow)
+    uint r_record_data_offset; // byte offset of the record data in `table`
+    uint r_shader_table;       // 0 raygen, 1 miss, 2 hit group, 3 callable (for the samples)
+    uint r_stats_capacity;     // samples `stats` can hold
+    uint r_unused;             // keeps the struct a multiple of 8 bytes for the argument records of an indirect pass
+};
+
+bool LessId(uint4 a0, uint4 a1, uint4 b0, uint4 b1)
+{
+    if (a1.w != b1.w) return a1.w < b1.w;
+    if (a1.z != b1.z) return a1.z < b1.z;
+    if (a1.y != b1.y) return a1.y < b1.y;
+    if (a1.x != b1.x) return a1.x < b1.x;
+    if (a0.w != b0.w) return a0.w < b0.w;
+    if (a0.z != b0.z) return a0.z < b0.z;
+    if (a0.y != b0.y) return a0.y < b0.y;
+    return a0.x < b0.x;
+}
+
+bool EqualId(uint4 a0, uint4 a1, uint4 b0, uint4 b1)
+{
+    return all(a0 == b0) && all(a1 == b1);
+}
+
+[numthreads(64, 1, 1)]
+void main_records(uint3 id : SV_DispatchThreadID)
+{
+    uint i = id.x;
+    if (i >= r_num_records)
+    {
+        return;
+    }
+    uint in_base  = r_src_offset + i * r_record_bytes;
+    uint out_base = r_dst_offset + i * r_record_bytes;
+
+    uint off = 0;
+    for (; off + 16 <= r_record_bytes; off += 16)
+    {
+        dst.Store4(out_base + off, src.Load4(in_base + off));
+    }
+    for (; off + 4 <= r_record_bytes; off += 4)
+    {
+        dst.Store(out_base + off, src.Load(in_base + off));
+    }
+
+    uint4 id0 = src.Load4(in_base);
+    uint4 id1 = src.Load4(in_base + 16);
+    if (all(id0 == 0) && all(id1 == 0))
+    {
+        return; // empty record
+    }
+
+    uint data         = r_record_data_offset;
+    uint heap_count   = table.Load(data);
+    uint shader_count = table.Load(data + 4);
+    uint shaders      = data + table.Load(data + 8);
+    uint lo           = 0;
+    uint hi           = shader_count;
+    while (lo < hi)
+    {
+        uint  mid = (lo + hi) / 2;
+        uint4 k0  = table.Load4(shaders + mid * 80);
+        uint4 k1  = table.Load4(shaders + mid * 80 + 16);
+        if (LessId(id0, id1, k0, k1))
+        {
+            hi = mid;
+        }
+        else
+        {
+            lo = mid + 1;
+        }
+    }
+    uint unused;
+    if (lo == 0)
+    {
+        stats.InterlockedAdd(8, 1, unused);
+        return;
+    }
+    uint  entry = shaders + (lo - 1) * 80;
+    uint4 k0    = table.Load4(entry);
+    uint4 k1    = table.Load4(entry + 16);
+    if (!EqualId(id0, id1, k0, k1))
+    {
+        stats.InterlockedAdd(8, 1, unused);
+        return;
+    }
+    dst.Store4(out_base, table.Load4(entry + 32));
+    dst.Store4(out_base + 16, table.Load4(entry + 48));
+
+    uint layout       = data + table.Load(entry + 64);
+    uint layout_count = table.Load(entry + 68);
+    for (uint e = 0; e < layout_count; ++e)
+    {
+        uint2 ent  = table.Load2(layout + e * 8);
+        uint  at   = 32 + ent.x;
+        uint  kind = ent.y;
+        if (at + 8 > r_record_bytes)
+        {
+            continue;
+        }
+        uint2 value = src.Load2(in_base + at);
+        if ((value.x | value.y) == 0)
+        {
+            continue;
+        }
+        bool  found;
+        uint2 mapped;
+        if (kind == 1)
+        {
+            mapped = Translate(value, found);
+        }
+        else
+        {
+            mapped = TranslateHandle(data + 16, heap_count, value, found);
+        }
+        if (found)
+        {
+            dst.Store2(out_base + at, mapped);
+        }
+        else
+        {
+            uint n;
+            stats.InterlockedAdd(0, 1, n);
+            if (n < r_stats_capacity)
+            {
+                stats.Store4(16 + n * 16, uint4(i, (r_shader_table << 24) | (kind << 16) | at, value.x, value.y));
+                stats.InterlockedAdd(4, 1, unused);
+            }
+        }
+    }
 }
