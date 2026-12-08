@@ -195,6 +195,7 @@ Dx12ReplayConsumerBase::Dx12ReplayConsumerBase(std::shared_ptr<application::Appl
             gpu_va_map_,
             shader_id_map_,
             descriptor_map_,
+            options_,
             [this]() { return GetCurrentBlockIndex(); },
             [this]() { return frame_end_marker_count_; });
     }

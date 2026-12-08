@@ -23,6 +23,9 @@
 #include "decode/dx12_gpu_rv_translator.h"
 
 #include "decode/custom_dx12_struct_decoders.h"
+#ifdef GFXRECON_AGS_SUPPORT
+#include "graphics/dx12_ags_marker_injector.h"
+#endif
 #include "util/logging.h"
 
 #include <algorithm>
@@ -252,10 +255,11 @@ Dx12GpuResourceValueTranslator::Dx12GpuResourceValueTranslator(
     const graphics::Dx12GpuVaMap&                     gpu_va_map,
     const graphics::Dx12ShaderIdMap&                  shader_id_map,
     const Dx12DescriptorMap&                          descriptor_map,
+    const DxReplayOptions&                            options,
     std::function<uint64_t()>                         get_current_block_index_func,
     std::function<uint64_t()>                         get_current_frame_func) :
     Dx12ResourceValueTranslator(get_object_info_func),
-    gpu_va_map_(gpu_va_map), shader_id_map_(shader_id_map), descriptor_map_(descriptor_map),
+    gpu_va_map_(gpu_va_map), shader_id_map_(shader_id_map), descriptor_map_(descriptor_map), options_(options),
     get_current_block_index_func_(get_current_block_index_func), get_current_frame_func_(get_current_frame_func),
     pool_bytes_(kDefaultPoolBytes)
 {}
@@ -1377,6 +1381,24 @@ void Dx12GpuResourceValueTranslator::BeginPass(ID3D12GraphicsCommandList* comman
                                                const GpuRvListState&      state,
                                                StatsSlot&                 stats)
 {
+    // The marker covers the whole pass, the statistics copies included. EndPass pops it.
+    const char* marker = "gfxr rv: indirect";
+    switch (stats.kind)
+    {
+        case PassKind::kTlas:
+            marker = "gfxr rv: tlas";
+            break;
+        case PassKind::kPointers:
+            marker = "gfxr rv: pointers";
+            break;
+        case PassKind::kRecords:
+            marker = "gfxr rv: records";
+            break;
+        default:
+            break;
+    }
+    PushMarker(command_list, marker);
+
     if (state.predication_buffer != nullptr)
     {
         // A predicate would skip the pass but the D3D12 docs do not list DXR commands as predicated, so suspend it.
@@ -1410,6 +1432,42 @@ void Dx12GpuResourceValueTranslator::EndPass(ID3D12GraphicsCommandList* command_
     command_list->ResourceBarrier(2, barriers);
     command_list->CopyBufferRegion(stats.readback, 0, stats.gpu, 0, kStatsBytes);
     RestoreListState(command_list, state);
+    PopMarker(command_list);
+}
+
+void Dx12GpuResourceValueTranslator::PushMarker(ID3D12GraphicsCommandList* command_list, const char* marker)
+{
+#ifdef GFXRECON_AGS_SUPPORT
+    // Device creation turns ags_inject_markers off if AGS cannot create the device or lacks user markers, so each
+    // marker checks it.
+    if (options_.ags_inject_markers)
+    {
+        graphics::Dx12AgsMarkerInjector* injector = graphics::Dx12AgsMarkerInjector::Get();
+        if (injector != nullptr)
+        {
+            injector->PushMarker(command_list, marker);
+        }
+    }
+#else
+    GFXRECON_UNREFERENCED_PARAMETER(command_list);
+    GFXRECON_UNREFERENCED_PARAMETER(marker);
+#endif
+}
+
+void Dx12GpuResourceValueTranslator::PopMarker(ID3D12GraphicsCommandList* command_list)
+{
+#ifdef GFXRECON_AGS_SUPPORT
+    if (options_.ags_inject_markers)
+    {
+        graphics::Dx12AgsMarkerInjector* injector = graphics::Dx12AgsMarkerInjector::Get();
+        if (injector != nullptr)
+        {
+            injector->PopMarker(command_list);
+        }
+    }
+#else
+    GFXRECON_UNREFERENCED_PARAMETER(command_list);
+#endif
 }
 
 bool Dx12GpuResourceValueTranslator::TranslateInstanceDescs(ID3D12GraphicsCommandList* command_list,

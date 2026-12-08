@@ -26,6 +26,7 @@
 #include "decode/dx12_descriptor_map.h"
 #include "decode/dx12_object_info.h"
 #include "decode/dx12_rv_translator.h"
+#include "decode/dx_replay_options.h"
 #include "graphics/dx12_gpu_va_map.h"
 #include "graphics/dx12_shader_id_map.h"
 #include "graphics/dx12_util.h"
@@ -64,10 +65,12 @@ GFXRECON_BEGIN_NAMESPACE(decode)
 class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
 {
   public:
+    // options is read for --dx12-ags-inject-markers. When it is on, an AGS marker brackets every translation pass.
     Dx12GpuResourceValueTranslator(std::function<DxObjectInfo*(format::HandleId id)> get_object_info_func,
                                    const graphics::Dx12GpuVaMap&                     gpu_va_map,
                                    const graphics::Dx12ShaderIdMap&                  shader_id_map,
                                    const Dx12DescriptorMap&                          descriptor_map,
+                                   const DxReplayOptions&                            options,
                                    std::function<uint64_t()>                         get_current_block_index_func,
                                    std::function<uint64_t()>                         get_current_frame_func);
 
@@ -282,10 +285,13 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
                          format::HandleId            resource_id);
     void       EndRead(ID3D12GraphicsCommandList* command_list, const ReadAccess& access);
     void       RestoreListState(ID3D12GraphicsCommandList* command_list, const GpuRvListState& state);
+    void       PushMarker(ID3D12GraphicsCommandList* command_list, const char* marker);
+    void       PopMarker(ID3D12GraphicsCommandList* command_list);
 
     const graphics::Dx12GpuVaMap&    gpu_va_map_;
     const graphics::Dx12ShaderIdMap& shader_id_map_;
     const Dx12DescriptorMap&         descriptor_map_;
+    const DxReplayOptions&           options_;
     std::function<uint64_t()>        get_current_block_index_func_;
     std::function<uint64_t()>        get_current_frame_func_;
     std::vector<D3D12CommandListInfo*>
