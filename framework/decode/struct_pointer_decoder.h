@@ -52,22 +52,24 @@ struct DecoderHasOutputAllocator : std::false_type
 {};
 
 template <typename T>
-struct DecoderHasOutputAllocator<T, std::void_t<decltype(std::declval<T>().AllocateOutputData(size_t(1)))>>
+struct DecoderHasOutputAllocator<
+    T,
+    std::void_t<decltype(std::declval<T>().AllocateOutputData(size_t(1), std::declval<util::MonotonicAllocator&>()))>>
     : std::true_type
 {};
 
 template <typename T>
 std::enable_if_t<!DecoderHasOutputAllocator<T>::value, typename T::struct_type*>
-StructPointerOutputDataAllocator(T*, size_t len)
+StructPointerOutputDataAllocator(T*, size_t len, util::MonotonicAllocator& arena)
 {
-    return DecodeAllocator::Allocate<typename T::struct_type>(len);
+    return arena.Allocate<typename T::struct_type>(len);
 }
 
 template <typename T>
 std::enable_if_t<DecoderHasOutputAllocator<T>::value, typename T::struct_type*>
-StructPointerOutputDataAllocator(T* decoded_value, size_t len)
+StructPointerOutputDataAllocator(T* decoded_value, size_t len, util::MonotonicAllocator& arena)
 {
-    return decoded_value->AllocateOutputData(len);
+    return decoded_value->AllocateOutputData(len, arena);
 }
 
 template <typename T>
@@ -100,18 +102,19 @@ class StructPointerDecoder : public PointerDecoderBase
 
     const typename T::struct_type* GetOutputPointer() const { return output_data_; }
 
-    typename T::struct_type* AllocateOutputData(size_t len)
+    typename T::struct_type* AllocateOutputData(size_t len, util::MonotonicAllocator& arena)
     {
         output_len_  = len;
-        output_data_ = StructPointerOutputDataAllocator(decoded_structs_, len);
+        output_data_ = StructPointerOutputDataAllocator(decoded_structs_, len, arena);
         return output_data_;
     }
 
-    typename T::struct_type* AllocateOutputData(size_t len, const typename T::struct_type& init)
+    typename T::struct_type*
+    AllocateOutputData(size_t len, const typename T::struct_type& init, util::MonotonicAllocator& arena)
     {
         assert(!DecoderHasOutputAllocator<T>::value);
         output_len_  = len;
-        output_data_ = DecodeAllocator::Allocate<typename T::struct_type>(len);
+        output_data_ = arena.Allocate<typename T::struct_type>(len);
 
         for (size_t i = 0; i < len; ++i)
         {

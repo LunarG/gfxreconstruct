@@ -60,6 +60,7 @@ class OpenXrStructHandleMappersHeaderGeneratorOptions(OpenXrBaseGeneratorOptions
             'decode/custom_openxr_struct_handle_mappers.h',
             'generated/generated_openxr_struct_decoders_forward.h',
             'util/defines.h',
+            'util/monotonic_allocator.h',
         ))
         self.begin_end_file_data.namespaces.extend((
             'gfxrecon', 'decode'

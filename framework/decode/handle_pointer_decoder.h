@@ -95,13 +95,13 @@ class HandlePointerDecoder
     // See PointerDecoderBase::SetExpectedLength().
     void SetExpectedLength(size_t len) { decoder_.SetExpectedLength(len); }
 
-    void SetHandleLength(size_t len)
+    void SetHandleLength(size_t len, util::MonotonicAllocator& arena)
     {
         handle_data_len_ = len;
 
         if (!is_memory_external_)
         {
-            handle_data_ = decoder_.AllocateOutputData(len);
+            handle_data_ = decoder_.AllocateOutputData(len, arena);
         }
     }
 
@@ -138,13 +138,13 @@ class HandlePointerDecoder
         return consumer_data;
     }
 
-    void SetConsumerData(size_t index, void* consumer_data)
+    void SetConsumerData(size_t index, void* consumer_data, util::MonotonicAllocator& arena)
     {
         if (index < handle_data_len_)
         {
             if (consumer_data_ == nullptr)
             {
-                consumer_data_ = DecodeAllocator::Allocate<void*>(handle_data_len_);
+                consumer_data_ = arena.Allocate<void*>(handle_data_len_);
             }
 
             consumer_data_[index] = consumer_data;

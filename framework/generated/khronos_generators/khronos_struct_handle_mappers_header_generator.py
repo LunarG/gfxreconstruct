@@ -50,14 +50,14 @@ class KhronosStructHandleMappersHeaderGenerator():
         for struct in self.get_all_filtered_struct_names():
             if struct not in self.STRUCT_MAPPERS_BLACKLIST:
                 body = '\n'
-                body += 'void MapStructHandles(Decoded_{}* wrapper, const CommonObjectInfoTable& object_info_table);'.format(
+                body += 'void MapStructHandles(Decoded_{}* wrapper, const CommonObjectInfoTable& object_info_table, util::MonotonicAllocator& arena);'.format(
                     struct
                 )
                 write(body, file=self.outFile)
 
         self.newline()
         write(
-            'void Map{func}StructHandles({node}Node* value, const CommonObjectInfoTable& object_info_table);'.format(
+            'void Map{func}StructHandles({node}Node* value, const CommonObjectInfoTable& object_info_table, util::MonotonicAllocator& arena);'.format(
                     func=self.get_extended_struct_func_prefix(),
                     node=self.get_extended_struct_node_prefix()
                 ),
@@ -101,7 +101,7 @@ class KhronosStructHandleMappersHeaderGenerator():
         for struct in self.output_structs:
             if struct in self.structs_with_handle_ptrs:
                 write(
-                    'void SetStructHandleLengths(Decoded_{type}* wrapper);'.
+                    'void SetStructHandleLengths(Decoded_{type}* wrapper, util::MonotonicAllocator& arena);'.
                     format(type=struct),
                     file=self.outFile
                 )

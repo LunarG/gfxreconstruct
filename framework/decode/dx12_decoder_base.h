@@ -259,7 +259,7 @@ class Dx12DecoderBase : public ApiDecoder
         auto* capture_data = feature_data.GetPointer();
         if (capture_data != nullptr)
         {
-            feature_data.AllocateOutputData(1, *capture_data);
+            feature_data.AllocateOutputData(1, *capture_data, arena);
         }
 
         for (auto consumer : GetConsumers())

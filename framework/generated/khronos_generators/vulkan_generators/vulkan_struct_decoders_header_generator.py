@@ -168,18 +168,18 @@ class VulkanStructDecodersHeaderGenerator(
         body += '        return bytes_read;\n'
         body += '    }\n'
         body += '\n'
-        body += '    VkBaseOutStructure* AllocateOutputData(size_t len)\n'
+        body += '    VkBaseOutStructure* AllocateOutputData(size_t len, util::MonotonicAllocator& arena)\n'
         body += '    {\n'
         body += '        assert(decoded_value != nullptr);\n'
         body += '\n'
         body += '        switch (decoded_value->sType)\n'
         body += '        {\n'
         body += '            default:\n'
-        body += '                return DecodeAllocator::Allocate<VkBaseOutStructure>(len);\n'
+        body += '                return arena.Allocate<VkBaseOutStructure>(len);\n'
         for child, struct_type in entries:
             body += '            case {}:\n'.format(struct_type)
             body += '            {\n'
-            body += '                auto* allocation = DecodeAllocator::Allocate<{}>(len);\n'.format(child)
+            body += '                auto* allocation = arena.Allocate<{}>(len);\n'.format(child)
             body += '                for (size_t i = 0; i < len; ++i)\n'
             body += '                {\n'
             body += '                    allocation[i] = {}{{ {}, nullptr }};\n'.format(child, struct_type)

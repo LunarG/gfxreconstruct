@@ -21,6 +21,8 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 # IN THE SOFTWARE.
 
+import re
+
 from khronos_base_generator import ValueInfo, write
 
 
@@ -210,15 +212,16 @@ class KhronosReplayConsumerBodyGenerator():
         return_value = self.get_return_value()
         
         if is_override:
+            override_arglist = self.get_override_arglist(name, arglist)
             if self.is_core_create_command(name, True):
                 call_expr = '{}({}, {})'.format(
-                    self.REPLAY_OVERRIDES[name], return_value, arglist
+                    self.REPLAY_OVERRIDES[name], return_value, override_arglist
                 )
             elif self.is_custom_return_type(api_data, return_type):
-                call_expr = self.handle_custom_return_type(name, dispatchfunc, arglist)
+                call_expr = self.handle_custom_return_type(name, dispatchfunc, override_arglist)
             else:
                 call_expr = '{}({}, {})'.format(
-                    self.REPLAY_OVERRIDES[name], dispatchfunc, arglist
+                    self.REPLAY_OVERRIDES[name], dispatchfunc, override_arglist
                 )
         else:
             call_expr = '{}({})'.format(dispatchfunc, arglist)
@@ -274,6 +277,20 @@ class KhronosReplayConsumerBodyGenerator():
         """Method may be overridden."""
         return 'returnValue'
 
+    def get_override_arglist(self, name, arglist):
+        """Method may be overridden. Returns the arguments of the call to the override of name."""
+        return arglist
+
+    def get_arena_source(self):
+        """Method may be overridden. Returns the arena that holds the output memory of a call."""
+        return 'DecodeAllocator::GetBlockArena()'
+
+    def declare_arena(self, body):
+        """Return body with the arena declared first, if an allocating call takes the arena."""
+        if not re.search(r'\barena\b', body):
+            return body
+        return f'    util::MonotonicAllocator& arena = {self.get_arena_source()};\n' + body
+
     def generate_replay_consumer_content(self, api_data):
         """Performs C++ code generation for the replay consumer."""
         platform_type = api_data.api_class_prefix
@@ -281,7 +298,7 @@ class KhronosReplayConsumerBodyGenerator():
         if not self.is_resource_dump_class():
             self.newline()
             write('template <typename T>', file=self.outFile)
-            write('void InitializeOutputStruct{}(StructPointerDecoder<T> *decoder);'.format(api_data.extended_struct_func_prefix), file=self.outFile)
+            write('void InitializeOutputStruct{}(StructPointerDecoder<T> *decoder, util::MonotonicAllocator& arena);'.format(api_data.extended_struct_func_prefix), file=self.outFile)
 
         for cmd in self.get_all_filtered_cmd_names():
 
@@ -307,7 +324,7 @@ class KhronosReplayConsumerBodyGenerator():
                     values
                 ) + '\n'
             cmddef += '{\n'
-            cmddef += self.make_consumer_func_body(api_data, return_type, cmd, values)
+            cmddef += self.declare_arena(self.make_consumer_func_body(api_data, return_type, cmd, values))
             cmddef += '}'
 
             write(cmddef, file=self.outFile)
@@ -317,7 +334,7 @@ class KhronosReplayConsumerBodyGenerator():
 
         self.newline()
         write(
-            'void InitializeOutputStruct{}Impl(const {}* {}, {}* output_struct)'
+            'void InitializeOutputStruct{}Impl(const {}* {}, {}* output_struct, util::MonotonicAllocator& arena)'
             .format(
                 api_data.extended_struct_func_prefix, api_data.base_in_struct,
                 var_name, api_data.base_out_struct
@@ -350,7 +367,7 @@ class KhronosReplayConsumerBodyGenerator():
             )
             write('            {', file=self.outFile)
             write(
-                '                output_struct->{} = reinterpret_cast<{}*>(DecodeAllocator::Allocate<{}>());'
+                '                output_struct->{} = reinterpret_cast<{}*>(arena.Allocate<{}>());'
                 .format(
                     api_data.extended_struct_variable,
                     api_data.base_out_struct, struct
@@ -390,7 +407,7 @@ class KhronosReplayConsumerBodyGenerator():
 
         write('template <typename T>', file=self.outFile)
         write(
-            'void InitializeOutputStruct{}(StructPointerDecoder<T> *decoder)'.
+            'void InitializeOutputStruct{}(StructPointerDecoder<T> *decoder, util::MonotonicAllocator& arena)'.
             format(api_data.extended_struct_func_prefix),
             file=self.outFile
         )
@@ -424,7 +441,7 @@ class KhronosReplayConsumerBodyGenerator():
             file=self.outFile
         )
         write(
-            '        InitializeOutputStruct{}Impl({}, output_struct);'.format(
+            '        InitializeOutputStruct{}Impl({}, output_struct, arena);'.format(
                 api_data.extended_struct_func_prefix, var_name
             ),
             file=self.outFile
@@ -684,7 +701,7 @@ class KhronosReplayConsumerBodyGenerator():
                             expr += f'GetAllocationCallbacks(&{value.prefixed_name});'
                     elif self.is_handle_like(value.base_type):
                         # We received an array of 64-bit integer IDs from the decoder.
-                        expr += 'MapHandles<{info_type}>(&{}, {}, &CommonObjectInfoTable::Get{base_type}Info);'.format(
+                        expr += 'MapHandles<{info_type}>(&{}, {}, &CommonObjectInfoTable::Get{base_type}Info, arena);'.format(
                             value.prefixed_name,
                             length_name,
                             info_type=info_type,
@@ -697,7 +714,7 @@ class KhronosReplayConsumerBodyGenerator():
                         if self.struct_might_have_handles(value.base_type):
                             preexpr.append(expr)
                             if value.is_array:
-                                expr = 'MapStructArrayHandles({name}{op}GetMetaStructPointer(), {name}{op}GetLength(), GetObjectInfoTable());'.format(
+                                expr = 'MapStructArrayHandles({name}{op}GetMetaStructPointer(), {name}{op}GetLength(), GetObjectInfoTable(), arena);'.format(
                                     name=value.prefixed_name,
                                     op=value.op
                                 )
@@ -709,7 +726,7 @@ class KhronosReplayConsumerBodyGenerator():
                                 expr = ''
 
                             else:
-                                expr = 'MapStructHandles({name}{op}GetMetaStructPointer(), GetObjectInfoTable());'.format(
+                                expr = 'MapStructHandles({name}{op}GetMetaStructPointer(), GetObjectInfoTable(), arena);'.format(
                                     name=value.prefixed_name,
                                     op=value.op
                                 )
@@ -727,11 +744,11 @@ class KhronosReplayConsumerBodyGenerator():
                         if value.base_type in self.EXTERNAL_OBJECT_TYPES:
                             # This is effectively an array with type void*, which was encoded as an array of bytes.
                             if need_temp_value:
-                                expr += '{name}{op}IsNull() ? nullptr : {name}{op}AllocateOutputData({});'.format(
+                                expr += '{name}{op}IsNull() ? nullptr : {name}{op}AllocateOutputData({}, arena);'.format(
                                     length_name, name=value.prefixed_name, op=value.op
                                 )
                             else:
-                                expr = 'if (!{name}{op}IsNull()) {{ {name}{op}AllocateOutputData({}); }}'.format(
+                                expr = 'if (!{name}{op}IsNull()) {{ {name}{op}AllocateOutputData({}, arena); }}'.format(
                                     length_name, name=value.prefixed_name, op=value.op
                                 )
                         elif self.is_handle_like(value.base_type):
@@ -739,7 +756,7 @@ class KhronosReplayConsumerBodyGenerator():
                             push_handleid_expr[1] = "    ClearRecaptureHandleIds();\n"
                             # Add mappings for the newly created handles.
                             preexpr.append(
-                                'if (!{paramname}{op}IsNull()) {{ {paramname}{op}SetHandleLength({}); }}'
+                                'if (!{paramname}{op}IsNull()) {{ {paramname}{op}SetHandleLength({}, arena); }}'
                                 .format(length_name, paramname=value.prefixed_name, op=value.op)
                             )
                             if self.needs_pipeline_customization(name):
@@ -787,7 +804,7 @@ class KhronosReplayConsumerBodyGenerator():
                                         info_type, length_name
                                     )
                                 )
-                                expr = 'for (size_t i = 0; i < {}; ++i) {{ {}.SetConsumerData(i, &handle_info[i]); }}'.format(
+                                expr = 'for (size_t i = 0; i < {}; ++i) {{ {}.SetConsumerData(i, &handle_info[i], arena); }}'.format(
                                     length_name, value.prefixed_name
                                 )
                                 if api_data.has_pool_allocations and self.is_pool_allocation(name):
@@ -838,12 +855,12 @@ class KhronosReplayConsumerBodyGenerator():
                             if value.base_type in self.struct_type_names:
                                 # If this is a struct with sType and pNext fields, we need to initialize them.
                                 # TODO: recreate pNext value read from the capture file.
-                                alloc_expr += 'AllocateOutputData({}, {}{{ {}, nullptr }});'.format(
+                                alloc_expr += 'AllocateOutputData({}, {}{{ {}, nullptr }}, arena);'.format(
                                     length_name, value.base_type,
                                     self.struct_type_names[value.base_type]
                                 )
                             else:
-                                alloc_expr += 'AllocateOutputData({});'.format(
+                                alloc_expr += 'AllocateOutputData({}, arena);'.format(
                                     length_name
                                 )
 
@@ -857,7 +874,7 @@ class KhronosReplayConsumerBodyGenerator():
                                     push_handleid_expr[1] = "    ClearRecaptureHandleIds();\n"
                                     if value.base_type in self.structs_with_handle_ptrs:
                                         preexpr.append(
-                                            'SetStructArrayHandleLengths<Decoded_{}>({paramname}{op}GetMetaStructPointer(), {paramname}{op}GetLength());'
+                                            'SetStructArrayHandleLengths<Decoded_{}>({paramname}{op}GetMetaStructPointer(), {paramname}{op}GetLength(), arena);'
                                             .format(
                                                 value.base_type,
                                                 paramname=value.prefixed_name,
@@ -885,7 +902,7 @@ class KhronosReplayConsumerBodyGenerator():
                                     push_handleid_expr[1] = "    ClearRecaptureHandleIds();\n"
                                     if value.base_type in self.structs_with_handle_ptrs:
                                         preexpr.append(
-                                            'SetStructArrayHandleLengths<Decoded_{}>({paramname}{op}GetMetaStructPointer(), {paramname}{op}GetLength());'
+                                            'SetStructArrayHandleLengths<Decoded_{}>({paramname}{op}GetMetaStructPointer(), {paramname}{op}GetLength(), arena);'
                                             .format(
                                                 value.base_type,
                                                 paramname=value.prefixed_name,
@@ -908,18 +925,18 @@ class KhronosReplayConsumerBodyGenerator():
 
                         else:
                             if need_temp_value:
-                                expr += '{paramname}{op}IsNull() ? nullptr : {paramname}{op}AllocateOutputData({});'.format(
+                                expr += '{paramname}{op}IsNull() ? nullptr : {paramname}{op}AllocateOutputData({}, arena);'.format(
                                     length_name, paramname=value.prefixed_name, op=value.op
                                 )
                             else:
-                                expr = 'if ({paramname}{op}IsNull()) {{ {paramname}{op}AllocateOutputData({}); }}'.format(
+                                expr = 'if ({paramname}{op}IsNull()) {{ {paramname}{op}AllocateOutputData({}, arena); }}'.format(
                                     length_name, paramname=value.prefixed_name, op=value.op
                                 )
                     else:
                         if is_external_object:
                             # Map the object ID to the new object
                             if value.platform_full_type:
-                                expr += '{paramname}{op}IsNull() ? nullptr : reinterpret_cast<{}>({paramname}{op}AllocateOutputData(1));'.format(
+                                expr += '{paramname}{op}IsNull() ? nullptr : reinterpret_cast<{}>({paramname}{op}AllocateOutputData(1, arena));'.format(
                                     full_type, paramname=value.prefixed_name, op=value.op
                                 )
                                 if return_type != 'void':
@@ -941,7 +958,7 @@ class KhronosReplayConsumerBodyGenerator():
                                         )
                                     )
                             else:
-                                expr += '{paramname}{op}IsNull() ? nullptr : {paramname}{op}AllocateOutputData(1);'.format(
+                                expr += '{paramname}{op}IsNull() ? nullptr : {paramname}{op}AllocateOutputData(1, arena);'.format(
                                     paramname=value.prefixed_name,
                                     op=value.op
                                 )
@@ -967,7 +984,7 @@ class KhronosReplayConsumerBodyGenerator():
                             push_handleid_expr[1] = "    ClearRecaptureHandleIds();\n"
                             # Add mapping for the newly created handle
                             preexpr.append(
-                                'if (!{paramname}{op}IsNull()) {{ {paramname}{op}SetHandleLength(1); }}'
+                                'if (!{paramname}{op}IsNull()) {{ {paramname}{op}SetHandleLength(1, arena); }}'
                                 .format(paramname=value.prefixed_name, op=value.op)
                             )
                             if need_temp_value:
@@ -985,7 +1002,7 @@ class KhronosReplayConsumerBodyGenerator():
                                 preexpr.append(
                                     '{} handle_info;'.format(info_type)
                                 )
-                                expr = f'{value.prefixed_name}.SetConsumerData(0, &handle_info);'
+                                expr = f'{value.prefixed_name}.SetConsumerData(0, &handle_info, arena);'
                                 parent_id = self.get_parent_id(api_data, value, values)
                                 postexpr.append(
                                     'AddHandle<{}>({}, {paramname}{op}GetPointer(), {paramname}{op}GetHandlePointer(), std::move(handle_info), &CommonObjectInfoTable::Add{basetype}Info);'
@@ -1010,7 +1027,7 @@ class KhronosReplayConsumerBodyGenerator():
                                 array_len_expr = self.make_variable_length_array_get_count_call(
                                     return_type, name, value, values
                                 )
-                                expr += '{paramname}{op}IsNull() ? nullptr : {paramname}{op}AllocateOutputData(1, {});'.format(
+                                expr += '{paramname}{op}IsNull() ? nullptr : {paramname}{op}AllocateOutputData(1, {}, arena);'.format(
                                     array_len_expr, paramname=value.prefixed_name, op=value.op
                                 )
                                 # Need to store the name of the intermediate value for use with allocating the array associated with this length.
@@ -1024,14 +1041,14 @@ class KhronosReplayConsumerBodyGenerator():
                             elif self.is_struct(value.base_type) or self.treat_as_struct(value):
                                 # If this is a struct with sType and pNext fields, we need to initialize them.
                                 if value.base_type in self.struct_type_names:
-                                    expr += '{paramname}{op}IsNull() ? nullptr : {paramname}{op}AllocateOutputData(1, {{ {}, nullptr }});'.format(
+                                    expr += '{paramname}{op}IsNull() ? nullptr : {paramname}{op}AllocateOutputData(1, {{ {}, nullptr }}, arena);'.format(
                                         self.struct_type_names[value.base_type],
                                         paramname=value.prefixed_name,
                                         op=value.op
                                     )
                                     need_initialize_output_pnext_struct = value.prefixed_name
                                 else:
-                                    expr += '{paramname}{op}IsNull() ? nullptr : {paramname}{op}AllocateOutputData(1);'.format(
+                                    expr += '{paramname}{op}IsNull() ? nullptr : {paramname}{op}AllocateOutputData(1, arena);'.format(
                                         paramname=value.prefixed_name,
                                         op=value.op
                                     )
@@ -1044,7 +1061,7 @@ class KhronosReplayConsumerBodyGenerator():
                                     push_handleid_expr[1] = "    ClearRecaptureHandleIds();\n"
                                     if value.base_type in self.structs_with_handle_ptrs:
                                         preexpr.append(
-                                            'SetStructArrayHandleLengths<Decoded_{}>({paramname}{op}GetMetaStructPointer(), {paramname}{op}GetLength());'
+                                            'SetStructArrayHandleLengths<Decoded_{}>({paramname}{op}GetMetaStructPointer(), {paramname}{op}GetLength(), arena);'
                                             .format(
                                                 value.base_type,
                                                 paramname=value.prefixed_name,
@@ -1075,7 +1092,7 @@ class KhronosReplayConsumerBodyGenerator():
                                             )
                                         )
                             else:
-                                expr += '{paramname}{op}IsNull() ? nullptr : {paramname}{op}AllocateOutputData(1, static_cast<{}>(0));'.format(
+                                expr += '{paramname}{op}IsNull() ? nullptr : {paramname}{op}AllocateOutputData(1, static_cast<{}>(0), arena);'.format(
                                     value.base_type, paramname=value.prefixed_name, op=value.op
                                 )
                 if expr:
@@ -1143,7 +1160,7 @@ class KhronosReplayConsumerBodyGenerator():
                     op = '&'
 
                 preexpr.append(
-                    'InitializeOutputStruct{}({}{});'.
+                    'InitializeOutputStruct{}({}{}, arena);'.
                     format(api_data.extended_struct_func_prefix, op, need_initialize_output_pnext_struct)
                 )
         return args, preexpr, postexpr, push_handleid_expr

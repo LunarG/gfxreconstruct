@@ -60,7 +60,8 @@ static typename T::HandleType MapHandle(format::HandleId             id,
 template <typename T>
 static typename T::HandleType* MapHandleArray(HandlePointerDecoder<typename T::HandleType>* handles_pointer,
                                               const CommonObjectInfoTable&                  object_info_table,
-                                              const T* (CommonObjectInfoTable::*GetInfoFunc)(format::HandleId) const)
+                                              const T* (CommonObjectInfoTable::*GetInfoFunc)(format::HandleId) const,
+                                              util::MonotonicAllocator& arena)
 {
     assert(handles_pointer != nullptr);
 
@@ -71,7 +72,7 @@ static typename T::HandleType* MapHandleArray(HandlePointerDecoder<typename T::H
         size_t                  len = handles_pointer->GetLength();
         const format::HandleId* ids = handles_pointer->GetPointer();
 
-        handles_pointer->SetHandleLength(len);
+        handles_pointer->SetHandleLength(len, arena);
 
         handles = handles_pointer->GetHandlePointer();
 

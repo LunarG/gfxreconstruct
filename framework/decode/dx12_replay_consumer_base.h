@@ -400,7 +400,9 @@ class Dx12ReplayConsumerBase : public Dx12Consumer
             // The handle and ID array sizes are expected to be the same for mapping operations.
             assert(handles_len == handles_pointer->GetLength());
 
-            handles = object_mapping::MapObjectArray(handles_pointer, object_info_table_);
+            // DX12 has no args structs, so the mapped objects live in the block arena.
+            handles =
+                object_mapping::MapObjectArray(handles_pointer, object_info_table_, DecodeAllocator::GetBlockArena());
         }
 
         return handles;

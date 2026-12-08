@@ -185,7 +185,7 @@ class KhronosStructDecodersHeaderGenerator():
         body += '        return bytes_read;\n'
         body += '    }\n'
         body += '\n'
-        body += '    {} *AllocateOutputData(size_t len)\n'.format(struct)
+        body += '    {} *AllocateOutputData(size_t len, util::MonotonicAllocator& arena)\n'.format(struct)
         body += '    {\n'
         body += '        assert(decoded_value);\n'
         body += '        {} struct_type = decoded_value->{};\n'.format(
@@ -196,7 +196,7 @@ class KhronosStructDecodersHeaderGenerator():
         body += '        switch (struct_type)\n'
         body += '        {\n'
         body += '            default:\n'
-        body += '                output_data = DecodeAllocator::Allocate<{}>(len);\n'.format(
+        body += '                output_data = arena.Allocate<{}>(len);\n'.format(
             struct
         )
         body += '                break;\n'
@@ -205,7 +205,7 @@ class KhronosStructDecodersHeaderGenerator():
 
             body += '            case {}:\n'.format(switch_type)
             body += '            {\n'
-            body += '                auto *allocation = DecodeAllocator::Allocate<{}>(len);\n'.format(
+            body += '                auto *allocation = arena.Allocate<{}>(len);\n'.format(
                 child
             )
             body += '                for (size_t i=0; i < len; i++)\n'

@@ -76,23 +76,23 @@ class PointerDecoder : public PointerDecoderBase
 
     const OutputT* GetOutputPointer() const { return output_data_; }
 
-    OutputT* AllocateOutputData(size_t len)
+    OutputT* AllocateOutputData(size_t len, util::MonotonicAllocator& arena)
     {
         output_len_ = len;
 
         if (output_len_)
         {
             // Default initialize output_data_
-            output_data_ = DecodeAllocator::Allocate<OutputT>(len);
+            output_data_ = arena.Allocate<OutputT>(len);
         }
 
         return output_data_;
     }
 
-    OutputT* AllocateOutputData(size_t len, const OutputT& init)
+    OutputT* AllocateOutputData(size_t len, const OutputT& init, util::MonotonicAllocator& arena)
     {
         output_len_  = len;
-        output_data_ = DecodeAllocator::Allocate<OutputT>(len, false);
+        output_data_ = arena.Allocate<OutputT>(len, false);
 
         for (size_t i = 0; i < len; ++i)
         {

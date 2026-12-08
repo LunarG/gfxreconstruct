@@ -4305,7 +4305,7 @@ struct Decoded_XrSwapchainImageBaseHeader
         return bytes_read;
     }
 
-    XrSwapchainImageBaseHeader *AllocateOutputData(size_t len)
+    XrSwapchainImageBaseHeader *AllocateOutputData(size_t len, util::MonotonicAllocator& arena)
     {
         assert(decoded_value);
         XrStructureType struct_type = decoded_value->type;
@@ -4314,11 +4314,11 @@ struct Decoded_XrSwapchainImageBaseHeader
         switch (struct_type)
         {
             default:
-                output_data = DecodeAllocator::Allocate<XrSwapchainImageBaseHeader>(len);
+                output_data = arena.Allocate<XrSwapchainImageBaseHeader>(len);
                 break;
             case XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_KHR:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrSwapchainImageOpenGLKHR>(len);
+                auto *allocation = arena.Allocate<XrSwapchainImageOpenGLKHR>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrSwapchainImageOpenGLKHR{ XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_KHR };
@@ -4328,7 +4328,7 @@ struct Decoded_XrSwapchainImageBaseHeader
             }
             case XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_ES_KHR:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrSwapchainImageOpenGLESKHR>(len);
+                auto *allocation = arena.Allocate<XrSwapchainImageOpenGLESKHR>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrSwapchainImageOpenGLESKHR{ XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_ES_KHR };
@@ -4338,7 +4338,7 @@ struct Decoded_XrSwapchainImageBaseHeader
             }
             case XR_TYPE_SWAPCHAIN_IMAGE_VULKAN_KHR:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrSwapchainImageVulkanKHR>(len);
+                auto *allocation = arena.Allocate<XrSwapchainImageVulkanKHR>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrSwapchainImageVulkanKHR{ XR_TYPE_SWAPCHAIN_IMAGE_VULKAN_KHR };
@@ -4348,7 +4348,7 @@ struct Decoded_XrSwapchainImageBaseHeader
             }
             case XR_TYPE_SWAPCHAIN_IMAGE_D3D11_KHR:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrSwapchainImageD3D11KHR>(len);
+                auto *allocation = arena.Allocate<XrSwapchainImageD3D11KHR>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrSwapchainImageD3D11KHR{ XR_TYPE_SWAPCHAIN_IMAGE_D3D11_KHR };
@@ -4358,7 +4358,7 @@ struct Decoded_XrSwapchainImageBaseHeader
             }
             case XR_TYPE_SWAPCHAIN_IMAGE_D3D12_KHR:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrSwapchainImageD3D12KHR>(len);
+                auto *allocation = arena.Allocate<XrSwapchainImageD3D12KHR>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrSwapchainImageD3D12KHR{ XR_TYPE_SWAPCHAIN_IMAGE_D3D12_KHR };
@@ -4501,7 +4501,7 @@ struct Decoded_XrCompositionLayerBaseHeader
         return bytes_read;
     }
 
-    XrCompositionLayerBaseHeader *AllocateOutputData(size_t len)
+    XrCompositionLayerBaseHeader *AllocateOutputData(size_t len, util::MonotonicAllocator& arena)
     {
         assert(decoded_value);
         XrStructureType struct_type = decoded_value->type;
@@ -4510,11 +4510,11 @@ struct Decoded_XrCompositionLayerBaseHeader
         switch (struct_type)
         {
             default:
-                output_data = DecodeAllocator::Allocate<XrCompositionLayerBaseHeader>(len);
+                output_data = arena.Allocate<XrCompositionLayerBaseHeader>(len);
                 break;
             case XR_TYPE_COMPOSITION_LAYER_PROJECTION:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrCompositionLayerProjection>(len);
+                auto *allocation = arena.Allocate<XrCompositionLayerProjection>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrCompositionLayerProjection{ XR_TYPE_COMPOSITION_LAYER_PROJECTION };
@@ -4524,7 +4524,7 @@ struct Decoded_XrCompositionLayerBaseHeader
             }
             case XR_TYPE_COMPOSITION_LAYER_QUAD:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrCompositionLayerQuad>(len);
+                auto *allocation = arena.Allocate<XrCompositionLayerQuad>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrCompositionLayerQuad{ XR_TYPE_COMPOSITION_LAYER_QUAD };
@@ -4534,7 +4534,7 @@ struct Decoded_XrCompositionLayerBaseHeader
             }
             case XR_TYPE_COMPOSITION_LAYER_CUBE_KHR:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrCompositionLayerCubeKHR>(len);
+                auto *allocation = arena.Allocate<XrCompositionLayerCubeKHR>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrCompositionLayerCubeKHR{ XR_TYPE_COMPOSITION_LAYER_CUBE_KHR };
@@ -4544,7 +4544,7 @@ struct Decoded_XrCompositionLayerBaseHeader
             }
             case XR_TYPE_COMPOSITION_LAYER_CYLINDER_KHR:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrCompositionLayerCylinderKHR>(len);
+                auto *allocation = arena.Allocate<XrCompositionLayerCylinderKHR>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrCompositionLayerCylinderKHR{ XR_TYPE_COMPOSITION_LAYER_CYLINDER_KHR };
@@ -4554,7 +4554,7 @@ struct Decoded_XrCompositionLayerBaseHeader
             }
             case XR_TYPE_COMPOSITION_LAYER_EQUIRECT_KHR:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrCompositionLayerEquirectKHR>(len);
+                auto *allocation = arena.Allocate<XrCompositionLayerEquirectKHR>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrCompositionLayerEquirectKHR{ XR_TYPE_COMPOSITION_LAYER_EQUIRECT_KHR };
@@ -4564,7 +4564,7 @@ struct Decoded_XrCompositionLayerBaseHeader
             }
             case XR_TYPE_COMPOSITION_LAYER_EQUIRECT2_KHR:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrCompositionLayerEquirect2KHR>(len);
+                auto *allocation = arena.Allocate<XrCompositionLayerEquirect2KHR>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrCompositionLayerEquirect2KHR{ XR_TYPE_COMPOSITION_LAYER_EQUIRECT2_KHR };
@@ -4574,7 +4574,7 @@ struct Decoded_XrCompositionLayerBaseHeader
             }
             case XR_TYPE_COMPOSITION_LAYER_PASSTHROUGH_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrCompositionLayerPassthroughFB>(len);
+                auto *allocation = arena.Allocate<XrCompositionLayerPassthroughFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrCompositionLayerPassthroughFB{ XR_TYPE_COMPOSITION_LAYER_PASSTHROUGH_FB };
@@ -4584,7 +4584,7 @@ struct Decoded_XrCompositionLayerBaseHeader
             }
             case XR_TYPE_COMPOSITION_LAYER_PASSTHROUGH_HTC:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrCompositionLayerPassthroughHTC>(len);
+                auto *allocation = arena.Allocate<XrCompositionLayerPassthroughHTC>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrCompositionLayerPassthroughHTC{ XR_TYPE_COMPOSITION_LAYER_PASSTHROUGH_HTC };
@@ -4678,7 +4678,7 @@ struct Decoded_XrHapticBaseHeader
         return bytes_read;
     }
 
-    XrHapticBaseHeader *AllocateOutputData(size_t len)
+    XrHapticBaseHeader *AllocateOutputData(size_t len, util::MonotonicAllocator& arena)
     {
         assert(decoded_value);
         XrStructureType struct_type = decoded_value->type;
@@ -4687,11 +4687,11 @@ struct Decoded_XrHapticBaseHeader
         switch (struct_type)
         {
             default:
-                output_data = DecodeAllocator::Allocate<XrHapticBaseHeader>(len);
+                output_data = arena.Allocate<XrHapticBaseHeader>(len);
                 break;
             case XR_TYPE_HAPTIC_VIBRATION:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrHapticVibration>(len);
+                auto *allocation = arena.Allocate<XrHapticVibration>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrHapticVibration{ XR_TYPE_HAPTIC_VIBRATION };
@@ -4701,7 +4701,7 @@ struct Decoded_XrHapticBaseHeader
             }
             case XR_TYPE_HAPTIC_AMPLITUDE_ENVELOPE_VIBRATION_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrHapticAmplitudeEnvelopeVibrationFB>(len);
+                auto *allocation = arena.Allocate<XrHapticAmplitudeEnvelopeVibrationFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrHapticAmplitudeEnvelopeVibrationFB{ XR_TYPE_HAPTIC_AMPLITUDE_ENVELOPE_VIBRATION_FB };
@@ -4711,7 +4711,7 @@ struct Decoded_XrHapticBaseHeader
             }
             case XR_TYPE_HAPTIC_PCM_VIBRATION_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrHapticPcmVibrationFB>(len);
+                auto *allocation = arena.Allocate<XrHapticPcmVibrationFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrHapticPcmVibrationFB{ XR_TYPE_HAPTIC_PCM_VIBRATION_FB };
@@ -4994,7 +4994,7 @@ struct Decoded_XrEventDataBaseHeader
         return bytes_read;
     }
 
-    XrEventDataBaseHeader *AllocateOutputData(size_t len)
+    XrEventDataBaseHeader *AllocateOutputData(size_t len, util::MonotonicAllocator& arena)
     {
         assert(decoded_value);
         XrStructureType struct_type = decoded_value->type;
@@ -5003,11 +5003,11 @@ struct Decoded_XrEventDataBaseHeader
         switch (struct_type)
         {
             default:
-                output_data = DecodeAllocator::Allocate<XrEventDataBaseHeader>(len);
+                output_data = arena.Allocate<XrEventDataBaseHeader>(len);
                 break;
             case XR_TYPE_EVENT_DATA_EVENTS_LOST:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataEventsLost>(len);
+                auto *allocation = arena.Allocate<XrEventDataEventsLost>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataEventsLost{ XR_TYPE_EVENT_DATA_EVENTS_LOST };
@@ -5017,7 +5017,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_INSTANCE_LOSS_PENDING:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataInstanceLossPending>(len);
+                auto *allocation = arena.Allocate<XrEventDataInstanceLossPending>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataInstanceLossPending{ XR_TYPE_EVENT_DATA_INSTANCE_LOSS_PENDING };
@@ -5027,7 +5027,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataSessionStateChanged>(len);
+                auto *allocation = arena.Allocate<XrEventDataSessionStateChanged>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataSessionStateChanged{ XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED };
@@ -5037,7 +5037,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_REFERENCE_SPACE_CHANGE_PENDING:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataReferenceSpaceChangePending>(len);
+                auto *allocation = arena.Allocate<XrEventDataReferenceSpaceChangePending>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataReferenceSpaceChangePending{ XR_TYPE_EVENT_DATA_REFERENCE_SPACE_CHANGE_PENDING };
@@ -5047,7 +5047,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_INTERACTION_PROFILE_CHANGED:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataInteractionProfileChanged>(len);
+                auto *allocation = arena.Allocate<XrEventDataInteractionProfileChanged>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataInteractionProfileChanged{ XR_TYPE_EVENT_DATA_INTERACTION_PROFILE_CHANGED };
@@ -5057,7 +5057,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_VISIBILITY_MASK_CHANGED_KHR:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataVisibilityMaskChangedKHR>(len);
+                auto *allocation = arena.Allocate<XrEventDataVisibilityMaskChangedKHR>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataVisibilityMaskChangedKHR{ XR_TYPE_EVENT_DATA_VISIBILITY_MASK_CHANGED_KHR };
@@ -5067,7 +5067,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_PERF_SETTINGS_EXT:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataPerfSettingsEXT>(len);
+                auto *allocation = arena.Allocate<XrEventDataPerfSettingsEXT>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataPerfSettingsEXT{ XR_TYPE_EVENT_DATA_PERF_SETTINGS_EXT };
@@ -5077,7 +5077,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_MAIN_SESSION_VISIBILITY_CHANGED_EXTX:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataMainSessionVisibilityChangedEXTX>(len);
+                auto *allocation = arena.Allocate<XrEventDataMainSessionVisibilityChangedEXTX>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataMainSessionVisibilityChangedEXTX{ XR_TYPE_EVENT_DATA_MAIN_SESSION_VISIBILITY_CHANGED_EXTX };
@@ -5087,7 +5087,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_DISPLAY_REFRESH_RATE_CHANGED_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataDisplayRefreshRateChangedFB>(len);
+                auto *allocation = arena.Allocate<XrEventDataDisplayRefreshRateChangedFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataDisplayRefreshRateChangedFB{ XR_TYPE_EVENT_DATA_DISPLAY_REFRESH_RATE_CHANGED_FB };
@@ -5097,7 +5097,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_VIVE_TRACKER_CONNECTED_HTCX:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataViveTrackerConnectedHTCX>(len);
+                auto *allocation = arena.Allocate<XrEventDataViveTrackerConnectedHTCX>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataViveTrackerConnectedHTCX{ XR_TYPE_EVENT_DATA_VIVE_TRACKER_CONNECTED_HTCX };
@@ -5107,7 +5107,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_SPATIAL_ANCHOR_CREATE_COMPLETE_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataSpatialAnchorCreateCompleteFB>(len);
+                auto *allocation = arena.Allocate<XrEventDataSpatialAnchorCreateCompleteFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataSpatialAnchorCreateCompleteFB{ XR_TYPE_EVENT_DATA_SPATIAL_ANCHOR_CREATE_COMPLETE_FB };
@@ -5117,7 +5117,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_SPACE_SET_STATUS_COMPLETE_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataSpaceSetStatusCompleteFB>(len);
+                auto *allocation = arena.Allocate<XrEventDataSpaceSetStatusCompleteFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataSpaceSetStatusCompleteFB{ XR_TYPE_EVENT_DATA_SPACE_SET_STATUS_COMPLETE_FB };
@@ -5127,7 +5127,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_MARKER_TRACKING_UPDATE_VARJO:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataMarkerTrackingUpdateVARJO>(len);
+                auto *allocation = arena.Allocate<XrEventDataMarkerTrackingUpdateVARJO>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataMarkerTrackingUpdateVARJO{ XR_TYPE_EVENT_DATA_MARKER_TRACKING_UPDATE_VARJO };
@@ -5137,7 +5137,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_LOCALIZATION_CHANGED_ML:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataLocalizationChangedML>(len);
+                auto *allocation = arena.Allocate<XrEventDataLocalizationChangedML>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataLocalizationChangedML{ XR_TYPE_EVENT_DATA_LOCALIZATION_CHANGED_ML };
@@ -5147,7 +5147,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_SPACE_QUERY_RESULTS_AVAILABLE_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataSpaceQueryResultsAvailableFB>(len);
+                auto *allocation = arena.Allocate<XrEventDataSpaceQueryResultsAvailableFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataSpaceQueryResultsAvailableFB{ XR_TYPE_EVENT_DATA_SPACE_QUERY_RESULTS_AVAILABLE_FB };
@@ -5157,7 +5157,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_SPACE_QUERY_COMPLETE_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataSpaceQueryCompleteFB>(len);
+                auto *allocation = arena.Allocate<XrEventDataSpaceQueryCompleteFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataSpaceQueryCompleteFB{ XR_TYPE_EVENT_DATA_SPACE_QUERY_COMPLETE_FB };
@@ -5167,7 +5167,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_SPACE_SAVE_COMPLETE_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataSpaceSaveCompleteFB>(len);
+                auto *allocation = arena.Allocate<XrEventDataSpaceSaveCompleteFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataSpaceSaveCompleteFB{ XR_TYPE_EVENT_DATA_SPACE_SAVE_COMPLETE_FB };
@@ -5177,7 +5177,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_SPACE_ERASE_COMPLETE_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataSpaceEraseCompleteFB>(len);
+                auto *allocation = arena.Allocate<XrEventDataSpaceEraseCompleteFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataSpaceEraseCompleteFB{ XR_TYPE_EVENT_DATA_SPACE_ERASE_COMPLETE_FB };
@@ -5187,7 +5187,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_SPACE_SHARE_COMPLETE_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataSpaceShareCompleteFB>(len);
+                auto *allocation = arena.Allocate<XrEventDataSpaceShareCompleteFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataSpaceShareCompleteFB{ XR_TYPE_EVENT_DATA_SPACE_SHARE_COMPLETE_FB };
@@ -5197,7 +5197,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_SPACE_LIST_SAVE_COMPLETE_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataSpaceListSaveCompleteFB>(len);
+                auto *allocation = arena.Allocate<XrEventDataSpaceListSaveCompleteFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataSpaceListSaveCompleteFB{ XR_TYPE_EVENT_DATA_SPACE_LIST_SAVE_COMPLETE_FB };
@@ -5207,7 +5207,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_HEADSET_FIT_CHANGED_ML:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataHeadsetFitChangedML>(len);
+                auto *allocation = arena.Allocate<XrEventDataHeadsetFitChangedML>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataHeadsetFitChangedML{ XR_TYPE_EVENT_DATA_HEADSET_FIT_CHANGED_ML };
@@ -5217,7 +5217,7 @@ struct Decoded_XrEventDataBaseHeader
             }
             case XR_TYPE_EVENT_DATA_EYE_CALIBRATION_CHANGED_ML:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrEventDataEyeCalibrationChangedML>(len);
+                auto *allocation = arena.Allocate<XrEventDataEyeCalibrationChangedML>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrEventDataEyeCalibrationChangedML{ XR_TYPE_EVENT_DATA_EYE_CALIBRATION_CHANGED_ML };
@@ -5290,7 +5290,7 @@ struct Decoded_XrLoaderInitInfoBaseHeaderKHR
         return bytes_read;
     }
 
-    XrLoaderInitInfoBaseHeaderKHR *AllocateOutputData(size_t len)
+    XrLoaderInitInfoBaseHeaderKHR *AllocateOutputData(size_t len, util::MonotonicAllocator& arena)
     {
         assert(decoded_value);
         XrStructureType struct_type = decoded_value->type;
@@ -5299,11 +5299,11 @@ struct Decoded_XrLoaderInitInfoBaseHeaderKHR
         switch (struct_type)
         {
             default:
-                output_data = DecodeAllocator::Allocate<XrLoaderInitInfoBaseHeaderKHR>(len);
+                output_data = arena.Allocate<XrLoaderInitInfoBaseHeaderKHR>(len);
                 break;
             case XR_TYPE_LOADER_INIT_INFO_ANDROID_KHR:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrLoaderInitInfoAndroidKHR>(len);
+                auto *allocation = arena.Allocate<XrLoaderInitInfoAndroidKHR>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrLoaderInitInfoAndroidKHR{ XR_TYPE_LOADER_INIT_INFO_ANDROID_KHR };
@@ -5386,7 +5386,7 @@ struct Decoded_XrBindingModificationBaseHeaderKHR
         return bytes_read;
     }
 
-    XrBindingModificationBaseHeaderKHR *AllocateOutputData(size_t len)
+    XrBindingModificationBaseHeaderKHR *AllocateOutputData(size_t len, util::MonotonicAllocator& arena)
     {
         assert(decoded_value);
         XrStructureType struct_type = decoded_value->type;
@@ -5395,11 +5395,11 @@ struct Decoded_XrBindingModificationBaseHeaderKHR
         switch (struct_type)
         {
             default:
-                output_data = DecodeAllocator::Allocate<XrBindingModificationBaseHeaderKHR>(len);
+                output_data = arena.Allocate<XrBindingModificationBaseHeaderKHR>(len);
                 break;
             case XR_TYPE_INTERACTION_PROFILE_DPAD_BINDING_EXT:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrInteractionProfileDpadBindingEXT>(len);
+                auto *allocation = arena.Allocate<XrInteractionProfileDpadBindingEXT>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrInteractionProfileDpadBindingEXT{ XR_TYPE_INTERACTION_PROFILE_DPAD_BINDING_EXT };
@@ -5409,7 +5409,7 @@ struct Decoded_XrBindingModificationBaseHeaderKHR
             }
             case XR_TYPE_INTERACTION_PROFILE_ANALOG_THRESHOLD_VALVE:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrInteractionProfileAnalogThresholdVALVE>(len);
+                auto *allocation = arena.Allocate<XrInteractionProfileAnalogThresholdVALVE>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrInteractionProfileAnalogThresholdVALVE{ XR_TYPE_INTERACTION_PROFILE_ANALOG_THRESHOLD_VALVE };
@@ -5512,7 +5512,7 @@ struct Decoded_XrSwapchainStateBaseHeaderFB
         return bytes_read;
     }
 
-    XrSwapchainStateBaseHeaderFB *AllocateOutputData(size_t len)
+    XrSwapchainStateBaseHeaderFB *AllocateOutputData(size_t len, util::MonotonicAllocator& arena)
     {
         assert(decoded_value);
         XrStructureType struct_type = decoded_value->type;
@@ -5521,11 +5521,11 @@ struct Decoded_XrSwapchainStateBaseHeaderFB
         switch (struct_type)
         {
             default:
-                output_data = DecodeAllocator::Allocate<XrSwapchainStateBaseHeaderFB>(len);
+                output_data = arena.Allocate<XrSwapchainStateBaseHeaderFB>(len);
                 break;
             case XR_TYPE_SWAPCHAIN_STATE_FOVEATION_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrSwapchainStateFoveationFB>(len);
+                auto *allocation = arena.Allocate<XrSwapchainStateFoveationFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrSwapchainStateFoveationFB{ XR_TYPE_SWAPCHAIN_STATE_FOVEATION_FB };
@@ -5535,7 +5535,7 @@ struct Decoded_XrSwapchainStateBaseHeaderFB
             }
             case XR_TYPE_SWAPCHAIN_STATE_ANDROID_SURFACE_DIMENSIONS_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrSwapchainStateAndroidSurfaceDimensionsFB>(len);
+                auto *allocation = arena.Allocate<XrSwapchainStateAndroidSurfaceDimensionsFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrSwapchainStateAndroidSurfaceDimensionsFB{ XR_TYPE_SWAPCHAIN_STATE_ANDROID_SURFACE_DIMENSIONS_FB };
@@ -5545,7 +5545,7 @@ struct Decoded_XrSwapchainStateBaseHeaderFB
             }
             case XR_TYPE_SWAPCHAIN_STATE_SAMPLER_OPENGL_ES_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrSwapchainStateSamplerOpenGLESFB>(len);
+                auto *allocation = arena.Allocate<XrSwapchainStateSamplerOpenGLESFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrSwapchainStateSamplerOpenGLESFB{ XR_TYPE_SWAPCHAIN_STATE_SAMPLER_OPENGL_ES_FB };
@@ -5555,7 +5555,7 @@ struct Decoded_XrSwapchainStateBaseHeaderFB
             }
             case XR_TYPE_SWAPCHAIN_STATE_SAMPLER_VULKAN_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrSwapchainStateSamplerVulkanFB>(len);
+                auto *allocation = arena.Allocate<XrSwapchainStateSamplerVulkanFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrSwapchainStateSamplerVulkanFB{ XR_TYPE_SWAPCHAIN_STATE_SAMPLER_VULKAN_FB };
@@ -5628,7 +5628,7 @@ struct Decoded_XrSpaceQueryInfoBaseHeaderFB
         return bytes_read;
     }
 
-    XrSpaceQueryInfoBaseHeaderFB *AllocateOutputData(size_t len)
+    XrSpaceQueryInfoBaseHeaderFB *AllocateOutputData(size_t len, util::MonotonicAllocator& arena)
     {
         assert(decoded_value);
         XrStructureType struct_type = decoded_value->type;
@@ -5637,11 +5637,11 @@ struct Decoded_XrSpaceQueryInfoBaseHeaderFB
         switch (struct_type)
         {
             default:
-                output_data = DecodeAllocator::Allocate<XrSpaceQueryInfoBaseHeaderFB>(len);
+                output_data = arena.Allocate<XrSpaceQueryInfoBaseHeaderFB>(len);
                 break;
             case XR_TYPE_SPACE_QUERY_INFO_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrSpaceQueryInfoFB>(len);
+                auto *allocation = arena.Allocate<XrSpaceQueryInfoFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrSpaceQueryInfoFB{ XR_TYPE_SPACE_QUERY_INFO_FB };
@@ -5724,7 +5724,7 @@ struct Decoded_XrSpaceFilterInfoBaseHeaderFB
         return bytes_read;
     }
 
-    XrSpaceFilterInfoBaseHeaderFB *AllocateOutputData(size_t len)
+    XrSpaceFilterInfoBaseHeaderFB *AllocateOutputData(size_t len, util::MonotonicAllocator& arena)
     {
         assert(decoded_value);
         XrStructureType struct_type = decoded_value->type;
@@ -5733,11 +5733,11 @@ struct Decoded_XrSpaceFilterInfoBaseHeaderFB
         switch (struct_type)
         {
             default:
-                output_data = DecodeAllocator::Allocate<XrSpaceFilterInfoBaseHeaderFB>(len);
+                output_data = arena.Allocate<XrSpaceFilterInfoBaseHeaderFB>(len);
                 break;
             case XR_TYPE_SPACE_UUID_FILTER_INFO_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrSpaceUuidFilterInfoFB>(len);
+                auto *allocation = arena.Allocate<XrSpaceUuidFilterInfoFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrSpaceUuidFilterInfoFB{ XR_TYPE_SPACE_UUID_FILTER_INFO_FB };
@@ -5747,7 +5747,7 @@ struct Decoded_XrSpaceFilterInfoBaseHeaderFB
             }
             case XR_TYPE_SPACE_COMPONENT_FILTER_INFO_FB:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrSpaceComponentFilterInfoFB>(len);
+                auto *allocation = arena.Allocate<XrSpaceComponentFilterInfoFB>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrSpaceComponentFilterInfoFB{ XR_TYPE_SPACE_COMPONENT_FILTER_INFO_FB };
@@ -5820,7 +5820,7 @@ struct Decoded_XrFutureCompletionBaseHeaderEXT
         return bytes_read;
     }
 
-    XrFutureCompletionBaseHeaderEXT *AllocateOutputData(size_t len)
+    XrFutureCompletionBaseHeaderEXT *AllocateOutputData(size_t len, util::MonotonicAllocator& arena)
     {
         assert(decoded_value);
         XrStructureType struct_type = decoded_value->type;
@@ -5829,11 +5829,11 @@ struct Decoded_XrFutureCompletionBaseHeaderEXT
         switch (struct_type)
         {
             default:
-                output_data = DecodeAllocator::Allocate<XrFutureCompletionBaseHeaderEXT>(len);
+                output_data = arena.Allocate<XrFutureCompletionBaseHeaderEXT>(len);
                 break;
             case XR_TYPE_FUTURE_COMPLETION_EXT:
             {
-                auto *allocation = DecodeAllocator::Allocate<XrFutureCompletionEXT>(len);
+                auto *allocation = arena.Allocate<XrFutureCompletionEXT>(len);
                 for (size_t i=0; i < len; i++)
                 {
                     allocation[i] = XrFutureCompletionEXT{ XR_TYPE_FUTURE_COMPLETION_EXT };

@@ -170,7 +170,7 @@ void VulkanResourceTrackingConsumer::Process_vkCreateInstance(const ApiCallInfo&
 {
     if (!args.pInstance.IsNull())
     {
-        args.pInstance.SetHandleLength(1);
+        args.pInstance.SetHandleLength(1, args.arena);
     }
 
     auto replay_create_info = args.pCreateInfo.GetPointer();
@@ -204,7 +204,7 @@ void VulkanResourceTrackingConsumer::Process_vkCreateDevice(const ApiCallInfo& c
 {
     if (!args.pDevice.IsNull())
     {
-        args.pDevice.SetHandleLength(1);
+        args.pDevice.SetHandleLength(1, args.arena);
     }
 
     auto physical_device_info = GetTrackedObjectInfoTable()->GetTrackedVkPhysicalDeviceInfo(args.physicalDevice);
@@ -266,10 +266,12 @@ void VulkanResourceTrackingConsumer::Process_vkEnumeratePhysicalDevices(const Ap
 {
     auto instance_info = GetTrackedObjectInfoTable()->GetTrackedVkInstanceInfo(args.instance);
     args.pPhysicalDeviceCount.AllocateOutputData(
-        1, args.pPhysicalDeviceCount.IsNull() ? static_cast<uint32_t>(0) : (*args.pPhysicalDeviceCount.GetPointer()));
+        1,
+        args.pPhysicalDeviceCount.IsNull() ? static_cast<uint32_t>(0) : (*args.pPhysicalDeviceCount.GetPointer()),
+        args.arena);
     if (!args.pPhysicalDevices.IsNull())
     {
-        args.pPhysicalDevices.SetHandleLength(*args.pPhysicalDeviceCount.GetOutputPointer());
+        args.pPhysicalDevices.SetHandleLength(*args.pPhysicalDeviceCount.GetOutputPointer(), args.arena);
     }
 
     std::vector<TrackedVkPhysicalDeviceInfo> handle_info(*(args.pPhysicalDeviceCount.GetOutputPointer()));
@@ -329,7 +331,7 @@ void VulkanResourceTrackingConsumer::Process_vkCreateBuffer(const ApiCallInfo& c
 {
     if (!args.pBuffer.IsNull())
     {
-        args.pBuffer.SetHandleLength(1);
+        args.pBuffer.SetHandleLength(1, args.arena);
     }
 
     auto buffer_create_info = args.pCreateInfo.GetPointer();
@@ -366,7 +368,7 @@ void VulkanResourceTrackingConsumer::Process_vkCreateImage(const ApiCallInfo& ca
 {
     if (!args.pImage.IsNull())
     {
-        args.pImage.SetHandleLength(1);
+        args.pImage.SetHandleLength(1, args.arena);
     }
 
     auto in_device = GetTrackedObjectInfoTable()->GetTrackedVkDeviceInfo(args.device);
@@ -408,7 +410,7 @@ void VulkanResourceTrackingConsumer::Process_vkAllocateMemory(const ApiCallInfo&
 
     if (!args.pMemory.IsNull())
     {
-        args.pMemory.SetHandleLength(1);
+        args.pMemory.SetHandleLength(1, args.arena);
     }
 
     if (!options_.skip_failed_allocations)
@@ -599,7 +601,7 @@ void VulkanResourceTrackingConsumer::Process_vkGetBufferMemoryRequirements(const
     VkMemoryRequirements  memory_requirement;
     if (!args.pMemoryRequirements.IsNull())
     {
-        out_pMemoryRequirements = args.pMemoryRequirements.AllocateOutputData(1);
+        out_pMemoryRequirements = args.pMemoryRequirements.AllocateOutputData(1, args.arena);
     }
     else
     {
@@ -646,7 +648,7 @@ void VulkanResourceTrackingConsumer::Process_vkGetImageMemoryRequirements(const 
     VkMemoryRequirements  memory_requirement;
     if (!args.pMemoryRequirements.IsNull())
     {
-        out_pMemoryRequirements = args.pMemoryRequirements.AllocateOutputData(1);
+        out_pMemoryRequirements = args.pMemoryRequirements.AllocateOutputData(1, args.arena);
     }
     else
     {

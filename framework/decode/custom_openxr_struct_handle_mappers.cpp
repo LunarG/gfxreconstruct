@@ -37,7 +37,9 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
-void MapStructHandles(Decoded_XrVulkanInstanceCreateInfoKHR* wrapper, const CommonObjectInfoTable& object_info_table)
+void MapStructHandles(Decoded_XrVulkanInstanceCreateInfoKHR* wrapper,
+                      const CommonObjectInfoTable&           object_info_table,
+                      util::MonotonicAllocator&              arena)
 {
     if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
     {
@@ -48,7 +50,9 @@ void MapStructHandles(Decoded_XrVulkanInstanceCreateInfoKHR* wrapper, const Comm
     }
 }
 
-void MapStructHandles(Decoded_XrVulkanDeviceCreateInfoKHR* wrapper, const CommonObjectInfoTable& object_info_table)
+void MapStructHandles(Decoded_XrVulkanDeviceCreateInfoKHR* wrapper,
+                      const CommonObjectInfoTable&         object_info_table,
+                      util::MonotonicAllocator&            arena)
 {
     if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
     {

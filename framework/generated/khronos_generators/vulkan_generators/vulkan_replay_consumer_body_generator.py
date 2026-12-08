@@ -95,6 +95,14 @@ class VulkanReplayConsumerBodyGenerator(
 
     SKIP_FUNCTIONS_OFFSCREEN = ['Surface', 'Swapchain', 'Present']
 
+    # Overrides that allocate memory that the generated caller has not allocated. They take the arena of the call.
+    REPLAY_OVERRIDES_WITH_ARENA = [
+        'vkGetPipelineCacheData',
+        'vkSetDebugUtilsObjectNameEXT',
+        'vkGetAccelerationStructureMemoryRequirementsNV',
+        'vkCreatePipelineBinariesKHR',
+    ]
+
     def __init__(
         self, err_file=sys.stderr, warn_file=sys.stderr, diag_file=sys.stdout
     ):
@@ -195,6 +203,16 @@ class VulkanReplayConsumerBodyGenerator(
         device_items.append("VulkanDeviceInfo* device_info     = GetObjectInfoTable().GetVkDeviceInfo(args.device);")
         device_items.append("VkPhysicalDevice  physical_device = device_info->parent;")
         return 'physical_device', device_items
+
+    def get_arena_source(self):
+        """Method override."""
+        return 'args.arena'
+
+    def get_override_arglist(self, name, arglist):
+        """Method override."""
+        if name in self.REPLAY_OVERRIDES_WITH_ARENA:
+            return arglist + ', arena'
+        return arglist
 
     def is_custom_return_type(self, api_data, typename):
         """Method override."""
@@ -301,7 +319,7 @@ class VulkanReplayConsumerBodyGenerator(
         # If surface was not created, need to automatically ignore for non-overrides queries
         # Swapchain also need to check if a dummy swapchain was created instead
         if value.name == 'pSurfaceInfo' and value.base_type != 'VkSurfaceKHR':
-            expr = 'MapStructHandles({}{op}GetMetaStructPointer(), GetObjectInfoTable());'.format(
+            expr = 'MapStructHandles({}{op}GetMetaStructPointer(), GetObjectInfoTable(), arena);'.format(
                 value.prefixed_name, op=value.op
             )
             preexpr.append(expr)
