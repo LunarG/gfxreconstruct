@@ -703,17 +703,20 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
                                          VkDeviceSize                footprint,
                                          const VkMemoryRequirements& replay_req,
                                          bool                        requires_dedicated_allocation,
-                                         bool                        prefers_dedicated_allocation);
+                                         bool                        prefers_dedicated_allocation,
+                                         VkObjectType                object_type);
 
     // True if placing a resource at [local, local + replay_size) inside an allocation would overlap
     // a resource already bound there that it does not alias in the capture. Replay sizes differ from
     // captured ones, so a join can collide with a resource the application kept separate.
+    // Also true if an image or tensor that grows at replay would cover more of a buffer it aliases.
     bool OverlapsUnaliasedResource(const MemoryAllocInfo& memory_alloc_info,
                                    const VmaMemoryInfo*   allocation,
                                    VkDeviceSize           memory_offset,
                                    VkDeviceSize           footprint,
                                    VkDeviceSize           local,
-                                   VkDeviceSize           replay_size) const;
+                                   VkDeviceSize           replay_size,
+                                   VkObjectType           object_type) const;
 
     // Drop an object's entries from bound_ranges (on destroy or after a failed bind), so later
     // binds do not test overlap against a resource that is not actually bound.
