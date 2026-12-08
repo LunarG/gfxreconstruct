@@ -115,7 +115,8 @@ struct BindRecord
 struct FakeDevice
 {
     uint32_t memory_type_bits{ kAllUnprotectedTypes };
-    bool     image_requires_dedicated{ false };
+    bool         image_requires_dedicated{ false };
+    VkDeviceSize image_size{ kImageSize }; // Replay size of every image.
 
     std::vector<VkDataGraphPipelineSessionBindPointRequirementARM> session_bind_points;
     VkDeviceSize                                                   session_memory_size{ 4096 };
@@ -261,7 +262,7 @@ VKAPI_ATTR void VKAPI_CALL FakeGetBufferMemoryRequirements(VkDevice,
 
 VKAPI_ATTR void VKAPI_CALL FakeGetImageMemoryRequirements(VkDevice, VkImage, VkMemoryRequirements* requirements)
 {
-    requirements->size           = kImageSize;
+    requirements->size           = g_fake->image_size;
     requirements->alignment      = kImageAlignment;
     requirements->memoryTypeBits = g_fake->memory_type_bits;
 }
@@ -459,7 +460,10 @@ class RebindFixture
     VulkanRebindAllocator& allocator() { return allocator_; }
 
     // Creates an image and reports the captured memory requirements for it.
-    VkImage CreateImage(VkImageTiling tiling, VkImageUsageFlags usage, ResourceData* data)
+    VkImage CreateImage(VkImageTiling      tiling,
+                        VkImageUsageFlags  usage,
+                        ResourceData*      data,
+                        const VkDeviceSize capture_size = kImageSize)
     {
         VkImageCreateInfo info{ VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO };
         info.imageType   = VK_IMAGE_TYPE_2D;
@@ -474,7 +478,7 @@ class RebindFixture
         VkImage image = VK_NULL_HANDLE;
         REQUIRE(allocator_.CreateImage(&info, nullptr, next_capture_id_++, &image, data) == VK_SUCCESS);
 
-        VkMemoryRequirements capture_requirements{ kImageSize, kImageAlignment, kAllUnprotectedTypes };
+        VkMemoryRequirements capture_requirements{ capture_size, kImageAlignment, kAllUnprotectedTypes };
         allocator_.GetImageMemoryRequirements(image, &capture_requirements, *data);
 
         images_.push_back({ image, *data });
@@ -920,6 +924,112 @@ TEST_CASE("Rebind binds an aliased sub-range inside the aliased resource's alloc
 
     CHECK(inner_bind.memory == outer_bind.memory);
     CHECK(inner_bind.offset == outer_bind.offset + 256);
+}
+
+// True if the two replay ranges share bytes of one device memory.
+bool SharesBytes(const BindRecord& a, VkDeviceSize a_size, const BindRecord& b, VkDeviceSize b_size)
+{
+    return a.memory == b.memory && a.offset < b.offset + b_size && b.offset < a.offset + a_size;
+}
+
+TEST_CASE("Rebind keeps an image that grows at replay off the bytes of the buffer it aliases", "[rebind]")
+{
+    constexpr VkDeviceSize kBufferSize   = 65536;
+    constexpr VkDeviceSize kImageOffset  = 16384;
+    constexpr VkDeviceSize kCapturedSize = 16384;
+
+    RebindFixture fixture;
+
+    // The image sits inside the buffer in the capture, as in a sub-allocated pool.
+    ResourceData   buffer_data = 0;
+    ResourceData   image_data  = 0;
+    MemoryData     memory_data = 0;
+    VkBuffer       buffer      = fixture.CreateBuffer(kBufferSize, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, &buffer_data);
+    VkDeviceMemory memory      = fixture.AllocateMemory(kBufferSize, kCaptureDeviceLocal, &memory_data);
+
+    SECTION("an image that grows onto buffer bytes gets its own memory")
+    {
+        fixture.fake().image_size = 2 * kCapturedSize;
+        VkImage image =
+            fixture.CreateImage(VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_SAMPLED_BIT, &image_data, kCapturedSize);
+
+        VkMemoryPropertyFlags bind_properties = 0;
+        REQUIRE(fixture.allocator().BindBufferMemory(buffer, memory, 0, buffer_data, memory_data, &bind_properties) ==
+                VK_SUCCESS);
+        REQUIRE(fixture.allocator().BindImageMemory(
+                    image, memory, kImageOffset, image_data, memory_data, &bind_properties) == VK_SUCCESS);
+
+        const BindRecord buffer_bind = fixture.fake().BindOf(VK_HANDLE_TO_UINT64(buffer));
+        const BindRecord image_bind  = fixture.fake().BindOf(VK_HANDLE_TO_UINT64(image));
+        CHECK_FALSE(SharesBytes(image_bind, 2 * kCapturedSize, buffer_bind, kBufferSize));
+    }
+
+    SECTION("an image of the captured size shares the buffer's memory")
+    {
+        fixture.fake().image_size = kCapturedSize;
+        VkImage image =
+            fixture.CreateImage(VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_SAMPLED_BIT, &image_data, kCapturedSize);
+
+        VkMemoryPropertyFlags bind_properties = 0;
+        REQUIRE(fixture.allocator().BindBufferMemory(buffer, memory, 0, buffer_data, memory_data, &bind_properties) ==
+                VK_SUCCESS);
+        REQUIRE(fixture.allocator().BindImageMemory(
+                    image, memory, kImageOffset, image_data, memory_data, &bind_properties) == VK_SUCCESS);
+
+        const BindRecord buffer_bind = fixture.fake().BindOf(VK_HANDLE_TO_UINT64(buffer));
+        const BindRecord image_bind  = fixture.fake().BindOf(VK_HANDLE_TO_UINT64(image));
+        CHECK(image_bind.memory == buffer_bind.memory);
+        CHECK(image_bind.offset == buffer_bind.offset + kImageOffset);
+    }
+}
+
+TEST_CASE("Rebind keeps a buffer off the bytes an aliased image gains at replay", "[rebind]")
+{
+    constexpr VkDeviceSize kCapturedSize = 16384;
+    constexpr VkDeviceSize kReplaySize   = 2 * kCapturedSize;
+    constexpr VkDeviceSize kBufferOffset = 8192;
+
+    RebindFixture fixture;
+
+    // The image binds first, at offset 0, and grows from 16 KiB to 32 KiB at replay.
+    fixture.fake().image_size = kReplaySize;
+
+    ResourceData image_data  = 0;
+    ResourceData buffer_data = 0;
+    MemoryData   memory_data = 0;
+    VkImage      image =
+        fixture.CreateImage(VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_SAMPLED_BIT, &image_data, kCapturedSize);
+    VkDeviceMemory memory = fixture.AllocateMemory(kReplaySize, kCaptureDeviceLocal, &memory_data);
+
+    VkMemoryPropertyFlags bind_properties = 0;
+    REQUIRE(fixture.allocator().BindImageMemory(image, memory, 0, image_data, memory_data, &bind_properties) ==
+            VK_SUCCESS);
+    const BindRecord image_bind = fixture.fake().BindOf(VK_HANDLE_TO_UINT64(image));
+
+    SECTION("a buffer that reaches into the image's growth gets its own memory")
+    {
+        // Buffer bytes [8 KiB, 24 KiB): the image's growth [16 KiB, 32 KiB) covers the upper half.
+        constexpr VkDeviceSize kBufferSize = 16384;
+        VkBuffer buffer = fixture.CreateBuffer(kBufferSize, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, &buffer_data);
+        REQUIRE(fixture.allocator().BindBufferMemory(
+                    buffer, memory, kBufferOffset, buffer_data, memory_data, &bind_properties) == VK_SUCCESS);
+
+        const BindRecord buffer_bind = fixture.fake().BindOf(VK_HANDLE_TO_UINT64(buffer));
+        CHECK_FALSE(SharesBytes(buffer_bind, kBufferSize, image_bind, kReplaySize));
+    }
+
+    SECTION("a buffer inside the image's captured bytes shares its memory")
+    {
+        // Buffer bytes [8 KiB, 12 KiB): the image's growth [16 KiB, 32 KiB) misses them.
+        constexpr VkDeviceSize kBufferSize = 4096;
+        VkBuffer buffer = fixture.CreateBuffer(kBufferSize, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, &buffer_data);
+        REQUIRE(fixture.allocator().BindBufferMemory(
+                    buffer, memory, kBufferOffset, buffer_data, memory_data, &bind_properties) == VK_SUCCESS);
+
+        const BindRecord buffer_bind = fixture.fake().BindOf(VK_HANDLE_TO_UINT64(buffer));
+        CHECK(buffer_bind.memory == image_bind.memory);
+        CHECK(buffer_bind.offset == image_bind.offset + kBufferOffset);
+    }
 }
 
 TEST_CASE("Rebind frees every device memory it allocated", "[rebind]")
