@@ -47,8 +47,9 @@ GFXRECON_BEGIN_NAMESPACE(decode)
 // written, so it holds capture values at every use site whoever produced them -- a CPU fill, a copy, or a compute
 // shader earlier in the same submission -- and nothing needs reverting.
 //
-// Tiers so far: TLAS instance descriptors in the ARRAY layout and the four shader tables of a direct DispatchRays.
-// Consumers inside render passes and bundles replay untranslated with an error, and are counted.
+// Tiers so far: TLAS instance descriptors in the ARRAY layout, the four shader tables of a direct DispatchRays, and
+// the address arguments of ExecuteIndirect calls (vertex and index buffer views, root views). Consumers inside render
+// passes and bundles replay untranslated with an error, and are counted.
 //
 // The passes look values up in a table buffer that belongs to the command list recording. A pass binds the buffer's
 // address when it is recorded, and the CPU writes the buffer when the list is submitted, so every execution reads the
@@ -89,6 +90,17 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
     virtual void PreProcessDispatchRays(DxObjectInfo* command_list4_object_info,
                                         StructPointerDecoder<Decoded_D3D12_DISPATCH_RAYS_DESC>* desc_decoder) override;
 
+    // A translated ExecuteIndirect reads a shadow argument buffer.
+    virtual void PreProcessExecuteIndirect(DxObjectInfo*    command_list_object_info,
+                                           DxObjectInfo*    command_signature_object_info,
+                                           UINT             max_command_count,
+                                           DxObjectInfo*    argument_buffer_object_info,
+                                           UINT64           argument_buffer_offset,
+                                           DxObjectInfo*    count_buffer_object_info,
+                                           UINT64           count_buffer_offset,
+                                           ID3D12Resource** replay_argument_buffer,
+                                           UINT64*          replay_argument_buffer_offset) override;
+
     virtual void PreProcessExecuteCommandLists(DxObjectInfo*                             command_queue_object_info,
                                                UINT                                      num_command_lists,
                                                HandlePointerDecoder<ID3D12CommandList*>* command_lists_decoder,
@@ -119,6 +131,22 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
                                uint64_t                   block_index,
                                uint64_t                   frame);
 
+    // Record time. On success *shadow_arguments is the argument buffer the ExecuteIndirect must use instead, at offset
+    // 0. The count buffer stays the application's.
+    bool TranslateExecuteIndirect(ID3D12GraphicsCommandList*       command_list,
+                                  D3D12CommandListInfo*            list_info,
+                                  const D3D12CommandSignatureInfo* signature_info,
+                                  UINT                             max_command_count,
+                                  ID3D12Resource*                  argument_buffer,
+                                  format::HandleId                 argument_buffer_id,
+                                  UINT64                           argument_buffer_offset,
+                                  ID3D12Resource*                  count_buffer,
+                                  format::HandleId                 count_buffer_id,
+                                  UINT64                           count_buffer_offset,
+                                  uint64_t                         block_index,
+                                  uint64_t                         frame,
+                                  ID3D12Resource**                 shadow_arguments);
+
     // Submit time, around the application's ExecuteCommandLists on `queue`.
     void PreExecuteCommandLists(ID3D12CommandQueue* queue, const std::vector<D3D12CommandListInfo*>& lists);
     void PostExecuteCommandLists(ID3D12CommandQueue* queue, const std::vector<D3D12CommandListInfo*>& lists);
@@ -148,8 +176,9 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
 
     enum class PassKind : uint32_t
     {
-        kTlas    = 0,
-        kRecords = 1,
+        kTlas     = 0,
+        kRecords  = 1,
+        kIndirect = 2,
     };
 
     struct StatsSlot
@@ -161,7 +190,7 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
         PassKind                             kind{ PassKind::kTlas };
         uint64_t                             block{ 0 };
         uint64_t                             frame{ 0 };
-        uint32_t                             count{ 0 }; ///< Instance descs or shader records in the pass.
+        uint32_t                             count{ 0 }; ///< Instance descs, shader records or commands in the pass.
     };
 
     struct Table
@@ -185,6 +214,14 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
         uint64_t capture_end;
         uint64_t replay_start;
         uint64_t unused;
+    };
+
+    /// An application buffer that a pass reads, and how to put its state back.
+    struct ReadAccess
+    {
+        ID3D12Resource*       resource{ nullptr };
+        D3D12_RESOURCE_STATES state{ D3D12_RESOURCE_STATE_COMMON };
+        bool                  transitioned{ false };
     };
 
     /// The local root arguments of a shader record to translate: (offset after the identifier, kind).
@@ -217,12 +254,17 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
     void ReadStats(StatsSlot& slot);
     void BeginPass(ID3D12GraphicsCommandList* command_list, const GpuRvListState& state, StatsSlot& stats);
     // Moves the shadow to the state its consumer requires, copies the statistics out and restores the list state.
-    void EndPass(ID3D12GraphicsCommandList* command_list,
-                 const GpuRvListState&      state,
-                 Shadow&                    shadow,
-                 D3D12_RESOURCE_STATES      shadow_state,
-                 StatsSlot&                 stats);
-    void RestoreListState(ID3D12GraphicsCommandList* command_list, const GpuRvListState& state);
+    void       EndPass(ID3D12GraphicsCommandList* command_list,
+                       const GpuRvListState&      state,
+                       Shadow&                    shadow,
+                       D3D12_RESOURCE_STATES      shadow_state,
+                       StatsSlot&                 stats);
+    ReadAccess BeginRead(ID3D12GraphicsCommandList*  command_list,
+                         const D3D12CommandListInfo* list_info,
+                         ID3D12Resource*             resource,
+                         format::HandleId            resource_id);
+    void       EndRead(ID3D12GraphicsCommandList* command_list, const ReadAccess& access);
+    void       RestoreListState(ID3D12GraphicsCommandList* command_list, const GpuRvListState& state);
 
     const graphics::Dx12GpuVaMap&    gpu_va_map_;
     const graphics::Dx12ShaderIdMap& shader_id_map_;
@@ -238,6 +280,8 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
     graphics::dx12::ID3D12PipelineStateComPtr tlas_pipeline_;
     graphics::dx12::ID3D12RootSignatureComPtr records_root_signature_;
     graphics::dx12::ID3D12PipelineStateComPtr records_pipeline_;
+    graphics::dx12::ID3D12RootSignatureComPtr indirect_root_signature_;
+    graphics::dx12::ID3D12PipelineStateComPtr indirect_pipeline_;
     graphics::dx12::ID3D12ResourceComPtr      zero_; ///< UPLOAD heap: zeros.
     HANDLE                                    fence_event_{ nullptr };
     std::map<ID3D12CommandQueue*, QueueState> queues_;
@@ -247,6 +291,7 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
     uint64_t           ranges_map_version_{ 0 }; ///< The Dx12GpuVaMap version ranges_ was built from.
     uint64_t           ranges_version_{ 0 };     ///< Counts the rebuilds of ranges_. A table holds one of them.
     bool               range_overflow_reported_{ false };
+    bool               assumed_common_reported_{ false };
 
     // The record data as the tables hold it, rebuilt when a shader identifier, descriptor heap or layout was added or
     // removed before a submission.
@@ -293,6 +338,16 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
     uint64_t skipped_dispatches_in_bundles_{ 0 };
     uint64_t skipped_dispatches_bad_tables_{ 0 };
     uint64_t skipped_dispatches_no_buffer_{ 0 };
+    uint64_t indirect_passes_recorded_{ 0 };
+    uint64_t indirect_commands_recorded_{ 0 };
+    uint64_t indirect_addresses_recorded_{ 0 }; ///< GPU VAs of the commands (vertex, index and root views).
+    uint64_t indirect_passes_read_{ 0 };
+    uint64_t indirect_passes_with_unmapped_{ 0 };
+    uint64_t indirect_unmapped_total_{ 0 };
+    uint64_t skipped_indirect_in_render_pass_{ 0 };
+    uint64_t skipped_indirect_in_bundles_{ 0 };
+    uint64_t skipped_indirect_unsupported_{ 0 };
+    uint64_t skipped_indirect_no_buffer_{ 0 };
     size_t   max_ranges_{ 0 };            ///< The most ranges the GPU VA map held, before the capacity limit.
     uint64_t max_record_data_bytes_{ 0 }; ///< The most bytes the record data needed, before the capacity limit.
     uint64_t table_copies_{ 0 };          ///< Tables written at a submission.

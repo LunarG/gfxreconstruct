@@ -38,6 +38,7 @@
 // the table (records pass), 16 + 16*i sample i:
 //   TLAS pass:    { index, dword at +48 of the desc (InstanceID:24 | InstanceMask:8), address lo, hi }
 //   records pass: { record, shader table:8 | kind:8 | offset:16, address lo, hi }
+//   indirect pass: { command, kind:8 (4 = argument GPU VA) | offset:16, address lo, hi }
 
 // 64-bit compare and add on uint2 (x low, y high): every DXR-capable GPU has 64-bit integers, but the
 // pair form needs no shader model feature and is exact.
@@ -333,6 +334,83 @@ void main_records(uint3 id : SV_DispatchThreadID)
             if (n < r_stats_capacity)
             {
                 stats.Store4(16 + n * 16, uint4(i, (r_shader_table << 24) | (kind << 16) | at, value.x, value.y));
+                stats.InterlockedAdd(4, 1, unused);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// ExecuteIndirect with address arguments: one thread per command. The command is copied verbatim
+// into the shadow argument buffer, and for a live command (below the count) every GPU VA the
+// signature carries (vertex and index buffer views, root views) is translated in place.
+
+cbuffer IndirectParams : register(b2)
+{
+    uint  e_max_commands;
+    uint  e_stride;         // bytes per command in the argument buffer
+    uint  e_arg_offset;     // byte offset of command 0 in `src` (the view starts at the 16-byte floor)
+    uint  e_count_present;  // 1 = min(count buffer value, max_commands)
+    uint  e_count_offset;   // byte offset of the count in `count_src`
+    uint  e_stats_capacity; // samples `stats` can hold
+    uint  e_va_count;       // GPU VAs per command, at the offsets below
+    uint  e_unused;
+    uint4 e_va_offsets[4];  // 16 byte offsets within a command
+};
+
+ByteAddressBuffer count_src : register(t2);
+
+[numthreads(64, 1, 1)]
+void main_indirect(uint3 id : SV_DispatchThreadID)
+{
+    uint i = id.x;
+    if (i >= e_max_commands)
+    {
+        return;
+    }
+    uint in_base  = e_arg_offset + i * e_stride;
+    uint out_base = i * e_stride;
+    uint off      = 0;
+    for (; off + 16 <= e_stride; off += 16)
+    {
+        dst.Store4(out_base + off, src.Load4(in_base + off));
+    }
+    for (; off + 4 <= e_stride; off += 4)
+    {
+        dst.Store(out_base + off, src.Load(in_base + off));
+    }
+
+    uint count = e_max_commands;
+    if (e_count_present != 0)
+    {
+        count = min(count_src.Load(e_count_offset), e_max_commands);
+    }
+    if (i >= count)
+    {
+        return;
+    }
+    uint unused;
+    for (uint k = 0; k < e_va_count; ++k)
+    {
+        uint  at    = e_va_offsets[k / 4][k % 4];
+        uint2 value = src.Load2(in_base + at);
+        if ((value.x | value.y) == 0)
+        {
+            continue;
+        }
+        bool  found;
+        uint2 mapped = Translate(value, found);
+        if (found)
+        {
+            dst.Store2(out_base + at, mapped);
+        }
+        else
+        {
+            uint n;
+            stats.InterlockedAdd(0, 1, n);
+            if (n < e_stats_capacity)
+            {
+                stats.Store4(16 + n * 16, uint4(i, (4u << 16) | at, value.x, value.y));
                 stats.InterlockedAdd(4, 1, unused);
             }
         }

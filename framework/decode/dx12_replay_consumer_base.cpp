@@ -4474,10 +4474,26 @@ void Dx12ReplayConsumerBase::OverrideExecuteIndirect(DxObjectInfo* command_list_
         count_buffer = static_cast<ID3D12Resource*>(count_buffer_object_info->object);
     }
 
+    // The translator may name a replacement argument buffer.
+    ID3D12Resource* replay_argument_buffer        = argument_buffer;
+    UINT64          replay_argument_buffer_offset = argument_buffer_offset;
+    if (rv_translator_ != nullptr)
+    {
+        rv_translator_->PreProcessExecuteIndirect(command_list_object_info,
+                                                  command_signature_object_info,
+                                                  max_command_count,
+                                                  argument_buffer_object_info,
+                                                  argument_buffer_offset,
+                                                  count_buffer_object_info,
+                                                  count_buffer_offset,
+                                                  &replay_argument_buffer,
+                                                  &replay_argument_buffer_offset);
+    }
+
     command_list->ExecuteIndirect(command_signature,
                                   max_command_count,
-                                  argument_buffer,
-                                  argument_buffer_offset,
+                                  replay_argument_buffer,
+                                  replay_argument_buffer_offset,
                                   count_buffer,
                                   count_buffer_offset);
 
@@ -4492,8 +4508,8 @@ void Dx12ReplayConsumerBase::OverrideExecuteIndirect(DxObjectInfo* command_list_
         {
             command_set.list->ExecuteIndirect(command_signature,
                                               max_command_count,
-                                              argument_buffer,
-                                              argument_buffer_offset,
+                                              replay_argument_buffer,
+                                              replay_argument_buffer_offset,
                                               count_buffer,
                                               count_buffer_offset);
         }
