@@ -40,7 +40,7 @@
 //   records pass: { record, shader table:8 | kind:8 | offset:16, address lo, hi }
 //   indirect pass: { command, kind:8 (4 = argument GPU VA) | offset:16, address lo, hi } or
 //                  { command, shader table:8 | kind:8 (3 = shader table start) | offset in the desc:16, address lo, hi }
-// The indirect pass keeps more at 240 and up (see it).
+// The pointer and indirect passes keep more at 160 and up (see them).
 
 // 64-bit compare and add on uint2 (x low, y high): every DXR-capable GPU has 64-bit integers, but the
 // pair form needs no shader model feature and is exact.
@@ -152,6 +152,9 @@ cbuffer Params : register(b0)
     uint num_descs;      // D3D12_RAYTRACING_INSTANCE_DESC entries to translate
     uint src_offset;     // byte offset of desc 0 in `src` (the view starts at the 16-byte floor)
     uint stats_capacity; // samples `stats` can hold
+    uint dst_offset;     // byte offset of desc 0 in `dst`
+    uint index_base;     // added to the thread index in samples (the pointer pass runs this once per desc)
+    uint unused;         // keeps the root view that follows in an argument record 8-byte aligned
 };
 
 [numthreads(64, 1, 1)]
@@ -164,7 +167,7 @@ void main_tlas(uint3 id : SV_DispatchThreadID)
     }
 
     uint  in_base  = src_offset + i * 64;
-    uint  out_base = i * 64;
+    uint  out_base = dst_offset + i * 64;
     uint4 d0       = src.Load4(in_base);
     uint4 d1       = src.Load4(in_base + 16);
     uint4 d2       = src.Load4(in_base + 32);
@@ -186,7 +189,7 @@ void main_tlas(uint3 id : SV_DispatchThreadID)
             stats.InterlockedAdd(0, 1, n);
             if (n < stats_capacity)
             {
-                stats.Store4(16 + n * 16, uint4(i, d3.x, address.x, address.y));
+                stats.Store4(16 + n * 16, uint4(index_base + i, d3.x, address.x, address.y));
                 uint unused;
                 stats.InterlockedAdd(4, 1, unused);
             }
@@ -522,4 +525,82 @@ void main_indirect(uint3 id : SV_DispatchThreadID)
         record_args.Store2(arg + 32, uint2(src_va.x & ~15u, src_va.y));
         record_args.Store3(arg + 40, uint3((size / record_bytes + 63) / 64, 1, 1));
     }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// TLAS instance descriptor pointer arrays (D3D12_ELEMENTS_LAYOUT_ARRAY_OF_POINTERS): one thread per
+// 8-byte pointer. Every entry of the shadow pointer array (`dst`) names its shadow desc, and one
+// argument record for the TLAS pass is written per pointer: the TLAS pass constants for a single
+// desc, the root SRV (the application's desc at its replay address, floored to 16) and the dispatch
+// size. A null pointer stays null and a pointer that maps to no resource stays as captured (what the
+// CPU translator does); both get an empty dispatch, and the shadow desc they would have filled is
+// zeroed here so the shadow is written whatever the pointers hold.
+//
+// TLAS pass argument record (48 bytes): 0..23 the TLAS pass constants, 24 SRV VA (8), 32 dispatch
+// groups (12).
+// Extra statistics: 160 pointers that map to no resource, 164 pointer samples, 176 + 16*j pointer
+// sample j: { index, 0, address lo, hi }.
+
+cbuffer PointerParams : register(b3)
+{
+    uint p_num_pointers;
+    uint p_src_offset;             // byte offset of pointer 0 in `src` (the view starts at the 16-byte floor)
+    uint p_stats_capacity;         // samples the TLAS pass can store
+    uint p_pointer_stats_capacity; // pointer samples this pass can store
+    uint p_shadow_va_lo;           // GPU VA of shadow desc 0
+    uint p_shadow_va_hi;
+};
+
+RWByteAddressBuffer tlas_args    : register(u4);
+RWByteAddressBuffer shadow_descs : register(u5);
+
+[numthreads(64, 1, 1)]
+void main_pointers(uint3 id : SV_DispatchThreadID)
+{
+    uint i = id.x;
+    if (i >= p_num_pointers)
+    {
+        return;
+    }
+    uint2 pointer = src.Load2(p_src_offset + i * 8);
+    uint  arg     = i * 48;
+    uint  desc    = i * 64;
+    uint  unused;
+
+    bool  translated = false;
+    uint2 mapped     = pointer;
+    if ((pointer.x | pointer.y) != 0)
+    {
+        mapped = Translate(pointer, translated);
+        if (!translated)
+        {
+            uint n;
+            stats.InterlockedAdd(160, 1, n);
+            if (n < p_pointer_stats_capacity)
+            {
+                stats.Store4(176 + n * 16, uint4(i, 0, pointer.x, pointer.y));
+                stats.InterlockedAdd(164, 1, unused);
+            }
+        }
+    }
+
+    if (!translated)
+    {
+        dst.Store2(i * 8, pointer);
+        for (uint w = 0; w < 48; w += 16)
+        {
+            tlas_args.Store4(arg + w, uint4(0, 0, 0, 0));
+        }
+        for (uint v = 0; v < 64; v += 16)
+        {
+            shadow_descs.Store4(desc + v, uint4(0, 0, 0, 0));
+        }
+        tlas_args.Store3(arg + 32, uint3(0, 1, 1));
+        return;
+    }
+    dst.Store2(i * 8, Add(uint2(p_shadow_va_lo, p_shadow_va_hi), uint2(desc, 0)));
+    tlas_args.Store4(arg, uint4(1, mapped.x & 15u, p_stats_capacity, desc));
+    tlas_args.Store2(arg + 16, uint2(i, 0));
+    tlas_args.Store2(arg + 24, uint2(mapped.x & ~15u, mapped.y));
+    tlas_args.Store3(arg + 32, uint3(1, 1, 1));
 }

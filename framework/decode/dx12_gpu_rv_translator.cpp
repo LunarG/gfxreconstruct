@@ -32,6 +32,7 @@
 
 #if defined(GFXRECON_GPU_RV_TRANSLATION)
 #include "dx12_gpu_rv_indirect_cs.h"
+#include "dx12_gpu_rv_pointers_cs.h"
 #include "dx12_gpu_rv_records_cs.h"
 #include "dx12_gpu_rv_tlas_cs.h"
 #endif
@@ -82,11 +83,35 @@ constexpr uint64_t kMaxPoolBytes     = 256u << 20;
 // An argument record of the records pass: RecordParams, the source view and the dispatch arguments.
 constexpr uint32_t kRecordArgsStride = 64;
 
+// An argument record of the TLAS pass, written by the pointer pass: TlasParams, the source view and the dispatch
+// arguments.
+constexpr uint32_t kTlasArgsStride = 48;
+constexpr uint64_t kPointerBytes   = sizeof(D3D12_GPU_VIRTUAL_ADDRESS);
+
+// The statistics of the pointer pass follow those of the TLAS pass. dx12_gpu_rv_translator.hlsl describes them.
+constexpr uint32_t kPointerUnmappedOffset = 160;
+constexpr uint32_t kPointerSamplesOffset  = 164;
+constexpr uint32_t kPointerSampleBase     = 176;
+constexpr uint32_t kPointerStatsCapacity  = (kStatsBytes - kPointerSampleBase) / 16;
+
 struct TlasParams
 {
     uint32_t num_descs;
     uint32_t src_offset;
     uint32_t stats_capacity;
+    uint32_t dst_offset;
+    uint32_t index_base;
+    uint32_t unused;
+};
+
+struct PointerParams
+{
+    uint32_t num_pointers;
+    uint32_t src_offset;
+    uint32_t stats_capacity;
+    uint32_t pointer_stats_capacity;
+    uint32_t shadow_va_lo;
+    uint32_t shadow_va_hi;
 };
 
 struct RecordParams
@@ -533,9 +558,40 @@ bool Dx12GpuResourceValueTranslator::InitializeDevice(ID3D12GraphicsCommandList*
     indirect_desc.pParameters   = indirect_params;
     indirect_root_signature_    = CreateRootSignature(device, indirect_desc);
 
+    D3D12_ROOT_PARAMETER pointers_params[] = {
+        Constants(3, sizeof(PointerParams) / sizeof(uint32_t)), Descriptor(D3D12_ROOT_PARAMETER_TYPE_SRV, 0),
+        Descriptor(D3D12_ROOT_PARAMETER_TYPE_SRV, 1),           Descriptor(D3D12_ROOT_PARAMETER_TYPE_UAV, 0),
+        Descriptor(D3D12_ROOT_PARAMETER_TYPE_UAV, 1),           Descriptor(D3D12_ROOT_PARAMETER_TYPE_UAV, 4),
+        Descriptor(D3D12_ROOT_PARAMETER_TYPE_UAV, 5),
+    };
+    D3D12_ROOT_SIGNATURE_DESC pointers_desc{};
+    pointers_desc.NumParameters = static_cast<UINT>(sizeof(pointers_params) / sizeof(pointers_params[0]));
+    pointers_desc.pParameters   = pointers_params;
+    pointers_root_signature_    = CreateRootSignature(device, pointers_desc);
+
     if ((tlas_root_signature_ == nullptr) || (records_root_signature_ == nullptr) ||
-        (indirect_root_signature_ == nullptr))
+        (indirect_root_signature_ == nullptr) || (pointers_root_signature_ == nullptr))
     {
+        return false;
+    }
+
+    // The TLAS pass run from GPU data, once per pointer of a pointer array build.
+    D3D12_INDIRECT_ARGUMENT_DESC tlas_args[3]{};
+    tlas_args[0].Type                                  = D3D12_INDIRECT_ARGUMENT_TYPE_CONSTANT;
+    tlas_args[0].Constant.RootParameterIndex           = 0;
+    tlas_args[0].Constant.DestOffsetIn32BitValues      = 0;
+    tlas_args[0].Constant.Num32BitValuesToSet          = sizeof(TlasParams) / sizeof(uint32_t);
+    tlas_args[1].Type                                  = D3D12_INDIRECT_ARGUMENT_TYPE_SHADER_RESOURCE_VIEW;
+    tlas_args[1].ShaderResourceView.RootParameterIndex = 1;
+    tlas_args[2].Type                                  = D3D12_INDIRECT_ARGUMENT_TYPE_DISPATCH;
+    D3D12_COMMAND_SIGNATURE_DESC pointers_signature_desc{};
+    pointers_signature_desc.ByteStride       = kTlasArgsStride;
+    pointers_signature_desc.NumArgumentDescs = 3;
+    pointers_signature_desc.pArgumentDescs   = tlas_args;
+    if (FAILED(device->CreateCommandSignature(
+            &pointers_signature_desc, tlas_root_signature_, IID_PPV_ARGS(&pointers_signature_))))
+    {
+        GFXRECON_LOG_ERROR("GPU RV translator: CreateCommandSignature failed for the TLAS pass.");
         return false;
     }
 
@@ -565,7 +621,10 @@ bool Dx12GpuResourceValueTranslator::InitializeDevice(ID3D12GraphicsCommandList*
         device, records_root_signature_, g_dx12_gpu_rv_records_cs, sizeof(g_dx12_gpu_rv_records_cs), "records");
     indirect_pipeline_ = CreateComputePipeline(
         device, indirect_root_signature_, g_dx12_gpu_rv_indirect_cs, sizeof(g_dx12_gpu_rv_indirect_cs), "indirect");
-    if ((tlas_pipeline_ == nullptr) || (records_pipeline_ == nullptr) || (indirect_pipeline_ == nullptr))
+    pointers_pipeline_ = CreateComputePipeline(
+        device, pointers_root_signature_, g_dx12_gpu_rv_pointers_cs, sizeof(g_dx12_gpu_rv_pointers_cs), "pointers");
+    if ((tlas_pipeline_ == nullptr) || (records_pipeline_ == nullptr) || (indirect_pipeline_ == nullptr) ||
+        (pointers_pipeline_ == nullptr))
     {
         return false;
     }
@@ -1028,6 +1087,54 @@ void Dx12GpuResourceValueTranslator::ReadStats(StatsSlot& slot)
                 tlas_unmapped_total_ += unmapped;
             }
             break;
+        case PassKind::kPointers:
+        {
+            what = "A TLAS build through a pointer array";
+            unit = "descs";
+            ++tlas_passes_read_;
+            if (unmapped > 0)
+            {
+                ++tlas_passes_with_unmapped_;
+                tlas_unmapped_total_ += unmapped;
+            }
+
+            uint32_t pointers_unmapped = 0;
+            uint32_t pointer_samples   = 0;
+            std::memcpy(&pointers_unmapped, slot.mapped + kPointerUnmappedOffset, 4);
+            std::memcpy(&pointer_samples, slot.mapped + kPointerSamplesOffset, 4);
+            if (pointers_unmapped > 0)
+            {
+                ++pointer_passes_with_unmapped_;
+                pointer_unmapped_total_ += pointers_unmapped;
+                if (unmapped_lines_logged_ < kMaxUnmappedLines)
+                {
+                    ++unmapped_lines_logged_;
+                    pointer_samples = std::min(pointer_samples, kPointerStatsCapacity);
+                    char line[512];
+                    int  n = snprintf(line,
+                                     sizeof(line),
+                                     "GPU RV translator: A TLAS build through a pointer array (frame %" PRIu64
+                                     ", block %" PRIu64 ") of %u pointers has %u pointers that map to no resource. "
+                                      "They are left as captured and their descs are not translated. First:",
+                                     slot.frame,
+                                     slot.block,
+                                     slot.count,
+                                     pointers_unmapped);
+                    for (uint32_t i = 0; (i < pointer_samples) && (n > 0) && (n < static_cast<int>(sizeof(line))); ++i)
+                    {
+                        uint32_t sample[4];
+                        std::memcpy(sample, slot.mapped + kPointerSampleBase + i * 16, 16);
+                        n += snprintf(line + n,
+                                      sizeof(line) - n,
+                                      " [%u: 0x%" PRIx64 "]",
+                                      sample[0],
+                                      (static_cast<uint64_t>(sample[3]) << 32) | sample[2]);
+                    }
+                    GFXRECON_LOG_WARNING("%s", line);
+                }
+            }
+            break;
+        }
         case PassKind::kRecords:
             what = "A DispatchRays";
             unit = "shader records";
@@ -1116,7 +1223,7 @@ void Dx12GpuResourceValueTranslator::ReadStats(StatsSlot& slot)
             std::memcpy(sample, slot.mapped + 16 + i * 16, 16);
             uint64_t address    = (static_cast<uint64_t>(sample[3]) << 32) | sample[2];
             uint32_t value_kind = (sample[1] >> 16) & 0xff;
-            if (slot.kind == PassKind::kTlas)
+            if ((slot.kind == PassKind::kTlas) || (slot.kind == PassKind::kPointers))
             {
                 n += snprintf(line + n,
                               sizeof(line) - n,
@@ -1316,8 +1423,8 @@ bool Dx12GpuResourceValueTranslator::TranslateInstanceDescs(ID3D12GraphicsComman
         return false;
     }
     auto& inputs = desc->Inputs;
-    if ((inputs.Type != D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL) ||
-        (inputs.DescsLayout != D3D12_ELEMENTS_LAYOUT_ARRAY) || (inputs.NumDescs == 0) || (inputs.InstanceDescs == 0))
+    if ((inputs.Type != D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL) || (inputs.NumDescs == 0) ||
+        (inputs.InstanceDescs == 0))
     {
         return false;
     }
@@ -1346,6 +1453,11 @@ bool Dx12GpuResourceValueTranslator::TranslateInstanceDescs(ID3D12GraphicsComman
     {
         return false;
     }
+    if (inputs.DescsLayout == D3D12_ELEMENTS_LAYOUT_ARRAY_OF_POINTERS)
+    {
+        return TranslateInstanceDescPointers(command_list, state, inputs, block_index, frame);
+    }
+
     uint32_t shadow_id = UINT32_MAX;
     uint32_t stats_id  = UINT32_MAX;
     if (!AcquireBuffers(state, static_cast<uint64_t>(inputs.NumDescs) * kInstanceDescBytes, shadow_id, stats_id))
@@ -1383,6 +1495,98 @@ bool Dx12GpuResourceValueTranslator::TranslateInstanceDescs(ID3D12GraphicsComman
     state.stats_ids.push_back(stats_id);
     ++state.pass_count;
     ++tlas_passes_recorded_;
+    descs_recorded_ += inputs.NumDescs;
+    return true;
+}
+
+// The descs sit wherever the application's pointers say, so the pointer pass reads the pointers first: it writes a
+// shadow pointer array that names a shadow desc per pointer, and an argument record per pointer that runs the TLAS
+// shader on that one desc at its replay address. The build then reads the shadow pointer array in its own layout.
+bool Dx12GpuResourceValueTranslator::TranslateInstanceDescPointers(
+    ID3D12GraphicsCommandList*                            command_list,
+    GpuRvListState&                                       state,
+    D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS& inputs,
+    uint64_t                                              block_index,
+    uint64_t                                              frame)
+{
+    uint32_t descs_id = UINT32_MAX;
+    uint32_t stats_id = UINT32_MAX;
+    if (!AcquireBuffers(state, static_cast<uint64_t>(inputs.NumDescs) * kInstanceDescBytes, descs_id, stats_id))
+    {
+        ++skipped_builds_no_buffer_;
+        return false;
+    }
+    uint32_t pointers_id  = AcquireShadow(static_cast<uint64_t>(inputs.NumDescs) * kPointerBytes);
+    uint32_t tlas_args_id = AcquireShadow(static_cast<uint64_t>(inputs.NumDescs) * kTlasArgsStride);
+    if ((pointers_id == UINT32_MAX) || (tlas_args_id == UINT32_MAX))
+    {
+        for (uint32_t id : { descs_id, pointers_id, tlas_args_id })
+        {
+            if (id != UINT32_MAX)
+            {
+                free_shadows_.push_back(id);
+            }
+        }
+        free_stats_.push_back(stats_id);
+        ++skipped_builds_no_buffer_;
+        return false;
+    }
+    Shadow&    descs     = shadows_[descs_id];
+    Shadow&    pointers  = shadows_[pointers_id];
+    Shadow&    tlas_args = shadows_[tlas_args_id];
+    StatsSlot& stats     = stats_[stats_id];
+    stats.kind           = PassKind::kPointers;
+    stats.block          = block_index;
+    stats.frame          = frame;
+    stats.count          = inputs.NumDescs;
+
+    D3D12_GPU_VIRTUAL_ADDRESS src_base = inputs.InstanceDescs & ~static_cast<D3D12_GPU_VIRTUAL_ADDRESS>(15);
+    D3D12_GPU_VIRTUAL_ADDRESS descs_va = descs.resource->GetGPUVirtualAddress();
+    PointerParams             params{};
+    params.num_pointers           = inputs.NumDescs;
+    params.src_offset             = static_cast<uint32_t>(inputs.InstanceDescs - src_base);
+    params.stats_capacity         = kStatsCapacity;
+    params.pointer_stats_capacity = kPointerStatsCapacity;
+    params.shadow_va_lo           = static_cast<uint32_t>(descs_va);
+    params.shadow_va_hi           = static_cast<uint32_t>(descs_va >> 32);
+
+    BeginPass(command_list, state, stats);
+    command_list->SetComputeRootSignature(pointers_root_signature_);
+    command_list->SetPipelineState(pointers_pipeline_);
+    command_list->SetComputeRoot32BitConstants(0, sizeof(params) / sizeof(uint32_t), &params, 0);
+    command_list->SetComputeRootShaderResourceView(1, src_base);
+    command_list->SetComputeRootUnorderedAccessView(3, pointers.resource->GetGPUVirtualAddress());
+    command_list->SetComputeRootUnorderedAccessView(4, stats.gpu->GetGPUVirtualAddress());
+    command_list->SetComputeRootUnorderedAccessView(5, tlas_args.resource->GetGPUVirtualAddress());
+    command_list->SetComputeRootUnorderedAccessView(6, descs_va);
+    DispatchPass(command_list, state, inputs.NumDescs);
+
+    // The desc shadow needs no barrier between the passes: the pointer pass zeroed the slots of the pointers it did not
+    // translate, the TLAS pass writes the other slots, and nothing reads the shadow before EndPass.
+    D3D12_RESOURCE_BARRIER after_pointers[3]{};
+    after_pointers[0] =
+        Transition(tlas_args.resource, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT);
+    after_pointers[1] = Transition(
+        pointers.resource, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
+    after_pointers[2].Type          = D3D12_RESOURCE_BARRIER_TYPE_UAV;
+    after_pointers[2].UAV.pResource = stats.gpu;
+    command_list->ResourceBarrier(3, after_pointers);
+
+    command_list->SetComputeRootSignature(tlas_root_signature_);
+    command_list->SetPipelineState(tlas_pipeline_);
+    command_list->SetComputeRootUnorderedAccessView(3, descs_va);
+    command_list->SetComputeRootUnorderedAccessView(4, stats.gpu->GetGPUVirtualAddress());
+    DispatchPassIndirect(command_list, state, pointers_signature_, inputs.NumDescs, tlas_args.resource);
+    EndPass(command_list, state, descs, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE, stats);
+
+    inputs.InstanceDescs = pointers.resource->GetGPUVirtualAddress();
+    state.shadow_ids.push_back(descs_id);
+    state.shadow_ids.push_back(pointers_id);
+    state.shadow_ids.push_back(tlas_args_id);
+    state.stats_ids.push_back(stats_id);
+    ++state.pass_count;
+    ++tlas_passes_recorded_;
+    ++pointer_passes_recorded_;
     descs_recorded_ += inputs.NumDescs;
     return true;
 }
@@ -1996,15 +2200,20 @@ void Dx12GpuResourceValueTranslator::Report()
                              " passes whose command lists had not completed when replay ended.",
                              unread_passes);
     }
-    GFXRECON_LOG_INFO("GPU RV translator: Translated %" PRIu64 " TLAS builds (%" PRIu64 " instance descs). %" PRIu64
-                      " of %" PRIu64 " builds read back had addresses that map to no resource (%" PRIu64
-                      " addresses). Untranslated: %" PRIu64 " builds inside render passes, %" PRIu64
-                      " builds above the dispatch limit, %" PRIu64 " builds without a buffer.",
+    GFXRECON_LOG_INFO("GPU RV translator: Translated %" PRIu64 " TLAS builds (%" PRIu64 " instance descs, %" PRIu64
+                      " builds through pointer arrays). %" PRIu64 " of %" PRIu64
+                      " builds read back had addresses that map to no resource (%" PRIu64 " addresses) and %" PRIu64
+                      " had pointers that map to no resource (%" PRIu64 " pointers). Untranslated: %" PRIu64
+                      " builds inside render passes, %" PRIu64 " builds above the dispatch limit, %" PRIu64
+                      " builds without a buffer.",
                       tlas_passes_recorded_,
                       descs_recorded_,
+                      pointer_passes_recorded_,
                       tlas_passes_with_unmapped_,
                       tlas_passes_read_,
                       tlas_unmapped_total_,
+                      pointer_passes_with_unmapped_,
+                      pointer_unmapped_total_,
                       skipped_builds_in_render_pass_,
                       skipped_builds_over_limit_,
                       skipped_builds_no_buffer_);

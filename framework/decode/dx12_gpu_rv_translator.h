@@ -47,12 +47,13 @@ GFXRECON_BEGIN_NAMESPACE(decode)
 // written, so it holds capture values at every use site whoever produced them -- a CPU fill, a copy, or a compute
 // shader earlier in the same submission -- and nothing needs reverting.
 //
-// Tiers so far: TLAS instance descriptors in the ARRAY layout, the four shader tables of a direct DispatchRays, and
-// the address arguments of ExecuteIndirect calls (vertex and index buffer views, root views, a
-// D3D12_DISPATCH_RAYS_DESC). Where the bytes to translate sit at addresses only the GPU knows (the shader tables of an
-// indirect DispatchRays), a first pass reads the descs and writes argument records, and a second pass driven by a
-// replay-owned command signature translates from those addresses. Consumers inside render passes and bundles replay
-// untranslated with an error, and are counted.
+// Tiers: TLAS instance descriptors in both layouts (an ARRAY_OF_POINTERS build gets a shadow pointer array and a
+// shadow desc per pointer), the four shader tables of a direct DispatchRays, and the address arguments of
+// ExecuteIndirect calls (vertex and index buffer views, root views, a D3D12_DISPATCH_RAYS_DESC). Where the bytes to
+// translate sit at addresses only the GPU knows (the pointed-to descs, the shader tables of an indirect DispatchRays),
+// a first pass reads the pointers or descs and writes argument records, and a second pass driven by a replay-owned
+// command signature translates from those addresses. Consumers inside render passes and bundles replay untranslated
+// with an error, and are counted.
 //
 // The passes look values up in a table buffer that belongs to the command list recording. A pass binds the buffer's
 // address when it is recorded, and the CPU writes the buffer when the list is submitted, so every execution reads the
@@ -119,12 +120,18 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
   private:
     void StateObjectCreated(const D3D12StateObjectInfo* info);
 
-    // Record time. On success desc->Inputs.InstanceDescs names the shadow.
+    // Record time. On success desc->Inputs.InstanceDescs names the shadow, which is a shadow pointer array for an
+    // ARRAY_OF_POINTERS build. The layout is unchanged.
     bool TranslateInstanceDescs(ID3D12GraphicsCommandList*                          command_list,
                                 D3D12CommandListInfo*                               list_info,
                                 D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC* desc,
                                 uint64_t                                            block_index,
                                 uint64_t                                            frame);
+    bool TranslateInstanceDescPointers(ID3D12GraphicsCommandList*                            command_list,
+                                       GpuRvListState&                                       state,
+                                       D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS& inputs,
+                                       uint64_t                                              block_index,
+                                       uint64_t                                              frame);
 
     // Record time. On success the StartAddress of each shader table names its place in the shadow. Sizes and strides
     // are unchanged.
@@ -182,6 +189,7 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
         kTlas     = 0,
         kRecords  = 1,
         kIndirect = 2,
+        kPointers = 3, ///< A TLAS build through a pointer array: the pointer pass, then the TLAS pass per pointer.
     };
 
     struct StatsSlot
@@ -292,6 +300,9 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
     graphics::dx12::ID3D12CommandSignatureComPtr records_signature_; ///< Runs the records pass from GPU data.
     graphics::dx12::ID3D12RootSignatureComPtr    indirect_root_signature_;
     graphics::dx12::ID3D12PipelineStateComPtr    indirect_pipeline_;
+    graphics::dx12::ID3D12RootSignatureComPtr    pointers_root_signature_;
+    graphics::dx12::ID3D12PipelineStateComPtr    pointers_pipeline_;
+    graphics::dx12::ID3D12CommandSignatureComPtr pointers_signature_; ///< Runs the TLAS pass once per pointer.
     graphics::dx12::ID3D12ResourceComPtr         zero_; ///< UPLOAD heap: zeros, then the start value of a pool cursor.
     HANDLE                                       fence_event_{ nullptr };
     std::map<ID3D12CommandQueue*, QueueState>    queues_;
@@ -336,6 +347,9 @@ class Dx12GpuResourceValueTranslator : public Dx12ResourceValueTranslator
     uint64_t tlas_passes_read_{ 0 };
     uint64_t tlas_passes_with_unmapped_{ 0 };
     uint64_t tlas_unmapped_total_{ 0 };
+    uint64_t pointer_passes_recorded_{ 0 }; ///< The TLAS builds above that went through a pointer array.
+    uint64_t pointer_passes_with_unmapped_{ 0 };
+    uint64_t pointer_unmapped_total_{ 0 };
     uint64_t skipped_builds_in_render_pass_{ 0 };
     uint64_t skipped_builds_over_limit_{ 0 };
     uint64_t skipped_builds_no_buffer_{ 0 };
