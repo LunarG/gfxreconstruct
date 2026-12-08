@@ -698,13 +698,16 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
     // VmaMemoryInfo so the newcomer binds into the same allocation at its captured relative offset;
     // the existing GetRebindOffsetFromVMA math then places it. Returns nullptr when there is no
     // overlap (use the per-resource path) or when the alias cannot be reproduced (warns).
+    // Sets overlap_rejected when OverlapsUnaliasedResource refused the join; the caller must then not
+    // reuse that allocation through FindVmaMemoryInfo.
     VmaMemoryInfo* FindAliasedMemoryInfo(const MemoryAllocInfo&      memory_alloc_info,
                                          VkDeviceSize                memory_offset,
                                          VkDeviceSize                footprint,
                                          const VkMemoryRequirements& replay_req,
                                          bool                        requires_dedicated_allocation,
                                          bool                        prefers_dedicated_allocation,
-                                         VkObjectType                object_type);
+                                         VkObjectType                object_type,
+                                         bool&                       overlap_rejected);
 
     // True if placing a resource at [local, local + replay_size) inside an allocation would overlap
     // a resource already bound there that it does not alias in the capture. Replay sizes differ from
