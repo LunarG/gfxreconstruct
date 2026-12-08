@@ -68,6 +68,8 @@ class KhronosFrameLoopConsumerBaseHeaderGenerator():
     def write_class_completion(self):
         write('', file=self.outFile)
         write('    protected:', file=self.outFile)
+        write('        virtual void TrackBufferWrite(format::HandleId commandBuffer, format::HandleId buffer) = 0;', file=self.outFile)
+        write('', file=self.outFile)
         write('        std::set<format::HandleId>                             allocatedLoopResources;', file=self.outFile)
         write('        std::unordered_map<format::HandleId, format::HandleId> boundMemory;', file=self.outFile)
         write('};', file=self.outFile)
