@@ -781,7 +781,7 @@ VulkanRebindAllocator::FindAliasedMemoryInfo(const MemoryAllocInfo&      memory_
 
         // avoid unintended aliasing
         if (OverlapsUnaliasedResource(
-                memory_alloc_info, existing, memory_offset, footprint, local, replay_req.size, object_type))
+                memory_alloc_info, existing, memory_offset, footprint, local, replay_req.size, object_type, true))
         {
             return nullptr;
         }
@@ -801,7 +801,8 @@ bool VulkanRebindAllocator::OverlapsUnaliasedResource(const MemoryAllocInfo& mem
                                                       VkDeviceSize           footprint,
                                                       VkDeviceSize           local,
                                                       VkDeviceSize           replay_size,
-                                                      VkObjectType           object_type) const
+                                                      VkObjectType           object_type,
+                                                      bool                   warn) const
 {
     const VkDeviceSize base = allocation->offset_from_original_device_memory;
 
@@ -840,22 +841,30 @@ bool VulkanRebindAllocator::OverlapsUnaliasedResource(const MemoryAllocInfo& mem
                 continue; // The opaque growth misses the buffer's captured bytes: no new hazard.
             }
 
-            GFXRECON_LOG_WARNING("Rebind aliasing: an image or tensor needs %" PRIu64 " bytes at replay instead of the "
-                                 "captured %" PRIu64 " and would cover bytes of the buffer it aliases that it did not "
-                                 "cover in the capture. cannot reproduce the share.",
-                                 opaque ? replay_size : other.replay_size,
-                                 opaque ? footprint : other.footprint);
+            if (warn)
+            {
+                GFXRECON_LOG_WARNING(
+                    "Rebind aliasing: an image or tensor needs %" PRIu64 " bytes at replay instead of the "
+                    "captured %" PRIu64 " and would cover bytes of the buffer it aliases that it did not "
+                    "cover in the capture. cannot reproduce the share.",
+                    opaque ? replay_size : other.replay_size,
+                    opaque ? footprint : other.footprint);
+            }
             return true; // Reject: the opaque growth would overwrite buffer bytes the capture kept apart.
         }
 
-        GFXRECON_LOG_WARNING("Rebind aliasing: replay extent [%" PRIu64 ", %" PRIu64 ") would overlap resource %" PRIu64
-                             " at [%" PRIu64 ", %" PRIu64 "), which it does not alias in the capture. cannot "
-                             "reproduce the share.",
-                             local,
-                             local + replay_size,
-                             other.object_handle,
-                             other_local,
-                             other_local + other.replay_size);
+        if (warn)
+        {
+            GFXRECON_LOG_WARNING("Rebind aliasing: replay extent [%" PRIu64 ", %" PRIu64
+                                 ") would overlap resource %" PRIu64 " at [%" PRIu64 ", %" PRIu64
+                                 "), which it does not alias in the capture. cannot "
+                                 "reproduce the share.",
+                                 local,
+                                 local + replay_size,
+                                 other.object_handle,
+                                 other_local,
+                                 other_local + other.replay_size);
+        }
         return true; // Reject: overlap at replay that the capture did not have.
     }
     return false; // No conflict with any bound resource: safe to share.
@@ -1077,7 +1086,8 @@ VulkanRebindAllocator::FindAliasingGroupMemoryInfo(const ResourceAllocInfo&    r
                                                     footprint,
                                                     local,
                                                     replay_req.size,
-                                                    resource_alloc_info.object_type))
+                                                    resource_alloc_info.object_type,
+                                                    true))
     {
         return reject();
     }
@@ -3654,11 +3664,17 @@ bool VulkanRebindAllocator::FindVmaMemoryInfo(MemoryAllocInfo&               mem
             }
         }
 
-        // The resources still bound to the block may not be the ones it was created for.
+        // The resources still bound to the block may not be the ones it was created for. No warning: a reject in
+        // FindAliasedMemoryInfo already warned, and a resource that aliases nothing loses no share.
         const VkDeviceSize local = original_offset - mem_info->offset_from_original_device_memory;
-        if (footprint != 0 &&
-            OverlapsUnaliasedResource(
-                memory_alloc_info, mem_info.get(), original_offset, footprint, local, replay_mem_req.size, object_type))
+        if (footprint != 0 && OverlapsUnaliasedResource(memory_alloc_info,
+                                                        mem_info.get(),
+                                                        original_offset,
+                                                        footprint,
+                                                        local,
+                                                        replay_mem_req.size,
+                                                        object_type,
+                                                        false))
         {
             continue;
         }
