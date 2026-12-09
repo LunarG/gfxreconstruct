@@ -289,6 +289,16 @@ class VulkanCaptureManager : public ApiCaptureManager
         return true;
     }
 
+    bool CheckWriteWaitForPresent2KHR(VkResult                     result,
+                                      VkDevice                     device,
+                                      VkSwapchainKHR               swapchain,
+                                      const VkPresentWait2InfoKHR* pPresentWait2Info)
+    {
+        GFXRECON_ASSERT(pPresentWait2Info != nullptr);
+        return CheckWriteWaitForPresentKHR(
+            result, device, swapchain, pPresentWait2Info->presentId, pPresentWait2Info->timeout);
+    }
+
     static VkResult OverrideCreateInstance(const VkInstanceCreateInfo*  pCreateInfo,
                                            const VkAllocationCallbacks* pAllocator,
                                            VkInstance*                  pInstance);
