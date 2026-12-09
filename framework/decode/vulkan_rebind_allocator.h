@@ -698,16 +698,13 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
     // VmaMemoryInfo so the newcomer binds into the same allocation at its captured relative offset;
     // the existing GetRebindOffsetFromVMA math then places it. Returns nullptr when there is no
     // overlap (use the per-resource path) or when the alias cannot be reproduced (warns).
-    // Sets overlap_rejected when OverlapsUnaliasedResource refused the join; the caller must then not
-    // reuse that allocation through FindVmaMemoryInfo.
     VmaMemoryInfo* FindAliasedMemoryInfo(const MemoryAllocInfo&      memory_alloc_info,
                                          VkDeviceSize                memory_offset,
                                          VkDeviceSize                footprint,
                                          const VkMemoryRequirements& replay_req,
                                          bool                        requires_dedicated_allocation,
                                          bool                        prefers_dedicated_allocation,
-                                         VkObjectType                object_type,
-                                         bool&                       overlap_rejected);
+                                         VkObjectType                object_type);
 
     // True if placing a resource at [local, local + replay_size) inside an allocation would overlap
     // a resource already bound there that it does not alias in the capture. Replay sizes differ from
@@ -755,14 +752,18 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
                                     const ResourceAllocInfo&       resource_alloc_info,
                                     VmaMemoryInfo**                vma_mem_info);
 
-    static bool FindVmaMemoryInfo(MemoryAllocInfo&               memory_alloc_info,
-                                  VkDeviceSize                   original_offset,
-                                  const VkMemoryRequirements&    capture_mem_req,
-                                  const VkMemoryRequirements&    replay_mem_req,
-                                  bool                           requires_dedicated_allocation,
-                                  bool                           prefers_dedicated_allocation,
-                                  const VmaAllocationCreateInfo& alc_create_info,
-                                  VmaMemoryInfo**                vma_mem_info);
+    // Finds an allocation this resource can reuse at its captured offset. Skips blocks VMA made dedicated, and blocks
+    // where the resource would overlap a bound resource it does not alias in the capture (footprint 0: not checked).
+    bool FindVmaMemoryInfo(MemoryAllocInfo&               memory_alloc_info,
+                           VkDeviceSize                   original_offset,
+                           const VkMemoryRequirements&    capture_mem_req,
+                           const VkMemoryRequirements&    replay_mem_req,
+                           bool                           requires_dedicated_allocation,
+                           bool                           prefers_dedicated_allocation,
+                           const VmaAllocationCreateInfo& alc_create_info,
+                           VkDeviceSize                   footprint,
+                           VkObjectType                   object_type,
+                           VmaMemoryInfo**                vma_mem_info) const;
 
     void RemoveVmaMemoryInfo(ResourceAllocInfo& resource_alloc_info, uint64_t object_handle);
 

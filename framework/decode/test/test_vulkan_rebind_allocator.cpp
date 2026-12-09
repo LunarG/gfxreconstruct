@@ -546,6 +546,12 @@ class RebindFixture
         sessions_.erase(std::find(sessions_.begin(), sessions_.end(), std::make_pair(session, data)));
     }
 
+    void DestroyImage(VkImage image, ResourceData data)
+    {
+        allocator_.DestroyImage(image, nullptr, data);
+        images_.erase(std::find(images_.begin(), images_.end(), std::make_pair(image, data)));
+    }
+
     // Destroys all resources, frees all memory, and destroys the allocator.
     void Teardown()
     {
@@ -1092,6 +1098,84 @@ TEST_CASE("Rebind keeps a resource that grows at replay off a resource it does n
     const BindRecord newcomer_bind = fake.BindOf(VK_HANDLE_TO_UINT64(newcomer));
     CHECK(fake.BindOf(VK_HANDLE_TO_UINT64(anchor)).memory == inner_bind.memory);
     CHECK_FALSE(SharesBytes(newcomer_bind, kGrownSize, inner_bind, kInnerSize));
+}
+
+TEST_CASE("Rebind keeps a resource off the bytes of a resource still bound after the allocation's creator is gone",
+          "[rebind]")
+{
+    constexpr VkDeviceSize kAnchorSize   = 65536;
+    constexpr VkDeviceSize kInnerOffset  = 16384;
+    constexpr VkDeviceSize kInnerSize    = 16384;
+    constexpr VkDeviceSize kCapturedSize = 16384;
+    constexpr VkDeviceSize kGrownSize    = 20480;
+
+    RebindFixture fixture;
+    FakeDevice&   fake = fixture.fake();
+
+    // The anchor creates the allocation, the inner image joins it at [16 KiB, 32 KiB).
+    ResourceData anchor_data   = 0;
+    ResourceData inner_data    = 0;
+    ResourceData newcomer_data = 0;
+    MemoryData   memory_data   = 0;
+    VkImage      anchor =
+        fixture.CreateImage(VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_SAMPLED_BIT, &anchor_data, kAnchorSize);
+    VkImage inner = fixture.CreateImage(VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_SAMPLED_BIT, &inner_data, kInnerSize);
+    VkImage newcomer =
+        fixture.CreateImage(VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_SAMPLED_BIT, &newcomer_data, kCapturedSize);
+    VkDeviceMemory memory = fixture.AllocateMemory(kAnchorSize, kCaptureDeviceLocal, &memory_data);
+
+    VkMemoryPropertyFlags bind_properties = 0;
+    fake.image_size                       = kAnchorSize;
+    REQUIRE(fixture.allocator().BindImageMemory(anchor, memory, 0, anchor_data, memory_data, &bind_properties) ==
+            VK_SUCCESS);
+    fake.image_size = kInnerSize;
+    REQUIRE(fixture.allocator().BindImageMemory(
+                inner, memory, kInnerOffset, inner_data, memory_data, &bind_properties) == VK_SUCCESS);
+
+    const BindRecord inner_bind = fake.BindOf(VK_HANDLE_TO_UINT64(inner));
+    REQUIRE(fake.BindOf(VK_HANDLE_TO_UINT64(anchor)).memory == inner_bind.memory);
+
+    // The inner image keeps the allocation alive.
+    fixture.DestroyImage(anchor, anchor_data);
+    REQUIRE(fake.frees.empty());
+
+    // The newcomer aliases nothing still bound in the capture, and grows onto the inner image at replay.
+    fake.image_size = kGrownSize;
+    REQUIRE(fixture.allocator().BindImageMemory(newcomer, memory, 0, newcomer_data, memory_data, &bind_properties) ==
+            VK_SUCCESS);
+
+    CHECK_FALSE(SharesBytes(fake.BindOf(VK_HANDLE_TO_UINT64(newcomer)), kGrownSize, inner_bind, kInnerSize));
+}
+
+TEST_CASE("Rebind binds no other buffer into memory that VMA made dedicated", "[rebind]")
+{
+    constexpr VkDeviceSize kOuterSize   = VkDeviceSize{ 32 } << 20;
+    constexpr VkDeviceSize kInnerOffset = 4096;
+    constexpr VkDeviceSize kInnerSize   = 4096;
+
+    RebindFixture fixture(
+        { VK_KHR_GET_MEMORY_REQUIREMENTS_2_EXTENSION_NAME, VK_KHR_DEDICATED_ALLOCATION_EXTENSION_NAME });
+    FakeDevice& fake = fixture.fake();
+
+    // The outer buffer is over half of VMA's block size, so VMA makes its memory dedicated by itself.
+    const VkBufferUsageFlags usage       = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+    ResourceData             outer_data  = 0;
+    ResourceData             inner_data  = 0;
+    MemoryData               memory_data = 0;
+    VkBuffer                 outer       = fixture.CreateBuffer(kOuterSize, usage, &outer_data);
+    VkBuffer                 inner       = fixture.CreateBuffer(kInnerSize, usage, &inner_data);
+    VkDeviceMemory           memory      = fixture.AllocateMemory(kOuterSize, kCaptureDeviceLocal, &memory_data);
+
+    VkMemoryPropertyFlags bind_properties = 0;
+    REQUIRE(fixture.allocator().BindBufferMemory(outer, memory, 0, outer_data, memory_data, &bind_properties) ==
+            VK_SUCCESS);
+    REQUIRE(fixture.allocator().BindBufferMemory(
+                inner, memory, kInnerOffset, inner_data, memory_data, &bind_properties) == VK_SUCCESS);
+
+    const BindRecord outer_bind = fake.BindOf(VK_HANDLE_TO_UINT64(outer));
+    const BindRecord inner_bind = fake.BindOf(VK_HANDLE_TO_UINT64(inner));
+    REQUIRE(fake.AllocationOf(outer_bind.memory).dedicated_buffer == outer);
+    CHECK(inner_bind.memory != outer_bind.memory);
 }
 
 TEST_CASE("Rebind frees every device memory it allocated", "[rebind]")

@@ -683,11 +683,8 @@ VulkanRebindAllocator::FindAliasedMemoryInfo(const MemoryAllocInfo&      memory_
                                              const VkMemoryRequirements& replay_req,
                                              bool                        requires_dedicated_allocation,
                                              bool                        prefers_dedicated_allocation,
-                                             VkObjectType                object_type,
-                                             bool&                       overlap_rejected)
+                                             VkObjectType                object_type)
 {
-    overlap_rejected = false;
-
     // Without a captured byte-extent we cannot test overlap (e.g. a size-0 image with no
     // create_size proxy); fall back to the per-resource path.
     if (footprint == 0)
@@ -786,7 +783,6 @@ VulkanRebindAllocator::FindAliasedMemoryInfo(const MemoryAllocInfo&      memory_
         if (OverlapsUnaliasedResource(
                 memory_alloc_info, existing, memory_offset, footprint, local, replay_req.size, object_type))
         {
-            overlap_rejected = true;
             return nullptr;
         }
 
@@ -1162,15 +1158,13 @@ VulkanRebindAllocator::AllocateMemoryForBuffer(VkBuffer                         
         return VK_SUCCESS;
     }
 
-    bool overlap_rejected = false;
     if (VmaMemoryInfo* aliased = FindAliasedMemoryInfo(memory_alloc_info,
                                                        memory_offset,
                                                        footprint,
                                                        replay_req,
                                                        requires_dedicated_allocation,
                                                        prefers_dedicated_allocation,
-                                                       resource_alloc_info.object_type,
-                                                       overlap_rejected))
+                                                       resource_alloc_info.object_type))
     {
         memory_alloc_info.bound_ranges.push_back(
             { VK_HANDLE_TO_UINT64(buffer), memory_offset, footprint, aliased, replay_req.size });
@@ -1178,15 +1172,16 @@ VulkanRebindAllocator::AllocateMemoryForBuffer(VkBuffer                         
         return VK_SUCCESS;
     }
 
-    // A join refused for overlap must not come back through reuse of the same allocation.
-    if (!overlap_rejected && FindVmaMemoryInfo(memory_alloc_info,
-                                               memory_offset,
-                                               capture_req,
-                                               replay_req,
-                                               requires_dedicated_allocation,
-                                               prefers_dedicated_allocation,
-                                               create_info,
-                                               vma_mem_info))
+    if (FindVmaMemoryInfo(memory_alloc_info,
+                          memory_offset,
+                          capture_req,
+                          replay_req,
+                          requires_dedicated_allocation,
+                          prefers_dedicated_allocation,
+                          create_info,
+                          footprint,
+                          resource_alloc_info.object_type,
+                          vma_mem_info))
     {
         memory_alloc_info.bound_ranges.push_back(
             { VK_HANDLE_TO_UINT64(buffer), memory_offset, footprint, *vma_mem_info, replay_req.size });
@@ -1539,15 +1534,13 @@ VkResult VulkanRebindAllocator::AllocateMemoryForImage(VkImage                  
         return VK_SUCCESS;
     }
 
-    bool overlap_rejected = false;
     if (VmaMemoryInfo* aliased = FindAliasedMemoryInfo(memory_alloc_info,
                                                        memory_offset,
                                                        footprint,
                                                        replay_req,
                                                        requires_dedicated_allocation,
                                                        prefers_dedicated_allocation,
-                                                       resource_alloc_info.object_type,
-                                                       overlap_rejected))
+                                                       resource_alloc_info.object_type))
     {
         memory_alloc_info.bound_ranges.push_back(
             { VK_HANDLE_TO_UINT64(image), memory_offset, footprint, aliased, replay_req.size });
@@ -1555,15 +1548,16 @@ VkResult VulkanRebindAllocator::AllocateMemoryForImage(VkImage                  
         return VK_SUCCESS;
     }
 
-    // A join refused for overlap must not come back through reuse of the same allocation.
-    if (!overlap_rejected && FindVmaMemoryInfo(memory_alloc_info,
-                                               memory_offset,
-                                               capture_req,
-                                               replay_req,
-                                               requires_dedicated_allocation,
-                                               prefers_dedicated_allocation,
-                                               create_info,
-                                               vma_mem_info))
+    if (FindVmaMemoryInfo(memory_alloc_info,
+                          memory_offset,
+                          capture_req,
+                          replay_req,
+                          requires_dedicated_allocation,
+                          prefers_dedicated_allocation,
+                          create_info,
+                          footprint,
+                          resource_alloc_info.object_type,
+                          vma_mem_info))
     {
         memory_alloc_info.bound_ranges.push_back(
             { VK_HANDLE_TO_UINT64(image), memory_offset, footprint, *vma_mem_info, replay_req.size });
@@ -3174,6 +3168,8 @@ VkResult VulkanRebindAllocator::VmaAllocateMemory(MemoryAllocInfo&            me
                           requires_dedicated_allocation,
                           prefers_dedicated_allocation,
                           create_info,
+                          0,
+                          resource_alloc_info.object_type,
                           vma_mem_info))
     {
         return VK_SUCCESS;
@@ -3631,7 +3627,9 @@ bool VulkanRebindAllocator::FindVmaMemoryInfo(MemoryAllocInfo&               mem
                                               bool                           requires_dedicated_allocation,
                                               bool                           prefers_dedicated_allocation,
                                               const VmaAllocationCreateInfo& alc_create_info,
-                                              VmaMemoryInfo**                vma_mem_info)
+                                              VkDeviceSize                   footprint,
+                                              VkObjectType                   object_type,
+                                              VmaMemoryInfo**                vma_mem_info) const
 {
     if (requires_dedicated_allocation || prefers_dedicated_allocation)
     {
@@ -3640,11 +3638,33 @@ bool VulkanRebindAllocator::FindVmaMemoryInfo(MemoryAllocInfo&               mem
 
     for (auto& mem_info : memory_alloc_info.vma_mem_infos)
     {
-        if (mem_info->is_compatible(original_offset, capture_mem_req, replay_mem_req, alc_create_info))
+        if (!mem_info->is_compatible(original_offset, capture_mem_req, replay_mem_req, alc_create_info))
         {
-            *vma_mem_info = mem_info.get();
-            return true;
+            continue;
         }
+
+        // VMA can make a block dedicated on its own, so the memory may hold only the resource it was made for.
+        if (mem_info->allocation != VK_NULL_HANDLE)
+        {
+            VmaAllocationInfo2 allocation_info{};
+            vmaGetAllocationInfo2(allocator_, mem_info->allocation, &allocation_info);
+            if (allocation_info.dedicatedMemory == VK_TRUE)
+            {
+                continue;
+            }
+        }
+
+        // The resources still bound to the block may not be the ones it was created for.
+        const VkDeviceSize local = original_offset - mem_info->offset_from_original_device_memory;
+        if (footprint != 0 &&
+            OverlapsUnaliasedResource(
+                memory_alloc_info, mem_info.get(), original_offset, footprint, local, replay_mem_req.size, object_type))
+        {
+            continue;
+        }
+
+        *vma_mem_info = mem_info.get();
+        return true;
     }
     return false;
 }
@@ -4414,15 +4434,13 @@ VulkanRebindAllocator::AllocateMemoryForTensor(VkTensorARM                      
         return VK_SUCCESS;
     }
 
-    bool overlap_rejected = false;
     if (VmaMemoryInfo* aliased = FindAliasedMemoryInfo(memory_alloc_info,
                                                        memory_offset,
                                                        footprint,
                                                        replay_req,
                                                        requires_dedicated_allocation,
                                                        prefers_dedicated_allocation,
-                                                       resource_alloc_info.object_type,
-                                                       overlap_rejected))
+                                                       resource_alloc_info.object_type))
     {
         memory_alloc_info.bound_ranges.push_back(
             { VK_HANDLE_TO_UINT64(tensor), memory_offset, footprint, aliased, replay_req.size });
@@ -4430,15 +4448,16 @@ VulkanRebindAllocator::AllocateMemoryForTensor(VkTensorARM                      
         return VK_SUCCESS;
     }
 
-    // A join refused for overlap must not come back through reuse of the same allocation.
-    if (!overlap_rejected && FindVmaMemoryInfo(memory_alloc_info,
-                                               memory_offset,
-                                               capture_req,
-                                               replay_req,
-                                               requires_dedicated_allocation,
-                                               prefers_dedicated_allocation,
-                                               create_info,
-                                               vma_mem_info))
+    if (FindVmaMemoryInfo(memory_alloc_info,
+                          memory_offset,
+                          capture_req,
+                          replay_req,
+                          requires_dedicated_allocation,
+                          prefers_dedicated_allocation,
+                          create_info,
+                          footprint,
+                          resource_alloc_info.object_type,
+                          vma_mem_info))
     {
         memory_alloc_info.bound_ranges.push_back(
             { VK_HANDLE_TO_UINT64(tensor), memory_offset, footprint, *vma_mem_info, replay_req.size });
