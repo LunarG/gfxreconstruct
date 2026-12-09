@@ -316,7 +316,7 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_SECURITY_
     value->Owner   = wrapper->Owner;
 
     bytes_read += wrapper->PackedGroup.DecodeUInt8((buffer + bytes_read), (buffer_size - bytes_read));
-    wrapper->Group = unpack_sid_struct(wrapper->PackedOwner);
+    wrapper->Group = unpack_sid_struct(wrapper->PackedGroup);
     value->Group   = wrapper->Group;
 
     wrapper->Sacl = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_ACL>>();
