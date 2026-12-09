@@ -138,10 +138,14 @@ void TransferDumpingContext::BeforeCopyBuffer(Index                   index,
                                                          *dstBuffer,
                                                          device_info_,
                                                          options_.dump_resources_before,
-                                                         TransferCommandTypes::kCmdCopyBuffer);
+                                                         DumpResourceType::kCopyBuffer);
 
         auto* copy_buffer_params = static_cast<TransferParams::CopyBuffer*>(params.params.get());
-        copy_buffer_params->regions.assign(pRegions, pRegions + regionCount);
+        copy_buffer_params->regions.reserve(regionCount);
+        for (uint32_t i = 0; i < regionCount; ++i)
+        {
+            copy_buffer_params->regions.emplace_back(pRegions[i]);
+        }
 
         FinalizeBeforeWindow();
     }
@@ -183,7 +187,7 @@ void TransferDumpingContext::BeforeCopyBufferToImage(Index                    in
                                                          dstImageLayout,
                                                          device_info_,
                                                          options_.dump_resources_before,
-                                                         TransferCommandTypes::kCmdCopyBufferToImage);
+                                                         DumpResourceType::kCopyBufferToImage);
 
         auto* copy_buffer_to_image_params = static_cast<TransferParams::CopyBufferToImage*>(params.params.get());
         copy_buffer_to_image_params->regions.assign(pRegions, pRegions + regionCount);
@@ -235,7 +239,7 @@ void TransferDumpingContext::BeforeCopyImage(Index                  index,
                                                          dstImageLayout,
                                                          device_info_,
                                                          options_.dump_resources_before,
-                                                         TransferCommandTypes::kCmdCopyImage);
+                                                         DumpResourceType::kCopyImage);
 
         auto* copy_image_params = static_cast<TransferParams::CopyImage*>(params.params.get());
         copy_image_params->regions.assign(pRegions, pRegions + regionCount);
@@ -289,7 +293,7 @@ void TransferDumpingContext::BeforeCopyImageToBuffer(Index                    in
                                                          *dstBuffer,
                                                          device_info_,
                                                          options_.dump_resources_before,
-                                                         TransferCommandTypes::kCmdCopyImageToBuffer);
+                                                         DumpResourceType::kCopyImageToBuffer);
 
         auto* copy_image_to_buffer_params = static_cast<TransferParams::CopyImageToBuffer*>(params.params.get());
 
@@ -365,7 +369,7 @@ void TransferDumpingContext::BeforeBlitImage(Index                  index,
                                                          filter,
                                                          device_info_,
                                                          options_.dump_resources_before,
-                                                         TransferCommandTypes::kCmdBlitImage);
+                                                         DumpResourceType::kBlitImage);
 
         auto* blit_image_params = static_cast<TransferParams::BlitImage*>(params.params.get());
         blit_image_params->regions.assign(pRegions, pRegions + regionCount);
@@ -445,7 +449,7 @@ void TransferDumpingContext::BeforeBuildAccelerationStructures(
     }
 
     TransferParams& params = InsertNewTransferParams(
-        index, device_info_, options_.dump_resources_before, TransferCommandTypes::kCmdBuildAccelerationStructures);
+        index, device_info_, options_.dump_resources_before, DumpResourceType::kBuildAccelerationStructure);
 
     if (!options_.dump_resources_before)
     {
@@ -565,7 +569,7 @@ void TransferDumpingContext::BeforeCopyAccelerationStructure(
                                                      p_info_meta->decoded_value->mode,
                                                      device_info_,
                                                      options_.dump_resources_before,
-                                                     TransferCommandTypes::kCmdCopyAccelerationStructure);
+                                                     DumpResourceType::kCopyAccelerationStructure);
 
     if (!options_.dump_resources_before)
     {
@@ -716,7 +720,7 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
 
     TransferParams&                     cmd               = *entry->second;
     TransferParams::TransferParamsBase* base_transfer_cmd = cmd.params.get();
-    DumpedResourcesInfo&                dumped_resources  = base_transfer_cmd->dumped_resources;
+    DumpedResourceBase&                 dumped_command    = base_transfer_cmd->dumped_command;
 
     SecondaryIdentifiers secondary_indices;
     if (cmd.command_buffer_level == DumpResourcesCommandBufferLevel::kSecondary)
@@ -746,49 +750,34 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
     // --dump-resources-before the "after" window adds to what the "before" window created.
     if (first_window)
     {
-        dumped_resources.Reset();
-        dumped_resources.bcb_index          = bcb_index_;
-        dumped_resources.cmd_index          = cmd_index;
-        dumped_resources.qs_index           = qs_index_;
-        dumped_resources.execute_cmds_index = secondary_indices.execute_cmds_index;
+        dumped_command = DumpedResourceBase(dumped_resource_base, dumped_command.type);
     }
 
     VulkanDelegateDumpResourceContext res_info(instance_table_, device_table_, compressor_, is_before_window);
-    res_info.dumped_data = VulkanDelegateTransferCommandDumpedData();
-    auto& host_data      = std::get<VulkanDelegateTransferCommandDumpedData>(res_info.dumped_data);
+    res_info.dumped_resource = &dumped_command;
+    res_info.transfer_params = &cmd;
+    res_info.dumped_data     = VulkanDelegateTransferCommandDumpedData();
+    auto& host_data          = std::get<VulkanDelegateTransferCommandDumpedData>(res_info.dumped_data);
 
     // The window that has just executed ends with the command or, when is_before_window is true, right before it.
     // Either way the destination of the command holds what must be dumped, so it is read as it is.
-    switch (base_transfer_cmd->type)
+    switch (dumped_command.type)
     {
-        case kCmdCopyBuffer:
+        case DumpResourceType::kCopyBuffer:
         {
-            const auto* copy_buffer = static_cast<TransferParams::CopyBuffer*>(base_transfer_cmd);
-            if (first_window)
-            {
-                dumped_resources.dumped_transfer_command =
-                    std::make_unique<DumpedTransferCommand>(dumped_resource_base,
-                                                            DumpResourceType::kCopyBuffer,
-                                                            copy_buffer->src_buffer,
-                                                            copy_buffer->dst_buffer,
-                                                            copy_buffer->has_before_command);
-            }
+            auto* copy_buffer = static_cast<TransferParams::CopyBuffer*>(base_transfer_cmd);
 
-            DumpedTransferCommand& dumped_transfer_cmd = *dumped_resources.dumped_transfer_command;
-            auto&                  dumped_copy_buffer  = std::get<DumpedCopyBuffer>(
-                is_before_window ? dumped_transfer_cmd.dumped_resource_before : dumped_transfer_cmd.dumped_resource);
-
-            res_info.dumped_resource = &dumped_transfer_cmd;
-            host_data.dumped_data    = VulkanDelegateDumpedCopyBufferRegions();
+            host_data.dumped_data = VulkanDelegateDumpedCopyBufferRegions();
 
             auto& dumped_regions_host_data = std::get<VulkanDelegateDumpedCopyBufferRegions>(host_data.dumped_data);
-            for (const VkBufferCopy& region : copy_buffer->regions)
+            for (auto& region : copy_buffer->regions)
             {
-                dumped_copy_buffer.regions.emplace_back(region, copy_buffer->dst_buffer_handle, region.size);
+                DumpedBuffer& dumped_buffer = is_before_window ? region.dumped_buffer_before : region.dumped_buffer;
+                dumped_buffer               = DumpedBuffer(region.region.size);
 
                 const VkResult res = DumpDestinationBufferRegion(copy_buffer->dst_buffer_handle,
-                                                                 region.dstOffset,
-                                                                 region.size,
+                                                                 region.region.dstOffset,
+                                                                 region.region.size,
                                                                  dumped_regions_host_data.regions_data.emplace_back());
                 if (res != VK_SUCCESS)
                 {
@@ -800,9 +789,9 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
         }
         break;
 
-        case kCmdCopyBufferToImage:
+        case DumpResourceType::kCopyBufferToImage:
         {
-            const auto* copy_buffer_to_image      = static_cast<TransferParams::CopyBufferToImage*>(base_transfer_cmd);
+            auto* copy_buffer_to_image            = static_cast<TransferParams::CopyBufferToImage*>(base_transfer_cmd);
             const VulkanImageInfo* image_info     = &copy_buffer_to_image->dst_image.image_info;
             const ImageDumpResult  can_dump_image = CanDumpImage(instance_table_,
                                                                 device_info_->parent,
@@ -810,27 +799,12 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
                                                                 device_info_->property_feature_info,
                                                                 device_info_->version_extension_info);
 
-            if (first_window)
-            {
-                dumped_resources.dumped_transfer_command =
-                    std::make_unique<DumpedTransferCommand>(dumped_resource_base,
-                                                            DumpResourceType::kCopyBufferToImage,
-                                                            copy_buffer_to_image->src_buffer,
-                                                            copy_buffer_to_image->dst_image,
-                                                            image_info,
-                                                            can_dump_image,
-                                                            copy_buffer_to_image->has_before_command);
-            }
+            DumpedImage& dumped_image =
+                is_before_window ? copy_buffer_to_image->dumped_image_before : copy_buffer_to_image->dumped_image;
+            dumped_image = DumpedImage(image_info, can_dump_image);
 
-            DumpedTransferCommand& dumped_transfer_cmd         = *dumped_resources.dumped_transfer_command;
-            auto&                  dumped_copy_buffer_to_image = std::get<DumpedCopyBufferToImage>(
-                is_before_window ? dumped_transfer_cmd.dumped_resource_before : dumped_transfer_cmd.dumped_resource);
-            dumped_copy_buffer_to_image.regions = copy_buffer_to_image->regions;
-
-            res_info.dumped_resource = &dumped_transfer_cmd;
-
-            const VkResult res = DumpDestinationImage(
-                dumped_copy_buffer_to_image.dumped_image, copy_buffer_to_image->dst_image, can_dump_image, res_info);
+            const VkResult res =
+                DumpDestinationImage(dumped_image, copy_buffer_to_image->dst_image, can_dump_image, res_info);
             if (res != VK_SUCCESS)
             {
                 return res;
@@ -838,9 +812,9 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
         }
         break;
 
-        case kCmdCopyImage:
+        case DumpResourceType::kCopyImage:
         {
-            const auto*            copy_image     = static_cast<TransferParams::CopyImage*>(base_transfer_cmd);
+            auto*                  copy_image     = static_cast<TransferParams::CopyImage*>(base_transfer_cmd);
             const VulkanImageInfo* image_info     = &copy_image->dst_image.image_info;
             const ImageDumpResult  can_dump_image = CanDumpImage(instance_table_,
                                                                 device_info_->parent,
@@ -848,27 +822,10 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
                                                                 device_info_->property_feature_info,
                                                                 device_info_->version_extension_info);
 
-            if (first_window)
-            {
-                dumped_resources.dumped_transfer_command =
-                    std::make_unique<DumpedTransferCommand>(dumped_resource_base,
-                                                            DumpResourceType::kCopyImage,
-                                                            copy_image->src_image,
-                                                            copy_image->dst_image,
-                                                            image_info,
-                                                            can_dump_image,
-                                                            copy_image->has_before_command);
-            }
+            DumpedImage& dumped_image = is_before_window ? copy_image->dumped_image_before : copy_image->dumped_image;
+            dumped_image              = DumpedImage(image_info, can_dump_image);
 
-            DumpedTransferCommand& dumped_transfer_cmd = *dumped_resources.dumped_transfer_command;
-            auto&                  dumped_copy_image   = std::get<DumpedCopyImage>(
-                is_before_window ? dumped_transfer_cmd.dumped_resource_before : dumped_transfer_cmd.dumped_resource);
-            dumped_copy_image.regions = copy_image->regions;
-
-            res_info.dumped_resource = &dumped_transfer_cmd;
-
-            const VkResult res =
-                DumpDestinationImage(dumped_copy_image.dumped_image, copy_image->dst_image, can_dump_image, res_info);
+            const VkResult res = DumpDestinationImage(dumped_image, copy_image->dst_image, can_dump_image, res_info);
             if (res != VK_SUCCESS)
             {
                 return res;
@@ -876,31 +833,17 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
         }
         break;
 
-        case kCmdCopyImageToBuffer:
+        case DumpResourceType::kCopyImageToBuffer:
         {
-            const auto* copy_image_to_buffer = static_cast<TransferParams::CopyImageToBuffer*>(base_transfer_cmd);
-            if (first_window)
-            {
-                dumped_resources.dumped_transfer_command =
-                    std::make_unique<DumpedTransferCommand>(dumped_resource_base,
-                                                            DumpResourceType::kCopyImageToBuffer,
-                                                            copy_image_to_buffer->src_image,
-                                                            copy_image_to_buffer->dst_buffer,
-                                                            copy_image_to_buffer->has_before_command);
-            }
+            auto* copy_image_to_buffer = static_cast<TransferParams::CopyImageToBuffer*>(base_transfer_cmd);
 
-            DumpedTransferCommand& dumped_transfer_cmd         = *dumped_resources.dumped_transfer_command;
-            auto&                  dumped_copy_image_to_buffer = std::get<DumpedCopyImageToBuffer>(
-                is_before_window ? dumped_transfer_cmd.dumped_resource_before : dumped_transfer_cmd.dumped_resource);
-
-            res_info.dumped_resource = &dumped_transfer_cmd;
-            host_data.dumped_data    = VulkanDelegateDumpedCopyBufferRegions();
+            host_data.dumped_data = VulkanDelegateDumpedCopyBufferRegions();
 
             auto& dumped_regions_host_data = std::get<VulkanDelegateDumpedCopyBufferRegions>(host_data.dumped_data);
-            for (const auto& region : copy_image_to_buffer->regions)
+            for (auto& region : copy_image_to_buffer->regions)
             {
-                dumped_copy_image_to_buffer.regions.emplace_back(
-                    region.region, copy_image_to_buffer->dst_buffer_handle, region.size);
+                DumpedBuffer& dumped_buffer = is_before_window ? region.dumped_buffer_before : region.dumped_buffer;
+                dumped_buffer               = DumpedBuffer(region.size);
 
                 const VkResult res = DumpDestinationBufferRegion(copy_image_to_buffer->dst_buffer_handle,
                                                                  region.region.bufferOffset,
@@ -916,9 +859,9 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
         }
         break;
 
-        case kCmdBlitImage:
+        case DumpResourceType::kBlitImage:
         {
-            const auto*            blit_image     = static_cast<TransferParams::BlitImage*>(base_transfer_cmd);
+            auto*                  blit_image     = static_cast<TransferParams::BlitImage*>(base_transfer_cmd);
             const VulkanImageInfo* image_info     = &blit_image->dst_image.image_info;
             const ImageDumpResult  can_dump_image = CanDumpImage(instance_table_,
                                                                 device_info_->parent,
@@ -926,28 +869,10 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
                                                                 device_info_->property_feature_info,
                                                                 device_info_->version_extension_info);
 
-            if (first_window)
-            {
-                dumped_resources.dumped_transfer_command =
-                    std::make_unique<DumpedTransferCommand>(dumped_resource_base,
-                                                            DumpResourceType::kBlitImage,
-                                                            blit_image->src_image,
-                                                            blit_image->dst_image,
-                                                            image_info,
-                                                            can_dump_image,
-                                                            blit_image->filter,
-                                                            blit_image->has_before_command);
-            }
+            DumpedImage& dumped_image = is_before_window ? blit_image->dumped_image_before : blit_image->dumped_image;
+            dumped_image              = DumpedImage(image_info, can_dump_image);
 
-            DumpedTransferCommand& dumped_transfer_cmd = *dumped_resources.dumped_transfer_command;
-            auto&                  dumped_blit_image   = std::get<DumpedBlitImage>(
-                is_before_window ? dumped_transfer_cmd.dumped_resource_before : dumped_transfer_cmd.dumped_resource);
-            dumped_blit_image.regions = blit_image->regions;
-
-            res_info.dumped_resource = &dumped_transfer_cmd;
-
-            const VkResult res =
-                DumpDestinationImage(dumped_blit_image.dumped_image, blit_image->dst_image, can_dump_image, res_info);
+            const VkResult res = DumpDestinationImage(dumped_image, blit_image->dst_image, can_dump_image, res_info);
             if (res != VK_SUCCESS)
             {
                 return res;
@@ -955,7 +880,7 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
         }
         break;
 
-        case kCmdBuildAccelerationStructures:
+        case DumpResourceType::kBuildAccelerationStructure:
         {
             // What the destinations are built from at this point. The destinations themselves are serialized as the
             // window that has just executed left them.
@@ -963,27 +888,18 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
                 is_before_window ? cmd.before_params.get() : cmd.params.get());
             GFXRECON_ASSERT(build_as != nullptr);
 
-            if (first_window)
-            {
-                dumped_resources.dumped_transfer_command =
-                    std::make_unique<DumpedTransferCommand>(dumped_resource_base,
-                                                            DumpResourceType::kBuildAccelerationStructure,
-                                                            base_transfer_cmd->has_before_command);
-            }
-
-            DumpedTransferCommand& dumped_transfer_cmd = *dumped_resources.dumped_transfer_command;
-            auto&                  dumped_build_as     = std::get<DumpedBuildAccelerationStructure>(
-                is_before_window ? dumped_transfer_cmd.dumped_resource_before : dumped_transfer_cmd.dumped_resource);
-
-            res_info.dumped_resource = &dumped_transfer_cmd;
-            host_data.dumped_data    = VulkanDelegateDumpedBuildAccelerationStructures();
+            host_data.dumped_data = VulkanDelegateDumpedBuildAccelerationStructures();
 
             auto& host_dumped_build_infos =
                 std::get<VulkanDelegateDumpedBuildAccelerationStructures>(host_data.dumped_data);
 
-            dumped_build_as.dumped_build_infos.reserve(build_as->build_infos.size());
-            for (auto& build_info : build_as->build_infos)
+            // One entry for each build info, also for the ones that nothing is dumped for
+            host_dumped_build_infos.data.resize(build_as->build_infos.size());
+            for (size_t i = 0; i < build_as->build_infos.size(); ++i)
             {
+                auto& build_info = build_as->build_infos[i];
+                build_info.vk_objects.dumped_as.reset();
+
                 // A destination that had not been built before the command: there is nothing to dump before it
                 if (build_info.vk_objects.as_context == nullptr)
                 {
@@ -991,16 +907,11 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
                     continue;
                 }
 
-                auto& new_dumped_build_info = dumped_build_as.dumped_build_infos.emplace_back(
-                    build_info.src_as,
-                    build_info.dst_as,
-                    build_info.mode,
-                    build_info.vk_objects.as_info,
-                    options_.dump_resources_dump_build_AS_input_buffers);
-                auto& new_host_data_build_info = host_dumped_build_infos.data.emplace_back();
+                auto& dumped_as = build_info.vk_objects.dumped_as.emplace(
+                    build_info.vk_objects.as_info, options_.dump_resources_dump_build_AS_input_buffers);
 
-                const VkResult res = DumpAccelerationStructure(new_dumped_build_info.dumped_as,
-                                                               new_host_data_build_info,
+                const VkResult res = DumpAccelerationStructure(dumped_as,
+                                                               host_dumped_build_infos.data[i],
                                                                build_info.vk_objects.as_context.get(),
                                                                acceleration_structures_context_,
                                                                device_info_,
@@ -1020,28 +931,15 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
         }
         break;
 
-        case kCmdCopyAccelerationStructure:
+        case DumpResourceType::kCopyAccelerationStructure:
         {
-            const auto* copy_as_info = static_cast<TransferParams::CopyAccelerationStructure*>(base_transfer_cmd);
-
             // What the destination is built from at this point. The destination itself is serialized as the window
             // that has just executed left it.
             auto* copy_as = static_cast<TransferParams::CopyAccelerationStructure*>(
                 is_before_window ? cmd.before_params.get() : cmd.params.get());
             GFXRECON_ASSERT(copy_as != nullptr);
 
-            if (first_window)
-            {
-                dumped_resources.dumped_transfer_command =
-                    std::make_unique<DumpedTransferCommand>(dumped_resource_base,
-                                                            DumpResourceType::kCopyAccelerationStructure,
-                                                            copy_as_info->src_as,
-                                                            copy_as_info->dst_as,
-                                                            copy_as_info->mode,
-                                                            copy_as_info->vk_objects.as_info,
-                                                            options_.dump_resources_dump_build_AS_input_buffers,
-                                                            copy_as_info->has_before_command);
-            }
+            copy_as->vk_objects.dumped_as.reset();
 
             // A destination that had not been built or copied to before the command: there is nothing to dump
             // before it. What the command leaves in it is dumped by the next window.
@@ -1051,17 +949,15 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
                 break;
             }
 
-            DumpedTransferCommand& dumped_transfer_cmd = *dumped_resources.dumped_transfer_command;
-            auto&                  dumped_copy_as      = std::get<DumpedCopyAccelerationStructure>(
-                is_before_window ? dumped_transfer_cmd.dumped_resource_before : dumped_transfer_cmd.dumped_resource);
-
-            res_info.dumped_resource = &dumped_transfer_cmd;
-            host_data.dumped_data    = VulkanDelegateDumpedCopyAccelerationStructure();
+            host_data.dumped_data = VulkanDelegateDumpedCopyAccelerationStructure();
 
             auto& host_dumped_copy_info =
                 std::get<VulkanDelegateDumpedCopyAccelerationStructure>(host_data.dumped_data);
 
-            const VkResult res = DumpAccelerationStructure(dumped_copy_as.dumped_copy_info.dumped_as,
+            auto& dumped_as = copy_as->vk_objects.dumped_as.emplace(
+                copy_as->vk_objects.as_info, options_.dump_resources_dump_build_AS_input_buffers);
+
+            const VkResult res = DumpAccelerationStructure(dumped_as,
                                                            host_dumped_copy_info.data,
                                                            copy_as->vk_objects.as_context.get(),
                                                            acceleration_structures_context_,
@@ -1103,18 +999,8 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
 
 void TransferDumpingContext::ResetDumpedResources()
 {
-    for (auto& [cmd_index, cmd] : transfer_params_)
-    {
-        if (cmd->params)
-        {
-            cmd->params->dumped_resources.Reset();
-        }
-
-        if (cmd->before_params)
-        {
-            cmd->before_params->dumped_resources.Reset();
-        }
-    }
+    // Nothing to forget. What is dumped for a transfer command is stored with its parameters, and DumpSlot starts
+    // each piece of it clean right before dumping into it.
 }
 
 void TransferDumpingContext::PrepareSecondary(DumpingContextBase& secondary_owner)
@@ -1245,7 +1131,7 @@ VkResult StateSetupTransferDumpingContext::HandleInitBufferCommand(
         auto [new_entry, success] = transfer_params_.emplace(
             std::piecewise_construct,
             std::forward_as_tuple(cmd_index),
-            std::forward_as_tuple(buffer_id, data, data_size, device_info_, TransferCommandTypes::kCmdInitBuffer));
+            std::forward_as_tuple(buffer_id, data, data_size, device_info_, DumpResourceType::kInitBufferMetaCommand));
         GFXRECON_ASSERT(success);
     }
 
@@ -1268,7 +1154,7 @@ VkResult StateSetupTransferDumpingContext::HandleInitImageCommand(Index         
     GFXRECON_ASSERT(cmd_index);
     const auto previous_entry = transfer_params_.find(cmd_index - 1);
     if (previous_entry != transfer_params_.end() &&
-        previous_entry->second.params->type == TransferCommandTypes::kCmdInitImage)
+        previous_entry->second.params->dumped_command.type == DumpResourceType::kInitImageMetaCommand)
     {
         const auto* previous_init_image =
             static_cast<const TransferParams::InitImageMetaCommand*>(previous_entry->second.params.get());
@@ -1290,7 +1176,7 @@ VkResult StateSetupTransferDumpingContext::HandleInitImageCommand(Index         
     auto [new_entry, success] = transfer_params_.emplace(
         std::piecewise_construct,
         std::forward_as_tuple(cmd_index),
-        std::forward_as_tuple(*img_info, aspect, layout, device_info_, TransferCommandTypes::kCmdInitImage));
+        std::forward_as_tuple(*img_info, aspect, layout, device_info_, DumpResourceType::kInitImageMetaCommand));
     GFXRECON_ASSERT(success);
 
     return VK_SUCCESS;
@@ -1321,7 +1207,7 @@ VkResult StateSetupTransferDumpingContext::HandleBuildAccelerationStructures(
     auto [new_entry, success] = transfer_params_.emplace(
         std::piecewise_construct,
         std::forward_as_tuple(cmd_index),
-        std::forward_as_tuple(device_info_, false, TransferCommandTypes::kCmdBuildAccelerationStructures));
+        std::forward_as_tuple(device_info_, false, DumpResourceType::kBuildAccelerationStructure));
     GFXRECON_ASSERT(success);
 
     auto* build_params = static_cast<TransferParams::BuildAccelerationStructure*>(new_entry->second.params.get());
@@ -1385,27 +1271,23 @@ VkResult StateSetupTransferDumpingContext::Dump()
                                                       UNDEFINED_INDEX,
                                                       UNDEFINED_INDEX);
 
+        // Only the type of the command, known since it was noted, is kept
+        DumpedResourceBase& dumped_command = base_transfer_cmd->dumped_command;
+        dumped_command                     = DumpedResourceBase(dumped_resource_base, dumped_command.type);
+
         VulkanDelegateDumpResourceContext res_info(instance_table_, device_table_, compressor_);
-        res_info.dumped_data = VulkanDelegateTransferCommandDumpedData();
-        auto& host_data      = std::get<VulkanDelegateTransferCommandDumpedData>(res_info.dumped_data);
+        res_info.dumped_resource = &dumped_command;
+        res_info.transfer_params = &cmd;
+        res_info.dumped_data     = VulkanDelegateTransferCommandDumpedData();
+        auto& host_data          = std::get<VulkanDelegateTransferCommandDumpedData>(res_info.dumped_data);
 
-        base_transfer_cmd->dumped_resources.bcb_index = bcb_index;
-        base_transfer_cmd->dumped_resources.cmd_index = cmd_index;
-        base_transfer_cmd->dumped_resources.qs_index  = qs_index;
-
-        switch (base_transfer_cmd->type)
+        switch (dumped_command.type)
         {
-            case TransferCommandTypes::kCmdInitBuffer:
+            case DumpResourceType::kInitBufferMetaCommand:
             {
-                auto* init_buffer             = static_cast<TransferParams::InitBufferMetaCommand*>(base_transfer_cmd);
-                auto& new_dumped_transfer_cmd = init_buffer->dumped_resources.dumped_transfer_command =
-                    std::make_unique<DumpedTransferCommand>(dumped_resource_base,
-                                                            DumpResourceType::kInitBufferMetaCommand,
-                                                            init_buffer->dst_buffer,
-                                                            init_buffer->data.size());
+                auto* init_buffer = static_cast<TransferParams::InitBufferMetaCommand*>(base_transfer_cmd);
 
-                res_info.dumped_resource = new_dumped_transfer_cmd.get();
-                host_data.dumped_data    = VulkanDelegateBufferDumpedData();
+                host_data.dumped_data = VulkanDelegateBufferDumpedData();
 
                 auto& dumped_host_data = std::get<VulkanDelegateBufferDumpedData>(host_data.dumped_data);
                 dumped_host_data.data  = init_buffer->data;
@@ -1413,32 +1295,20 @@ VkResult StateSetupTransferDumpingContext::Dump()
             }
             break;
 
-            case TransferCommandTypes::kCmdInitImage:
+            case DumpResourceType::kInitImageMetaCommand:
             {
                 auto* init_image = static_cast<TransferParams::InitImageMetaCommand*>(base_transfer_cmd);
 
-                // The image itself is read, in the layout the command left it in
-                const VulkanImageInfo* image_info = &init_image->dst_image.image_info;
-
-                auto& new_dumped_transfer_cmd = init_image->dumped_resources.dumped_transfer_command =
-                    std::make_unique<DumpedTransferCommand>(dumped_resource_base,
-                                                            DumpResourceType::kInitImageMetaCommand,
-                                                            init_image->dst_image,
-                                                            image_info);
-
-                res_info.dumped_resource = new_dumped_transfer_cmd.get();
-                host_data.dumped_data    = VulkanDelegateImageDumpedData();
+                host_data.dumped_data = VulkanDelegateImageDumpedData();
 
                 // Images initialized in the state setup block should be dumpable, otherwise it wouldn't have been
                 // possible to be dumped in the capture file in the first place.
                 GFXRECON_ASSERT(CanDumpImage(instance_table_,
                                              device_info_->parent,
-                                             image_info,
+                                             &init_image->dst_image.image_info,
                                              device_info_->property_feature_info,
                                              device_info_->version_extension_info) == ImageDumpResult::kCanDump);
 
-                auto& new_dumped_init_image =
-                    std::get<DumpedInitImageMetaCommand>(new_dumped_transfer_cmd->dumped_resource);
                 auto& dumped_image_host_data = std::get<VulkanDelegateImageDumpedData>(host_data.dumped_data);
 
                 const ImageSubresourceRanges subresource_range = {
@@ -1451,7 +1321,7 @@ VkResult StateSetupTransferDumpingContext::Dump()
                     options_.dump_resources_dump_all_image_subresources ? REMAINING_Z_INDICES : 1
                 };
 
-                VkResult res = DumpImage(new_dumped_init_image.dumped_image,
+                VkResult res = DumpImage(init_image->dumped_image,
                                          init_image->dst_image.layout,
                                          options_.dump_resources_scale,
                                          options_.dump_resources_dump_raw_images,
@@ -1471,34 +1341,26 @@ VkResult StateSetupTransferDumpingContext::Dump()
             }
             break;
 
-            case TransferCommandTypes::kCmdBuildAccelerationStructures:
+            case DumpResourceType::kBuildAccelerationStructure:
             {
                 auto* build_as = static_cast<TransferParams::BuildAccelerationStructure*>(base_transfer_cmd);
-                auto& new_dumped_transfer_cmd = build_as->dumped_resources.dumped_transfer_command =
-                    std::make_unique<DumpedTransferCommand>(
-                        dumped_resource_base, DumpResourceType::kBuildAccelerationStructure, false);
-                auto& new_dumped_build_as =
-                    std::get<DumpedBuildAccelerationStructure>(new_dumped_transfer_cmd->dumped_resource);
 
-                res_info.dumped_resource = new_dumped_transfer_cmd.get();
-                host_data.dumped_data    = VulkanDelegateDumpedBuildAccelerationStructures();
+                host_data.dumped_data = VulkanDelegateDumpedBuildAccelerationStructures();
 
                 auto& host_dumped_build_infos =
                     std::get<VulkanDelegateDumpedBuildAccelerationStructures>(host_data.dumped_data);
 
-                for (auto& build_info : build_as->build_infos)
+                // One entry for each build info
+                host_dumped_build_infos.data.resize(build_as->build_infos.size());
+                for (size_t i = 0; i < build_as->build_infos.size(); ++i)
                 {
-                    auto& new_dumped_build_info = new_dumped_build_as.dumped_build_infos.emplace_back(
-                        build_info.src_as,
-                        build_info.dst_as,
-                        build_info.mode,
-                        build_info.vk_objects.as_info,
-                        options_.dump_resources_dump_build_AS_input_buffers);
-                    auto& new_host_data_build_info = host_dumped_build_infos.data.emplace_back();
+                    auto& build_info = build_as->build_infos[i];
+                    auto& dumped_as  = build_info.vk_objects.dumped_as.emplace(
+                        build_info.vk_objects.as_info, options_.dump_resources_dump_build_AS_input_buffers);
 
                     // Serializes the acceleration structure the context refers to, which is the original
-                    VkResult res = DumpAccelerationStructure(new_dumped_build_info.dumped_as,
-                                                             new_host_data_build_info,
+                    VkResult res = DumpAccelerationStructure(dumped_as,
+                                                             host_dumped_build_infos.data[i],
                                                              build_info.vk_objects.as_context.get(),
                                                              acceleration_structures_context_,
                                                              device_info_,
