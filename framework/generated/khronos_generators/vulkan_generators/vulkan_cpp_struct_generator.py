@@ -149,7 +149,6 @@ class VulkanCppStructGenerator(VulkanBaseGenerator):
             'VkBindSparseInfo',
             'VkClearColorValue',
             'VkDescriptorImageInfo',
-            'VkDescriptorUpdateTemplateCreateInfoKHR',
             'VkDescriptorUpdateTemplateEntry',
             'VkInstanceCreateInfo',
             'VkMemoryAllocateFlagsInfo',
@@ -194,6 +193,12 @@ class VulkanCppStructGenerator(VulkanBaseGenerator):
         VulkanBaseGenerator.beginFile(self, genOpts)
         self.is_header = genOpts.is_header
         self.newline()
+
+    # Method override
+    def endFile(self):
+        # Consistency check: a registry update (a promotion or rename) can make a listed name an alias, which matches nothing
+        self.reject_struct_aliases(self.trackedStructs + self.overrideStructs + self.CUSTOM_GENERATE_STRUCT)
+        VulkanBaseGenerator.endFile(self)
 
     def is_union(self, value):
         if value not in self.registry.typedict:
