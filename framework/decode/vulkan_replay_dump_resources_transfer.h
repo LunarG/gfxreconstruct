@@ -38,6 +38,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -187,40 +188,27 @@ class TransferDumpingContext : public DumpingContextBase
                               Index               execute_cmd_index,
                               Index               command_buffer_execute_index) override;
 
-    enum TransferCommandTypes
-    {
-        kCmdInitBuffer,
-        kCmdInitImage,
-        kCmdCopyBuffer,
-        kCmdCopyBufferToImage,
-        kCmdCopyImage,
-        kCmdCopyImageToBuffer,
-        kCmdBlitImage,
-        kCmdBuildAccelerationStructures,
-        kCmdCopyAccelerationStructure
-    };
-
-    static const char* TransferCommandTypeToStr(TransferCommandTypes type)
+    static const char* TransferCommandTypeToStr(DumpResourceType type)
     {
         switch (type)
         {
-            case kCmdInitBuffer:
+            case DumpResourceType::kInitBufferMetaCommand:
                 return "InitBufferMetaCommand";
-            case kCmdInitImage:
+            case DumpResourceType::kInitImageMetaCommand:
                 return "InitImageMetaCommand";
-            case kCmdCopyBuffer:
+            case DumpResourceType::kCopyBuffer:
                 return "vkCmdCopyBuffer";
-            case kCmdCopyBufferToImage:
+            case DumpResourceType::kCopyBufferToImage:
                 return "vkCmdCopyBufferToImage";
-            case kCmdCopyImage:
+            case DumpResourceType::kCopyImage:
                 return "vkCmdCopyImage";
-            case kCmdCopyImageToBuffer:
+            case DumpResourceType::kCopyImageToBuffer:
                 return "vkCmdCopyImageToBuffer";
-            case kCmdBlitImage:
+            case DumpResourceType::kBlitImage:
                 return "vkCmdBlitImage";
-            case kCmdBuildAccelerationStructures:
+            case DumpResourceType::kBuildAccelerationStructure:
                 return "vkCmdBuildAccelerationStructures";
-            case kCmdCopyAccelerationStructure:
+            case DumpResourceType::kCopyAccelerationStructure:
                 return "vkCmdCopyAccelerationStructure";
 
             default:
@@ -234,16 +222,15 @@ class TransferDumpingContext : public DumpingContextBase
     {
         struct TransferParamsBase
         {
-            TransferParamsBase(TransferCommandTypes t, bool hb, const VulkanDeviceInfo* pdi) :
-                type(t), parent_device_info_(pdi), has_before_command(hb)
+            TransferParamsBase(DumpResourceType t, bool hb, const VulkanDeviceInfo* pdi) :
+                parent_device_info_(pdi), has_before_command(hb), dumped_command(DumpedResourceBase(), t)
             {}
 
             virtual ~TransferParamsBase() {}
 
             const VulkanDeviceInfo* parent_device_info_;
-            TransferCommandTypes    type;
             bool                    has_before_command;
-            DumpedResourcesInfo     dumped_resources;
+            DumpedResourceBase      dumped_command;
         };
 
         // kInitBufferCommand
@@ -251,18 +238,21 @@ class TransferDumpingContext : public DumpingContextBase
         {
             InitBufferMetaCommand() = delete;
 
-            InitBufferMetaCommand(TransferCommandTypes    t,
+            InitBufferMetaCommand(DumpResourceType        t,
                                   bool                    hb,
                                   const VulkanDeviceInfo* pdi,
                                   format::HandleId        b,
                                   const uint8_t*          d_p,
                                   uint64_t                size) :
                 TransferParamsBase(t, hb, pdi),
-                dst_buffer(b), data(d_p, d_p + size)
+                dst_buffer(b), data(d_p, d_p + size), dumped_buffer(size)
             {}
 
             format::HandleId dst_buffer;
             DumpedHostData   data;
+
+            // The file the data was dumped to
+            DumpedBuffer dumped_buffer;
         };
 
         // kInitImageCommand
@@ -270,20 +260,23 @@ class TransferDumpingContext : public DumpingContextBase
         {
             InitImageMetaCommand() = delete;
 
-            InitImageMetaCommand(TransferCommandTypes    t,
+            InitImageMetaCommand(DumpResourceType        t,
                                  bool                    hb,
                                  const VulkanDeviceInfo* pdi,
                                  const VulkanImageInfo&  ii,
                                  VkImageAspectFlagBits   a,
                                  VkImageLayout           l) :
                 TransferParamsBase(t, hb, pdi),
-                dst_image(ii, l), aspect(a)
+                dst_image(ii, l), aspect(a), dumped_image(&dst_image.image_info, ImageDumpResult::kCanDump)
             {}
 
             // The image as it was when the command was replayed, and the layout the command left it in. The image
             // itself is read at the end of the state setup section.
             TransferedImageInfo   dst_image;
             VkImageAspectFlagBits aspect;
+
+            // The files the image was dumped to. It refers to dst_image.
+            DumpedImage dumped_image;
         };
 
         // CmdCopyBuffer
@@ -291,7 +284,7 @@ class TransferDumpingContext : public DumpingContextBase
         {
             CopyBuffer() = delete;
 
-            CopyBuffer(TransferCommandTypes    t,
+            CopyBuffer(DumpResourceType        t,
                        bool                    hb,
                        const VulkanDeviceInfo* pdi,
                        format::HandleId        s,
@@ -300,13 +293,27 @@ class TransferDumpingContext : public DumpingContextBase
                 src_buffer(s), dst_buffer(d.capture_id), dst_buffer_handle(d.handle)
             {}
 
+            struct CopiedRegion
+            {
+                CopiedRegion() = delete;
+                explicit CopiedRegion(const VkBufferCopy& r) : region(r) {}
+
+                VkBufferCopy region;
+
+                // The file this region of the destination was dumped to, once the window of the command has executed
+                DumpedBuffer dumped_buffer;
+
+                // The same for the window that ends right before the command. Used only with --dump-resources-before.
+                DumpedBuffer dumped_buffer_before;
+            };
+
             format::HandleId src_buffer;
             format::HandleId dst_buffer;
 
             // The destination. Each region of it is read once the window of the command has executed.
             VkBuffer dst_buffer_handle;
 
-            std::vector<VkBufferCopy> regions;
+            std::vector<CopiedRegion> regions;
         };
 
         // CmdCopyBufferToImage
@@ -314,7 +321,7 @@ class TransferDumpingContext : public DumpingContextBase
         {
             CopyBufferToImage() = delete;
 
-            CopyBufferToImage(TransferCommandTypes    t,
+            CopyBufferToImage(DumpResourceType        t,
                               bool                    hb,
                               const VulkanDeviceInfo* pdi,
                               format::HandleId        sb,
@@ -331,6 +338,13 @@ class TransferDumpingContext : public DumpingContextBase
             TransferedImageInfo dst_image;
 
             std::vector<VkBufferImageCopy> regions;
+
+            // The files the destination was dumped to once the window of the command has executed. It refers to
+            // dst_image.
+            DumpedImage dumped_image{};
+
+            // The same for the window that ends right before the command. Used only with --dump-resources-before.
+            DumpedImage dumped_image_before{};
         };
 
         // CmdCopyImage
@@ -338,7 +352,7 @@ class TransferDumpingContext : public DumpingContextBase
         {
             CopyImage() = delete;
 
-            CopyImage(TransferCommandTypes    t,
+            CopyImage(DumpResourceType        t,
                       bool                    hb,
                       const VulkanDeviceInfo* pdi,
                       const VulkanImageInfo&  si,
@@ -356,6 +370,13 @@ class TransferDumpingContext : public DumpingContextBase
             TransferedImageInfo dst_image;
 
             std::vector<VkImageCopy> regions;
+
+            // The files the destination was dumped to once the window of the command has executed. It refers to
+            // dst_image.
+            DumpedImage dumped_image{};
+
+            // The same for the window that ends right before the command. Used only with --dump-resources-before.
+            DumpedImage dumped_image_before{};
         };
 
         // CmdCopyImageToBuffer
@@ -363,7 +384,7 @@ class TransferDumpingContext : public DumpingContextBase
         {
             CopyImageToBuffer() = delete;
 
-            CopyImageToBuffer(TransferCommandTypes    t,
+            CopyImageToBuffer(DumpResourceType        t,
                               bool                    hb,
                               const VulkanDeviceInfo* pdi,
                               const VulkanImageInfo&  si,
@@ -382,6 +403,12 @@ class TransferDumpingContext : public DumpingContextBase
 
                 // How many bytes of the destination buffer the region covers, starting at region.bufferOffset
                 VkDeviceSize size;
+
+                // The file these bytes of the destination were dumped to, once the window of the command has executed
+                DumpedBuffer dumped_buffer;
+
+                // The same for the window that ends right before the command. Used only with --dump-resources-before.
+                DumpedBuffer dumped_buffer_before;
             };
 
             TransferedImageInfo src_image;
@@ -398,7 +425,7 @@ class TransferDumpingContext : public DumpingContextBase
         {
             BlitImage() = delete;
 
-            BlitImage(TransferCommandTypes    t,
+            BlitImage(DumpResourceType        t,
                       bool                    hb,
                       const VulkanDeviceInfo* pdi,
                       const VulkanImageInfo&  si,
@@ -419,6 +446,13 @@ class TransferDumpingContext : public DumpingContextBase
             VkFilter filter;
 
             std::vector<VkImageBlit> regions;
+
+            // The files the destination was dumped to once the window of the command has executed. It refers to
+            // dst_image.
+            DumpedImage dumped_image{};
+
+            // The same for the window that ends right before the command. Used only with --dump-resources-before.
+            DumpedImage dumped_image_before{};
         };
 
         // The destination of an acceleration structure command and what it is dumped with. Despite the name, kept from
@@ -442,12 +476,16 @@ class TransferDumpingContext : public DumpingContextBase
             // contexts (DumpResourcesAccelerationStructuresContext), kept alive from here after the next build or
             // copy replaces it there. Null when there is nothing to dump.
             std::shared_ptr<AccelerationStructureDumpResourcesContext> as_context;
+
+            // The files the acceleration structure, and what it is built from, were dumped to. Empty until it is
+            // dumped, and when there is nothing to dump.
+            std::optional<DumpedAccelerationStructure> dumped_as;
         };
 
         // CmdBuildAccelerationStructuresKHR
         struct BuildAccelerationStructure : TransferParamsBase
         {
-            BuildAccelerationStructure(TransferCommandTypes t, bool hb, const VulkanDeviceInfo* pdi) :
+            BuildAccelerationStructure(DumpResourceType t, bool hb, const VulkanDeviceInfo* pdi) :
                 TransferParamsBase(t, hb, pdi)
             {}
 
@@ -477,7 +515,7 @@ class TransferDumpingContext : public DumpingContextBase
         {
             CopyAccelerationStructure() = delete;
 
-            CopyAccelerationStructure(TransferCommandTypes                      t,
+            CopyAccelerationStructure(DumpResourceType                          t,
                                       bool                                      hb,
                                       const VulkanDeviceInfo*                   pdi,
                                       format::HandleId                          s,
@@ -497,14 +535,11 @@ class TransferDumpingContext : public DumpingContextBase
         TransferParams() = delete;
 
         // kInitBufferCommand
-        TransferParams(format::HandleId        b,
-                       const uint8_t*          d_p,
-                       uint64_t                size,
-                       const VulkanDeviceInfo* pdi,
-                       TransferCommandTypes    t) :
+        TransferParams(
+            format::HandleId b, const uint8_t* d_p, uint64_t size, const VulkanDeviceInfo* pdi, DumpResourceType t) :
             params(std::make_unique<InitBufferMetaCommand>(t, false, pdi, b, d_p, size))
         {
-            GFXRECON_ASSERT(t == TransferCommandTypes::kCmdInitBuffer);
+            GFXRECON_ASSERT(t == DumpResourceType::kInitBufferMetaCommand);
         }
 
         // kInitImageCommand
@@ -512,21 +547,18 @@ class TransferDumpingContext : public DumpingContextBase
                        VkImageAspectFlagBits   a,
                        VkImageLayout           il,
                        const VulkanDeviceInfo* pdi,
-                       TransferCommandTypes    t) :
+                       DumpResourceType        t) :
             params(std::make_unique<InitImageMetaCommand>(t, false, pdi, img_info, a, il))
         {
-            GFXRECON_ASSERT(t == TransferCommandTypes::kCmdInitImage);
+            GFXRECON_ASSERT(t == DumpResourceType::kInitImageMetaCommand);
         }
 
         // CmdCopyBuffer
-        TransferParams(format::HandleId        s,
-                       const VulkanBufferInfo& d,
-                       const VulkanDeviceInfo* pdi,
-                       bool                    bc,
-                       TransferCommandTypes    t) :
+        TransferParams(
+            format::HandleId s, const VulkanBufferInfo& d, const VulkanDeviceInfo* pdi, bool bc, DumpResourceType t) :
             params(std::make_unique<CopyBuffer>(t, bc, pdi, s, d))
         {
-            GFXRECON_ASSERT(t == TransferCommandTypes::kCmdCopyBuffer);
+            GFXRECON_ASSERT(t == DumpResourceType::kCopyBuffer);
         }
 
         // CmdCopyBufferToImage
@@ -535,10 +567,10 @@ class TransferDumpingContext : public DumpingContextBase
                        VkImageLayout           dil,
                        const VulkanDeviceInfo* pdi,
                        bool                    bc,
-                       TransferCommandTypes    t) :
+                       DumpResourceType        t) :
             params(std::make_unique<CopyBufferToImage>(t, bc, pdi, sb, dil, ii))
         {
-            GFXRECON_ASSERT(t == TransferCommandTypes::kCmdCopyBufferToImage);
+            GFXRECON_ASSERT(t == DumpResourceType::kCopyBufferToImage);
         }
 
         // CmdCopyImage
@@ -548,10 +580,10 @@ class TransferDumpingContext : public DumpingContextBase
                        VkImageLayout           dl,
                        const VulkanDeviceInfo* pdi,
                        bool                    bc,
-                       TransferCommandTypes    t) :
+                       DumpResourceType        t) :
             params(std::make_unique<CopyImage>(t, bc, pdi, si, sl, di, dl))
         {
-            GFXRECON_ASSERT(t == TransferCommandTypes::kCmdCopyImage);
+            GFXRECON_ASSERT(t == DumpResourceType::kCopyImage);
         }
 
         // CmdCopyImageToBuffer
@@ -560,10 +592,10 @@ class TransferDumpingContext : public DumpingContextBase
                        const VulkanBufferInfo& d,
                        const VulkanDeviceInfo* pdi,
                        bool                    bc,
-                       TransferCommandTypes    t) :
+                       DumpResourceType        t) :
             params(std::make_unique<CopyImageToBuffer>(t, bc, pdi, si, sl, d))
         {
-            GFXRECON_ASSERT(t == TransferCommandTypes::kCmdCopyImageToBuffer);
+            GFXRECON_ASSERT(t == DumpResourceType::kCopyImageToBuffer);
         }
 
         // CmdBlitImage
@@ -574,17 +606,17 @@ class TransferDumpingContext : public DumpingContextBase
                        VkFilter                f,
                        const VulkanDeviceInfo* pdi,
                        bool                    bc,
-                       TransferCommandTypes    t) :
+                       DumpResourceType        t) :
             params(std::make_unique<BlitImage>(t, bc, pdi, si, sl, di, dl, f))
         {
-            GFXRECON_ASSERT(t == TransferCommandTypes::kCmdBlitImage);
+            GFXRECON_ASSERT(t == DumpResourceType::kBlitImage);
         }
 
         // CmdBuildAccelerationStructuresKHR
-        TransferParams(const VulkanDeviceInfo* pdi, bool bc, TransferCommandTypes t) :
+        TransferParams(const VulkanDeviceInfo* pdi, bool bc, DumpResourceType t) :
             params(std::make_unique<BuildAccelerationStructure>(t, bc, pdi))
         {
-            GFXRECON_ASSERT(t == TransferCommandTypes::kCmdBuildAccelerationStructures);
+            GFXRECON_ASSERT(t == DumpResourceType::kBuildAccelerationStructure);
 
             if (bc)
             {
@@ -598,10 +630,10 @@ class TransferDumpingContext : public DumpingContextBase
                        VkCopyAccelerationStructureModeKHR        m,
                        const VulkanDeviceInfo*                   pdi,
                        bool                                      bc,
-                       TransferCommandTypes                      t) :
+                       DumpResourceType                          t) :
             params(std::make_unique<CopyAccelerationStructure>(t, bc, pdi, s, d, m))
         {
-            GFXRECON_ASSERT(t == TransferCommandTypes::kCmdCopyAccelerationStructure);
+            GFXRECON_ASSERT(t == DumpResourceType::kCopyAccelerationStructure);
 
             if (bc)
             {
@@ -694,8 +726,7 @@ class TransferDumpingContext : public DumpingContextBase
 class StateSetupTransferDumpingContext
 {
   public:
-    using TransferParams       = TransferDumpingContext::TransferParams;
-    using TransferCommandTypes = TransferDumpingContext::TransferCommandTypes;
+    using TransferParams = TransferDumpingContext::TransferParams;
 
     StateSetupTransferDumpingContext(const CommandIndices*                             transfer_indices,
                                      CommonObjectInfoTable&                            object_info_table,
