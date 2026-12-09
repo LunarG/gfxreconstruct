@@ -5766,13 +5766,12 @@ void VulkanReplayConsumer::Process_vkWaitForPresent2KHR(
         GFXRECON_LOG_DEBUG("Skip vkWaitForPresent2KHR for offscreen.");
         return;
     }
-    VkDevice in_device = MapHandle<VulkanDeviceInfo>(args.device, &CommonObjectInfoTable::GetVkDeviceInfo);
-    VkSwapchainKHR in_swapchain = MapHandle<VulkanSwapchainKHRInfo>(args.swapchain, &CommonObjectInfoTable::GetVkSwapchainKHRInfo);
-    if (GetObjectInfoTable().GetVkSurfaceKHRInfo(GetObjectInfoTable().GetVkSwapchainKHRInfo(args.swapchain)->surface_id) == nullptr || GetObjectInfoTable().GetVkSurfaceKHRInfo(GetObjectInfoTable().GetVkSwapchainKHRInfo(args.swapchain)->surface_id)->surface_creation_skipped) { return; }
-    const VkPresentWait2InfoKHR* in_pPresentWait2Info = args.pPresentWait2Info.GetPointer();
+    auto in_device = GetObjectInfoTable().GetVkDeviceInfo(args.device);
+    auto in_swapchain = GetObjectInfoTable().GetVkSwapchainKHRInfo(args.swapchain);
+
     MapStructHandles(args.pPresentWait2Info.GetMetaStructPointer(), GetObjectInfoTable());
 
-    VkResult replay_result = GetDeviceTable(in_device)->WaitForPresent2KHR(in_device, in_swapchain, in_pPresentWait2Info);
+    VkResult replay_result = OverrideWaitForPresent2KHR(GetDeviceTable(in_device->handle)->WaitForPresent2KHR, args.result, in_device, in_swapchain, &args.pPresentWait2Info);
     CheckResult("vkWaitForPresent2KHR", args.result, replay_result, call_info);
 }
 

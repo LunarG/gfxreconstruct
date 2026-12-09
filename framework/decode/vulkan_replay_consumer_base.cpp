@@ -13098,6 +13098,38 @@ VkResult VulkanReplayConsumerBase::OverrideWaitForPresentKHR(PFN_vkWaitForPresen
         device_info->handle, swapchain_info->handle, presentid, SelectPresentWaitTimeout(original_result, timeout));
 }
 
+VkResult VulkanReplayConsumerBase::OverrideWaitForPresent2KHR(
+    PFN_vkWaitForPresent2KHR                                   func,
+    VkResult                                                   original_result,
+    const VulkanDeviceInfo*                                    device_info,
+    VulkanSwapchainKHRInfo*                                    swapchain_info,
+    const StructPointerDecoder<Decoded_VkPresentWait2InfoKHR>* pPresentWait2Info)
+{
+    GFXRECON_ASSERT((device_info != nullptr) && (swapchain_info != nullptr) && (pPresentWait2Info != nullptr));
+
+    const VkPresentWait2InfoKHR* present_wait2_info = pPresentWait2Info->GetPointer();
+    GFXRECON_ASSERT(present_wait2_info != nullptr);
+
+    // Replay created the swapchain without present wait2 support, or did not create it.
+    if (!swapchain_info->present_wait2_enabled)
+    {
+        GFXRECON_LOG_DEBUG("Skipping vkWaitForPresent2KHR for swapchain (ID = %" PRIu64
+                           "), which replay created without VK_KHR_present_wait2 support",
+                           swapchain_info->capture_id);
+        return original_result;
+    }
+
+    if (!IsPresentIdPresented(swapchain_info, present_wait2_info->presentId, "vkWaitForPresent2KHR"))
+    {
+        return original_result;
+    }
+
+    VkPresentWait2InfoKHR modified_present_wait2_info = *present_wait2_info;
+    modified_present_wait2_info.timeout = SelectPresentWaitTimeout(original_result, present_wait2_info->timeout);
+
+    return func(device_info->handle, swapchain_info->handle, &modified_present_wait2_info);
+}
+
 void VulkanReplayConsumerBase::MapDescriptorUpdateTemplateHandles(
     const VulkanDescriptorUpdateTemplateInfo* update_template_info, DescriptorUpdateTemplateDecoder* decoder)
 {

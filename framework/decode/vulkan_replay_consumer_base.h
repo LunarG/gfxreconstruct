@@ -1516,6 +1516,12 @@ class VulkanReplayConsumerBase : public VulkanConsumer
                                        uint64_t                presentid,
                                        uint64_t                timeout);
 
+    VkResult OverrideWaitForPresent2KHR(PFN_vkWaitForPresent2KHR                                   func,
+                                        VkResult                                                   original_result,
+                                        const VulkanDeviceInfo*                                    device_info,
+                                        VulkanSwapchainKHRInfo*                                    swapchain_info,
+                                        const StructPointerDecoder<Decoded_VkPresentWait2InfoKHR>* pPresentWait2Info);
+
     void OverrideCmdBindPipeline(PFN_vkCmdBindPipeline    func,
                                  VulkanCommandBufferInfo* command_buffer_info,
                                  VkPipelineBindPoint      pipelineBindPoint,
