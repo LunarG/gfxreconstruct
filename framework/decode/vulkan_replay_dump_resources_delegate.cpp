@@ -1613,16 +1613,10 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDescriptorsJsonInfo(nlohmann::o
 
                 if (dumped_image->can_dump == ImageDumpResult::kCanDump)
                 {
-                    for (size_t sr = 0; sr < dumped_image->dumped_subresources.size(); ++sr)
+                    for (uint32_t sr = 0; sr < dumped_image->dumped_subresources.size(); ++sr)
                     {
-                        const auto& dumped_image_sub_resource = dumped_image->dumped_subresources[sr];
-
                         auto& subresource_json_entry = entry["subresources"];
-                        dump_json_.InsertImageSubresourceInfo(subresource_json_entry[sr],
-                                                              dumped_image_sub_resource,
-                                                              img_info->format,
-                                                              options_.dump_resources_dump_separate_alpha,
-                                                              dumped_image->dumped_raw);
+                        InsertImageSubresourceFile(subresource_json_entry[sr], *dumped_image, sr, false);
 
                         if (dumped_image_before != nullptr && (sr < dumped_image_before->dumped_subresources.size()))
                         {
@@ -1633,7 +1627,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDescriptorsJsonInfo(nlohmann::o
                                                                         dumped_image_before_sub_resource,
                                                                         img_info->format,
                                                                         options_.dump_resources_dump_separate_alpha,
-                                                                        dumped_image->dumped_raw);
+                                                                        dumped_image_before->dumped_raw);
                         }
                     }
                 }
@@ -2311,16 +2305,9 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonInitImageCommand(cons
     auto& dst_image_json_entry = json_entry["dstImage"];
     GenerateOutputJsonTransferImage(dst_image_json_entry, init_image->image);
 
-    for (size_t sr = 0; sr < init_image->dumped_image.dumped_subresources.size(); ++sr)
+    for (uint32_t sr = 0; sr < init_image->dumped_image.dumped_subresources.size(); ++sr)
     {
-        const DumpedImage::DumpedImageSubresource& dumped_image_sub_resource =
-            init_image->dumped_image.dumped_subresources[sr];
-        auto& subresource_json_entry = json_entry["subresources"];
-        dump_json_.InsertImageSubresourceInfo(subresource_json_entry[sr],
-                                              dumped_image_sub_resource,
-                                              init_image->dumped_image.image_info->format,
-                                              options_.dump_resources_dump_separate_alpha,
-                                              init_image->dumped_image.dumped_raw);
+        InsertImageSubresourceFile(json_entry["subresources"][sr], init_image->dumped_image, sr, false);
     }
 }
 
@@ -2362,7 +2349,7 @@ void DefaultVulkanDumpResourcesDelegate::InsertTransferImageSubresourcesJson(nlo
     {
         InsertImageSubresourceFile(subresources_entry[sr], image, sr, false);
 
-        if (image_before != nullptr)
+        if (image_before != nullptr && (sr < image_before->dumped_subresources.size()))
         {
             dump_json_.InsertBeforeImageSubresourceInfo(subresources_entry[sr],
                                                         image_before->dumped_subresources[sr],
