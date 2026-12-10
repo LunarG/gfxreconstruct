@@ -282,11 +282,79 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
     // Json generators
     void GenerateOutputJsonDrawCallInfo(const VulkanDelegateDumpDrawCallContext& draw_call_info);
 
+    void GenerateDrawCallEntry(const DrawCallsDumpingContext::DrawCallParams& dc_params,
+                               nlohmann::ordered_json&                        draw_call_entry);
+
+    // Element builders the entries are made of
+    void GenerateDrawCallHeader(const DrawCallsDumpingContext::DrawCallParams& dc_params,
+                                nlohmann::ordered_json&                        draw_call_entry);
+
+    void GenerateDrawCallArguments(const DrawCallsDumpingContext::DrawCallParams& dc_params,
+                                   nlohmann::ordered_json&                        params_entry);
+
+    void
+    GenerateRenderTargetJson(const DumpedRenderTarget& rt, const DumpedImage& image, nlohmann::ordered_json& rt_entry);
+
+    void GenerateVertexInputLayoutJson(const DrawCallsDumpingContext::DrawCallParams& dc_params,
+                                       nlohmann::ordered_json&                        draw_call_entry);
+
+    void GenerateVertexIndexBufferJson(const DumpedVertexIndexBuffer& vib, nlohmann::ordered_json& vib_entry);
+
+    void GenerateDescriptorJson(const DumpedDescriptor& desc, nlohmann::ordered_json& desc_entry);
+
+    void GenerateDescriptorImageJson(const DumpedImage& image, nlohmann::ordered_json& desc_entry);
+
+    // The subresource and the keys of its file
+    void InsertImageSubresourceFile(nlohmann::ordered_json& subresource_entry,
+                                    const DumpedImage&      image,
+                                    uint32_t                subresource);
+
     void GenerateOutputJsonDispatchInfo(const VulkanDelegateDumpDrawCallContext& draw_call_info);
+
+    void GenerateDispatchEntry(const DispatchTraceRaysDumpingContext::DispatchParams& disp_params,
+                               nlohmann::ordered_json&                                dispatch_entry);
+
+    void GenerateDispatchHeader(const DispatchTraceRaysDumpingContext::DispatchParams& disp_params,
+                                nlohmann::ordered_json&                                dispatch_entry);
+
+    void GenerateDispatchArguments(const DispatchTraceRaysDumpingContext::DispatchParams& disp_params,
+                                   nlohmann::ordered_json&                                params_entry);
 
     void GenerateOutputJsonTraceRaysIndex(const VulkanDelegateDumpDrawCallContext& draw_call_info);
 
+    void GenerateTraceRaysEntry(const DispatchTraceRaysDumpingContext::TraceRaysParams& tr_params,
+                                nlohmann::ordered_json&                                 tr_entry);
+
+    void GenerateTraceRaysHeader(const DispatchTraceRaysDumpingContext::TraceRaysParams& tr_params,
+                                 nlohmann::ordered_json&                                 tr_entry);
+
+    void GenerateTraceRaysArguments(const DispatchTraceRaysDumpingContext::TraceRaysParams& tr_params,
+                                    nlohmann::ordered_json&                                 params_entry);
+
     void GenerateOutputJsonTransferInfo(const VulkanDelegateDumpDrawCallContext& draw_call_info);
+
+    void GenerateTransferEntry(const TransferDumpingContext::TransferParams& transfer_cmd_params,
+                               nlohmann::ordered_json&                       transfer_entry);
+
+    void GenerateTransferHeader(const TransferDumpingContext::TransferParams& transfer_cmd_params,
+                                nlohmann::ordered_json&                       transfer_entry);
+
+    // A transfer command's parameters, without the files. Regions are included where they name no file.
+    void GenerateCopyBufferJson(const DumpedCopyBuffer& copy_buffer, nlohmann::ordered_json& json_entry);
+
+    void GenerateCopyBufferToImageJson(const DumpedCopyBufferToImage& copy_buffer_to_image,
+                                       nlohmann::ordered_json&        json_entry);
+
+    void GenerateCopyImageJson(const DumpedCopyImage& copy_image, nlohmann::ordered_json& json_entry);
+
+    void GenerateCopyImageToBufferJson(const DumpedCopyImageToBuffer& copy_image_to_buffer,
+                                       nlohmann::ordered_json&        json_entry);
+
+    void GenerateBlitImageJson(const DumpedBlitImage& blit_image, nlohmann::ordered_json& json_entry);
+
+    void InsertTransferImageSubresourcesJson(nlohmann::ordered_json& subresources_entry,
+                                             const DumpedImage&      image,
+                                             const DumpedImage*      image_before);
 
     void GenerateOutputJsonInitBufferCommand(const DumpedTransferCommand& cmd, nlohmann::ordered_json& json_entry);
 
@@ -322,6 +390,16 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
     // The content of an acceleration structure of either type
     void GenerateAccelerationStructureJsonInfo(nlohmann::ordered_json&            as_json_entry,
                                                const DumpedAccelerationStructure& dumped_as);
+
+    void InsertTLASInstanceFile(nlohmann::ordered_json&            instance_entry,
+                                const DumpedAccelerationStructure& dumped_tlas,
+                                uint32_t                           input);
+
+    // The input's build range and its buffer of the given type
+    void InsertBLASInputFile(nlohmann::ordered_json&               input_entry,
+                             const DumpedAccelerationStructure&    dumped_blas,
+                             uint32_t                              input,
+                             AccelerationStructureDumpedBufferType type);
 
     VulkanReplayDumpResourcesJson dump_json_;
     const VulkanReplayOptions&    options_;

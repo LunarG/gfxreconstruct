@@ -164,11 +164,8 @@ nlohmann::ordered_json& VulkanReplayDumpResourcesJson::GetCurrentSubEntry()
     return current_entry != nullptr ? *current_entry : json_data_;
 }
 
-void VulkanReplayDumpResourcesJson::InsertImageSubresourceInfo(nlohmann::ordered_json&                    json_entry,
-                                                               const DumpedImage::DumpedImageSubresource& subresource,
-                                                               VkFormat                                   format,
-                                                               bool separate_alpha,
-                                                               bool dumped_raw)
+void VulkanReplayDumpResourcesJson::InsertImageSubresource(nlohmann::ordered_json&                    json_entry,
+                                                           const DumpedImage::DumpedImageSubresource& subresource)
 {
     const std::string aspect_str_whole(util::ToString<VkImageAspectFlagBits>(subresource.aspect));
     const std::string aspect_str(aspect_str_whole.begin() + 16, aspect_str_whole.end() - 4);
@@ -181,7 +178,16 @@ void VulkanReplayDumpResourcesJson::InsertImageSubresourceInfo(nlohmann::ordered
     json_entry["mipLevel"]   = subresource.level;
     json_entry["arrayLayer"] = subresource.layer;
     json_entry["depth"]      = subresource.depth;
-    json_entry["file"]       = subresource.filename;
+}
+
+void VulkanReplayDumpResourcesJson::InsertImageSubresourceInfo(nlohmann::ordered_json&                    json_entry,
+                                                               const DumpedImage::DumpedImageSubresource& subresource,
+                                                               VkFormat                                   format,
+                                                               bool separate_alpha,
+                                                               bool dumped_raw)
+{
+    InsertImageSubresource(json_entry, subresource);
+    json_entry["file"] = subresource.filename;
 
     if (separate_alpha && !dumped_raw && vkuFormatHasAlpha(format))
     {
@@ -224,8 +230,8 @@ void VulkanReplayDumpResourcesJson::InsertBeforeImageSubresourceInfo(
     }
 }
 
-void VulkanReplayDumpResourcesJson::InsertBufferInfo(nlohmann::ordered_json& json_entry,
-                                                     const DumpedBuffer&     dumped_buffer)
+void VulkanReplayDumpResourcesJson::InsertBufferRange(nlohmann::ordered_json& json_entry,
+                                                      const DumpedBuffer&     dumped_buffer)
 {
     if (dumped_buffer.buffer_info.handle != VK_NULL_HANDLE &&
         dumped_buffer.buffer_info.capture_id != format::kNullHandleId)
@@ -234,6 +240,12 @@ void VulkanReplayDumpResourcesJson::InsertBufferInfo(nlohmann::ordered_json& jso
     }
 
     json_entry["offset"] = dumped_buffer.offset;
+}
+
+void VulkanReplayDumpResourcesJson::InsertBufferInfo(nlohmann::ordered_json& json_entry,
+                                                     const DumpedBuffer&     dumped_buffer)
+{
+    InsertBufferRange(json_entry, dumped_buffer);
     json_entry["size"]   = dumped_buffer.size;
     json_entry["file"]   = dumped_buffer.filename;
 

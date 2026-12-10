@@ -884,6 +884,11 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
 
     const DumpedResourcesInfo& dumped_resources = dc_params->dumped_resources;
 
+    nlohmann::ordered_json draw_call_entry;
+    GenerateDrawCallEntry(*dc_params, draw_call_entry);
+
+    const uint32_t draw_call_json_entry = dump_json_.FetchAndAddDrawCallsEntryIndex();
+
     if (options_.dump_resources_json_per_command)
     {
         std::stringstream filename;
@@ -896,15 +901,20 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
         }
         dump_json_.Open(filename.str(), options_.dump_resources_output_dir);
         dump_json_.BlockStart();
+        dump_json_.GetCurrentSubEntry() = std::move(draw_call_entry);
+        dump_json_.BlockEnd();
+        dump_json_.Close();
     }
+    else
+    {
+        dump_json_.GetCurrentSubEntry()["drawCallCommands"][draw_call_json_entry] = std::move(draw_call_entry);
+    }
+}
 
-    auto& current_block = dump_json_.GetCurrentSubEntry();
-    auto& drawcall_json_entries =
-        !options_.dump_resources_json_per_command ? current_block["drawCallCommands"] : current_block;
-
-    const uint32_t draw_call_json_entry = dump_json_.FetchAndAddDrawCallsEntryIndex();
-    auto&          draw_call_entry =
-        !options_.dump_resources_json_per_command ? drawcall_json_entries[draw_call_json_entry] : drawcall_json_entries;
+void DefaultVulkanDumpResourcesDelegate::GenerateDrawCallHeader(
+    const DrawCallsDumpingContext::DrawCallParams& dc_params, nlohmann::ordered_json& draw_call_entry)
+{
+    const DumpedResourcesInfo& dumped_resources = dc_params.dumped_resources;
 
     if (options_.using_dump_resources_target)
     {
@@ -924,14 +934,17 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
         draw_call_entry["executeCommandsIndex"] = dumped_resources.execute_cmds_index;
     }
 
-    // Write draw call params
-    auto& dc_params_json_entry           = draw_call_entry["parameters"];
-    dc_params_json_entry["drawCallType"] = DrawCallsDumpingContext::DrawCallTypeToStr(dc_params->type);
-    switch (dc_params->type)
+    draw_call_entry["parameters"]["drawCallType"] = DrawCallsDumpingContext::DrawCallTypeToStr(dc_params.type);
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateDrawCallArguments(
+    const DrawCallsDumpingContext::DrawCallParams& dc_params, nlohmann::ordered_json& dc_params_json_entry)
+{
+    switch (dc_params.type)
     {
         case DrawCallsDumpingContext::DrawCallType::kDraw:
         {
-            const VkDrawIndirectCommand& draw_call_parameters = dc_params->dc_params_union.draw;
+            const VkDrawIndirectCommand& draw_call_parameters = dc_params.dc_params_union.draw;
 
             dc_params_json_entry["vertexCount"]   = draw_call_parameters.vertexCount;
             dc_params_json_entry["instanceCount"] = draw_call_parameters.instanceCount;
@@ -942,7 +955,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
 
         case DrawCallsDumpingContext::DrawCallType::kDrawIndexed:
         {
-            const VkDrawIndexedIndirectCommand& draw_call_parameters = dc_params->dc_params_union.draw_indexed;
+            const VkDrawIndexedIndirectCommand& draw_call_parameters = dc_params.dc_params_union.draw_indexed;
 
             dc_params_json_entry["indexCount"]    = draw_call_parameters.indexCount;
             dc_params_json_entry["instanceCount"] = draw_call_parameters.instanceCount;
@@ -954,7 +967,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
 
         case DrawCallsDumpingContext::DrawCallType::kDrawIndirect:
         {
-            const auto& draw_call_parameters = dc_params->dc_params_union.draw_indirect;
+            const auto& draw_call_parameters = dc_params.dc_params_union.draw_indirect;
 
             assert((draw_call_parameters.draw_count && draw_call_parameters.draw_params != nullptr) ||
                    !draw_call_parameters.draw_count);
@@ -973,7 +986,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
 
         case DrawCallsDumpingContext::DrawCallType::kDrawIndexedIndirect:
         {
-            const auto& draw_call_parameters = dc_params->dc_params_union.draw_indirect;
+            const auto& draw_call_parameters = dc_params.dc_params_union.draw_indirect;
 
             assert((draw_call_parameters.draw_count && draw_call_parameters.draw_indexed_params != nullptr) ||
                    !draw_call_parameters.draw_count);
@@ -997,7 +1010,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
         case DrawCallsDumpingContext::DrawCallType::kDrawIndirectCountKHR:
         case DrawCallsDumpingContext::DrawCallType::kDrawIndirectCountAMD:
         {
-            const auto& draw_call_parameters = dc_params->dc_params_union.draw_indirect_count;
+            const auto& draw_call_parameters = dc_params.dc_params_union.draw_indirect_count;
 
             dc_params_json_entry["maxDrawCount"]    = draw_call_parameters.max_draw_count;
             dc_params_json_entry["actualDrawCount"] = draw_call_parameters.actual_draw_count;
@@ -1015,7 +1028,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
 
         case DrawCallsDumpingContext::DrawCallType::kDrawIndirectByteCountEXT:
         {
-            const auto& draw_call_parameters = dc_params->dc_params_union.draw_indirect_byte_count;
+            const auto& draw_call_parameters = dc_params.dc_params_union.draw_indirect_byte_count;
 
             dc_params_json_entry["instanceCount"] = draw_call_parameters.instance_count;
             dc_params_json_entry["firstInstance"] = draw_call_parameters.first_instance;
@@ -1032,7 +1045,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
         case DrawCallsDumpingContext::DrawCallType::kDrawIndexedIndirectCountKHR:
         case DrawCallsDumpingContext::DrawCallType::kDrawIndexedIndirectCountAMD:
         {
-            const auto& draw_call_parameters = dc_params->dc_params_union.draw_indirect_count;
+            const auto& draw_call_parameters = dc_params.dc_params_union.draw_indirect_count;
 
             dc_params_json_entry["maxDrawCount"]    = draw_call_parameters.max_draw_count;
             dc_params_json_entry["actualDrawCount"] = draw_call_parameters.actual_draw_count;
@@ -1054,6 +1067,15 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
         default:
             assert(0);
     }
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateDrawCallEntry(const DrawCallsDumpingContext::DrawCallParams& dc_params,
+                                                               nlohmann::ordered_json& draw_call_entry)
+{
+    const DumpedResourcesInfo& dumped_resources = dc_params.dumped_resources;
+
+    GenerateDrawCallHeader(dc_params, draw_call_entry);
+    GenerateDrawCallArguments(dc_params, draw_call_entry["parameters"]);
 
     size_t rt_json_entries = 0;
     for (const auto& rt : dumped_resources.dumped_render_targets)
@@ -1063,121 +1085,40 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
             !is_depth_attachment ? draw_call_entry["colorAttachments"] : draw_call_entry["depthAttachment"];
         auto& rt_entry = !is_depth_attachment ? rt_entries[rt_json_entries++] : rt_entries;
 
-        const DumpedImage&     image      = rt.dumped_image;
-        const VulkanImageInfo* image_info = image.image_info;
-        GFXRECON_ASSERT(image_info != nullptr);
+        GenerateRenderTargetJson(rt, rt.dumped_image, rt_entry);
 
-        dump_json_.InsertImageInfo(rt_entry, *image_info);
-        if (!is_depth_attachment)
+        if (rt.dumped_image.can_dump == ImageDumpResult::kCanDump)
         {
-            rt_entry["location"] = rt.location;
-        }
-
-        if (image.scaling_failed)
-        {
-            rt_entry["scaleFailed"] = true;
-        }
-
-        if (image.can_dump == ImageDumpResult::kCanDump)
-        {
-            for (size_t sr = 0; sr < image.dumped_subresources.size(); ++sr)
+            const VkFormat format = rt.dumped_image.image_info->format;
+            for (size_t sr = 0; sr < rt.dumped_image.dumped_subresources.size(); ++sr)
             {
-                const DumpedImage::DumpedImageSubresource& dumped_image_sub_resource = image.dumped_subresources[sr];
-                auto&                                      subresource_json_entry    = rt_entry["subresources"];
-                dump_json_.InsertImageSubresourceInfo(subresource_json_entry[sr],
-                                                      dumped_image_sub_resource,
-                                                      image_info->format,
-                                                      options_.dump_resources_dump_separate_alpha,
-                                                      image.dumped_raw);
+                auto& subresource_json_entry = rt_entry["subresources"][sr];
+                InsertImageSubresourceFile(subresource_json_entry, rt.dumped_image, static_cast<uint32_t>(sr));
 
-                if (options_.dump_resources_before)
+                if (options_.dump_resources_before && (sr < rt.dumped_image_before.dumped_subresources.size()))
                 {
-                    const DumpedImage::DumpedImageSubresource& dumped_image_before_sub_resource =
-                        rt.dumped_image_before.dumped_subresources[sr];
-                    dump_json_.InsertBeforeImageSubresourceInfo(subresource_json_entry[sr],
-                                                                dumped_image_before_sub_resource,
-                                                                image_info->format,
+                    dump_json_.InsertBeforeImageSubresourceInfo(subresource_json_entry,
+                                                                rt.dumped_image_before.dumped_subresources[sr],
+                                                                format,
                                                                 options_.dump_resources_dump_separate_alpha,
-                                                                image.dumped_raw);
+                                                                rt.dumped_image.dumped_raw);
                 }
-            }
-        }
-        else
-        {
-            if (image.can_dump == ImageDumpResult::kCanNotResolve)
-            {
-                rt_entry["dumpFailure"] = "CouldNotResolve";
-            }
-            else if (image.can_dump == ImageDumpResult::kFormatNotSupported)
-            {
-                rt_entry["dumpFailure"] = "FormatNotSupported";
             }
         }
     }
 
     if (options_.dump_resources_dump_vertex_index_buffer)
     {
-        // Emmit vertex bindings info
-        if (!dc_params->vertex_input_state.vertex_input_binding_map.empty())
-        {
-            auto& vertex_input_state_json_entry = draw_call_entry["vertexInputState"];
+        GenerateVertexInputLayoutJson(dc_params, draw_call_entry);
 
-            auto&    bindings_json_entry = vertex_input_state_json_entry["bindings"];
-            uint32_t i                   = 0;
-            for (const auto& [binding_index, vb_binding] : dc_params->vertex_input_state.vertex_input_binding_map)
-            {
-                bindings_json_entry[i]["binding"]   = binding_index;
-                bindings_json_entry[i]["stride"]    = vb_binding.stride;
-                bindings_json_entry[i]["inputRate"] = util::ToString<VkVertexInputRate>(vb_binding.inputRate);
-
-                if (!options_.dump_resources_dump_unused_vertex_bindings &&
-                    !dc_params->vertex_input_state.IsVertexBindingReferenced(binding_index))
-                {
-                    bindings_json_entry[i]["unused"] = true;
-                }
-
-                ++i;
-            }
-        }
-
-        // Emmit vertex attributes info
-        if (!dc_params->vertex_input_state.vertex_input_attribute_map.empty())
-        {
-            auto&    vertex_input_state_json_entry = draw_call_entry["vertexInputState"];
-            auto&    attributes_json_entry         = vertex_input_state_json_entry["attributes"];
-            uint32_t i                             = 0;
-            for (const auto& vb_attribute : dc_params->vertex_input_state.vertex_input_attribute_map)
-            {
-                attributes_json_entry[i]["location"] = vb_attribute.first;
-                attributes_json_entry[i]["binding"]  = vb_attribute.second.binding;
-                attributes_json_entry[i]["format"]   = vb_attribute.second.format;
-                attributes_json_entry[i]["offset"]   = vb_attribute.second.offset;
-                ++i;
-            }
-        }
-    }
-
-    if (options_.dump_resources_dump_vertex_index_buffer)
-    {
         size_t vertex_buffer_entries = 0;
         for (const auto& vib : dumped_resources.dumped_vertex_index_buffers)
         {
-            if (vib.index_type != VK_INDEX_TYPE_NONE_KHR)
-            {
-                auto& vertex_input_state_json_entry = draw_call_entry["vertexInputState"];
-                auto& json_entry                    = vertex_input_state_json_entry["indexBuffer"];
-
-                json_entry["indexType"] = util::ToString<VkIndexType>(vib.index_type);
-                dump_json_.InsertBufferInfo(json_entry, vib.buffer);
-            }
-            else
-            {
-                auto& vertex_input_state_json_entry = draw_call_entry["vertexInputState"];
-                auto& json_entry = vertex_input_state_json_entry["vertexBuffers"][vertex_buffer_entries++];
-
-                json_entry["vertexBufferBinding"] = vib.binding;
-                dump_json_.InsertBufferInfo(json_entry, vib.buffer);
-            }
+            auto& vertex_input_state = draw_call_entry["vertexInputState"];
+            GenerateVertexIndexBufferJson(vib,
+                                          vib.index_type != VK_INDEX_TYPE_NONE_KHR
+                                              ? vertex_input_state["indexBuffer"]
+                                              : vertex_input_state["vertexBuffers"][vertex_buffer_entries++]);
         }
     }
 
@@ -1185,12 +1126,117 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
     {
         GenerateDescriptorsJsonInfo(draw_call_entry, dumped_resources);
     }
+}
 
-    if (options_.dump_resources_json_per_command)
+static void InsertDumpFailure(nlohmann::ordered_json& entry, ImageDumpResult can_dump)
+{
+    if (can_dump == ImageDumpResult::kCanNotResolve)
     {
-        dump_json_.BlockEnd();
-        dump_json_.Close();
+        entry["dumpFailure"] = "CouldNotResolve";
     }
+    else if (can_dump == ImageDumpResult::kFormatNotSupported)
+    {
+        entry["dumpFailure"] = "FormatNotSupported";
+    }
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateRenderTargetJson(const DumpedRenderTarget& rt,
+                                                                  const DumpedImage&        image,
+                                                                  nlohmann::ordered_json&   rt_entry)
+{
+    GFXRECON_ASSERT(image.image_info != nullptr);
+    dump_json_.InsertImageInfo(rt_entry, *image.image_info);
+
+    if (rt.location != DEPTH_ATTACHMENT)
+    {
+        rt_entry["location"] = rt.location;
+    }
+
+    if (image.scaling_failed)
+    {
+        rt_entry["scaleFailed"] = true;
+    }
+
+    InsertDumpFailure(rt_entry, image.can_dump);
+}
+
+void DefaultVulkanDumpResourcesDelegate::InsertImageSubresourceFile(nlohmann::ordered_json& subresource_entry,
+                                                                    const DumpedImage&      image,
+                                                                    uint32_t                subresource)
+{
+    GFXRECON_ASSERT(subresource < image.dumped_subresources.size());
+    dump_json_.InsertImageSubresourceInfo(subresource_entry,
+                                          image.dumped_subresources[subresource],
+                                          image.image_info->format,
+                                          options_.dump_resources_dump_separate_alpha,
+                                          image.dumped_raw);
+}
+void DefaultVulkanDumpResourcesDelegate::GenerateVertexInputLayoutJson(
+    const DrawCallsDumpingContext::DrawCallParams& dc_params, nlohmann::ordered_json& draw_call_entry)
+{
+    if (!dc_params.vertex_input_state.vertex_input_binding_map.empty())
+    {
+        auto&    bindings_json_entry = draw_call_entry["vertexInputState"]["bindings"];
+        uint32_t i                   = 0;
+        for (const auto& [binding_index, vb_binding] : dc_params.vertex_input_state.vertex_input_binding_map)
+        {
+            bindings_json_entry[i]["binding"]   = binding_index;
+            bindings_json_entry[i]["stride"]    = vb_binding.stride;
+            bindings_json_entry[i]["inputRate"] = util::ToString<VkVertexInputRate>(vb_binding.inputRate);
+
+            if (!options_.dump_resources_dump_unused_vertex_bindings &&
+                !dc_params.vertex_input_state.IsVertexBindingReferenced(binding_index))
+            {
+                bindings_json_entry[i]["unused"] = true;
+            }
+
+            ++i;
+        }
+    }
+
+    if (!dc_params.vertex_input_state.vertex_input_attribute_map.empty())
+    {
+        auto&    attributes_json_entry = draw_call_entry["vertexInputState"]["attributes"];
+        uint32_t i                     = 0;
+        for (const auto& vb_attribute : dc_params.vertex_input_state.vertex_input_attribute_map)
+        {
+            attributes_json_entry[i]["location"] = vb_attribute.first;
+            attributes_json_entry[i]["binding"]  = vb_attribute.second.binding;
+            attributes_json_entry[i]["format"]   = vb_attribute.second.format;
+            attributes_json_entry[i]["offset"]   = vb_attribute.second.offset;
+            ++i;
+        }
+    }
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateVertexIndexBufferJson(const DumpedVertexIndexBuffer& vib,
+                                                                       nlohmann::ordered_json&        vib_entry)
+{
+    if (vib.index_type != VK_INDEX_TYPE_NONE_KHR)
+    {
+        vib_entry["indexType"] = util::ToString<VkIndexType>(vib.index_type);
+    }
+    else
+    {
+        vib_entry["vertexBufferBinding"] = vib.binding;
+    }
+
+    dump_json_.InsertBufferInfo(vib_entry, vib.buffer);
+}
+
+static void GenerateBLASHeaderJson(nlohmann::ordered_json& blas_entry, const DumpedAccelerationStructure& dumped_blas)
+{
+    blas_entry["BlasId"]               = dumped_blas.as_info->capture_id;
+    blas_entry["CaptureDeviceAddress"] = dumped_blas.as_info->capture_address;
+    blas_entry["ReplayDeviceAddress"]  = dumped_blas.as_info->replay_address;
+}
+
+static const char* BLASInputsKey(const DumpedAccelerationStructure& dumped_blas)
+{
+    GFXRECON_ASSERT(!dumped_blas.input_buffers.empty());
+    return std::get_if<DumpedAccelerationStructure::DumpedBuildInputTriangleBuffer>(&dumped_blas.input_buffers[0])
+               ? "Triangles"
+               : "AABBs";
 }
 
 void DefaultVulkanDumpResourcesDelegate::GenerateBLASJsonInfo(nlohmann::ordered_json&            blas_json_entry,
@@ -1199,10 +1245,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateBLASJsonInfo(nlohmann::ordered_
     GFXRECON_ASSERT(dumped_as.as_info != nullptr);
     GFXRECON_ASSERT(dumped_as.as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR);
 
-    GFXRECON_ASSERT(dumped_as.as_info != nullptr);
-    blas_json_entry["BlasId"]               = dumped_as.as_info->capture_id;
-    blas_json_entry["CaptureDeviceAddress"] = dumped_as.as_info->capture_address;
-    blas_json_entry["ReplayDeviceAddress"]  = dumped_as.as_info->replay_address;
+    GenerateBLASHeaderJson(blas_json_entry, dumped_as);
 
     // BLAS serialized data
     if (dumped_as.serialized_buffer.size)
@@ -1216,52 +1259,81 @@ void DefaultVulkanDumpResourcesDelegate::GenerateBLASJsonInfo(nlohmann::ordered_
         return;
     }
 
-    auto& blas_inputs_entry = blas_json_entry["BuildInputs"];
-
-    std::string input_type_string;
-    if (std::get_if<DumpedAccelerationStructure::DumpedBuildInputTriangleBuffer>(&dumped_as.input_buffers[0]))
-    {
-        input_type_string = "Triangles";
-    }
-    else
-    {
-        input_type_string = "AABBs";
-    }
-
-    auto& inputs_array_entries = blas_inputs_entry[input_type_string];
-    for (size_t blas_input = 0; blas_input < dumped_as.input_buffers.size(); ++blas_input)
+    auto& inputs_array_entries = blas_json_entry["BuildInputs"][BLASInputsKey(dumped_as)];
+    for (uint32_t blas_input = 0; blas_input < dumped_as.input_buffers.size(); ++blas_input)
     {
         if (const auto* triangles = std::get_if<DumpedAccelerationStructure::DumpedBuildInputTriangleBuffer>(
                 &dumped_as.input_buffers[blas_input]))
         {
-            dump_json_.InsertASBuildRangeInfo(inputs_array_entries[blas_input], triangles->range);
-
-            auto& vertex_buffer_entry        = inputs_array_entries[blas_input]["VertexBuffer"];
-            vertex_buffer_entry["Format"]    = util::ToString(triangles->vertex_format);
-            vertex_buffer_entry["MaxVertex"] = triangles->max_vertex;
-            vertex_buffer_entry["Stride"]    = triangles->vertex_buffer_stride;
-            dump_json_.InsertBufferInfo(vertex_buffer_entry, triangles->vertex_buffer);
+            auto& input_entry = inputs_array_entries[blas_input];
+            InsertBLASInputFile(input_entry, dumped_as, blas_input, AccelerationStructureDumpedBufferType::kVertex);
 
             if (triangles->index_type != VK_INDEX_TYPE_NONE_KHR)
             {
-                auto& index_buffer_entry        = inputs_array_entries[blas_input]["IndexBuffer"];
-                index_buffer_entry["IndexType"] = util::ToString(triangles->index_type);
-                dump_json_.InsertBufferInfo(index_buffer_entry, triangles->index_buffer);
+                InsertBLASInputFile(input_entry, dumped_as, blas_input, AccelerationStructureDumpedBufferType::kIndex);
             }
 
             if (triangles->transform_buffer.size)
             {
-                auto& transform_buffer_entry = inputs_array_entries[blas_input]["TransformBuffer"];
-                dump_json_.InsertBufferInfo(transform_buffer_entry, triangles->transform_buffer);
+                InsertBLASInputFile(
+                    input_entry, dumped_as, blas_input, AccelerationStructureDumpedBufferType::kTransform);
             }
         }
-        else if (const auto* aabbs = std::get_if<DumpedAccelerationStructure::DumpedBuildInputAABBBuffer>(
-                     &dumped_as.input_buffers[blas_input]))
+        else if (std::get_if<DumpedAccelerationStructure::DumpedBuildInputAABBBuffer>(
+                     &dumped_as.input_buffers[blas_input]) != nullptr)
         {
-            dump_json_.InsertASBuildRangeInfo(inputs_array_entries[blas_input], aabbs->range);
-            auto& aabb_buffer_entry = inputs_array_entries[blas_input]["AABBBuffer"];
-            dump_json_.InsertBufferInfo(aabb_buffer_entry, aabbs->aabb_buffer);
+            InsertBLASInputFile(
+                inputs_array_entries[blas_input], dumped_as, blas_input, AccelerationStructureDumpedBufferType::kAABB);
         }
+    }
+}
+
+void DefaultVulkanDumpResourcesDelegate::InsertBLASInputFile(nlohmann::ordered_json&               input_entry,
+                                                             const DumpedAccelerationStructure&    dumped_blas,
+                                                             uint32_t                              input,
+                                                             AccelerationStructureDumpedBufferType type)
+{
+    GFXRECON_ASSERT(input < dumped_blas.input_buffers.size());
+    const auto& input_buffer = dumped_blas.input_buffers[input];
+
+    if (const auto* triangles = std::get_if<DumpedAccelerationStructure::DumpedBuildInputTriangleBuffer>(&input_buffer))
+    {
+        dump_json_.InsertASBuildRangeInfo(input_entry, triangles->range);
+
+        switch (type)
+        {
+            case AccelerationStructureDumpedBufferType::kVertex:
+            {
+                auto& vertex_buffer_entry        = input_entry["VertexBuffer"];
+                vertex_buffer_entry["Format"]    = util::ToString(triangles->vertex_format);
+                vertex_buffer_entry["MaxVertex"] = triangles->max_vertex;
+                vertex_buffer_entry["Stride"]    = triangles->vertex_buffer_stride;
+                dump_json_.InsertBufferInfo(vertex_buffer_entry, triangles->vertex_buffer);
+            }
+            break;
+
+            case AccelerationStructureDumpedBufferType::kIndex:
+            {
+                auto& index_buffer_entry        = input_entry["IndexBuffer"];
+                index_buffer_entry["IndexType"] = util::ToString(triangles->index_type);
+                dump_json_.InsertBufferInfo(index_buffer_entry, triangles->index_buffer);
+            }
+            break;
+
+            case AccelerationStructureDumpedBufferType::kTransform:
+                dump_json_.InsertBufferInfo(input_entry["TransformBuffer"], triangles->transform_buffer);
+                break;
+
+            default:
+                GFXRECON_LOG_ERROR("%s(): Unexpected triangles buffer type (%d)", __func__, static_cast<int>(type));
+                GFXRECON_ASSERT(0);
+        }
+    }
+    else if (const auto* aabbs = std::get_if<DumpedAccelerationStructure::DumpedBuildInputAABBBuffer>(&input_buffer))
+    {
+        GFXRECON_ASSERT(type == AccelerationStructureDumpedBufferType::kAABB);
+        dump_json_.InsertASBuildRangeInfo(input_entry, aabbs->range);
+        dump_json_.InsertBufferInfo(input_entry["AABBBuffer"], aabbs->aabb_buffer);
     }
 }
 
@@ -1274,18 +1346,9 @@ void DefaultVulkanDumpResourcesDelegate::GenerateTLASJsonInfo(nlohmann::ordered_
     if (!dumped_as.input_buffers.empty() && options_.dump_resources_dump_build_AS_input_buffers)
     {
         auto& instances_entries = tlas_json_entry["InstanceBuffers"];
-        for (size_t inst_idx = 0; inst_idx < dumped_as.input_buffers.size(); ++inst_idx)
+        for (uint32_t inst_idx = 0; inst_idx < dumped_as.input_buffers.size(); ++inst_idx)
         {
-            GFXRECON_ASSERT(std::get_if<DumpedAccelerationStructure::DumpedBuildInputTriangleBuffer>(
-                                &dumped_as.input_buffers[inst_idx]) == nullptr);
-            GFXRECON_ASSERT(std::get_if<DumpedAccelerationStructure::DumpedBuildInputAABBBuffer>(
-                                &dumped_as.input_buffers[inst_idx]) == nullptr);
-            const auto* instance_buffer = std::get_if<DumpedAccelerationStructure::DumpedBuildInputInstanceBuffer>(
-                &dumped_as.input_buffers[inst_idx]);
-            GFXRECON_ASSERT(instance_buffer != nullptr);
-
-            instances_entries[inst_idx]["Stride"] = dumped_as.instance_buffer_stride;
-            dump_json_.InsertBufferInfo(instances_entries[inst_idx], instance_buffer->instance_buffer);
+            InsertTLASInstanceFile(instances_entries[inst_idx], dumped_as, inst_idx);
         }
     }
 
@@ -1308,6 +1371,23 @@ void DefaultVulkanDumpResourcesDelegate::GenerateTLASJsonInfo(nlohmann::ordered_
     }
 }
 
+void DefaultVulkanDumpResourcesDelegate::InsertTLASInstanceFile(nlohmann::ordered_json&            instance_entry,
+                                                                const DumpedAccelerationStructure& dumped_tlas,
+                                                                uint32_t                           input)
+{
+    GFXRECON_ASSERT(input < dumped_tlas.input_buffers.size());
+    GFXRECON_ASSERT(std::get_if<DumpedAccelerationStructure::DumpedBuildInputTriangleBuffer>(
+                        &dumped_tlas.input_buffers[input]) == nullptr);
+    GFXRECON_ASSERT(std::get_if<DumpedAccelerationStructure::DumpedBuildInputAABBBuffer>(
+                        &dumped_tlas.input_buffers[input]) == nullptr);
+    const auto* instance_buffer =
+        std::get_if<DumpedAccelerationStructure::DumpedBuildInputInstanceBuffer>(&dumped_tlas.input_buffers[input]);
+    GFXRECON_ASSERT(instance_buffer != nullptr);
+
+    instance_entry["Stride"] = dumped_tlas.instance_buffer_stride;
+    dump_json_.InsertBufferInfo(instance_entry, instance_buffer->instance_buffer);
+}
+
 void DefaultVulkanDumpResourcesDelegate::GenerateDescriptorsJsonInfo(nlohmann::ordered_json&    dispatch_json_entry,
                                                                      const DumpedResourcesInfo& dumped_resources)
 {
@@ -1323,20 +1403,15 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDescriptorsJsonInfo(nlohmann::o
             const VulkanImageInfo* img_info = dumped_image->image_info;
             GFXRECON_ASSERT(img_info != nullptr);
 
+            const DumpedImage* dumped_image_before =
+                options_.dump_resources_before ? std::get_if<DumpedImage>(&desc.dumped_resource_before) : nullptr;
+
             for (const std::string& stage_name : shader_stages_names)
             {
                 uint32_t& stage_entry_index = per_stage_json_entry_indices[stage_name];
                 auto&     entry             = dispatch_json_entry["descriptors"][stage_name][stage_entry_index++];
-                entry["type"]               = util::ToString<VkDescriptorType>(desc.desc_type);
-                entry["set"]                = desc.desc_tuple.set;
-                entry["binding"]            = desc.desc_tuple.binding;
-                entry["arrayIndex"]         = desc.desc_tuple.array_index;
-                dump_json_.InsertImageInfo(entry, *img_info);
-
-                if (dumped_image->scaling_failed)
-                {
-                    entry["scaleFailed"] = true;
-                }
+                GenerateDescriptorJson(desc, entry);
+                GenerateDescriptorImageJson(*dumped_image, entry);
 
                 if (dumped_image->can_dump == ImageDumpResult::kCanDump)
                 {
@@ -1351,8 +1426,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDescriptorsJsonInfo(nlohmann::o
                                                               options_.dump_resources_dump_separate_alpha,
                                                               dumped_image->dumped_raw);
 
-                        const DumpedImage* dumped_image_before = std::get_if<DumpedImage>(&desc.dumped_resource_before);
-                        if (options_.dump_resources_before && dumped_image_before != nullptr)
+                        if (dumped_image_before != nullptr && (sr < dumped_image_before->dumped_subresources.size()))
                         {
                             const DumpedImage::DumpedImageSubresource& dumped_image_before_sub_resource =
                                 dumped_image_before->dumped_subresources[sr];
@@ -1365,17 +1439,6 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDescriptorsJsonInfo(nlohmann::o
                         }
                     }
                 }
-                else
-                {
-                    if (dumped_image->can_dump == ImageDumpResult::kCanNotResolve)
-                    {
-                        entry["dumpFailure"] = "CouldNotResolve";
-                    }
-                    else if (dumped_image->can_dump == ImageDumpResult::kFormatNotSupported)
-                    {
-                        entry["dumpFailure"] = "FormatNotSupported";
-                    }
-                }
             }
         }
         else if (const DumpedBuffer* dumped_buffer = std::get_if<DumpedBuffer>(&desc.dumped_resource))
@@ -1384,15 +1447,14 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDescriptorsJsonInfo(nlohmann::o
             {
                 uint32_t& stage_entry_index = per_stage_json_entry_indices[stage_name];
                 auto&     entry             = dispatch_json_entry["descriptors"][stage_name][stage_entry_index++];
-                entry["type"]               = util::ToString<VkDescriptorType>(desc.desc_type);
-                entry["set"]                = desc.desc_tuple.set;
-                entry["binding"]            = desc.desc_tuple.binding;
-                entry["arrayIndex"]         = desc.desc_tuple.array_index;
+                GenerateDescriptorJson(desc, entry);
+
+                const DumpedBuffer* dumped_buffer_before =
+                    options_.dump_resources_before ? std::get_if<DumpedBuffer>(&desc.dumped_resource_before) : nullptr;
 
                 dump_json_.InsertBufferInfo(entry, *dumped_buffer);
 
-                const DumpedBuffer* dumped_buffer_before = std::get_if<DumpedBuffer>(&desc.dumped_resource_before);
-                if (options_.dump_resources_before && dumped_buffer_before != nullptr)
+                if (dumped_buffer_before != nullptr)
                 {
                     dump_json_.InsertBeforeBufferInfo(entry, *dumped_buffer_before);
                 }
@@ -1409,10 +1471,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDescriptorsJsonInfo(nlohmann::o
             {
                 uint32_t& stage_entry_index = per_stage_json_entry_indices[stage_name];
                 auto&     entry             = dispatch_json_entry["descriptors"][stage_name][stage_entry_index++];
-                entry["type"]               = util::ToString<VkDescriptorType>(desc.desc_type);
-                entry["set"]                = desc.desc_tuple.set;
-                entry["binding"]            = desc.desc_tuple.binding;
-                entry["arrayIndex"]         = desc.desc_tuple.array_index;
+                GenerateDescriptorJson(desc, entry);
                 entry["TlasId"]             = tlas->as_info->capture_id;
 
                 if (tlas->input_buffers.empty() && tlas->BLASes.empty())
@@ -1425,6 +1484,29 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDescriptorsJsonInfo(nlohmann::o
             }
         }
     }
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateDescriptorJson(const DumpedDescriptor& desc,
+                                                                nlohmann::ordered_json& desc_entry)
+{
+    desc_entry["type"]       = util::ToString<VkDescriptorType>(desc.desc_type);
+    desc_entry["set"]        = desc.desc_tuple.set;
+    desc_entry["binding"]    = desc.desc_tuple.binding;
+    desc_entry["arrayIndex"] = desc.desc_tuple.array_index;
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateDescriptorImageJson(const DumpedImage&      image,
+                                                                     nlohmann::ordered_json& desc_entry)
+{
+    GFXRECON_ASSERT(image.image_info != nullptr);
+    dump_json_.InsertImageInfo(desc_entry, *image.image_info);
+
+    if (image.scaling_failed)
+    {
+        desc_entry["scaleFailed"] = true;
+    }
+
+    InsertDumpFailure(desc_entry, image.can_dump);
 }
 
 void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDispatchInfo(
@@ -1440,6 +1522,11 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDispatchInfo(
 
     const DumpedResourcesInfo& dumped_resources = disp_params->dumped_resources;
 
+    nlohmann::ordered_json dispatch_entry;
+    GenerateDispatchEntry(*disp_params, dispatch_entry);
+
+    const uint32_t dispatch_json_entry_index = dump_json_.FetchAndAddDispatchEntryIndex();
+
     if (options_.dump_resources_json_per_command)
     {
         std::stringstream filename;
@@ -1452,16 +1539,28 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDispatchInfo(
         }
         dump_json_.Open(filename.str(), options_.dump_resources_output_dir);
         dump_json_.BlockStart();
+        dump_json_.GetData() = std::move(dispatch_entry);
+        dump_json_.BlockEnd();
+        dump_json_.Close();
     }
+    else
+    {
+        dump_json_.GetCurrentSubEntry()["dispatchCommands"][dispatch_json_entry_index] = std::move(dispatch_entry);
+    }
+}
 
-    auto& current_block = dump_json_.GetCurrentSubEntry();
-    auto& dispatch_json_entries =
-        !options_.dump_resources_json_per_command ? current_block["dispatchCommands"] : dump_json_.GetData();
+void DefaultVulkanDumpResourcesDelegate::GenerateDispatchEntry(
+    const DispatchTraceRaysDumpingContext::DispatchParams& disp_params, nlohmann::ordered_json& dispatch_json_entry)
+{
+    GenerateDispatchHeader(disp_params, dispatch_json_entry);
+    GenerateDispatchArguments(disp_params, dispatch_json_entry["parameters"]);
+    GenerateDescriptorsJsonInfo(dispatch_json_entry, disp_params.dumped_resources);
+}
 
-    const uint32_t dispatch_json_entry_index = dump_json_.FetchAndAddDispatchEntryIndex();
-    auto&          dispatch_json_entry       = !options_.dump_resources_json_per_command
-                                                   ? dispatch_json_entries[dispatch_json_entry_index]
-                                                   : dump_json_.GetData();
+void DefaultVulkanDumpResourcesDelegate::GenerateDispatchHeader(
+    const DispatchTraceRaysDumpingContext::DispatchParams& disp_params, nlohmann::ordered_json& dispatch_json_entry)
+{
+    const DumpedResourcesInfo& dumped_resources = disp_params.dumped_resources;
 
     if (options_.using_dump_resources_target)
     {
@@ -1482,13 +1581,18 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDispatchInfo(
         dispatch_json_entry["executeCommandsIndex"] = dumped_resources.execute_cmds_index;
     }
 
-    auto& params_json_entries           = dispatch_json_entry["parameters"];
-    params_json_entries["dispatchType"] = DispatchTraceRaysDumpingContext::DispatchTypeToStr(disp_params->type);
-    switch (disp_params->type)
+    dispatch_json_entry["parameters"]["dispatchType"] =
+        DispatchTraceRaysDumpingContext::DispatchTypeToStr(disp_params.type);
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateDispatchArguments(
+    const DispatchTraceRaysDumpingContext::DispatchParams& disp_params, nlohmann::ordered_json& params_json_entries)
+{
+    switch (disp_params.type)
     {
         case DispatchTraceRaysDumpingContext::DispatchTypes::kDispatch:
         {
-            const auto& ds_params = disp_params->dispatch_params_union.dispatch;
+            const auto& ds_params = disp_params.dispatch_params_union.dispatch;
 
             params_json_entries["groupCountX"] = ds_params.groupCountX;
             params_json_entries["groupCountY"] = ds_params.groupCountY;
@@ -1498,7 +1602,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDispatchInfo(
 
         case DispatchTraceRaysDumpingContext::DispatchTypes::kDispatchIndirect:
         {
-            const auto& ds_params = disp_params->dispatch_params_union.dispatch_indirect;
+            const auto& ds_params = disp_params.dispatch_params_union.dispatch_indirect;
 
             params_json_entries["groupCountX"] = ds_params.fetched_dispatch_params.groupCountX;
             params_json_entries["groupCountY"] = ds_params.fetched_dispatch_params.groupCountY;
@@ -1508,7 +1612,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDispatchInfo(
 
         case DispatchTraceRaysDumpingContext::DispatchTypes::kDispatchBase:
         {
-            const auto& ds_params = disp_params->dispatch_params_union.dispatch_base;
+            const auto& ds_params = disp_params.dispatch_params_union.dispatch_base;
 
             params_json_entries["baseGroupX"]  = ds_params.baseGroupX;
             params_json_entries["baseGroupY"]  = ds_params.baseGroupY;
@@ -1521,14 +1625,6 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDispatchInfo(
 
         default:
             assert(0);
-    }
-
-    GenerateDescriptorsJsonInfo(dispatch_json_entry, dumped_resources);
-
-    if (options_.dump_resources_json_per_command)
-    {
-        dump_json_.BlockEnd();
-        dump_json_.Close();
     }
 }
 
@@ -1545,10 +1641,10 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTraceRaysIndex(
 
     const DumpedResourcesInfo& dumped_resources = tr_params->dumped_resources;
 
-    auto& current_block = dump_json_.GetCurrentSubEntry();
+    nlohmann::ordered_json tr_entry;
+    GenerateTraceRaysEntry(*tr_params, tr_entry);
 
-    auto& tr_json_entries =
-        (!options_.dump_resources_json_per_command) ? current_block["traceRaysCommands"] : dump_json_.GetData();
+    const uint32_t trace_rays_json_entry_index = dump_json_.FetchAndAddTraceRaysEntryIndex();
 
     if (options_.dump_resources_json_per_command)
     {
@@ -1562,11 +1658,28 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTraceRaysIndex(
         }
         dump_json_.Open(filename.str(), options_.dump_resources_output_dir);
         dump_json_.BlockStart();
+        dump_json_.GetData() = std::move(tr_entry);
+        dump_json_.BlockEnd();
+        dump_json_.Close();
     }
+    else
+    {
+        dump_json_.GetCurrentSubEntry()["traceRaysCommands"][trace_rays_json_entry_index] = std::move(tr_entry);
+    }
+}
 
-    const uint32_t trace_rays_json_entry_index = dump_json_.FetchAndAddTraceRaysEntryIndex();
-    auto&          tr_entry =
-        !options_.dump_resources_json_per_command ? tr_json_entries[trace_rays_json_entry_index] : dump_json_.GetData();
+void DefaultVulkanDumpResourcesDelegate::GenerateTraceRaysEntry(
+    const DispatchTraceRaysDumpingContext::TraceRaysParams& tr_params, nlohmann::ordered_json& tr_entry)
+{
+    GenerateTraceRaysHeader(tr_params, tr_entry);
+    GenerateTraceRaysArguments(tr_params, tr_entry["parameters"]);
+    GenerateDescriptorsJsonInfo(tr_entry, tr_params.dumped_resources);
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateTraceRaysHeader(
+    const DispatchTraceRaysDumpingContext::TraceRaysParams& tr_params, nlohmann::ordered_json& tr_entry)
+{
+    const DumpedResourcesInfo& dumped_resources = tr_params.dumped_resources;
 
     if (options_.using_dump_resources_target)
     {
@@ -1587,14 +1700,17 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTraceRaysIndex(
         tr_entry["executeCommandsIndex"] = dumped_resources.execute_cmds_index;
     }
 
-    auto& params_json_entries            = tr_entry["parameters"];
-    params_json_entries["traceRaysType"] = DispatchTraceRaysDumpingContext::TraceRaysTypeToStr(tr_params->type);
+    tr_entry["parameters"]["traceRaysType"] = DispatchTraceRaysDumpingContext::TraceRaysTypeToStr(tr_params.type);
+}
 
-    switch (tr_params->type)
+void DefaultVulkanDumpResourcesDelegate::GenerateTraceRaysArguments(
+    const DispatchTraceRaysDumpingContext::TraceRaysParams& tr_params, nlohmann::ordered_json& params_json_entries)
+{
+    switch (tr_params.type)
     {
         case DispatchTraceRaysDumpingContext::TraceRaysTypes::kTraceRays:
         {
-            const auto& params = tr_params->trace_rays_params_union.trace_rays;
+            const auto& params = tr_params.trace_rays_params_union.trace_rays;
 
             params_json_entries["width"]  = params.width;
             params_json_entries["height"] = params.height;
@@ -1604,7 +1720,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTraceRaysIndex(
 
         case DispatchTraceRaysDumpingContext::TraceRaysTypes::kTraceRaysIndirect:
         {
-            const auto& params = tr_params->trace_rays_params_union.trace_rays_indirect;
+            const auto& params = tr_params.trace_rays_params_union.trace_rays_indirect;
 
             params_json_entries["width"]  = params.trace_rays_params.width;
             params_json_entries["height"] = params.trace_rays_params.height;
@@ -1614,7 +1730,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTraceRaysIndex(
 
         case DispatchTraceRaysDumpingContext::TraceRaysTypes::kTraceRaysIndirect2:
         {
-            const auto& params = tr_params->trace_rays_params_union.trace_rays_indirect2;
+            const auto& params = tr_params.trace_rays_params_union.trace_rays_indirect2;
 
             params_json_entries["width"]  = params.trace_rays_params.width;
             params_json_entries["height"] = params.trace_rays_params.height;
@@ -1624,14 +1740,6 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTraceRaysIndex(
 
         default:
             assert(0);
-    }
-
-    GenerateDescriptorsJsonInfo(tr_entry, dumped_resources);
-
-    if (options_.dump_resources_json_per_command)
-    {
-        dump_json_.BlockEnd();
-        dump_json_.Close();
     }
 }
 
@@ -1921,6 +2029,55 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonInitImageCommand(cons
     }
 }
 
+static void GenerateBufferCopyRegionJson(const VkBufferCopy& region, nlohmann::ordered_json& region_entry)
+{
+    region_entry["srcOffset"] = region.srcOffset;
+    region_entry["dstOffset"] = region.dstOffset;
+    region_entry["size"]      = region.size;
+}
+
+static void GenerateImageToBufferRegionJson(const VkBufferImageCopy& region, nlohmann::ordered_json& region_entry)
+{
+    region_entry["bufferOffset"]      = region.bufferOffset;
+    region_entry["bufferRowLength"]   = region.bufferRowLength;
+    region_entry["bufferImageHeight"] = region.bufferImageHeight;
+
+    auto& img_subresource_entry             = region_entry["imageSubresource"];
+    img_subresource_entry["aspectMask"]     = region.imageSubresource.aspectMask;
+    img_subresource_entry["mipLevel"]       = region.imageSubresource.mipLevel;
+    img_subresource_entry["baseArrayLayer"] = region.imageSubresource.baseArrayLayer;
+    img_subresource_entry["layerCount"]     = region.imageSubresource.layerCount;
+
+    auto& image_offset = region_entry["imageOffset"];
+    image_offset["x"]  = region.imageOffset.x;
+    image_offset["y"]  = region.imageOffset.y;
+    image_offset["z"]  = region.imageOffset.z;
+
+    auto& image_extent     = region_entry["imageExtent"];
+    image_extent["width"]  = region.imageExtent.width;
+    image_extent["height"] = region.imageExtent.height;
+    image_extent["depth"]  = region.imageExtent.depth;
+}
+
+void DefaultVulkanDumpResourcesDelegate::InsertTransferImageSubresourcesJson(nlohmann::ordered_json& subresources_entry,
+                                                                             const DumpedImage&      image,
+                                                                             const DumpedImage*      image_before)
+{
+    for (uint32_t sr = 0; sr < image.dumped_subresources.size(); ++sr)
+    {
+        InsertImageSubresourceFile(subresources_entry[sr], image, sr);
+
+        if (image_before != nullptr)
+        {
+            dump_json_.InsertBeforeImageSubresourceInfo(subresources_entry[sr],
+                                                        image_before->dumped_subresources[sr],
+                                                        image_before->image_info->format,
+                                                        options_.dump_resources_dump_separate_alpha,
+                                                        image_before->dumped_raw);
+        }
+    }
+}
+
 void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyBufferCommand(const DumpedTransferCommand& cmd,
                                                                              nlohmann::ordered_json&      json_entry)
 {
@@ -1929,26 +2086,31 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyBufferCommand(con
     const auto* copy_buffer = std::get_if<DumpedCopyBuffer>(&cmd.dumped_resource);
     GFXRECON_ASSERT(copy_buffer != nullptr);
 
-    json_entry["srcBuffer"] = copy_buffer->src_buffer;
-    json_entry["dstBuffer"] = copy_buffer->dst_buffer;
+    const auto* copy_buffer_before =
+        cmd.has_before ? std::get_if<DumpedCopyBuffer>(&cmd.dumped_resource_before) : nullptr;
+    GFXRECON_ASSERT(!cmd.has_before || copy_buffer_before != nullptr);
+
+    GenerateCopyBufferJson(*copy_buffer, json_entry);
 
     auto& regions_entries = json_entry["regions"];
-
     for (size_t i = 0; i < copy_buffer->regions.size(); ++i)
     {
-        const auto& region              = copy_buffer->regions[i];
-        regions_entries[i]["srcOffset"] = region.region.srcOffset;
-        regions_entries[i]["dstOffset"] = region.region.dstOffset;
-        regions_entries[i]["size"]      = region.region.size;
+        const auto& region = copy_buffer->regions[i];
+        GenerateBufferCopyRegionJson(region.region, regions_entries[i]);
         dump_json_.InsertBufferInfo(regions_entries[i], region.dumped_buffer);
 
-        if (cmd.has_before)
+        if (copy_buffer_before != nullptr)
         {
-            const auto* copy_buffer_before = std::get_if<DumpedCopyBuffer>(&cmd.dumped_resource_before);
-            GFXRECON_ASSERT(copy_buffer_before != nullptr);
             dump_json_.InsertBeforeBufferInfo(regions_entries[i], copy_buffer_before->regions[i].dumped_buffer);
         }
     }
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateCopyBufferJson(const DumpedCopyBuffer& copy_buffer,
+                                                                nlohmann::ordered_json& json_entry)
+{
+    json_entry["srcBuffer"] = copy_buffer.src_buffer;
+    json_entry["dstBuffer"] = copy_buffer.dst_buffer;
 }
 
 void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyBufferToImageCommand(const DumpedTransferCommand& cmd,
@@ -1959,15 +2121,28 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyBufferToImageComm
     const auto* copy_buffer_to_image = std::get_if<DumpedCopyBufferToImage>(&cmd.dumped_resource);
     GFXRECON_ASSERT(copy_buffer_to_image != nullptr);
 
-    json_entry["srcBuffer"] = copy_buffer_to_image->src_buffer;
+    const auto* copy_image_before =
+        cmd.has_before ? std::get_if<DumpedCopyBufferToImage>(&cmd.dumped_resource_before) : nullptr;
+    GFXRECON_ASSERT(!cmd.has_before || copy_image_before != nullptr);
+
+    GenerateCopyBufferToImageJson(*copy_buffer_to_image, json_entry);
+    InsertTransferImageSubresourcesJson(json_entry["dstImage"]["subresources"],
+                                        copy_buffer_to_image->dumped_image,
+                                        copy_image_before != nullptr ? &copy_image_before->dumped_image : nullptr);
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateCopyBufferToImageJson(
+    const DumpedCopyBufferToImage& copy_buffer_to_image, nlohmann::ordered_json& json_entry)
+{
+    json_entry["srcBuffer"] = copy_buffer_to_image.src_buffer;
 
     auto& dst_image_json_entry = json_entry["dstImage"];
-    GenerateOutputJsonTransferImage(dst_image_json_entry, copy_buffer_to_image->dst_image);
+    GenerateOutputJsonTransferImage(dst_image_json_entry, copy_buffer_to_image.dst_image);
 
     auto& regions_entries = json_entry["regions"];
-    for (size_t i = 0; i < copy_buffer_to_image->regions.size(); ++i)
+    for (size_t i = 0; i < copy_buffer_to_image.regions.size(); ++i)
     {
-        const auto& region = copy_buffer_to_image->regions[i];
+        const auto& region = copy_buffer_to_image.regions[i];
 
         auto& region_entry                = regions_entries[i];
         region_entry["bufferOffset"]      = region.bufferOffset;
@@ -1990,30 +2165,6 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyBufferToImageComm
         img_extent["height"] = region.imageExtent.height;
         img_extent["depth"]  = region.imageExtent.depth;
     }
-
-    auto& copied_image_json_entry = json_entry["dstImage"]["subresources"];
-    for (size_t sr = 0; sr < copy_buffer_to_image->dumped_image.dumped_subresources.size(); ++sr)
-    {
-        const auto& dumped_image_sub_resource = copy_buffer_to_image->dumped_image.dumped_subresources[sr];
-        dump_json_.InsertImageSubresourceInfo(copied_image_json_entry[sr],
-                                              dumped_image_sub_resource,
-                                              copy_buffer_to_image->dumped_image.image_info->format,
-                                              options_.dump_resources_dump_separate_alpha,
-                                              copy_buffer_to_image->dumped_image.dumped_raw);
-
-        if (cmd.has_before)
-        {
-            const auto* copy_image_before = std::get_if<DumpedCopyBufferToImage>(&cmd.dumped_resource_before);
-            GFXRECON_ASSERT(copy_image_before != nullptr);
-
-            const auto& dumped_image_sub_resource_before = copy_image_before->dumped_image.dumped_subresources[sr];
-            dump_json_.InsertBeforeImageSubresourceInfo(copied_image_json_entry[sr],
-                                                        dumped_image_sub_resource_before,
-                                                        copy_image_before->dumped_image.image_info->format,
-                                                        options_.dump_resources_dump_separate_alpha,
-                                                        copy_image_before->dumped_image.dumped_raw);
-        }
-    }
 }
 
 void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyImageCommand(const DumpedTransferCommand& cmd,
@@ -2024,16 +2175,29 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyImageCommand(cons
     const auto* copy_image = std::get_if<DumpedCopyImage>(&cmd.dumped_resource);
     GFXRECON_ASSERT(copy_image != nullptr);
 
+    const auto* copy_image_before =
+        cmd.has_before ? std::get_if<DumpedCopyImage>(&cmd.dumped_resource_before) : nullptr;
+    GFXRECON_ASSERT(!cmd.has_before || copy_image_before != nullptr);
+
+    GenerateCopyImageJson(*copy_image, json_entry);
+    InsertTransferImageSubresourcesJson(json_entry["dstImage"]["subresources"],
+                                        copy_image->dumped_image,
+                                        copy_image_before != nullptr ? &copy_image_before->dumped_image : nullptr);
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateCopyImageJson(const DumpedCopyImage&  copy_image,
+                                                               nlohmann::ordered_json& json_entry)
+{
     auto& src_image_json_entry = json_entry["srcImage"];
-    GenerateOutputJsonTransferImage(src_image_json_entry, copy_image->src_image);
+    GenerateOutputJsonTransferImage(src_image_json_entry, copy_image.src_image);
 
     auto& dst_image_json_entry = json_entry["dstImage"];
-    GenerateOutputJsonTransferImage(dst_image_json_entry, copy_image->dst_image);
+    GenerateOutputJsonTransferImage(dst_image_json_entry, copy_image.dst_image);
 
     auto& regions_entries = json_entry["regions"];
-    for (size_t i = 0; i < copy_image->regions.size(); ++i)
+    for (size_t i = 0; i < copy_image.regions.size(); ++i)
     {
-        const auto& region = copy_image->regions[i];
+        const auto& region = copy_image.regions[i];
 
         auto& region_entry    = regions_entries[i];
         auto& src_subresource = region_entry["srcSubresource"];
@@ -2065,30 +2229,6 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyImageCommand(cons
         extent["height"] = region.extent.height;
         extent["depth"]  = region.extent.depth;
     }
-
-    auto& subresource_json_entry = json_entry["dstImage"]["subresources"];
-    for (size_t sr = 0; sr < copy_image->dumped_image.dumped_subresources.size(); ++sr)
-    {
-        const auto& dumped_image_sub_resource = copy_image->dumped_image.dumped_subresources[sr];
-        dump_json_.InsertImageSubresourceInfo(subresource_json_entry[sr],
-                                              dumped_image_sub_resource,
-                                              copy_image->dumped_image.image_info->format,
-                                              options_.dump_resources_dump_separate_alpha,
-                                              copy_image->dumped_image.dumped_raw);
-
-        if (cmd.has_before)
-        {
-            const auto* copy_image_before = std::get_if<DumpedCopyImage>(&cmd.dumped_resource_before);
-            GFXRECON_ASSERT(copy_image_before != nullptr);
-
-            const auto& dumped_image_sub_resource_before = copy_image_before->dumped_image.dumped_subresources[sr];
-            dump_json_.InsertBeforeImageSubresourceInfo(subresource_json_entry[sr],
-                                                        dumped_image_sub_resource_before,
-                                                        copy_image_before->dumped_image.image_info->format,
-                                                        options_.dump_resources_dump_separate_alpha,
-                                                        copy_image_before->dumped_image.dumped_raw);
-        }
-    }
 }
 
 void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyImageToBufferCommand(const DumpedTransferCommand& cmd,
@@ -2099,46 +2239,34 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyImageToBufferComm
     const auto* copy_image_to_buffer = std::get_if<DumpedCopyImageToBuffer>(&cmd.dumped_resource);
     GFXRECON_ASSERT(copy_image_to_buffer != nullptr);
 
-    auto& src_image_json_entry = json_entry["srcImage"];
-    GenerateOutputJsonTransferImage(src_image_json_entry, copy_image_to_buffer->src_image);
+    const auto* copy_buffer_before =
+        cmd.has_before ? std::get_if<DumpedCopyImageToBuffer>(&cmd.dumped_resource_before) : nullptr;
+    GFXRECON_ASSERT(!cmd.has_before || copy_buffer_before != nullptr);
 
-    json_entry["dstBuffer"] = copy_image_to_buffer->dst_buffer;
+    GenerateCopyImageToBufferJson(*copy_image_to_buffer, json_entry);
 
     auto& regions_entries = json_entry["regions"];
     for (size_t i = 0; i < copy_image_to_buffer->regions.size(); ++i)
     {
         const auto& region       = copy_image_to_buffer->regions[i];
         auto&       region_entry = regions_entries[i];
-
-        region_entry["bufferOffset"]      = region.region.bufferOffset;
-        region_entry["bufferRowLength"]   = region.region.bufferRowLength;
-        region_entry["bufferImageHeight"] = region.region.bufferImageHeight;
-
-        auto& img_subresource_entry             = region_entry["imageSubresource"];
-        img_subresource_entry["aspectMask"]     = region.region.imageSubresource.aspectMask;
-        img_subresource_entry["mipLevel"]       = region.region.imageSubresource.mipLevel;
-        img_subresource_entry["baseArrayLayer"] = region.region.imageSubresource.baseArrayLayer;
-        img_subresource_entry["layerCount"]     = region.region.imageSubresource.layerCount;
-
-        auto& image_offset = region_entry["imageOffset"];
-        image_offset["x"]  = region.region.imageOffset.x;
-        image_offset["y"]  = region.region.imageOffset.y;
-        image_offset["z"]  = region.region.imageOffset.z;
-
-        auto& image_extent     = region_entry["imageExtent"];
-        image_extent["width"]  = region.region.imageExtent.width;
-        image_extent["height"] = region.region.imageExtent.height;
-        image_extent["depth"]  = region.region.imageExtent.depth;
-
+        GenerateImageToBufferRegionJson(region.region, region_entry);
         dump_json_.InsertBufferInfo(region_entry, region.dumped_buffer);
 
-        if (cmd.has_before)
+        if (copy_buffer_before != nullptr)
         {
-            const auto* copy_buffer_before = std::get_if<DumpedCopyImageToBuffer>(&cmd.dumped_resource_before);
-            GFXRECON_ASSERT(copy_buffer_before != nullptr);
             dump_json_.InsertBeforeBufferInfo(region_entry, copy_buffer_before->regions[i].dumped_buffer);
         }
     }
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateCopyImageToBufferJson(
+    const DumpedCopyImageToBuffer& copy_image_to_buffer, nlohmann::ordered_json& json_entry)
+{
+    auto& src_image_json_entry = json_entry["srcImage"];
+    GenerateOutputJsonTransferImage(src_image_json_entry, copy_image_to_buffer.src_image);
+
+    json_entry["dstBuffer"] = copy_image_to_buffer.dst_buffer;
 }
 
 void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonBlitImageCommand(const DumpedTransferCommand& cmd,
@@ -2149,18 +2277,31 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonBlitImageCommand(cons
     const auto* blit_image = std::get_if<DumpedBlitImage>(&cmd.dumped_resource);
     GFXRECON_ASSERT(blit_image != nullptr);
 
+    const auto* blit_image_before =
+        cmd.has_before ? std::get_if<DumpedBlitImage>(&cmd.dumped_resource_before) : nullptr;
+    GFXRECON_ASSERT(!cmd.has_before || blit_image_before != nullptr);
+
+    GenerateBlitImageJson(*blit_image, json_entry);
+    InsertTransferImageSubresourcesJson(json_entry["dstImage"]["subresources"],
+                                        blit_image->dumped_image,
+                                        blit_image_before != nullptr ? &blit_image_before->dumped_image : nullptr);
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateBlitImageJson(const DumpedBlitImage&  blit_image,
+                                                               nlohmann::ordered_json& json_entry)
+{
     auto& src_image_json_entry = json_entry["srcImage"];
-    GenerateOutputJsonTransferImage(src_image_json_entry, blit_image->src_image);
+    GenerateOutputJsonTransferImage(src_image_json_entry, blit_image.src_image);
 
     auto& dst_image_json_entry = json_entry["dstImage"];
-    GenerateOutputJsonTransferImage(dst_image_json_entry, blit_image->dst_image);
+    GenerateOutputJsonTransferImage(dst_image_json_entry, blit_image.dst_image);
 
-    json_entry["filter"] = util::ToString<VkFilter>(blit_image->filter);
+    json_entry["filter"] = util::ToString<VkFilter>(blit_image.filter);
 
     auto& regions_entries = json_entry["regions"];
-    for (size_t i = 0; i < blit_image->regions.size(); ++i)
+    for (size_t i = 0; i < blit_image.regions.size(); ++i)
     {
-        const auto& region          = blit_image->regions[i];
+        const auto& region          = blit_image.regions[i];
         auto&       region_entry    = regions_entries[i];
         auto&       src_subresource = region_entry["srcSubresource"];
         src_subresource["aspectMask"] =
@@ -2192,30 +2333,6 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonBlitImageCommand(cons
         dstOffsets["[1].y"] = region.dstOffsets[1].y;
         dstOffsets["[1].z"] = region.dstOffsets[1].z;
     }
-
-    auto& subresource_json_entry = json_entry["dstImage"]["subresources"];
-    for (size_t sr = 0; sr < blit_image->dumped_image.dumped_subresources.size(); ++sr)
-    {
-        const auto& dumped_image_sub_resource = blit_image->dumped_image.dumped_subresources[sr];
-        dump_json_.InsertImageSubresourceInfo(subresource_json_entry[sr],
-                                              dumped_image_sub_resource,
-                                              blit_image->dumped_image.image_info->format,
-                                              options_.dump_resources_dump_separate_alpha,
-                                              blit_image->dumped_image.dumped_raw);
-
-        if (cmd.has_before)
-        {
-            const auto* blit_image_before = std::get_if<DumpedBlitImage>(&cmd.dumped_resource_before);
-            GFXRECON_ASSERT(blit_image_before != nullptr);
-
-            const auto& dumped_image_sub_resource_before = blit_image_before->dumped_image.dumped_subresources[sr];
-            dump_json_.InsertBeforeImageSubresourceInfo(subresource_json_entry[sr],
-                                                        dumped_image_sub_resource_before,
-                                                        blit_image_before->dumped_image.image_info->format,
-                                                        options_.dump_resources_dump_separate_alpha,
-                                                        blit_image_before->dumped_image.dumped_raw);
-        }
-    }
 }
 
 void DefaultVulkanDumpResourcesDelegate::GenerateAccelerationStructureJsonInfo(
@@ -2238,6 +2355,24 @@ void DefaultVulkanDumpResourcesDelegate::GenerateAccelerationStructureJsonInfo(
     }
 }
 
+static void GenerateBuildASInfoJson(nlohmann::ordered_json&              build_entry,
+                                    const AccelerationStructureTransfer& build_info)
+{
+    build_entry["srcAccelerationStructure"] = build_info.src_as;
+    build_entry["dstAccelerationStructure"] = build_info.dst_as;
+    build_entry["mode"] = util::ToString(static_cast<VkBuildAccelerationStructureModeKHR>(build_info.mode));
+    build_entry["dstAccelerationStructureType"] =
+        util::ToString<VkAccelerationStructureTypeKHR>(build_info.dumped_as.as_info->type);
+}
+
+static void GenerateCopyASInfoJson(nlohmann::ordered_json&              copy_info_entry,
+                                   const AccelerationStructureTransfer& copy_info)
+{
+    copy_info_entry["src"]  = copy_info.src_as;
+    copy_info_entry["dst"]  = copy_info.dst_as;
+    copy_info_entry["mode"] = util::ToString(static_cast<VkCopyAccelerationStructureModeKHR>(copy_info.mode));
+}
+
 void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonBuildAccelerationStructuresCommand(
     const DumpedTransferCommand& cmd, nlohmann::ordered_json& json_entry)
 {
@@ -2251,14 +2386,11 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonBuildAccelerationStru
         cmd.has_before ? std::get_if<DumpedBuildAccelerationStructure>(&cmd.dumped_resource_before) : nullptr;
 
     auto& builds_entries = json_entry["builds"];
+
     for (size_t i = 0; i < dumped_build_as->dumped_build_infos.size(); ++i)
     {
-        const auto& build_info                        = dumped_build_as->dumped_build_infos[i];
-        builds_entries[i]["srcAccelerationStructure"] = build_info.src_as;
-        builds_entries[i]["dstAccelerationStructure"] = build_info.dst_as;
-        builds_entries[i]["mode"] = util::ToString(static_cast<VkBuildAccelerationStructureModeKHR>(build_info.mode));
-        builds_entries[i]["dstAccelerationStructureType"] =
-            util::ToString<VkAccelerationStructureTypeKHR>(build_info.dumped_as.as_info->type);
+        const auto& build_info = dumped_build_as->dumped_build_infos[i];
+        GenerateBuildASInfoJson(builds_entries[i], build_info);
 
         GenerateAccelerationStructureJsonInfo(builds_entries[i]["asContent"], build_info.dumped_as);
 
@@ -2290,11 +2422,8 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyAccelerationStruc
     const auto* dumped_copy_as = std::get_if<DumpedCopyAccelerationStructure>(&cmd.dumped_resource);
     GFXRECON_ASSERT(dumped_copy_as != nullptr);
 
-    auto& copy_info_entries  = json_entry["copyInfo"];
-    copy_info_entries["src"] = dumped_copy_as->dumped_copy_info.src_as;
-    copy_info_entries["dst"] = dumped_copy_as->dumped_copy_info.dst_as;
-    copy_info_entries["mode"] =
-        util::ToString(static_cast<VkCopyAccelerationStructureModeKHR>(dumped_copy_as->dumped_copy_info.mode));
+    auto& copy_info_entries = json_entry["copyInfo"];
+    GenerateCopyASInfoJson(copy_info_entries, dumped_copy_as->dumped_copy_info);
 
     GenerateAccelerationStructureJsonInfo(copy_info_entries["asContent"], dumped_copy_as->dumped_copy_info.dumped_as);
 
@@ -2321,6 +2450,12 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTransferInfo(
     GFXRECON_ASSERT(transfer_cmd_params != nullptr);
 
     const DumpedResourcesInfo& dumped_resources = transfer_cmd_params->params->dumped_resources;
+
+    nlohmann::ordered_json transfer_entry;
+    GenerateTransferEntry(*transfer_cmd_params, transfer_entry);
+
+    const uint32_t transfer_json_entry = dump_json_.FetchAndAddTransferEntryIndex();
+
     if (options_.dump_resources_json_per_command)
     {
         std::stringstream filename;
@@ -2334,17 +2469,22 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTransferInfo(
         }
         dump_json_.Open(filename.str(), options_.dump_resources_output_dir);
         dump_json_.BlockStart();
+        dump_json_.GetCurrentSubEntry() = std::move(transfer_entry);
+        dump_json_.BlockEnd();
+        dump_json_.Close();
     }
+    else
+    {
+        dump_json_.GetCurrentSubEntry()["transferCommands"][transfer_json_entry] = std::move(transfer_entry);
+    }
+}
 
-    auto& current_block = dump_json_.GetCurrentSubEntry();
-    auto& transfer_json_entries =
-        !options_.dump_resources_json_per_command ? current_block["transferCommands"] : current_block;
+void DefaultVulkanDumpResourcesDelegate::GenerateTransferHeader(
+    const TransferDumpingContext::TransferParams& transfer_cmd_params, nlohmann::ordered_json& transfer_entry)
+{
+    const DumpedResourcesInfo& dumped_resources = transfer_cmd_params.params->dumped_resources;
 
-    const uint32_t transfer_json_entry = dump_json_.FetchAndAddTransferEntryIndex();
-    auto&          transfer_entry =
-        !options_.dump_resources_json_per_command ? transfer_json_entries[transfer_json_entry] : transfer_json_entries;
-
-    transfer_entry["cmdType"]  = TransferDumpingContext::TransferCommandTypeToStr(transfer_cmd_params->params->type);
+    transfer_entry["cmdType"]  = TransferDumpingContext::TransferCommandTypeToStr(transfer_cmd_params.params->type);
     transfer_entry["cmdIndex"] = dumped_resources.cmd_index;
     transfer_entry["beginCommandBufferIndex"] = dumped_resources.bcb_index;
     transfer_entry["queueSubmitIndex"]        = dumped_resources.qs_index;
@@ -2356,12 +2496,20 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTransferInfo(
     {
         transfer_entry["executeCommandsIndex"] = dumped_resources.execute_cmds_index;
     }
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateTransferEntry(
+    const TransferDumpingContext::TransferParams& transfer_cmd_params, nlohmann::ordered_json& transfer_entry)
+{
+    const DumpedResourcesInfo& dumped_resources = transfer_cmd_params.params->dumped_resources;
+
+    GenerateTransferHeader(transfer_cmd_params, transfer_entry);
 
     auto& transf_params_json_entry = transfer_entry["parameters"];
 
     GFXRECON_ASSERT(dumped_resources.dumped_transfer_command);
     auto& cmd = dumped_resources.dumped_transfer_command;
-    switch (transfer_cmd_params->params->type)
+    switch (transfer_cmd_params.params->type)
     {
         case TransferDumpingContext::TransferCommandTypes::kCmdInitBuffer:
             GenerateOutputJsonInitBufferCommand(*cmd, transf_params_json_entry);
@@ -2402,14 +2550,8 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTransferInfo(
         default:
             GFXRECON_LOG_WARNING("%s(): Transfer command type %d not handled",
                                  __func__,
-                                 static_cast<int>(transfer_cmd_params->params->type));
+                                 static_cast<int>(transfer_cmd_params.params->type));
             GFXRECON_ASSERT(0);
-    }
-
-    if (options_.dump_resources_json_per_command)
-    {
-        dump_json_.BlockEnd();
-        dump_json_.Close();
     }
 }
 
