@@ -103,7 +103,7 @@ replay     → controller:  {"type":"ready"}
 {"type":"log","level":"info","message":"..."}
 {"type":"status","state":"running","frame":42,"block":1234}
 {"type":"progress","operation":"dump_resources","current":37,"total":90}
-{"type":"file","name":"dump/frame_0042.png","size":204800}
+{"type":"file","name":"dump/frame_0042.png","size":204800,"meta":{...}}
 <204800 raw bytes — separate binary frame, no encoding>
 {"type":"done","success":true}
 ```
@@ -121,6 +121,8 @@ controller should close once it has read `done`. Closing first could reset the
 connection and discard a `done` the controller has not read yet. `success`
 reports whether replay ran without error; a `stop` from the controller is not a
 failure.
+
+`meta` is optional; see [File Metadata](#file-metadata).
 
 ## Settings Keys
 
@@ -236,6 +238,97 @@ when it is destroyed:
 Once a channel is registered, files are never written to disk. If the
 controller has gone, their contents are discarded.
 
+## File Metadata
+
+A `file` message may carry a `meta` object that describes the file, so a
+controller can act on each file as it arrives instead of waiting for a summary
+JSON that is written last. Writers hand it to `util::OpenOutputFile()`; it is
+never written to disk.
+
+- `meta` is absent when the writer has nothing to say about the file.
+- `producer` names what wrote the file and decides the rest of the schema.
+  Ignore producers and keys you do not recognize.
+- Key names follow the producer's own JSON output where it has one.
+- When an image's alpha channel is written to a separate file, both files carry
+  the same `meta`.
+
+### Dump resources
+
+`producer` is `dumpResources`. The only other key is the dr.json array name for
+the command type (`drawCallCommands`, `dispatchCommands`, `traceRaysCommands` or
+`transferCommands`). It holds one object shaped like the command's dr.json
+entry and built by the same code, but holding only what concerns this file:
+
+- The command's header: its indices and, for draws, dispatches and trace rays,
+  a `parameters` object holding only the command type (`drawCallType`,
+  `dispatchType` or `traceRaysType`). The call's arguments are in dr.json and
+  the per-command JSON.
+- The chain of elements from the command down to the file, such as a render
+  target and one of its subresources, a descriptor, or a transfer region. Each
+  array on the chain holds just the file's element. Context on the way is kept,
+  such as an image's format or a transfer command's source and destination.
+
+Elements carry the keys dr.json gives them, which identify them:
+
+- Color attachments: `location`. `depthAttachment` is not an array.
+- Image subresources: `aspect`, `mipLevel`, `arrayLayer` and `depth`.
+- Descriptors: `set`, `binding` and `arrayIndex`, under each shader stage that
+  uses them.
+- Vertex buffers: `vertexBufferBinding`. `indexBuffer` is not an array.
+- Transfer regions, acceleration structure builds and build inputs: their
+  parameters, such as a build's `dstAccelerationStructure` or a BLAS's
+  `BlasId`.
+
+Two elements of one command that match in every key, such as identical copy
+regions, are told apart only by matching the message `name` against the file
+keys in dr.json.
+
+An element holds the file keys of the side that wrote this file, never those of
+the other side:
+
+- Dumped after the command: `file`, `fileAlpha` and `size`.
+- Dumped before the command: `beforeFile`, `beforeFileAlpha` and `beforeSize`.
+  A buffer has no `beforeSize`, in dr.json either; it covers the same range as
+  the after file.
+- Acceleration structure files always use `file`. The key that holds the
+  content tells the side: `asContent` or `beforeAsContent`.
+
+The meta is built before the file is written, so it lacks `compressedSize` and
+`compressedSizeBefore`. The message's own `size` gives the compressed size.
+
+Some facts dr.json keeps outside the entry are not repeated:
+
+- Encoding: the file extension, `.png`, `.bmp`, `.bin` or `.json`.
+- Compression: `.bin` files use the codec named by `BinaryFileCompressionType`
+  in the input JSON's `DumpResourcesOptions`. The header of each per-command
+  JSON also names it.
+- Scaled size: an image with `scaleFailed` is unscaled. Otherwise its width and
+  height are `max(1, floor(dimension * scale))`, depth is unchanged, and mip
+  levels are derived from the scaled base extent.
+
+A controller that relies on any of these should set the option explicitly, so a
+change to replay's defaults cannot move it.
+
+A per-command JSON file is sent after the files of its command, so its arrival
+marks that command complete. Its meta is the command's header alone. The single
+dr.json carries only `producer` and arrives when replay finishes.
+
+```json
+{"type":"file","name":"image_5934382983609526337.bin","size":34,"meta":{
+  "producer":"dumpResources",
+  "drawCallCommands":{
+    "drawIndex":115,"beginCommandBufferIndex":109,"queueSubmitIndex":120,
+    "parameters":{"drawCallType":"vkCmdDraw"},
+    "colorAttachments":[{
+      "imageId":36,"format":"VK_FORMAT_B8G8R8A8_UNORM","extent":[400,300,1],
+      "imageType":"VK_IMAGE_TYPE_2D","levels":1,"layers":1,"sampleCount":1,
+      "location":0,
+      "subresources":[{"aspect":"COLOR","dimensions":[400,300,1],
+                       "mipLevel":0,"arrayLayer":0,"depth":0,
+                       "beforeFile":"image_5934382983609526337.bin",
+                       "beforeSize":480000}]}]}}}
+```
+
 ## Threading Model
 
 `RemoteChannel` runs a sender thread and a receiver thread:
@@ -260,6 +353,8 @@ controller implementation:
   refused connection for up to 30 s to cover launch races).
 - `--launch-adb` — set up the appropriate adb mapping and launch the replay activity on
   a connected Android device.
+- `--save-meta`: write each received file's `meta` next to it as
+  `<name>.meta.json`.
 - Replay settings are given after `--` as `key=value`, or as a bare key for an
   option that takes no value. Leading dashes are optional, so options keep their
   familiar spelling. Deliberately *not* a replay command line: which options take
