@@ -34,10 +34,17 @@
 
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <variant>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
+
+// The command a dump belongs to
+using VulkanDelegateCommandParameters = std::variant<const DrawCallsDumpingContext::DrawCallParams*,
+                                                     const DispatchTraceRaysDumpingContext::DispatchParams*,
+                                                     const DispatchTraceRaysDumpingContext::TraceRaysParams*,
+                                                     const TransferDumpingContext::TransferParams*>;
 
 struct VulkanDelegateDumpDrawCallContext
 {
@@ -85,11 +92,7 @@ struct VulkanDelegateDumpDrawCallContext
     const graphics::VulkanInstanceTable* instance_table;
     graphics::VulkanInjectedDeviceCalls  device_table;
 
-    std::variant<const DrawCallsDumpingContext::DrawCallParams*,
-                 const DispatchTraceRaysDumpingContext::DispatchParams*,
-                 const DispatchTraceRaysDumpingContext::TraceRaysParams*,
-                 const TransferDumpingContext::TransferParams*>
-        command_parameters;
+    VulkanDelegateCommandParameters command_parameters;
 };
 
 struct VulkanDelegateBufferDumpedData
@@ -159,6 +162,9 @@ struct VulkanDelegateDumpResourceContext
 
     DumpedResourceBase* dumped_resource;
 
+    // The command the resource belongs to, which its file meta describes. Unset holds a null pointer.
+    VulkanDelegateCommandParameters command_parameters;
+
     std::variant<std::monostate,
                  VulkanDelegateBufferDumpedData,
                  VulkanDelegateImageDumpedData,
@@ -199,7 +205,8 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
 
     virtual bool Open() override
     {
-        return dump_json_.Open(options_.capture_filename, options_.dump_resources_output_dir);
+        return dump_json_.Open(
+            options_.capture_filename, options_.dump_resources_output_dir, { { "producer", "dumpResources" } });
     }
 
     virtual void DumpDrawCallInfo(const VulkanDelegateDumpDrawCallContext& draw_call_info) override;
@@ -216,11 +223,12 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
     // Images
     bool DumpImageToFile(const VulkanDelegateDumpResourceContext& delegate_context);
 
-    bool DumpImageToFile(DumpedResourceBase*        dumped_resource,
-                         DumpedImage&               dumped_image,
-                         const DumpedImageHostData& image_dumped_data,
-                         bool                       before_command,
-                         const util::Compressor*    compressor);
+    bool DumpImageToFile(DumpedResourceBase*                    dumped_resource,
+                         DumpedImage&                           dumped_image,
+                         const DumpedImageHostData&             image_dumped_data,
+                         bool                                   before_command,
+                         const util::Compressor*                compressor,
+                         const VulkanDelegateCommandParameters& command_parameters);
 
     void HashDumpedResourceBase(uint64_t& seed, const DumpedResourceBase& dumped_resource) const;
 
@@ -238,24 +246,6 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
                                       uint32_t                  depth,
                                       bool                      before_command) const;
 
-    // Buffers
-    bool DumpBufferToFile(const VulkanDelegateDumpResourceContext& delegate_context);
-
-    // Acceleration structures
-    bool DumpAccelerationStructureToFile(const VulkanDelegateDumpResourceContext& delegate_context);
-
-    bool DumpTLASToFile(const DumpedResourceBase&                  dumped_resource,
-                        DumpedAccelerationStructure&               dumped_tlas,
-                        const AccelerationStructureDumpedHostData& dumped_tlas_data,
-                        bool                                       before_command,
-                        const util::Compressor*                    compressor);
-
-    bool DumpBLASToFile(const DumpedResourceBase&                  dumped_resource,
-                        DumpedAccelerationStructure&               dumped_blas,
-                        const AccelerationStructureDumpedHostData& dumped_blas_data,
-                        bool                                       before_command,
-                        const util::Compressor*                    compressor);
-
     enum class AccelerationStructureDumpedBufferType
     {
         kInstance,
@@ -266,6 +256,60 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
         kSerializedBlas,
         kSerializedTlas
     };
+
+    // Where a file sits in a dumped acceleration structure
+    struct AccelerationStructureFile
+    {
+        AccelerationStructureDumpedBufferType type;
+        uint32_t                              blas;  // Index in the TLAS's BLASes, or NO_INDEX
+        uint32_t                              input; // Index in the build inputs, or NO_INDEX
+    };
+
+    // The command, resource and side that produced a dumped file, from which its remote meta is built
+    struct DumpedFileInfo
+    {
+        VulkanDelegateCommandParameters          command_parameters;
+        const DumpedResourceBase*                resource;
+        bool                                     before_command;
+        uint32_t                                 index; // Subresource, region or build on its side, or NO_INDEX
+        std::optional<AccelerationStructureFile> as_file{};
+
+        DumpedFileInfo WithASFile(const AccelerationStructureFile& file) const
+        {
+            DumpedFileInfo file_info = *this;
+            file_info.as_file        = file;
+            return file_info;
+        }
+    };
+
+    // Buffers
+    bool DumpBufferToFile(const VulkanDelegateDumpResourceContext& delegate_context);
+
+    bool DumpBufferToFile(DumpedBuffer&           dumped_buffer,
+                          const std::string&      filename,
+                          const DumpedHostData&   data,
+                          const util::Compressor* compressor,
+                          const DumpedFileInfo&   file_info);
+
+    // Remote file meta (see docs/remote_protocol.md): the command's header and the chain of elements down to the file,
+    // built by the dr.json element builders
+    nlohmann::ordered_json GenerateFileMeta(const DumpedFileInfo& file_info);
+
+    // Acceleration structures
+    bool DumpAccelerationStructureToFile(const VulkanDelegateDumpResourceContext& delegate_context);
+
+    // as_root gives the command, resource and side; each file adds its place in the structure
+    bool DumpTLASToFile(const DumpedFileInfo&                      as_root,
+                        DumpedAccelerationStructure&               dumped_tlas,
+                        const AccelerationStructureDumpedHostData& dumped_tlas_data,
+                        const util::Compressor*                    compressor);
+
+    // blas is the BLAS's index in the TLAS being dumped, or NO_INDEX
+    bool DumpBLASToFile(const DumpedFileInfo&                      as_root,
+                        uint32_t                                   blas,
+                        DumpedAccelerationStructure&               dumped_blas,
+                        const AccelerationStructureDumpedHostData& dumped_blas_data,
+                        const util::Compressor*                    compressor);
 
     std::string GenerateASDumpedBufferFilename(const DumpedResourceBase&             resource_info,
                                                format::HandleId                      handle_id,
@@ -285,10 +329,16 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
     void GenerateDrawCallEntry(const DrawCallsDumpingContext::DrawCallParams& dc_params,
                                nlohmann::ordered_json&                        draw_call_entry);
 
-    // Element builders the entries are made of
+    // The chain from a draw call's entry down to the file
+    void InsertDrawCallFile(const DrawCallsDumpingContext::DrawCallParams& dc_params,
+                            nlohmann::ordered_json&                        draw_call_entry,
+                            const DumpedFileInfo&                          file_info);
+
+    // Element builders, shared by the dr.json entries and the file meta
     void GenerateDrawCallHeader(const DrawCallsDumpingContext::DrawCallParams& dc_params,
                                 nlohmann::ordered_json&                        draw_call_entry);
 
+    // Left out of file meta: indirect arguments are read back only after the "before" files are written
     void GenerateDrawCallArguments(const DrawCallsDumpingContext::DrawCallParams& dc_params,
                                    nlohmann::ordered_json&                        params_entry);
 
@@ -304,10 +354,16 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
 
     void GenerateDescriptorImageJson(const DumpedImage& image, nlohmann::ordered_json& desc_entry);
 
-    // The subresource and the keys of its file
+    // The subresource and the keys of the file one side wrote for it
     void InsertImageSubresourceFile(nlohmann::ordered_json& subresource_entry,
                                     const DumpedImage&      image,
-                                    uint32_t                subresource);
+                                    uint32_t                subresource,
+                                    bool                    before_command);
+
+    void InsertBufferFile(nlohmann::ordered_json& entry, const DumpedBuffer& buffer, bool before_command);
+
+    // The file's descriptor, under every stage that uses it
+    void InsertDescriptorFile(nlohmann::ordered_json& command_entry, const DumpedFileInfo& file_info);
 
     void GenerateOutputJsonDispatchInfo(const VulkanDelegateDumpDrawCallContext& draw_call_info);
 
@@ -335,6 +391,9 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
 
     void GenerateTransferEntry(const TransferDumpingContext::TransferParams& transfer_cmd_params,
                                nlohmann::ordered_json&                       transfer_entry);
+
+    // The chain from a transfer command's parameters down to the file
+    void InsertTransferFile(nlohmann::ordered_json& params_entry, const DumpedFileInfo& file_info);
 
     void GenerateTransferHeader(const TransferDumpingContext::TransferParams& transfer_cmd_params,
                                 nlohmann::ordered_json&                       transfer_entry);
@@ -400,6 +459,11 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
                              const DumpedAccelerationStructure&    dumped_blas,
                              uint32_t                              input,
                              AccelerationStructureDumpedBufferType type);
+
+    // The chain from an acceleration structure's content down to the file
+    void InsertAccelerationStructureFile(nlohmann::ordered_json&            as_entry,
+                                         const DumpedAccelerationStructure& dumped_as,
+                                         const AccelerationStructureFile&   file);
 
     VulkanReplayDumpResourcesJson dump_json_;
     const VulkanReplayOptions&    options_;
