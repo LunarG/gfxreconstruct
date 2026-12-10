@@ -136,7 +136,8 @@ static bool DumpBufferToFile(DumpedBuffer&           dumped_buffer,
 
 std::string DefaultVulkanDumpResourcesDelegate::GenerateBufferFilename(const DumpedResourceBase& dumped_resource,
                                                                        bool                      before_command,
-                                                                       uint32_t                  region_index) const
+                                                                       uint32_t                  region_index,
+                                                                       const TransferParams*     transfer_params) const
 {
     uint64_t hash = 0;
 
@@ -187,25 +188,23 @@ std::string DefaultVulkanDumpResourcesDelegate::GenerateBufferFilename(const Dum
         case DumpResourceType::kInitBufferMetaCommand:
         {
             GFXRECON_ASSERT(region_index == NO_INDEX);
+            GFXRECON_ASSERT(transfer_params != nullptr);
 
-            const auto& dumped_transfer_command = static_cast<const DumpedTransferCommand&>(dumped_resource);
-            const auto* dumped_init_buffer =
-                std::get_if<DumpedInitBufferMetaCommand>(&dumped_transfer_command.dumped_resource);
-            GFXRECON_ASSERT(dumped_init_buffer != nullptr);
+            const auto* init_buffer =
+                static_cast<const TransferParams::InitBufferMetaCommand*>(transfer_params->params.get());
 
-            util::hash::hash_combine_64(hash, dumped_init_buffer->buffer);
+            util::hash::hash_combine_64(hash, init_buffer->dst_buffer);
         }
         break;
 
         case DumpResourceType::kCopyBuffer:
         {
             GFXRECON_ASSERT(region_index != NO_INDEX);
+            GFXRECON_ASSERT(transfer_params != nullptr);
 
-            const auto& dumped_transfer_command = static_cast<const DumpedTransferCommand&>(dumped_resource);
-            const auto* dumped_copy_buffer = std::get_if<DumpedCopyBuffer>(&dumped_transfer_command.dumped_resource);
-            GFXRECON_ASSERT(dumped_copy_buffer != nullptr);
+            const auto* copy_buffer = static_cast<const TransferParams::CopyBuffer*>(transfer_params->params.get());
 
-            util::hash::hash_combine_64(hash, dumped_copy_buffer->dst_buffer);
+            util::hash::hash_combine_64(hash, copy_buffer->dst_buffer);
             util::hash::hash_combine_64(hash, region_index);
         }
         break;
@@ -213,13 +212,12 @@ std::string DefaultVulkanDumpResourcesDelegate::GenerateBufferFilename(const Dum
         case DumpResourceType::kCopyImageToBuffer:
         {
             GFXRECON_ASSERT(region_index != NO_INDEX);
+            GFXRECON_ASSERT(transfer_params != nullptr);
 
-            const auto& dumped_transfer_command = static_cast<const DumpedTransferCommand&>(dumped_resource);
-            const auto* dumped_copy_image_to_buffer =
-                std::get_if<DumpedCopyImageToBuffer>(&dumped_transfer_command.dumped_resource);
-            GFXRECON_ASSERT(dumped_copy_image_to_buffer != nullptr);
+            const auto* copy_image_to_buffer =
+                static_cast<const TransferParams::CopyImageToBuffer*>(transfer_params->params.get());
 
-            util::hash::hash_combine_64(hash, dumped_copy_image_to_buffer->dst_buffer);
+            util::hash::hash_combine_64(hash, copy_image_to_buffer->dst_buffer);
             util::hash::hash_combine_64(hash, region_index);
         }
         break;
@@ -383,7 +381,8 @@ bool DefaultVulkanDumpResourcesDelegate::DumpImageToFile(DumpedResourceBase*    
                                                          DumpedImage&               dumped_image,
                                                          const DumpedImageHostData& image_dumped_data,
                                                          bool                       before_command,
-                                                         const util::Compressor*    compressor)
+                                                         const util::Compressor*    compressor,
+                                                         const TransferParams*      transfer_params)
 {
     const VulkanImageInfo* image_info = dumped_image.image_info;
 
@@ -408,7 +407,8 @@ bool DefaultVulkanDumpResourcesDelegate::DumpImageToFile(DumpedResourceBase*    
                                                            sub_res.level,
                                                            sub_res.layer,
                                                            sub_res.depth,
-                                                           before_command);
+                                                           before_command,
+                                                           transfer_params);
 
         sub_res.filename = filename;
 
@@ -771,7 +771,8 @@ std::string DefaultVulkanDumpResourcesDelegate::GenerateImageFilename(const Dump
                                                                       uint32_t                  mip_level,
                                                                       uint32_t                  layer,
                                                                       uint32_t                  depth,
-                                                                      bool                      before_command) const
+                                                                      bool                      before_command,
+                                                                      const TransferParams*     transfer_params) const
 {
     uint64_t hash = 0;
 
@@ -811,42 +812,39 @@ std::string DefaultVulkanDumpResourcesDelegate::GenerateImageFilename(const Dump
 
         case DumpResourceType::kInitImageMetaCommand:
         {
-            const auto& dumped_transfer_command = static_cast<const DumpedTransferCommand&>(dumped_resource);
-            auto* dumped_init_image = std::get_if<DumpedInitImageMetaCommand>(&dumped_transfer_command.dumped_resource);
-            GFXRECON_ASSERT(dumped_init_image != nullptr);
+            GFXRECON_ASSERT(transfer_params != nullptr);
+            const auto* init_image =
+                static_cast<const TransferParams::InitImageMetaCommand*>(transfer_params->params.get());
 
-            util::hash::hash_combine_64(hash, dumped_init_image->image.image_info.capture_id);
+            util::hash::hash_combine_64(hash, init_image->dst_image.image_info.capture_id);
         }
         break;
 
         case DumpResourceType::kCopyBufferToImage:
         {
-            const auto& dumped_transfer_command = static_cast<const DumpedTransferCommand&>(dumped_resource);
-            const auto* dumped_copy_buffer_to_image =
-                std::get_if<DumpedCopyBufferToImage>(&dumped_transfer_command.dumped_resource);
-            GFXRECON_ASSERT(dumped_copy_buffer_to_image != nullptr);
+            GFXRECON_ASSERT(transfer_params != nullptr);
+            const auto* copy_buffer_to_image =
+                static_cast<const TransferParams::CopyBufferToImage*>(transfer_params->params.get());
 
-            util::hash::hash_combine_64(hash, dumped_copy_buffer_to_image->dst_image.image_info.capture_id);
+            util::hash::hash_combine_64(hash, copy_buffer_to_image->dst_image.image_info.capture_id);
         }
         break;
 
         case DumpResourceType::kCopyImage:
         {
-            const auto& dumped_transfer_command = static_cast<const DumpedTransferCommand&>(dumped_resource);
-            const auto* dumped_copy_image = std::get_if<DumpedCopyImage>(&dumped_transfer_command.dumped_resource);
-            GFXRECON_ASSERT(dumped_copy_image != nullptr);
+            GFXRECON_ASSERT(transfer_params != nullptr);
+            const auto* copy_image = static_cast<const TransferParams::CopyImage*>(transfer_params->params.get());
 
-            util::hash::hash_combine_64(hash, dumped_copy_image->dst_image.image_info.capture_id);
+            util::hash::hash_combine_64(hash, copy_image->dst_image.image_info.capture_id);
         }
         break;
 
         case DumpResourceType::kBlitImage:
         {
-            const auto& dumped_transfer_command = static_cast<const DumpedTransferCommand&>(dumped_resource);
-            const auto* dumped_blit_image = std::get_if<DumpedBlitImage>(&dumped_transfer_command.dumped_resource);
-            GFXRECON_ASSERT(dumped_blit_image != nullptr);
+            GFXRECON_ASSERT(transfer_params != nullptr);
+            const auto* blit_image = static_cast<const TransferParams::BlitImage*>(transfer_params->params.get());
 
-            util::hash::hash_combine_64(hash, dumped_blit_image->dst_image.image_info.capture_id);
+            util::hash::hash_combine_64(hash, blit_image->dst_image.image_info.capture_id);
         }
         break;
 
@@ -1696,42 +1694,45 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTransferCommandToFile(
         std::get_if<VulkanDelegateTransferCommandDumpedData>(&delegate_context.dumped_data);
     GFXRECON_ASSERT(dumped_transfer_host_data != nullptr);
 
-    auto* dumped_transfer_command = static_cast<DumpedTransferCommand*>(delegate_context.dumped_resource);
-    GFXRECON_ASSERT(dumped_transfer_command != nullptr);
+    // Identifies the command, for the names of the files
+    DumpedResourceBase* resource_info = delegate_context.dumped_resource;
+    GFXRECON_ASSERT(resource_info != nullptr);
+
+    // The parameters of the command. The files that are written here are noted in them, next to what they are the
+    // content of.
+    TransferParams* transfer_params = delegate_context.transfer_params;
+    GFXRECON_ASSERT(transfer_params != nullptr);
+    TransferParams::TransferParamsBase* params = transfer_params->params.get();
+
+    const bool before_command = delegate_context.before_command;
 
     if (const auto* init_buffer_host_data =
             std::get_if<VulkanDelegateBufferDumpedData>(&dumped_transfer_host_data->dumped_data))
     {
-        const DumpedResourceBase* resource_info = delegate_context.dumped_resource;
         GFXRECON_ASSERT(resource_info->type == DumpResourceType::kInitBufferMetaCommand);
 
-        auto* dumped_init_buffer = std::get_if<DumpedInitBufferMetaCommand>(&dumped_transfer_command->dumped_resource);
-        GFXRECON_ASSERT(dumped_init_buffer != nullptr);
-        const std::string filename = GenerateBufferFilename(*delegate_context.dumped_resource, false);
+        auto*             init_buffer = static_cast<TransferParams::InitBufferMetaCommand*>(params);
+        const std::string filename    = GenerateBufferFilename(*resource_info, false, NO_INDEX, transfer_params);
         gfxrecon::decode::DumpBufferToFile(
-            dumped_init_buffer->dumped_buffer, filename, init_buffer_host_data->data, delegate_context.compressor);
+            init_buffer->dumped_buffer, filename, init_buffer_host_data->data, delegate_context.compressor);
     }
     else if (const auto* buffer_copy_host_data =
                  std::get_if<VulkanDelegateDumpedCopyBufferRegions>(&dumped_transfer_host_data->dumped_data))
     {
-        const DumpedResourceBase* resource_info = delegate_context.dumped_resource;
+        const auto region_count = GFXRECON_NARROWING_CAST(uint32_t, buffer_copy_host_data->regions_data.size());
+
         if (resource_info->type == DumpResourceType::kCopyBuffer)
         {
-            auto* dumped_copy_buffer = std::get_if<DumpedCopyBuffer>(
-                delegate_context.before_command ? &dumped_transfer_command->dumped_resource_before
-                                                : &dumped_transfer_command->dumped_resource);
-            GFXRECON_ASSERT(dumped_copy_buffer != nullptr);
+            auto* copy_buffer = static_cast<TransferParams::CopyBuffer*>(params);
 
-            GFXRECON_ASSERT(buffer_copy_host_data->regions_data.size() == dumped_copy_buffer->regions.size());
-            const auto region_count = GFXRECON_NARROWING_CAST(uint32_t, buffer_copy_host_data->regions_data.size());
+            GFXRECON_ASSERT(buffer_copy_host_data->regions_data.size() == copy_buffer->regions.size());
             for (uint32_t i = 0; i < region_count; ++i)
             {
-                const auto&       region_host_data = buffer_copy_host_data->regions_data[i];
-                const std::string filename =
-                    GenerateBufferFilename(*delegate_context.dumped_resource, delegate_context.before_command, i);
-                gfxrecon::decode::DumpBufferToFile(dumped_copy_buffer->regions[i].dumped_buffer,
+                auto&             region   = copy_buffer->regions[i];
+                const std::string filename = GenerateBufferFilename(*resource_info, before_command, i, transfer_params);
+                gfxrecon::decode::DumpBufferToFile(before_command ? region.dumped_buffer_before : region.dumped_buffer,
                                                    filename,
-                                                   region_host_data,
+                                                   buffer_copy_host_data->regions_data[i],
                                                    delegate_context.compressor);
             }
         }
@@ -1739,21 +1740,16 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTransferCommandToFile(
         {
             GFXRECON_ASSERT(resource_info->type == DumpResourceType::kCopyImageToBuffer)
 
-            auto* dumped_copy_image_to_buffer = std::get_if<DumpedCopyImageToBuffer>(
-                delegate_context.before_command ? &dumped_transfer_command->dumped_resource_before
-                                                : &dumped_transfer_command->dumped_resource);
-            GFXRECON_ASSERT(dumped_copy_image_to_buffer != nullptr);
+            auto* copy_image_to_buffer = static_cast<TransferParams::CopyImageToBuffer*>(params);
 
-            GFXRECON_ASSERT(buffer_copy_host_data->regions_data.size() == dumped_copy_image_to_buffer->regions.size());
-            const auto region_count = GFXRECON_NARROWING_CAST(uint32_t, buffer_copy_host_data->regions_data.size());
+            GFXRECON_ASSERT(buffer_copy_host_data->regions_data.size() == copy_image_to_buffer->regions.size());
             for (uint32_t i = 0; i < region_count; ++i)
             {
-                const auto&       region_host_data = buffer_copy_host_data->regions_data[i];
-                const std::string filename =
-                    GenerateBufferFilename(*delegate_context.dumped_resource, delegate_context.before_command, i);
-                gfxrecon::decode::DumpBufferToFile(dumped_copy_image_to_buffer->regions[i].dumped_buffer,
+                auto&             region   = copy_image_to_buffer->regions[i];
+                const std::string filename = GenerateBufferFilename(*resource_info, before_command, i, transfer_params);
+                gfxrecon::decode::DumpBufferToFile(before_command ? region.dumped_buffer_before : region.dumped_buffer,
                                                    filename,
-                                                   region_host_data,
+                                                   buffer_copy_host_data->regions_data[i],
                                                    delegate_context.compressor);
             }
         }
@@ -1761,85 +1757,71 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTransferCommandToFile(
     else if (const auto* image_copy_host_data =
                  std::get_if<VulkanDelegateImageDumpedData>(&dumped_transfer_host_data->dumped_data))
     {
-        const DumpedResourceBase* resource_info = delegate_context.dumped_resource;
+        // The destination image of the command
+        DumpedImage* dumped_image = nullptr;
         if (resource_info->type == DumpResourceType::kCopyBufferToImage)
         {
-            auto* dumped_copy_buffer_to_image = std::get_if<DumpedCopyBufferToImage>(
-                delegate_context.before_command ? &dumped_transfer_command->dumped_resource_before
-                                                : &dumped_transfer_command->dumped_resource);
-            GFXRECON_ASSERT(dumped_copy_buffer_to_image != nullptr);
-
-            DumpImageToFile(delegate_context.dumped_resource,
-                            dumped_copy_buffer_to_image->dumped_image,
-                            image_copy_host_data->data,
-                            delegate_context.before_command,
-                            delegate_context.compressor);
+            auto* copy_buffer_to_image = static_cast<TransferParams::CopyBufferToImage*>(params);
+            dumped_image =
+                before_command ? &copy_buffer_to_image->dumped_image_before : &copy_buffer_to_image->dumped_image;
         }
         else if (resource_info->type == DumpResourceType::kCopyImage)
         {
-            auto* dumped_copy_image = std::get_if<DumpedCopyImage>(
-                delegate_context.before_command ? &dumped_transfer_command->dumped_resource_before
-                                                : &dumped_transfer_command->dumped_resource);
-            GFXRECON_ASSERT(dumped_copy_image != nullptr);
-
-            DumpImageToFile(delegate_context.dumped_resource,
-                            dumped_copy_image->dumped_image,
-                            image_copy_host_data->data,
-                            delegate_context.before_command,
-                            delegate_context.compressor);
+            auto* copy_image = static_cast<TransferParams::CopyImage*>(params);
+            dumped_image     = before_command ? &copy_image->dumped_image_before : &copy_image->dumped_image;
         }
         else if (resource_info->type == DumpResourceType::kBlitImage)
         {
-            auto* dumped_blit_image = std::get_if<DumpedBlitImage>(
-                delegate_context.before_command ? &dumped_transfer_command->dumped_resource_before
-                                                : &dumped_transfer_command->dumped_resource);
-            GFXRECON_ASSERT(dumped_blit_image != nullptr);
-
-            DumpImageToFile(delegate_context.dumped_resource,
-                            dumped_blit_image->dumped_image,
-                            image_copy_host_data->data,
-                            delegate_context.before_command,
-                            delegate_context.compressor);
+            auto* blit_image = static_cast<TransferParams::BlitImage*>(params);
+            dumped_image     = before_command ? &blit_image->dumped_image_before : &blit_image->dumped_image;
         }
         else if (resource_info->type == DumpResourceType::kInitImageMetaCommand)
         {
-            auto* dumped_init_image =
-                std::get_if<DumpedInitImageMetaCommand>(&dumped_transfer_command->dumped_resource);
-            GFXRECON_ASSERT(dumped_init_image != nullptr);
+            dumped_image = &static_cast<TransferParams::InitImageMetaCommand*>(params)->dumped_image;
+        }
 
-            DumpImageToFile(delegate_context.dumped_resource,
-                            dumped_init_image->dumped_image,
+        if (dumped_image != nullptr)
+        {
+            DumpImageToFile(resource_info,
+                            *dumped_image,
                             image_copy_host_data->data,
-                            delegate_context.before_command,
-                            delegate_context.compressor);
+                            before_command,
+                            delegate_context.compressor,
+                            transfer_params);
         }
     }
     else if (const auto* build_as_host_data =
                  std::get_if<VulkanDelegateDumpedBuildAccelerationStructures>(&dumped_transfer_host_data->dumped_data))
     {
-        auto* dump_build_as = std::get_if<DumpedBuildAccelerationStructure>(
-            delegate_context.before_command ? &dumped_transfer_command->dumped_resource_before
-                                            : &dumped_transfer_command->dumped_resource);
-        GFXRECON_ASSERT(dump_build_as != nullptr);
+        // What the destinations held before the command is kept in a set of parameters of its own
+        auto* build_as = static_cast<TransferParams::BuildAccelerationStructure*>(
+            before_command ? transfer_params->before_params.get() : params);
+        GFXRECON_ASSERT(build_as != nullptr);
 
-        GFXRECON_ASSERT(dump_build_as->dumped_build_infos.size() == build_as_host_data->data.size());
-        for (size_t i = 0; i < dump_build_as->dumped_build_infos.size(); ++i)
+        GFXRECON_ASSERT(build_as->build_infos.size() == build_as_host_data->data.size());
+        for (size_t i = 0; i < build_as->build_infos.size(); ++i)
         {
-            if (dump_build_as->dumped_build_infos[i].dumped_as.as_info->type ==
-                VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR)
+            // Nothing was dumped for a destination that had not been built before the command
+            auto& dumped_as = build_as->build_infos[i].vk_objects.dumped_as;
+            if (!dumped_as.has_value())
             {
-                DumpTLASToFile(*dumped_transfer_command,
-                               dump_build_as->dumped_build_infos[i].dumped_as,
+                continue;
+            }
+
+            if (dumped_as->as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR)
+            {
+                DumpTLASToFile(*resource_info,
+                               *dumped_as,
                                build_as_host_data->data[i],
-                               delegate_context.before_command,
+                               before_command,
                                delegate_context.compressor);
             }
             else
             {
-                DumpBLASToFile(*dumped_transfer_command,
-                               dump_build_as->dumped_build_infos[i].dumped_as,
+                DumpBLASToFile(*resource_info,
+                               *dumped_as,
                                build_as_host_data->data[i],
-                               delegate_context.before_command,
+                               before_command,
                                delegate_context.compressor);
             }
         }
@@ -1847,26 +1829,23 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTransferCommandToFile(
     else if (const auto* copy_as_host_data =
                  std::get_if<VulkanDelegateDumpedCopyAccelerationStructure>(&dumped_transfer_host_data->dumped_data))
     {
-        auto* dump_copy_as = std::get_if<DumpedCopyAccelerationStructure>(
-            delegate_context.before_command ? &dumped_transfer_command->dumped_resource_before
-                                            : &dumped_transfer_command->dumped_resource);
-        GFXRECON_ASSERT(dump_copy_as != nullptr);
+        // What the destination held before the command is kept in a set of parameters of its own
+        auto* copy_as = static_cast<TransferParams::CopyAccelerationStructure*>(
+            before_command ? transfer_params->before_params.get() : params);
+        GFXRECON_ASSERT(copy_as != nullptr);
 
-        if (dump_copy_as->dumped_copy_info.dumped_as.as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR)
+        auto& dumped_as = copy_as->vk_objects.dumped_as;
+        GFXRECON_ASSERT(dumped_as.has_value());
+
+        if (dumped_as->as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR)
         {
-            return DumpTLASToFile(*dumped_transfer_command,
-                                  dump_copy_as->dumped_copy_info.dumped_as,
-                                  copy_as_host_data->data,
-                                  delegate_context.before_command,
-                                  delegate_context.compressor);
+            return DumpTLASToFile(
+                *resource_info, *dumped_as, copy_as_host_data->data, before_command, delegate_context.compressor);
         }
         else
         {
-            return DumpBLASToFile(*dumped_transfer_command,
-                                  dump_copy_as->dumped_copy_info.dumped_as,
-                                  copy_as_host_data->data,
-                                  delegate_context.before_command,
-                                  delegate_context.compressor);
+            return DumpBLASToFile(
+                *resource_info, *dumped_as, copy_as_host_data->data, before_command, delegate_context.compressor);
         }
     }
     else
@@ -1885,89 +1864,75 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTransferImage(nlohman
     json_entry["layout"] = util::ToString<VkImageLayout>(transf_img_info.layout);
 }
 
-void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonInitBufferCommand(const DumpedTransferCommand& cmd,
-                                                                             nlohmann::ordered_json&      json_entry)
+void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonInitBufferCommand(
+    const TransferParams::InitBufferMetaCommand& init_buffer, nlohmann::ordered_json& json_entry)
 {
-    GFXRECON_ASSERT(cmd.type == DumpResourceType::kInitBufferMetaCommand);
+    GFXRECON_ASSERT(init_buffer.dumped_command.type == DumpResourceType::kInitBufferMetaCommand);
 
-    const auto* init_buffer = std::get_if<DumpedInitBufferMetaCommand>(&cmd.dumped_resource);
-    GFXRECON_ASSERT(init_buffer != nullptr);
-
-    json_entry["buffer"] = init_buffer->buffer;
-    dump_json_.InsertBufferInfo(json_entry, init_buffer->dumped_buffer);
+    json_entry["buffer"] = init_buffer.dst_buffer;
+    dump_json_.InsertBufferInfo(json_entry, init_buffer.dumped_buffer);
 }
 
-void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonInitImageCommand(const DumpedTransferCommand& cmd,
-                                                                            nlohmann::ordered_json&      json_entry)
+void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonInitImageCommand(
+    const TransferParams::InitImageMetaCommand& init_image, nlohmann::ordered_json& json_entry)
 {
-    GFXRECON_ASSERT(cmd.type == DumpResourceType::kInitImageMetaCommand);
-
-    const auto* init_image = std::get_if<DumpedInitImageMetaCommand>(&cmd.dumped_resource);
-    GFXRECON_ASSERT(init_image != nullptr);
+    GFXRECON_ASSERT(init_image.dumped_command.type == DumpResourceType::kInitImageMetaCommand);
 
     auto& dst_image_json_entry = json_entry["dstImage"];
-    GenerateOutputJsonTransferImage(dst_image_json_entry, init_image->image);
+    GenerateOutputJsonTransferImage(dst_image_json_entry, init_image.dst_image);
 
-    for (size_t sr = 0; sr < init_image->dumped_image.dumped_subresources.size(); ++sr)
+    for (size_t sr = 0; sr < init_image.dumped_image.dumped_subresources.size(); ++sr)
     {
         const DumpedImage::DumpedImageSubresource& dumped_image_sub_resource =
-            init_image->dumped_image.dumped_subresources[sr];
+            init_image.dumped_image.dumped_subresources[sr];
         auto& subresource_json_entry = json_entry["subresources"];
         dump_json_.InsertImageSubresourceInfo(subresource_json_entry[sr],
                                               dumped_image_sub_resource,
-                                              init_image->dumped_image.image_info->format,
+                                              init_image.dumped_image.image_info->format,
                                               options_.dump_resources_dump_separate_alpha,
-                                              init_image->dumped_image.dumped_raw);
+                                              init_image.dumped_image.dumped_raw);
     }
 }
 
-void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyBufferCommand(const DumpedTransferCommand& cmd,
-                                                                             nlohmann::ordered_json&      json_entry)
+void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyBufferCommand(
+    const TransferParams::CopyBuffer& copy_buffer, nlohmann::ordered_json& json_entry)
 {
-    GFXRECON_ASSERT(cmd.type == DumpResourceType::kCopyBuffer);
+    GFXRECON_ASSERT(copy_buffer.dumped_command.type == DumpResourceType::kCopyBuffer);
 
-    const auto* copy_buffer = std::get_if<DumpedCopyBuffer>(&cmd.dumped_resource);
-    GFXRECON_ASSERT(copy_buffer != nullptr);
-
-    json_entry["srcBuffer"] = copy_buffer->src_buffer;
-    json_entry["dstBuffer"] = copy_buffer->dst_buffer;
+    json_entry["srcBuffer"] = copy_buffer.src_buffer;
+    json_entry["dstBuffer"] = copy_buffer.dst_buffer;
 
     auto& regions_entries = json_entry["regions"];
 
-    for (size_t i = 0; i < copy_buffer->regions.size(); ++i)
+    for (size_t i = 0; i < copy_buffer.regions.size(); ++i)
     {
-        const auto& region              = copy_buffer->regions[i];
+        const auto& region              = copy_buffer.regions[i];
         regions_entries[i]["srcOffset"] = region.region.srcOffset;
         regions_entries[i]["dstOffset"] = region.region.dstOffset;
         regions_entries[i]["size"]      = region.region.size;
         dump_json_.InsertBufferInfo(regions_entries[i], region.dumped_buffer);
 
-        if (cmd.has_before)
+        if (copy_buffer.has_before_command)
         {
-            const auto* copy_buffer_before = std::get_if<DumpedCopyBuffer>(&cmd.dumped_resource_before);
-            GFXRECON_ASSERT(copy_buffer_before != nullptr);
-            dump_json_.InsertBeforeBufferInfo(regions_entries[i], copy_buffer_before->regions[i].dumped_buffer);
+            dump_json_.InsertBeforeBufferInfo(regions_entries[i], region.dumped_buffer_before);
         }
     }
 }
 
-void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyBufferToImageCommand(const DumpedTransferCommand& cmd,
-                                                                                    nlohmann::ordered_json& json_entry)
+void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyBufferToImageCommand(
+    const TransferParams::CopyBufferToImage& copy_buffer_to_image, nlohmann::ordered_json& json_entry)
 {
-    GFXRECON_ASSERT(cmd.type == DumpResourceType::kCopyBufferToImage);
+    GFXRECON_ASSERT(copy_buffer_to_image.dumped_command.type == DumpResourceType::kCopyBufferToImage);
 
-    const auto* copy_buffer_to_image = std::get_if<DumpedCopyBufferToImage>(&cmd.dumped_resource);
-    GFXRECON_ASSERT(copy_buffer_to_image != nullptr);
-
-    json_entry["srcBuffer"] = copy_buffer_to_image->src_buffer;
+    json_entry["srcBuffer"] = copy_buffer_to_image.src_buffer;
 
     auto& dst_image_json_entry = json_entry["dstImage"];
-    GenerateOutputJsonTransferImage(dst_image_json_entry, copy_buffer_to_image->dst_image);
+    GenerateOutputJsonTransferImage(dst_image_json_entry, copy_buffer_to_image.dst_image);
 
     auto& regions_entries = json_entry["regions"];
-    for (size_t i = 0; i < copy_buffer_to_image->regions.size(); ++i)
+    for (size_t i = 0; i < copy_buffer_to_image.regions.size(); ++i)
     {
-        const auto& region = copy_buffer_to_image->regions[i];
+        const auto& region = copy_buffer_to_image.regions[i];
 
         auto& region_entry                = regions_entries[i];
         region_entry["bufferOffset"]      = region.bufferOffset;
@@ -1991,49 +1956,44 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyBufferToImageComm
         img_extent["depth"]  = region.imageExtent.depth;
     }
 
+    const DumpedImage& dumped_image        = copy_buffer_to_image.dumped_image;
+    const DumpedImage& dumped_image_before = copy_buffer_to_image.dumped_image_before;
+
     auto& copied_image_json_entry = json_entry["dstImage"]["subresources"];
-    for (size_t sr = 0; sr < copy_buffer_to_image->dumped_image.dumped_subresources.size(); ++sr)
+    for (size_t sr = 0; sr < dumped_image.dumped_subresources.size(); ++sr)
     {
-        const auto& dumped_image_sub_resource = copy_buffer_to_image->dumped_image.dumped_subresources[sr];
         dump_json_.InsertImageSubresourceInfo(copied_image_json_entry[sr],
-                                              dumped_image_sub_resource,
-                                              copy_buffer_to_image->dumped_image.image_info->format,
+                                              dumped_image.dumped_subresources[sr],
+                                              dumped_image.image_info->format,
                                               options_.dump_resources_dump_separate_alpha,
-                                              copy_buffer_to_image->dumped_image.dumped_raw);
+                                              dumped_image.dumped_raw);
 
-        if (cmd.has_before)
+        if (copy_buffer_to_image.has_before_command)
         {
-            const auto* copy_image_before = std::get_if<DumpedCopyBufferToImage>(&cmd.dumped_resource_before);
-            GFXRECON_ASSERT(copy_image_before != nullptr);
-
-            const auto& dumped_image_sub_resource_before = copy_image_before->dumped_image.dumped_subresources[sr];
             dump_json_.InsertBeforeImageSubresourceInfo(copied_image_json_entry[sr],
-                                                        dumped_image_sub_resource_before,
-                                                        copy_image_before->dumped_image.image_info->format,
+                                                        dumped_image_before.dumped_subresources[sr],
+                                                        dumped_image_before.image_info->format,
                                                         options_.dump_resources_dump_separate_alpha,
-                                                        copy_image_before->dumped_image.dumped_raw);
+                                                        dumped_image_before.dumped_raw);
         }
     }
 }
 
-void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyImageCommand(const DumpedTransferCommand& cmd,
-                                                                            nlohmann::ordered_json&      json_entry)
+void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyImageCommand(const TransferParams::CopyImage& copy_image,
+                                                                            nlohmann::ordered_json&          json_entry)
 {
-    GFXRECON_ASSERT(cmd.type == DumpResourceType::kCopyImage);
-
-    const auto* copy_image = std::get_if<DumpedCopyImage>(&cmd.dumped_resource);
-    GFXRECON_ASSERT(copy_image != nullptr);
+    GFXRECON_ASSERT(copy_image.dumped_command.type == DumpResourceType::kCopyImage);
 
     auto& src_image_json_entry = json_entry["srcImage"];
-    GenerateOutputJsonTransferImage(src_image_json_entry, copy_image->src_image);
+    GenerateOutputJsonTransferImage(src_image_json_entry, copy_image.src_image);
 
     auto& dst_image_json_entry = json_entry["dstImage"];
-    GenerateOutputJsonTransferImage(dst_image_json_entry, copy_image->dst_image);
+    GenerateOutputJsonTransferImage(dst_image_json_entry, copy_image.dst_image);
 
     auto& regions_entries = json_entry["regions"];
-    for (size_t i = 0; i < copy_image->regions.size(); ++i)
+    for (size_t i = 0; i < copy_image.regions.size(); ++i)
     {
-        const auto& region = copy_image->regions[i];
+        const auto& region = copy_image.regions[i];
 
         auto& region_entry    = regions_entries[i];
         auto& src_subresource = region_entry["srcSubresource"];
@@ -2066,48 +2026,43 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyImageCommand(cons
         extent["depth"]  = region.extent.depth;
     }
 
+    const DumpedImage& dumped_image        = copy_image.dumped_image;
+    const DumpedImage& dumped_image_before = copy_image.dumped_image_before;
+
     auto& subresource_json_entry = json_entry["dstImage"]["subresources"];
-    for (size_t sr = 0; sr < copy_image->dumped_image.dumped_subresources.size(); ++sr)
+    for (size_t sr = 0; sr < dumped_image.dumped_subresources.size(); ++sr)
     {
-        const auto& dumped_image_sub_resource = copy_image->dumped_image.dumped_subresources[sr];
         dump_json_.InsertImageSubresourceInfo(subresource_json_entry[sr],
-                                              dumped_image_sub_resource,
-                                              copy_image->dumped_image.image_info->format,
+                                              dumped_image.dumped_subresources[sr],
+                                              dumped_image.image_info->format,
                                               options_.dump_resources_dump_separate_alpha,
-                                              copy_image->dumped_image.dumped_raw);
+                                              dumped_image.dumped_raw);
 
-        if (cmd.has_before)
+        if (copy_image.has_before_command)
         {
-            const auto* copy_image_before = std::get_if<DumpedCopyImage>(&cmd.dumped_resource_before);
-            GFXRECON_ASSERT(copy_image_before != nullptr);
-
-            const auto& dumped_image_sub_resource_before = copy_image_before->dumped_image.dumped_subresources[sr];
             dump_json_.InsertBeforeImageSubresourceInfo(subresource_json_entry[sr],
-                                                        dumped_image_sub_resource_before,
-                                                        copy_image_before->dumped_image.image_info->format,
+                                                        dumped_image_before.dumped_subresources[sr],
+                                                        dumped_image_before.image_info->format,
                                                         options_.dump_resources_dump_separate_alpha,
-                                                        copy_image_before->dumped_image.dumped_raw);
+                                                        dumped_image_before.dumped_raw);
         }
     }
 }
 
-void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyImageToBufferCommand(const DumpedTransferCommand& cmd,
-                                                                                    nlohmann::ordered_json& json_entry)
+void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyImageToBufferCommand(
+    const TransferParams::CopyImageToBuffer& copy_image_to_buffer, nlohmann::ordered_json& json_entry)
 {
-    GFXRECON_ASSERT(cmd.type == DumpResourceType::kCopyImageToBuffer);
-
-    const auto* copy_image_to_buffer = std::get_if<DumpedCopyImageToBuffer>(&cmd.dumped_resource);
-    GFXRECON_ASSERT(copy_image_to_buffer != nullptr);
+    GFXRECON_ASSERT(copy_image_to_buffer.dumped_command.type == DumpResourceType::kCopyImageToBuffer);
 
     auto& src_image_json_entry = json_entry["srcImage"];
-    GenerateOutputJsonTransferImage(src_image_json_entry, copy_image_to_buffer->src_image);
+    GenerateOutputJsonTransferImage(src_image_json_entry, copy_image_to_buffer.src_image);
 
-    json_entry["dstBuffer"] = copy_image_to_buffer->dst_buffer;
+    json_entry["dstBuffer"] = copy_image_to_buffer.dst_buffer;
 
     auto& regions_entries = json_entry["regions"];
-    for (size_t i = 0; i < copy_image_to_buffer->regions.size(); ++i)
+    for (size_t i = 0; i < copy_image_to_buffer.regions.size(); ++i)
     {
-        const auto& region       = copy_image_to_buffer->regions[i];
+        const auto& region       = copy_image_to_buffer.regions[i];
         auto&       region_entry = regions_entries[i];
 
         region_entry["bufferOffset"]      = region.region.bufferOffset;
@@ -2132,35 +2087,30 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyImageToBufferComm
 
         dump_json_.InsertBufferInfo(region_entry, region.dumped_buffer);
 
-        if (cmd.has_before)
+        if (copy_image_to_buffer.has_before_command)
         {
-            const auto* copy_buffer_before = std::get_if<DumpedCopyImageToBuffer>(&cmd.dumped_resource_before);
-            GFXRECON_ASSERT(copy_buffer_before != nullptr);
-            dump_json_.InsertBeforeBufferInfo(region_entry, copy_buffer_before->regions[i].dumped_buffer);
+            dump_json_.InsertBeforeBufferInfo(region_entry, region.dumped_buffer_before);
         }
     }
 }
 
-void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonBlitImageCommand(const DumpedTransferCommand& cmd,
-                                                                            nlohmann::ordered_json&      json_entry)
+void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonBlitImageCommand(const TransferParams::BlitImage& blit_image,
+                                                                            nlohmann::ordered_json&          json_entry)
 {
-    GFXRECON_ASSERT(cmd.type == DumpResourceType::kBlitImage);
-
-    const auto* blit_image = std::get_if<DumpedBlitImage>(&cmd.dumped_resource);
-    GFXRECON_ASSERT(blit_image != nullptr);
+    GFXRECON_ASSERT(blit_image.dumped_command.type == DumpResourceType::kBlitImage);
 
     auto& src_image_json_entry = json_entry["srcImage"];
-    GenerateOutputJsonTransferImage(src_image_json_entry, blit_image->src_image);
+    GenerateOutputJsonTransferImage(src_image_json_entry, blit_image.src_image);
 
     auto& dst_image_json_entry = json_entry["dstImage"];
-    GenerateOutputJsonTransferImage(dst_image_json_entry, blit_image->dst_image);
+    GenerateOutputJsonTransferImage(dst_image_json_entry, blit_image.dst_image);
 
-    json_entry["filter"] = util::ToString<VkFilter>(blit_image->filter);
+    json_entry["filter"] = util::ToString<VkFilter>(blit_image.filter);
 
     auto& regions_entries = json_entry["regions"];
-    for (size_t i = 0; i < blit_image->regions.size(); ++i)
+    for (size_t i = 0; i < blit_image.regions.size(); ++i)
     {
-        const auto& region          = blit_image->regions[i];
+        const auto& region          = blit_image.regions[i];
         auto&       region_entry    = regions_entries[i];
         auto&       src_subresource = region_entry["srcSubresource"];
         src_subresource["aspectMask"] =
@@ -2193,27 +2143,25 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonBlitImageCommand(cons
         dstOffsets["[1].z"] = region.dstOffsets[1].z;
     }
 
+    const DumpedImage& dumped_image        = blit_image.dumped_image;
+    const DumpedImage& dumped_image_before = blit_image.dumped_image_before;
+
     auto& subresource_json_entry = json_entry["dstImage"]["subresources"];
-    for (size_t sr = 0; sr < blit_image->dumped_image.dumped_subresources.size(); ++sr)
+    for (size_t sr = 0; sr < dumped_image.dumped_subresources.size(); ++sr)
     {
-        const auto& dumped_image_sub_resource = blit_image->dumped_image.dumped_subresources[sr];
         dump_json_.InsertImageSubresourceInfo(subresource_json_entry[sr],
-                                              dumped_image_sub_resource,
-                                              blit_image->dumped_image.image_info->format,
+                                              dumped_image.dumped_subresources[sr],
+                                              dumped_image.image_info->format,
                                               options_.dump_resources_dump_separate_alpha,
-                                              blit_image->dumped_image.dumped_raw);
+                                              dumped_image.dumped_raw);
 
-        if (cmd.has_before)
+        if (blit_image.has_before_command)
         {
-            const auto* blit_image_before = std::get_if<DumpedBlitImage>(&cmd.dumped_resource_before);
-            GFXRECON_ASSERT(blit_image_before != nullptr);
-
-            const auto& dumped_image_sub_resource_before = blit_image_before->dumped_image.dumped_subresources[sr];
             dump_json_.InsertBeforeImageSubresourceInfo(subresource_json_entry[sr],
-                                                        dumped_image_sub_resource_before,
-                                                        blit_image_before->dumped_image.image_info->format,
+                                                        dumped_image_before.dumped_subresources[sr],
+                                                        dumped_image_before.image_info->format,
                                                         options_.dump_resources_dump_separate_alpha,
-                                                        blit_image_before->dumped_image.dumped_raw);
+                                                        dumped_image_before.dumped_raw);
         }
     }
 }
@@ -2239,72 +2187,74 @@ void DefaultVulkanDumpResourcesDelegate::GenerateAccelerationStructureJsonInfo(
 }
 
 void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonBuildAccelerationStructuresCommand(
-    const DumpedTransferCommand& cmd, nlohmann::ordered_json& json_entry)
+    const TransferParams::BuildAccelerationStructure& build_as,
+    const TransferParams::BuildAccelerationStructure* build_as_before,
+    nlohmann::ordered_json&                           json_entry)
 {
-    GFXRECON_ASSERT(cmd.type == DumpResourceType::kBuildAccelerationStructure);
-
-    const auto* dumped_build_as = std::get_if<DumpedBuildAccelerationStructure>(&cmd.dumped_resource);
-    GFXRECON_ASSERT(dumped_build_as != nullptr);
-
-    // What the destinations held before the command. A destination that had not been built yet is not in there.
-    const auto* dumped_build_as_before =
-        cmd.has_before ? std::get_if<DumpedBuildAccelerationStructure>(&cmd.dumped_resource_before) : nullptr;
+    GFXRECON_ASSERT(build_as.dumped_command.type == DumpResourceType::kBuildAccelerationStructure);
 
     auto& builds_entries = json_entry["builds"];
-    for (size_t i = 0; i < dumped_build_as->dumped_build_infos.size(); ++i)
+    for (size_t i = 0; i < build_as.build_infos.size(); ++i)
     {
-        const auto& build_info                        = dumped_build_as->dumped_build_infos[i];
+        const auto& build_info                        = build_as.build_infos[i];
         builds_entries[i]["srcAccelerationStructure"] = build_info.src_as;
         builds_entries[i]["dstAccelerationStructure"] = build_info.dst_as;
-        builds_entries[i]["mode"] = util::ToString(static_cast<VkBuildAccelerationStructureModeKHR>(build_info.mode));
+        builds_entries[i]["mode"]                     = util::ToString(build_info.mode);
         builds_entries[i]["dstAccelerationStructureType"] =
-            util::ToString<VkAccelerationStructureTypeKHR>(build_info.dumped_as.as_info->type);
+            util::ToString<VkAccelerationStructureTypeKHR>(build_info.vk_objects.as_info->type);
 
-        GenerateAccelerationStructureJsonInfo(builds_entries[i]["asContent"], build_info.dumped_as);
+        const auto& dumped_as = build_info.vk_objects.dumped_as;
+        GFXRECON_ASSERT(dumped_as.has_value());
+        if (dumped_as.has_value())
+        {
+            GenerateAccelerationStructureJsonInfo(builds_entries[i]["asContent"], *dumped_as);
+        }
 
-        if (dumped_build_as_before == nullptr)
+        // What the destinations held before the command is kept in a set of parameters of its own, with the build
+        // infos in the same order
+        if (build_as_before == nullptr || i >= build_as_before->build_infos.size())
         {
             continue;
         }
 
+        const auto& build_info_before = build_as_before->build_infos[i];
+        GFXRECON_ASSERT(build_info_before.dst_as == build_info.dst_as);
+
         // The previous build of a destination can have had other inputs than this one, so what the destination held
-        // before the command is described on its own, instead of with a "beforeFile" next to each "file". A command
-        // builds a destination only once, which is what tells the entries of the two lists apart.
-        for (const auto& build_info_before : dumped_build_as_before->dumped_build_infos)
+        // before the command is described on its own, instead of with a "beforeFile" next to each "file". Nothing
+        // was dumped for a destination that had not been built yet.
+        const auto& dumped_as_before = build_info_before.vk_objects.dumped_as;
+        if (dumped_as_before.has_value())
         {
-            if (build_info_before.dst_as == build_info.dst_as)
-            {
-                GenerateAccelerationStructureJsonInfo(builds_entries[i]["beforeAsContent"],
-                                                      build_info_before.dumped_as);
-                break;
-            }
+            GenerateAccelerationStructureJsonInfo(builds_entries[i]["beforeAsContent"], *dumped_as_before);
         }
     }
 }
 
 void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyAccelerationStructureCommand(
-    const DumpedTransferCommand& cmd, nlohmann::ordered_json& json_entry)
+    const TransferParams::CopyAccelerationStructure& copy_as,
+    const TransferParams::CopyAccelerationStructure* copy_as_before,
+    nlohmann::ordered_json&                          json_entry)
 {
-    GFXRECON_ASSERT(cmd.type == DumpResourceType::kCopyAccelerationStructure);
+    GFXRECON_ASSERT(copy_as.dumped_command.type == DumpResourceType::kCopyAccelerationStructure);
 
-    const auto* dumped_copy_as = std::get_if<DumpedCopyAccelerationStructure>(&cmd.dumped_resource);
-    GFXRECON_ASSERT(dumped_copy_as != nullptr);
+    auto& copy_info_entries   = json_entry["copyInfo"];
+    copy_info_entries["src"]  = copy_as.src_as;
+    copy_info_entries["dst"]  = copy_as.dst_as;
+    copy_info_entries["mode"] = util::ToString(copy_as.mode);
 
-    auto& copy_info_entries  = json_entry["copyInfo"];
-    copy_info_entries["src"] = dumped_copy_as->dumped_copy_info.src_as;
-    copy_info_entries["dst"] = dumped_copy_as->dumped_copy_info.dst_as;
-    copy_info_entries["mode"] =
-        util::ToString(static_cast<VkCopyAccelerationStructureModeKHR>(dumped_copy_as->dumped_copy_info.mode));
-
-    GenerateAccelerationStructureJsonInfo(copy_info_entries["asContent"], dumped_copy_as->dumped_copy_info.dumped_as);
-
-    // What the destination held before the command. Nothing was dumped for a destination that had not been built or
-    // copied to yet.
-    const auto* dumped_copy_as_before =
-        cmd.has_before ? std::get_if<DumpedCopyAccelerationStructure>(&cmd.dumped_resource_before) : nullptr;
-    if (dumped_copy_as_before != nullptr)
+    const auto& dumped_as = copy_as.vk_objects.dumped_as;
+    GFXRECON_ASSERT(dumped_as.has_value());
+    if (dumped_as.has_value())
     {
-        const DumpedAccelerationStructure& dumped_as_before = dumped_copy_as_before->dumped_copy_info.dumped_as;
+        GenerateAccelerationStructureJsonInfo(copy_info_entries["asContent"], *dumped_as);
+    }
+
+    // What the destination held before the command is kept in a set of parameters of its own. Nothing was dumped for
+    // a destination that had not been built or copied to yet.
+    if (copy_as_before != nullptr && copy_as_before->vk_objects.dumped_as.has_value())
+    {
+        const DumpedAccelerationStructure& dumped_as_before = *copy_as_before->vk_objects.dumped_as;
         if (dumped_as_before.serialized_buffer.size || !dumped_as_before.input_buffers.empty() ||
             !dumped_as_before.BLASes.empty())
         {
@@ -2316,21 +2266,26 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonCopyAccelerationStruc
 void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTransferInfo(
     const VulkanDelegateDumpDrawCallContext& draw_call_info)
 {
-    const TransferDumpingContext::TransferParams* transfer_cmd_params =
-        std::get<const TransferDumpingContext::TransferParams*>(draw_call_info.command_parameters);
+    const TransferParams* transfer_cmd_params = std::get<const TransferParams*>(draw_call_info.command_parameters);
     GFXRECON_ASSERT(transfer_cmd_params != nullptr);
 
-    const DumpedResourcesInfo& dumped_resources = transfer_cmd_params->params->dumped_resources;
+    // Everything about the command is in its parameters: what it was called with, the files dumped for it and what
+    // identifies it
+    const TransferParams::TransferParamsBase& params         = *transfer_cmd_params->params;
+    const TransferParams::TransferParamsBase* before_params  = transfer_cmd_params->before_params.get();
+    const DumpedResourceBase&                 dumped_command = params.dumped_command;
+    GFXRECON_ASSERT(dumped_command.cmd_index != UNDEFINED_INDEX);
+
     if (options_.dump_resources_json_per_command)
     {
         std::stringstream filename;
-        filename << "transfer_" << dumped_resources.cmd_index << "_qs_" << dumped_resources.qs_index << "_bcb_"
-                 << dumped_resources.bcb_index;
-        if (dumped_resources.execute_cmds_index != UNDEFINED_INDEX)
+        filename << "transfer_" << dumped_command.cmd_index << "_qs_" << dumped_command.qs_index << "_bcb_"
+                 << dumped_command.bcb_index;
+        if (dumped_command.execute_cmds_index != UNDEFINED_INDEX)
         {
             // The same secondary transfer command can be executed more than once from a primary. Keep one file per
             // execution.
-            filename << "_ec_" << dumped_resources.execute_cmds_index;
+            filename << "_ec_" << dumped_command.execute_cmds_index;
         }
         dump_json_.Open(filename.str(), options_.dump_resources_output_dir);
         dump_json_.BlockStart();
@@ -2344,65 +2299,75 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTransferInfo(
     auto&          transfer_entry =
         !options_.dump_resources_json_per_command ? transfer_json_entries[transfer_json_entry] : transfer_json_entries;
 
-    transfer_entry["cmdType"]  = TransferDumpingContext::TransferCommandTypeToStr(transfer_cmd_params->params->type);
-    transfer_entry["cmdIndex"] = dumped_resources.cmd_index;
-    transfer_entry["beginCommandBufferIndex"] = dumped_resources.bcb_index;
-    transfer_entry["queueSubmitIndex"]        = dumped_resources.qs_index;
+    transfer_entry["cmdType"]                 = TransferDumpingContext::TransferCommandTypeToStr(dumped_command.type);
+    transfer_entry["cmdIndex"]                = dumped_command.cmd_index;
+    transfer_entry["beginCommandBufferIndex"] = dumped_command.bcb_index;
+    transfer_entry["queueSubmitIndex"]        = dumped_command.qs_index;
 
     // Transfer commands recorded in a secondary command buffer report the vkCmdExecuteCommands that executed them,
     // which tells the executions of the same secondary apart. For commands recorded directly in the primary, and for
     // the meta commands of the state setup section, the entry is left out.
-    if (dumped_resources.execute_cmds_index != UNDEFINED_INDEX)
+    if (dumped_command.execute_cmds_index != UNDEFINED_INDEX)
     {
-        transfer_entry["executeCommandsIndex"] = dumped_resources.execute_cmds_index;
+        transfer_entry["executeCommandsIndex"] = dumped_command.execute_cmds_index;
     }
 
     auto& transf_params_json_entry = transfer_entry["parameters"];
 
-    GFXRECON_ASSERT(dumped_resources.dumped_transfer_command);
-    auto& cmd = dumped_resources.dumped_transfer_command;
-    switch (transfer_cmd_params->params->type)
+    switch (dumped_command.type)
     {
-        case TransferDumpingContext::TransferCommandTypes::kCmdInitBuffer:
-            GenerateOutputJsonInitBufferCommand(*cmd, transf_params_json_entry);
+        case DumpResourceType::kInitBufferMetaCommand:
+            GenerateOutputJsonInitBufferCommand(static_cast<const TransferParams::InitBufferMetaCommand&>(params),
+                                                transf_params_json_entry);
             break;
 
-        case TransferDumpingContext::TransferCommandTypes::kCmdInitImage:
-            GenerateOutputJsonInitImageCommand(*cmd, transf_params_json_entry);
+        case DumpResourceType::kInitImageMetaCommand:
+            GenerateOutputJsonInitImageCommand(static_cast<const TransferParams::InitImageMetaCommand&>(params),
+                                               transf_params_json_entry);
             break;
 
-        case TransferDumpingContext::TransferCommandTypes::kCmdCopyBuffer:
-            GenerateOutputJsonCopyBufferCommand(*cmd, transf_params_json_entry);
+        case DumpResourceType::kCopyBuffer:
+            GenerateOutputJsonCopyBufferCommand(static_cast<const TransferParams::CopyBuffer&>(params),
+                                                transf_params_json_entry);
             break;
 
-        case TransferDumpingContext::TransferCommandTypes::kCmdCopyBufferToImage:
-            GenerateOutputJsonCopyBufferToImageCommand(*cmd, transf_params_json_entry);
+        case DumpResourceType::kCopyBufferToImage:
+            GenerateOutputJsonCopyBufferToImageCommand(static_cast<const TransferParams::CopyBufferToImage&>(params),
+                                                       transf_params_json_entry);
             break;
 
-        case TransferDumpingContext::TransferCommandTypes::kCmdCopyImage:
-            GenerateOutputJsonCopyImageCommand(*cmd, transf_params_json_entry);
+        case DumpResourceType::kCopyImage:
+            GenerateOutputJsonCopyImageCommand(static_cast<const TransferParams::CopyImage&>(params),
+                                               transf_params_json_entry);
             break;
 
-        case TransferDumpingContext::TransferCommandTypes::kCmdCopyImageToBuffer:
-            GenerateOutputJsonCopyImageToBufferCommand(*cmd, transf_params_json_entry);
+        case DumpResourceType::kCopyImageToBuffer:
+            GenerateOutputJsonCopyImageToBufferCommand(static_cast<const TransferParams::CopyImageToBuffer&>(params),
+                                                       transf_params_json_entry);
             break;
 
-        case TransferDumpingContext::TransferCommandTypes::kCmdBlitImage:
-            GenerateOutputJsonBlitImageCommand(*cmd, transf_params_json_entry);
+        case DumpResourceType::kBlitImage:
+            GenerateOutputJsonBlitImageCommand(static_cast<const TransferParams::BlitImage&>(params),
+                                               transf_params_json_entry);
             break;
 
-        case TransferDumpingContext::TransferCommandTypes::kCmdBuildAccelerationStructures:
-            GenerateOutputJsonBuildAccelerationStructuresCommand(*cmd, transf_params_json_entry);
+        case DumpResourceType::kBuildAccelerationStructure:
+            GenerateOutputJsonBuildAccelerationStructuresCommand(
+                static_cast<const TransferParams::BuildAccelerationStructure&>(params),
+                static_cast<const TransferParams::BuildAccelerationStructure*>(before_params),
+                transf_params_json_entry);
             break;
 
-        case TransferDumpingContext::TransferCommandTypes::kCmdCopyAccelerationStructure:
-            GenerateOutputJsonCopyAccelerationStructureCommand(*cmd, transf_params_json_entry);
+        case DumpResourceType::kCopyAccelerationStructure:
+            GenerateOutputJsonCopyAccelerationStructureCommand(
+                static_cast<const TransferParams::CopyAccelerationStructure&>(params),
+                static_cast<const TransferParams::CopyAccelerationStructure*>(before_params),
+                transf_params_json_entry);
             break;
 
         default:
-            GFXRECON_LOG_WARNING("%s(): Transfer command type %d not handled",
-                                 __func__,
-                                 static_cast<int>(transfer_cmd_params->params->type));
+            GFXRECON_LOG_WARNING(
+                "%s(): Transfer command type %d not handled", __func__, static_cast<int>(dumped_command.type));
             GFXRECON_ASSERT(0);
     }
 

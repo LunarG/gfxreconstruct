@@ -438,7 +438,9 @@ struct DumpedDescriptor : DumpedResourceBase
     // Deleting the default construct should help to ensure that variable are set
     DumpedDescriptor() = delete;
 
-    // Buffer descriptors for graphics
+    // The pipeline stage is taken from dumped_resource_base in all constructors
+
+    // Buffer descriptors
     DumpedDescriptor(const DumpedResourceBase& dumped_resource_base,
                      DumpResourceType          t,
                      VkShaderStageFlags        ss,
@@ -453,7 +455,7 @@ struct DumpedDescriptor : DumpedResourceBase
         dumped_resource(std::in_place_type<DumpedBuffer>, buffer, id, offset, size)
     {}
 
-    // Inline uniform buffers for graphics
+    // Inline uniform buffers
     DumpedDescriptor(const DumpedResourceBase& dumped_resource_base,
                      DumpResourceType          t,
                      VkShaderStageFlags        ss,
@@ -463,7 +465,7 @@ struct DumpedDescriptor : DumpedResourceBase
         stages(ss), desc_type(dt), desc_tuple(desc_tu), dumped_resource(std::in_place_type<DumpedBuffer>, 0)
     {}
 
-    // Graphics image descriptors
+    // Image descriptors
     DumpedDescriptor(const DumpedResourceBase& dumped_resource_base,
                      DumpResourceType          t,
                      VkShaderStageFlags        ss,
@@ -475,7 +477,7 @@ struct DumpedDescriptor : DumpedResourceBase
         stages(ss), desc_type(dt), desc_tuple(desc_tu), dumped_resource(std::in_place_type<DumpedImage>, img_info, cd)
     {}
 
-    // Acceleration structure for Graphics
+    // Acceleration structures
     DumpedDescriptor(const DumpedResourceBase&                 dumped_resource_base,
                      DumpResourceType                          t,
                      VkShaderStageFlags                        ss,
@@ -483,60 +485,6 @@ struct DumpedDescriptor : DumpedResourceBase
                      const DescriptorLocation&                 desc_tu,
                      const VulkanAccelerationStructureKHRInfo* as_info,
                      bool                                      dbib) :
-        DumpedResourceBase(dumped_resource_base, t),
-        stages(ss), desc_type(dt), desc_tuple(desc_tu),
-        dumped_resource(std::in_place_type<DumpedAccelerationStructure>, as_info, dbib)
-    {}
-
-    // Dispatch ray tracing image descriptors
-    DumpedDescriptor(const DumpedResourceBase&  dumped_resource_base,
-                     DumpResourceType           t,
-                     VkShaderStageFlags         ss,
-                     VkDescriptorType           dt,
-                     const DescriptorLocation&  desc_tu,
-                     const VulkanImageInfo*     img_info,
-                     ImageDumpResult            cd,
-                     DumpResourcesPipelineStage ps) :
-        DumpedResourceBase(dumped_resource_base, t),
-        stages(ss), desc_type(dt), desc_tuple(desc_tu), dumped_resource(std::in_place_type<DumpedImage>, img_info, cd)
-    {}
-
-    // Dispatch ray tracing buffer descriptors
-    DumpedDescriptor(const DumpedResourceBase&  dumped_resource_base,
-                     DumpResourceType           t,
-                     VkShaderStageFlags         ss,
-                     VkDescriptorType           dt,
-                     const DescriptorLocation&  desc_tu,
-                     VkBuffer                   buffer,
-                     format::HandleId           id,
-                     VkDeviceSize               offset,
-                     VkDeviceSize               size,
-                     DumpResourcesPipelineStage ps) :
-        DumpedResourceBase(dumped_resource_base, t),
-        stages(ss), desc_type(dt), desc_tuple(desc_tu),
-        dumped_resource(std::in_place_type<DumpedBuffer>, buffer, id, offset, size)
-    {}
-
-    // Dispatch ray tracing inline uniform buffers
-    DumpedDescriptor(const DumpedResourceBase&  dumped_resource_base,
-                     DumpResourceType           t,
-                     VkShaderStageFlags         ss,
-                     VkDescriptorType           dt,
-                     const DescriptorLocation&  desc_tu,
-                     DumpResourcesPipelineStage ps) :
-        DumpedResourceBase(dumped_resource_base, t),
-        stages(ss), desc_type(dt), desc_tuple(desc_tu), dumped_resource(std::in_place_type<DumpedBuffer>, 0)
-    {}
-
-    // Acceleration structure for TraceRays
-    DumpedDescriptor(const DumpedResourceBase&                 dumped_resource_base,
-                     DumpResourceType                          t,
-                     VkShaderStageFlags                        ss,
-                     VkDescriptorType                          dt,
-                     const DescriptorLocation&                 desc_tu,
-                     const VulkanAccelerationStructureKHRInfo* as_info,
-                     bool                                      dbib,
-                     DumpResourcesPipelineStage                ps) :
         DumpedResourceBase(dumped_resource_base, t),
         stages(ss), desc_type(dt), desc_tuple(desc_tu),
         dumped_resource(std::in_place_type<DumpedAccelerationStructure>, as_info, dbib)
@@ -601,350 +549,9 @@ struct TransferedImageInfo
     VkImageLayout         layout;
 };
 
-struct DumpedInitBufferMetaCommand
-{
-    DumpedInitBufferMetaCommand() = delete;
-
-    DumpedInitBufferMetaCommand(format::HandleId b, VkDeviceSize s) : buffer(b), dumped_buffer(s) {}
-
-    format::HandleId buffer;
-    DumpedBuffer     dumped_buffer;
-};
-
-struct DumpedInitImageMetaCommand
-{
-    DumpedInitImageMetaCommand() = delete;
-
-    DumpedInitImageMetaCommand(const TransferedImageInfo& transf_img_inf, const VulkanImageInfo* img_inf) :
-        image(transf_img_inf), dumped_image(img_inf, ImageDumpResult::kCanDump)
-    {}
-
-    TransferedImageInfo image;
-    DumpedImage         dumped_image;
-};
-
-struct DumpedCopyBuffer
-{
-    DumpedCopyBuffer() = delete;
-
-    DumpedCopyBuffer(format::HandleId s, format::HandleId d) : src_buffer(s), dst_buffer(d) {}
-
-    struct CopyRegion
-    {
-        CopyRegion() = delete;
-        CopyRegion(const VkBufferCopy& r, VkBuffer b, VkDeviceSize sz) : region(r), dumped_buffer(b, sz) {}
-
-        VkBufferCopy region;
-        DumpedBuffer dumped_buffer;
-    };
-
-    std::vector<CopyRegion> regions;
-
-    format::HandleId src_buffer;
-    format::HandleId dst_buffer;
-};
-
-struct DumpedCopyBufferToImage
-{
-    DumpedCopyBufferToImage() = delete;
-
-    DumpedCopyBufferToImage(format::HandleId           s,
-                            const TransferedImageInfo& transf_img_info,
-                            const VulkanImageInfo*     img_inf,
-                            ImageDumpResult            cd) :
-        src_buffer(s),
-        dst_image(transf_img_info), dumped_image(img_inf, cd)
-    {}
-
-    std::vector<VkBufferImageCopy> regions;
-
-    format::HandleId    src_buffer;
-    TransferedImageInfo dst_image;
-    DumpedImage         dumped_image;
-};
-
-struct DumpedCopyImage
-{
-    DumpedCopyImage() = delete;
-
-    DumpedCopyImage(const TransferedImageInfo& src_img,
-                    const TransferedImageInfo& dst_img,
-                    const VulkanImageInfo*     img_inf,
-                    ImageDumpResult            cd) :
-        src_image(src_img),
-        dst_image(dst_img), dumped_image(img_inf, cd)
-    {}
-
-    std::vector<VkImageCopy> regions;
-
-    TransferedImageInfo src_image;
-    TransferedImageInfo dst_image;
-    DumpedImage         dumped_image;
-};
-
-struct DumpedCopyImageToBuffer
-{
-    DumpedCopyImageToBuffer() = delete;
-
-    DumpedCopyImageToBuffer(const TransferedImageInfo& si, format::HandleId d) : src_image(si), dst_buffer(d) {}
-
-    struct CopyRegion
-    {
-        CopyRegion() = delete;
-        CopyRegion(const VkBufferImageCopy& r, VkBuffer b, VkDeviceSize sz) : region(r), dumped_buffer(b, sz) {}
-
-        VkBufferImageCopy region;
-        DumpedBuffer      dumped_buffer;
-    };
-
-    std::vector<CopyRegion> regions;
-
-    TransferedImageInfo src_image;
-    format::HandleId    dst_buffer;
-};
-
-struct DumpedBlitImage
-{
-    DumpedBlitImage() = delete;
-
-    DumpedBlitImage(const TransferedImageInfo& si,
-                    const TransferedImageInfo& di,
-                    const VulkanImageInfo*     img_inf,
-                    ImageDumpResult            cd,
-                    VkFilter                   f) :
-        src_image(si),
-        dst_image(di), dumped_image(img_inf, cd), filter(f)
-    {}
-
-    TransferedImageInfo      src_image;
-    TransferedImageInfo      dst_image;
-    DumpedImage              dumped_image;
-    VkFilter                 filter;
-    std::vector<VkImageBlit> regions;
-};
-
-struct AccelerationStructureTransfer
-{
-    AccelerationStructureTransfer() = delete;
-
-    AccelerationStructureTransfer(format::HandleId                          s,
-                                  format::HandleId                          d,
-                                  uint32_t                                  m,
-                                  const VulkanAccelerationStructureKHRInfo* as_info,
-                                  bool                                      dump_input_buffers) :
-        dumped_as(as_info, dump_input_buffers),
-        src_as(s), dst_as(d), mode(m)
-    {}
-
-    format::HandleId src_as;
-    format::HandleId dst_as;
-    uint32_t         mode;
-
-    DumpedAccelerationStructure dumped_as;
-};
-
-struct DumpedBuildAccelerationStructure
-{
-    std::vector<AccelerationStructureTransfer> dumped_build_infos;
-};
-
-struct DumpedCopyAccelerationStructure
-{
-    DumpedCopyAccelerationStructure() = delete;
-
-    DumpedCopyAccelerationStructure(format::HandleId                          s,
-                                    format::HandleId                          d,
-                                    VkCopyAccelerationStructureModeKHR        m,
-                                    const VulkanAccelerationStructureKHRInfo* as_info,
-                                    bool                                      dump_input_buffers) :
-        dumped_copy_info(s, d, m, as_info, dump_input_buffers)
-    {}
-
-    AccelerationStructureTransfer dumped_copy_info;
-};
-
-struct DumpedTransferCommand : DumpedResourceBase
-{
-    DumpedTransferCommand() = delete;
-
-    // InitBufferMetaCommand
-    DumpedTransferCommand(const DumpedResourceBase& dumped_resource_base,
-                          DumpResourceType          t,
-                          format::HandleId          b,
-                          VkDeviceSize              s) :
-        DumpedResourceBase(dumped_resource_base, t),
-        dumped_resource(std::in_place_type<DumpedInitBufferMetaCommand>, b, s), has_before(false)
-    {
-        GFXRECON_ASSERT(t == DumpResourceType::kInitBufferMetaCommand);
-    }
-
-    // InitImageMetaCommand
-    DumpedTransferCommand(const DumpedResourceBase&  dumped_resource_base,
-                          DumpResourceType           t,
-                          const TransferedImageInfo& transf_img_info,
-                          const VulkanImageInfo*     img_info) :
-        DumpedResourceBase(dumped_resource_base, t),
-        dumped_resource(std::in_place_type<DumpedInitImageMetaCommand>, transf_img_info, img_info), has_before(false)
-    {
-        GFXRECON_ASSERT(t == DumpResourceType::kInitImageMetaCommand);
-    }
-
-    // CopyBuffer
-    DumpedTransferCommand(const DumpedResourceBase& dumped_resource_base,
-                          DumpResourceType          t,
-                          format::HandleId          s,
-                          format::HandleId          d,
-                          bool                      hb) :
-        DumpedResourceBase(dumped_resource_base, t),
-        dumped_resource(std::in_place_type<DumpedCopyBuffer>, s, d), has_before(hb)
-    {
-        GFXRECON_ASSERT(t == DumpResourceType::kCopyBuffer);
-
-        if (hb)
-        {
-            dumped_resource_before = DumpedCopyBuffer(s, d);
-        }
-    }
-
-    // CopyBufferToImage
-    DumpedTransferCommand(const DumpedResourceBase&  dumped_resource_base,
-                          DumpResourceType           t,
-                          format::HandleId           s,
-                          const TransferedImageInfo& transf_img_info,
-                          const VulkanImageInfo*     img_inf,
-                          ImageDumpResult            cd,
-                          bool                       hb) :
-        DumpedResourceBase(dumped_resource_base, t),
-        dumped_resource(std::in_place_type<DumpedCopyBufferToImage>, s, transf_img_info, img_inf, cd), has_before(hb)
-    {
-        GFXRECON_ASSERT(t == DumpResourceType::kCopyBufferToImage);
-
-        if (hb)
-        {
-            dumped_resource_before.emplace<DumpedCopyBufferToImage>(s, transf_img_info, img_inf, cd);
-        }
-    }
-
-    // CopyImage
-    DumpedTransferCommand(const DumpedResourceBase&  dumped_resource_base,
-                          DumpResourceType           t,
-                          const TransferedImageInfo& si,
-                          const TransferedImageInfo& di,
-                          const VulkanImageInfo*     img_inf,
-                          ImageDumpResult            cd,
-                          bool                       hb) :
-        DumpedResourceBase(dumped_resource_base, t),
-        dumped_resource(std::in_place_type<DumpedCopyImage>, si, di, img_inf, cd), has_before(hb)
-    {
-        GFXRECON_ASSERT(t == DumpResourceType::kCopyImage);
-
-        if (hb)
-        {
-            dumped_resource_before.emplace<DumpedCopyImage>(si, di, img_inf, cd);
-        }
-    }
-
-    // CopyImageToBuffer
-    DumpedTransferCommand(const DumpedResourceBase&  dumped_resource_base,
-                          DumpResourceType           t,
-                          const TransferedImageInfo& si,
-                          format::HandleId           d,
-                          bool                       hb) :
-        DumpedResourceBase(dumped_resource_base, t),
-        dumped_resource(std::in_place_type<DumpedCopyImageToBuffer>, si, d), has_before(hb)
-    {
-        GFXRECON_ASSERT(t == DumpResourceType::kCopyImageToBuffer);
-
-        if (hb)
-        {
-            dumped_resource_before.emplace<DumpedCopyImageToBuffer>(si, d);
-        }
-    }
-
-    // BlitImage
-    DumpedTransferCommand(const DumpedResourceBase&  dumped_resource_base,
-                          DumpResourceType           t,
-                          const TransferedImageInfo& si,
-                          const TransferedImageInfo& di,
-                          const VulkanImageInfo*     img_inf,
-                          ImageDumpResult            cd,
-                          VkFilter                   f,
-                          bool                       hb) :
-        DumpedResourceBase(dumped_resource_base, t),
-        dumped_resource(std::in_place_type<DumpedBlitImage>, si, di, img_inf, cd, f), has_before(hb)
-    {
-        GFXRECON_ASSERT(t == DumpResourceType::kBlitImage);
-
-        if (hb)
-        {
-            dumped_resource_before.emplace<DumpedBlitImage>(si, di, img_inf, cd, f);
-        }
-    }
-
-    // Build AS
-    DumpedTransferCommand(const DumpedResourceBase& dumped_resource_base, DumpResourceType t, bool hb) :
-        DumpedResourceBase(dumped_resource_base, t),
-        dumped_resource(std::in_place_type<DumpedBuildAccelerationStructure>), has_before(hb)
-    {
-        GFXRECON_ASSERT(t == DumpResourceType::kBuildAccelerationStructure);
-
-        if (hb)
-        {
-            dumped_resource_before = DumpedBuildAccelerationStructure();
-        }
-    }
-
-    // Copy AS
-    DumpedTransferCommand(const DumpedResourceBase&                 dumped_resource_base,
-                          DumpResourceType                          t,
-                          format::HandleId                          s,
-                          format::HandleId                          d,
-                          VkCopyAccelerationStructureModeKHR        m,
-                          const VulkanAccelerationStructureKHRInfo* as_info,
-                          bool                                      dump_input_buffers,
-                          bool                                      hb) :
-        DumpedResourceBase(dumped_resource_base, t),
-        dumped_resource(std::in_place_type<DumpedCopyAccelerationStructure>, s, d, m, as_info, dump_input_buffers),
-        has_before(hb)
-    {
-        GFXRECON_ASSERT(t == DumpResourceType::kCopyAccelerationStructure);
-
-        if (hb)
-        {
-            dumped_resource_before = DumpedCopyAccelerationStructure(s, d, m, as_info, dump_input_buffers);
-        }
-    }
-
-    // The dumped resource
-    std::variant<std::monostate,
-                 DumpedInitBufferMetaCommand,
-                 DumpedInitImageMetaCommand,
-                 DumpedCopyBuffer,
-                 DumpedCopyBufferToImage,
-                 DumpedCopyImage,
-                 DumpedCopyImageToBuffer,
-                 DumpedBlitImage,
-                 DumpedBuildAccelerationStructure,
-                 DumpedCopyAccelerationStructure>
-        dumped_resource;
-
-    bool has_before{ false };
-
-    // The dumped resource before the execution of the command.
-    // Used only when --dump-resources-before-draw is used.
-    std::variant<std::monostate,
-                 DumpedInitBufferMetaCommand,
-                 DumpedInitImageMetaCommand,
-                 DumpedCopyBuffer,
-                 DumpedCopyBufferToImage,
-                 DumpedCopyImage,
-                 DumpedCopyImageToBuffer,
-                 DumpedBlitImage,
-                 DumpedBuildAccelerationStructure,
-                 DumpedCopyAccelerationStructure>
-        dumped_resource_before;
-};
-
+// What was dumped for a draw call, a dispatch or a trace rays command. Transfer commands do not use this: what is
+// dumped for one is stored with its parameters (TransferDumpingContext::TransferParams), a DumpedResourceBase
+// included.
 struct DumpedResourcesInfo
 {
     DumpedResourcesInfo() = default;
@@ -954,9 +561,8 @@ struct DumpedResourcesInfo
     uint64_t qs_index{ 0 };
     uint64_t execute_cmds_index{ UNDEFINED_INDEX };
 
-    std::vector<DumpedVertexIndexBuffer>   dumped_vertex_index_buffers;
-    std::vector<DumpedRenderTarget>        dumped_render_targets;
-    std::unique_ptr<DumpedTransferCommand> dumped_transfer_command;
+    std::vector<DumpedVertexIndexBuffer> dumped_vertex_index_buffers;
+    std::vector<DumpedRenderTarget>      dumped_render_targets;
 
     // We need to keep references to inserted elements. Use a list instead of a vector
     std::list<DumpedDescriptor> dumped_descriptors;
@@ -966,7 +572,6 @@ struct DumpedResourcesInfo
         dumped_vertex_index_buffers.clear();
         dumped_render_targets.clear();
         dumped_descriptors.clear();
-        dumped_transfer_command.reset();
     }
 };
 
