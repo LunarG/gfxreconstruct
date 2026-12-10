@@ -23,14 +23,51 @@
 #ifndef GFXRECON_DECODE_VULKAN_CONSUMER_STAGE_BASE_H
 #define GFXRECON_DECODE_VULKAN_CONSUMER_STAGE_BASE_H
 
+#include <cstdint>
+#include <span>
 #include <vector>
 
 #include "util/defines.h"
 #include "decode/decoder_util.h"
+#include "format/api_call_id.h"
+#include "format/format.h"
 #include "generated/generated_vulkan_consumer.h"
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
+
+// ByteWriter appends values to a byte vector. Each Put returns the writer, so the calls chain.
+// Stages use it to write the parameters of a call they invent, in the order that the call's
+// Decode_vk* function reads them.
+class ByteWriter
+{
+  public:
+    template <typename T>
+    ByteWriter& Put(T value)
+    {
+        const auto* first = reinterpret_cast<const uint8_t*>(&value);
+        bytes_.insert(bytes_.end(), first, first + sizeof(T));
+        return *this;
+    }
+
+    const std::vector<uint8_t>& Bytes() const { return bytes_; }
+
+  private:
+    std::vector<uint8_t> bytes_;
+};
+
+// A pointer parameter starts with an attribute word. An address follows when kHasAddress is set, and the data
+// follows when kHasData is set. Array data starts with its length.
+constexpr uint32_t kStructPointer      = format::kIsStruct | format::kIsSingle | format::kHasAddress | format::kHasData;
+constexpr uint32_t kNullStructPointer  = format::kIsStruct | format::kIsSingle | format::kIsNull;
+constexpr uint32_t kHandlePointer      = format::kIsSingle | format::kHasAddress | format::kHasData;
+constexpr uint32_t kArrayPointer       = format::kIsArray | format::kHasAddress | format::kHasData;
+constexpr uint32_t kStructArrayPointer = format::kIsStruct | kArrayPointer;
+constexpr uint32_t kNullArray          = format::kIsArray | format::kIsNull;
+constexpr uint32_t kNullStructArray    = format::kIsStruct | kNullArray;
+
+// The decoder reads the address of a pointer, but invented calls never use it, so any non-zero value works.
+constexpr uint64_t kUnusedAddress = 1;
 
 // Base class of every stage. A stage sits between the decoder and the consumers, and decides
 // what the next consumers see. The generated VulkanConsumerStage forwards every registry command.
@@ -91,7 +128,7 @@ class VulkanConsumerStageBase : public VulkanConsumer
 
     void StartLooping() override { Broadcast(&VulkanConsumer::StartLooping); }
 
-    // The stage keeps its own block index and frame number, and passes them on.
+    // The stage keeps its own block index, frame number and current call bytes, and passes them on.
     // It is complete when every next consumer is. A finished consumer stops receiving calls.
     void SetCurrentBlockIndex(uint64_t block_index) override
     {
@@ -103,6 +140,12 @@ class VulkanConsumerStageBase : public VulkanConsumer
     {
         VulkanConsumer::SetCurrentFrameNumber(frame_number);
         Broadcast(&VulkanConsumer::SetCurrentFrameNumber, frame_number);
+    }
+
+    void SetCurrentCallBytes(const CallBytes& call_bytes) override
+    {
+        current_call_bytes_ = call_bytes;
+        Broadcast(&VulkanConsumer::SetCurrentCallBytes, call_bytes);
     }
 
     bool IsComplete(uint64_t block_index) override { return decode::IsComplete(next_consumers_, block_index); }
@@ -364,7 +407,8 @@ class VulkanConsumerStageBase : public VulkanConsumer
     }
 
   protected:
-    std::vector<VulkanConsumer*>& GetNextConsumers() { return next_consumers_; }
+    // Valid only during the Process_vk* call that follows. Copy the bytes to keep the call.
+    const CallBytes& GetCurrentCallBytes() const { return current_call_bytes_; }
 
     template <typename ArgsT>
     void Forward(const ApiCallInfo& call_info, ArgsT& args)
@@ -384,8 +428,14 @@ class VulkanConsumerStageBase : public VulkanConsumer
         }
     }
 
+    // Emit decodes the bytes of a call that the stage invents, and sends the call to the next consumers.
+    // Call it only from a Process_vk* method. Decoding allocates from DecodeAllocator, which is open in every
+    // Process_vk* method but not in most marker and metadata methods.
+    void Emit(format::ApiCallId call_id, const ApiCallInfo& call_info, std::span<const uint8_t> bytes);
+
   private:
     std::vector<VulkanConsumer*> next_consumers_;
+    CallBytes                    current_call_bytes_;
 };
 
 GFXRECON_END_NAMESPACE(decode)
