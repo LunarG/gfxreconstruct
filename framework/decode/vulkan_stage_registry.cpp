@@ -22,13 +22,34 @@
 
 #include "decode/vulkan_stage_registry.h"
 
+#include "generated/generated_vulkan_consumer_stage.h"
+
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
+namespace
+{
+
+// The generated VulkanConsumerStage forwards every call unchanged.
+std::unique_ptr<VulkanConsumerStageBase> CreateNullop(const StageContext&)
+{
+    return std::make_unique<VulkanConsumerStage>();
+}
+
+// Every stage that a --stages tree file can name. To add a stage, add an entry:
+//   name:        name as specified in the tree file.
+//   description: one line for the --stages help.
+//   create:      create function called once per tree node with the node's params.
+// The list is explicit because the linker can drop self-registering static objects from a static library.
+constexpr StageRegistryEntry kStageRegistry[] = {
+    { "nullop", "Pass every call through unchanged.", &CreateNullop },
+};
+
+} // namespace
+
 std::span<const StageRegistryEntry> GetStageRegistry()
 {
-    // No stages yet.
-    return {};
+    return kStageRegistry;
 }
 
 const StageRegistryEntry* FindStage(std::span<const StageRegistryEntry> registry, std::string_view name)
