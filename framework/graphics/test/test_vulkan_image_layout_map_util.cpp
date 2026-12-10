@@ -109,6 +109,34 @@ TEST_CASE("AppendImageLayoutBarriers skips matching layouts", "[image-layout-map
     CHECK(barriers.empty());
 }
 
+TEST_CASE("AppendImageLayoutBarriers skips transitions to UNDEFINED", "[image-layout-map-util]")
+{
+    const ImageLayoutMap current = MakeUniformMap(1, 2, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_GENERAL);
+
+    std::vector<VkImageMemoryBarrier> barriers;
+
+    SECTION("uniform maps")
+    {
+        const ImageLayoutMap target = MakeUniformMap(1, 2, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED);
+        REQUIRE(target.IsUniform());
+
+        AppendImageLayoutBarriers(VK_NULL_HANDLE, current, target, barriers);
+
+        CHECK(barriers.empty());
+    }
+
+    SECTION("one changed subresource")
+    {
+        ImageLayoutMap target = current;
+        target.SetLayout({ VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 1, 1 }, VK_IMAGE_LAYOUT_UNDEFINED);
+        REQUIRE_FALSE(target.IsUniform());
+
+        AppendImageLayoutBarriers(VK_NULL_HANDLE, current, target, barriers);
+
+        CHECK(barriers.empty());
+    }
+}
+
 TEST_CASE("AppendImageLayoutBarriers coalesces depth and stencil with the same transition", "[image-layout-map-util]")
 {
     // Change only layer 0 so the map is not uniform and each subresource is visited.
