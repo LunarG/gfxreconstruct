@@ -1,0 +1,32 @@
+// Gradle init script that resolves Maven Central dependencies through Google's
+// mirror of Maven Central.
+//
+// Maven Central rate limits by IP address, and GitHub-hosted runners share
+// their addresses with other users, so builds on those runners intermittently
+// fail with "Received status code 429 from server: Too Many Requests".
+//
+// This script is not applied by default.  CI passes it to Gradle explicitly:
+//
+//     sh gradlew --init-script gradle/maven-central-mirror.init.gradle <tasks>
+//
+// It adds the mirror in front of the repositories declared by the build
+// scripts, for both the buildscript classpath and the project dependencies.
+// Gradle searches repositories in order and only moves on to the next one when
+// a module is not found, so anything the mirror has is never requested from
+// Maven Central.  Modules the mirror does not have (those from google(), or a
+// release too new to be mirrored yet) are still found in the repositories the
+// build scripts declare.
+
+def addMavenCentralMirror = { repositories ->
+    repositories.maven {
+        name = 'MavenCentralGoogleMirror'
+        url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+    }
+}
+
+// This runs for each project before its build script is evaluated, which is
+// what puts the mirror ahead of the repositories the build script declares.
+allprojects { project ->
+    addMavenCentralMirror(project.buildscript.repositories)
+    addMavenCentralMirror(project.repositories)
+}
