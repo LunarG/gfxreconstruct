@@ -244,11 +244,11 @@ void AppendTransferLayoutBarriers(VkImage                                     im
     AppendImageLayoutBarriers(image, current_layouts, target_layouts, barriers);
 }
 
-void ReverseLayoutBarriers(std::vector<VkImageMemoryBarrier>& barriers, size_t first)
+void ReverseLayoutBarriers(std::vector<VkImageMemoryBarrier>& barriers)
 {
-    for (size_t i = first; i < barriers.size(); ++i)
+    for (VkImageMemoryBarrier& barrier : barriers)
     {
-        std::swap(barriers[i].oldLayout, barriers[i].newLayout);
+        std::swap(barrier.oldLayout, barrier.newLayout);
     }
 }
 

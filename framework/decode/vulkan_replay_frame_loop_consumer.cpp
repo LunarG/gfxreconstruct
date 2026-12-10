@@ -1927,7 +1927,7 @@ void VulkanReplayFrameLoopConsumer::ImageTracking::BuildRestoreCommands()
             continue;
         }
 
-        const size_t first_post_barrier = commands.post_barriers.size();
+        std::vector<VkImageMemoryBarrier> image_post_barriers;
 
         if (state.HasShadow())
         {
@@ -1942,16 +1942,16 @@ void VulkanReplayFrameLoopConsumer::ImageTracking::BuildRestoreCommands()
                                                    image_info->subresource_layouts,
                                                    state.excluded_ranges,
                                                    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                                   commands.post_barriers);
-            graphics::ReverseLayoutBarriers(commands.post_barriers, first_post_barrier);
+                                                   image_post_barriers);
+            graphics::ReverseLayoutBarriers(image_post_barriers);
 
             commands.copy_ids.push_back(image_id);
         }
         else // Image contents could not be restored but still restore the layouts to their initial state.
         {
             graphics::AppendImageLayoutBarriers(
-                image_info->handle, image_info->subresource_layouts, state.initial_layouts, commands.post_barriers);
-            if (commands.post_barriers.size() == first_post_barrier)
+                image_info->handle, image_info->subresource_layouts, state.initial_layouts, image_post_barriers);
+            if (image_post_barriers.empty())
             {
                 continue;
             }
@@ -1959,14 +1959,15 @@ void VulkanReplayFrameLoopConsumer::ImageTracking::BuildRestoreCommands()
             image_info->subresource_layouts = state.initial_layouts;
         }
 
-        const VkImageLayout intermediate_layout = (commands.post_barriers.size() > first_post_barrier)
-                                                      ? commands.post_barriers.back().newLayout
-                                                      : VK_IMAGE_LAYOUT_MAX_ENUM;
+        const VkImageLayout intermediate_layout =
+            image_post_barriers.empty() ? VK_IMAGE_LAYOUT_MAX_ENUM : image_post_barriers.back().newLayout;
         if (intermediate_layout != VK_IMAGE_LAYOUT_MAX_ENUM)
         {
             image_info->intermediate_layout = intermediate_layout;
         }
 
+        commands.post_barriers.insert(
+            commands.post_barriers.end(), image_post_barriers.begin(), image_post_barriers.end());
         commands.layout_updates.emplace_back(image_id, intermediate_layout);
     }
 }

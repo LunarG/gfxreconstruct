@@ -80,8 +80,8 @@ void AppendTransferLayoutBarriers(VkImage                                     im
                                   VkImageLayout                               transfer_layout,
                                   std::vector<VkImageMemoryBarrier>&          barriers);
 
-// Swaps the old and new layouts of every barrier from `first` onwards.
-void ReverseLayoutBarriers(std::vector<VkImageMemoryBarrier>& barriers, size_t first = 0);
+// Swaps the old and new layouts of every barrier.
+void ReverseLayoutBarriers(std::vector<VkImageMemoryBarrier>& barriers);
 
 GFXRECON_END_NAMESPACE(graphics)
 GFXRECON_END_NAMESPACE(gfxrecon)
