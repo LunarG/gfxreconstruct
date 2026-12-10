@@ -438,7 +438,9 @@ struct DumpedDescriptor : DumpedResourceBase
     // Deleting the default construct should help to ensure that variable are set
     DumpedDescriptor() = delete;
 
-    // Buffer descriptors for graphics
+    // The pipeline stage is taken from dumped_resource_base in all constructors
+
+    // Buffer descriptors
     DumpedDescriptor(const DumpedResourceBase& dumped_resource_base,
                      DumpResourceType          t,
                      VkShaderStageFlags        ss,
@@ -453,7 +455,7 @@ struct DumpedDescriptor : DumpedResourceBase
         dumped_resource(std::in_place_type<DumpedBuffer>, buffer, id, offset, size)
     {}
 
-    // Inline uniform buffers for graphics
+    // Inline uniform buffers
     DumpedDescriptor(const DumpedResourceBase& dumped_resource_base,
                      DumpResourceType          t,
                      VkShaderStageFlags        ss,
@@ -463,7 +465,7 @@ struct DumpedDescriptor : DumpedResourceBase
         stages(ss), desc_type(dt), desc_tuple(desc_tu), dumped_resource(std::in_place_type<DumpedBuffer>, 0)
     {}
 
-    // Graphics image descriptors
+    // Image descriptors
     DumpedDescriptor(const DumpedResourceBase& dumped_resource_base,
                      DumpResourceType          t,
                      VkShaderStageFlags        ss,
@@ -475,7 +477,7 @@ struct DumpedDescriptor : DumpedResourceBase
         stages(ss), desc_type(dt), desc_tuple(desc_tu), dumped_resource(std::in_place_type<DumpedImage>, img_info, cd)
     {}
 
-    // Acceleration structure for Graphics
+    // Acceleration structures
     DumpedDescriptor(const DumpedResourceBase&                 dumped_resource_base,
                      DumpResourceType                          t,
                      VkShaderStageFlags                        ss,
@@ -483,60 +485,6 @@ struct DumpedDescriptor : DumpedResourceBase
                      const DescriptorLocation&                 desc_tu,
                      const VulkanAccelerationStructureKHRInfo* as_info,
                      bool                                      dbib) :
-        DumpedResourceBase(dumped_resource_base, t),
-        stages(ss), desc_type(dt), desc_tuple(desc_tu),
-        dumped_resource(std::in_place_type<DumpedAccelerationStructure>, as_info, dbib)
-    {}
-
-    // Dispatch ray tracing image descriptors
-    DumpedDescriptor(const DumpedResourceBase&  dumped_resource_base,
-                     DumpResourceType           t,
-                     VkShaderStageFlags         ss,
-                     VkDescriptorType           dt,
-                     const DescriptorLocation&  desc_tu,
-                     const VulkanImageInfo*     img_info,
-                     ImageDumpResult            cd,
-                     DumpResourcesPipelineStage ps) :
-        DumpedResourceBase(dumped_resource_base, t),
-        stages(ss), desc_type(dt), desc_tuple(desc_tu), dumped_resource(std::in_place_type<DumpedImage>, img_info, cd)
-    {}
-
-    // Dispatch ray tracing buffer descriptors
-    DumpedDescriptor(const DumpedResourceBase&  dumped_resource_base,
-                     DumpResourceType           t,
-                     VkShaderStageFlags         ss,
-                     VkDescriptorType           dt,
-                     const DescriptorLocation&  desc_tu,
-                     VkBuffer                   buffer,
-                     format::HandleId           id,
-                     VkDeviceSize               offset,
-                     VkDeviceSize               size,
-                     DumpResourcesPipelineStage ps) :
-        DumpedResourceBase(dumped_resource_base, t),
-        stages(ss), desc_type(dt), desc_tuple(desc_tu),
-        dumped_resource(std::in_place_type<DumpedBuffer>, buffer, id, offset, size)
-    {}
-
-    // Dispatch ray tracing inline uniform buffers
-    DumpedDescriptor(const DumpedResourceBase&  dumped_resource_base,
-                     DumpResourceType           t,
-                     VkShaderStageFlags         ss,
-                     VkDescriptorType           dt,
-                     const DescriptorLocation&  desc_tu,
-                     DumpResourcesPipelineStage ps) :
-        DumpedResourceBase(dumped_resource_base, t),
-        stages(ss), desc_type(dt), desc_tuple(desc_tu), dumped_resource(std::in_place_type<DumpedBuffer>, 0)
-    {}
-
-    // Acceleration structure for TraceRays
-    DumpedDescriptor(const DumpedResourceBase&                 dumped_resource_base,
-                     DumpResourceType                          t,
-                     VkShaderStageFlags                        ss,
-                     VkDescriptorType                          dt,
-                     const DescriptorLocation&                 desc_tu,
-                     const VulkanAccelerationStructureKHRInfo* as_info,
-                     bool                                      dbib,
-                     DumpResourcesPipelineStage                ps) :
         DumpedResourceBase(dumped_resource_base, t),
         stages(ss), desc_type(dt), desc_tuple(desc_tu),
         dumped_resource(std::in_place_type<DumpedAccelerationStructure>, as_info, dbib)
