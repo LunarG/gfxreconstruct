@@ -62,6 +62,10 @@ class VulkanReplayDumpResourcesJson
 
     nlohmann::ordered_json& GetCurrentSubEntry();
 
+    // The subresource fields without the after file keys.
+    void InsertImageSubresource(nlohmann::ordered_json&                    json_entry,
+                                const DumpedImage::DumpedImageSubresource& subresource);
+
     void InsertImageSubresourceInfo(nlohmann::ordered_json&                    json_entry,
                                     const DumpedImage::DumpedImageSubresource& subresource,
                                     VkFormat                                   format,
@@ -73,6 +77,9 @@ class VulkanReplayDumpResourcesJson
                                           VkFormat                                   format,
                                           bool                                       separate_alpha,
                                           bool                                       dumped_raw);
+
+    // The buffer fields without the after file keys.
+    void InsertBufferRange(nlohmann::ordered_json& json_entry, const DumpedBuffer& dumped_buffer);
 
     void InsertBufferInfo(nlohmann::ordered_json& json_entry, const DumpedBuffer& dumped_buffer);
 
