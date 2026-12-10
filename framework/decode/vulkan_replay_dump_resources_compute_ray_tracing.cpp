@@ -695,7 +695,15 @@ VkResult DispatchTraceRaysDumpingContext::DumpMutableResources(const DumpedResou
     const DumpResourcesPipelineStage ppl_stage =
         is_dispatch ? DumpResourcesPipelineStage::kCompute : DumpResourcesPipelineStage::kRayTracing;
 
-    const VulkanDelegateDumpResourceContext res_info_base(instance_table_, device_table_, compressor_, before_command);
+    VulkanDelegateDumpResourceContext res_info_base(instance_table_, device_table_, compressor_, before_command);
+    if (is_dispatch)
+    {
+        res_info_base.command_parameters = dis_params->second.get();
+    }
+    else
+    {
+        res_info_base.command_parameters = tr_params->second.get();
+    }
 
     // The entry of a descriptor is created on the first window of the command: the only one, or the "before" one
     // with --dump-resources-before. The "after" window finds it again by its location.
@@ -1371,7 +1379,15 @@ VkResult DispatchTraceRaysDumpingContext::DumpDescriptors(const DumpedResourceBa
                     options_.dump_resources_dump_all_image_subresources,
                     descriptors_to_dump);
 
-    const VulkanDelegateDumpResourceContext res_info_base{ instance_table_, device_table_, compressor_ };
+    VulkanDelegateDumpResourceContext res_info_base{ instance_table_, device_table_, compressor_ };
+    if (is_dispatch)
+    {
+        res_info_base.command_parameters = dispatch_params_[cmd_index].get();
+    }
+    else
+    {
+        res_info_base.command_parameters = trace_rays_params_[cmd_index].get();
+    }
 
     assert(original_command_buffer_info_);
     assert(original_command_buffer_info_->parent_id != format::kNullHandleId);

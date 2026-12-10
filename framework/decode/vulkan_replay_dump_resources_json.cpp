@@ -71,9 +71,9 @@ VulkanReplayDumpResourcesJson::VulkanReplayDumpResourcesJson(const VulkanReplayO
         format::GetCompressionTypeName(options.dump_resources_binary_file_compression_type);
 };
 
-bool VulkanReplayDumpResourcesJson::InitializeFile(const std::string& filename)
+bool VulkanReplayDumpResourcesJson::InitializeFile(const std::string& filename, const nlohmann::ordered_json& meta)
 {
-    stream_ = util::OpenOutputFile(filename, util::FileWriteMode::kText);
+    stream_ = util::OpenOutputFile(filename, util::FileWriteMode::kText, 0, meta);
     if (!stream_->IsValid())
     {
         // No reason string here; the stream has already logged one.
@@ -93,7 +93,9 @@ bool VulkanReplayDumpResourcesJson::InitializeFile(const std::string& filename)
     return true;
 }
 
-bool VulkanReplayDumpResourcesJson::Open(const std::string& infile, const std::string& outdir)
+bool VulkanReplayDumpResourcesJson::Open(const std::string&            infile,
+                                         const std::string&            outdir,
+                                         const nlohmann::ordered_json& meta)
 {
     std::filesystem::path path_outfile(outdir);
     std::filesystem::path path_infile(infile);
@@ -107,7 +109,7 @@ bool VulkanReplayDumpResourcesJson::Open(const std::string& infile, const std::s
     }
     outfile = outfile + "_dr.json";
 
-    if (!InitializeFile(outfile))
+    if (!InitializeFile(outfile, meta))
     {
         return false;
     }

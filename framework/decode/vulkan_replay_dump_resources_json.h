@@ -42,7 +42,7 @@ class VulkanReplayDumpResourcesJson
 
     ~VulkanReplayDumpResourcesJson(){};
 
-    bool Open(const std::string& infile, const std::string& outdir);
+    bool Open(const std::string& infile, const std::string& outdir, const nlohmann::ordered_json& meta = {});
 
     void Close();
 
@@ -99,7 +99,7 @@ class VulkanReplayDumpResourcesJson
     uint32_t FetchAndAddTransferEntryIndex() { return transfer_entry_index++; }
 
   private:
-    bool InitializeFile(const std::string& filename);
+    bool InitializeFile(const std::string& filename, const nlohmann::ordered_json& meta);
 
     std::unique_ptr<util::OutputStream> stream_;
 

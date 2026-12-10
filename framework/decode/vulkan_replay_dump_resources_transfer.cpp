@@ -754,7 +754,8 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
     }
 
     VulkanDelegateDumpResourceContext res_info(instance_table_, device_table_, compressor_, is_before_window);
-    res_info.dumped_data = VulkanDelegateTransferCommandDumpedData();
+    res_info.command_parameters = &cmd;
+    res_info.dumped_data        = VulkanDelegateTransferCommandDumpedData();
     auto& host_data      = std::get<VulkanDelegateTransferCommandDumpedData>(res_info.dumped_data);
 
     // The window that has just executed ends with the command or, when is_before_window is true, right before it.
@@ -1386,7 +1387,8 @@ VkResult StateSetupTransferDumpingContext::Dump()
                                                       UNDEFINED_INDEX);
 
         VulkanDelegateDumpResourceContext res_info(instance_table_, device_table_, compressor_);
-        res_info.dumped_data = VulkanDelegateTransferCommandDumpedData();
+        res_info.command_parameters = &cmd;
+        res_info.dumped_data        = VulkanDelegateTransferCommandDumpedData();
         auto& host_data      = std::get<VulkanDelegateTransferCommandDumpedData>(res_info.dumped_data);
 
         base_transfer_cmd->dumped_resources.bcb_index = bcb_index;

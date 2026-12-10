@@ -29,6 +29,7 @@
 #include "util/hash.h"
 #include "util/image_writer.h"
 #include "util/logging.h"
+#include "util/remote_channel.h"
 #include "Vulkan-Utility-Libraries/vk_format_utils.h"
 
 #include <cstddef>
@@ -110,20 +111,84 @@ bool DefaultVulkanDumpResourcesDelegate::DumpResource(const VulkanDelegateDumpRe
     return false;
 }
 
-static bool DumpBufferToFile(DumpedBuffer&           dumped_buffer,
-                             const std::string&      filename,
-                             const DumpedHostData&   data,
-                             const util::Compressor* compressor)
+// Disk writes drop meta, so it is only built for a remote session.
+static nlohmann::ordered_json ProducerMeta()
 {
-    const size_t bytes_written = util::bufferwriter::WriteBuffer(filename, data.data(), data.size(), compressor);
+    nlohmann::ordered_json meta;
+    if (util::RemoteChannel::IsActive())
+    {
+        meta["producer"] = "dumpResources";
+    }
+    return meta;
+}
+
+nlohmann::ordered_json DefaultVulkanDumpResourcesDelegate::GenerateFileMeta(const DumpedFileInfo& file_info)
+{
+    nlohmann::ordered_json meta = ProducerMeta();
+    if (meta.is_null())
+    {
+        return meta;
+    }
+
+    GFXRECON_ASSERT(file_info.resource != nullptr);
+    if (std::visit([](const auto* params) { return params == nullptr; }, file_info.command_parameters))
+    {
+        GFXRECON_LOG_ERROR("%s(): Missing command parameters", __func__);
+        GFXRECON_ASSERT(0);
+        return meta;
+    }
+
+    if (const auto* dc_params =
+            std::get_if<const DrawCallsDumpingContext::DrawCallParams*>(&file_info.command_parameters))
+    {
+        auto& entry = meta["drawCallCommands"];
+        GenerateDrawCallHeader(**dc_params, entry);
+        InsertDrawCallFile(**dc_params, entry, file_info);
+    }
+    else if (const auto* disp_params =
+                 std::get_if<const DispatchTraceRaysDumpingContext::DispatchParams*>(&file_info.command_parameters))
+    {
+        // Every file a dispatch or trace rays writes belongs to a descriptor
+        auto& entry = meta["dispatchCommands"];
+        GenerateDispatchHeader(**disp_params, entry);
+        InsertDescriptorFile(entry, file_info);
+    }
+    else if (const auto* tr_params =
+                 std::get_if<const DispatchTraceRaysDumpingContext::TraceRaysParams*>(&file_info.command_parameters))
+    {
+        auto& entry = meta["traceRaysCommands"];
+        GenerateTraceRaysHeader(**tr_params, entry);
+        InsertDescriptorFile(entry, file_info);
+    }
+    else
+    {
+        const auto* transfer_params =
+            std::get<const TransferDumpingContext::TransferParams*>(file_info.command_parameters);
+        auto& entry = meta["transferCommands"];
+        GenerateTransferHeader(*transfer_params, entry);
+        InsertTransferFile(entry["parameters"], file_info);
+    }
+
+    return meta;
+}
+
+bool DefaultVulkanDumpResourcesDelegate::DumpBufferToFile(DumpedBuffer&           dumped_buffer,
+                                                          const std::string&      filename,
+                                                          const DumpedHostData&   data,
+                                                          const util::Compressor* compressor,
+                                                          const DumpedFileInfo&   file_info)
+{
+    dumped_buffer.filename            = filename;
+    const nlohmann::ordered_json meta = GenerateFileMeta(file_info);
+
+    const size_t bytes_written = util::bufferwriter::WriteBuffer(filename, data.data(), data.size(), compressor, meta);
 
     if (!bytes_written)
     {
         GFXRECON_LOG_ERROR("Error writing file %s", filename.c_str());
+        dumped_buffer.filename.clear();
         return false;
     }
-
-    dumped_buffer.filename = filename;
 
     if (bytes_written && bytes_written != data.size())
     {
@@ -286,7 +351,13 @@ bool DefaultVulkanDumpResourcesDelegate::DumpBufferToFile(const VulkanDelegateDu
         std::get<VulkanDelegateBufferDumpedData>(delegate_context.dumped_data);
 
     const std::string filename = GenerateBufferFilename(*dumped_resource, delegate_context.before_command);
-    return gfxrecon::decode::DumpBufferToFile(*dumped_buffer, filename, buffer_data.data, delegate_context.compressor);
+    return DumpBufferToFile(
+        *dumped_buffer,
+        filename,
+        buffer_data.data,
+        delegate_context.compressor,
+        DumpedFileInfo{
+            delegate_context.command_parameters, dumped_resource, delegate_context.before_command, NO_INDEX });
 }
 
 static constexpr util::imagewriter::DataFormats VkFormatToImageWriterDataFormat(VkFormat              format,
@@ -379,11 +450,12 @@ GetDumpedImageFormat(const DumpedImage& dumped_image, bool dump_images_raw, util
     return KFormatRaw;
 }
 
-bool DefaultVulkanDumpResourcesDelegate::DumpImageToFile(DumpedResourceBase*        dumped_resource,
-                                                         DumpedImage&               dumped_image,
-                                                         const DumpedImageHostData& image_dumped_data,
-                                                         bool                       before_command,
-                                                         const util::Compressor*    compressor)
+bool DefaultVulkanDumpResourcesDelegate::DumpImageToFile(DumpedResourceBase*                    dumped_resource,
+                                                         DumpedImage&                           dumped_image,
+                                                         const DumpedImageHostData&             image_dumped_data,
+                                                         bool                                   before_command,
+                                                         const util::Compressor*                compressor,
+                                                         const VulkanDelegateCommandParameters& command_parameters)
 {
     const VulkanImageInfo* image_info = dumped_image.image_info;
 
@@ -397,11 +469,12 @@ bool DefaultVulkanDumpResourcesDelegate::DumpImageToFile(DumpedResourceBase*    
     GFXRECON_ASSERT(!dumped_image.dumped_subresources.empty());
     GFXRECON_ASSERT(image_dumped_data.size() == dumped_image.dumped_subresources.size());
 
+    GFXRECON_ASSERT(dumped_resource != nullptr);
+
     for (size_t i = 0; i < dumped_image.dumped_subresources.size(); ++i)
     {
         auto& sub_res = dumped_image.dumped_subresources[i];
 
-        GFXRECON_ASSERT(dumped_resource != nullptr);
         const std::string filename = GenerateImageFilename(*dumped_resource,
                                                            output_image_format,
                                                            sub_res.aspect,
@@ -411,6 +484,12 @@ bool DefaultVulkanDumpResourcesDelegate::DumpImageToFile(DumpedResourceBase*    
                                                            before_command);
 
         sub_res.filename = filename;
+        if (output_image_format == KFormatRaw)
+        {
+            sub_res.size = image_dumped_data[i].size();
+        }
+        const nlohmann::ordered_json meta = GenerateFileMeta(
+            DumpedFileInfo{ command_parameters, dumped_resource, before_command, static_cast<uint32_t>(i) });
 
         if (output_image_format != KFormatRaw)
         {
@@ -437,7 +516,8 @@ bool DefaultVulkanDumpResourcesDelegate::DumpImageToFile(DumpedResourceBase*    
                                           stride,
                                           image_writer_format,
                                           has_alpha,
-                                          separate_alpha);
+                                          separate_alpha,
+                                          meta);
         }
         else
         {
@@ -448,12 +528,12 @@ bool DefaultVulkanDumpResourcesDelegate::DumpImageToFile(DumpedResourceBase*    
                     util::ToString<VkFormat>(image_info->format).c_str());
             }
 
-            sub_res.size = image_dumped_data[i].size();
             const size_t bytes_written =
                 util::bufferwriter::WriteBuffer(filename,
                                                 static_cast<const void*>(image_dumped_data[i].data()),
                                                 image_dumped_data[i].size(),
-                                                compressor);
+                                                compressor,
+                                                meta);
 
             if (!bytes_written)
             {
@@ -511,28 +591,35 @@ bool DefaultVulkanDumpResourcesDelegate::DumpImageToFile(const VulkanDelegateDum
                            *dumped_image,
                            image_dumped_data.data,
                            delegate_context.before_command,
-                           delegate_context.compressor);
+                           delegate_context.compressor,
+                           delegate_context.command_parameters);
 }
 
-bool DefaultVulkanDumpResourcesDelegate::DumpTLASToFile(const DumpedResourceBase&                  dumped_resource,
+bool DefaultVulkanDumpResourcesDelegate::DumpTLASToFile(const DumpedFileInfo&                      as_root,
                                                         DumpedAccelerationStructure&               dumped_as,
                                                         const AccelerationStructureDumpedHostData& dumped_as_data,
-                                                        bool                                       before_command,
                                                         const util::Compressor*                    compressor)
 {
+    GFXRECON_ASSERT(as_root.resource != nullptr);
     GFXRECON_ASSERT(dumped_as.as_info != nullptr);
     GFXRECON_ASSERT(dumped_as.as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR);
+
+    const auto dump_buffer = [&](AccelerationStructureDumpedBufferType type,
+                                 uint32_t                              input,
+                                 DumpedBuffer&                         buffer,
+                                 const DumpedHostData&                 data) {
+        const std::string filename = GenerateASDumpedBufferFilename(
+            *as_root.resource, dumped_as.as_info->capture_id, type, as_root.before_command, input);
+        DumpBufferToFile(buffer, filename, data, compressor, as_root.WithASFile({ type, NO_INDEX, input }));
+    };
 
     // Dump serialized version
     if (dumped_as.serialized_buffer.size)
     {
-        std::string filename = GenerateASDumpedBufferFilename(dumped_resource,
-                                                              dumped_as.as_info->capture_id,
-                                                              AccelerationStructureDumpedBufferType::kSerializedTlas,
-                                                              before_command);
-
-        gfxrecon::decode::DumpBufferToFile(
-            dumped_as.serialized_buffer, filename, dumped_as_data.serialized_data, compressor);
+        dump_buffer(AccelerationStructureDumpedBufferType::kSerializedTlas,
+                    NO_INDEX,
+                    dumped_as.serialized_buffer,
+                    dumped_as_data.serialized_data);
     }
 
     // Dump instance buffers
@@ -551,21 +638,21 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTLASToFile(const DumpedResourceBase
             std::get_if<DumpedAccelerationStructure::DumpedBuildInputInstanceBuffer>(&dumped_as.input_buffers[i]);
         if (instance_buffer->instance_buffer.size)
         {
-            std::string filename = GenerateASDumpedBufferFilename(dumped_resource,
-                                                                  dumped_as.as_info->capture_id,
-                                                                  AccelerationStructureDumpedBufferType::kInstance,
-                                                                  before_command,
-                                                                  static_cast<uint32_t>(i));
-            gfxrecon::decode::DumpBufferToFile(
-                instance_buffer->instance_buffer, filename, instance_buffer_host_data->instance_buffer, compressor);
+            dump_buffer(AccelerationStructureDumpedBufferType::kInstance,
+                        static_cast<uint32_t>(i),
+                        instance_buffer->instance_buffer,
+                        instance_buffer_host_data->instance_buffer);
         }
     }
 
     // Dump referenced BLASes
     for (size_t i = 0; i < dumped_as.BLASes.size(); ++i)
     {
-        if (!DumpBLASToFile(
-                dumped_resource, dumped_as.BLASes[i], dumped_as_data.blass_dumped_data[i], before_command, compressor))
+        if (!DumpBLASToFile(as_root,
+                            static_cast<uint32_t>(i),
+                            dumped_as.BLASes[i],
+                            dumped_as_data.blass_dumped_data[i],
+                            compressor))
         {
             return false;
         }
@@ -588,25 +675,32 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTLASToFile(const DumpedResourceBase
     return true;
 }
 
-bool DefaultVulkanDumpResourcesDelegate::DumpBLASToFile(const DumpedResourceBase&                  dumped_resource,
+bool DefaultVulkanDumpResourcesDelegate::DumpBLASToFile(const DumpedFileInfo&                      as_root,
+                                                        uint32_t                                   blas,
                                                         DumpedAccelerationStructure&               dumped_as,
                                                         const AccelerationStructureDumpedHostData& dumped_as_data,
-                                                        bool                                       before_command,
                                                         const util::Compressor*                    compressor)
 {
+    GFXRECON_ASSERT(as_root.resource != nullptr);
     GFXRECON_ASSERT(dumped_as.as_info != nullptr);
     GFXRECON_ASSERT(dumped_as.as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR);
+
+    const auto dump_buffer = [&](AccelerationStructureDumpedBufferType type,
+                                 uint32_t                              input,
+                                 DumpedBuffer&                         buffer,
+                                 const DumpedHostData&                 data) {
+        const std::string filename = GenerateASDumpedBufferFilename(
+            *as_root.resource, dumped_as.as_info->capture_id, type, as_root.before_command, input);
+        DumpBufferToFile(buffer, filename, data, compressor, as_root.WithASFile({ type, blas, input }));
+    };
 
     // Dump serialized version
     if (dumped_as.serialized_buffer.size)
     {
-        std::string filename = GenerateASDumpedBufferFilename(dumped_resource,
-                                                              dumped_as.as_info->capture_id,
-                                                              AccelerationStructureDumpedBufferType::kSerializedBlas,
-                                                              before_command);
-
-        gfxrecon::decode::DumpBufferToFile(
-            dumped_as.serialized_buffer, filename, dumped_as_data.serialized_data, compressor);
+        dump_buffer(AccelerationStructureDumpedBufferType::kSerializedBlas,
+                    NO_INDEX,
+                    dumped_as.serialized_buffer,
+                    dumped_as_data.serialized_data);
     }
 
     if (!dumped_as.dump_build_input_buffers)
@@ -619,6 +713,7 @@ bool DefaultVulkanDumpResourcesDelegate::DumpBLASToFile(const DumpedResourceBase
     {
         GFXRECON_ASSERT(
             std::get_if<AccelerationStructureDumpedHostData::InstanceBuffer>(&dumped_as_data.build_data[i]) == nullptr);
+        const auto input = static_cast<uint32_t>(i);
 
         // Triangles
         if (const auto* triangles_data =
@@ -631,37 +726,28 @@ bool DefaultVulkanDumpResourcesDelegate::DumpBLASToFile(const DumpedResourceBase
             // Vertex buffer
             if (triangles->vertex_buffer.size)
             {
-                std::string filename = GenerateASDumpedBufferFilename(dumped_resource,
-                                                                      dumped_as.as_info->capture_id,
-                                                                      AccelerationStructureDumpedBufferType::kVertex,
-                                                                      before_command,
-                                                                      static_cast<uint32_t>(i));
-                gfxrecon::decode::DumpBufferToFile(
-                    triangles->vertex_buffer, filename, triangles_data->vertex_buffer, compressor);
+                dump_buffer(AccelerationStructureDumpedBufferType::kVertex,
+                            input,
+                            triangles->vertex_buffer,
+                            triangles_data->vertex_buffer);
             }
 
             // Index buffer
             if (triangles->index_type != VK_INDEX_TYPE_NONE_KHR && triangles->index_buffer.size)
             {
-                std::string filename = GenerateASDumpedBufferFilename(dumped_resource,
-                                                                      dumped_as.as_info->capture_id,
-                                                                      AccelerationStructureDumpedBufferType::kIndex,
-                                                                      before_command,
-                                                                      static_cast<uint32_t>(i));
-                gfxrecon::decode::DumpBufferToFile(
-                    triangles->index_buffer, filename, triangles_data->index_buffer, compressor);
+                dump_buffer(AccelerationStructureDumpedBufferType::kIndex,
+                            input,
+                            triangles->index_buffer,
+                            triangles_data->index_buffer);
             }
 
             // Transform buffer
             if (triangles->transform_buffer.size)
             {
-                std::string filename = GenerateASDumpedBufferFilename(dumped_resource,
-                                                                      dumped_as.as_info->capture_id,
-                                                                      AccelerationStructureDumpedBufferType::kTransform,
-                                                                      before_command,
-                                                                      static_cast<uint32_t>(i));
-                gfxrecon::decode::DumpBufferToFile(
-                    triangles->transform_buffer, filename, triangles_data->transform_buffer, compressor);
+                dump_buffer(AccelerationStructureDumpedBufferType::kTransform,
+                            input,
+                            triangles->transform_buffer,
+                            triangles_data->transform_buffer);
             }
         }
         // AABBs
@@ -674,12 +760,8 @@ bool DefaultVulkanDumpResourcesDelegate::DumpBLASToFile(const DumpedResourceBase
 
             if (aabb->aabb_buffer.size)
             {
-                std::string filename = GenerateASDumpedBufferFilename(dumped_resource,
-                                                                      dumped_as.as_info->capture_id,
-                                                                      AccelerationStructureDumpedBufferType::kAABB,
-                                                                      before_command,
-                                                                      static_cast<uint32_t>(i));
-                gfxrecon::decode::DumpBufferToFile(aabb->aabb_buffer, filename, aabb_data->aabb_buffer, compressor);
+                dump_buffer(
+                    AccelerationStructureDumpedBufferType::kAABB, input, aabb->aabb_buffer, aabb_data->aabb_buffer);
             }
         }
     }
@@ -705,22 +787,17 @@ bool DefaultVulkanDumpResourcesDelegate::DumpAccelerationStructureToFile(
 
     GFXRECON_ASSERT(dumped_as_host_data.data.build_data.size() == dumped_as->input_buffers.size());
     GFXRECON_ASSERT(dumped_as->as_info != nullptr);
+    const DumpedFileInfo as_root{
+        delegate_context.command_parameters, dumped_resource, delegate_context.before_command, NO_INDEX
+    };
     if (dumped_as->as_info != nullptr && dumped_as->as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR)
     {
-        return DumpTLASToFile(*dumped_resource,
-                              *dumped_as,
-                              dumped_as_host_data.data,
-                              delegate_context.before_command,
-                              delegate_context.compressor);
+        return DumpTLASToFile(as_root, *dumped_as, dumped_as_host_data.data, delegate_context.compressor);
     }
     else if (dumped_as->as_info != nullptr &&
              dumped_as->as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR)
     {
-        return DumpBLASToFile(*dumped_resource,
-                              *dumped_as,
-                              dumped_as_host_data.data,
-                              delegate_context.before_command,
-                              delegate_context.compressor);
+        return DumpBLASToFile(as_root, NO_INDEX, *dumped_as, dumped_as_host_data.data, delegate_context.compressor);
     }
 
     return true;
@@ -899,7 +976,12 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
             // The same secondary draw call can be executed more than once from a primary. Keep one file per execution.
             filename << "_ec_" << dumped_resources.execute_cmds_index;
         }
-        dump_json_.Open(filename.str(), options_.dump_resources_output_dir);
+        nlohmann::ordered_json meta = ProducerMeta();
+        if (!meta.is_null())
+        {
+            GenerateDrawCallHeader(*dc_params, meta["drawCallCommands"]);
+        }
+        dump_json_.Open(filename.str(), options_.dump_resources_output_dir, meta);
         dump_json_.BlockStart();
         dump_json_.GetCurrentSubEntry() = std::move(draw_call_entry);
         dump_json_.BlockEnd();
@@ -1093,7 +1175,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDrawCallEntry(const DrawCallsDu
             for (size_t sr = 0; sr < rt.dumped_image.dumped_subresources.size(); ++sr)
             {
                 auto& subresource_json_entry = rt_entry["subresources"][sr];
-                InsertImageSubresourceFile(subresource_json_entry, rt.dumped_image, static_cast<uint32_t>(sr));
+                InsertImageSubresourceFile(subresource_json_entry, rt.dumped_image, static_cast<uint32_t>(sr), false);
 
                 if (options_.dump_resources_before && (sr < rt.dumped_image_before.dumped_subresources.size()))
                 {
@@ -1125,6 +1207,50 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDrawCallEntry(const DrawCallsDu
     if (options_.dump_all_descriptors)
     {
         GenerateDescriptorsJsonInfo(draw_call_entry, dumped_resources);
+    }
+}
+
+void DefaultVulkanDumpResourcesDelegate::InsertDrawCallFile(const DrawCallsDumpingContext::DrawCallParams& dc_params,
+                                                            nlohmann::ordered_json&                        entry,
+                                                            const DumpedFileInfo&                          file_info)
+{
+    switch (file_info.resource->type)
+    {
+        case DumpResourceType::kRtv:
+        case DumpResourceType::kDsv:
+        {
+            const auto&        rt    = static_cast<const DumpedRenderTarget&>(*file_info.resource);
+            const DumpedImage& image = file_info.before_command ? rt.dumped_image_before : rt.dumped_image;
+            auto& rt_entry = rt.location == DEPTH_ATTACHMENT ? entry["depthAttachment"] : entry["colorAttachments"][0];
+            GenerateRenderTargetJson(rt, image, rt_entry);
+            InsertImageSubresourceFile(rt_entry["subresources"][0], image, file_info.index, file_info.before_command);
+        }
+        break;
+
+        case DumpResourceType::kVertex:
+        case DumpResourceType::kIndex:
+        {
+            const auto& vib = static_cast<const DumpedVertexIndexBuffer&>(*file_info.resource);
+            GenerateVertexInputLayoutJson(dc_params, entry);
+            auto& vertex_input_state = entry["vertexInputState"];
+            GenerateVertexIndexBufferJson(vib,
+                                          vib.index_type != VK_INDEX_TYPE_NONE_KHR
+                                              ? vertex_input_state["indexBuffer"]
+                                              : vertex_input_state["vertexBuffers"][0]);
+        }
+        break;
+
+        case DumpResourceType::kImageDescriptor:
+        case DumpResourceType::kBufferDescriptor:
+        case DumpResourceType::kInlineUniformBufferDescriptor:
+        case DumpResourceType::kAccelerationStructure:
+            InsertDescriptorFile(entry, file_info);
+            break;
+
+        default:
+            GFXRECON_LOG_ERROR(
+                "%s(): Unexpected resource type (%d)", __func__, static_cast<int>(file_info.resource->type));
+            GFXRECON_ASSERT(0);
     }
 }
 
@@ -1162,15 +1288,47 @@ void DefaultVulkanDumpResourcesDelegate::GenerateRenderTargetJson(const DumpedRe
 
 void DefaultVulkanDumpResourcesDelegate::InsertImageSubresourceFile(nlohmann::ordered_json& subresource_entry,
                                                                     const DumpedImage&      image,
-                                                                    uint32_t                subresource)
+                                                                    uint32_t                subresource,
+                                                                    bool                    before_command)
 {
     GFXRECON_ASSERT(subresource < image.dumped_subresources.size());
-    dump_json_.InsertImageSubresourceInfo(subresource_entry,
-                                          image.dumped_subresources[subresource],
-                                          image.image_info->format,
-                                          options_.dump_resources_dump_separate_alpha,
-                                          image.dumped_raw);
+    const DumpedImage::DumpedImageSubresource& dumped_subresource = image.dumped_subresources[subresource];
+    const VkFormat                             format             = image.image_info->format;
+
+    if (before_command)
+    {
+        dump_json_.InsertImageSubresource(subresource_entry, dumped_subresource);
+        dump_json_.InsertBeforeImageSubresourceInfo(subresource_entry,
+                                                    dumped_subresource,
+                                                    format,
+                                                    options_.dump_resources_dump_separate_alpha,
+                                                    image.dumped_raw);
+    }
+    else
+    {
+        dump_json_.InsertImageSubresourceInfo(subresource_entry,
+                                              dumped_subresource,
+                                              format,
+                                              options_.dump_resources_dump_separate_alpha,
+                                              image.dumped_raw);
+    }
 }
+
+void DefaultVulkanDumpResourcesDelegate::InsertBufferFile(nlohmann::ordered_json& entry,
+                                                          const DumpedBuffer&     buffer,
+                                                          bool                    before_command)
+{
+    if (before_command)
+    {
+        dump_json_.InsertBufferRange(entry, buffer);
+        dump_json_.InsertBeforeBufferInfo(entry, buffer);
+    }
+    else
+    {
+        dump_json_.InsertBufferInfo(entry, buffer);
+    }
+}
+
 void DefaultVulkanDumpResourcesDelegate::GenerateVertexInputLayoutJson(
     const DrawCallsDumpingContext::DrawCallParams& dc_params, nlohmann::ordered_json& draw_call_entry)
 {
@@ -1388,6 +1546,46 @@ void DefaultVulkanDumpResourcesDelegate::InsertTLASInstanceFile(nlohmann::ordere
     dump_json_.InsertBufferInfo(instance_entry, instance_buffer->instance_buffer);
 }
 
+void DefaultVulkanDumpResourcesDelegate::InsertAccelerationStructureFile(nlohmann::ordered_json&            as_entry,
+                                                                         const DumpedAccelerationStructure& dumped_as,
+                                                                         const AccelerationStructureFile&   file)
+{
+    const DumpedAccelerationStructure* target       = &dumped_as;
+    nlohmann::ordered_json*            target_entry = &as_entry;
+    if (file.blas != NO_INDEX)
+    {
+        GFXRECON_ASSERT(file.blas < dumped_as.BLASes.size());
+        target       = &dumped_as.BLASes[file.blas];
+        target_entry = &as_entry["BLASes"][0];
+    }
+
+    GFXRECON_ASSERT(target->as_info != nullptr);
+    if (target->as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR)
+    {
+        GenerateBLASHeaderJson(*target_entry, *target);
+    }
+
+    switch (file.type)
+    {
+        case AccelerationStructureDumpedBufferType::kSerializedTlas:
+        case AccelerationStructureDumpedBufferType::kSerializedBlas:
+            dump_json_.InsertBufferInfo((*target_entry)["SerializedData"], target->serialized_buffer);
+            break;
+
+        case AccelerationStructureDumpedBufferType::kInstance:
+            InsertTLASInstanceFile((*target_entry)["InstanceBuffers"][0], *target, file.input);
+            break;
+
+        case AccelerationStructureDumpedBufferType::kVertex:
+        case AccelerationStructureDumpedBufferType::kIndex:
+        case AccelerationStructureDumpedBufferType::kTransform:
+        case AccelerationStructureDumpedBufferType::kAABB:
+            InsertBLASInputFile(
+                (*target_entry)["BuildInputs"][BLASInputsKey(*target)][0], *target, file.input, file.type);
+            break;
+    }
+}
+
 void DefaultVulkanDumpResourcesDelegate::GenerateDescriptorsJsonInfo(nlohmann::ordered_json&    dispatch_json_entry,
                                                                      const DumpedResourcesInfo& dumped_resources)
 {
@@ -1509,6 +1707,70 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDescriptorImageJson(const Dumpe
     InsertDumpFailure(desc_entry, image.can_dump);
 }
 
+static bool IsDumpedDescriptor(DumpResourceType type)
+{
+    switch (type)
+    {
+        case DumpResourceType::kImageDescriptor:
+        case DumpResourceType::kBufferDescriptor:
+        case DumpResourceType::kInlineUniformBufferDescriptor:
+        case DumpResourceType::kDispatchTraceRaysImage:
+        case DumpResourceType::kDispatchTraceRaysBuffer:
+        case DumpResourceType::kDispatchTraceRaysImageDescriptor:
+        case DumpResourceType::kDispatchTraceRaysBufferDescriptor:
+        case DumpResourceType::kDispatchTraceRaysInlineUniformBufferDescriptor:
+        case DumpResourceType::kAccelerationStructure:
+            return true;
+
+        default:
+            return false;
+    }
+}
+
+void DefaultVulkanDumpResourcesDelegate::InsertDescriptorFile(nlohmann::ordered_json& command_entry,
+                                                              const DumpedFileInfo&   file_info)
+{
+    if (!IsDumpedDescriptor(file_info.resource->type))
+    {
+        GFXRECON_LOG_ERROR("%s(): Unexpected resource type (%d)", __func__, static_cast<int>(file_info.resource->type));
+        GFXRECON_ASSERT(0);
+        return;
+    }
+
+    const auto&         desc   = static_cast<const DumpedDescriptor&>(*file_info.resource);
+    const DumpedImage*  image  = file_info.before_command ? std::get_if<DumpedImage>(&desc.dumped_resource_before)
+                                                          : std::get_if<DumpedImage>(&desc.dumped_resource);
+    const DumpedBuffer* buffer = file_info.before_command ? std::get_if<DumpedBuffer>(&desc.dumped_resource_before)
+                                                          : std::get_if<DumpedBuffer>(&desc.dumped_resource);
+
+    nlohmann::ordered_json desc_entry;
+    GenerateDescriptorJson(desc, desc_entry);
+    if (image != nullptr)
+    {
+        GenerateDescriptorImageJson(*image, desc_entry);
+        InsertImageSubresourceFile(desc_entry["subresources"][0], *image, file_info.index, file_info.before_command);
+    }
+    else if (buffer != nullptr)
+    {
+        InsertBufferFile(desc_entry, *buffer, file_info.before_command);
+    }
+    else if (const auto* tlas = std::get_if<DumpedAccelerationStructure>(&desc.dumped_resource))
+    {
+        GFXRECON_ASSERT(!file_info.before_command);
+        GFXRECON_ASSERT(file_info.as_file.has_value());
+        desc_entry["TlasId"] = tlas->as_info->capture_id;
+        InsertAccelerationStructureFile(desc_entry["TlasContent"], *tlas, *file_info.as_file);
+    }
+
+    // dr.json lists a descriptor under every stage that uses it
+    std::vector<std::string> stage_names;
+    ShaderStageFlagsToStageNames(desc.stages, stage_names);
+    for (const std::string& stage_name : stage_names)
+    {
+        command_entry["descriptors"][stage_name][0] = desc_entry;
+    }
+}
+
 void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDispatchInfo(
     const VulkanDelegateDumpDrawCallContext& draw_call_info)
 {
@@ -1537,7 +1799,12 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDispatchInfo(
             // The same secondary dispatch can be executed more than once from a primary. Keep one file per execution.
             filename << "_ec_" << dumped_resources.execute_cmds_index;
         }
-        dump_json_.Open(filename.str(), options_.dump_resources_output_dir);
+        nlohmann::ordered_json meta = ProducerMeta();
+        if (!meta.is_null())
+        {
+            GenerateDispatchHeader(*disp_params, meta["dispatchCommands"]);
+        }
+        dump_json_.Open(filename.str(), options_.dump_resources_output_dir, meta);
         dump_json_.BlockStart();
         dump_json_.GetData() = std::move(dispatch_entry);
         dump_json_.BlockEnd();
@@ -1656,7 +1923,12 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTraceRaysIndex(
             // The same secondary trace rays can be executed more than once from a primary. Keep one file per execution.
             filename << "_ec_" << dumped_resources.execute_cmds_index;
         }
-        dump_json_.Open(filename.str(), options_.dump_resources_output_dir);
+        nlohmann::ordered_json meta = ProducerMeta();
+        if (!meta.is_null())
+        {
+            GenerateTraceRaysHeader(*tr_params, meta["traceRaysCommands"]);
+        }
+        dump_json_.Open(filename.str(), options_.dump_resources_output_dir, meta);
         dump_json_.BlockStart();
         dump_json_.GetData() = std::move(tr_entry);
         dump_json_.BlockEnd();
@@ -1816,8 +2088,12 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTransferCommandToFile(
         auto* dumped_init_buffer = std::get_if<DumpedInitBufferMetaCommand>(&dumped_transfer_command->dumped_resource);
         GFXRECON_ASSERT(dumped_init_buffer != nullptr);
         const std::string filename = GenerateBufferFilename(*delegate_context.dumped_resource, false);
-        gfxrecon::decode::DumpBufferToFile(
-            dumped_init_buffer->dumped_buffer, filename, init_buffer_host_data->data, delegate_context.compressor);
+        DumpBufferToFile(
+            dumped_init_buffer->dumped_buffer,
+            filename,
+            init_buffer_host_data->data,
+            delegate_context.compressor,
+            DumpedFileInfo{ delegate_context.command_parameters, dumped_transfer_command, false, NO_INDEX });
     }
     else if (const auto* buffer_copy_host_data =
                  std::get_if<VulkanDelegateDumpedCopyBufferRegions>(&dumped_transfer_host_data->dumped_data))
@@ -1837,10 +2113,15 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTransferCommandToFile(
                 const auto&       region_host_data = buffer_copy_host_data->regions_data[i];
                 const std::string filename =
                     GenerateBufferFilename(*delegate_context.dumped_resource, delegate_context.before_command, i);
-                gfxrecon::decode::DumpBufferToFile(dumped_copy_buffer->regions[i].dumped_buffer,
-                                                   filename,
-                                                   region_host_data,
-                                                   delegate_context.compressor);
+
+                DumpBufferToFile(dumped_copy_buffer->regions[i].dumped_buffer,
+                                 filename,
+                                 region_host_data,
+                                 delegate_context.compressor,
+                                 DumpedFileInfo{ delegate_context.command_parameters,
+                                                 dumped_transfer_command,
+                                                 delegate_context.before_command,
+                                                 i });
             }
         }
         else
@@ -1859,10 +2140,15 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTransferCommandToFile(
                 const auto&       region_host_data = buffer_copy_host_data->regions_data[i];
                 const std::string filename =
                     GenerateBufferFilename(*delegate_context.dumped_resource, delegate_context.before_command, i);
-                gfxrecon::decode::DumpBufferToFile(dumped_copy_image_to_buffer->regions[i].dumped_buffer,
-                                                   filename,
-                                                   region_host_data,
-                                                   delegate_context.compressor);
+
+                DumpBufferToFile(dumped_copy_image_to_buffer->regions[i].dumped_buffer,
+                                 filename,
+                                 region_host_data,
+                                 delegate_context.compressor,
+                                 DumpedFileInfo{ delegate_context.command_parameters,
+                                                 dumped_transfer_command,
+                                                 delegate_context.before_command,
+                                                 i });
             }
         }
     }
@@ -1881,7 +2167,8 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTransferCommandToFile(
                             dumped_copy_buffer_to_image->dumped_image,
                             image_copy_host_data->data,
                             delegate_context.before_command,
-                            delegate_context.compressor);
+                            delegate_context.compressor,
+                            delegate_context.command_parameters);
         }
         else if (resource_info->type == DumpResourceType::kCopyImage)
         {
@@ -1894,7 +2181,8 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTransferCommandToFile(
                             dumped_copy_image->dumped_image,
                             image_copy_host_data->data,
                             delegate_context.before_command,
-                            delegate_context.compressor);
+                            delegate_context.compressor,
+                            delegate_context.command_parameters);
         }
         else if (resource_info->type == DumpResourceType::kBlitImage)
         {
@@ -1907,7 +2195,8 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTransferCommandToFile(
                             dumped_blit_image->dumped_image,
                             image_copy_host_data->data,
                             delegate_context.before_command,
-                            delegate_context.compressor);
+                            delegate_context.compressor,
+                            delegate_context.command_parameters);
         }
         else if (resource_info->type == DumpResourceType::kInitImageMetaCommand)
         {
@@ -1919,7 +2208,8 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTransferCommandToFile(
                             dumped_init_image->dumped_image,
                             image_copy_host_data->data,
                             delegate_context.before_command,
-                            delegate_context.compressor);
+                            delegate_context.compressor,
+                            delegate_context.command_parameters);
         }
     }
     else if (const auto* build_as_host_data =
@@ -1933,21 +2223,24 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTransferCommandToFile(
         GFXRECON_ASSERT(dump_build_as->dumped_build_infos.size() == build_as_host_data->data.size());
         for (size_t i = 0; i < dump_build_as->dumped_build_infos.size(); ++i)
         {
+            const DumpedFileInfo as_root{ delegate_context.command_parameters,
+                                          dumped_transfer_command,
+                                          delegate_context.before_command,
+                                          static_cast<uint32_t>(i) };
             if (dump_build_as->dumped_build_infos[i].dumped_as.as_info->type ==
                 VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR)
             {
-                DumpTLASToFile(*dumped_transfer_command,
+                DumpTLASToFile(as_root,
                                dump_build_as->dumped_build_infos[i].dumped_as,
                                build_as_host_data->data[i],
-                               delegate_context.before_command,
                                delegate_context.compressor);
             }
             else
             {
-                DumpBLASToFile(*dumped_transfer_command,
+                DumpBLASToFile(as_root,
+                               NO_INDEX,
                                dump_build_as->dumped_build_infos[i].dumped_as,
                                build_as_host_data->data[i],
-                               delegate_context.before_command,
                                delegate_context.compressor);
             }
         }
@@ -1960,20 +2253,22 @@ bool DefaultVulkanDumpResourcesDelegate::DumpTransferCommandToFile(
                                             : &dumped_transfer_command->dumped_resource);
         GFXRECON_ASSERT(dump_copy_as != nullptr);
 
+        const DumpedFileInfo as_root{
+            delegate_context.command_parameters, dumped_transfer_command, delegate_context.before_command, NO_INDEX
+        };
         if (dump_copy_as->dumped_copy_info.dumped_as.as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR)
         {
-            return DumpTLASToFile(*dumped_transfer_command,
+            return DumpTLASToFile(as_root,
                                   dump_copy_as->dumped_copy_info.dumped_as,
                                   copy_as_host_data->data,
-                                  delegate_context.before_command,
                                   delegate_context.compressor);
         }
         else
         {
-            return DumpBLASToFile(*dumped_transfer_command,
+            return DumpBLASToFile(as_root,
+                                  NO_INDEX,
                                   dump_copy_as->dumped_copy_info.dumped_as,
                                   copy_as_host_data->data,
-                                  delegate_context.before_command,
                                   delegate_context.compressor);
         }
     }
@@ -2065,7 +2360,7 @@ void DefaultVulkanDumpResourcesDelegate::InsertTransferImageSubresourcesJson(nlo
 {
     for (uint32_t sr = 0; sr < image.dumped_subresources.size(); ++sr)
     {
-        InsertImageSubresourceFile(subresources_entry[sr], image, sr);
+        InsertImageSubresourceFile(subresources_entry[sr], image, sr, false);
 
         if (image_before != nullptr)
         {
@@ -2467,7 +2762,12 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTransferInfo(
             // execution.
             filename << "_ec_" << dumped_resources.execute_cmds_index;
         }
-        dump_json_.Open(filename.str(), options_.dump_resources_output_dir);
+        nlohmann::ordered_json meta = ProducerMeta();
+        if (!meta.is_null())
+        {
+            GenerateTransferHeader(*transfer_cmd_params, meta["transferCommands"]);
+        }
+        dump_json_.Open(filename.str(), options_.dump_resources_output_dir, meta);
         dump_json_.BlockStart();
         dump_json_.GetCurrentSubEntry() = std::move(transfer_entry);
         dump_json_.BlockEnd();
@@ -2552,6 +2852,93 @@ void DefaultVulkanDumpResourcesDelegate::GenerateTransferEntry(
                                  __func__,
                                  static_cast<int>(transfer_cmd_params.params->type));
             GFXRECON_ASSERT(0);
+    }
+}
+
+void DefaultVulkanDumpResourcesDelegate::InsertTransferFile(nlohmann::ordered_json& params_entry,
+                                                            const DumpedFileInfo&   file_info)
+{
+    const auto& cmd  = static_cast<const DumpedTransferCommand&>(*file_info.resource);
+    const auto& side = file_info.before_command ? cmd.dumped_resource_before : cmd.dumped_resource;
+
+    if (const auto* init_buffer = std::get_if<DumpedInitBufferMetaCommand>(&side))
+    {
+        params_entry["buffer"] = init_buffer->buffer;
+        InsertBufferFile(params_entry, init_buffer->dumped_buffer, file_info.before_command);
+    }
+    else if (const auto* init_image = std::get_if<DumpedInitImageMetaCommand>(&side))
+    {
+        GenerateOutputJsonTransferImage(params_entry["dstImage"], init_image->image);
+        InsertImageSubresourceFile(
+            params_entry["subresources"][0], init_image->dumped_image, file_info.index, file_info.before_command);
+    }
+    else if (const auto* copy_buffer = std::get_if<DumpedCopyBuffer>(&side))
+    {
+        GFXRECON_ASSERT(file_info.index < copy_buffer->regions.size());
+        const auto& region = copy_buffer->regions[file_info.index];
+        GenerateCopyBufferJson(*copy_buffer, params_entry);
+        auto& region_entry = params_entry["regions"][0];
+        GenerateBufferCopyRegionJson(region.region, region_entry);
+        InsertBufferFile(region_entry, region.dumped_buffer, file_info.before_command);
+    }
+    else if (const auto* copy_buffer_to_image = std::get_if<DumpedCopyBufferToImage>(&side))
+    {
+        GenerateCopyBufferToImageJson(*copy_buffer_to_image, params_entry);
+        InsertImageSubresourceFile(params_entry["dstImage"]["subresources"][0],
+                                   copy_buffer_to_image->dumped_image,
+                                   file_info.index,
+                                   file_info.before_command);
+    }
+    else if (const auto* copy_image = std::get_if<DumpedCopyImage>(&side))
+    {
+        GenerateCopyImageJson(*copy_image, params_entry);
+        InsertImageSubresourceFile(params_entry["dstImage"]["subresources"][0],
+                                   copy_image->dumped_image,
+                                   file_info.index,
+                                   file_info.before_command);
+    }
+    else if (const auto* copy_image_to_buffer = std::get_if<DumpedCopyImageToBuffer>(&side))
+    {
+        GFXRECON_ASSERT(file_info.index < copy_image_to_buffer->regions.size());
+        const auto& region = copy_image_to_buffer->regions[file_info.index];
+        GenerateCopyImageToBufferJson(*copy_image_to_buffer, params_entry);
+        auto& region_entry = params_entry["regions"][0];
+        GenerateImageToBufferRegionJson(region.region, region_entry);
+        InsertBufferFile(region_entry, region.dumped_buffer, file_info.before_command);
+    }
+    else if (const auto* blit_image = std::get_if<DumpedBlitImage>(&side))
+    {
+        GenerateBlitImageJson(*blit_image, params_entry);
+        InsertImageSubresourceFile(params_entry["dstImage"]["subresources"][0],
+                                   blit_image->dumped_image,
+                                   file_info.index,
+                                   file_info.before_command);
+    }
+    else if (const auto* build_as = std::get_if<DumpedBuildAccelerationStructure>(&side))
+    {
+        GFXRECON_ASSERT(file_info.index < build_as->dumped_build_infos.size());
+        GFXRECON_ASSERT(file_info.as_file.has_value());
+        const auto& build_info  = build_as->dumped_build_infos[file_info.index];
+        auto&       build_entry = params_entry["builds"][0];
+        GenerateBuildASInfoJson(build_entry, build_info);
+        InsertAccelerationStructureFile(build_entry[file_info.before_command ? "beforeAsContent" : "asContent"],
+                                        build_info.dumped_as,
+                                        *file_info.as_file);
+    }
+    else if (const auto* copy_as = std::get_if<DumpedCopyAccelerationStructure>(&side))
+    {
+        GFXRECON_ASSERT(file_info.as_file.has_value());
+        const auto& copy_info  = copy_as->dumped_copy_info;
+        auto&       copy_entry = params_entry["copyInfo"];
+        GenerateCopyASInfoJson(copy_entry, copy_info);
+        InsertAccelerationStructureFile(copy_entry[file_info.before_command ? "beforeAsContent" : "asContent"],
+                                        copy_info.dumped_as,
+                                        *file_info.as_file);
+    }
+    else
+    {
+        GFXRECON_LOG_ERROR("%s(): Unexpected transfer command type (%d)", __func__, static_cast<int>(cmd.type));
+        GFXRECON_ASSERT(0);
     }
 }
 
