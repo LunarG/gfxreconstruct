@@ -404,10 +404,18 @@ VkResult DumpingContextWindows::SubmitAndDump(VkQueue              queue,
 
 std::vector<std::shared_ptr<DumpingContextWindows>> DumpingContextWindows::GetSecondaries() const
 {
+    // A secondary that is executed more than once, by several vkCmdExecuteCommands or at several appearances in one,
+    // is listed once
     std::vector<std::shared_ptr<DumpingContextWindows>> all_secondaries;
     for (const auto& secondaries : secondaries_ | std::views::values)
     {
-        all_secondaries.insert(all_secondaries.end(), secondaries.begin(), secondaries.end());
+        for (const SecondaryExecution& secondary : secondaries)
+        {
+            if (std::find(all_secondaries.begin(), all_secondaries.end(), secondary.windows) == all_secondaries.end())
+            {
+                all_secondaries.push_back(secondary.windows);
+            }
+        }
     }
 
     return all_secondaries;
@@ -1515,9 +1523,9 @@ void DumpingContextWindows::AppendTailClones()
 
     for (const auto& secondaries : secondaries_ | std::views::values)
     {
-        for (const auto& secondary_context : secondaries)
+        for (const SecondaryExecution& secondary : secondaries)
         {
-            secondary_context->AppendTailClones();
+            secondary.windows->AppendTailClones();
         }
     }
 }
@@ -1580,16 +1588,16 @@ void DumpingContextWindows::EndCommandBuffer()
 }
 
 void DumpingContextWindows::AssignSecondary(uint64_t                               execute_commands_index,
-                                            std::shared_ptr<DumpingContextWindows> secondary_context)
+                                            std::shared_ptr<DumpingContextWindows> secondary_context,
+                                            Index                                  position)
 {
     GFXRECON_ASSERT(secondary_context);
 
-    secondaries_[execute_commands_index].push_back(secondary_context);
     secondary_context->command_buffer_level_ = DumpResourcesCommandBufferLevel::kSecondary;
+    secondaries_[execute_commands_index].push_back({ std::move(secondary_context), position });
 }
 
-std::vector<std::shared_ptr<DumpingContextWindows>>
-DumpingContextWindows::SecondariesToExecute(uint64_t execute_commands_index) const
+std::vector<SecondaryExecution> DumpingContextWindows::SecondariesToExecute(uint64_t execute_commands_index) const
 {
     auto entry = secondaries_.find(execute_commands_index);
     if (entry != secondaries_.end())
@@ -1597,12 +1605,97 @@ DumpingContextWindows::SecondariesToExecute(uint64_t execute_commands_index) con
         return entry->second;
     }
 
-    return std::vector<std::shared_ptr<DumpingContextWindows>>();
+    return {};
+}
+
+std::vector<std::shared_ptr<DumpingContextWindows>> DumpingContextWindows::ResolveSecondaryExecutions(
+    Index execute_commands_index, uint32_t command_buffer_count, const VkCommandBuffer* command_buffers) const
+{
+    std::vector<std::shared_ptr<DumpingContextWindows>> dumped_at(command_buffer_count);
+
+    const auto entry = secondaries_.find(execute_commands_index);
+    if (entry == secondaries_.end())
+    {
+        return dumped_at;
+    }
+
+    const std::vector<SecondaryExecution>& executions = entry->second;
+
+    const auto first_free_appearance = [&](VkCommandBuffer secondary) -> uint32_t {
+        for (uint32_t i = 0; i < command_buffer_count; ++i)
+        {
+            if (command_buffers[i] == secondary && dumped_at[i] == nullptr)
+            {
+                return i;
+            }
+        }
+        return command_buffer_count;
+    };
+
+    // The appearances that are named go first: a "first appearance" must not take an entry that another execution
+    // of the same secondary asked for. A named appearance is dumped where it was asked for or not at all, as is a
+    // Position of a vkQueueSubmit.
+    for (const SecondaryExecution& execution : executions)
+    {
+        if (execution.position == UNDEFINED_INDEX)
+        {
+            continue;
+        }
+
+        if (execution.position < command_buffer_count &&
+            command_buffers[execution.position] == execution.windows->GetOriginalCommandBuffer() &&
+            dumped_at[execution.position] == nullptr)
+        {
+            dumped_at[execution.position] = execution.windows;
+        }
+        else
+        {
+            GFXRECON_LOG_ERROR("Dump resources: Position %" PRIu64 " of vkCmdExecuteCommands %" PRIu64
+                               " does not hold the secondary command buffer requested there. Nothing was dumped "
+                               "for it.",
+                               execution.position,
+                               execute_commands_index);
+        }
+    }
+
+    for (const SecondaryExecution& execution : executions)
+    {
+        if (execution.position != UNDEFINED_INDEX)
+        {
+            continue;
+        }
+
+        const uint32_t appearance = first_free_appearance(execution.windows->GetOriginalCommandBuffer());
+        if (appearance < command_buffer_count)
+        {
+            dumped_at[appearance] = execution.windows;
+        }
+        else
+        {
+            GFXRECON_LOG_ERROR("Dump resources: vkCmdExecuteCommands %" PRIu64
+                               " does not execute a secondary command buffer that is requested to be dumped from it.",
+                               execute_commands_index);
+        }
+    }
+
+    return dumped_at;
+}
+
+void DumpingContextWindows::CloseUnplacedSecondarySlots(Index execute_commands_index)
+{
+    // The executions that were placed closed the first slots of the segment, so whatever is still open belongs to the
+    // ones that were not. With --dump-resources-before this closes both windows of each slot, one at a time.
+    while (IsNextSlotOfExecuteCommands(execute_commands_index))
+    {
+        FinalizeWindow(false);
+    }
 }
 
 // Rewrite this vkCmdExecuteCommands block's segment of slots_ so that the labels follow the
 // given execution order. RecalculateCommandBuffers merges secondaries in dump-args order at setup,
 // but slots are consumed in pCommandBuffers order, which is only known when the execute replays.
+// The order can be shorter than the segment, when an execution could not be placed: the slots left
+// at the end of the segment keep their labels, and are closed without being dumped.
 void DumpingContextWindows::ReorderSecondaries(
     Index execute_commands_index, const std::vector<std::shared_ptr<DumpingContextWindows>>& execution_order)
 {
@@ -1654,9 +1747,11 @@ uint32_t DumpingContextWindows::RecalculateCommandBuffers()
             merged_slots.push_back(*primary_it);
         }
 
-        for (const auto& secondary_context : execute_commands.second)
+        // A secondary that is dumped at several appearances is listed once for each: every execution gets windows
+        // of its own in the primary.
+        for (const SecondaryExecution& secondary : execute_commands.second)
         {
-            const size_t secondary_n_command_buffers = secondary_context->RecalculateCommandBuffers();
+            const size_t secondary_n_command_buffers = secondary.windows->RecalculateCommandBuffers();
             if (!secondary_n_command_buffers)
             {
                 // Abort the merge, leaving the primary in its original, consistent state
@@ -1665,7 +1760,7 @@ uint32_t DumpingContextWindows::RecalculateCommandBuffers()
 
             n_command_buffers += secondary_n_command_buffers;
 
-            for (const WindowSlot& secondary_slot : secondary_context->GetSlots())
+            for (const WindowSlot& secondary_slot : secondary.windows->GetSlots())
             {
                 merged_slots.push_back({ secondary_slot.index, execute_commands.first, secondary_slot.kind });
             }

@@ -956,6 +956,10 @@ class VulkanReplayDumpResourcesBase
     // Mapping between the original VkCommandBuffer handle and its BeginCommandBuffer indices we care about
     std::unordered_map<VkCommandBuffer, decode::Index> cb_bcb_map_;
 
+    // The appearances in its vkQueueSubmit at which a command buffer is dumped, for the BeginCommandBuffer -
+    // QueueSubmit pairs that were requested with a "Position". The others are dumped at their first appearance.
+    SubmitPositions submit_positions_;
+
     // The execution of each command buffer that commands are dumped from. One per BeginCommandBuffer - QueueSubmit
     // pair. The draw call, dispatch/trace rays and transfer contexts of the pair own its slots.
     std::map<BeginCmdBufQueueSubmitPair, std::shared_ptr<DumpingContextWindows>> dumping_context_windows_;

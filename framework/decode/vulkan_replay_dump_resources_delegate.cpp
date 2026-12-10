@@ -41,6 +41,58 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
+// A command can be dumped several times: its command buffer may be listed more than once in a vkQueueSubmit, and a
+// secondary may be executed more than once. The two helpers below report which execution a dump is of, in the name
+// of a per-command json file and in the json entry itself.
+//
+// The meta commands of the state setup block are not part of a submission: they have no submit_position.
+
+// <qs>, the pSubmits (si) and pCommandBuffers (cb) indices of the command buffer in it, <bcb> and, for a command of
+// a secondary, the vkCmdExecuteCommands (ec) and the index of the secondary in its pCommandBuffers (ecp, the
+// "executeCommandsPosition" of the json entry). Each token appears once, so a name can be parsed by token.
+static std::string CommandLocationFileNameSuffix(const DumpedResourcesInfo& dumped_resources)
+{
+    std::stringstream suffix;
+    suffix << "_qs_" << dumped_resources.qs_index;
+    if (dumped_resources.submit_position.has_value())
+    {
+        suffix << "_si_" << dumped_resources.submit_position->first << "_cb_"
+               << dumped_resources.submit_position->second;
+    }
+
+    suffix << "_bcb_" << dumped_resources.bcb_index;
+    if (dumped_resources.execute_cmds_index != UNDEFINED_INDEX)
+    {
+        suffix << "_ec_" << dumped_resources.execute_cmds_index << "_ecp_"
+               << dumped_resources.execute_cmds_cmd_buf_index;
+    }
+
+    return suffix.str();
+}
+
+static void WriteCommandLocation(nlohmann::ordered_json& json_entry, const DumpedResourcesInfo& dumped_resources)
+{
+    json_entry["beginCommandBufferIndex"] = dumped_resources.bcb_index;
+    json_entry["queueSubmitIndex"]        = dumped_resources.qs_index;
+
+    // The "Position" of the command buffer in the input json: [pSubmits index, pCommandBuffers index]
+    if (dumped_resources.submit_position.has_value())
+    {
+        json_entry["queueSubmitPosition"] = nlohmann::ordered_json::array(
+            { dumped_resources.submit_position->first, dumped_resources.submit_position->second });
+    }
+
+    // Commands recorded in a secondary command buffer report the vkCmdExecuteCommands that executed them and the
+    // "Position" of the secondary in it: its index in pCommandBuffers. Together they tell the executions of the same
+    // secondary apart. For commands recorded directly in the primary, and for the meta commands of the state setup
+    // section, both are left out.
+    if (dumped_resources.execute_cmds_index != UNDEFINED_INDEX)
+    {
+        json_entry["executeCommandsIndex"]    = dumped_resources.execute_cmds_index;
+        json_entry["executeCommandsPosition"] = dumped_resources.execute_cmds_cmd_buf_index;
+    }
+}
+
 void DefaultVulkanDumpResourcesDelegate::DumpDrawCallInfo(const VulkanDelegateDumpDrawCallContext& draw_call_info)
 {
     switch (draw_call_info.command_type)
@@ -887,13 +939,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
     if (options_.dump_resources_json_per_command)
     {
         std::stringstream filename;
-        filename << "DrawCall_" << dumped_resources.cmd_index << "_qs_" << dumped_resources.qs_index << "_bcb_"
-                 << dumped_resources.bcb_index;
-        if (dumped_resources.execute_cmds_index != UNDEFINED_INDEX)
-        {
-            // The same secondary draw call can be executed more than once from a primary. Keep one file per execution.
-            filename << "_ec_" << dumped_resources.execute_cmds_index;
-        }
+        filename << "DrawCall_" << dumped_resources.cmd_index << CommandLocationFileNameSuffix(dumped_resources);
         dump_json_.Open(filename.str(), options_.dump_resources_output_dir);
         dump_json_.BlockStart();
     }
@@ -913,16 +959,8 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDrawCallInfo(
         draw_call_entry["drawCallIndex"]          = options_.dump_resources_target.draw_call_index;
     }
 
-    draw_call_entry["drawIndex"]               = dumped_resources.cmd_index;
-    draw_call_entry["beginCommandBufferIndex"] = dumped_resources.bcb_index;
-    draw_call_entry["queueSubmitIndex"]        = dumped_resources.qs_index;
-
-    // Draw calls recorded in a secondary command buffer report the vkCmdExecuteCommands that executed them. For draw
-    // calls recorded directly in the primary the entry is left empty (null).
-    if (dumped_resources.execute_cmds_index != UNDEFINED_INDEX)
-    {
-        draw_call_entry["executeCommandsIndex"] = dumped_resources.execute_cmds_index;
-    }
+    draw_call_entry["drawIndex"] = dumped_resources.cmd_index;
+    WriteCommandLocation(draw_call_entry, dumped_resources);
 
     // Write draw call params
     auto& dc_params_json_entry           = draw_call_entry["parameters"];
@@ -1443,13 +1481,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDispatchInfo(
     if (options_.dump_resources_json_per_command)
     {
         std::stringstream filename;
-        filename << "Dispatch_" << dumped_resources.cmd_index << "_qs_" << dumped_resources.qs_index << "_bcb_"
-                 << dumped_resources.bcb_index;
-        if (dumped_resources.execute_cmds_index != UNDEFINED_INDEX)
-        {
-            // The same secondary dispatch can be executed more than once from a primary. Keep one file per execution.
-            filename << "_ec_" << dumped_resources.execute_cmds_index;
-        }
+        filename << "Dispatch_" << dumped_resources.cmd_index << CommandLocationFileNameSuffix(dumped_resources);
         dump_json_.Open(filename.str(), options_.dump_resources_output_dir);
         dump_json_.BlockStart();
     }
@@ -1470,17 +1502,8 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonDispatchInfo(
         dispatch_json_entry["drawCallIndex"]          = options_.dump_resources_target.draw_call_index;
     }
 
-    dispatch_json_entry["dispatchIndex"]           = dumped_resources.cmd_index;
-    dispatch_json_entry["beginCommandBufferIndex"] = dumped_resources.bcb_index;
-    dispatch_json_entry["queueSubmitIndex"]        = dumped_resources.qs_index;
-
-    // Dispatches recorded in a secondary command buffer report the vkCmdExecuteCommands that executed them, which
-    // tells the executions of the same secondary apart. For dispatches recorded directly in the primary the entry is
-    // left out.
-    if (dumped_resources.execute_cmds_index != UNDEFINED_INDEX)
-    {
-        dispatch_json_entry["executeCommandsIndex"] = dumped_resources.execute_cmds_index;
-    }
+    dispatch_json_entry["dispatchIndex"] = dumped_resources.cmd_index;
+    WriteCommandLocation(dispatch_json_entry, dumped_resources);
 
     auto& params_json_entries           = dispatch_json_entry["parameters"];
     params_json_entries["dispatchType"] = DispatchTraceRaysDumpingContext::DispatchTypeToStr(disp_params->type);
@@ -1553,13 +1576,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTraceRaysIndex(
     if (options_.dump_resources_json_per_command)
     {
         std::stringstream filename;
-        filename << "TraceRays_" << dumped_resources.cmd_index << "_qs_" << dumped_resources.qs_index << "_bcb_"
-                 << dumped_resources.bcb_index;
-        if (dumped_resources.execute_cmds_index != UNDEFINED_INDEX)
-        {
-            // The same secondary trace rays can be executed more than once from a primary. Keep one file per execution.
-            filename << "_ec_" << dumped_resources.execute_cmds_index;
-        }
+        filename << "TraceRays_" << dumped_resources.cmd_index << CommandLocationFileNameSuffix(dumped_resources);
         dump_json_.Open(filename.str(), options_.dump_resources_output_dir);
         dump_json_.BlockStart();
     }
@@ -1575,17 +1592,8 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTraceRaysIndex(
         tr_entry["drawCallIndex"]          = options_.dump_resources_target.draw_call_index;
     }
 
-    tr_entry["traceRaysIndex"]          = dumped_resources.cmd_index;
-    tr_entry["beginCommandBufferIndex"] = dumped_resources.bcb_index;
-    tr_entry["queueSubmitIndex"]        = dumped_resources.qs_index;
-
-    // Trace rays recorded in a secondary command buffer report the vkCmdExecuteCommands that executed them, which
-    // tells the executions of the same secondary apart. For trace rays recorded directly in the primary the entry is
-    // left out.
-    if (dumped_resources.execute_cmds_index != UNDEFINED_INDEX)
-    {
-        tr_entry["executeCommandsIndex"] = dumped_resources.execute_cmds_index;
-    }
+    tr_entry["traceRaysIndex"] = dumped_resources.cmd_index;
+    WriteCommandLocation(tr_entry, dumped_resources);
 
     auto& params_json_entries            = tr_entry["parameters"];
     params_json_entries["traceRaysType"] = DispatchTraceRaysDumpingContext::TraceRaysTypeToStr(tr_params->type);
@@ -2324,14 +2332,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTransferInfo(
     if (options_.dump_resources_json_per_command)
     {
         std::stringstream filename;
-        filename << "transfer_" << dumped_resources.cmd_index << "_qs_" << dumped_resources.qs_index << "_bcb_"
-                 << dumped_resources.bcb_index;
-        if (dumped_resources.execute_cmds_index != UNDEFINED_INDEX)
-        {
-            // The same secondary transfer command can be executed more than once from a primary. Keep one file per
-            // execution.
-            filename << "_ec_" << dumped_resources.execute_cmds_index;
-        }
+        filename << "transfer_" << dumped_resources.cmd_index << CommandLocationFileNameSuffix(dumped_resources);
         dump_json_.Open(filename.str(), options_.dump_resources_output_dir);
         dump_json_.BlockStart();
     }
@@ -2346,16 +2347,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonTransferInfo(
 
     transfer_entry["cmdType"]  = TransferDumpingContext::TransferCommandTypeToStr(transfer_cmd_params->params->type);
     transfer_entry["cmdIndex"] = dumped_resources.cmd_index;
-    transfer_entry["beginCommandBufferIndex"] = dumped_resources.bcb_index;
-    transfer_entry["queueSubmitIndex"]        = dumped_resources.qs_index;
-
-    // Transfer commands recorded in a secondary command buffer report the vkCmdExecuteCommands that executed them,
-    // which tells the executions of the same secondary apart. For commands recorded directly in the primary, and for
-    // the meta commands of the state setup section, the entry is left out.
-    if (dumped_resources.execute_cmds_index != UNDEFINED_INDEX)
-    {
-        transfer_entry["executeCommandsIndex"] = dumped_resources.execute_cmds_index;
-    }
+    WriteCommandLocation(transfer_entry, dumped_resources);
 
     auto& transf_params_json_entry = transfer_entry["parameters"];
 

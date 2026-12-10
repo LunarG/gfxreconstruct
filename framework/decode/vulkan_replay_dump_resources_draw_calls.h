@@ -750,12 +750,6 @@ class DrawCallsDumpingContext : public DumpingContextBase
         // Relevant only for secondary command buffers
         DumpResourcesCommandBufferLevel command_buffer_level;
 
-        // Store the vkCmdExecuteCommands block index and the secondary's command buffer index inside pCommandBuffers.
-        // This is a map in order to support the case where the same secondary is executed multiple times either from
-        // the same vkCmdExecuteCommands or when vkCmdExecuteCommands is recorded multiple times in the primary command
-        // buffer. The index of the primary's window that runs the draw call is used as the map's key.
-        std::map<Index, SecondaryIdentifiers> secondary_identifiers;
-
         DumpedResourcesInfo dumped_resources;
     };
 
@@ -763,6 +757,14 @@ class DrawCallsDumpingContext : public DumpingContextBase
     // One entry for each draw call. It is important that this is an ordered map
     using DrawCallParameters = std::map<uint64_t, std::shared_ptr<DrawCallParams>>;
     DrawCallParameters draw_call_params_;
+
+    // Used by the context of a primary, for the draw calls of the secondaries it executes: the vkCmdExecuteCommands
+    // block index and the index of the secondary inside its pCommandBuffers, for each execution of such a draw call.
+    // The same secondary can be executed several times, from one vkCmdExecuteCommands or from several, so this is
+    // keyed by the window of this primary that the execution runs in. Filled in by ExecuteSecondarySlot. It is not
+    // kept with the parameters of the draw call, which every primary that executes the secondary shares: their
+    // windows have the same indices.
+    std::map<Index, SecondaryIdentifiers> secondary_identifiers_;
 
     DrawCallParameters& GetDrawCallParameters() { return draw_call_params_; }
 

@@ -161,6 +161,17 @@ struct WindowSlot
     bool reached{ false };
 };
 
+// A secondary command buffer that is dumped as a vkCmdExecuteCommands of its primary executes it. The same windows
+// are listed once for each appearance that is dumped.
+struct SecondaryExecution
+{
+    std::shared_ptr<DumpingContextWindows> windows;
+
+    // The entry of pCommandBuffers this execution is, when the request names it with a "Position". UNDEFINED_INDEX
+    // stands for the first appearance of the secondary in that call.
+    Index position{ UNDEFINED_INDEX };
+};
+
 // Abstraction for the windows logic.
 //
 // Each command marked for dumping is a slot (WindowSlot) and is assigned a window. Each window is a Vulkan command
@@ -324,11 +335,27 @@ class DumpingContextWindows
 
     // Secondaries. The windows of a secondary are executed by the windows of its primary, one each, so the primary
     // gets one slot for each slot of the secondaries it executes.
-    void AssignSecondary(uint64_t execute_commands_index, std::shared_ptr<DumpingContextWindows> secondary_windows);
+    //
+    // Marks a secondary for dumping when the vkCmdExecuteCommands with the given block index executes it. position
+    // is the entry of that call's pCommandBuffers to dump at, UNDEFINED_INDEX for the first appearance of the
+    // secondary. Called once for each appearance that is dumped: every one gets slots of its own in the primary.
+    void AssignSecondary(uint64_t                               execute_commands_index,
+                         std::shared_ptr<DumpingContextWindows> secondary_windows,
+                         Index                                  position = UNDEFINED_INDEX);
 
-    std::vector<std::shared_ptr<DumpingContextWindows>> SecondariesToExecute(uint64_t execute_commands_index) const;
+    std::vector<SecondaryExecution> SecondariesToExecute(uint64_t execute_commands_index) const;
 
-    // Every assigned secondary, in the order the vkCmdExecuteCommands are replayed
+    // Matches the secondaries this context dumps at a vkCmdExecuteCommands with the entries of its pCommandBuffers.
+    // Returns, for each entry, the windows of the secondary that is dumped at that appearance, or nullptr when the
+    // entry is plain work. A requested appearance that the call does not have is reported and not dumped.
+    std::vector<std::shared_ptr<DumpingContextWindows>> ResolveSecondaryExecutions(
+        Index execute_commands_index, uint32_t command_buffer_count, const VkCommandBuffer* command_buffers) const;
+
+    // Closes the windows of the slots merged for the given vkCmdExecuteCommands that are still open once its
+    // secondaries were executed: the ones reserved for an execution that ResolveSecondaryExecutions could not place.
+    void CloseUnplacedSecondarySlots(Index execute_commands_index);
+
+    // Every assigned secondary, each one once, in the order the vkCmdExecuteCommands are replayed
     std::vector<std::shared_ptr<DumpingContextWindows>> GetSecondaries() const;
 
     void ReorderSecondaries(Index                                                      execute_commands_index,
@@ -407,7 +434,8 @@ class DumpingContextWindows
     // Execute commands block index : windows of the executed secondaries
     // This must be an ordered map: RecalculateCommandBuffers merges secondary slots in iteration
     // order, which must match the ascending block index order in which the vkCmdExecuteCommands are replayed.
-    std::map<Index, std::vector<std::shared_ptr<DumpingContextWindows>>> secondaries_;
+    // A secondary that is dumped at several appearances in the same vkCmdExecuteCommands has one entry for each.
+    std::map<Index, std::vector<SecondaryExecution>> secondaries_;
 
     // The owner of the slots of each kind
     std::array<std::weak_ptr<DumpingContextBase>, static_cast<size_t>(WindowSlot::Kind::kKindCount)> slot_owners_;

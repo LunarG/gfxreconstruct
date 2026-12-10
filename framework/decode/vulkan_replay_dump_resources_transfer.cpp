@@ -747,10 +747,7 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
     if (first_window)
     {
         dumped_resources.Reset();
-        dumped_resources.bcb_index          = bcb_index_;
-        dumped_resources.cmd_index          = cmd_index;
-        dumped_resources.qs_index           = qs_index_;
-        dumped_resources.execute_cmds_index = secondary_indices.execute_cmds_index;
+        dumped_resources.SetLocation(dumped_resource_base);
     }
 
     VulkanDelegateDumpResourceContext res_info(instance_table_, device_table_, compressor_, is_before_window);
@@ -1389,9 +1386,7 @@ VkResult StateSetupTransferDumpingContext::Dump()
         res_info.dumped_data = VulkanDelegateTransferCommandDumpedData();
         auto& host_data      = std::get<VulkanDelegateTransferCommandDumpedData>(res_info.dumped_data);
 
-        base_transfer_cmd->dumped_resources.bcb_index = bcb_index;
-        base_transfer_cmd->dumped_resources.cmd_index = cmd_index;
-        base_transfer_cmd->dumped_resources.qs_index  = qs_index;
+        base_transfer_cmd->dumped_resources.SetLocation(dumped_resource_base);
 
         switch (base_transfer_cmd->type)
         {

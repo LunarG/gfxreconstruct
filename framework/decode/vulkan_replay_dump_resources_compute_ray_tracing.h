@@ -370,12 +370,6 @@ class DispatchTraceRaysDumpingContext : public DumpingContextBase
         // Relevant only for secondary command buffers
         DumpResourcesCommandBufferLevel command_buffer_level;
 
-        // Store the vkCmdExecuteCommands block index and the secondary's command buffer index inside pCommandBuffers.
-        // This is a map in order to support the case where the same secondary is executed multiple times either from
-        // the same vkCmdExecuteCommands or when vkCmdExecuteCommands is recorded multiple times in the primary command
-        // buffer. The index of the primary's window that runs the command is used as the map's key.
-        std::map<Index, SecondaryIdentifiers> secondary_identifiers;
-
         DumpedResourcesInfo dumped_resources;
     };
 
@@ -503,12 +497,6 @@ class DispatchTraceRaysDumpingContext : public DumpingContextBase
         // Relevant only for secondary command buffers
         DumpResourcesCommandBufferLevel command_buffer_level;
 
-        // Store the vkCmdExecuteCommands block index and the secondary's command buffer index inside pCommandBuffers.
-        // This is a map in order to support the case where the same secondary is executed multiple times either from
-        // the same vkCmdExecuteCommands or when vkCmdExecuteCommands is recorded multiple times in the primary command
-        // buffer. The index of the primary's window that runs the command is used as the map's key.
-        std::map<Index, SecondaryIdentifiers> secondary_identifiers;
-
         DumpedResourcesInfo dumped_resources;
     };
 
@@ -552,6 +540,14 @@ class DispatchTraceRaysDumpingContext : public DumpingContextBase
     TraceRaysParameters trace_rays_params_;
 
     TraceRaysParameters& GetTraceRaysParameters() { return trace_rays_params_; }
+
+    // Used by the context of a primary, for the dispatch and trace rays commands of the secondaries it executes: the
+    // vkCmdExecuteCommands block index and the index of the secondary inside its pCommandBuffers, for each execution
+    // of such a command. The same secondary can be executed several times, from one vkCmdExecuteCommands or from
+    // several, so this is keyed by the window of this primary that the execution runs in. Filled in by
+    // MergeSecondaryCommand. It is not kept with the parameters of the command, which every primary that executes
+    // the secondary shares: their windows have the same indices.
+    std::map<Index, SecondaryIdentifiers> secondary_identifiers_;
 
     VkDevice parent_device_;
 };

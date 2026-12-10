@@ -163,7 +163,7 @@
                     "$ref": "#/$defs/nodeBlockIndex"
                 },
                 "Position": {
-                    "description": "Which appearances of the command buffer to dump. Its form depends on the parent node: see submitPosition and executePosition. Part of the format, but not implemented by the replayer yet: it is rejected, and the first appearance is dumped when it is omitted."
+                    "description": "Which appearances of the command buffer to dump, when it is listed more than once in a vkQueueSubmit or in the pCommandBuffers of a vkCmdExecuteCommands. Its form depends on the parent node: see submitPosition and executePosition. The first appearance is dumped when it is omitted."
                 },
                 "RenderPasses": {
                     "description": "One range per render pass or dynamic rendering instance that contains requested draw calls. Omitted by a secondary that inherits the render pass of its primary.",

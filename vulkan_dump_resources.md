@@ -9,9 +9,10 @@
 4. [Input json file](#input-json-file)
     1. [Structure](#structure)
     2. [Rules](#rules)
-    3. [Examples](#examples)
-    4. [Culling dumped descriptors](#culling-dumped-descriptors)
-    5. [Dumping options](#dumping-options)
+    3. [Position](#position)
+    4. [Examples](#examples)
+    5. [Culling dumped descriptors](#culling-dumped-descriptors)
+    6. [Dumping options](#dumping-options)
 5. [Running](#running)
 6. [Output](#output)
     1. [Json file output](#json-file-output)
@@ -158,7 +159,7 @@ QueueSubmits[] → CommandBuffers[] → RenderPasses, Draw, Dispatch, TraceRays,
 | `RenderPasses` | `[[index...]]` | Primary with Draw; secondaries: see Rules| One range per render pass or dynamic rendering instance |
 | `Draw`, `Dispatch`, `TraceRays`, `Transfer` | `[Command]` | No | Commands to dump |
 | `ExecuteCommands` | `[ExecuteCommands]` | No | |
-| `Position` | | No | Which appearance of the command buffer to dump. Not implemented yet |
+| `Position` | see [Position](#position) | No | Which appearances of the command buffer to dump. The default is the first one |
 | `Resources` | `[Resource]` | No | Not implemented yet |
 
 **ExecuteCommands**
@@ -182,10 +183,11 @@ QueueSubmits[] → CommandBuffers[] → RenderPasses, Draw, Dispatch, TraceRays,
 * No duplicates:
   * A block index may appear only once in a list, and in only one of the `Draw` / `Dispatch` / `TraceRays` /
     `Transfer` lists of a command buffer.
-  * A command buffer may appear only once under each `QueueSubmit` or `ExecuteCommands`.
+  * A command buffer may appear only once under each `QueueSubmit` or `ExecuteCommands`. To dump it at several
+    of its appearances there, give it a [`Position`](#position) list.
   * A `vkQueueSubmit` index may appear in only one `QueueSubmits` entry.
 * A secondary that several `vkCmdExecuteCommands` calls (or several primaries) run in the same submission is listed
-  under each of them, with the same request each time.
+  under each of them, with the same commands each time. Only its `Position` may differ.
 * A secondary recorded with `VK_COMMAND_BUFFER_USAGE_RENDER_PASS_CONTINUE_BIT` runs inside the primary's render
   pass, so that range goes in the **primary's** `RenderPasses`. A secondary that begins its own dynamic rendering
   lists that range in its **own** node.
@@ -194,10 +196,33 @@ QueueSubmits[] → CommandBuffers[] → RenderPasses, Draw, Dispatch, TraceRays,
 * A file with a top-level `BeginCommandBuffer` key is read as the [legacy format](#appendix-legacy-input-json-format).
   You can't mix the two formats.
 
-> **Not implemented yet:** `Position`, `Resources` and per-command `DumpingOptions` are part of the format, but
-> the replayer rejects them with an error, so a request is never silently dumped differently from how it was
-> written. Without `Position`, the first appearance of a command buffer in the submission (or in the
-> `vkCmdExecuteCommands` call) is dumped.
+> **Not implemented yet:** `Resources` and per-command `DumpingOptions` are part of the format, but the replayer
+> rejects them with an error, so a request is never silently dumped differently from how it was written.
+
+### Position
+
+A command buffer can be listed more than once in a `vkQueueSubmit`, in one `VkSubmitInfo` or across several of
+them. A secondary can be listed more than once in the `pCommandBuffers` of a `vkCmdExecuteCommands`. Each listing
+is an *appearance*, and each one executes the command buffer again. `Position` says which appearances to dump.
+
+| The node is under | `Position` | What it names |
+|---|---|---|
+| `QueueSubmit` | `[si, cb]`, or a list `[[si, cb], ...]` | `pSubmits[si].pCommandBuffers[cb]` of the `vkQueueSubmit` |
+| `ExecuteCommands` | `n`, or a list `[n, ...]` | `pCommandBuffers[n]` of the `vkCmdExecuteCommands` |
+
+All indices start at 0.
+
+* Without `Position`, the first appearance is dumped.
+* With `Position`, exactly the listed appearances are dumped. Each one gets its own dumped files and its own entry
+  in the [output json](#json-file-output). The other appearances still run, but nothing is dumped for them.
+* The commands of the node are dumped the same way at every position, whatever their kind: `Draw`, `Dispatch`,
+  `TraceRays` and `Transfer`.
+* When a `QueueSubmit` has a list of indices, the `Position` applies to each of those submissions.
+* A secondary listed under several `ExecuteCommands` has its own `Position` under each of them.
+
+A `Position` can only be checked while the capture is replayed. If the command buffer is not at a requested position
+of the `vkQueueSubmit` or of the `vkCmdExecuteCommands`, the replayer logs an error and dumps nothing for that
+position. The other positions of the request are still dumped.
 
 ### Examples
 
@@ -339,6 +364,74 @@ Things to note:
 * Secondary 5 lists its own `[ 501, 507 ]` dynamic rendering range.
 * `vkCmdBuildAccelerationStructuresKHR` (1004) and `vkCmdCopyBuffer` (1008) are dumped as a transfer commands.
 * To dump both submissions, replace `"Index": 2002` with `"Index": [ 2000, 2002 ]`.
+
+#### Command buffers listed more than once
+
+A primary recorded with `SIMULTANEOUS_USE` is listed twice in one submission:
+
+```C
+1000  vkBeginCommandBuffer(SIMULTANEOUS_USE)
+1003  vkCmdDispatch
+1009  vkCmdBeginRenderPass
+1014    vkCmdDrawIndexed
+1021  vkCmdEndRenderPass
+1023  vkEndCommandBuffer
+2000  vkQueueSubmit(pSubmits[0].pCommandBuffers = [primary, primary])
+```
+
+This dumps the draw call and the dispatch at both [positions](#position):
+
+```json
+{
+  "SchemaVersion": "1.0",
+  "QueueSubmits": [ {
+    "Index": 2000,
+    "CommandBuffers": [ {
+      "Index": 1000,
+      "Position": [ [ 0, 0 ], [ 0, 1 ] ],
+      "RenderPasses": [ [ 1009, 1021 ] ],
+      "Draw": [ 1014 ],
+      "Dispatch": [ 1003 ]
+    } ]
+  } ]
+}
+```
+
+`"Position": [ 0, 1 ]` dumps the second appearance only. Without `Position`, only the first one is dumped.
+
+A secondary is executed twice by one `vkCmdExecuteCommands`:
+
+```C
+ 100  vkBeginCommandBuffer(RENDER_PASS_CONTINUE | SIMULTANEOUS_USE)
+ 105  vkCmdDrawIndexed
+ 106  vkEndCommandBuffer
+1000  vkBeginCommandBuffer
+1001  vkCmdBeginRenderPass
+1002    vkCmdExecuteCommands([secondary, secondary])
+1003  vkCmdEndRenderPass
+1004  vkEndCommandBuffer
+2000  vkQueueSubmit([primary])
+```
+
+The primary node dumps nothing of its own. It carries the render pass range and the execute call. The draw call of
+the secondary is dumped after each of its two executions:
+
+```json
+{
+  "SchemaVersion": "1.0",
+  "QueueSubmits": [ {
+    "Index": 2000,
+    "CommandBuffers": [ {
+      "Index": 1000,
+      "RenderPasses": [ [ 1001, 1003 ] ],
+      "ExecuteCommands": [ {
+        "Index": 1002,
+        "CommandBuffers": [ { "Index": 100, "Position": [ 0, 1 ], "Draw": [ 105 ] } ]
+      } ]
+    } ]
+  } ]
+}
+```
 
 #### Transfer commands and state setup
 
@@ -510,11 +603,23 @@ The file contains:
 4. **`transferCommands`**: for each transfer command, the command type (`cmdType`), its block index (`cmdIndex`),
    the parameters and the destination resources.
 
-Every entry carries `beginCommandBufferIndex` and `queueSubmitIndex`. For a command recorded in a secondary command
-buffer, `beginCommandBufferIndex` is the index of the **primary** that executes the secondary, and the entry also
-carries `executeCommandsIndex`, the block index of the `vkCmdExecuteCommands` that ran it. A secondary executed
-several times gives one entry per execution, told apart by `executeCommandsIndex`. Entries of commands recorded in
-the primary itself, and of state-setup meta commands, have no `executeCommandsIndex`.
+Every command entry says which execution of the command it describes:
+
+| Key | Meaning |
+|---|---|
+| `drawIndex`, `dispatchIndex`, `traceRaysIndex` or `cmdIndex` | Block index of the command |
+| `beginCommandBufferIndex`, `queueSubmitIndex` | Block indices of the `vkBeginCommandBuffer` of the submitted command buffer and of the `vkQueueSubmit`. For a command dumped from a secondary this is the **primary** that executes it |
+| `queueSubmitPosition` | `[si, cb]`: where the command buffer is in the submission, as in [Position](#position). Not written for state-setup meta commands |
+| `executeCommandsIndex`, `executeCommandsPosition` | Only for a command dumped from a secondary: the block index of the `vkCmdExecuteCommands` that executed it, and the index of the secondary in that call's `pCommandBuffers`. Entries of commands recorded in the primary itself, and of state-setup meta commands, have neither |
+
+A command that is dumped several times, at several positions or from a secondary that is executed several times, has
+one entry for each execution.
+
+With `JsonOutputPerCommand`, each file is named after the same values:
+`DrawCall_<index>_qs_<qs>_si_<si>_cb_<cb>_bcb_<bcb>_dr.json`, and likewise `Dispatch_`, `TraceRays_` and
+`transfer_`. For a command dumped from a secondary, `_ec_<ec>_ecp_<n>` follows the `bcb` part, with the values of
+`executeCommandsIndex` and `executeCommandsPosition`. The file of a state-setup meta command has no
+`_si_<si>_cb_<cb>` part, and its `qs` and `bcb` are 0: `transfer_<index>_qs_0_bcb_0_dr.json`.
 
 Abbreviated example:
 
@@ -542,6 +647,7 @@ Abbreviated example:
       "drawIndex": 407,
       "beginCommandBufferIndex": 399,
       "queueSubmitIndex": 461,
+      "queueSubmitPosition": [ 0, 0 ],
       "parameters": {
         "drawCallType": "vkCmdDraw",
         "vertexCount": 24576,
@@ -584,6 +690,7 @@ Abbreviated example:
       "dispatchIndex": 294,
       "beginCommandBufferIndex": 290,
       "queueSubmitIndex": 723,
+      "queueSubmitPosition": [ 0, 0 ],
       "parameters": {
         "dispatchType": "vkCmdDispatch",
         "groupCountX": 96, "groupCountY": 1, "groupCountZ": 1

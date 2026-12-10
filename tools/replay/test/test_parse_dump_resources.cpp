@@ -144,6 +144,8 @@ void RequireSameRequest(const decode::VulkanReplayOptions& a, const decode::Vulk
     REQUIRE(a.DispatchSubresources == b.DispatchSubresources);
     REQUIRE(a.TraceRaysSubresources == b.TraceRaysSubresources);
     REQUIRE(a.TransferSubresources == b.TransferSubresources);
+    REQUIRE(a.QueueSubmit_Positions == b.QueueSubmit_Positions);
+    REQUIRE(a.ExecuteCommands_Positions == b.ExecuteCommands_Positions);
 
     REQUIRE(a.dump_resources_scale == b.dump_resources_scale);
     REQUIRE(a.dump_resources_output_dir == b.dump_resources_output_dir);
@@ -603,6 +605,132 @@ TEST_CASE("tree: a secondary executed from two primaries shares one row", "[vdr-
     REQUIRE(r.options.ExecuteCommands_Indices[2] == decode::ExecuteCommands{ { 410, { 100 } } });
 }
 
+TEST_CASE("tree: Position under a QueueSubmit selects appearances of a primary (example 4.3)", "[vdr-parse][tree]")
+{
+    const char* request = R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ {
+        "Index": 1000, POSITION "RenderPasses": [ [ 1009, 1015, 1021 ] ], "Draw": [ 1014, 1020 ],
+        "Dispatch": [ 1003 ], "TraceRays": [ 1007 ], "Transfer": [ 1004, 1008 ] } ] } ] })";
+
+    const auto with_position = [request](const std::string& position) {
+        std::string text = request;
+        text.replace(text.find("POSITION"), std::string("POSITION").size(), position);
+        return Parse(text);
+    };
+
+    // Without a Position the first appearance is dumped, which takes no entry.
+    const auto first = with_position("");
+    REQUIRE(first.ok);
+    REQUIRE(first.options.QueueSubmit_Positions.empty());
+    REQUIRE(first.options.ExecuteCommands_Positions.empty());
+
+    const auto pair = with_position(R"("Position": [ 0, 1 ],)");
+    REQUIRE(pair.ok);
+    REQUIRE(pair.options.QueueSubmit_Positions == decode::SubmitPositions{ { { 1000, 2000 }, { { 0, 1 } } } });
+
+    // A list, sorted by the parser.
+    const auto list = with_position(R"("Position": [ [ 1, 0 ], [ 0, 1 ], [ 0, 0 ] ],)");
+    REQUIRE(list.ok);
+    REQUIRE(list.options.QueueSubmit_Positions ==
+            decode::SubmitPositions{ { { 1000, 2000 }, { { 0, 0 }, { 0, 1 }, { 1, 0 } } } });
+    REQUIRE(list.options.ExecuteCommands_Positions.empty());
+
+    // The Position does not change the rows of the request.
+    REQUIRE(Canonical(list.options) == Canonical(first.options));
+    REQUIRE(list.options.dump_resources_request->queue_submits[0].command_buffers[0].submit_positions ==
+            std::vector<decode::SubmitPosition>{ { 0, 0 }, { 0, 1 }, { 1, 0 } });
+}
+
+TEST_CASE("tree: Position applies to each submission of a QueueSubmit index list", "[vdr-parse][tree]")
+{
+    const auto r = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": [ 2002, 2000 ], "CommandBuffers": [
+        { "Index": 1000, "Position": [ [ 0, 0 ], [ 0, 1 ] ], "Dispatch": [ 1003 ] },
+        { "Index": 1100, "Dispatch": [ 1103 ] } ] } ] })");
+    REQUIRE(r.ok);
+    REQUIRE(r.options.QueueSubmit_Positions == decode::SubmitPositions{ { { 1000, 2000 }, { { 0, 0 }, { 0, 1 } } },
+                                                                        { { 1000, 2002 }, { { 0, 0 }, { 0, 1 } } } });
+}
+
+TEST_CASE("tree: Position under an ExecuteCommands selects appearances of a secondary (example 4.4)",
+          "[vdr-parse][tree]")
+{
+    const auto r = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ {
+        "Index": 1000, "RenderPasses": [ [ 1001, 1003 ] ],
+        "ExecuteCommands": [ { "Index": 1002, "CommandBuffers": [ { "Index": 100, "Position": [ 1, 0 ], "Draw": [ 105 ] } ] } ] } ] } ] })");
+    REQUIRE(r.ok);
+    REQUIRE(r.options.BeginCommandBufferQueueSubmit_Indices == Pairs{ { 1000, 2000 }, { 100, 2000 } });
+    REQUIRE(r.options.ExecuteCommands_Indices[0] == decode::ExecuteCommands{ { 1002, { 100 } } });
+    REQUIRE(r.options.QueueSubmit_Positions.empty());
+    REQUIRE(r.options.ExecuteCommands_Positions ==
+            decode::ExecutePositions{ { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 100 }, { 0, 1 } } });
+
+    // What the secondary dumps makes no difference: one appearance or several can be chosen for any kind of command.
+    const auto dispatch = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ {
+        "Index": 1000,
+        "ExecuteCommands": [ { "Index": 1002, "CommandBuffers": [ { "Index": 100, "Position": 2, "Dispatch": [ 105 ] },
+                                                                  { "Index": 200, "Position": [ 3 ], "TraceRays": [ 205 ] },
+                                                                  { "Index": 300, "Dispatch": [ 305 ] },
+                                                                  { "Index": 400, "Position": 1, "Transfer": [ 405 ] } ] } ] } ] } ] })");
+    REQUIRE(dispatch.ok);
+    REQUIRE(dispatch.options.ExecuteCommands_Positions ==
+            decode::ExecutePositions{ { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 100 }, { 2 } },
+                                      { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 200 }, { 3 } },
+                                      { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 400 }, { 1 } } });
+
+    const auto lists = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ {
+        "Index": 1000,
+        "ExecuteCommands": [ { "Index": 1002, "CommandBuffers": [ { "Index": 100, "Position": [ 2, 0 ], "Dispatch": [ 105 ] },
+                                                                  { "Index": 200, "Position": [ 1, 3 ], "TraceRays": [ 205 ] },
+                                                                  { "Index": 400, "Position": [ 5, 4 ], "Transfer": [ 405 ], "Dispatch": [ 403 ] } ] } ] } ] } ] })");
+    REQUIRE(lists.ok);
+    REQUIRE(lists.options.BeginCommandBufferQueueSubmit_Indices ==
+            Pairs{ { 1000, 2000 }, { 100, 2000 }, { 200, 2000 }, { 400, 2000 } });
+    REQUIRE(lists.options.Dispatch_Indices == Rows{ {}, { 105 }, {}, { 403 } });
+    REQUIRE(lists.options.TraceRays_Indices == Rows{ {}, {}, { 205 }, {} });
+    REQUIRE(lists.options.Transfer_Indices == Rows{ {}, {}, {}, { 405 } });
+    REQUIRE(lists.options.ExecuteCommands_Positions ==
+            decode::ExecutePositions{ { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 100 }, { 0, 2 } },
+                                      { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 200 }, { 1, 3 } },
+                                      { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 400 }, { 4, 5 } } });
+
+    // Several positions of a secondary that dumps through a nested secondary. The nested one keeps a Position of
+    // its own, under the vkCmdExecuteCommands of the secondary that executes it.
+    const auto nested = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ {
+        "Index": 1000, "RenderPasses": [ [ 1001, 1003 ] ],
+        "ExecuteCommands": [ { "Index": 1002, "CommandBuffers": [ { "Index": 100, "Position": [ 0, 1 ], "Draw": [ 105 ],
+            "ExecuteCommands": [ { "Index": 106, "CommandBuffers": [ { "Index": 50, "Position": 2, "Dispatch": [ 53 ] } ] } ] } ] } ] } ] } ] })");
+    REQUIRE(nested.ok);
+    REQUIRE(nested.options.ExecuteCommands_Positions ==
+            decode::ExecutePositions{ { decode::ExecuteCommandsLocation{ 100, 2000, 106, 50 }, { 2 } },
+                                      { decode::ExecuteCommandsLocation{ 1000, 2000, 1002, 100 }, { 0, 1 } } });
+}
+
+TEST_CASE("tree: the Position of a secondary belongs to the ExecuteCommands it is listed under", "[vdr-parse][tree]")
+{
+    // The same secondary under two vkCmdExecuteCommands of a primary and under another primary, each asking for
+    // different appearances. It still shares one row.
+    const auto r = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 425, "CommandBuffers": [
+        { "Index": 311, "RenderPasses": [ [ 327, 330 ] ],
+          "ExecuteCommands": [ { "Index": 328, "CommandBuffers": [ { "Index": 241, "Position": [ 0, 2 ], "Draw": [ 246 ] } ] },
+                               { "Index": 329, "CommandBuffers": [ { "Index": 241, "Draw": [ 246 ] } ] } ] },
+        { "Index": 411, "RenderPasses": [ [ 427, 430 ] ],
+          "ExecuteCommands": [ { "Index": 428, "CommandBuffers": [ { "Index": 241, "Position": 1, "Draw": [ 246 ] } ] } ] } ] } ] })");
+    REQUIRE(r.ok);
+    REQUIRE(r.options.BeginCommandBufferQueueSubmit_Indices == Pairs{ { 311, 425 }, { 241, 425 }, { 411, 425 } });
+    REQUIRE(r.options.Draw_Indices == Rows{ {}, { 246 }, {} });
+    REQUIRE(r.options.ExecuteCommands_Indices[0] == decode::ExecuteCommands{ { 328, { 241 } }, { 329, { 241 } } });
+    REQUIRE(r.options.ExecuteCommands_Indices[2] == decode::ExecuteCommands{ { 428, { 241 } } });
+    REQUIRE(r.options.ExecuteCommands_Positions ==
+            decode::ExecutePositions{ { decode::ExecuteCommandsLocation{ 311, 425, 328, 241 }, { 0, 2 } },
+                                      { decode::ExecuteCommandsLocation{ 411, 425, 428, 241 }, { 1 } } });
+
+    // What the secondary dumps must still be the same everywhere.
+    const auto different = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 425, "CommandBuffers": [ {
+        "Index": 311, "RenderPasses": [ [ 327, 330 ] ],
+        "ExecuteCommands": [ { "Index": 328, "CommandBuffers": [ { "Index": 241, "Position": [ 0, 2 ], "Draw": [ 246 ] } ] },
+                             { "Index": 329, "CommandBuffers": [ { "Index": 241, "Draw": [ 247 ] } ] } ] } ] } ] })");
+    REQUIRE_FALSE(different.ok);
+}
+
 TEST_CASE("tree: nested secondaries get their own ExecuteCommands row", "[vdr-parse][tree]")
 {
     const auto r = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 500, "CommandBuffers": [
@@ -676,14 +804,6 @@ TEST_CASE("tree: SchemaVersion is required, recorded and tolerates a newer minor
 TEST_CASE("tree: features the replayer does not support yet are rejected", "[vdr-parse][tree]")
 {
     const char* unsupported[] = {
-        // Position under a QueueSubmit (example 4.3)
-        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ { "Index": 1000, "Position": [ [ 0, 0 ], [ 0, 1 ] ],
-             "Dispatch": [ 1003 ] } ] } ] })",
-        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ { "Index": 1000, "Position": [ 0, 0 ],
-             "Dispatch": [ 1003 ] } ] } ] })",
-        // Position under an ExecuteCommands (example 4.4)
-        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ { "Index": 1000, "RenderPasses": [ [ 1001, 1003 ] ],
-             "ExecuteCommands": [ { "Index": 1002, "CommandBuffers": [ { "Index": 100, "Position": [ 0, 1 ], "Draw": [ 105 ] } ] } ] } ] } ] })",
         // Resources at the top level and inside a command buffer
         R"({ "SchemaVersion": "1.0", "Resources": [ 2001 ] })",
         R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ { "Index": 1000, "Transfer": [ 1008 ],
@@ -700,6 +820,8 @@ TEST_CASE("tree: features the replayer does not support yet are rejected", "[vdr
         REQUIRE_FALSE(r.ok);
         REQUIRE_FALSE(r.options.dumping_resources);
         REQUIRE(r.options.BeginCommandBufferQueueSubmit_Indices.empty());
+        REQUIRE(r.options.QueueSubmit_Positions.empty());
+        REQUIRE(r.options.ExecuteCommands_Positions.empty());
     }
 
     // An empty per-command DumpingOptions object changes nothing and is accepted.
