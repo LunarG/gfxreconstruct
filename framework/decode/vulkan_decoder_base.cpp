@@ -381,7 +381,7 @@ size_t VulkanDecoderBase::Decode_vkUpdateDescriptorSetWithTemplate(const ApiCall
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorSet);
     bytes_read += ValueDecoder::DecodeHandleIdValue(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorUpdateTemplate);
-    bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
 
     for (auto consumer : consumers_)
     {
@@ -405,7 +405,7 @@ size_t VulkanDecoderBase::DecodeArgs_vkCmdPushDescriptorSetWithTemplate(const ui
         ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.layout);
     bytes_read +=
         ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.set);
-    bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
 
     return bytes_read;
 }
@@ -448,10 +448,10 @@ size_t VulkanDecoderBase::DecodeArgs_vkCmdPushDescriptorSetWithTemplate2(const u
 
     bytes_read += ValueDecoder::DecodeHandleIdValue(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read +=
-        args.pPushDescriptorSetWithTemplateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPushDescriptorSetWithTemplateInfo.Decode(
+        (parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
     bytes_read += args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer()->pData.Decode(
-        (parameter_buffer + bytes_read), (buffer_size - bytes_read));
+        (parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
 
     return bytes_read;
 }
@@ -500,7 +500,7 @@ size_t VulkanDecoderBase::Decode_vkUpdateDescriptorSetWithTemplateKHR(const ApiC
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorSet);
     bytes_read += ValueDecoder::DecodeHandleIdValue(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.descriptorUpdateTemplate);
-    bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
 
     for (auto consumer : consumers_)
     {
@@ -526,9 +526,9 @@ size_t VulkanDecoderBase::Decode_vkCreateRayTracingPipelinesKHR(const ApiCallInf
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.pipelineCache);
     bytes_read += ValueDecoder::DecodeUInt32Value(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.createInfoCount);
-    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPipelines.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pCreateInfos.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
+    bytes_read += args.pAllocator.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
+    bytes_read += args.pPipelines.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), args.arena);
     bytes_read +=
         ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.result);
 
@@ -539,12 +539,11 @@ size_t VulkanDecoderBase::Decode_vkCreateRayTracingPipelinesKHR(const ApiCallInf
 
     if (args.deferredOperation)
     {
-        DecodeAllocator::TurnOffEndCanClear();
-        DeferredOperationFunctionCallData record;
-        record.pCreateInfos                                             = std::move(args.pCreateInfos);
-        record.pAllocator                                               = std::move(args.pAllocator);
-        record.pPipelines                                               = std::move(args.pPipelines);
-        record_deferred_operation_function_call[args.deferredOperation] = std::move(record);
+        // A completed operation can be reused, and its new call replaces the old record. Emplace alone would keep the
+        // old record.
+        format::HandleId operation = args.deferredOperation;
+        record_deferred_operation_function_call.erase(operation);
+        record_deferred_operation_function_call.emplace(operation, std::move(args));
     }
     return bytes_read;
 }
@@ -569,12 +568,7 @@ size_t VulkanDecoderBase::Decode_vkDeferredOperationJoinKHR(const ApiCallInfo& c
         consumer->Process_vkDeferredOperationJoinKHR(call_info, args);
     }
 
-    DecodeAllocator::TurnOnEndCanClear();
-    auto it = record_deferred_operation_function_call.find(args.operation);
-    if (it != record_deferred_operation_function_call.end())
-    {
-        record_deferred_operation_function_call.erase(it);
-    }
+    record_deferred_operation_function_call.erase(args.operation);
     return bytes_read;
 }
 
@@ -653,14 +647,15 @@ void VulkanDecoderBase::SetCurrentFrameNumber(uint64_t frame_number)
 void VulkanDecoderBase::DispatchVulkanAccelerationStructuresBuildMetaCommand(const uint8_t* parameter_buffer,
                                                                              size_t         buffer_size)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     format::HandleId                                                          device_id;
     StructPointerDecoder<Decoded_VkAccelerationStructureBuildGeometryInfoKHR> pInfos;
     StructPointerDecoder<Decoded_VkAccelerationStructureBuildRangeInfoKHR*>   ppRangeInfos;
 
     std::size_t bytes_read = ValueDecoder::DecodeHandleIdValue(parameter_buffer, buffer_size, &device_id);
-    bytes_read += pInfos.Decode(parameter_buffer + bytes_read, buffer_size - bytes_read);
-    ppRangeInfos.Decode(parameter_buffer + bytes_read, buffer_size - bytes_read);
+    bytes_read += pInfos.Decode(parameter_buffer + bytes_read, buffer_size - bytes_read, arena);
+    ppRangeInfos.Decode(parameter_buffer + bytes_read, buffer_size - bytes_read, arena);
 
     for (auto consumer : consumers_)
     {
@@ -672,11 +667,13 @@ void VulkanDecoderBase::DispatchVulkanAccelerationStructuresBuildMetaCommand(con
 void VulkanDecoderBase::DispatchVulkanAccelerationStructuresCopyMetaCommand(const uint8_t* parameter_buffer,
                                                                             size_t         buffer_size)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
+
     format::HandleId                                                 device_id;
     StructPointerDecoder<Decoded_VkCopyAccelerationStructureInfoKHR> pInfos;
 
     std::size_t bytes_read = ValueDecoder::DecodeHandleIdValue(parameter_buffer, buffer_size, &device_id);
-    bytes_read += pInfos.Decode(parameter_buffer + bytes_read, buffer_size - bytes_read);
+    bytes_read += pInfos.Decode(parameter_buffer + bytes_read, buffer_size - bytes_read, arena);
 
     for (auto consumer : consumers_)
     {
@@ -705,6 +702,8 @@ void VulkanDecoderBase::DispatchVulkanAccelerationStructuresWritePropertiesMetaC
 
 void VulkanDecoderBase::DispatchResourceAliasingGroupsCommand(const uint8_t* parameter_buffer, size_t buffer_size)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
+
     // A malformed block is dropped whole: replay then places the resources with the per-bind detection in
     // VulkanRebindAllocator, which is what a capture without this block gets.
     size_t offset = 0;
@@ -806,7 +805,8 @@ void VulkanDecoderBase::DispatchResourceAliasingGroupsCommand(const uint8_t* par
                 {
                     const size_t decoded_size = std::visit(
                         [&](auto& create_info_decoder) {
-                            return create_info_decoder.Decode(parameter_buffer + offset, property_header.property_size);
+                            return create_info_decoder.Decode(
+                                parameter_buffer + offset, property_header.property_size, arena);
                         },
                         member.create_info);
 

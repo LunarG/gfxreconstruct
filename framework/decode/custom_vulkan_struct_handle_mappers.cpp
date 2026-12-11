@@ -55,7 +55,9 @@ void MapStructHandles(VkDescriptorType               type,
     }
 }
 
-void MapStructHandles(Decoded_VkWriteDescriptorSet* wrapper, const CommonObjectInfoTable& object_mapper)
+void MapStructHandles(Decoded_VkWriteDescriptorSet* wrapper,
+                      const CommonObjectInfoTable&  object_mapper,
+                      util::MonotonicAllocator&     arena)
 {
     if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
     {
@@ -63,7 +65,7 @@ void MapStructHandles(Decoded_VkWriteDescriptorSet* wrapper, const CommonObjectI
 
         if (wrapper->pNext)
         {
-            MapPNextStructHandles(wrapper->pNext, object_mapper);
+            MapPNextStructHandles(wrapper->pNext, object_mapper, arena);
         }
 
         value->dstSet = handle_mapping::MapHandle<VulkanDescriptorSetInfo>(
@@ -90,13 +92,15 @@ void MapStructHandles(Decoded_VkWriteDescriptorSet* wrapper, const CommonObjectI
             case VK_DESCRIPTOR_TYPE_STORAGE_BUFFER:
             case VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC:
             case VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC:
-                MapStructArrayHandles<Decoded_VkDescriptorBufferInfo>(
-                    wrapper->pBufferInfo->GetMetaStructPointer(), wrapper->pBufferInfo->GetLength(), object_mapper);
+                MapStructArrayHandles<Decoded_VkDescriptorBufferInfo>(wrapper->pBufferInfo->GetMetaStructPointer(),
+                                                                      wrapper->pBufferInfo->GetLength(),
+                                                                      object_mapper,
+                                                                      arena);
                 break;
             case VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER:
             case VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER:
                 value->pTexelBufferView = handle_mapping::MapHandleArray<VulkanBufferViewInfo>(
-                    &wrapper->pTexelBufferView, object_mapper, &CommonObjectInfoTable::GetVkBufferViewInfo);
+                    &wrapper->pTexelBufferView, object_mapper, &CommonObjectInfoTable::GetVkBufferViewInfo, arena);
                 break;
             case VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_NV:
                 // TODO
@@ -116,7 +120,8 @@ void MapStructHandles(Decoded_VkWriteDescriptorSet* wrapper, const CommonObjectI
 }
 
 void MapStructHandles(Decoded_VkAccelerationStructureGeometryKHR* wrapper,
-                      const CommonObjectInfoTable&                object_info_table)
+                      const CommonObjectInfoTable&                object_info_table,
+                      util::MonotonicAllocator&                   arena)
 {
     if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
     {
@@ -125,7 +130,7 @@ void MapStructHandles(Decoded_VkAccelerationStructureGeometryKHR* wrapper,
         switch (value->geometryType)
         {
             case VK_GEOMETRY_TYPE_TRIANGLES_KHR:
-                MapStructHandles(wrapper->geometry->triangles, object_info_table);
+                MapStructHandles(wrapper->geometry->triangles, object_info_table, arena);
                 break;
             case VK_GEOMETRY_TYPE_AABBS_KHR:
                 // No handle there so the map func doesn't exist
@@ -141,7 +146,8 @@ void MapStructHandles(Decoded_VkAccelerationStructureGeometryKHR* wrapper,
 }
 
 void MapStructHandles(Decoded_VkAccelerationStructureBuildGeometryInfoKHR* wrapper,
-                      const CommonObjectInfoTable&                         object_info_table)
+                      const CommonObjectInfoTable&                         object_info_table,
+                      util::MonotonicAllocator&                            arena)
 {
     if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
     {
@@ -158,19 +164,21 @@ void MapStructHandles(Decoded_VkAccelerationStructureBuildGeometryInfoKHR* wrapp
             &CommonObjectInfoTable::GetVkAccelerationStructureKHRInfo);
 
         MapStructArrayHandles<Decoded_VkAccelerationStructureGeometryKHR>(
-            wrapper->pGeometries->GetMetaStructPointer(), wrapper->pGeometries->GetLength(), object_info_table);
+            wrapper->pGeometries->GetMetaStructPointer(), wrapper->pGeometries->GetLength(), object_info_table, arena);
 
         if (wrapper->ppGeometries->GetMetaStructPointer() != nullptr)
         {
             for (size_t i = 0; i < wrapper->ppGeometries->GetLength(); ++i)
             {
-                MapStructHandles(wrapper->ppGeometries->GetMetaStructPointer()[i], object_info_table);
+                MapStructHandles(wrapper->ppGeometries->GetMetaStructPointer()[i], object_info_table, arena);
             }
         }
     }
 }
 
-void MapStructHandles(Decoded_VkCopyMemoryToImageInfo* wrapper, const CommonObjectInfoTable& object_info_table)
+void MapStructHandles(Decoded_VkCopyMemoryToImageInfo* wrapper,
+                      const CommonObjectInfoTable&     object_info_table,
+                      util::MonotonicAllocator&        arena)
 {
     if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
     {
@@ -181,7 +189,9 @@ void MapStructHandles(Decoded_VkCopyMemoryToImageInfo* wrapper, const CommonObje
     }
 }
 
-void MapStructHandles(Decoded_VkCopyImageToMemoryInfo* wrapper, const CommonObjectInfoTable& object_info_table)
+void MapStructHandles(Decoded_VkCopyImageToMemoryInfo* wrapper,
+                      const CommonObjectInfoTable&     object_info_table,
+                      util::MonotonicAllocator&        arena)
 {
     if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
     {
@@ -192,7 +202,9 @@ void MapStructHandles(Decoded_VkCopyImageToMemoryInfo* wrapper, const CommonObje
     }
 }
 
-void MapStructHandles(Decoded_VkDescriptorGetInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+void MapStructHandles(Decoded_VkDescriptorGetInfoEXT* wrapper,
+                      const CommonObjectInfoTable&    object_info_table,
+                      util::MonotonicAllocator&       arena)
 {
     if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
     {
@@ -201,7 +213,7 @@ void MapStructHandles(Decoded_VkDescriptorGetInfoEXT* wrapper, const CommonObjec
         {
             case VK_DESCRIPTOR_TYPE_SAMPLER:
                 value->data.pSampler = handle_mapping::MapHandleArray<VulkanSamplerInfo>(
-                    &wrapper->data->pSampler, object_info_table, &CommonObjectInfoTable::GetVkSamplerInfo);
+                    &wrapper->data->pSampler, object_info_table, &CommonObjectInfoTable::GetVkSamplerInfo, arena);
                 break;
             case VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER:
                 MapStructHandles(

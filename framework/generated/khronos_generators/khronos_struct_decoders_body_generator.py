@@ -35,7 +35,7 @@ class KhronosStructDecodersBodyGenerator():
         api_data = self.get_api_data()
 
         write(
-            'size_t Decode{func}Struct(const uint8_t* buffer, size_t buffer_size, {node}Node** {var});'
+            'size_t Decode{func}Struct(const uint8_t* buffer, size_t buffer_size, {node}Node** {var}, util::MonotonicAllocator& arena);'
             .format(
                 func=api_data.extended_struct_func_prefix,
                 node=api_data.extended_struct_node_prefix,
@@ -49,7 +49,7 @@ class KhronosStructDecodersBodyGenerator():
                 continue
 
             body = '\n'
-            body += 'size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_{}* wrapper)\n'.format(
+            body += 'size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_{}* wrapper, util::MonotonicAllocator& arena)\n'.format(
                 struct
             )
             body += '{\n'
@@ -79,7 +79,7 @@ class KhronosStructDecodersBodyGenerator():
                 extended_struct_name = self.get_extended_struct_var_name()
                 extended_struct_func_prefix = self.get_extended_struct_func_prefix(
                 )
-                main_body += '    bytes_read += Decode{}Struct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->{}));\n'.format(
+                main_body += '    bytes_read += Decode{}Struct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->{}), arena);\n'.format(
                     extended_struct_func_prefix, value.name
                 )
                 main_body += '    value->{var} = wrapper->{var} ? wrapper->{var}->GetPointer() : nullptr;\n'.format(
@@ -100,7 +100,7 @@ class KhronosStructDecodersBodyGenerator():
     def make_decode_union_switch(self, value):
         """Decode only the union member that the selector picks."""
         union = value.base_type
-        body = f'    wrapper->{value.name} = DecodeAllocator::Allocate<Decoded_{union}>();\n'
+        body = f'    wrapper->{value.name} = arena.Allocate<Decoded_{union}>();\n'
         body += f'    wrapper->{value.name}->decoded_value = &(value->{value.name});\n'
 
         def make_case(member):
@@ -155,17 +155,17 @@ class KhronosStructDecodersBodyGenerator():
 
                 if value.base_type in self.children_structs.keys():
                     if value.pointer_count == 1:
-                        main_body += f'    bytes_read += wrapper->{value.name}->DecodeBaseHeader((buffer + bytes_read), (buffer_size - bytes_read));\n'
+                        main_body += f'    bytes_read += wrapper->{value.name}->DecodeBaseHeader((buffer + bytes_read), (buffer_size - bytes_read), arena);\n'
                     else:
                         main_body += '\n'
                         main_body += '    // For base header arrays of pointers, we need to allocate an array to the generic base type pointer first\n'
                         main_body += '    // and then read the array attributes so we can jump right in to decoding the contents\n'
-                        main_body += f'    wrapper->{value.name} = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_{value.base_type}*>>();\n'
-                        main_body += f'    bytes_read += wrapper->{value.name}->DecodeBaseHeader((buffer + bytes_read), (buffer_size - bytes_read));\n'
+                        main_body += f'    wrapper->{value.name} = arena.Allocate<StructPointerDecoder<Decoded_{value.base_type}*>>();\n'
+                        main_body += f'    bytes_read += wrapper->{value.name}->DecodeBaseHeader((buffer + bytes_read), (buffer_size - bytes_read), arena);\n'
                         main_body += f'    value->{value.name} = wrapper->{value.prefixed_name}{value.op}GetPointer();\n'
                 else:
                     if is_struct:
-                        main_body += '    wrapper->{} = DecodeAllocator::Allocate<{}>();\n'.format(
+                        main_body += '    wrapper->{} = arena.Allocate<{}>();\n'.format(
                             value.name, self.make_decoded_param_type(value)
                         )
                         access_op = '->'
@@ -185,17 +185,17 @@ class KhronosStructDecodersBodyGenerator():
                             )
 
                     if is_struct or is_string or is_handle_like:
-                        main_body += '    bytes_read += wrapper->{}{}Decode({});\n'.format(
+                        main_body += '    bytes_read += wrapper->{}{}Decode({}, arena);\n'.format(
                             value.name, access_op, buffer_args
                         )
                     elif self.has_basetype(value.base_type):
                         base_type = self.get_basetype(value.base_type)
-                        main_body += '    bytes_read += wrapper->{}.Decode{}({});\n'.format(
+                        main_body += '    bytes_read += wrapper->{}.Decode{}({}, arena);\n'.format(
                             value.name, self.encode_types[base_type],
                             buffer_args
                         )
                     else:
-                        main_body += '    bytes_read += wrapper->{}.Decode{}({});\n'.format(
+                        main_body += '    bytes_read += wrapper->{}.Decode{}({}, arena);\n'.format(
                             value.name, type_name, buffer_args
                         )
 
@@ -230,13 +230,13 @@ class KhronosStructDecodersBodyGenerator():
                     main_body += f'        switch ({value.prefixed_name}{value.op}GetPointer()->type)\n'
                     main_body += '        {\n'
                     main_body += '            default:\n'
-                    main_body += '                wrapper->{} = DecodeAllocator::Allocate<{}>();\n'.format(
+                    main_body += '                wrapper->{} = arena.Allocate<{}>();\n'.format(
                         value.name, self.make_decoded_param_type(value)
                     )
                     main_body += '                wrapper->{name}->decoded_value = &(value->{name});\n'.format(
                         name=value.name
                     )
-                    main_body += '                bytes_read += DecodeStruct({}, wrapper->{});\n'.format(
+                    main_body += '                bytes_read += DecodeStruct({}, wrapper->{}, arena);\n'.format(
                         buffer_args, value.name
                     )
                     main_body += '                break;\n'
@@ -252,10 +252,10 @@ class KhronosStructDecodersBodyGenerator():
 
                         main_body += f'            case {switch_type}:\n'
 
-                        main_body += '            {} = DecodeAllocator::Allocate<{}>();\n'.format(
+                        main_body += '            {} = arena.Allocate<{}>();\n'.format(
                             var_name, decode_type
                         )
-                        main_body += '            bytes_read += {}->Decode({});\n'.format(
+                        main_body += '            bytes_read += {}->Decode({}, arena);\n'.format(
                             var_name, buffer_args
                         )
                         main_body += '            wrapper->{} = std::move(reinterpret_cast<StructPointerDecoder<Decoded_{}>*>({}));\n'.format(
@@ -266,13 +266,13 @@ class KhronosStructDecodersBodyGenerator():
                 else:
                     if value.name == 'pPipelineBinaries':
                         print(f"  In !struct else for {value.name}")
-                    main_body += '    wrapper->{} = DecodeAllocator::Allocate<{}>();\n'.format(
+                    main_body += '    wrapper->{} = arena.Allocate<{}>();\n'.format(
                         value.name, self.make_decoded_param_type(value)
                     )
                     main_body += '    wrapper->{name}->decoded_value = &(value->{name});\n'.format(
                         name=value.name
                     )
-                    main_body += '    bytes_read += DecodeStruct({}, wrapper->{});\n'.format(
+                    main_body += '    bytes_read += DecodeStruct({}, wrapper->{}, arena);\n'.format(
                         buffer_args, value.name
                     )
             elif is_funcp:

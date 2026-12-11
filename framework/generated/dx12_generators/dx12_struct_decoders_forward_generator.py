@@ -70,6 +70,7 @@ class Dx12StructDecodersForwardGenerator(
     def write_include(self):
         """Method override."""
         code = ("#include \"util/defines.h\"\n")
+        code += ("#include \"util/monotonic_allocator.h\"\n")
         code += "\n"
         code += ("#include <cstdint>\n")
         code += "\n#if !defined(_WIN32)\n"
@@ -82,7 +83,7 @@ class Dx12StructDecodersForwardGenerator(
 
     def get_struct_function(self, name, properties):
         code = (
-            'size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_{}* wrapper)'
+            'size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_{}* wrapper, util::MonotonicAllocator& arena)'
             .format(name)
         )
         code += self.get_struct_function_body(properties)

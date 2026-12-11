@@ -56,6 +56,7 @@ class VulkanDecoderArgsHeaderGeneratorOptions(VulkanBaseGeneratorOptions):
 
         self.begin_end_file_data.specific_headers.extend((
             'decode/custom_vulkan_struct_decoders.h',
+            'decode/decode_allocator.h',
             'decode/handle_pointer_decoder.h',
             'decode/pointer_decoder.h',
             'decode/string_array_decoder.h',
@@ -65,6 +66,7 @@ class VulkanDecoderArgsHeaderGeneratorOptions(VulkanBaseGeneratorOptions):
             'format/format.h',
             'generated/generated_vulkan_struct_decoders.h',
             'util/defines.h',
+            'util/monotonic_allocator.h',
         ))
         self.begin_end_file_data.system_headers.append('tuple')
         self.begin_end_file_data.namespaces.extend(('gfxrecon', 'decode', 'args'))
@@ -115,11 +117,15 @@ class VulkanDecoderArgsHeaderGenerator(
             body += f"struct {args_struct_name}\n"
             body += "{\n"
 
+            # The wrappers point into the arena, so it comes first and is destroyed after them.
+            decoded_types = [self.make_decoded_param_type(param) for param in params]
+            if any('Decoder' in decoded_type for decoded_type in decoded_types):
+                body += "    util::MonotonicAllocator arena{ kArgsArenaBlockSize };\n"
+
             if return_type and return_type != 'void':
                 body += f"    {return_type} result;\n"
 
-            for param in params:
-                decoded_type = self.make_decoded_param_type(param)
+            for param, decoded_type in zip(params, decoded_types):
                 body += f"    {decoded_type} {param.name};\n"
 
             body += "\n    auto GetTuple() const { return std::tie("

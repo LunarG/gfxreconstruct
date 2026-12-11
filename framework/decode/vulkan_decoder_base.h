@@ -276,13 +276,9 @@ class VulkanDecoderBase : public ApiDecoder
   private:
     std::vector<VulkanConsumer*> consumers_;
 
-    struct DeferredOperationFunctionCallData
-    {
-        StructPointerDecoder<Decoded_VkRayTracingPipelineCreateInfoKHR> pCreateInfos;
-        StructPointerDecoder<Decoded_VkAllocationCallbacks>             pAllocator;
-        HandlePointerDecoder<VkPipeline>                                pPipelines;
-    };
-    std::unordered_map<format::HandleId, DeferredOperationFunctionCallData> record_deferred_operation_function_call;
+    // The driver reads the create infos of a deferred pipeline creation until the operation is joined, so the decoder
+    // keeps the args of the call until then. The key is the deferred operation.
+    std::unordered_map<format::HandleId, args::CreateRayTracingPipelinesKHR> record_deferred_operation_function_call;
 };
 
 GFXRECON_END_NAMESPACE(decode)

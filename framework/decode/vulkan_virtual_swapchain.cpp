@@ -1492,8 +1492,9 @@ bool VulkanVirtualSwapchain::PresentImageAdHoc(const VulkanDeviceInfo*          
         swapchain.queue          = ofb_data.queue;
 
         // Create a window and surface
-        swapchain.surface_ptr.SetHandleLength(1);
-        swapchain.surface_ptr.SetConsumerData(0, &swapchain.surface_info);
+        // The surface pointer is read only while the surface is created below, so the block arena holds it.
+        swapchain.surface_ptr.SetHandleLength(1, DecodeAllocator::GetBlockArena());
+        swapchain.surface_ptr.SetConsumerData(0, &swapchain.surface_info, DecodeAllocator::GetBlockArena());
 
         // empty -> automatic wsi deduction
         std::string wsi_extension;

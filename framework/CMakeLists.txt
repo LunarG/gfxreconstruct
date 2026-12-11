@@ -10,6 +10,7 @@ if (${RUN_TESTS})
     add_executable(gfxrecon_framework_test "")
     target_sources(gfxrecon_framework_test PRIVATE
             ${CMAKE_CURRENT_LIST_DIR}/test/main.cpp
+            $<$<BOOL:${GFXRECON_ENABLE_VULKAN}>:${CMAKE_CURRENT_LIST_DIR}/test/test_args_arena.cpp>
             $<$<BOOL:${GFXRECON_ENABLE_VULKAN}>:${CMAKE_CURRENT_LIST_DIR}/test/test_arm_data_graph_structs.cpp>
             $<$<BOOL:${GFXRECON_ENABLE_VULKAN}>:${CMAKE_CURRENT_LIST_DIR}/test/test_static_array_len.cpp>
             $<$<BOOL:${GFXRECON_ENABLE_VULKAN}>:${CMAKE_CURRENT_LIST_DIR}/test/test_union_structs.cpp>

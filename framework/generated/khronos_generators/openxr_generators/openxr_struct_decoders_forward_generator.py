@@ -53,6 +53,7 @@ class OpenXrStructDecodersForwardGeneratorOptions(OpenXrBaseGeneratorOptions):
         )
 
         self.begin_end_file_data.specific_headers.append('util/defines.h')
+        self.begin_end_file_data.specific_headers.append('util/monotonic_allocator.h')
         self.begin_end_file_data.system_headers.append('cstdint')
         self.begin_end_file_data.namespaces.extend((
             'gfxrecon',

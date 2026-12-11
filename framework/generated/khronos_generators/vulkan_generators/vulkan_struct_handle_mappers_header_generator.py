@@ -60,6 +60,7 @@ class VulkanStructHandleMappersHeaderGeneratorOptions(VulkanBaseGeneratorOptions
             'decode/custom_vulkan_struct_handle_mappers.h',
             'generated/generated_vulkan_struct_decoders_forward.h',
             'util/defines.h',
+            'util/monotonic_allocator.h',
         ))
         self.begin_end_file_data.namespaces.extend((
             'gfxrecon', 'decode'

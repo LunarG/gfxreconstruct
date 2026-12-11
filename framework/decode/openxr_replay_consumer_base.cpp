@@ -652,9 +652,10 @@ void OpenXrReplayConsumerBase::Process_xrCreateApiLayerInstance(
     StructPointerDecoder<Decoded_XrApiLayerCreateInfo>* apiLayerInfo,
     HandlePointerDecoder<XrInstance>*                   instance)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     if (!instance->IsNull())
     {
-        instance->SetHandleLength(1);
+        instance->SetHandleLength(1, arena);
     }
     XrInstance* replay_instance = instance->GetHandlePointer();
 
@@ -752,20 +753,21 @@ void OpenXrReplayConsumerBase::Process_xrCreateVulkanInstanceKHR(
     HandlePointerDecoder<VkInstance>*                            vulkanInstance,
     PointerDecoder<VkResult>*                                    vulkanResult)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     XrInstance in_instance = MapHandle<OpenXrInstanceInfo>(instance, &CommonObjectInfoTable::GetXrInstanceInfo);
     const XrVulkanInstanceCreateInfoKHR* in_createInfo = createInfo->GetPointer();
-    MapStructHandles(createInfo->GetMetaStructPointer(), GetObjectInfoTable());
+    MapStructHandles(createInfo->GetMetaStructPointer(), GetObjectInfoTable(), arena);
     StructPointerDecoder<Decoded_VkInstanceCreateInfo>* vulkanCreateInfo =
         createInfo->GetMetaStructPointer()->vulkanCreateInfo;
 
     if (!vulkanInstance->IsNull())
     {
-        vulkanInstance->SetHandleLength(1);
+        vulkanInstance->SetHandleLength(1, arena);
     }
     VkInstance*        out_vulkanInstance = vulkanInstance->GetHandlePointer();
     VulkanInstanceInfo vulkan_handle_info;
     vulkanInstance->SetConsumerData(
-        0, &vulkan_handle_info); // To match what the shared routines from vkCreateInstance expect
+        0, &vulkan_handle_info, arena); // To match what the shared routines from vkCreateInstance expect
 
     // Customize the Vulkan instance the way Vulkan Replay does.
     VulkanReplayConsumerBase::CreateInstanceInfoState create_state;
@@ -809,9 +811,10 @@ void OpenXrReplayConsumerBase::Process_xrCreateVulkanDeviceKHR(
     HandlePointerDecoder<VkDevice>*                            vulkanDevice,
     PointerDecoder<VkResult>*                                  vulkanResult)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     XrInstance in_instance = MapHandle<OpenXrInstanceInfo>(instance, &CommonObjectInfoTable::GetXrInstanceInfo);
     const XrVulkanDeviceCreateInfoKHR* in_createInfo = createInfo->GetPointer();
-    MapStructHandles(createInfo->GetMetaStructPointer(), GetObjectInfoTable());
+    MapStructHandles(createInfo->GetMetaStructPointer(), GetObjectInfoTable(), arena);
 
     Decoded_XrVulkanDeviceCreateInfoKHR* xr_create_info_wrapper = createInfo->GetMetaStructPointer();
     assert(xr_create_info_wrapper);
@@ -834,7 +837,7 @@ void OpenXrReplayConsumerBase::Process_xrCreateVulkanDeviceKHR(
 
     if (!vulkanDevice->IsNull())
     {
-        vulkanDevice->SetHandleLength(1);
+        vulkanDevice->SetHandleLength(1, arena);
     }
     VkDevice* out_vulkanDevice = vulkanDevice->GetHandlePointer();
     assert(out_vulkanDevice);
@@ -908,11 +911,12 @@ void OpenXrReplayConsumerBase::Process_xrCreateDebugUtilsMessengerEXT(
     StructPointerDecoder<Decoded_XrDebugUtilsMessengerCreateInfoEXT>* createInfo,
     HandlePointerDecoder<XrDebugUtilsMessengerEXT>*                   messenger)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     XrInstance in_instance = MapHandle<OpenXrInstanceInfo>(instance, &CommonObjectInfoTable::GetXrInstanceInfo);
 
     if (!messenger->IsNull())
     {
-        messenger->SetHandleLength(1);
+        messenger->SetHandleLength(1, arena);
     }
     XrDebugUtilsMessengerEXT* out_messenger = messenger->GetHandlePointer();
 
@@ -952,13 +956,14 @@ void OpenXrReplayConsumerBase::Process_xrEnumerateEnvironmentBlendModes(
     PointerDecoder<uint32_t>*               environmentBlendModeCountOutput,
     PointerDecoder<XrEnvironmentBlendMode>* environmentBlendModes)
 {
+    util::MonotonicAllocator& arena         = DecodeAllocator::GetBlockArena();
     XrResult   replay_result = XR_SUCCESS;
     XrInstance in_instance   = MapHandle<OpenXrInstanceInfo>(instance, &CommonObjectInfoTable::GetXrInstanceInfo);
     XrSystemId in_systemId   = MapHandle<OpenXrSystemIdInfo>(systemId, &CommonObjectInfoTable::GetXrSystemIdInfo);
     uint32_t*  out_environmentBlendModeCountOutput =
         environmentBlendModeCountOutput->IsNull()
              ? nullptr
-             : environmentBlendModeCountOutput->AllocateOutputData(1, static_cast<uint32_t>(0));
+             : environmentBlendModeCountOutput->AllocateOutputData(1, static_cast<uint32_t>(0), arena);
     XrEnvironmentBlendMode* out_environmentBlendModes = nullptr;
     if (!environmentBlendModes->IsNull() && (returnValue == XR_SUCCESS || returnValue == XR_ERROR_SIZE_INSUFFICIENT))
     {
@@ -1050,12 +1055,13 @@ void OpenXrReplayConsumerBase::Process_xrEnumerateDisplayRefreshRatesFB(
     PointerDecoder<uint32_t>* displayRefreshRateCountOutput,
     PointerDecoder<float>*    displayRefreshRates)
 {
+    util::MonotonicAllocator& arena         = DecodeAllocator::GetBlockArena();
     XrResult  replay_result = XR_SUCCESS;
     XrSession in_session    = MapHandle<OpenXrSessionInfo>(session, &CommonObjectInfoTable::GetXrSessionInfo);
-    uint32_t* out_displayRefreshRateCountOutput =
+    uint32_t*                 out_displayRefreshRateCountOutput =
         displayRefreshRateCountOutput->IsNull()
-            ? nullptr
-            : displayRefreshRateCountOutput->AllocateOutputData(1, static_cast<uint32_t>(0));
+                            ? nullptr
+                            : displayRefreshRateCountOutput->AllocateOutputData(1, static_cast<uint32_t>(0), arena);
     float* out_displayRefreshRates = nullptr;
     if (!displayRefreshRates->IsNull() && (returnValue == XR_SUCCESS || returnValue == XR_ERROR_SIZE_INSUFFICIENT))
     {
@@ -1244,6 +1250,7 @@ void OpenXrReplayConsumerBase::Process_xrPollEvent(const ApiCallInfo&           
                                                    format::HandleId                                 instance,
                                                    StructPointerDecoder<Decoded_XrEventDataBuffer>* eventData)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     // These defines are for the event list tracking for events that have
     // occurred but not been handled.  We only want the list to grow so
     // large before we start purging unhandled events so we don't get an
@@ -1276,8 +1283,8 @@ void OpenXrReplayConsumerBase::Process_xrPollEvent(const ApiCallInfo&           
     }
 
     XrEventDataBuffer* out_eventData =
-        eventData->IsNull() ? nullptr : eventData->AllocateOutputData(1, { XR_TYPE_EVENT_DATA_BUFFER, nullptr });
-    InitializeOutputStructNext(eventData);
+        eventData->IsNull() ? nullptr : eventData->AllocateOutputData(1, { XR_TYPE_EVENT_DATA_BUFFER, nullptr }, arena);
+    InitializeOutputStructNext(eventData, arena);
 
     XrResult               replay_result;
     bool                   assert_on_difference = true;
@@ -1428,11 +1435,12 @@ void OpenXrReplayConsumerBase::Process_xrCreateSwapchain(
     StructPointerDecoder<Decoded_XrSwapchainCreateInfo>* createInfo,
     HandlePointerDecoder<XrSwapchain>*                   swapchain)
 {
+    util::MonotonicAllocator& arena      = DecodeAllocator::GetBlockArena();
     XrSession in_session = MapHandle<OpenXrSessionInfo>(session, &CommonObjectInfoTable::GetXrSessionInfo);
     const XrSwapchainCreateInfo* in_createInfo = createInfo->GetPointer();
     if (!swapchain->IsNull())
     {
-        swapchain->SetHandleLength(1);
+        swapchain->SetHandleLength(1, arena);
     }
     XrSwapchain* out_swapchain = swapchain->GetHandlePointer();
 
@@ -1551,9 +1559,10 @@ void OpenXrReplayConsumerBase::Process_xrEndFrame(const ApiCallInfo&            
                                                   format::HandleId                              session,
                                                   StructPointerDecoder<Decoded_XrFrameEndInfo>* frameEndInfo)
 {
+    util::MonotonicAllocator& arena      = DecodeAllocator::GetBlockArena();
     XrSession             in_session = MapHandle<OpenXrSessionInfo>(session, &CommonObjectInfoTable::GetXrSessionInfo);
     const XrFrameEndInfo* in_frameEndInfo = frameEndInfo->GetPointer();
-    MapStructHandles(frameEndInfo->GetMetaStructPointer(), GetObjectInfoTable());
+    MapStructHandles(frameEndInfo->GetMetaStructPointer(), GetObjectInfoTable(), arena);
 
     XrFrameEndInfo replay_frame_end_info = *in_frameEndInfo;
     SessionData&   session_data          = GetSessionData(session);
@@ -1616,13 +1625,14 @@ void OpenXrReplayConsumerBase::Process_xrLocateSpaces(const ApiCallInfo&        
                                                       StructPointerDecoder<Decoded_XrSpacesLocateInfo>* locateInfo,
                                                       StructPointerDecoder<Decoded_XrSpaceLocations>*   spaceLocations)
 {
+    util::MonotonicAllocator& arena      = DecodeAllocator::GetBlockArena();
     XrSession in_session = MapHandle<OpenXrSessionInfo>(session, &CommonObjectInfoTable::GetXrSessionInfo);
     const XrSpacesLocateInfo* in_locateInfo = locateInfo->GetPointer();
-    MapStructHandles(locateInfo->GetMetaStructPointer(), GetObjectInfoTable());
+    MapStructHandles(locateInfo->GetMetaStructPointer(), GetObjectInfoTable(), arena);
     XrSpaceLocations* out_spaceLocations =
         spaceLocations->IsNull() ? nullptr
-                                 : spaceLocations->AllocateOutputData(1, { XR_TYPE_SPACE_LOCATIONS, nullptr });
-    InitializeOutputStructNext(spaceLocations);
+                                 : spaceLocations->AllocateOutputData(1, { XR_TYPE_SPACE_LOCATIONS, nullptr }, arena);
+    InitializeOutputStructNext(spaceLocations, arena);
 
     // We have to create allocated space for the space location data to be written to, otherwise,
     // it will try to write  to a non-existent output location.
@@ -1636,7 +1646,7 @@ void OpenXrReplayConsumerBase::Process_xrLocateSpaces(const ApiCallInfo&        
         if (in_spaceLocations->locationCount > 0 && in_spaceLocations->locations != nullptr)
         {
             out_spaceLocations->locations =
-                meta_spaceLocations->locations->AllocateOutputData(out_spaceLocations->locationCount);
+                meta_spaceLocations->locations->AllocateOutputData(out_spaceLocations->locationCount, arena);
         }
     }
 
@@ -1653,13 +1663,15 @@ void OpenXrReplayConsumerBase::Process_xrLocateHandJointsEXT(
     StructPointerDecoder<Decoded_XrHandJointsLocateInfoEXT>* locateInfo,
     StructPointerDecoder<Decoded_XrHandJointLocationsEXT>*   locations)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     XrHandTrackerEXT in_handTracker =
         MapHandle<OpenXrHandTrackerEXTInfo>(handTracker, &CommonObjectInfoTable::GetXrHandTrackerEXTInfo);
     const XrHandJointsLocateInfoEXT* in_locateInfo = locateInfo->GetPointer();
-    MapStructHandles(locateInfo->GetMetaStructPointer(), GetObjectInfoTable());
+    MapStructHandles(locateInfo->GetMetaStructPointer(), GetObjectInfoTable(), arena);
     XrHandJointLocationsEXT* out_locations =
-        locations->IsNull() ? nullptr : locations->AllocateOutputData(1, { XR_TYPE_HAND_JOINT_LOCATIONS_EXT, nullptr });
-    InitializeOutputStructNext(locations);
+        locations->IsNull() ? nullptr
+                            : locations->AllocateOutputData(1, { XR_TYPE_HAND_JOINT_LOCATIONS_EXT, nullptr }, arena);
+    InitializeOutputStructNext(locations, arena);
 
     // We have to create allocated space for the joint data to be written to, otherwise,
     // it will try to write  to a non-existent output location.
@@ -1673,7 +1685,7 @@ void OpenXrReplayConsumerBase::Process_xrLocateHandJointsEXT(
         if (in_locations->jointCount > 0 && in_locations->jointLocations != nullptr)
         {
             out_locations->jointLocations =
-                meta_locations->jointLocations->AllocateOutputData(out_locations->jointCount);
+                meta_locations->jointLocations->AllocateOutputData(out_locations->jointCount, arena);
         }
     }
 
@@ -1689,11 +1701,12 @@ void OpenXrReplayConsumerBase::Process_xrGetHandMeshFB(const ApiCallInfo&       
                                                        format::HandleId                                    handTracker,
                                                        StructPointerDecoder<Decoded_XrHandTrackingMeshFB>* mesh)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     XrHandTrackerEXT in_handTracker =
         MapHandle<OpenXrHandTrackerEXTInfo>(handTracker, &CommonObjectInfoTable::GetXrHandTrackerEXTInfo);
     XrHandTrackingMeshFB* out_mesh =
-        mesh->IsNull() ? nullptr : mesh->AllocateOutputData(1, { XR_TYPE_HAND_TRACKING_MESH_FB, nullptr });
-    InitializeOutputStructNext(mesh);
+        mesh->IsNull() ? nullptr : mesh->AllocateOutputData(1, { XR_TYPE_HAND_TRACKING_MESH_FB, nullptr }, arena);
+    InitializeOutputStructNext(mesh, arena);
 
     // We have to create allocated space for the mesh data to be written to, otherwise,
     // it will try to write  to a non-existent output location.
@@ -1710,15 +1723,17 @@ void OpenXrReplayConsumerBase::Process_xrGetHandMeshFB(const ApiCallInfo&       
         {
             if (in_mesh->jointBindPoses != nullptr)
             {
-                out_mesh->jointBindPoses = meta_mesh->jointBindPoses->AllocateOutputData(out_mesh->jointCapacityInput);
+                out_mesh->jointBindPoses =
+                    meta_mesh->jointBindPoses->AllocateOutputData(out_mesh->jointCapacityInput, arena);
             }
             if (in_mesh->jointRadii != nullptr)
             {
-                out_mesh->jointRadii = meta_mesh->jointRadii.AllocateOutputData(out_mesh->jointCapacityInput);
+                out_mesh->jointRadii = meta_mesh->jointRadii.AllocateOutputData(out_mesh->jointCapacityInput, arena);
             }
             if (in_mesh->jointParents != nullptr)
             {
-                out_mesh->jointParents = meta_mesh->jointParents.AllocateOutputData(out_mesh->jointCapacityInput);
+                out_mesh->jointParents =
+                    meta_mesh->jointParents.AllocateOutputData(out_mesh->jointCapacityInput, arena);
             }
         }
 
@@ -1733,25 +1748,26 @@ void OpenXrReplayConsumerBase::Process_xrGetHandMeshFB(const ApiCallInfo&       
             if (in_mesh->vertexPositions != nullptr)
             {
                 out_mesh->vertexPositions =
-                    meta_mesh->vertexPositions->AllocateOutputData(out_mesh->vertexCapacityInput);
+                    meta_mesh->vertexPositions->AllocateOutputData(out_mesh->vertexCapacityInput, arena);
             }
             if (in_mesh->vertexNormals != nullptr)
             {
-                out_mesh->vertexNormals = meta_mesh->vertexNormals->AllocateOutputData(out_mesh->vertexCapacityInput);
+                out_mesh->vertexNormals =
+                    meta_mesh->vertexNormals->AllocateOutputData(out_mesh->vertexCapacityInput, arena);
             }
             if (in_mesh->vertexUVs != nullptr)
             {
-                out_mesh->vertexUVs = meta_mesh->vertexUVs->AllocateOutputData(out_mesh->vertexCapacityInput);
+                out_mesh->vertexUVs = meta_mesh->vertexUVs->AllocateOutputData(out_mesh->vertexCapacityInput, arena);
             }
             if (in_mesh->vertexBlendIndices != nullptr)
             {
                 out_mesh->vertexBlendIndices =
-                    meta_mesh->vertexBlendIndices->AllocateOutputData(out_mesh->vertexCapacityInput);
+                    meta_mesh->vertexBlendIndices->AllocateOutputData(out_mesh->vertexCapacityInput, arena);
             }
             if (in_mesh->vertexBlendWeights != nullptr)
             {
                 out_mesh->vertexBlendWeights =
-                    meta_mesh->vertexBlendWeights->AllocateOutputData(out_mesh->vertexCapacityInput);
+                    meta_mesh->vertexBlendWeights->AllocateOutputData(out_mesh->vertexCapacityInput, arena);
             }
         }
 
@@ -1759,7 +1775,7 @@ void OpenXrReplayConsumerBase::Process_xrGetHandMeshFB(const ApiCallInfo&       
         out_mesh->indices            = nullptr;
         if (in_mesh->indexCapacityInput > 0 && in_mesh->indices != nullptr)
         {
-            out_mesh->indices = meta_mesh->indices.AllocateOutputData(out_mesh->indexCapacityInput, 0);
+            out_mesh->indices = meta_mesh->indices.AllocateOutputData(out_mesh->indexCapacityInput, 0, arena);
         }
     }
 
@@ -1776,13 +1792,15 @@ void OpenXrReplayConsumerBase::Process_xrLocateBodyJointsFB(
     StructPointerDecoder<Decoded_XrBodyJointsLocateInfoFB>* locateInfo,
     StructPointerDecoder<Decoded_XrBodyJointLocationsFB>*   locations)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     XrBodyTrackerFB in_bodyTracker =
         MapHandle<OpenXrBodyTrackerFBInfo>(bodyTracker, &CommonObjectInfoTable::GetXrBodyTrackerFBInfo);
     const XrBodyJointsLocateInfoFB* in_locateInfo = locateInfo->GetPointer();
-    MapStructHandles(locateInfo->GetMetaStructPointer(), GetObjectInfoTable());
+    MapStructHandles(locateInfo->GetMetaStructPointer(), GetObjectInfoTable(), arena);
     XrBodyJointLocationsFB* out_locations =
-        locations->IsNull() ? nullptr : locations->AllocateOutputData(1, { XR_TYPE_BODY_JOINT_LOCATIONS_FB, nullptr });
-    InitializeOutputStructNext(locations);
+        locations->IsNull() ? nullptr
+                            : locations->AllocateOutputData(1, { XR_TYPE_BODY_JOINT_LOCATIONS_FB, nullptr }, arena);
+    InitializeOutputStructNext(locations, arena);
 
     // We have to create allocated space for the joint data to be written to, otherwise,
     // it will try to write  to a non-existent output location.
@@ -1796,7 +1814,7 @@ void OpenXrReplayConsumerBase::Process_xrLocateBodyJointsFB(
         if (in_locations->jointCount > 0 && in_locations->jointLocations != nullptr)
         {
             out_locations->jointLocations =
-                meta_locations->jointLocations->AllocateOutputData(out_locations->jointCount);
+                meta_locations->jointLocations->AllocateOutputData(out_locations->jointCount, arena);
         }
     }
 

@@ -26,6 +26,7 @@
 
 #include "generated/generated_openxr_type_util.h"
 #include "util/defines.h"
+#include "util/monotonic_allocator.h"
 
 #include <cassert>
 #include <memory>
@@ -52,7 +53,7 @@ class OpenXrNextNode
 
     virtual const void* GetMetaStructPointer() const = 0;
 
-    virtual size_t Decode(const uint8_t* buffer, size_t buffer_size) = 0;
+    virtual size_t Decode(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena) = 0;
 };
 
 // This functions as if it were a base class to all DecodedStruct_<SomeStruct>

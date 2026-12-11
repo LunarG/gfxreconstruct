@@ -113,7 +113,7 @@ class VulkanStructDecodersHeaderGenerator(
         body += '    VkBaseOutStructure* decoded_value{ nullptr };\n'
         body += '    PNextNode*          pNext{ nullptr };\n'
         body += '\n'
-        body += '    static Decoded_VkBaseOutStructure* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize = false)\n'
+        body += '    static Decoded_VkBaseOutStructure* AllocateAppropriate(const uint8_t* buffer, size_t buffer_size, size_t len, bool initialize, util::MonotonicAllocator& arena)\n'
         body += '    {\n'
         body += '        Decoded_VkBaseOutStructure* return_type = nullptr;\n'
         body += '\n'
@@ -127,11 +127,11 @@ class VulkanStructDecodersHeaderGenerator(
         body += '        {\n'
         body += '            default:\n'
         body += '                GFXRECON_LOG_WARNING_ONCE("Decoded_VkBaseOutStructure::AllocateAppropriate: unrecognized sType 0x%x", peek_structure_type);\n'
-        body += '                return_type = DecodeAllocator::Allocate<Decoded_VkBaseOutStructure>(len, initialize);\n'
+        body += '                return_type = arena.Allocate<Decoded_VkBaseOutStructure>(len, initialize);\n'
         body += '                break;\n'
         for child, struct_type in entries:
             body += '            case {}:\n'.format(struct_type)
-            body += '                return_type = reinterpret_cast<Decoded_VkBaseOutStructure*>(DecodeAllocator::Allocate<Decoded_{}>(len, initialize));\n'.format(
+            body += '                return_type = reinterpret_cast<Decoded_VkBaseOutStructure*>(arena.Allocate<Decoded_{}>(len, initialize));\n'.format(
                 child
             )
             body += '                break;\n'
@@ -139,7 +139,7 @@ class VulkanStructDecodersHeaderGenerator(
         body += '        return return_type;\n'
         body += '    }\n'
         body += '\n'
-        body += '    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_VkBaseOutStructure* dest)\n'
+        body += '    static size_t DecodeAppropriate(const uint8_t* buffer, size_t buffer_size, Decoded_VkBaseOutStructure* dest, util::MonotonicAllocator& arena)\n'
         body += '    {\n'
         body += '        size_t bytes_read = 0;\n'
         body += '\n'
@@ -153,7 +153,7 @@ class VulkanStructDecodersHeaderGenerator(
         body += '        {\n'
         body += '            default:\n'
         body += '                GFXRECON_LOG_WARNING_ONCE("Decoded_VkBaseOutStructure::DecodeAppropriate: unrecognized sType 0x%x", peek_structure_type);\n'
-        body += '                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest);\n'
+        body += '                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), dest, arena);\n'
         body += '                break;\n'
         for child, struct_type in entries:
             body += '            case {}:\n'.format(struct_type)
@@ -161,25 +161,25 @@ class VulkanStructDecodersHeaderGenerator(
             body += '                Decoded_{}* local_dest = reinterpret_cast<Decoded_{}*>(dest);\n'.format(
                 child, child
             )
-            body += '                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest);\n'
+            body += '                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), local_dest, arena);\n'
             body += '                break;\n'
             body += '            }\n'
         body += '        }\n'
         body += '        return bytes_read;\n'
         body += '    }\n'
         body += '\n'
-        body += '    VkBaseOutStructure* AllocateOutputData(size_t len)\n'
+        body += '    VkBaseOutStructure* AllocateOutputData(size_t len, util::MonotonicAllocator& arena)\n'
         body += '    {\n'
         body += '        assert(decoded_value != nullptr);\n'
         body += '\n'
         body += '        switch (decoded_value->sType)\n'
         body += '        {\n'
         body += '            default:\n'
-        body += '                return DecodeAllocator::Allocate<VkBaseOutStructure>(len);\n'
+        body += '                return arena.Allocate<VkBaseOutStructure>(len);\n'
         for child, struct_type in entries:
             body += '            case {}:\n'.format(struct_type)
             body += '            {\n'
-            body += '                auto* allocation = DecodeAllocator::Allocate<{}>(len);\n'.format(child)
+            body += '                auto* allocation = arena.Allocate<{}>(len);\n'.format(child)
             body += '                for (size_t i = 0; i < len; ++i)\n'
             body += '                {\n'
             body += '                    allocation[i] = {}{{ {}, nullptr }};\n'.format(child, struct_type)

@@ -301,13 +301,15 @@ void Dx12DecoderBase::DispatchInitDx12AccelerationStructureCommand(
     const std::vector<uint8_t>&                                           build_inputs,
     const uint8_t*                                                        build_inputs_data)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
+
     size_t bytes_read  = 0;
     size_t inputs_size = static_cast<size_t>(build_inputs.size());
 
     StructPointerDecoder<Decoded_D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS> inputs;
     if (inputs_size > 0)
     {
-        bytes_read += inputs.Decode((build_inputs.data() + bytes_read), (inputs_size - bytes_read));
+        bytes_read += inputs.Decode((build_inputs.data() + bytes_read), (inputs_size - bytes_read), arena);
     }
 
     for (auto consumer : consumers_)
@@ -635,6 +637,8 @@ size_t Dx12DecoderBase::Decode_ID3D12Resource_WriteToSubresource(format::HandleI
                                                                  const uint8_t*   parameter_buffer,
                                                                  size_t           buffer_size)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
+
     size_t bytes_read = 0;
 
     UINT                                    DstSubresource;
@@ -646,8 +650,8 @@ size_t Dx12DecoderBase::Decode_ID3D12Resource_WriteToSubresource(format::HandleI
 
     bytes_read +=
         ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &DstSubresource);
-    bytes_read += pDstBox.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pSrcData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pDstBox.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pSrcData.DecodeVoid((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     bytes_read +=
         ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &SrcRowPitch);

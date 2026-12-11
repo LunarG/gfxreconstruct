@@ -303,13 +303,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateInstance(
     StructPointerDecoder<Decoded_XrInstanceCreateInfo>* pCreateInfo,
     HandlePointerDecoder<XrInstance>*                   pInstance)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((pCreateInfo != nullptr) && (pInstance != nullptr));
 
     if (!pInstance->IsNull())
     {
-        pInstance->SetHandleLength(1);
+        pInstance->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = pCreateInfo->GetPointer();
@@ -352,13 +353,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateSession(
     StructPointerDecoder<Decoded_XrSessionCreateInfo>* createInfo,
     HandlePointerDecoder<XrSession>*                   session)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (session != nullptr));
 
     if (!session->IsNull())
     {
-        session->SetHandleLength(1);
+        session->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -399,13 +401,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateReferenceSpace(
     StructPointerDecoder<Decoded_XrReferenceSpaceCreateInfo>* createInfo,
     HandlePointerDecoder<XrSpace>*                            space)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (space != nullptr));
 
     if (!space->IsNull())
     {
-        space->SetHandleLength(1);
+        space->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -438,13 +441,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateActionSpace(
     StructPointerDecoder<Decoded_XrActionSpaceCreateInfo>* createInfo,
     HandlePointerDecoder<XrSpace>*                         space)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (space != nullptr));
 
     if (!space->IsNull())
     {
-        space->SetHandleLength(1);
+        space->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -488,13 +492,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateSwapchain(
     StructPointerDecoder<Decoded_XrSwapchainCreateInfo>* createInfo,
     HandlePointerDecoder<XrSwapchain>*                   swapchain)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (swapchain != nullptr));
 
     if (!swapchain->IsNull())
     {
-        swapchain->SetHandleLength(1);
+        swapchain->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -538,13 +543,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateActionSet(
     StructPointerDecoder<Decoded_XrActionSetCreateInfo>* createInfo,
     HandlePointerDecoder<XrActionSet>*                   actionSet)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (actionSet != nullptr));
 
     if (!actionSet->IsNull())
     {
-        actionSet->SetHandleLength(1);
+        actionSet->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -585,13 +591,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateAction(
     StructPointerDecoder<Decoded_XrActionCreateInfo>* createInfo,
     HandlePointerDecoder<XrAction>*                   action)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (action != nullptr));
 
     if (!action->IsNull())
     {
-        action->SetHandleLength(1);
+        action->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -634,13 +641,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateDebugUtilsMessengerEXT(
     StructPointerDecoder<Decoded_XrDebugUtilsMessengerCreateInfoEXT>* createInfo,
     HandlePointerDecoder<XrDebugUtilsMessengerEXT>*                   messenger)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (messenger != nullptr));
 
     if (!messenger->IsNull())
     {
-        messenger->SetHandleLength(1);
+        messenger->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -681,13 +689,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateSpatialAnchorSpaceMSFT(
     StructPointerDecoder<Decoded_XrSpatialAnchorSpaceCreateInfoMSFT>* createInfo,
     HandlePointerDecoder<XrSpace>*                                    space)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (space != nullptr));
 
     if (!space->IsNull())
     {
-        space->SetHandleLength(1);
+        space->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -721,13 +730,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateSpatialAnchorMSFT(
     StructPointerDecoder<Decoded_XrSpatialAnchorCreateInfoMSFT>* createInfo,
     HandlePointerDecoder<XrSpatialAnchorMSFT>*                   anchor)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (anchor != nullptr));
 
     if (!anchor->IsNull())
     {
-        anchor->SetHandleLength(1);
+        anchor->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -771,13 +781,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateSpatialGraphNodeSpaceMSFT(
     StructPointerDecoder<Decoded_XrSpatialGraphNodeSpaceCreateInfoMSFT>* createInfo,
     HandlePointerDecoder<XrSpace>*                                       space)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (space != nullptr));
 
     if (!space->IsNull())
     {
-        space->SetHandleLength(1);
+        space->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -811,13 +822,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateHandTrackerEXT(
     StructPointerDecoder<Decoded_XrHandTrackerCreateInfoEXT>* createInfo,
     HandlePointerDecoder<XrHandTrackerEXT>*                   handTracker)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (handTracker != nullptr));
 
     if (!handTracker->IsNull())
     {
-        handTracker->SetHandleLength(1);
+        handTracker->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -861,13 +873,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateHandMeshSpaceMSFT(
     StructPointerDecoder<Decoded_XrHandMeshSpaceCreateInfoMSFT>* createInfo,
     HandlePointerDecoder<XrSpace>*                               space)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (space != nullptr));
 
     if (!space->IsNull())
     {
-        space->SetHandleLength(1);
+        space->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -901,13 +914,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateSpatialAnchorFromPerception
     uint64_t                                   perceptionAnchor,
     HandlePointerDecoder<XrSpatialAnchorMSFT>* anchor)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert(anchor != nullptr);
 
     if (!anchor->IsNull())
     {
-        anchor->SetHandleLength(1);
+        anchor->SetHandleLength(1, arena);
     }
 
     auto replay_anchor = anchor->GetHandlePointer();
@@ -941,13 +955,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateBodyTrackerFB(
     StructPointerDecoder<Decoded_XrBodyTrackerCreateInfoFB>* createInfo,
     HandlePointerDecoder<XrBodyTrackerFB>*                   bodyTracker)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (bodyTracker != nullptr));
 
     if (!bodyTracker->IsNull())
     {
-        bodyTracker->SetHandleLength(1);
+        bodyTracker->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -991,13 +1006,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateSceneObserverMSFT(
     StructPointerDecoder<Decoded_XrSceneObserverCreateInfoMSFT>* createInfo,
     HandlePointerDecoder<XrSceneObserverMSFT>*                   sceneObserver)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (sceneObserver != nullptr));
 
     if (!sceneObserver->IsNull())
     {
-        sceneObserver->SetHandleLength(1);
+        sceneObserver->SetHandleLength(1, arena);
     }
 
     auto replay_create_info   = createInfo->GetPointer();
@@ -1041,13 +1057,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateSceneMSFT(
     StructPointerDecoder<Decoded_XrSceneCreateInfoMSFT>* createInfo,
     HandlePointerDecoder<XrSceneMSFT>*                   scene)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (scene != nullptr));
 
     if (!scene->IsNull())
     {
-        scene->SetHandleLength(1);
+        scene->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -1091,13 +1108,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateFacialTrackerHTC(
     StructPointerDecoder<Decoded_XrFacialTrackerCreateInfoHTC>* createInfo,
     HandlePointerDecoder<XrFacialTrackerHTC>*                   facialTracker)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (facialTracker != nullptr));
 
     if (!facialTracker->IsNull())
     {
-        facialTracker->SetHandleLength(1);
+        facialTracker->SetHandleLength(1, arena);
     }
 
     auto replay_create_info   = createInfo->GetPointer();
@@ -1141,13 +1159,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateFoveationProfileFB(
     StructPointerDecoder<Decoded_XrFoveationProfileCreateInfoFB>* createInfo,
     HandlePointerDecoder<XrFoveationProfileFB>*                   profile)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (profile != nullptr));
 
     if (!profile->IsNull())
     {
-        profile->SetHandleLength(1);
+        profile->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -1191,13 +1210,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateKeyboardSpaceFB(
     StructPointerDecoder<Decoded_XrKeyboardSpaceCreateInfoFB>* createInfo,
     HandlePointerDecoder<XrSpace>*                             keyboardSpace)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (keyboardSpace != nullptr));
 
     if (!keyboardSpace->IsNull())
     {
-        keyboardSpace->SetHandleLength(1);
+        keyboardSpace->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -1231,13 +1251,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreatePassthroughFB(
     StructPointerDecoder<Decoded_XrPassthroughCreateInfoFB>* createInfo,
     HandlePointerDecoder<XrPassthroughFB>*                   outPassthrough)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (outPassthrough != nullptr));
 
     if (!outPassthrough->IsNull())
     {
-        outPassthrough->SetHandleLength(1);
+        outPassthrough->SetHandleLength(1, arena);
     }
 
     auto replay_create_info    = createInfo->GetPointer();
@@ -1281,13 +1302,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreatePassthroughLayerFB(
     StructPointerDecoder<Decoded_XrPassthroughLayerCreateInfoFB>* createInfo,
     HandlePointerDecoder<XrPassthroughLayerFB>*                   outLayer)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (outLayer != nullptr));
 
     if (!outLayer->IsNull())
     {
-        outLayer->SetHandleLength(1);
+        outLayer->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -1331,13 +1353,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateGeometryInstanceFB(
     StructPointerDecoder<Decoded_XrGeometryInstanceCreateInfoFB>* createInfo,
     HandlePointerDecoder<XrGeometryInstanceFB>*                   outGeometryInstance)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (outGeometryInstance != nullptr));
 
     if (!outGeometryInstance->IsNull())
     {
-        outGeometryInstance->SetHandleLength(1);
+        outGeometryInstance->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -1381,13 +1404,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateMarkerSpaceVARJO(
     StructPointerDecoder<Decoded_XrMarkerSpaceCreateInfoVARJO>* createInfo,
     HandlePointerDecoder<XrSpace>*                              space)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (space != nullptr));
 
     if (!space->IsNull())
     {
-        space->SetHandleLength(1);
+        space->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -1421,13 +1445,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateSpaceFromCoordinateFrameUID
     StructPointerDecoder<Decoded_XrCoordinateSpaceCreateInfoML>* createInfo,
     HandlePointerDecoder<XrSpace>*                               space)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (space != nullptr));
 
     if (!space->IsNull())
     {
-        space->SetHandleLength(1);
+        space->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -1461,13 +1486,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateMarkerDetectorML(
     StructPointerDecoder<Decoded_XrMarkerDetectorCreateInfoML>* createInfo,
     HandlePointerDecoder<XrMarkerDetectorML>*                   markerDetector)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (markerDetector != nullptr));
 
     if (!markerDetector->IsNull())
     {
-        markerDetector->SetHandleLength(1);
+        markerDetector->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -1511,13 +1537,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateMarkerSpaceML(
     StructPointerDecoder<Decoded_XrMarkerSpaceCreateInfoML>* createInfo,
     HandlePointerDecoder<XrSpace>*                           space)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (space != nullptr));
 
     if (!space->IsNull())
     {
-        space->SetHandleLength(1);
+        space->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -1551,13 +1578,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateExportedLocalizationMapML(
     StructPointerDecoder<Decoded_XrUuid>*              mapUuid,
     HandlePointerDecoder<XrExportedLocalizationMapML>* map)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((mapUuid != nullptr) && (map != nullptr));
 
     if (!map->IsNull())
     {
-        map->SetHandleLength(1);
+        map->SetHandleLength(1, arena);
     }
 
     auto replay_mapuuid   = mapUuid->GetPointer();
@@ -1600,13 +1628,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateSpatialAnchorStoreConnectio
     format::HandleId                                          session,
     HandlePointerDecoder<XrSpatialAnchorStoreConnectionMSFT>* spatialAnchorStore)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert(spatialAnchorStore != nullptr);
 
     if (!spatialAnchorStore->IsNull())
     {
-        spatialAnchorStore->SetHandleLength(1);
+        spatialAnchorStore->SetHandleLength(1, arena);
     }
 
     auto replay_outhandle = spatialAnchorStore->GetHandlePointer();
@@ -1648,13 +1677,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateSpatialAnchorFromPersistedN
     StructPointerDecoder<Decoded_XrSpatialAnchorFromPersistedAnchorCreateInfoMSFT>* spatialAnchorCreateInfo,
     HandlePointerDecoder<XrSpatialAnchorMSFT>*                                      spatialAnchor)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((spatialAnchorCreateInfo != nullptr) && (spatialAnchor != nullptr));
 
     if (!spatialAnchor->IsNull())
     {
-        spatialAnchor->SetHandleLength(1);
+        spatialAnchor->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = spatialAnchorCreateInfo->GetPointer();
@@ -1689,13 +1719,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateFaceTrackerFB(
     StructPointerDecoder<Decoded_XrFaceTrackerCreateInfoFB>* createInfo,
     HandlePointerDecoder<XrFaceTrackerFB>*                   faceTracker)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (faceTracker != nullptr));
 
     if (!faceTracker->IsNull())
     {
-        faceTracker->SetHandleLength(1);
+        faceTracker->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -1739,13 +1770,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateEyeTrackerFB(
     StructPointerDecoder<Decoded_XrEyeTrackerCreateInfoFB>* createInfo,
     HandlePointerDecoder<XrEyeTrackerFB>*                   eyeTracker)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (eyeTracker != nullptr));
 
     if (!eyeTracker->IsNull())
     {
-        eyeTracker->SetHandleLength(1);
+        eyeTracker->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -1789,13 +1821,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateVirtualKeyboardMETA(
     StructPointerDecoder<Decoded_XrVirtualKeyboardCreateInfoMETA>* createInfo,
     HandlePointerDecoder<XrVirtualKeyboardMETA>*                   keyboard)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (keyboard != nullptr));
 
     if (!keyboard->IsNull())
     {
-        keyboard->SetHandleLength(1);
+        keyboard->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -1840,13 +1873,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateVirtualKeyboardSpaceMETA(
     StructPointerDecoder<Decoded_XrVirtualKeyboardSpaceCreateInfoMETA>* createInfo,
     HandlePointerDecoder<XrSpace>*                                      keyboardSpace)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (keyboardSpace != nullptr));
 
     if (!keyboardSpace->IsNull())
     {
-        keyboardSpace->SetHandleLength(1);
+        keyboardSpace->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -1883,13 +1917,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateSpaceUserFB(
     StructPointerDecoder<Decoded_XrSpaceUserCreateInfoFB>* info,
     HandlePointerDecoder<XrSpaceUserFB>*                   user)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((info != nullptr) && (user != nullptr));
 
     if (!user->IsNull())
     {
-        user->SetHandleLength(1);
+        user->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = info->GetPointer();
@@ -1933,13 +1968,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreatePassthroughColorLutMETA(
     StructPointerDecoder<Decoded_XrPassthroughColorLutCreateInfoMETA>* createInfo,
     HandlePointerDecoder<XrPassthroughColorLutMETA>*                   colorLut)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (colorLut != nullptr));
 
     if (!colorLut->IsNull())
     {
-        colorLut->SetHandleLength(1);
+        colorLut->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -1983,13 +2019,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateFaceTracker2FB(
     StructPointerDecoder<Decoded_XrFaceTrackerCreateInfo2FB>* createInfo,
     HandlePointerDecoder<XrFaceTracker2FB>*                   faceTracker)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (faceTracker != nullptr));
 
     if (!faceTracker->IsNull())
     {
-        faceTracker->SetHandleLength(1);
+        faceTracker->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -2033,13 +2070,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreatePassthroughHTC(
     StructPointerDecoder<Decoded_XrPassthroughCreateInfoHTC>* createInfo,
     HandlePointerDecoder<XrPassthroughHTC>*                   passthrough)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (passthrough != nullptr));
 
     if (!passthrough->IsNull())
     {
-        passthrough->SetHandleLength(1);
+        passthrough->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -2083,13 +2121,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreateSpatialAnchorHTC(
     StructPointerDecoder<Decoded_XrSpatialAnchorCreateInfoHTC>* createInfo,
     HandlePointerDecoder<XrSpace>*                              anchor)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (anchor != nullptr));
 
     if (!anchor->IsNull())
     {
-        anchor->SetHandleLength(1);
+        anchor->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();
@@ -2123,13 +2162,14 @@ void OpenXrResourceTrackingConsumer::Process_xrCreatePlaneDetectorEXT(
     StructPointerDecoder<Decoded_XrPlaneDetectorCreateInfoEXT>* createInfo,
     HandlePointerDecoder<XrPlaneDetectorEXT>*                   planeDetector)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     GFXRECON_UNREFERENCED_PARAMETER(returnValue);
 
     assert((createInfo != nullptr) && (planeDetector != nullptr));
 
     if (!planeDetector->IsNull())
     {
-        planeDetector->SetHandleLength(1);
+        planeDetector->SetHandleLength(1, arena);
     }
 
     auto replay_create_info = createInfo->GetPointer();

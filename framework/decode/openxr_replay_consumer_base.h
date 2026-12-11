@@ -47,7 +47,9 @@ GFXRECON_BEGIN_NAMESPACE(decode)
 class VulkanReplayConsumerBase;
 
 // Declaration of function defined in code gen derived class file
-void InitializeOutputStructNextImpl(const XrBaseInStructure* in_next, XrBaseOutStructure* output_struct);
+void InitializeOutputStructNextImpl(const XrBaseInStructure*  in_next,
+                                    XrBaseOutStructure*       output_struct,
+                                    util::MonotonicAllocator& arena);
 
 // Specialize Getters at namespace scope
 // TODO: This should be an addition to the standard access specializations in code generation
@@ -71,7 +73,7 @@ inline OpenXrSwapchainInfo* GetObjectInfo<OpenXrSwapchainInfo>(format::HandleId 
 }
 
 template <typename T>
-void InitializeOutputStructNext(StructPointerDecoder<T>* decoder)
+void InitializeOutputStructNext(StructPointerDecoder<T>* decoder, util::MonotonicAllocator& arena)
 {
     if (decoder->IsNull())
         return;
@@ -84,7 +86,7 @@ void InitializeOutputStructNext(StructPointerDecoder<T>* decoder)
         if (in_next == nullptr)
             continue;
         auto* output_struct = reinterpret_cast<XrBaseOutStructure*>(&output[i]);
-        InitializeOutputStructNextImpl(in_next, output_struct);
+        InitializeOutputStructNextImpl(in_next, output_struct, arena);
     }
 }
 
@@ -400,7 +402,8 @@ class OpenXrReplayConsumerBase : public OpenXrConsumer
     template <typename T>
     typename T::HandleType* MapHandles(HandlePointerDecoder<typename T::HandleType>* handles_pointer,
                                        size_t                                        handles_len,
-                                       const T* (CommonObjectInfoTable::*MapFunc)(format::HandleId) const) const
+                                       const T* (CommonObjectInfoTable::*MapFunc)(format::HandleId) const,
+                                       util::MonotonicAllocator& arena) const
     {
         // This parameter is only referenced by debug builds.
         GFXRECON_UNREFERENCED_PARAMETER(handles_len);
@@ -412,7 +415,7 @@ class OpenXrReplayConsumerBase : public OpenXrConsumer
             // The handle and ID array sizes are expected to be the same for mapping operations.
             assert(handles_len == handles_pointer->GetLength());
 
-            handles = handle_mapping::MapHandleArray(handles_pointer, object_info_table_, MapFunc);
+            handles = handle_mapping::MapHandleArray(handles_pointer, object_info_table_, MapFunc, arena);
         }
 
         return handles;

@@ -82,7 +82,7 @@ class KhronosStructHandleMappersBodyGenerator():
                             break
 
                 body = '\n'
-                body += 'void MapStructHandles(Decoded_{}* wrapper, const CommonObjectInfoTable& object_info_table)\n'.format(
+                body += 'void MapStructHandles(Decoded_{}* wrapper, const CommonObjectInfoTable& object_info_table, util::MonotonicAllocator& arena)\n'.format(
                     struct
                 )
                 body += '{\n'
@@ -114,7 +114,7 @@ class KhronosStructHandleMappersBodyGenerator():
 
                             body += f'            case {switch_type}:\n'
                             body += f'                MapStructHandles(reinterpret_cast<Decoded_{child}*>(wrapper),\n'
-                            body += f'                                 object_info_table);\n'
+                            body += f'                                 object_info_table, arena);\n'
                             body += '                // Return here because we processed the appropriate data in\n'
                             body += '                // the correct structure type\n'
                             body += '                return;\n'
@@ -136,7 +136,7 @@ class KhronosStructHandleMappersBodyGenerator():
         cast_type = 'const {}MetaStructHeader*'.format(self.get_api_prefix())
 
         lines = []
-        lines.append('void Map{func}StructHandles({node}Node* {var}, const CommonObjectInfoTable& object_info_table)'.format(
+        lines.append('void Map{func}StructHandles({node}Node* {var}, const CommonObjectInfoTable& object_info_table, util::MonotonicAllocator& arena)'.format(
                 func=self.get_extended_struct_func_prefix(),
                 node=self.get_extended_struct_node_prefix(),
                 var=next_var
@@ -162,7 +162,7 @@ class KhronosStructHandleMappersBodyGenerator():
                     file=self.outFile
                 )
                 write(
-                    '        MapStructHandles(reinterpret_cast<Decoded_{}*>(wrapper), object_info_table);'
+                    '        MapStructHandles(reinterpret_cast<Decoded_{}*>(wrapper), object_info_table, arena);'
                     .format(base_type),
                     file=self.outFile
                 )
@@ -241,7 +241,7 @@ class KhronosStructHandleMappersBodyGenerator():
                 func_id = self.get_extended_struct_func_prefix()
                 body += f'        if (wrapper->{member.name})\n'
                 body += '        {\n'
-                body += f'            Map{func_id}StructHandles(wrapper->{member.name}, object_info_table);\n'
+                body += f'            Map{func_id}StructHandles(wrapper->{member.name}, object_info_table, arena);\n'
                 body += '        }\n'
             elif map_func:
                 if member.is_array:
@@ -274,16 +274,16 @@ class KhronosStructHandleMappersBodyGenerator():
                     else:
                         unwrap_function = f'MapStructArrayHandles<Decoded_{member.base_type}>'
 
-                    body += '        {func}(wrapper->{name}->GetMetaStructPointer(), wrapper->{name}->GetLength(), object_info_table);\n'.format(
+                    body += '        {func}(wrapper->{name}->GetMetaStructPointer(), wrapper->{name}->GetLength(), object_info_table, arena);\n'.format(
                         func=unwrap_function,
                         name=member.name
                     )
                 elif member.is_pointer:
-                    body += '        MapStructArrayHandles<Decoded_{}>(wrapper->{}->GetMetaStructPointer(), 1, object_info_table);\n'.format(
+                    body += '        MapStructArrayHandles<Decoded_{}>(wrapper->{}->GetMetaStructPointer(), 1, object_info_table, arena);\n'.format(
                         member.base_type, member.name
                     )
                 else:
-                    body += '        MapStructHandles(wrapper->{}, object_info_table);\n'.format(
+                    body += '        MapStructHandles(wrapper->{}, object_info_table, arena);\n'.format(
                         member.name
                     )
             else:
@@ -298,13 +298,13 @@ class KhronosStructHandleMappersBodyGenerator():
                 # If it is an array or pointer, map with the utility function.
                 if (member.is_array or member.is_pointer):
                     if member.is_dynamic or member.is_pointer:
-                        body += '        value->{name} = handle_mapping::MapHandleArray<{type}>(&wrapper->{name}, object_info_table{});\n'.format(
+                        body += '        value->{name} = handle_mapping::MapHandleArray<{type}>(&wrapper->{name}, object_info_table{}, arena);\n'.format(
                             object_info_table_get,
                             type=type,
                             name=member.name
                         )
                     else:
-                        body += '        handle_mapping::MapHandleArray<{type}>(&wrapper->{name}, object_info_table{});\n'.format(
+                        body += '        handle_mapping::MapHandleArray<{type}>(&wrapper->{name}, object_info_table{}, arena);\n'.format(
                             object_info_table_get,
                             type=type,
                             name=member.name
@@ -458,7 +458,7 @@ class KhronosStructHandleMappersBodyGenerator():
                 needs_value_ptr = True
                 break
 
-        body = 'void SetStructHandleLengths(Decoded_{name}* wrapper)\n'.format(
+        body = 'void SetStructHandleLengths(Decoded_{name}* wrapper, util::MonotonicAllocator& arena)\n'.format(
             name=name
         )
         body += '{\n'
@@ -479,31 +479,31 @@ class KhronosStructHandleMappersBodyGenerator():
                 func_id = self.get_extended_struct_func_prefix()
                 body += f'        if (wrapper->{member.name})\n'
                 body += '        {\n'
-                body += f'            Set{func_id}StructHandleLengths(wrapper->{member.prefixed_name}{member.op}GetPointer(), wrapper->{member.prefixed_name}{member.op}GetMetaStructPointer());\n'
+                body += f'            Set{func_id}StructHandleLengths(wrapper->{member.prefixed_name}{member.op}GetPointer(), wrapper->{member.prefixed_name}{member.op}GetMetaStructPointer(), arena);\n'
                 body += '        }\n'
             elif self.is_struct(member.base_type):
                 # This is a struct that includes handles.
                 if member.is_array:
-                    body += '        SetStructArrayHandleLengths<Decoded_{}>(wrapper->{name}{op}GetMetaStructPointer(), wrapper->{name}{op}GetLength());\n'.format(
+                    body += '        SetStructArrayHandleLengths<Decoded_{}>(wrapper->{name}{op}GetMetaStructPointer(), wrapper->{name}{op}GetLength(), arena);\n'.format(
                         member.base_type, name=member.prefixed_name, op=member.op
                     )
                 elif member.is_pointer:
-                    body += '        SetStructArrayHandleLengths<Decoded_{}>(wrapper->{name}{op}GetMetaStructPointer(), 1);\n'.format(
+                    body += '        SetStructArrayHandleLengths<Decoded_{}>(wrapper->{name}{op}GetMetaStructPointer(), 1, arena);\n'.format(
                         member.base_type, name=member.prefixed_name, op=member.op
                     )
                 else:
-                    body += '        SetStructHandleLengths(wrapper->{name});\n'.format(
+                    body += '        SetStructHandleLengths(wrapper->{name}, arena);\n'.format(
                         name=member.prefixed_name
                     )
             else:
                 # If it is an array or pointer, add with the utility function.
                 if (member.is_array or member.is_pointer):
                     if member.is_array:
-                        body += '        wrapper->{name}.SetHandleLength(wrapper->{name}.GetLength());\n'.format(
+                        body += '        wrapper->{name}.SetHandleLength(wrapper->{name}.GetLength(), arena);\n'.format(
                             name=member.name
                         )
                     else:
-                        body += '        wrapper->{}.SetHandleLength(1);\n'.format(
+                        body += '        wrapper->{}.SetHandleLength(1, arena);\n'.format(
                             member.name
                         )
 

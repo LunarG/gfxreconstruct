@@ -33,19 +33,29 @@ void MapStructHandles(VkDescriptorType               type,
                       Decoded_VkDescriptorImageInfo* wrapper,
                       const CommonObjectInfoTable&   object_info_table);
 
-void MapStructHandles(Decoded_VkWriteDescriptorSet* wrapper, const CommonObjectInfoTable& object_info_table);
+void MapStructHandles(Decoded_VkWriteDescriptorSet* wrapper,
+                      const CommonObjectInfoTable&  object_info_table,
+                      util::MonotonicAllocator&     arena);
 
 void MapStructHandles(Decoded_VkAccelerationStructureGeometryKHR* wrapper,
-                      const CommonObjectInfoTable&                object_info_table);
+                      const CommonObjectInfoTable&                object_info_table,
+                      util::MonotonicAllocator&                   arena);
 
 void MapStructHandles(Decoded_VkAccelerationStructureBuildGeometryInfoKHR* wrapper,
-                      const CommonObjectInfoTable&                         object_info_table);
+                      const CommonObjectInfoTable&                         object_info_table,
+                      util::MonotonicAllocator&                            arena);
 
-void MapStructHandles(Decoded_VkCopyMemoryToImageInfo* wrapper, const CommonObjectInfoTable& object_info_table);
+void MapStructHandles(Decoded_VkCopyMemoryToImageInfo* wrapper,
+                      const CommonObjectInfoTable&     object_info_table,
+                      util::MonotonicAllocator&        arena);
 
-void MapStructHandles(Decoded_VkCopyImageToMemoryInfo* wrapper, const CommonObjectInfoTable& object_info_table);
+void MapStructHandles(Decoded_VkCopyImageToMemoryInfo* wrapper,
+                      const CommonObjectInfoTable&     object_info_table,
+                      util::MonotonicAllocator&        arena);
 
-void MapStructHandles(Decoded_VkDescriptorGetInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table);
+void MapStructHandles(Decoded_VkDescriptorGetInfoEXT* wrapper,
+                      const CommonObjectInfoTable&    object_info_table,
+                      util::MonotonicAllocator&       arena);
 
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)
