@@ -1045,10 +1045,6 @@ size_t vulkan_struct_deep_copy_stype(const void* pNext, uint8_t* out_data)
             offset += vulkan_struct_deep_copy(
                 reinterpret_cast<const VkPushDescriptorSetInfo*>(pNext), 1, out_ptr);
             break;
-        case VK_STRUCTURE_TYPE_PUSH_DESCRIPTOR_SET_WITH_TEMPLATE_INFO:
-            offset += vulkan_struct_deep_copy(
-                reinterpret_cast<const VkPushDescriptorSetWithTemplateInfo*>(pNext), 1, out_ptr);
-            break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_PROTECTED_ACCESS_FEATURES:
             offset += vulkan_struct_deep_copy(
                 reinterpret_cast<const VkPhysicalDevicePipelineProtectedAccessFeatures*>(pNext), 1, out_ptr);

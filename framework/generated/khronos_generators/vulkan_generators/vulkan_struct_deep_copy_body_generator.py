@@ -276,27 +276,37 @@ class VulkanStructDeepCopyBodyGenerator(VulkanBaseGenerator):
         # Map of typename to VkStructureType for each struct that is not an alias and has a VkStructureType associated
         self.struct_type_enums = dict()
 
+        # Structures checkType rejects: no vulkan_struct_deep_copy specialization is generated
+        self.excluded_structs = [
+            'VkBaseInStructure',
+            'VkBaseOutStructure',
+            'VkXlibSurfaceCreateInfoKHR',
+            'VkXcbSurfaceCreateInfoKHR',
+            'VkWaylandSurfaceCreateInfoKHR',
+            'VkAndroidSurfaceCreateInfoKHR',
+            'VkImportAndroidHardwareBufferInfoANDROID',
+            'VkMetalSurfaceCreateInfoEXT',
+            'VkDirectFBSurfaceCreateInfoEXT',
+            'VkScreenSurfaceCreateInfoQNX',
+            'VkPushDescriptorSetWithTemplateInfo'
+        ]
+
     def beginFile(self, gen_opts):
         """Method override."""
         VulkanBaseGenerator.beginFile(self, gen_opts)
         write(preamble, file=self.outFile)
         self.newline()
 
+    def endFile(self):
+        """Method override."""
+        # Consistency check: a registry update (a promotion or rename) can make a listed name an alias, which matches nothing
+        self.reject_struct_aliases(self.excluded_structs)
+
+        # Finish processing in superclass
+        VulkanBaseGenerator.endFile(self)
+
     def checkType(self, typeinfo, typename):
-        if typename in ['VkBaseInStructure',
-                        'VkBaseOutStructure',
-                        'VkXlibSurfaceCreateInfoKHR',
-                        'VkXcbSurfaceCreateInfoKHR',
-                        'VkWaylandSurfaceCreateInfoKHR',
-                        'VkAndroidSurfaceCreateInfoKHR',
-                        'VkImportAndroidHardwareBufferInfoANDROID',
-                        'VkMetalSurfaceCreateInfoEXT',
-                        'VkDirectFBSurfaceCreateInfoEXT',
-                        'VkScreenSurfaceCreateInfoQNX',
-                        'VkPushDescriptorSetWithTemplateInfoKHR'
-                        ]:
-            return False
-        return True
+        return typename not in self.excluded_structs
 
     def getPointerCountExpression(self, typename, pointer_value):
         if typename == "VkPipelineMultisampleStateCreateInfo" and pointer_value.name == "pSampleMask":
