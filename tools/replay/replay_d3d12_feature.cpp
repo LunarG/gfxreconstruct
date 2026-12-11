@@ -1,6 +1,6 @@
 /*
 ** Copyright (c) 2020-2026 LunarG, Inc.
-** Copyright (c) 2022-2024 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -35,6 +35,7 @@
 #include "util/feature_module_registry.h"
 #include "util/logging.h"
 #include "util/options.h"
+#include "util/platform.h"
 #include "util/strings.h"
 
 #include <string>
@@ -66,6 +67,7 @@ const char kBatchingMemoryUsageArgument[]      = "--batching-memory-usage";
 const char kBatchingHeapSizeArgument[]         = "--batching-heap-size";
 const char kDumpResourcesModifiableStateOnly[] = "--dump-resources-modifiable-state-only";
 const char kDumpResourcesBeforeDrawOption[]    = "--dump-resources-before-draw";
+const char kRvTranslationArgument[]            = "--rv-translation";
 
 // Only this Feature reads the two --dump-resources names above. The replay tool keeps them in
 // its shared option list, next to --dump-resources and --dump-resources-dir. Each platform
@@ -189,6 +191,13 @@ static gfxrecon::decode::DxReplayOptions GetDxReplayOptions(const gfxrecon::util
                                  gfxrecon::decode::kDefaultBatchingHeapSize);
         }
     }
+
+    // CheckFeatureOptionValues warns about any other value.
+    const std::string& rv_translation = arg_parser.GetArgumentValue(kRvTranslationArgument);
+    if (gfxrecon::util::platform::StringCompareNoCase(rv_translation.c_str(), "gpu") == 0)
+    {
+        replay_options.rv_translation = gfxrecon::decode::RvTranslation::kGpu;
+    }
     return replay_options;
 }
 
@@ -234,6 +243,18 @@ std::vector<util::FeatureOptionDesc> ReplayD3d12Feature::GetOptionDescs() const
                  "memory and the value of --batching-memory-usage." },
                true,
                kBatchingHeapSizeArgument },
+             { "<mode>",
+               { "Where replay translates the GPU virtual addresses, descriptor handles and",
+                 "shader identifiers that DXR and ExecuteIndirect read from application",
+                 "memory. cpu (default): read back and patch the application's buffers",
+                 "around each submission. gpu: translate into replay-owned copies with a",
+                 "compute pass before each consumer, which also covers values that the",
+                 "GPU wrote. gpu ignores the data that gfxrecon-optimize --dxr adds. It",
+                 "needs a replay tool built with dxc.exe available and is not supported",
+                 "with --dump-resources." },
+               true,
+               kRvTranslationArgument,
+               { "cpu", "gpu" } },
              // The entries below have no description, so they stay out of the usage text. They keep
              // the same undocumented behavior that the shared option strings gave them.
              { "", {}, false, AliasNames(kDiscardCachedPsosShortOption, kDiscardCachedPsosLongOption) },

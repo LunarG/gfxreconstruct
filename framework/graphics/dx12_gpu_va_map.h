@@ -1,7 +1,7 @@
 
 /*
-** Copyright (c) 2021 LunarG, Inc.
-** Copyright (c) 2023 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2021-2026 LunarG, Inc.
+** Copyright (c) 2023-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -29,11 +29,20 @@
 #include "util/defines.h"
 
 #include <map>
+#include <vector>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(graphics)
 
 typedef bool (*ResourceMatchFunctionPtr)(format::HandleId id);
+
+// One registered capture VA range and where it lives at replay.
+struct GpuVaRange
+{
+    uint64_t old_start;
+    uint64_t old_end;
+    uint64_t new_start;
+};
 
 class Dx12GpuVaMap
 {
@@ -41,6 +50,12 @@ class Dx12GpuVaMap
     void Add(format::HandleId resource_id, uint64_t old_start_address, uint64_t old_size, uint64_t new_start_address);
 
     void Remove(format::HandleId resource_id, uint64_t old_start_address);
+
+    // Every registered range, ascending by capture start; aliased resources repeat a start.
+    void GetRanges(std::vector<GpuVaRange>& ranges) const;
+
+    // Bumped by Add and Remove: a snapshot of the ranges is current while this is unchanged.
+    uint64_t Version() const { return version_; }
 
     uint64_t Map(uint64_t                 old_address,
                  format::HandleId*        resource_id             = nullptr,
@@ -68,6 +83,7 @@ class Dx12GpuVaMap
 
   private:
     GpuVaMap gpu_va_map_;
+    uint64_t version_{ 0 };
 };
 
 GFXRECON_END_NAMESPACE(graphics)

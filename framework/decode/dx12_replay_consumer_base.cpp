@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2021-2023 LunarG, Inc.
+** Copyright (c) 2021-2026 LunarG, Inc.
 ** Copyright (c) 2021-2026 Advanced Micro Devices, Inc. All rights reserved.
 ** Copyright (c) 2023-2025 Qualcomm Technologies, Inc. and/or its subsidiaries.
 **
@@ -38,6 +38,7 @@
 
 #include <dxgidebug.h>
 
+#include <algorithm>
 #include <cassert>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
@@ -169,8 +170,42 @@ Dx12ReplayConsumerBase::Dx12ReplayConsumerBase(std::shared_ptr<application::Appl
     DetectAdapters();
 
     auto get_object_func = std::bind(&Dx12ReplayConsumerBase::GetObjectInfo, this, std::placeholders::_1);
-    resource_value_mapper_ =
-        std::make_unique<Dx12ResourceValueMapper>(get_object_func, shader_id_map_, gpu_va_map_, descriptor_map_);
+    if (options_.rv_translation == RvTranslation::kGpu)
+    {
+        if (options_.enable_dump_resources)
+        {
+            // Dump resources re-records the target command lists, which the GPU translator's passes are not part of.
+            GFXRECON_LOG_FATAL("--rv-translation gpu is not supported with --dump-resources. Replay cannot continue.");
+        }
+        else if (!Dx12GpuResourceValueTranslator::IsAvailable())
+        {
+            GFXRECON_LOG_FATAL("--rv-translation gpu needs the translator shaders, which this build of replay does not "
+                               "carry (dxc.exe was not found when it was built). Replay cannot continue.");
+        }
+        else
+        {
+            gpu_rv_translation_ = true;
+        }
+    }
+    if (gpu_rv_translation_)
+    {
+        GFXRECON_LOG_INFO("Resource values are translated on the GPU before each consumer (--rv-translation gpu).");
+        rv_translator_ = std::make_unique<Dx12GpuResourceValueTranslator>(
+            get_object_func,
+            gpu_va_map_,
+            shader_id_map_,
+            descriptor_map_,
+            options_,
+            [this]() { return GetCurrentBlockIndex(); },
+            [this]() { return frame_end_marker_count_; });
+    }
+    else
+    {
+        auto cpu_rv_translator = std::make_unique<Dx12CpuResourceValueTranslator>(
+            get_object_func, shader_id_map_, gpu_va_map_, descriptor_map_);
+        cpu_rv_translator_ = cpu_rv_translator.get();
+        rv_translator_     = std::move(cpu_rv_translator);
+    }
 }
 
 #ifdef GFXRECON_AGS_SUPPORT
@@ -351,9 +386,9 @@ void Dx12ReplayConsumerBase::ProcessFillMemoryCommand(uint64_t       memory_id,
 
         ApplyFillMemoryResourceValueCommand(offset, size, data, static_cast<uint8_t*>(entry->second.data_pointer));
 
-        if (resource_value_mapper_ != nullptr)
+        if (rv_translator_ != nullptr)
         {
-            resource_value_mapper_->PostProcessFillMemoryCommand(entry->second.resource_id, offset, size, data);
+            rv_translator_->PostProcessFillMemoryCommand(entry->second.resource_id, offset, size, data);
         }
     }
     else
@@ -369,6 +404,17 @@ void Dx12ReplayConsumerBase::ProcessFillMemoryResourceValueCommand(
     // FillMemoryResourceValueCommands should always be followed by a FillMemoryCommand, and the FillMemoryCommand
     // should use and clear fill_memory_resource_value_info_.
     GFXRECON_ASSERT(fill_memory_resource_value_info_.expected_block_index == 0);
+
+    opt_fillmem_ = true;
+
+    // The GPU translator reads capture values where they are consumed; replay values written here would be
+    // translated a second time.
+    if (gpu_rv_translation_)
+    {
+        GFXRECON_LOG_INFO_ONCE("This capture was optimized for DXR and ExecuteIndirect replay. --rv-translation gpu "
+                               "ignores the optimization data.");
+        return;
+    }
 
     // The next block should be the FillMemoryCommand the resource data is associated with.
     fill_memory_resource_value_info_.expected_block_index = GetCurrentBlockIndex() + 1;
@@ -392,10 +438,11 @@ void Dx12ReplayConsumerBase::ProcessFillMemoryResourceValueCommand(
                                offsets_bytes);
 
     // If a FillMemoryResourceValueCommand is encountered, the file has been optimized for DXR and the
-    // resource_value_mapper_ is not needed.
-    if (resource_value_mapper_ != nullptr)
+    // rv_translator_ is not needed.
+    if (rv_translator_ != nullptr)
     {
-        resource_value_mapper_ = nullptr;
+        rv_translator_     = nullptr;
+        cpu_rv_translator_ = nullptr;
         if (resource_value_count > 0)
         {
             GFXRECON_LOG_DEBUG("Found data to enable optimized playback of DXR and/or ExecuteIndirect commands.");
@@ -406,8 +453,6 @@ void Dx12ReplayConsumerBase::ProcessFillMemoryResourceValueCommand(
                                "commands that require additional replay processing.");
         }
     }
-
-    opt_fillmem_ = true;
 }
 
 void Dx12ReplayConsumerBase::ProcessCreateHeapAllocationCommand(uint64_t allocation_id, uint64_t allocation_size)
@@ -726,9 +771,9 @@ void Dx12ReplayConsumerBase::ProcessInitSubresourceCommand(const format::InitSub
         SetResourceInitInfoState(find_resource_info->second, command_header, data);
     }
 
-    if ((resource_value_mapper_ != nullptr) && (resource_init_info.resource != nullptr))
+    if ((rv_translator_ != nullptr) && (resource_init_info.resource != nullptr))
     {
-        resource_value_mapper_->PostProcessInitSubresourceCommand(resource_init_info.resource, command_header, data);
+        rv_translator_->PostProcessInitSubresourceCommand(resource_init_info.resource, command_header, data);
     }
 }
 
@@ -2336,14 +2381,14 @@ Dx12ReplayConsumerBase::OverrideGetGPUDescriptorHandleForHeapStart(
                                                  heap_info->capture_increments,
                                                  heap_info->replay_increments);
 
-            if (resource_value_mapper_ != nullptr)
+            if (rv_translator_ != nullptr)
             {
-                resource_value_mapper_->AddGpuDescriptorHeap(*original_result.decoded_value,
-                                                             replay_result,
-                                                             heap_info->descriptor_type,
-                                                             heap_info->descriptor_count,
-                                                             heap_info->capture_increments,
-                                                             heap_info->replay_increments);
+                rv_translator_->AddGpuDescriptorHeap(*original_result.decoded_value,
+                                                     replay_result,
+                                                     heap_info->descriptor_type,
+                                                     heap_info->descriptor_count,
+                                                     heap_info->capture_increments,
+                                                     heap_info->replay_increments);
             }
 
             heap_info->replay_gpu_addr_begin = replay_result.ptr;
@@ -2383,9 +2428,9 @@ Dx12ReplayConsumerBase::OverrideGetGpuVirtualAddress(DxObjectInfo*             r
 
             gpu_va_map_.Add(replay_object_info->capture_id, original_result, desc.Width, replay_result);
 
-            if (resource_value_mapper_ != nullptr)
+            if (rv_translator_ != nullptr)
             {
-                resource_value_mapper_->AddResourceGpuVa(
+                rv_translator_->AddResourceGpuVa(
                     replay_object_info->capture_id, replay_result, desc.Width, original_result);
             }
         }
@@ -2831,21 +2876,21 @@ void Dx12ReplayConsumerBase::OverrideExecuteCommandLists(DxObjectInfo*          
     auto replay_object = static_cast<ID3D12CommandQueue*>(replay_object_info->object);
 
     bool needs_mapping = false;
-    if (resource_value_mapper_ != nullptr)
+    if (rv_translator_ != nullptr)
     {
-        resource_value_mapper_->PreProcessExecuteCommandLists(
+        rv_translator_->PreProcessExecuteCommandLists(
             replay_object_info, num_command_lists, command_lists, needs_mapping);
     }
 
     // Add a command queue signal and CPU wait after command list execution.
     bool do_sync_after_execute = options_.sync_queue_submissions && !command_lists->IsNull() && !needs_mapping;
 
-    // TODO: Determine why a sync is required after executing commands lists that contain DispatchRays or
-    // BuildRayTracingAccelerationStructures.
-    // Check if the command list requires sync after mapping.
+    // Command lists with DXR or ExecuteIndirect commands require a sync after execution: in a DXR optimized file a
+    // later FillMemoryCommand can rewrite translated values that a submitted command list has yet to read.
     // If resource value mapping is needed, it will sync after command lists execution, so we don't need to add an
     // extra sync here.
-    if (!needs_mapping)
+    // The GPU translator never writes replay values to application memory, so no sync is added.
+    if (!needs_mapping && !gpu_rv_translation_)
     {
         for (UINT i = 0; (i < num_command_lists) && !do_sync_after_execute; ++i)
         {
@@ -2871,9 +2916,9 @@ void Dx12ReplayConsumerBase::OverrideExecuteCommandLists(DxObjectInfo*          
         replay_object->ExecuteCommandLists(num_command_lists, command_lists->GetHandlePointer());
     }
 
-    if (resource_value_mapper_ != nullptr)
+    if (rv_translator_ != nullptr)
     {
-        resource_value_mapper_->PostProcessExecuteCommandLists(
+        rv_translator_->PostProcessExecuteCommandLists(
             replay_object_info, num_command_lists, command_lists, needs_mapping);
     }
 
@@ -3513,6 +3558,10 @@ void Dx12ReplayConsumerBase::DestroyObjectExtraInfo(DxObjectInfo* info, bool rel
     if (info->extra_info != nullptr)
     {
         auto extra_info = info->extra_info.get();
+        if ((extra_info->extra_info_type == DxObjectInfoType::kID3D12CommandListInfo) && (rv_translator_ != nullptr))
+        {
+            rv_translator_->RemoveCommandList(info);
+        }
         if (extra_info->extra_info_type == DxObjectInfoType::kID3D12ResourceInfo)
         {
             auto resource_info = static_cast<D3D12ResourceInfo*>(extra_info);
@@ -3523,9 +3572,9 @@ void Dx12ReplayConsumerBase::DestroyObjectExtraInfo(DxObjectInfo* info, bool rel
 
                 gpu_va_map_.Remove(info->capture_id, resource_info->capture_address_);
 
-                if (resource_value_mapper_ != nullptr)
+                if (rv_translator_ != nullptr)
                 {
-                    resource_value_mapper_->RemoveResourceGpuVa(
+                    rv_translator_->RemoveResourceGpuVa(
                         info->capture_id, resource_info->replay_address_, resource_info->capture_address_);
                 }
             }
@@ -3557,9 +3606,9 @@ void Dx12ReplayConsumerBase::DestroyObjectExtraInfo(DxObjectInfo* info, bool rel
             auto heap_info = static_cast<D3D12DescriptorHeapInfo*>(extra_info);
             descriptor_map_.RemoveGpuDescriptorHeap(heap_info->capture_gpu_addr_begin);
 
-            if (resource_value_mapper_ != nullptr)
+            if (rv_translator_ != nullptr)
             {
-                resource_value_mapper_->RemoveGpuDescriptorHeap(heap_info->capture_gpu_addr_begin);
+                rv_translator_->RemoveGpuDescriptorHeap(heap_info->capture_gpu_addr_begin);
             }
         }
         else if (extra_info->extra_info_type == DxObjectInfoType::kID3D12HeapInfo)
@@ -4274,6 +4323,10 @@ HRESULT Dx12ReplayConsumerBase::OverrideCreateCommandList(DxObjectInfo*         
     {
         auto cmd_list_info              = std::make_unique<D3D12CommandListInfo>();
         cmd_list_info->create_list_type = type;
+        if (gpu_rv_translation_)
+        {
+            cmd_list_info->gpu_rv.pipeline_state = initial_state;
+        }
         SetExtraInfo(command_list_decoder, std::move(cmd_list_info));
     }
     return replay_result;
@@ -4332,9 +4385,14 @@ HRESULT Dx12ReplayConsumerBase::OverrideCommandListReset(DxObjectInfo* command_l
     command_list_extra_info->requires_sync_after_execute = false;
     command_list_extra_info->pending_resource_states.clear();
 
-    if (resource_value_mapper_ != nullptr)
+    if (rv_translator_ != nullptr)
     {
-        resource_value_mapper_->PostProcessCommandListReset(command_list_object_info);
+        rv_translator_->PostProcessCommandListReset(command_list_object_info);
+    }
+    if (gpu_rv_translation_)
+    {
+        ResetGpuRvBindings(command_list_extra_info->gpu_rv, initial_state);
+        command_list_extra_info->gpu_rv.enhanced_barriers = false;
     }
 
     return replay_result;
@@ -4360,9 +4418,9 @@ void Dx12ReplayConsumerBase::OverrideCopyResource(DxObjectInfo* command_list_obj
         }
     }
 
-    if (resource_value_mapper_ != nullptr)
+    if (rv_translator_ != nullptr)
     {
-        resource_value_mapper_->PostProcessCopyResource(
+        rv_translator_->PostProcessCopyResource(
             command_list_object_info, dst_resource_object_info, src_resource_object_info);
     }
 }
@@ -4392,14 +4450,14 @@ void Dx12ReplayConsumerBase::OverrideCopyBufferRegion(DxObjectInfo* command_list
         }
     }
 
-    if (resource_value_mapper_ != nullptr)
+    if (rv_translator_ != nullptr)
     {
-        resource_value_mapper_->PostProcessCopyBufferRegion(command_list_object_info,
-                                                            dst_buffer_object_info,
-                                                            dst_offset,
-                                                            src_buffer_object_info,
-                                                            src_offset,
-                                                            num_bytes);
+        rv_translator_->PostProcessCopyBufferRegion(command_list_object_info,
+                                                    dst_buffer_object_info,
+                                                    dst_offset,
+                                                    src_buffer_object_info,
+                                                    src_offset,
+                                                    num_bytes);
     }
 }
 
@@ -4430,9 +4488,9 @@ Dx12ReplayConsumerBase::OverrideCreateCommandSignature(
     {
         SetExtraInfo(command_signature_decoder, std::make_unique<D3D12CommandSignatureInfo>());
 
-        if (resource_value_mapper_ != nullptr)
+        if (rv_translator_ != nullptr)
         {
-            resource_value_mapper_->PostProcessCreateCommandSignature(command_signature_decoder, desc);
+            rv_translator_->PostProcessCreateCommandSignature(command_signature_decoder, desc);
         }
     }
 
@@ -4457,10 +4515,26 @@ void Dx12ReplayConsumerBase::OverrideExecuteIndirect(DxObjectInfo* command_list_
         count_buffer = static_cast<ID3D12Resource*>(count_buffer_object_info->object);
     }
 
+    // The translator may name a replacement argument buffer.
+    ID3D12Resource* replay_argument_buffer        = argument_buffer;
+    UINT64          replay_argument_buffer_offset = argument_buffer_offset;
+    if (rv_translator_ != nullptr)
+    {
+        rv_translator_->PreProcessExecuteIndirect(command_list_object_info,
+                                                  command_signature_object_info,
+                                                  max_command_count,
+                                                  argument_buffer_object_info,
+                                                  argument_buffer_offset,
+                                                  count_buffer_object_info,
+                                                  count_buffer_offset,
+                                                  &replay_argument_buffer,
+                                                  &replay_argument_buffer_offset);
+    }
+
     command_list->ExecuteIndirect(command_signature,
                                   max_command_count,
-                                  argument_buffer,
-                                  argument_buffer_offset,
+                                  replay_argument_buffer,
+                                  replay_argument_buffer_offset,
                                   count_buffer,
                                   count_buffer_offset);
 
@@ -4475,8 +4549,8 @@ void Dx12ReplayConsumerBase::OverrideExecuteIndirect(DxObjectInfo* command_list_
         {
             command_set.list->ExecuteIndirect(command_signature,
                                               max_command_count,
-                                              argument_buffer,
-                                              argument_buffer_offset,
+                                              replay_argument_buffer,
+                                              replay_argument_buffer_offset,
                                               count_buffer,
                                               count_buffer_offset);
         }
@@ -4485,15 +4559,15 @@ void Dx12ReplayConsumerBase::OverrideExecuteIndirect(DxObjectInfo* command_list_
     auto command_list_extra_info                         = GetExtraInfo<D3D12CommandListInfo>(command_list_object_info);
     command_list_extra_info->requires_sync_after_execute = true;
 
-    if (resource_value_mapper_ != nullptr)
+    if (rv_translator_ != nullptr)
     {
-        resource_value_mapper_->PostProcessExecuteIndirect(command_list_object_info,
-                                                           command_signature_object_info,
-                                                           max_command_count,
-                                                           argument_buffer_object_info,
-                                                           argument_buffer_offset,
-                                                           count_buffer_object_info,
-                                                           count_buffer_offset);
+        rv_translator_->PostProcessExecuteIndirect(command_list_object_info,
+                                                   command_signature_object_info,
+                                                   max_command_count,
+                                                   argument_buffer_object_info,
+                                                   argument_buffer_offset,
+                                                   count_buffer_object_info,
+                                                   count_buffer_offset);
     }
 
     ei_workload_ = true;
@@ -4509,6 +4583,11 @@ void Dx12ReplayConsumerBase::OverrideBuildRaytracingAccelerationStructure(
     GFXRECON_ASSERT(command_list4_object_info->object != nullptr);
 
     auto command_list4 = static_cast<ID3D12GraphicsCommandList4*>(command_list4_object_info->object);
+
+    if (rv_translator_ != nullptr)
+    {
+        rv_translator_->PreProcessBuildRaytracingAccelerationStructure(command_list4_object_info, desc);
+    }
 
     command_list4->BuildRaytracingAccelerationStructure(
         desc->GetPointer(), num_post_build_info_descs, post_build_info_descs->GetPointer());
@@ -4532,9 +4611,9 @@ void Dx12ReplayConsumerBase::OverrideBuildRaytracingAccelerationStructure(
     auto command_list_extra_info = GetExtraInfo<D3D12CommandListInfo>(command_list4_object_info);
     command_list_extra_info->requires_sync_after_execute = true;
 
-    if (resource_value_mapper_ != nullptr)
+    if (rv_translator_ != nullptr)
     {
-        resource_value_mapper_->PostProcessBuildRaytracingAccelerationStructure(command_list4_object_info, desc);
+        rv_translator_->PostProcessBuildRaytracingAccelerationStructure(command_list4_object_info, desc);
     }
 
     dxr_workload_ = true;
@@ -4621,10 +4700,10 @@ HRESULT Dx12ReplayConsumerBase::OverrideCreateRootSignature(DxObjectInfo*       
     {
         SetExtraInfo(root_signature_decoder, std::make_unique<D3D12RootSignatureInfo>());
 
-        if (resource_value_mapper_ != nullptr)
+        if (rv_translator_ != nullptr)
         {
             // TODO: modified signature
-            resource_value_mapper_->PostProcessCreateRootSignature(
+            rv_translator_->PostProcessCreateRootSignature(
                 blob_with_root_signature_decoder, blob_length_in_bytes, root_signature_decoder);
         }
     }
@@ -4688,9 +4767,9 @@ Dx12ReplayConsumerBase::OverrideCreateStateObject(DxObjectInfo* device5_object_i
     {
         SetExtraInfo(state_object_decoder, std::make_unique<D3D12StateObjectInfo>());
 
-        if (resource_value_mapper_ != nullptr)
+        if (rv_translator_ != nullptr)
         {
-            resource_value_mapper_->PostProcessCreateStateObject(state_object_decoder, desc_decoder, nullptr);
+            rv_translator_->PostProcessCreateStateObject(state_object_decoder, desc_decoder, nullptr);
         }
     }
 
@@ -4720,11 +4799,11 @@ Dx12ReplayConsumerBase::OverrideAddToStateObject(
     {
         SetExtraInfo(new_state_object_decoder, std::make_unique<D3D12StateObjectInfo>());
 
-        if (resource_value_mapper_ != nullptr)
+        if (rv_translator_ != nullptr)
         {
             auto state_object_to_grow_from_extra_info =
                 GetExtraInfo<D3D12StateObjectInfo>(state_object_to_grow_from_object_info);
-            resource_value_mapper_->PostProcessCreateStateObject(
+            rv_translator_->PostProcessCreateStateObject(
                 new_state_object_decoder, addition_decoder, state_object_to_grow_from_extra_info);
         }
     }
@@ -4736,6 +4815,12 @@ void Dx12ReplayConsumerBase::OverrideDispatchRays(DxObjectInfo* command_list4_ob
                                                   StructPointerDecoder<Decoded_D3D12_DISPATCH_RAYS_DESC>* desc_decoder)
 {
     auto command_list4 = static_cast<ID3D12GraphicsCommandList4*>(command_list4_object_info->object);
+
+    if (rv_translator_ != nullptr)
+    {
+        rv_translator_->PreProcessDispatchRays(command_list4_object_info, desc_decoder);
+    }
+
     command_list4->DispatchRays(desc_decoder->GetPointer());
 
     if (options_.enable_dump_resources)
@@ -4754,9 +4839,26 @@ void Dx12ReplayConsumerBase::OverrideDispatchRays(DxObjectInfo* command_list4_ob
     auto command_list_extra_info = GetExtraInfo<D3D12CommandListInfo>(command_list4_object_info);
     command_list_extra_info->requires_sync_after_execute = true;
 
-    if (resource_value_mapper_ != nullptr)
+    if (rv_translator_ != nullptr)
     {
-        resource_value_mapper_->PostProcessDispatchRays(command_list4_object_info, desc_decoder);
+        rv_translator_->PostProcessDispatchRays(command_list4_object_info, desc_decoder);
+    }
+}
+
+void Dx12ReplayConsumerBase::PostCall_ID3D12GraphicsCommandList7_Barrier(
+    const ApiCallInfo&                                 call_info,
+    DxObjectInfo*                                      object_info,
+    UINT32                                             NumBarrierGroups,
+    StructPointerDecoder<Decoded_D3D12_BARRIER_GROUP>* pBarrierGroups)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+    GFXRECON_UNREFERENCED_PARAMETER(NumBarrierGroups);
+    GFXRECON_UNREFERENCED_PARAMETER(pBarrierGroups);
+    if (gpu_rv_translation_)
+    {
+        // An enhanced barrier may scope its synchronization to the consumer's stage only, so the
+        // translator's pass on this recording adds its own full barrier first.
+        GetExtraInfo<D3D12CommandListInfo>(object_info)->gpu_rv.enhanced_barriers = true;
     }
 }
 
@@ -4768,6 +4870,13 @@ void Dx12ReplayConsumerBase::OverrideSetPipelineState1(DxObjectInfo* command_lis
     auto command_list4 = static_cast<ID3D12GraphicsCommandList4*>(command_list4_object_info->object);
     auto state_object  = static_cast<ID3D12StateObject*>(state_object_object_info->object);
     command_list4->SetPipelineState1(state_object);
+
+    if (gpu_rv_translation_)
+    {
+        auto& gpu_rv          = GetExtraInfo<D3D12CommandListInfo>(command_list4_object_info)->gpu_rv;
+        gpu_rv.state_object   = state_object;
+        gpu_rv.pipeline_state = nullptr;
+    }
 
     if (options_.enable_dump_resources)
     {
@@ -4784,9 +4893,9 @@ void Dx12ReplayConsumerBase::OverrideSetPipelineState1(DxObjectInfo* command_lis
         }
     }
 
-    if (resource_value_mapper_ != nullptr)
+    if (rv_translator_ != nullptr)
     {
-        resource_value_mapper_->PostProcessSetPipelineState1(command_list4_object_info, state_object_object_info);
+        rv_translator_->PostProcessSetPipelineState1(command_list4_object_info, state_object_object_info);
     }
 }
 
@@ -4824,9 +4933,9 @@ void Dx12ReplayConsumerBase::OverrideCopyTextureRegion(
         }
     }
 
-    if (resource_value_mapper_ != nullptr)
+    if (rv_translator_ != nullptr)
     {
-        resource_value_mapper_->PostProcessCopyTextureRegion(
+        rv_translator_->PostProcessCopyTextureRegion(
             command_list_object_info, dst_decoder, dst_x, dst_y, dst_z, src_decoder, src_box_decoder);
     }
 }
@@ -4853,9 +4962,9 @@ void Dx12ReplayConsumerBase::OverrideIASetIndexBuffer(
         }
     }
 
-    if (resource_value_mapper_ != nullptr)
+    if (rv_translator_ != nullptr)
     {
-        resource_value_mapper_->PostProcessIASetIndexBuffer(command_list_object_info, views_decoder);
+        rv_translator_->PostProcessIASetIndexBuffer(command_list_object_info, views_decoder);
     }
 }
 
@@ -4884,10 +4993,9 @@ void Dx12ReplayConsumerBase::OverrideIASetVertexBuffers(
         }
     }
 
-    if (resource_value_mapper_ != nullptr)
+    if (rv_translator_ != nullptr)
     {
-        resource_value_mapper_->PostProcessIASetVertexBuffers(
-            command_list_object_info, start_slot, num_views, views_decoder);
+        rv_translator_->PostProcessIASetVertexBuffers(command_list_object_info, start_slot, num_views, views_decoder);
     }
 }
 
@@ -4993,12 +5101,17 @@ void Dx12ReplayConsumerBase::ApplyFillMemoryResourceValueCommand(uint64_t       
 
 void Dx12ReplayConsumerBase::PostReplay()
 {
-    if (ContainsOptFillMem() == false)
+    if (rv_translator_ != nullptr)
+    {
+        rv_translator_->PostReplay();
+    }
+    // The optimizer's data is what speeds up CPU translation.
+    if (!ContainsOptFillMem() && !gpu_rv_translation_)
     {
         bool rv_mappings_performed = false;
-        if (GetResourceValueMapper() != nullptr)
+        if (GetCpuResourceValueTranslator() != nullptr)
         {
-            rv_mappings_performed = GetResourceValueMapper()->PerformedRvMapping();
+            rv_mappings_performed = GetCpuResourceValueTranslator()->PerformedRvMapping();
         }
         if ((ContainsDxrWorkload() || ContainsEiWorkload()) && rv_mappings_performed)
         {
@@ -5045,6 +5158,11 @@ void Dx12ReplayConsumerBase::OverrideExecuteBundle(DxObjectInfo* replay_object_i
 
     auto command_list = static_cast<ID3D12GraphicsCommandList*>(command_list_object_info->object);
     reinterpret_cast<ID3D12GraphicsCommandList*>(replay_object_info->object)->ExecuteBundle(command_list);
+    if (gpu_rv_translation_)
+    {
+        MergeBundleBindings(GetExtraInfo<D3D12CommandListInfo>(replay_object_info)->gpu_rv,
+                            GetExtraInfo<D3D12CommandListInfo>(command_list_object_info)->gpu_rv);
+    }
 
     if (options_.enable_dump_resources)
     {
@@ -5569,12 +5687,293 @@ void Dx12ReplayConsumerBase::OverrideBeginRenderPass(
 {
     reinterpret_cast<ID3D12GraphicsCommandList4*>(replay_object_info->object)
         ->BeginRenderPass(NumRenderTargets, pRenderTargets->GetPointer(), pDepthStencil->GetPointer(), Flags);
+    if (gpu_rv_translation_)
+    {
+        ++GetExtraInfo<D3D12CommandListInfo>(replay_object_info)->gpu_rv.render_pass_depth;
+    }
 
     if (options_.enable_dump_resources)
     {
         GFXRECON_ASSERT(dump_resources_);
         dump_resources_->BeginRenderPass(
             replay_object_info, NumRenderTargets, pRenderTargets, pDepthStencil, Flags, GetCurrentBlockIndex());
+    }
+}
+
+void Dx12ReplayConsumerBase::ResetGpuRvBindings(GpuRvListState& state, ID3D12PipelineState* initial_state)
+{
+    state.compute_root_signature = nullptr;
+    state.compute_root_parameters.clear();
+    state.pipeline_state     = initial_state;
+    state.state_object       = nullptr;
+    state.predication_buffer = nullptr;
+    state.predication_offset = 0;
+    state.predication_op     = D3D12_PREDICATION_OP_EQUAL_ZERO;
+    state.render_pass_depth  = 0;
+}
+
+// The state a bundle sets is its calling command list's once the bundle has executed: the pipeline state, and the
+// root signature with the root arguments set after it. A bundle that sets the caller's root signature keeps the
+// caller's other root arguments.
+void Dx12ReplayConsumerBase::MergeBundleBindings(GpuRvListState& state, const GpuRvListState& bundle)
+{
+    if (bundle.state_object != nullptr)
+    {
+        state.state_object   = bundle.state_object;
+        state.pipeline_state = nullptr;
+    }
+    else if (bundle.pipeline_state != nullptr)
+    {
+        state.pipeline_state = bundle.pipeline_state;
+        state.state_object   = nullptr;
+    }
+
+    if (bundle.compute_root_signature == nullptr)
+    {
+        return;
+    }
+    if (bundle.compute_root_signature != state.compute_root_signature)
+    {
+        state.compute_root_signature = bundle.compute_root_signature;
+        state.compute_root_parameters.clear();
+    }
+    if (state.compute_root_parameters.size() < bundle.compute_root_parameters.size())
+    {
+        state.compute_root_parameters.resize(bundle.compute_root_parameters.size());
+    }
+    for (size_t i = 0; i < bundle.compute_root_parameters.size(); ++i)
+    {
+        const GpuRvRootParameter& source = bundle.compute_root_parameters[i];
+        GpuRvRootParameter&       dest   = state.compute_root_parameters[i];
+        if (source.kind == GpuRvRootParameter::kConstants)
+        {
+            dest.kind = GpuRvRootParameter::kConstants;
+            if (dest.constants.size() < source.constants.size())
+            {
+                dest.constants.resize(source.constants.size(), 0);
+            }
+            for (size_t value_i = 0; value_i < source.constants_set.size(); ++value_i)
+            {
+                if (source.constants_set[value_i])
+                {
+                    dest.constants[value_i] = source.constants[value_i];
+                }
+            }
+        }
+        else if (source.kind != GpuRvRootParameter::kUnset)
+        {
+            dest.kind    = source.kind;
+            dest.address = source.address;
+            dest.table   = source.table;
+        }
+    }
+}
+
+GpuRvRootParameter& Dx12ReplayConsumerBase::GpuRvRootParam(DxObjectInfo* command_list_object_info, UINT index)
+{
+    auto& params = GetExtraInfo<D3D12CommandListInfo>(command_list_object_info)->gpu_rv.compute_root_parameters;
+    if (params.size() <= index)
+    {
+        params.resize(static_cast<size_t>(index) + 1);
+    }
+    return params[index];
+}
+
+void Dx12ReplayConsumerBase::SetGpuRvRootConstants(
+    DxObjectInfo* command_list_object_info, UINT index, const void* values, UINT count, UINT offset)
+{
+    auto&  param = GpuRvRootParam(command_list_object_info, index);
+    size_t end   = static_cast<size_t>(offset) + count;
+    param.kind   = GpuRvRootParameter::kConstants;
+    if (param.constants.size() < end)
+    {
+        param.constants.resize(end, 0);
+    }
+    size_t copy_size = static_cast<size_t>(count) * sizeof(uint32_t);
+    util::platform::MemoryCopy(param.constants.data() + offset, copy_size, values, copy_size);
+
+    auto list_info = GetExtraInfo<D3D12CommandListInfo>(command_list_object_info);
+    if (list_info->create_list_type == D3D12_COMMAND_LIST_TYPE_BUNDLE)
+    {
+        param.constants_set.resize(param.constants.size(), false);
+        std::fill(param.constants_set.begin() + offset, param.constants_set.begin() + end, true);
+    }
+}
+
+void Dx12ReplayConsumerBase::PostCall_ID3D12GraphicsCommandList_SetComputeRootSignature(const ApiCallInfo& call_info,
+                                                                                        DxObjectInfo*      object_info,
+                                                                                        format::HandleId pRootSignature)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+    if (!gpu_rv_translation_)
+    {
+        return;
+    }
+    // Setting the root signature that is already set keeps the root arguments; another one invalidates them.
+    auto& state          = GetExtraInfo<D3D12CommandListInfo>(object_info)->gpu_rv;
+    auto  root_signature = MapObject<ID3D12RootSignature>(pRootSignature);
+    if (root_signature != state.compute_root_signature)
+    {
+        state.compute_root_signature = root_signature;
+        state.compute_root_parameters.clear();
+    }
+}
+
+void Dx12ReplayConsumerBase::PostCall_ID3D12GraphicsCommandList_SetComputeRoot32BitConstant(
+    const ApiCallInfo& call_info,
+    DxObjectInfo*      object_info,
+    UINT               RootParameterIndex,
+    UINT               SrcData,
+    UINT               DestOffsetIn32BitValues)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+    if (!gpu_rv_translation_)
+    {
+        return;
+    }
+    SetGpuRvRootConstants(object_info, RootParameterIndex, &SrcData, 1, DestOffsetIn32BitValues);
+}
+
+void Dx12ReplayConsumerBase::PostCall_ID3D12GraphicsCommandList_SetComputeRoot32BitConstants(
+    const ApiCallInfo&       call_info,
+    DxObjectInfo*            object_info,
+    UINT                     RootParameterIndex,
+    UINT                     Num32BitValuesToSet,
+    PointerDecoder<uint8_t>* pSrcData,
+    UINT                     DestOffsetIn32BitValues)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+    if (!gpu_rv_translation_)
+    {
+        return;
+    }
+    if ((pSrcData != nullptr) && (pSrcData->GetPointer() != nullptr))
+    {
+        SetGpuRvRootConstants(
+            object_info, RootParameterIndex, pSrcData->GetPointer(), Num32BitValuesToSet, DestOffsetIn32BitValues);
+    }
+}
+
+void Dx12ReplayConsumerBase::PostCall_ID3D12GraphicsCommandList_SetComputeRootConstantBufferView(
+    const ApiCallInfo&        call_info,
+    DxObjectInfo*             object_info,
+    UINT                      RootParameterIndex,
+    D3D12_GPU_VIRTUAL_ADDRESS BufferLocation)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+    if (!gpu_rv_translation_)
+    {
+        return;
+    }
+    auto& param   = GpuRvRootParam(object_info, RootParameterIndex);
+    param.kind    = GpuRvRootParameter::kCbv;
+    param.address = BufferLocation; // Already mapped to its replay value by the generated call.
+}
+
+void Dx12ReplayConsumerBase::PostCall_ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(
+    const ApiCallInfo&        call_info,
+    DxObjectInfo*             object_info,
+    UINT                      RootParameterIndex,
+    D3D12_GPU_VIRTUAL_ADDRESS BufferLocation)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+    if (!gpu_rv_translation_)
+    {
+        return;
+    }
+    auto& param   = GpuRvRootParam(object_info, RootParameterIndex);
+    param.kind    = GpuRvRootParameter::kSrv;
+    param.address = BufferLocation;
+}
+
+void Dx12ReplayConsumerBase::PostCall_ID3D12GraphicsCommandList_SetComputeRootUnorderedAccessView(
+    const ApiCallInfo&        call_info,
+    DxObjectInfo*             object_info,
+    UINT                      RootParameterIndex,
+    D3D12_GPU_VIRTUAL_ADDRESS BufferLocation)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+    if (!gpu_rv_translation_)
+    {
+        return;
+    }
+    auto& param   = GpuRvRootParam(object_info, RootParameterIndex);
+    param.kind    = GpuRvRootParameter::kUav;
+    param.address = BufferLocation;
+}
+
+void Dx12ReplayConsumerBase::PostCall_ID3D12GraphicsCommandList_SetComputeRootDescriptorTable(
+    const ApiCallInfo&                  call_info,
+    DxObjectInfo*                       object_info,
+    UINT                                RootParameterIndex,
+    Decoded_D3D12_GPU_DESCRIPTOR_HANDLE BaseDescriptor)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+    if (!gpu_rv_translation_)
+    {
+        return;
+    }
+    auto& param = GpuRvRootParam(object_info, RootParameterIndex);
+    param.kind  = GpuRvRootParameter::kTable;
+    param.table = *BaseDescriptor.decoded_value; // Mapped in place by the generated call.
+}
+
+void Dx12ReplayConsumerBase::PostCall_ID3D12GraphicsCommandList_SetPipelineState(const ApiCallInfo& call_info,
+                                                                                 DxObjectInfo*      object_info,
+                                                                                 format::HandleId   pPipelineState)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+    if (!gpu_rv_translation_)
+    {
+        return;
+    }
+    auto& state          = GetExtraInfo<D3D12CommandListInfo>(object_info)->gpu_rv;
+    state.pipeline_state = MapObject<ID3D12PipelineState>(pPipelineState);
+    state.state_object   = nullptr;
+}
+
+void Dx12ReplayConsumerBase::PostCall_ID3D12GraphicsCommandList_SetPredication(const ApiCallInfo&   call_info,
+                                                                               DxObjectInfo*        object_info,
+                                                                               format::HandleId     pBuffer,
+                                                                               UINT64               AlignedBufferOffset,
+                                                                               D3D12_PREDICATION_OP Operation)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+    if (!gpu_rv_translation_)
+    {
+        return;
+    }
+    auto& state              = GetExtraInfo<D3D12CommandListInfo>(object_info)->gpu_rv;
+    state.predication_buffer = MapObject<ID3D12Resource>(pBuffer);
+    state.predication_offset = AlignedBufferOffset;
+    state.predication_op     = Operation;
+}
+
+void Dx12ReplayConsumerBase::PostCall_ID3D12GraphicsCommandList_ClearState(const ApiCallInfo& call_info,
+                                                                           DxObjectInfo*      object_info,
+                                                                           format::HandleId   pPipelineState)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+    if (!gpu_rv_translation_)
+    {
+        return;
+    }
+    ResetGpuRvBindings(GetExtraInfo<D3D12CommandListInfo>(object_info)->gpu_rv,
+                       MapObject<ID3D12PipelineState>(pPipelineState));
+}
+
+void Dx12ReplayConsumerBase::PostCall_ID3D12GraphicsCommandList4_EndRenderPass(const ApiCallInfo& call_info,
+                                                                               DxObjectInfo*      object_info)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(call_info);
+    if (!gpu_rv_translation_)
+    {
+        return;
+    }
+    auto& state = GetExtraInfo<D3D12CommandListInfo>(object_info)->gpu_rv;
+    if (state.render_pass_depth > 0)
+    {
+        --state.render_pass_depth;
     }
 }
 

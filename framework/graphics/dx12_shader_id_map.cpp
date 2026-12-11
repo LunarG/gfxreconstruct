@@ -1,6 +1,6 @@
 
 /*
-** Copyright (c) 2021 LunarG, Inc.
+** Copyright (c) 2021-2026 LunarG, Inc.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -48,15 +48,27 @@ void Dx12ShaderIdMap::Add(const uint8_t* old_shader_id, const uint8_t* new_shade
     Dx12ShaderIdentifier old_shader_identifier = PackDx12ShaderIdentifier(old_shader_id);
     Dx12ShaderIdentifier new_shader_identifier = PackDx12ShaderIdentifier(new_shader_id);
 
-    shader_id_map_.insert(std::pair<Dx12ShaderIdentifier, Dx12ShaderIdentifier>(std::move(old_shader_identifier),
-                                                                                std::move(new_shader_identifier)));
+    auto result = shader_id_map_.insert(std::pair<Dx12ShaderIdentifier, Dx12ShaderIdentifier>(
+        std::move(old_shader_identifier), std::move(new_shader_identifier)));
+    if (result.second)
+    {
+        ++version_;
+    }
 }
 
 void Dx12ShaderIdMap::Remove(const uint8_t* old_shader_id)
 {
     Dx12ShaderIdentifier old_shader_identifier = PackDx12ShaderIdentifier(old_shader_id);
 
-    shader_id_map_.erase(old_shader_identifier);
+    if (shader_id_map_.erase(old_shader_identifier) > 0)
+    {
+        ++version_;
+    }
+}
+
+void Dx12ShaderIdMap::GetEntries(std::vector<std::pair<Dx12ShaderIdentifier, Dx12ShaderIdentifier>>& entries) const
+{
+    entries.assign(shader_id_map_.begin(), shader_id_map_.end());
 }
 
 bool Dx12ShaderIdMap::Map(uint8_t* translated_shader_id) const

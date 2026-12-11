@@ -1,6 +1,6 @@
 /*
-** Copyright (c) 2021-2023 LunarG, Inc.
-** Copyright (c) 2023-2025 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2021-2026 LunarG, Inc.
+** Copyright (c) 2023-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -43,6 +43,7 @@
 #include <map>
 #include <set>
 #include <unordered_map>
+#include <vector>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
@@ -425,6 +426,47 @@ struct ResourceStatesOrder
     uint64_t                          block_index{ 0 };
 };
 
+// One compute root parameter as the application last set it.
+struct GpuRvRootParameter
+{
+    enum Kind : uint8_t
+    {
+        kUnset,
+        kConstants,
+        kCbv,
+        kSrv,
+        kUav,
+        kTable
+    };
+    Kind                        kind{ kUnset };
+    std::vector<uint32_t>       constants;
+    std::vector<bool>           constants_set; ///< In a bundle: the constants it set, which its caller inherits.
+    D3D12_GPU_VIRTUAL_ADDRESS   address{ 0 };
+    D3D12_GPU_DESCRIPTOR_HANDLE table{ 0 };
+};
+
+// What the GPU translator clobbers with its pass and must re-establish afterwards, plus the recording's translator
+// allocations. Replay-space pointers; reset with the list.
+struct GpuRvListState
+{
+    ID3D12RootSignature*            compute_root_signature{ nullptr };
+    std::vector<GpuRvRootParameter> compute_root_parameters;
+    ID3D12PipelineState*            pipeline_state{ nullptr };
+    ID3D12StateObject*              state_object{ nullptr };
+    ID3D12Resource*                 predication_buffer{ nullptr };
+    UINT64                          predication_offset{ 0 };
+    D3D12_PREDICATION_OP            predication_op{ D3D12_PREDICATION_OP_EQUAL_ZERO };
+    uint32_t                        render_pass_depth{ 0 };
+    // The recording used ID3D12GraphicsCommandList7::Barrier.
+    bool enhanced_barriers{ false };
+
+    // The translator passes of the recording and the buffers they use.
+    uint32_t              pass_count{ 0 };
+    std::vector<uint32_t> shadow_ids;
+    std::vector<uint32_t> stats_ids;
+    uint32_t              table_id{ UINT32_MAX }; ///< UINT32_MAX if the recording has no table.
+};
+
 struct D3D12CommandListInfo : DxObjectExtraInfo
 {
     static constexpr DxObjectInfoType kType         = DxObjectInfoType::kID3D12CommandListInfo;
@@ -435,12 +477,14 @@ struct D3D12CommandListInfo : DxObjectExtraInfo
 
     bool requires_sync_after_execute{ false };
 
-    // Tracked state used by Dx12ResourceValueMapper.
+    // Tracked state used by Dx12CpuResourceValueTranslator.
     std::vector<ResourceCopyInfo> resource_copies;
     ResourceValueInfoMap          resource_value_info_map;
     DxObjectInfo*                 active_state_object{ nullptr };
 
     std::map<format::HandleId, std::vector<ResourceStatesOrder>> pending_resource_states; // HandleId is Resource.
+
+    GpuRvListState gpu_rv;
 };
 
 struct D3D12RootSignatureInfo : DxObjectExtraInfo

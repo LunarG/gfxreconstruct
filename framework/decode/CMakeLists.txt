@@ -1,6 +1,6 @@
 ###############################################################################
 # Copyright (c) 2018-2026 LunarG, Inc.
-# Copyright (c) 2019-2025 Advanced Micro Devices, Inc.
+# Copyright (c) 2019-2026 Advanced Micro Devices, Inc.
 # All rights reserved
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -191,8 +191,12 @@ target_sources(gfxrecon_decode
                     $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_resource_value_tracker.cpp>
                     $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_experimental_resource_value_tracker.h>
                     $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_experimental_resource_value_tracker.cpp>
-                    $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_resource_value_mapper.h>
-                    $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_resource_value_mapper.cpp>
+                    $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_rv_translator.h>
+                    $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_rv_translator.cpp>
+                    $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_cpu_rv_translator.h>
+                    $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_cpu_rv_translator.cpp>
+                    $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_gpu_rv_translator.h>
+                    $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_gpu_rv_translator.cpp>
                     $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_json_consumer_base.h>
                     $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_json_consumer_base.cpp>
                     $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_object_mapping_util.h>
@@ -398,6 +402,49 @@ endif()
 if (MSVC)
     # gfxrecon_decode exceeds the default number of sections during compilation, use this flag to increase the limit
     target_compile_options(gfxrecon_decode PRIVATE /bigobj)
+endif()
+
+# Compile the GPU RV translator's compute shaders into embedded DXIL at build time with the DXC SDK's dxc.exe. Without
+# dxc.exe the shaders are not built and Dx12GpuResourceValueTranslator::IsAvailable returns false.
+if (D3D12_SUPPORT AND DXC_EXE_PATH)
+    set(GPU_RV_SHADER_DIR ${CMAKE_CURRENT_BINARY_DIR}/gpu_rv_shaders)
+    file(MAKE_DIRECTORY ${GPU_RV_SHADER_DIR})
+    set(GPU_RV_HLSL ${CMAKE_CURRENT_LIST_DIR}/dx12_gpu_rv_translator.hlsl)
+    set(GPU_RV_TLAS_HEADER ${GPU_RV_SHADER_DIR}/dx12_gpu_rv_tlas_cs.h)
+    set(GPU_RV_RECORDS_HEADER ${GPU_RV_SHADER_DIR}/dx12_gpu_rv_records_cs.h)
+    set(GPU_RV_INDIRECT_HEADER ${GPU_RV_SHADER_DIR}/dx12_gpu_rv_indirect_cs.h)
+    set(GPU_RV_POINTERS_HEADER ${GPU_RV_SHADER_DIR}/dx12_gpu_rv_pointers_cs.h)
+    add_custom_command(OUTPUT ${GPU_RV_TLAS_HEADER}
+                       COMMAND ${DXC_EXE_PATH} -nologo -T cs_6_0 -E main_tlas -O3 -Fh ${GPU_RV_TLAS_HEADER}
+                               -Vn g_dx12_gpu_rv_tlas_cs ${GPU_RV_HLSL}
+                       DEPENDS ${GPU_RV_HLSL}
+                       COMMENT "Compiling the GPU RV translator TLAS shader"
+                       VERBATIM)
+    add_custom_command(OUTPUT ${GPU_RV_RECORDS_HEADER}
+                       COMMAND ${DXC_EXE_PATH} -nologo -T cs_6_0 -E main_records -O3 -Fh ${GPU_RV_RECORDS_HEADER}
+                               -Vn g_dx12_gpu_rv_records_cs ${GPU_RV_HLSL}
+                       DEPENDS ${GPU_RV_HLSL}
+                       COMMENT "Compiling the GPU RV translator shader record shader"
+                       VERBATIM)
+    add_custom_command(OUTPUT ${GPU_RV_INDIRECT_HEADER}
+                       COMMAND ${DXC_EXE_PATH} -nologo -T cs_6_0 -E main_indirect -O3 -Fh ${GPU_RV_INDIRECT_HEADER}
+                               -Vn g_dx12_gpu_rv_indirect_cs ${GPU_RV_HLSL}
+                       DEPENDS ${GPU_RV_HLSL}
+                       COMMENT "Compiling the GPU RV translator indirect argument shader"
+                       VERBATIM)
+    add_custom_command(OUTPUT ${GPU_RV_POINTERS_HEADER}
+                       COMMAND ${DXC_EXE_PATH} -nologo -T cs_6_0 -E main_pointers -O3 -Fh ${GPU_RV_POINTERS_HEADER}
+                               -Vn g_dx12_gpu_rv_pointers_cs ${GPU_RV_HLSL}
+                       DEPENDS ${GPU_RV_HLSL}
+                       COMMENT "Compiling the GPU RV translator instance desc pointer shader"
+                       VERBATIM)
+    target_sources(gfxrecon_decode PRIVATE ${GPU_RV_TLAS_HEADER} ${GPU_RV_RECORDS_HEADER}
+                                            ${GPU_RV_INDIRECT_HEADER} ${GPU_RV_POINTERS_HEADER})
+    target_include_directories(gfxrecon_decode PRIVATE ${GPU_RV_SHADER_DIR})
+    target_compile_definitions(gfxrecon_decode PRIVATE GFXRECON_GPU_RV_TRANSLATION)
+    message(STATUS "GPU RV translator shaders: ${DXC_EXE_PATH}")
+elseif (D3D12_SUPPORT)
+    message(STATUS "GPU RV translator shaders: dxc.exe not found, shaders not built")
 endif()
 
 if (TARGET ZLIB::ZLIB)
