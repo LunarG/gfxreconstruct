@@ -45,11 +45,18 @@
 #include "decode/vulkan_rebind_allocator.h"
 #include "decode/vulkan_remap_allocator.h"
 #include "decode/vulkan_resource_tracking_consumer.h"
+#include "decode/vulkan_stage_registry.h"
+#include "decode/vulkan_stage_spec.h"
 #include "generated/generated_vulkan_decoder.h"
+#include "util/file_path.h"
 #include "util/platform.h"
 #include "util/strings.h"
 
+#include <fstream>
+#include <iterator>
 #include <limits>
+#include <optional>
+#include <span>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -113,6 +120,7 @@ const char kSerializeQueueSubmissions[]             = "--serialize-queue-submiss
 const char kReplayEventPluginPath[]                 = "--replay-event-plugin-path";
 const char kReplayEventPluginParams[]               = "--replay-event-plugin-params";
 const char kIsolateRenderPasses[]                   = "--isolate-render-passes";
+const char kStages[]                                = "--stages";
 const char kSerializeComputeAndTransfer[]           = "--serialize-compute-and-transfer";
 const char kOmitNullHardwareBuffersShortOption[]    = "--onhb";
 const char kOmitNullHardwareBuffersLongOption[]     = "--omit-null-hardware-buffers";
@@ -261,6 +269,78 @@ GetCreateResourceAllocatorFunc(const gfxrecon::util::ArgumentParser&           a
     }
 
     return func;
+}
+
+static std::vector<std::string> GetStagesDescription()
+{
+    std::vector<std::string> description = {
+        "Run the calls through stages before replay. <file> is a stage tree file,",
+        "for example:",
+        "  { \"version\": 1,",
+        "    \"tree\": { \"stage\": \"<name>\",",
+        "              \"next\": [ { \"stage\": \"<name>\" } ] } }",
+    };
+
+    const std::span<const gfxrecon::decode::StageRegistryEntry> registry = gfxrecon::decode::GetStageRegistry();
+    if (registry.empty())
+    {
+        description.push_back("No stage is available yet.");
+        return description;
+    }
+
+    description.push_back("The stages are:");
+    for (const gfxrecon::decode::StageRegistryEntry& entry : registry)
+    {
+        description.push_back(std::string("  ") + entry.name + ": " + entry.description);
+    }
+
+    return description;
+}
+
+// tree stays empty when --stages is not set.
+static bool GetStageTree(const gfxrecon::decode::VulkanReplayOptions& replay_options,
+                         std::optional<gfxrecon::decode::StageNode>&  tree,
+                         std::string&                                 error_message)
+{
+    const std::string& path = replay_options.stages_file;
+
+    if (path.empty())
+    {
+        return true;
+    }
+
+    // The --isolate-render-passes splitter would not see the calls that stages add.
+    if (replay_options.isolate_render_passes)
+    {
+        error_message = std::string(kIsolateRenderPasses) + " cannot be combined with " + kStages + ".";
+        return false;
+    }
+
+    // From a std::string, ifstream would read the UTF-8 path as the ANSI code page on Windows.
+    std::ifstream file(gfxrecon::util::filepath::PathFromUtf8(path), std::ifstream::binary);
+    if (!file.is_open())
+    {
+        error_message = std::string(kStages) + " " + path + ": could not open the file.";
+        return false;
+    }
+
+    const std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    if (file.bad())
+    {
+        error_message = std::string(kStages) + " " + path + ": could not read the file.";
+        return false;
+    }
+
+    gfxrecon::decode::StageNode parsed;
+    std::string                 parse_error;
+    if (!gfxrecon::decode::ParseStageTree(text, parsed, parse_error))
+    {
+        error_message = std::string(kStages) + " " + path + ": " + parse_error + ".";
+        return false;
+    }
+
+    tree = std::move(parsed);
+    return true;
 }
 
 static gfxrecon::decode::VulkanReplayOptions
@@ -501,6 +581,7 @@ GetVulkanReplayOptions(const gfxrecon::util::ArgumentParser&           arg_parse
     replay_options.replay_event_plugin_path       = arg_parser.GetArgumentValue(kReplayEventPluginPath);
     replay_options.replay_event_plugin_params     = arg_parser.GetArgumentValue(kReplayEventPluginParams);
     replay_options.isolate_render_passes          = arg_parser.IsOptionSet(kIsolateRenderPasses);
+    replay_options.stages_file                    = arg_parser.GetArgumentValue(kStages);
     replay_options.serialize_compute_and_transfer = arg_parser.IsOptionSet(kSerializeComputeAndTransfer);
 
     replay_options.screenshot_apply_prerotation = arg_parser.IsOptionSet(kScreenshotApplyPrerotationArgument);
@@ -717,6 +798,7 @@ std::vector<util::FeatureOptionDesc> ReplayVulkanFeature::GetOptionDescs() const
                { "Isolate the render passes. Replay splits the command buffer into more", "than one submit." },
                false,
                kIsolateRenderPasses },
+             { "<file>", GetStagesDescription(), true, kStages },
              { "<level>",
                { "The highest debug messenger severity level to report. The levels are",
                  "debug, info, warning, and error. The default is warning." },
@@ -801,6 +883,14 @@ void ReplayVulkanFeature::RegisterDecodeComponents(graphics::FpsInfo* fps_info)
 {
     if (is_enabled_)
     {
+        std::optional<decode::StageNode> stage_tree;
+        std::string                      error_message;
+        if (!GetStageTree(replay_options_, stage_tree, error_message))
+        {
+            GFXRECON_LOG_FATAL("%s Terminating.", error_message.c_str());
+            exit(1);
+        }
+
         if (replay_options_.isolate_render_passes)
         {
             auto  decoder  = std::make_unique<decode::VulkanStateRecordingDecoder>();
@@ -808,6 +898,21 @@ void ReplayVulkanFeature::RegisterDecodeComponents(graphics::FpsInfo* fps_info)
             GFXRECON_ASSERT(consumer != nullptr);
             consumer->SetDecoder(decoder.get());
             RegisterConsumerAndDecoder(fps_info, std::move(decoder));
+        }
+        else if (stage_tree.has_value())
+        {
+            stage_pipeline_ = decode::VulkanStagePipeline::Build(&stage_tree.value(), replay_consumer_.get());
+            if (stage_pipeline_ == nullptr)
+            {
+                GFXRECON_LOG_FATAL("Cannot build the stages. Terminating.");
+                exit(1);
+            }
+
+            GFXRECON_LOG_INFO("Stages: %s", stage_pipeline_->Describe().c_str());
+
+            replay_consumer_->SetFpsInfo(fps_info);
+            decoder_->AddConsumer(stage_pipeline_->Root());
+            file_processor_->AddDecoder(decoder_.get());
         }
         else
         {
@@ -866,6 +971,8 @@ void ReplayVulkanFeature::CompletePreProcessingPass()
 
 void ReplayVulkanFeature::Destroy()
 {
+    // The stages point to the replay consumer.
+    stage_pipeline_.reset();
     replay_consumer_.reset();
 
 #if defined(GFXRECON_ENABLE_VULKAN)
