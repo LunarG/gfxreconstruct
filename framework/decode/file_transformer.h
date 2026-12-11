@@ -32,6 +32,7 @@
 #include <cstdio>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
@@ -117,6 +118,12 @@ class FileTransformer
     template <typename Args>
     bool ProcessNextBlock(ParsedBlock& parsed_block, const Args& args);
 
+    // Records this transformation in the capture's operation annotation, rewriting that block in place.
+    // Every other annotation is passed through.
+    bool ProcessAnnotation(ParsedBlock& parsed_block);
+
+    bool WriteAnnotationBlock(format::AnnotationType type, std::string_view label, std::string_view data);
+
   private:
     std::string                          input_filename_;
     std::string                          output_filename_;
@@ -134,6 +141,7 @@ class FileTransformer
     std::unique_ptr<decode::BlockParser> block_parser_;
     uint64_t                             block_index_{ 0 };
     FrameBoundaryTracker                 frame_tracker_;
+    bool                                 transform_recorded_{ false };
 };
 
 GFXRECON_END_NAMESPACE(decode)

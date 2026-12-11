@@ -91,6 +91,7 @@ constexpr char kOperationAnnotationGfxreconstructVersion[] = "gfxrecon-version";
 constexpr char kOperationAnnotationVulkanVersion[]         = "vulkan-version";
 constexpr char kOperationAnnotationTimestamp[]             = "timestamp";
 constexpr char kOperationAnnotationCaptureParameters[]     = "capture-parameters";
+constexpr char kOperationAnnotationTransformations[]       = "transformations";
 
 constexpr uint32_t MakeCompressedBlockType(uint32_t block_type)
 {
