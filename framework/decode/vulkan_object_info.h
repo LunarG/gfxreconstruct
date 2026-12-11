@@ -706,6 +706,10 @@ struct VulkanSwapchainKHRInfo : public VulkanObjectInfo<VkSwapchainKHR>
     VkImageUsageFlags            image_usage{ 0 };
     VkSharingMode                image_sharing_mode{ VK_SHARING_MODE_EXCLUSIVE };
 
+    // Whether the replay swapchain kept the present id2/wait2 flags. Replay drops them if unsupported.
+    bool present_id2_enabled{ false };
+    bool present_wait2_enabled{ false };
+
     // Highest present ID replay has presented to this swapchain.
     uint64_t last_present_id{ 0 };
 };

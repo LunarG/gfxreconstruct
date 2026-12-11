@@ -9095,6 +9095,72 @@ VkResult VulkanReplayConsumerBase::OverrideGetPhysicalDeviceSurfaceFormats2KHR(
     return result;
 }
 
+// Drops present id2/wait2 swapchain flags the replay device or surface lacks, e.g. a headless surface.
+static void DropUnsupportedPresentId2Flags(const VulkanDeviceInfo*              device_info,
+                                           VkPhysicalDevice                     physical_device,
+                                           const VulkanInstanceInfo*            instance_info,
+                                           const graphics::VulkanInstanceTable* instance_table,
+                                           VkSwapchainCreateInfoKHR*            create_info)
+{
+    constexpr VkSwapchainCreateFlagsKHR kPresentId2Flags =
+        VK_SWAPCHAIN_CREATE_PRESENT_ID_2_BIT_KHR | VK_SWAPCHAIN_CREATE_PRESENT_WAIT_2_BIT_KHR;
+
+    if ((create_info->flags & kPresentId2Flags) == 0)
+    {
+        return;
+    }
+
+    bool present_id2_supported =
+        device_info->version_extension_info.IsExtensionAvailable(VK_KHR_PRESENT_ID_2_EXTENSION_NAME);
+    bool present_wait2_supported =
+        device_info->version_extension_info.IsExtensionAvailable(VK_KHR_PRESENT_WAIT_2_EXTENSION_NAME);
+
+    // Both extensions require VK_KHR_get_surface_capabilities2.
+    if ((present_id2_supported || present_wait2_supported) &&
+        instance_info->util_info.IsEnabledExtension(VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME))
+    {
+        VkSurfaceCapabilitiesPresentWait2KHR present_wait2_caps{
+            VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_PRESENT_WAIT_2_KHR
+        };
+        VkSurfaceCapabilitiesPresentId2KHR present_id2_caps{ VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_PRESENT_ID_2_KHR,
+                                                             &present_wait2_caps };
+        VkSurfaceCapabilities2KHR       surface_caps{ VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_2_KHR, &present_id2_caps };
+        VkPhysicalDeviceSurfaceInfo2KHR surface_info{ VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SURFACE_INFO_2_KHR };
+        surface_info.surface = create_info->surface;
+
+        util::MarkInjectedCommandsHelper mark_injected_commands_helper;
+        const VkResult                   result =
+            instance_table->GetPhysicalDeviceSurfaceCapabilities2KHR(physical_device, &surface_info, &surface_caps);
+
+        present_id2_supported = present_id2_supported && (result == VK_SUCCESS) && present_id2_caps.presentId2Supported;
+        present_wait2_supported =
+            present_wait2_supported && (result == VK_SUCCESS) && present_wait2_caps.presentWait2Supported;
+    }
+    else
+    {
+        present_id2_supported   = false;
+        present_wait2_supported = false;
+    }
+
+    // VK_KHR_present_wait2 waits on the IDs VK_KHR_present_id2 attaches to presents.
+    present_wait2_supported = present_wait2_supported && present_id2_supported;
+
+    if (!present_id2_supported && ((create_info->flags & VK_SWAPCHAIN_CREATE_PRESENT_ID_2_BIT_KHR) != 0))
+    {
+        GFXRECON_LOG_WARNING_ONCE("The replay surface does not support VK_KHR_present_id2. Replay will create "
+                                  "swapchains without VK_SWAPCHAIN_CREATE_PRESENT_ID_2_BIT_KHR and omit present IDs.");
+        create_info->flags &= ~VK_SWAPCHAIN_CREATE_PRESENT_ID_2_BIT_KHR;
+    }
+
+    if (!present_wait2_supported && ((create_info->flags & VK_SWAPCHAIN_CREATE_PRESENT_WAIT_2_BIT_KHR) != 0))
+    {
+        GFXRECON_LOG_WARNING_ONCE("The replay surface does not support VK_KHR_present_wait2. Replay will create "
+                                  "swapchains without VK_SWAPCHAIN_CREATE_PRESENT_WAIT_2_BIT_KHR and skip "
+                                  "vkWaitForPresent2KHR.");
+        create_info->flags &= ~VK_SWAPCHAIN_CREATE_PRESENT_WAIT_2_BIT_KHR;
+    }
+}
+
 VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
     PFN_vkCreateSwapchainKHR                                      func,
     VkResult                                                      original_result,
@@ -9352,6 +9418,11 @@ VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
 
                 modified_create_info.presentMode = VK_PRESENT_MODE_FIFO_KHR;
             }
+
+            // Query the GPU the device was created on. physical_device_info->handle can be stale after --gpu if the
+            // capture enumerates physical devices again.
+            DropUnsupportedPresentId2Flags(
+                device_info, device_info->parent, instance_info, instance_table, &modified_create_info);
         }
 
         result = swapchain_->CreateSwapchainKHR(original_result,
@@ -9377,7 +9448,13 @@ VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
         swapchain_info->surface_id = format::kNullHandleId;
     }
 
-    swapchain_info->image_flags        = modified_create_info.flags;
+    swapchain_info->image_flags = modified_create_info.flags;
+    swapchain_info->present_id2_enabled =
+        (replay_create_info->surface != VK_NULL_HANDLE) &&
+        ((modified_create_info.flags & VK_SWAPCHAIN_CREATE_PRESENT_ID_2_BIT_KHR) != 0);
+    swapchain_info->present_wait2_enabled =
+        (replay_create_info->surface != VK_NULL_HANDLE) &&
+        ((modified_create_info.flags & VK_SWAPCHAIN_CREATE_PRESENT_WAIT_2_BIT_KHR) != 0);
     swapchain_info->last_present_id    = 0;
     swapchain_info->image_array_layers = modified_create_info.imageArrayLayers;
     swapchain_info->image_usage        = modified_create_info.imageUsage;
