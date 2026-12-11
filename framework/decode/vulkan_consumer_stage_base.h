@@ -23,6 +23,7 @@
 #ifndef GFXRECON_DECODE_VULKAN_CONSUMER_STAGE_BASE_H
 #define GFXRECON_DECODE_VULKAN_CONSUMER_STAGE_BASE_H
 
+#include <span>
 #include <vector>
 
 #include "util/defines.h"
@@ -91,7 +92,7 @@ class VulkanConsumerStageBase : public VulkanConsumer
 
     void StartLooping() override { Broadcast(&VulkanConsumer::StartLooping); }
 
-    // The stage keeps its own block index and frame number, and passes them on.
+    // The stage keeps its own block index, frame number and current call bytes, and passes them on.
     // It is complete when every next consumer is. A finished consumer stops receiving calls.
     void SetCurrentBlockIndex(uint64_t block_index) override
     {
@@ -103,6 +104,12 @@ class VulkanConsumerStageBase : public VulkanConsumer
     {
         VulkanConsumer::SetCurrentFrameNumber(frame_number);
         Broadcast(&VulkanConsumer::SetCurrentFrameNumber, frame_number);
+    }
+
+    void SetCurrentCallBytes(const CallBytes& call_bytes) override
+    {
+        current_call_bytes_ = call_bytes;
+        Broadcast(&VulkanConsumer::SetCurrentCallBytes, call_bytes);
     }
 
     bool IsComplete(uint64_t block_index) override { return decode::IsComplete(next_consumers_, block_index); }
@@ -364,7 +371,8 @@ class VulkanConsumerStageBase : public VulkanConsumer
     }
 
   protected:
-    std::vector<VulkanConsumer*>& GetNextConsumers() { return next_consumers_; }
+    // Valid only during the Process_vk* call that follows. Copy the bytes to keep the call.
+    const CallBytes& GetCurrentCallBytes() const { return current_call_bytes_; }
 
     template <typename ArgsT>
     void Forward(const ApiCallInfo& call_info, ArgsT& args)
@@ -384,8 +392,14 @@ class VulkanConsumerStageBase : public VulkanConsumer
         }
     }
 
+    // Emit decodes the bytes of a call that the stage invents, and sends the call to the next consumers.
+    // Call it only from a Process_vk* method. Decoding allocates from DecodeAllocator, which is open in every
+    // Process_vk* method but not in most marker and metadata methods.
+    void Emit(format::ApiCallId call_id, const ApiCallInfo& call_info, std::span<const uint8_t> bytes);
+
   private:
     std::vector<VulkanConsumer*> next_consumers_;
+    CallBytes                    current_call_bytes_;
 };
 
 GFXRECON_END_NAMESPACE(decode)
