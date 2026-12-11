@@ -12971,6 +12971,38 @@ VkResult VulkanReplayConsumerBase::OverrideAcquireProfilingLockKHR(
     return result;
 }
 
+// Wait forever for VK_SUCCESS, not at all for VK_TIMEOUT, otherwise use the captured timeout.
+static uint64_t SelectPresentWaitTimeout(VkResult original_result, uint64_t timeout)
+{
+    if (original_result == VK_SUCCESS)
+    {
+        return std::numeric_limits<uint64_t>::max();
+    }
+    else if (original_result == VK_TIMEOUT)
+    {
+        return 0;
+    }
+    return timeout;
+}
+
+// Replay is single-threaded, so waiting for an ID it never presented (e.g. trimmed capture) would hang forever.
+static bool
+IsPresentIdPresented(const VulkanSwapchainKHRInfo* swapchain_info, uint64_t present_id, const char* api_name)
+{
+    if (present_id <= swapchain_info->last_present_id)
+    {
+        return true;
+    }
+
+    GFXRECON_LOG_DEBUG("Skipping %s for present ID %" PRIu64 ", replay has presented up to ID %" PRIu64
+                       " to swapchain (ID = %" PRIu64 ")",
+                       api_name,
+                       present_id,
+                       swapchain_info->last_present_id,
+                       swapchain_info->capture_id);
+    return false;
+}
+
 VkResult VulkanReplayConsumerBase::OverrideWaitForPresentKHR(PFN_vkWaitForPresentKHR func,
                                                              VkResult                original_result,
                                                              const VulkanDeviceInfo* device_info,
@@ -12979,24 +13011,14 @@ VkResult VulkanReplayConsumerBase::OverrideWaitForPresentKHR(PFN_vkWaitForPresen
                                                              uint64_t                timeout)
 {
     assert((device_info != nullptr) && (swapchain_info != nullptr));
-    VkDevice       device    = device_info->handle;
-    VkSwapchainKHR swapchain = swapchain_info->handle;
-    VkResult       result;
 
-    // If expected result is VK_SUCCESS, ensure that vkWaitForPresent waits for present by
-    // using a timeout of UINT64_MAX.
-    // If expected result is VK_TIMEOUT, try to get a timeout by using a timeout of 0.
-    // If expected result is anything else, use the passed in timeout value.
-    if (original_result == VK_SUCCESS)
+    if (!IsPresentIdPresented(swapchain_info, presentid, "vkWaitForPresentKHR"))
     {
-        timeout = std::numeric_limits<uint64_t>::max();
+        return original_result;
     }
-    else if (original_result == VK_TIMEOUT)
-    {
-        timeout = 0;
-    }
-    result = func(device, swapchain, presentid, timeout);
-    return result;
+
+    return func(
+        device_info->handle, swapchain_info->handle, presentid, SelectPresentWaitTimeout(original_result, timeout));
 }
 
 void VulkanReplayConsumerBase::MapDescriptorUpdateTemplateHandles(
