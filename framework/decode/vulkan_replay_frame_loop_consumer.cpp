@@ -530,33 +530,31 @@ void VulkanReplayFrameLoopConsumer::Process_vkCreateBuffer(const ApiCallInfo& ca
     }
 }
 
-static bool CanRestoreImage(const VkImageCreateInfo* create_info)
+static VkImageUsageFlags2KHR GetImageUsage(const VkImageCreateInfo* create_info)
 {
+    VkImageUsageFlags2KHR usage = create_info->usage;
     if (const auto* usage_flags2 = graphics::vulkan_struct_get_pnext<VkImageUsageFlags2CreateInfoKHR>(create_info))
     {
-        if ((usage_flags2->usage & VK_IMAGE_USAGE_2_TRANSIENT_ATTACHMENT_BIT_KHR) != 0)
-        {
-            return false;
-        }
-    }
-    else if ((create_info->usage & VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT) != 0)
-    {
-        return false;
+        usage = usage_flags2->usage;
     }
 
     if (const auto* stencil_usage2 = graphics::vulkan_struct_get_pnext<VkImageStencilUsage2CreateInfoKHR>(create_info))
     {
-        if ((stencil_usage2->stencilUsage & VK_IMAGE_USAGE_2_TRANSIENT_ATTACHMENT_BIT_KHR) != 0)
-        {
-            return false;
-        }
+        usage |= stencil_usage2->stencilUsage;
     }
     else if (const auto* stencil_usage = graphics::vulkan_struct_get_pnext<VkImageStencilUsageCreateInfo>(create_info))
     {
-        if ((stencil_usage->stencilUsage & VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT) != 0)
-        {
-            return false;
-        }
+        usage |= stencil_usage->stencilUsage;
+    }
+
+    return usage;
+}
+
+static bool CanRestoreImage(const VkImageCreateInfo* create_info)
+{
+    if ((GetImageUsage(create_info) & VK_IMAGE_USAGE_2_TRANSIENT_ATTACHMENT_BIT_KHR) != 0)
+    {
+        return false;
     }
 
     const auto* external_format = graphics::vulkan_struct_get_pnext<VkExternalFormatANDROID>(create_info);
@@ -575,10 +573,26 @@ static bool CanRestoreImage(const VkImageCreateInfo* create_info)
     return true;
 }
 
+// These usages only let the device read from an image. Any other usage is assumed to be writable.
+static bool CanWriteImage(const VkImageCreateInfo* create_info)
+{
+    constexpr VkImageUsageFlags2KHR kReadOnlyUsage =
+        VK_IMAGE_USAGE_2_TRANSFER_SRC_BIT_KHR | VK_IMAGE_USAGE_2_SAMPLED_BIT_KHR |
+        VK_IMAGE_USAGE_2_INPUT_ATTACHMENT_BIT_KHR | VK_IMAGE_USAGE_2_FRAGMENT_SHADING_RATE_ATTACHMENT_BIT_KHR |
+        VK_IMAGE_USAGE_2_FRAGMENT_DENSITY_MAP_BIT_EXT | VK_IMAGE_USAGE_2_VIDEO_DECODE_SRC_BIT_KHR |
+        VK_IMAGE_USAGE_2_VIDEO_ENCODE_SRC_BIT_KHR | VK_IMAGE_USAGE_2_INVOCATION_MASK_BIT_HUAWEI |
+        VK_IMAGE_USAGE_2_SAMPLE_WEIGHT_BIT_QCOM | VK_IMAGE_USAGE_2_SAMPLE_BLOCK_MATCH_BIT_QCOM |
+        VK_IMAGE_USAGE_2_VIDEO_ENCODE_QUANTIZATION_DELTA_MAP_BIT_KHR |
+        VK_IMAGE_USAGE_2_VIDEO_ENCODE_EMPHASIS_MAP_BIT_KHR;
+
+    return (GetImageUsage(create_info) & ~kReadOnlyUsage) != 0;
+}
+
 void VulkanReplayFrameLoopConsumer::Process_vkCreateImage(const ApiCallInfo& call_info, args::CreateImage& args)
 {
     VkImageCreateInfo*      create_info = args.pCreateInfo.GetPointer();
     const VulkanDeviceInfo* device_info = GetObjectInfoTable().GetVkDeviceInfo(args.device);
+    bool                    writable    = false;
 
     if ((create_info != nullptr) && !args.pImage.IsNull() && (device_info != nullptr) && CanRestoreImage(create_info) &&
         graphics::VulkanResourcesUtil::IsFormatSupported(*GetInstanceTable(device_info->parent),
@@ -589,6 +603,8 @@ void VulkanReplayFrameLoopConsumer::Process_vkCreateImage(const ApiCallInfo& cal
                                                              VK_FORMAT_FEATURE_TRANSFER_DST_BIT,
                                                          create_info))
     {
+        writable = CanWriteImage(create_info);
+
         create_info->usage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
 
         if (auto* usage_flags2 = graphics::vulkan_struct_get_pnext<VkImageUsageFlags2CreateInfoKHR>(create_info))
@@ -609,6 +625,14 @@ void VulkanReplayFrameLoopConsumer::Process_vkCreateImage(const ApiCallInfo& cal
     }
 
     VulkanReplayFrameLoopConsumerBase::Process_vkCreateImage(call_info, args);
+
+    if (writable)
+    {
+        if (VulkanImageInfo* image_info = GetObjectInfoTable().GetVkImageInfo(*args.pImage.GetPointer()))
+        {
+            image_info->writable = true;
+        }
+    }
 }
 
 VulkanReplayFrameLoopConsumer::SemaphoreTracking&
@@ -1884,6 +1908,15 @@ void VulkanReplayFrameLoopConsumer::TrackImageStates()
             GFXRECON_ASSERT(GetObjectInfoTable().GetVkDeviceInfo(image_info->parent_id) != nullptr);
 
             device_images[image_info->parent_id].push_back(image_info->capture_id);
+
+            // The host can write to a mapped image regardless of its usage, but it is only well defined if
+            // the image is not in optimal tiling.
+            const bool host_writable = (image_info->tiling != VK_IMAGE_TILING_OPTIMAL) &&
+                                       (image_info->memory_property_flags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) != 0;
+            if (!image_info->writable && !host_writable)
+            {
+                return;
+            }
 
             if (CanSnapshotImageContents(image_info))
             {
