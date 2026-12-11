@@ -142,8 +142,10 @@ AMD_AGS_API AGSReturnCode agsDriverExtensionsDX12_CreateDevice(AGSContext*      
         auto ags_version = manager->GetAgsVersion();
         int  ags_major   = (ags_version >> 22) & 0x3FF;
         int  ags_minor   = (ags_version >> 12) & 0x3FF;
-        // AGSDX12ReturnedParams layout changed in 6.2.0 and is unchanged through the current version.
-        if ((ags_major > AMD_AGS_VERSION_MAJOR) || ((ags_major == AMD_AGS_VERSION_MAJOR) && (ags_minor >= 2)))
+        // AGSDX12ReturnedParams layout changed in 6.2.0 and is unchanged through the current version. Newer versions
+        // are not known to share that layout.
+        if ((ags_major == AMD_AGS_VERSION_MAJOR) && (ags_minor >= 2) &&
+            (ags_version <= static_cast<int>(AGS_CURRENT_VERSION)))
         {
             CustomWrapperPreCall<format::ApiCallId::ApiCall_Ags_agsDriverExtensionsDX12_CreateDevice_6_2_0>::Dispatch(
                 manager, context, creationParams, extensionParams, returnedParams);
@@ -190,6 +192,14 @@ AMD_AGS_API AGSReturnCode agsDriverExtensionsDX12_CreateDevice(AGSContext*      
 
             CustomWrapperPostCall<format::ApiCallId::ApiCall_Ags_agsDriverExtensionsDX12_CreateDevice_6_0_1>::Dispatch(
                 manager, result, context, creationParams, extensionParams, returnedParams);
+        }
+        else
+        {
+            GFXRECON_LOG_WARNING_ONCE("The AGS version used by the application is not supported by GFXReconstruct; "
+                                      "agsDriverExtensionsDX12_CreateDevice will not be captured.");
+
+            result = manager->GetAgsDispatchTable().agsDriverExtensionsDX12_CreateDevice(
+                context, creationParams, extensionParams, returnedParams);
         }
     }
     else

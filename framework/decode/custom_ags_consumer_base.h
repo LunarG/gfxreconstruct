@@ -43,7 +43,7 @@ class AgsConsumerBase
                                        int                     agsVersion,
                                        const AGSConfiguration* config,
                                        AGSContext* const       context,
-                                       const AGSGPUInfo&       gpuInfo) = 0;
+                                       const AGSGPUInfo*       gpuInfo) = 0;
 
     virtual void Process_agsDriverExtensionsDX12_CreateDevice(
         const ApiCallInfo&                                    call_info,

@@ -119,9 +119,8 @@ AgsDecoder::Decode_agsInitialize(const ApiCallInfo& call_info, const uint8_t* pa
         ags_config = pConfiguration.GetMetaStructPointer()->decoded_value;
     }
 
-    // The GPU info is omitted from the capture file when agsInitialize fails, so substitute an empty struct.
-    AGSGPUInfo        empty_gpu_info{};
-    const AGSGPUInfo* gpu_info = &empty_gpu_info;
+    // The GPU info is omitted from the capture file when agsInitialize fails, so pass nullptr to consumers.
+    const AGSGPUInfo* gpu_info = nullptr;
     if (!pGPUInfo.IsNull() && pGPUInfo.HasData())
     {
         gpu_info = pGPUInfo.GetMetaStructPointer()->decoded_value;
@@ -129,7 +128,7 @@ AgsDecoder::Decode_agsInitialize(const ApiCallInfo& call_info, const uint8_t* pa
 
     for (auto consumer : GetConsumers())
     {
-        consumer->Process_agsInitialize(call_info, result, agsVersion, ags_config, context, *gpu_info);
+        consumer->Process_agsInitialize(call_info, result, agsVersion, ags_config, context, gpu_info);
     }
 
     return bytes_read;
@@ -321,8 +320,9 @@ AgsDecoder::Decode_agsGetGPUInfo(const ApiCallInfo& call_info, const uint8_t* pa
     bytes_read += ValueDecoder::DecodeInt32Value(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), reinterpret_cast<int32_t*>(&result));
 
+    // The GPU info is omitted from the capture file when agsGetGPUInfo fails, so pass nullptr to consumers.
     const AGSGPUInfo* gpu_info = nullptr;
-    if (!pGPUInfo.IsNull())
+    if (!pGPUInfo.IsNull() && pGPUInfo.HasData())
     {
         gpu_info = pGPUInfo.GetMetaStructPointer()->decoded_value;
     }

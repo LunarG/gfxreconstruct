@@ -49,7 +49,7 @@ class AgsDetectionConsumer : public AgsConsumerBase
                                        int                     agsVersion,
                                        const AGSConfiguration* config,
                                        AGSContext* const       context,
-                                       const AGSGPUInfo&       gpuInfo) override
+                                       const AGSGPUInfo*       gpuInfo) override
     {}
 
     virtual void Process_agsDriverExtensionsDX12_DestroyDevice(const ApiCallInfo& call_info,

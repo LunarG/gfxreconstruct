@@ -134,7 +134,7 @@ void AgsReplayConsumer::Process_agsInitialize(const ApiCallInfo&      call_info,
                                               int                     agsVersion,
                                               const AGSConfiguration* config,
                                               AGSContext* const       context,
-                                              const AGSGPUInfo&       gpuInfo)
+                                              const AGSGPUInfo*       gpuInfo)
 {
     GFXRECON_UNREFERENCED_PARAMETER(call_info);
 
