@@ -705,6 +705,9 @@ struct VulkanSwapchainKHRInfo : public VulkanObjectInfo<VkSwapchainKHR>
     uint32_t                     image_array_layers{ 0 };
     VkImageUsageFlags            image_usage{ 0 };
     VkSharingMode                image_sharing_mode{ VK_SHARING_MODE_EXCLUSIVE };
+
+    // Highest present ID replay has presented to this swapchain.
+    uint64_t last_present_id{ 0 };
 };
 
 struct VulkanValidationCacheEXTInfo : public VulkanObjectInfo<VkValidationCacheEXT>

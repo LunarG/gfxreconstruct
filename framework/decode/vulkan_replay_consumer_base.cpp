@@ -9378,6 +9378,7 @@ VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
     }
 
     swapchain_info->image_flags        = modified_create_info.flags;
+    swapchain_info->last_present_id    = 0;
     swapchain_info->image_array_layers = modified_create_info.imageArrayLayers;
     swapchain_info->image_usage        = modified_create_info.imageUsage;
     swapchain_info->image_sharing_mode = modified_create_info.imageSharingMode;
@@ -9921,6 +9922,29 @@ static VkResult DrainPastPresentationTimingEXT(PFN_vkGetPastPresentationTimingEX
     return func(device, &modified_query, &properties);
 }
 
+// Replaces present_id_info (VkPresentIdKHR or VkPresentId2KHR) in present_info with a copy without the removed
+// swapchains' IDs.
+template <typename PresentIdInfo>
+static void FilterPresentIds(const PresentIdInfo&                present_id_info,
+                             const std::unordered_set<uint32_t>& removed_swapchain_indices,
+                             VkPresentInfoKHR*                   present_info,
+                             PresentIdInfo*                      modified_present_id_info,
+                             std::vector<uint64_t>*              modified_present_ids)
+{
+    const uint64_t* present_ids = present_id_info.pPresentIds;
+    for (uint32_t i = 0; i < present_id_info.swapchainCount; ++i)
+    {
+        if (!removed_swapchain_indices.contains(i))
+        {
+            modified_present_ids->push_back((present_ids != nullptr) ? present_ids[i] : 0);
+        }
+    }
+
+    modified_present_id_info->swapchainCount = static_cast<uint32_t>(modified_present_ids->size());
+    modified_present_id_info->pPresentIds    = modified_present_ids->data();
+    graphics::vulkan_struct_add_pnext(present_info, modified_present_id_info);
+}
+
 VkResult
 VulkanReplayConsumerBase::OverrideQueuePresentKHR(PFN_vkQueuePresentKHR                                 func,
                                                   VkResult                                              original_result,
@@ -10250,6 +10274,43 @@ VulkanReplayConsumerBase::OverrideQueuePresentKHR(PFN_vkQueuePresentKHR         
         }
     }
 
+    // Keep the present IDs in sync with the swapchains that are presented.
+    VkPresentIdKHR        modified_present_id_info{ VK_STRUCTURE_TYPE_PRESENT_ID_KHR };
+    VkPresentId2KHR       modified_present_id2_info{ VK_STRUCTURE_TYPE_PRESENT_ID_2_KHR };
+    std::vector<uint64_t> modified_present_ids;
+    std::vector<uint64_t> modified_present_ids2;
+
+    if (const auto* present_id_info = graphics::vulkan_struct_get_pnext<VkPresentIdKHR>(&modified_present_info))
+    {
+        FilterPresentIds(*present_id_info,
+                         removed_swapchain_indices_,
+                         &modified_present_info,
+                         &modified_present_id_info,
+                         &modified_present_ids);
+    }
+
+    if (const auto* present_id2_info = graphics::vulkan_struct_get_pnext<VkPresentId2KHR>(&modified_present_info))
+    {
+        // VkPresentId2KHR is only valid if every presented swapchain has the present id2 flag.
+        const bool all_present_id2_enabled = std::all_of(
+            swapchain_infos_.begin(), swapchain_infos_.end(), [](const VulkanSwapchainKHRInfo* swapchain_info) {
+                return (swapchain_info != nullptr) && swapchain_info->present_id2_enabled;
+            });
+
+        if (all_present_id2_enabled)
+        {
+            FilterPresentIds(*present_id2_info,
+                             removed_swapchain_indices_,
+                             &modified_present_info,
+                             &modified_present_id2_info,
+                             &modified_present_ids2);
+        }
+        else
+        {
+            graphics::vulkan_struct_remove_pnext<VkPresentId2KHR>(&modified_present_info);
+        }
+    }
+
     if (options_.wait_before_present)
     {
         VkDevice device = MapHandle<VulkanDeviceInfo>(queue_info->parent_id, &CommonObjectInfoTable::GetVkDeviceInfo);
@@ -10377,6 +10438,29 @@ VulkanReplayConsumerBase::OverrideQueuePresentKHR(PFN_vkQueuePresentKHR         
                     fence_info->shadow_signaled = true;
                     shadow_fences_.insert(fence_info->handle);
                 }
+            }
+        }
+    }
+
+    // Remember presented IDs so waits for IDs never presented can be skipped.
+    if ((result == VK_SUCCESS) || (result == VK_SUBOPTIMAL_KHR))
+    {
+        for (size_t i = 0; i < swapchain_infos_.size(); ++i)
+        {
+            VulkanSwapchainKHRInfo* swapchain_info = swapchain_infos_[i];
+            if (swapchain_info == nullptr)
+            {
+                continue;
+            }
+
+            if (i < modified_present_ids.size())
+            {
+                swapchain_info->last_present_id = std::max(swapchain_info->last_present_id, modified_present_ids[i]);
+            }
+
+            if (i < modified_present_ids2.size())
+            {
+                swapchain_info->last_present_id = std::max(swapchain_info->last_present_id, modified_present_ids2[i]);
             }
         }
     }
