@@ -155,6 +155,7 @@ class AnnotationRecorder : public gfxrecon::decode::AnnotationHandler
   public:
     std::vector<nlohmann::json> operation_annotations_;
     std::vector<nlohmann::json> transform_annotations_;
+    uint64_t                    leading_transform_annotations_{ 0 };
 
     virtual void ProcessAnnotation(uint64_t                         block_index,
                                    gfxrecon::format::AnnotationType type,
@@ -180,6 +181,19 @@ class AnnotationRecorder : public gfxrecon::decode::AnnotationHandler
                 GFXRECON_LOG_WARNING("Invalid JSON in annotation: \"%s\"", data.c_str());
                 return;
             }
+
+            // Tools that rewrite the file record themselves here, oldest first.
+            const auto transformations = json_obj.find(gfxrecon::format::kOperationAnnotationTransformations);
+            if (transformations != json_obj.end())
+            {
+                if (transformations->is_array())
+                {
+                    transform_annotations_.insert(
+                        transform_annotations_.end(), transformations->begin(), transformations->end());
+                }
+                json_obj.erase(transformations);
+            }
+
             operation_annotations_.push_back(json_obj);
         }
         else if (label.compare(gfxrecon::format::kAnnotationLabelTransformer) == 0)
@@ -224,8 +238,15 @@ class AnnotationRecorder : public gfxrecon::decode::AnnotationHandler
                 };
             }
 
-            // insert at front, maintain sequential ordering
-            transform_annotations_.insert(transform_annotations_.begin(), json_obj);
+            if (block_index == leading_transform_annotations_)
+            {
+                transform_annotations_.insert(transform_annotations_.begin(), json_obj);
+                ++leading_transform_annotations_;
+            }
+            else
+            {
+                transform_annotations_.push_back(json_obj);
+            }
         }
     }
 };

@@ -37,6 +37,19 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
+// The indentation the capture layer writes the operation annotation with.
+constexpr int kOperationAnnotationIndent = 4;
+
+static nlohmann::ordered_json
+MakeTransformRecord(const std::string& input_filename, const std::string& output_filename, const std::string& tool)
+{
+    return { { "input", input_filename },
+             { "output", output_filename },
+             { "tool", tool },
+             { "version", GetProjectVersionString() },
+             { "timestamp", util::datetime::UtcNowString() } };
+}
+
 FileTransformer::FileTransformer() :
     input_file_(std::make_shared<FileInputStream>()), output_file_(nullptr), bytes_read_(0), bytes_written_(0),
     error_state_(kErrorInvalidFileDescriptor), loading_state_(false)
@@ -129,28 +142,8 @@ bool FileTransformer::Process()
 {
     bool success = true;
 
-    const char*  label        = format::kAnnotationLabelTransformer;
-    const size_t label_length = util::platform::StringLength(label);
-
-    if (!tool_.empty())
-    {
-        nlohmann::json jdata{ { "input", input_filename_ },
-                              { "output", output_filename_ },
-                              { "tool", tool_ },
-                              { "version", GetProjectVersionString() },
-                              { "timestamp", util::datetime::UtcNowString() } };
-        std::string    data        = jdata.dump();
-        const size_t   data_length = data.size();
-
-        const format::AnnotationHeader annotation =
-            format::MakeAnnotationHeader(format::kJson, label_length, data_length);
-        if (!WriteBytes(&annotation, sizeof(annotation)) || !WriteBytes(label, label_length) ||
-            !WriteBytes(data.c_str(), data_length))
-        {
-            HandleBlockWriteError(kErrorWritingBlockHeader, "Failed to write transformer annotation");
-            return false;
-        }
-    }
+    // The transformation annotation is recorded in the capture's operation annotation.
+    transform_recorded_ = tool_.empty();
 
     block_index_ = 0;
     BlockBuffer block_buffer;
@@ -215,7 +208,61 @@ bool FileTransformer::Process()
         }
     }
 
+    if ((error_state_ == kErrorNone) && !transform_recorded_)
+    {
+        // The input has no operation annotation to hold the record.  A block after the last one is the
+        // only other place that leaves the existing block indices alone.
+        transform_recorded_ = true;
+        WriteAnnotationBlock(format::kJson,
+                             format::kAnnotationLabelTransformer,
+                             MakeTransformRecord(input_filename_, output_filename_, tool_).dump());
+    }
+
     return (error_state_ == kErrorNone);
+}
+
+bool FileTransformer::ProcessAnnotation(ParsedBlock& parsed_block)
+{
+    const auto& args = parsed_block.Get<AnnotationArgs>();
+
+    if (!transform_recorded_ && (args.type == format::kJson) && (args.label == format::kAnnotationLabelOperation))
+    {
+        // The ordered type keeps the keys in the order the capture layer wrote them.
+        auto operation = nlohmann::ordered_json::parse(args.annotation_data, nullptr, false);
+        if (operation.is_object())
+        {
+            auto& history = operation[format::kOperationAnnotationTransformations];
+            if (history.is_null())
+            {
+                history = nlohmann::ordered_json::array();
+            }
+
+            if (history.is_array())
+            {
+                history.push_back(MakeTransformRecord(input_filename_, output_filename_, tool_));
+                transform_recorded_ = true;
+                return WriteAnnotationBlock(args.type, args.label, operation.dump(kOperationAnnotationIndent));
+            }
+        }
+
+        GFXRECON_LOG_WARNING("The operation annotation cannot hold the transformation record, which is written to the "
+                             "end of the file instead");
+    }
+
+    return WriteBytes(parsed_block);
+}
+
+bool FileTransformer::WriteAnnotationBlock(format::AnnotationType type, std::string_view label, std::string_view data)
+{
+    const format::AnnotationHeader annotation = format::MakeAnnotationHeader(type, label.size(), data.size());
+
+    if (!WriteBytes(&annotation, sizeof(annotation)) || !WriteBytes(label.data(), label.size()) ||
+        !WriteBytes(data.data(), data.size()))
+    {
+        HandleBlockWriteError(kErrorWritingBlockData, "Failed to write annotation block");
+        return false;
+    }
+    return true;
 }
 
 bool FileTransformer::ProcessFileHeader()
@@ -330,6 +377,10 @@ bool FileTransformer::ProcessNextBlock(ParsedBlock& parsed_block, const Args& /*
     else if constexpr (std::is_same_v<FrameEndMarkerArgs, Args>)
     {
         success = ProcessFrameEndMarker(parsed_block);
+    }
+    else if constexpr (std::is_same_v<AnnotationArgs, Args>)
+    {
+        success = ProcessAnnotation(parsed_block);
     }
     else if constexpr (DispatchTraits<Args>::kHasMetaDataId)
     {
