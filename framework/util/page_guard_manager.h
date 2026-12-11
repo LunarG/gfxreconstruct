@@ -83,6 +83,7 @@ class PageGuardManager
     static const bool                 kDefaultEnableSignalHandlerWatcher      = false;
     static const int                  kDefaultSignalHandlerWatcherMaxRestores = 1;
     static const MemoryProtectionMode kDefaultMemoryProtMode                  = kMProtectMode;
+    static const bool                 kDefaultHookFileReads                   = false;
 
     static const uintptr_t kNullShadowHandle = 0;
 
@@ -99,7 +100,8 @@ class PageGuardManager
                        bool                 unblock_SIGSEGV,
                        bool                 enable_signal_handler_watcher,
                        int                  signal_handler_watcher_max_restores,
-                       MemoryProtectionMode protection_mode);
+                       MemoryProtectionMode protection_mode,
+                       bool                 hook_file_reads);
 
     static void Destroy();
 
@@ -136,6 +138,9 @@ class PageGuardManager
     void ProcessMemoryEntries(const ModifiedMemoryFunc& handle_modified);
 
     bool HandleGuardPageViolation(void* address, bool is_write, bool clear_guard);
+
+    // Lock free. False means no tracked memory has ever overlapped the range.
+    bool MayContainTrackedMemory(const void* address, size_t size) const;
 
     size_t GetAlignedSize(size_t size) const;
 
@@ -218,7 +223,8 @@ class PageGuardManager
                      bool                 unblock_SIGSEGV,
                      bool                 enable_signal_handler_watcher,
                      int                  signal_handler_watcher_max_restores,
-                     MemoryProtectionMode protection_mode);
+                     MemoryProtectionMode protection_mode,
+                     bool                 hook_file_reads);
 
     ~PageGuardManager();
 
@@ -283,6 +289,9 @@ class PageGuardManager
     const bool               unblock_sigsegv_;
     bool                     enable_signal_handler_watcher_;
     int                      signal_handler_watcher_max_restores_;
+    const bool               hook_file_reads_;
+    std::atomic<uintptr_t>   tracked_range_start_{ UINTPTR_MAX };
+    std::atomic<uintptr_t>   tracked_range_end_{ 0 };
 
     std::unordered_map<void*, std::vector<MemoryInfo*>> page_to_memory_infos_for_write_watch_;
 

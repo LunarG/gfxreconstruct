@@ -25,6 +25,7 @@
 #include "util/page_guard_manager.h"
 
 #include "util/logging.h"
+#include "util/page_guard_io_hooks.h"
 #include "util/page_status_tracker.h"
 #include "util/platform.h"
 
@@ -240,7 +241,8 @@ PageGuardManager::PageGuardManager() :
                      kDefaultEnableSignalHandlerWatcher,
                      kDefaultSignalHandlerWatcherMaxRestores,
                      kDefaultEnableReadWriteSamePage,
-                     kDefaultMemoryProtMode)
+                     kDefaultMemoryProtMode,
+                     kDefaultHookFileReads)
 {}
 
 PageGuardManager::PageGuardManager(bool                 enable_copy_on_map,
@@ -249,13 +251,14 @@ PageGuardManager::PageGuardManager(bool                 enable_copy_on_map,
                                    bool                 unblock_SIGSEGV,
                                    bool                 enable_signal_handler_watcher,
                                    int                  signal_handler_watcher_max_restores,
-                                   MemoryProtectionMode protection_mode) :
+                                   MemoryProtectionMode protection_mode,
+                                   bool                 hook_file_reads) :
     exception_handler_(nullptr),
     exception_handler_count_(0), system_page_size_(util::platform::GetSystemPageSize()),
     system_page_pot_shift_(GetSystemPagePotShift()), enable_copy_on_map_(enable_copy_on_map),
     enable_separate_read_(enable_separate_read), unblock_sigsegv_(unblock_SIGSEGV),
     enable_signal_handler_watcher_(enable_signal_handler_watcher),
-    signal_handler_watcher_max_restores_(signal_handler_watcher_max_restores),
+    signal_handler_watcher_max_restores_(signal_handler_watcher_max_restores), hook_file_reads_(hook_file_reads),
     enable_read_write_same_page_(expect_read_write_same_page), protection_mode_(protection_mode), uffd_is_init_(false)
 {
     if (kUserFaultFdMode == protection_mode_ && !USERFAULTFD_SUPPORTED)
@@ -381,7 +384,8 @@ void PageGuardManager::Create(bool                 enable_copy_on_map,
                               bool                 unblock_SIGSEGV,
                               bool                 enable_signal_handler_watcher,
                               int                  signal_handler_watcher_max_restores,
-                              MemoryProtectionMode protection_mode)
+                              MemoryProtectionMode protection_mode,
+                              bool                 hook_file_reads)
 {
     if (instance_ == nullptr)
     {
@@ -391,7 +395,13 @@ void PageGuardManager::Create(bool                 enable_copy_on_map,
                                          unblock_SIGSEGV,
                                          enable_signal_handler_watcher,
                                          signal_handler_watcher_max_restores,
-                                         protection_mode);
+                                         protection_mode,
+                                         hook_file_reads);
+
+        if (hook_file_reads && (instance_->protection_mode_ == kMProtectMode))
+        {
+            InstallPageGuardIoHooks();
+        }
 
 #if !defined(_WIN32)
         if (enable_signal_handler_watcher &&
@@ -429,6 +439,7 @@ void PageGuardManager::Destroy()
             }
         }
 #endif
+        RemovePageGuardIoHooks();
         delete instance_;
         instance_ = nullptr;
     }
@@ -1039,6 +1050,12 @@ void* PageGuardManager::AddTrackedMemory(uint64_t  memory_id,
                                          bool      use_shadow_memory,
                                          bool      use_write_watch)
 {
+    // Libraries loaded after page guard started must be hooked before they can read into this memory.
+    if (hook_file_reads_ && (protection_mode_ == kMProtectMode))
+    {
+        RefreshPageGuardIoHooks();
+    }
+
     void*  aligned_address = nullptr;
     void*  shadow_memory   = nullptr;
     size_t shadow_size     = 0;
@@ -1228,6 +1245,16 @@ void* PageGuardManager::AddTrackedMemory(uint64_t  memory_id,
                                                            shadow_memory_handle == kNullShadowHandle));
             ++(entry.first->second.ref_count);
 
+            const auto range_start = reinterpret_cast<uintptr_t>(start_address);
+            if (range_start < tracked_range_start_.load())
+            {
+                tracked_range_start_.store(range_start);
+            }
+            if ((range_start + mapped_range) > tracked_range_end_.load())
+            {
+                tracked_range_end_.store(range_start + mapped_range);
+            }
+
             if (!entry.second)
             {
                 if (!use_write_watch)
@@ -1392,6 +1419,11 @@ void PageGuardManager::ProcessMemoryEntry(uint64_t memory_id, const ModifiedMemo
 
 void PageGuardManager::ProcessMemoryEntries(const ModifiedMemoryFunc& handle_modified)
 {
+    if (hook_file_reads_ && (protection_mode_ == kMProtectMode))
+    {
+        RefreshPageGuardIoHooks();
+    }
+
     std::lock_guard<std::mutex> lock(tracked_memory_lock_);
 
     uint32_t n_threads_to_wait = 0;
@@ -1422,6 +1454,12 @@ void PageGuardManager::ProcessMemoryEntries(const ModifiedMemoryFunc& handle_mod
     {
         UffdUnblockFaultingThreads(n_threads_to_wait);
     }
+}
+
+bool PageGuardManager::MayContainTrackedMemory(const void* address, size_t size) const
+{
+    const auto start = reinterpret_cast<uintptr_t>(address);
+    return (start < tracked_range_end_.load()) && ((start + size) > tracked_range_start_.load());
 }
 
 bool PageGuardManager::HandleGuardPageViolation(void* address, bool is_write, bool clear_guard)
