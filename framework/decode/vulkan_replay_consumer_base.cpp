@@ -9095,6 +9095,72 @@ VkResult VulkanReplayConsumerBase::OverrideGetPhysicalDeviceSurfaceFormats2KHR(
     return result;
 }
 
+// Drops present id2/wait2 swapchain flags the replay device or surface lacks, e.g. a headless surface.
+static void DropUnsupportedPresentId2Flags(const VulkanDeviceInfo*              device_info,
+                                           VkPhysicalDevice                     physical_device,
+                                           const VulkanInstanceInfo*            instance_info,
+                                           const graphics::VulkanInstanceTable* instance_table,
+                                           VkSwapchainCreateInfoKHR*            create_info)
+{
+    constexpr VkSwapchainCreateFlagsKHR kPresentId2Flags =
+        VK_SWAPCHAIN_CREATE_PRESENT_ID_2_BIT_KHR | VK_SWAPCHAIN_CREATE_PRESENT_WAIT_2_BIT_KHR;
+
+    if ((create_info->flags & kPresentId2Flags) == 0)
+    {
+        return;
+    }
+
+    bool present_id2_supported =
+        device_info->version_extension_info.IsExtensionAvailable(VK_KHR_PRESENT_ID_2_EXTENSION_NAME);
+    bool present_wait2_supported =
+        device_info->version_extension_info.IsExtensionAvailable(VK_KHR_PRESENT_WAIT_2_EXTENSION_NAME);
+
+    // Both extensions require VK_KHR_get_surface_capabilities2.
+    if ((present_id2_supported || present_wait2_supported) &&
+        instance_info->util_info.IsEnabledExtension(VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME))
+    {
+        VkSurfaceCapabilitiesPresentWait2KHR present_wait2_caps{
+            VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_PRESENT_WAIT_2_KHR
+        };
+        VkSurfaceCapabilitiesPresentId2KHR present_id2_caps{ VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_PRESENT_ID_2_KHR,
+                                                             &present_wait2_caps };
+        VkSurfaceCapabilities2KHR       surface_caps{ VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_2_KHR, &present_id2_caps };
+        VkPhysicalDeviceSurfaceInfo2KHR surface_info{ VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SURFACE_INFO_2_KHR };
+        surface_info.surface = create_info->surface;
+
+        util::MarkInjectedCommandsHelper mark_injected_commands_helper;
+        const VkResult                   result =
+            instance_table->GetPhysicalDeviceSurfaceCapabilities2KHR(physical_device, &surface_info, &surface_caps);
+
+        present_id2_supported = present_id2_supported && (result == VK_SUCCESS) && present_id2_caps.presentId2Supported;
+        present_wait2_supported =
+            present_wait2_supported && (result == VK_SUCCESS) && present_wait2_caps.presentWait2Supported;
+    }
+    else
+    {
+        present_id2_supported   = false;
+        present_wait2_supported = false;
+    }
+
+    // VK_KHR_present_wait2 waits on the IDs VK_KHR_present_id2 attaches to presents.
+    present_wait2_supported = present_wait2_supported && present_id2_supported;
+
+    if (!present_id2_supported && ((create_info->flags & VK_SWAPCHAIN_CREATE_PRESENT_ID_2_BIT_KHR) != 0))
+    {
+        GFXRECON_LOG_WARNING_ONCE("The replay surface does not support VK_KHR_present_id2. Replay will create "
+                                  "swapchains without VK_SWAPCHAIN_CREATE_PRESENT_ID_2_BIT_KHR and omit present IDs.");
+        create_info->flags &= ~VK_SWAPCHAIN_CREATE_PRESENT_ID_2_BIT_KHR;
+    }
+
+    if (!present_wait2_supported && ((create_info->flags & VK_SWAPCHAIN_CREATE_PRESENT_WAIT_2_BIT_KHR) != 0))
+    {
+        GFXRECON_LOG_WARNING_ONCE("The replay surface does not support VK_KHR_present_wait2. Replay will create "
+                                  "swapchains without VK_SWAPCHAIN_CREATE_PRESENT_WAIT_2_BIT_KHR and skip "
+                                  "vkWaitForPresent2KHR.");
+        create_info->flags &= ~VK_SWAPCHAIN_CREATE_PRESENT_WAIT_2_BIT_KHR;
+    }
+}
+
 VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
     PFN_vkCreateSwapchainKHR                                      func,
     VkResult                                                      original_result,
@@ -9352,6 +9418,11 @@ VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
 
                 modified_create_info.presentMode = VK_PRESENT_MODE_FIFO_KHR;
             }
+
+            // Query the GPU the device was created on. physical_device_info->handle can be stale after --gpu if the
+            // capture enumerates physical devices again.
+            DropUnsupportedPresentId2Flags(
+                device_info, device_info->parent, instance_info, instance_table, &modified_create_info);
         }
 
         result = swapchain_->CreateSwapchainKHR(original_result,
@@ -9377,7 +9448,14 @@ VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
         swapchain_info->surface_id = format::kNullHandleId;
     }
 
-    swapchain_info->image_flags        = modified_create_info.flags;
+    swapchain_info->image_flags = modified_create_info.flags;
+    swapchain_info->present_id2_enabled =
+        (replay_create_info->surface != VK_NULL_HANDLE) &&
+        ((modified_create_info.flags & VK_SWAPCHAIN_CREATE_PRESENT_ID_2_BIT_KHR) != 0);
+    swapchain_info->present_wait2_enabled =
+        (replay_create_info->surface != VK_NULL_HANDLE) &&
+        ((modified_create_info.flags & VK_SWAPCHAIN_CREATE_PRESENT_WAIT_2_BIT_KHR) != 0);
+    swapchain_info->last_present_id    = 0;
     swapchain_info->image_array_layers = modified_create_info.imageArrayLayers;
     swapchain_info->image_usage        = modified_create_info.imageUsage;
     swapchain_info->image_sharing_mode = modified_create_info.imageSharingMode;
@@ -9921,6 +9999,29 @@ static VkResult DrainPastPresentationTimingEXT(PFN_vkGetPastPresentationTimingEX
     return func(device, &modified_query, &properties);
 }
 
+// Replaces present_id_info (VkPresentIdKHR or VkPresentId2KHR) in present_info with a copy without the removed
+// swapchains' IDs.
+template <typename PresentIdInfo>
+static void FilterPresentIds(const PresentIdInfo&                present_id_info,
+                             const std::unordered_set<uint32_t>& removed_swapchain_indices,
+                             VkPresentInfoKHR*                   present_info,
+                             PresentIdInfo*                      modified_present_id_info,
+                             std::vector<uint64_t>*              modified_present_ids)
+{
+    const uint64_t* present_ids = present_id_info.pPresentIds;
+    for (uint32_t i = 0; i < present_id_info.swapchainCount; ++i)
+    {
+        if (!removed_swapchain_indices.contains(i))
+        {
+            modified_present_ids->push_back((present_ids != nullptr) ? present_ids[i] : 0);
+        }
+    }
+
+    modified_present_id_info->swapchainCount = static_cast<uint32_t>(modified_present_ids->size());
+    modified_present_id_info->pPresentIds    = modified_present_ids->data();
+    graphics::vulkan_struct_add_pnext(present_info, modified_present_id_info);
+}
+
 VkResult
 VulkanReplayConsumerBase::OverrideQueuePresentKHR(PFN_vkQueuePresentKHR                                 func,
                                                   VkResult                                              original_result,
@@ -10250,6 +10351,43 @@ VulkanReplayConsumerBase::OverrideQueuePresentKHR(PFN_vkQueuePresentKHR         
         }
     }
 
+    // Keep the present IDs in sync with the swapchains that are presented.
+    VkPresentIdKHR        modified_present_id_info{ VK_STRUCTURE_TYPE_PRESENT_ID_KHR };
+    VkPresentId2KHR       modified_present_id2_info{ VK_STRUCTURE_TYPE_PRESENT_ID_2_KHR };
+    std::vector<uint64_t> modified_present_ids;
+    std::vector<uint64_t> modified_present_ids2;
+
+    if (const auto* present_id_info = graphics::vulkan_struct_get_pnext<VkPresentIdKHR>(&modified_present_info))
+    {
+        FilterPresentIds(*present_id_info,
+                         removed_swapchain_indices_,
+                         &modified_present_info,
+                         &modified_present_id_info,
+                         &modified_present_ids);
+    }
+
+    if (const auto* present_id2_info = graphics::vulkan_struct_get_pnext<VkPresentId2KHR>(&modified_present_info))
+    {
+        // VkPresentId2KHR is only valid if every presented swapchain has the present id2 flag.
+        const bool all_present_id2_enabled = std::all_of(
+            swapchain_infos_.begin(), swapchain_infos_.end(), [](const VulkanSwapchainKHRInfo* swapchain_info) {
+                return (swapchain_info != nullptr) && swapchain_info->present_id2_enabled;
+            });
+
+        if (all_present_id2_enabled)
+        {
+            FilterPresentIds(*present_id2_info,
+                             removed_swapchain_indices_,
+                             &modified_present_info,
+                             &modified_present_id2_info,
+                             &modified_present_ids2);
+        }
+        else
+        {
+            graphics::vulkan_struct_remove_pnext<VkPresentId2KHR>(&modified_present_info);
+        }
+    }
+
     if (options_.wait_before_present)
     {
         VkDevice device = MapHandle<VulkanDeviceInfo>(queue_info->parent_id, &CommonObjectInfoTable::GetVkDeviceInfo);
@@ -10377,6 +10515,29 @@ VulkanReplayConsumerBase::OverrideQueuePresentKHR(PFN_vkQueuePresentKHR         
                     fence_info->shadow_signaled = true;
                     shadow_fences_.insert(fence_info->handle);
                 }
+            }
+        }
+    }
+
+    // Remember presented IDs so waits for IDs never presented can be skipped.
+    if ((result == VK_SUCCESS) || (result == VK_SUBOPTIMAL_KHR))
+    {
+        for (size_t i = 0; i < swapchain_infos_.size(); ++i)
+        {
+            VulkanSwapchainKHRInfo* swapchain_info = swapchain_infos_[i];
+            if (swapchain_info == nullptr)
+            {
+                continue;
+            }
+
+            if (i < modified_present_ids.size())
+            {
+                swapchain_info->last_present_id = std::max(swapchain_info->last_present_id, modified_present_ids[i]);
+            }
+
+            if (i < modified_present_ids2.size())
+            {
+                swapchain_info->last_present_id = std::max(swapchain_info->last_present_id, modified_present_ids2[i]);
             }
         }
     }
@@ -12887,6 +13048,38 @@ VkResult VulkanReplayConsumerBase::OverrideAcquireProfilingLockKHR(
     return result;
 }
 
+// Wait forever for VK_SUCCESS, not at all for VK_TIMEOUT, otherwise use the captured timeout.
+static uint64_t SelectPresentWaitTimeout(VkResult original_result, uint64_t timeout)
+{
+    if (original_result == VK_SUCCESS)
+    {
+        return std::numeric_limits<uint64_t>::max();
+    }
+    else if (original_result == VK_TIMEOUT)
+    {
+        return 0;
+    }
+    return timeout;
+}
+
+// Replay is single-threaded, so waiting for an ID it never presented (e.g. trimmed capture) would hang forever.
+static bool
+IsPresentIdPresented(const VulkanSwapchainKHRInfo* swapchain_info, uint64_t present_id, const char* api_name)
+{
+    if (present_id <= swapchain_info->last_present_id)
+    {
+        return true;
+    }
+
+    GFXRECON_LOG_DEBUG("Skipping %s for present ID %" PRIu64 ", replay has presented up to ID %" PRIu64
+                       " to swapchain (ID = %" PRIu64 ")",
+                       api_name,
+                       present_id,
+                       swapchain_info->last_present_id,
+                       swapchain_info->capture_id);
+    return false;
+}
+
 VkResult VulkanReplayConsumerBase::OverrideWaitForPresentKHR(PFN_vkWaitForPresentKHR func,
                                                              VkResult                original_result,
                                                              const VulkanDeviceInfo* device_info,
@@ -12895,24 +13088,46 @@ VkResult VulkanReplayConsumerBase::OverrideWaitForPresentKHR(PFN_vkWaitForPresen
                                                              uint64_t                timeout)
 {
     assert((device_info != nullptr) && (swapchain_info != nullptr));
-    VkDevice       device    = device_info->handle;
-    VkSwapchainKHR swapchain = swapchain_info->handle;
-    VkResult       result;
 
-    // If expected result is VK_SUCCESS, ensure that vkWaitForPresent waits for present by
-    // using a timeout of UINT64_MAX.
-    // If expected result is VK_TIMEOUT, try to get a timeout by using a timeout of 0.
-    // If expected result is anything else, use the passed in timeout value.
-    if (original_result == VK_SUCCESS)
+    if (!IsPresentIdPresented(swapchain_info, presentid, "vkWaitForPresentKHR"))
     {
-        timeout = std::numeric_limits<uint64_t>::max();
+        return original_result;
     }
-    else if (original_result == VK_TIMEOUT)
+
+    return func(
+        device_info->handle, swapchain_info->handle, presentid, SelectPresentWaitTimeout(original_result, timeout));
+}
+
+VkResult VulkanReplayConsumerBase::OverrideWaitForPresent2KHR(
+    PFN_vkWaitForPresent2KHR                                   func,
+    VkResult                                                   original_result,
+    const VulkanDeviceInfo*                                    device_info,
+    VulkanSwapchainKHRInfo*                                    swapchain_info,
+    const StructPointerDecoder<Decoded_VkPresentWait2InfoKHR>* pPresentWait2Info)
+{
+    GFXRECON_ASSERT((device_info != nullptr) && (swapchain_info != nullptr) && (pPresentWait2Info != nullptr));
+
+    const VkPresentWait2InfoKHR* present_wait2_info = pPresentWait2Info->GetPointer();
+    GFXRECON_ASSERT(present_wait2_info != nullptr);
+
+    // Replay created the swapchain without present wait2 support, or did not create it.
+    if (!swapchain_info->present_wait2_enabled)
     {
-        timeout = 0;
+        GFXRECON_LOG_DEBUG("Skipping vkWaitForPresent2KHR for swapchain (ID = %" PRIu64
+                           "), which replay created without VK_KHR_present_wait2 support",
+                           swapchain_info->capture_id);
+        return original_result;
     }
-    result = func(device, swapchain, presentid, timeout);
-    return result;
+
+    if (!IsPresentIdPresented(swapchain_info, present_wait2_info->presentId, "vkWaitForPresent2KHR"))
+    {
+        return original_result;
+    }
+
+    VkPresentWait2InfoKHR modified_present_wait2_info = *present_wait2_info;
+    modified_present_wait2_info.timeout = SelectPresentWaitTimeout(original_result, present_wait2_info->timeout);
+
+    return func(device_info->handle, swapchain_info->handle, &modified_present_wait2_info);
 }
 
 void VulkanReplayConsumerBase::MapDescriptorUpdateTemplateHandles(

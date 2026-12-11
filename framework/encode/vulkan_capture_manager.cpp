@@ -2909,16 +2909,30 @@ void VulkanCaptureManager::PostProcess_vkQueuePresentKHR(
 
     if (IsCaptureModeTrack())
     {
-        if (auto* present_ids = graphics::vulkan_struct_get_pnext<VkPresentIdKHR>(pPresentInfo))
-        {
+        auto record_present_ids = [pPresentInfo](const uint64_t* present_ids) {
+            if (present_ids == nullptr)
+            {
+                return; // pPresentIds is optional: no IDs to record.
+            }
+
             for (uint32_t i = 0; i < pPresentInfo->swapchainCount; ++i)
             {
                 auto wrapper =
                     vulkan_wrappers::GetWrapper<vulkan_wrappers::SwapchainKHRWrapper>(pPresentInfo->pSwapchains[i]);
                 GFXRECON_ASSERT(wrapper);
 
-                wrapper->record_queue_present_ids_not_written.insert(present_ids->pPresentIds[i]);
+                wrapper->record_queue_present_ids_not_written.insert(present_ids[i]);
             }
+        };
+
+        if (auto* present_id_info = graphics::vulkan_struct_get_pnext<VkPresentIdKHR>(pPresentInfo))
+        {
+            record_present_ids(present_id_info->pPresentIds);
+        }
+
+        if (auto* present_id2_info = graphics::vulkan_struct_get_pnext<VkPresentId2KHR>(pPresentInfo))
+        {
+            record_present_ids(present_id2_info->pPresentIds);
         }
     }
 
