@@ -14178,6 +14178,11 @@ void VulkanReplayConsumerBase::OverrideUpdateDescriptorSets(
     VkWriteDescriptorSet* in_pDescriptorWrites = p_descriptor_writes->GetPointer();
     VkCopyDescriptorSet*  in_pDescriptorCopies = p_pescriptor_copies->GetPointer();
 
+    if (loading_trim_state_)
+    {
+        FixTrimStateAccelerationStructureWrites(descriptor_write_count, in_pDescriptorWrites);
+    }
+
     if (UseAddressReplacement(device_info))
     {
         // check/correct specific resource handles (i.e. VkAccelerationStructure)
@@ -14196,6 +14201,32 @@ void VulkanReplayConsumerBase::OverrideUpdateDescriptorSets(
     if (UseExtraDescriptorInfo(device_info))
     {
         HandleDescriptorUpdate(*object_info_table_, descriptor_write_count, p_descriptor_writes);
+    }
+}
+
+void VulkanReplayConsumerBase::FixTrimStateAccelerationStructureWrites(uint32_t              descriptor_write_count,
+                                                                       VkWriteDescriptorSet* descriptor_writes)
+{
+    // Captures made before the trim state writer honored dstArrayElement for acceleration structures contain the
+    // binding's whole array, starting at element 0, so a write to a later element used the wrong structure.
+    for (uint32_t i = 0; i < descriptor_write_count; ++i)
+    {
+        const VkWriteDescriptorSet& write = descriptor_writes[i];
+        if (write.descriptorType != VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR)
+        {
+            continue;
+        }
+
+        auto* as_write = const_cast<VkWriteDescriptorSetAccelerationStructureKHR*>(
+            graphics::vulkan_struct_get_pnext<VkWriteDescriptorSetAccelerationStructureKHR>(&write));
+        if (as_write != nullptr && as_write->accelerationStructureCount > write.descriptorCount &&
+            write.dstArrayElement + write.descriptorCount <= as_write->accelerationStructureCount)
+        {
+            GFXRECON_LOG_WARNING_ONCE("Correcting acceleration structure descriptor writes in the trimmed state of a "
+                                      "capture made by an older capture layer");
+            as_write->pAccelerationStructures += write.dstArrayElement;
+            as_write->accelerationStructureCount = write.descriptorCount;
+        }
     }
 }
 

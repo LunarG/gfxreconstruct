@@ -1638,6 +1638,9 @@ class VulkanReplayConsumerBase : public VulkanConsumer
                                       const VulkanSemaphoreInfo* semaphore_info,
                                       const VulkanImageInfo*     image_info);
 
+    void FixTrimStateAccelerationStructureWrites(uint32_t              descriptor_write_count,
+                                                 VkWriteDescriptorSet* descriptor_writes);
+
     void OverrideUpdateDescriptorSets(PFN_vkUpdateDescriptorSets                          func,
                                       const VulkanDeviceInfo*                             device_info,
                                       uint32_t                                            descriptor_write_count,

@@ -4242,8 +4242,8 @@ void VulkanStateWriter::WriteDescriptorUpdateCommand(format::HandleId           
                 auto& p_next = *reinterpret_cast<VkWriteDescriptorSetAccelerationStructureKHR*>(p_next_data.data());
                 p_next.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_ACCELERATION_STRUCTURE_KHR;
                 p_next.pNext = nullptr;
-                p_next.accelerationStructureCount = binding->count;
-                p_next.pAccelerationStructures    = binding->acceleration_structures.get();
+                p_next.accelerationStructureCount = write->descriptorCount;
+                p_next.pAccelerationStructures    = &binding->acceleration_structures[write->dstArrayElement];
                 write->pNext                      = &p_next;
             }
         }
