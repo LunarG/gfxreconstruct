@@ -63,7 +63,11 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearVa
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPipelineExecutableStatisticValueKHR* wrapper)
+// The union is decoded as u64 for every format.
+size_t DecodeUnion(const uint8_t*                                 buffer,
+                   size_t                                         buffer_size,
+                   Decoded_VkPipelineExecutableStatisticValueKHR* wrapper,
+                   VkPipelineExecutableStatisticFormatKHR)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -656,6 +660,20 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDataGra
 
         value->pConstantData = wrapper->pConstantData;
     }
+    return bytes_read;
+}
+
+size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkBaseOutStructure* wrapper)
+{
+    assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
+
+    size_t              bytes_read = 0;
+    VkBaseOutStructure* value      = wrapper->decoded_value;
+
+    bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->sType));
+    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext));
+    value->pNext = wrapper->pNext ? reinterpret_cast<VkBaseOutStructure*>(wrapper->pNext->GetPointer()) : nullptr;
+
     return bytes_read;
 }
 

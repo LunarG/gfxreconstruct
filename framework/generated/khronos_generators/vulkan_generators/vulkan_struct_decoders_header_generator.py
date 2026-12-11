@@ -59,10 +59,11 @@ class VulkanStructDecodersHeaderGeneratorOptions(VulkanBaseGeneratorOptions):
             'decode/string_array_decoder.h',
             'decode/string_decoder.h',
             'decode/struct_pointer_decoder.h',
+            'decode/vulkan_decode_struct.h',
             'decode/vulkan_pnext_node.h',
             'format/format.h',
             'format/platform_types.h',
-            'generated/generated_vulkan_struct_decoders_forward.h',
+            'generated/generated_vulkan_schema_types.h',
             'util/defines.h',
             'util/logging.h',
         ))
@@ -86,6 +87,11 @@ class VulkanStructDecodersHeaderGenerator(
             warn_file=warn_file,
             diag_file=diag_file
         )
+
+    def make_api_element_alias(self, struct):
+        """Method override. Every generated Vulkan wrapper holds its API element, which vulkan_schema_generator.py
+        emits for every structure with a generated wrapper."""
+        return '    using api_element = schema::vulkan::api_elements::{};\n'.format(struct)
 
     def write_base_out_struct_definition(self):
         entries = self.get_base_out_structure_type_info_list()
