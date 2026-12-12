@@ -720,12 +720,6 @@ inline void InitializeState<VkDevice, vulkan_wrappers::BufferWrapper, VkBufferCr
     {
         wrapper->is_sparse_buffer = true;
     }
-
-    // TODO: Do we need to track the queue family that the buffer is actually used with?
-    if ((create_info->queueFamilyIndexCount > 0) && (create_info->pQueueFamilyIndices != nullptr))
-    {
-        wrapper->queue_family_index = create_info->pQueueFamilyIndices[0];
-    }
 }
 
 template <>
@@ -763,11 +757,8 @@ inline void InitializeState<VkDevice, vulkan_wrappers::TensorARMWrapper, VkTenso
         }
     }
 
-    // TODO: Do we need to track the queue family that the tensor is actually used with?
-    if ((create_info->queueFamilyIndexCount > 0) && (create_info->pQueueFamilyIndices != nullptr))
-    {
-        wrapper->queue_family_index = create_info->pQueueFamilyIndices[0];
-    }
+    wrapper->queue_family_indices = graphics::GetConcurrentQueueFamilyIndices(
+        create_info->sharingMode, create_info->queueFamilyIndexCount, create_info->pQueueFamilyIndices);
 
     const graphics::VulkanDeviceTable* device_table = vulkan_wrappers::GetDeviceTable(parent_handle);
     VkTensorMemoryRequirementsInfoARM  tensor_mem_req{};
@@ -808,12 +799,6 @@ inline void InitializeState<VkDevice, vulkan_wrappers::ImageWrapper, VkImageCrea
     if ((create_info->flags & VK_IMAGE_CREATE_SPARSE_BINDING_BIT) != 0)
     {
         wrapper->is_sparse_image = true;
-    }
-
-    // TODO: Do we need to track the queue family that the image is actually used with?
-    if ((create_info->queueFamilyIndexCount > 0) && (create_info->pQueueFamilyIndices != nullptr))
-    {
-        wrapper->queue_family_index = create_info->pQueueFamilyIndices[0];
     }
 
     auto* external_memory = graphics::vulkan_struct_get_pnext<VkExternalMemoryImageCreateInfo>(create_info);
@@ -864,10 +849,8 @@ inline void InitializeState<VkDevice, vulkan_wrappers::SwapchainKHRWrapper, VkSw
     wrapper->pre_transform = create_info->preTransform;
     wrapper->array_layers  = create_info->imageArrayLayers;
 
-    if ((create_info->queueFamilyIndexCount > 0) && (create_info->pQueueFamilyIndices != nullptr))
-    {
-        wrapper->queue_family_index = create_info->pQueueFamilyIndices[0];
-    }
+    wrapper->queue_family_indices = graphics::GetConcurrentQueueFamilyIndices(
+        create_info->imageSharingMode, create_info->queueFamilyIndexCount, create_info->pQueueFamilyIndices);
 }
 
 // Swapchain Images retrieved with vkGetSwapchainImagesKHR.
@@ -892,14 +875,14 @@ inline void InitializeGroupObjectState<VkDevice, VkSwapchainKHR, vulkan_wrappers
     auto swapchain_wrapper = vulkan_wrappers::GetWrapper<vulkan_wrappers::SwapchainKHRWrapper>(swapchain_handle);
     assert(swapchain_wrapper != nullptr);
 
-    wrapper->image_type         = VK_IMAGE_TYPE_2D;
-    wrapper->format             = swapchain_wrapper->format;
-    wrapper->extent             = swapchain_wrapper->extent;
-    wrapper->mip_levels         = 1;
-    wrapper->array_layers       = swapchain_wrapper->array_layers;
-    wrapper->samples            = VK_SAMPLE_COUNT_1_BIT;
-    wrapper->tiling             = VK_IMAGE_TILING_OPTIMAL;
-    wrapper->queue_family_index = swapchain_wrapper->queue_family_index;
+    wrapper->image_type           = VK_IMAGE_TYPE_2D;
+    wrapper->format               = swapchain_wrapper->format;
+    wrapper->extent               = swapchain_wrapper->extent;
+    wrapper->mip_levels           = 1;
+    wrapper->array_layers         = swapchain_wrapper->array_layers;
+    wrapper->samples              = VK_SAMPLE_COUNT_1_BIT;
+    wrapper->tiling               = VK_IMAGE_TILING_OPTIMAL;
+    wrapper->queue_family_indices = swapchain_wrapper->queue_family_indices;
 }
 
 template <>

@@ -805,7 +805,8 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
                                                                 device_info_->parent,
                                                                 image_info,
                                                                 device_info_->property_feature_info,
-                                                                device_info_->version_extension_info);
+                                                                device_info_->version_extension_info,
+                                                                device_info_->enabled_queue_family_flags);
 
             if (first_window)
             {
@@ -843,7 +844,8 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
                                                                 device_info_->parent,
                                                                 image_info,
                                                                 device_info_->property_feature_info,
-                                                                device_info_->version_extension_info);
+                                                                device_info_->version_extension_info,
+                                                                device_info_->enabled_queue_family_flags);
 
             if (first_window)
             {
@@ -921,7 +923,8 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
                                                                 device_info_->parent,
                                                                 image_info,
                                                                 device_info_->property_feature_info,
-                                                                device_info_->version_extension_info);
+                                                                device_info_->version_extension_info,
+                                                                device_info_->enabled_queue_family_flags);
 
             if (first_window)
             {
@@ -1430,7 +1433,8 @@ VkResult StateSetupTransferDumpingContext::Dump()
                                              device_info_->parent,
                                              image_info,
                                              device_info_->property_feature_info,
-                                             device_info_->version_extension_info) == ImageDumpResult::kCanDump);
+                                             device_info_->version_extension_info,
+                                             device_info_->enabled_queue_family_flags) == ImageDumpResult::kCanDump);
 
                 auto& new_dumped_init_image =
                     std::get<DumpedInitImageMetaCommand>(new_dumped_transfer_cmd->dumped_resource);

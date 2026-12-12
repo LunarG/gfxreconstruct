@@ -33,6 +33,7 @@
 #include <array>
 #include <cmath>
 #include <map>
+#include <span>
 
 #if VK_USE_64_BIT_PTR_DEFINES == 1
 #define VK_HANDLE_TO_UINT64(value) reinterpret_cast<uint64_t>(value)
@@ -181,12 +182,60 @@ uint32_t FindTransferQueueFamilyIndex(const VulkanQueueFamilyFlags& families);
 uint32_t FindComputeQueueFamilyIndex(const VulkanQueueFamilyFlags& families);
 
 /**
+ * @brief   Find a graphics queue family index from queue families
+ *
+ * @param[in]   families    The enabled queue family flags
+ * @return  The queue family index, or VK_QUEUE_FAMILY_IGNORED if not found
+ */
+uint32_t FindGraphicsQueueFamilyIndex(const VulkanQueueFamilyFlags& families);
+
+/**
  * @brief   Find a graphics or compute queue family index from queue families.
  *
  * @param[in]   families    The enabled queue family flags
  * @return  The queue family index, or VK_QUEUE_FAMILY_IGNORED if not found
  */
 uint32_t FindGraphicsOrComputeQueueFamilyIndex(const VulkanQueueFamilyFlags& families);
+
+/**
+ * @brief   Check if a queue family is enabled and supports graphics operations
+ *
+ * @param[in]   families            The enabled queue family flags
+ * @param[in]   queue_family_index  The queue family index to check
+ * @return  True for an enabled queue family with VK_QUEUE_GRAPHICS_BIT
+ */
+bool QueueFamilySupportsGraphics(const VulkanQueueFamilyFlags& families, uint32_t queue_family_index);
+
+/**
+ * @brief   Get the queue families that a resource restricts its access to
+ *
+ * A resource created with VK_SHARING_MODE_CONCURRENT can only be accessed from the queue families it was created
+ * with (VUID-vkQueueSubmit-pSubmits-04626). The queue families of a create info are ignored for any other sharing
+ * mode and can be an invalid pointer then, so they are not read.
+ *
+ * @param[in]   sharing_mode                The sharing mode of the create info
+ * @param[in]   queue_family_index_count    The queueFamilyIndexCount of the create info
+ * @param[in]   queue_family_indices        The pQueueFamilyIndices of the create info
+ * @return  The queue families of a concurrent resource, empty for a resource that any queue family can access
+ */
+std::vector<uint32_t> GetConcurrentQueueFamilyIndices(VkSharingMode   sharing_mode,
+                                                      uint32_t        queue_family_index_count,
+                                                      const uint32_t* queue_family_indices);
+
+/**
+ * @brief   Find the queue family index to access a resource from
+ *
+ * @param[in]   families                The enabled queue family flags
+ * @param[in]   resource_family_indices The queue families that the resource restricts its access to
+ *                                      (GetConcurrentQueueFamilyIndices), empty for no restriction
+ * @param[in]   default_family_index    The queue family index to use when the resource allows it
+ * @return  default_family_index when the resource can be accessed from it. Otherwise the enabled queue family of
+ *          the resource that supports the most (graphics, then compute, then transfer), or VK_QUEUE_FAMILY_IGNORED
+ *          if the resource has none.
+ */
+uint32_t FindResourceQueueFamilyIndex(const VulkanQueueFamilyFlags& families,
+                                      std::span<const uint32_t>     resource_family_indices,
+                                      uint32_t                      default_family_index);
 
 /**
  * @brief   Map shader-stage flags to corresponding pipeline bind points.
