@@ -335,6 +335,14 @@ VulkanReplayConsumerBase::~VulkanReplayConsumerBase()
     // Idle all devices before destroying other resources.
     VulkanReplayConsumerBase::WaitDevicesIdle();
 
+    // No block follows the last one that was replayed: take the snapshots of the resources that were requested after
+    // it, while the per-device replay resources they use still exist. A snapshot requested after a block that the
+    // replay never got to is not taken.
+    if (options_.dumping_resources && resource_dumper_ != nullptr && resource_dumper_->HasPendingBlockSnapshots())
+    {
+        resource_dumper_->ProcessBlockBoundary(block_index_ + 1);
+    }
+
     // free per-device replay resources: replacers, command buffer utils, frame warm up, injected timeline semaphores
     device_contexts_.clear();
 
@@ -6563,6 +6571,13 @@ void VulkanReplayConsumerBase::OverrideCmdExecuteCommands(PFN_vkCmdExecuteComman
 
     VkCommandBuffer  command_buffer  = in_commandBuffer->handle;
     VkCommandBuffer* command_buffers = pCommandBuffers->GetHandlePointer();
+
+    // A snapshot of the resources taken inside one of the secondaries needs the image layouts of this command buffer
+    // as they are before the layouts of the secondaries are merged into them below
+    if (options_.dumping_resources && resource_dumper_ != nullptr)
+    {
+        resource_dumper_->BeforeExecuteCommands(command_buffer);
+    }
 
     // collect information from secondary command-buffers
     for (uint32_t i = 0; i < commandBufferCount; ++i)
@@ -15656,6 +15671,13 @@ void VulkanReplayConsumerBase::SetCurrentBlockIndex(uint64_t block_index)
 
     // poll main-dispatch-queue at beginning of new blocks
     main_thread_queue_.poll();
+
+    // Every block before this one has been replayed: take the snapshots of the resources that were requested after
+    // one of them and are not taken inside a command buffer
+    if (options_.dumping_resources && resource_dumper_ != nullptr && resource_dumper_->HasPendingBlockSnapshots())
+    {
+        resource_dumper_->ProcessBlockBoundary(block_index);
+    }
 }
 
 void VulkanReplayConsumerBase::SetCurrentFrameNumber(uint64_t frame_number)

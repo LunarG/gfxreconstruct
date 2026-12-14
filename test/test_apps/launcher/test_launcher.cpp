@@ -48,6 +48,7 @@
 #include <secondary_as_rebuild_twice_app.h>
 #include <transform_feedback_byte_count_app.h>
 #include <dump_resources_position_app.h>
+#include <dump_resources_snapshot_app.h>
 #ifdef VK_USE_PLATFORM_ANDROID_KHR
 #include <ahb_app.h>
 #endif
@@ -111,6 +112,7 @@ static const char* kAppNames[] = {
     "dump-resources-position-secondary-draw",
     "dump-resources-position-secondary-dispatch",
     "dump-resources-position-secondary-transfer",
+    "dump-resources-snapshot",
 #ifdef __linux__
     "external-memory-fd-export",
     "external-memory-fd-import",
@@ -312,6 +314,10 @@ CreateTestApp(std::unique_ptr<gfxrecon::application::Application> application,
     {
         using App = gfxrecon::test_app::dump_resources_position::App;
         app       = std::make_unique<App>(App::Scenario::kSecondaryTransfer);
+    }
+    else if (app_name == "dump-resources-snapshot")
+    {
+        app = std::make_unique<gfxrecon::test_app::dump_resources_snapshot::App>();
     }
 #ifdef __linux__
     else if (app_name == "external-memory-fd-export")

@@ -32,6 +32,7 @@
 #include "decode/vulkan_replay_dump_resources_windows.h"
 #include "decode/vulkan_replay_dump_resources_draw_calls.h"
 #include "decode/vulkan_replay_dump_resources_transfer.h"
+#include "decode/vulkan_replay_dump_resources_snapshot.h"
 #include "decode/vulkan_replay_dump_resources_compute_ray_tracing.h"
 #include "generated/generated_vulkan_dispatch_table.h"
 #include "graphics/vulkan_injected_calls.h"
@@ -842,6 +843,26 @@ class VulkanReplayDumpResourcesBase
                                             VkCommandBuffer                       commandBuffer,
                                             StructPointerDecoder<Decoded_VkCopyAccelerationStructureInfoKHR>* pInfo);
 
+    // "Resources" snapshots of the live buffers, images and acceleration structures.
+    //
+    // A snapshot inside a command buffer is taken right after a command of it. AfterCommand is called for every
+    // command of a command buffer that is being recorded, once the command is in the clone taking work: the command
+    // a snapshot was requested after closes a window there, and the resources are read when that window has
+    // executed (ResourcesDumpingContext).
+    void AfterCommand(Index index, VkCommandBuffer original_command_buffer);
+
+    // Called right before a vkCmdExecuteCommands of the given command buffer is replayed, while the layouts it has
+    // tracked for its images are still the ones before its secondaries
+    void BeforeExecuteCommands(VkCommandBuffer original_command_buffer);
+
+    // A snapshot after a block that is not recorded in a command buffer has no command buffer to run through. It is
+    // taken here: called when the replay moves on to the block with the given index, dumps every such snapshot
+    // requested after a block before it, once the devices are idle.
+    void ProcessBlockBoundary(Index next_block_index);
+
+    // True while there are snapshots for ProcessBlockBoundary to take
+    bool HasPendingBlockSnapshots() const { return !pending_block_snapshots_.empty(); }
+
   private:
     // A command buffer that is dumped from is executed through its windows and never as the application recorded it,
     // so what is injected into the original alone would not run for those submissions. The original is still what
@@ -906,6 +927,16 @@ class VulkanReplayDumpResourcesBase
         const std::shared_ptr<AccelerationStructureDumpResourcesContext>& replaced_context);
 
     std::vector<std::shared_ptr<TransferDumpingContext>> FindTransferContexts(uint64_t bcb_id);
+
+    std::vector<std::shared_ptr<ResourcesDumpingContext>> FindResourcesContexts(uint64_t bcb_id);
+    std::vector<std::shared_ptr<ResourcesDumpingContext>>
+    FindResourcesContexts(VkCommandBuffer original_command_buffer);
+
+    // The info of a command buffer that is not necessarily one commands are dumped from. Null if there is none.
+    const VulkanCommandBufferInfo* FindCommandBufferInfo(VkCommandBuffer command_buffer) const;
+
+    // Everything the request asked for has been dumped
+    bool IsDone() const { return BeginCommandBufferQueueSubmit_Indices_.empty() && pending_block_snapshots_.empty(); }
 
     // Context tracking. This functions should be called when a dumping context has done its job.
     // The context will be erased from its corresponding map and the active_contexts_ counter will be
@@ -973,6 +1004,19 @@ class VulkanReplayDumpResourcesBase
     // Transfer call dumping contexts. One per BeginCommandBuffer - QueueSubmit pair
     std::map<BeginCmdBufQueueSubmitPair, std::shared_ptr<TransferDumpingContext>> transfer_contexts_;
 
+    // "Resources" snapshot dumping contexts. One per BeginCommandBuffer - QueueSubmit pair
+    std::map<BeginCmdBufQueueSubmitPair, std::shared_ptr<ResourcesDumpingContext>> resources_contexts_;
+
+    // While a queue submission is dumped: the layouts that the command buffers of the submission which have run so
+    // far left images in. The replay updates the layouts it tracks for an image once the whole submission is done, so
+    // a snapshot taken in a later command buffer of the same submission needs these on top.
+    ImageLayoutOverlay submission_layouts_;
+
+    // The snapshots requested after a block that is not recorded in a command buffer which were not taken yet, sorted
+    // by block index, and the context that takes them. It is not tied to a command buffer: its windows have no slots.
+    std::vector<DumpResourcesResourceRequest> pending_block_snapshots_;
+    std::unique_ptr<ResourcesDumpingContext>  block_snapshot_context_;
+
     // Dumps the transfer meta commands of the state setup section, requested with the (0, 0) pair. It exists from
     // construction until the state end marker.
     std::unique_ptr<StateSetupTransferDumpingContext> state_setup_transfer_context_;
@@ -998,6 +1042,9 @@ class VulkanReplayDumpResourcesBase
     std::string capture_filename;
 
     const VulkanPerDeviceContexts& device_contexts_;
+
+    const graphics::InstanceDispatchTablesMap& instance_tables_;
+    const graphics::DeviceDispatchTablesMap&   device_tables_;
 
     DumpResourcesAccelerationStructuresContext acceleration_structures_context_;
     bool                                       dump_as_build_input_buffers_;

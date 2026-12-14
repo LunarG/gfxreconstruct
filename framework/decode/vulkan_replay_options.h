@@ -33,10 +33,7 @@
 
 #include <cstdint>
 #include <functional>
-#include <limits>
 #include <string>
-#include <map>
-#include <unordered_map>
 #include <vector>
 #include <optional>
 #include <vulkan/vulkan_core.h>
@@ -97,6 +94,16 @@ struct VulkanReplayOptions : public ReplayOptions
 
     std::vector<CommandIndices> Transfer_Indices;
     CommandImageSubresource     TransferSubresources;
+
+    // "Resources" of the tree-shaped input json: snapshots of the live buffers, images and acceleration structures.
+    //
+    // Resources_Indices holds the snapshots taken inside a command buffer, right after the command with each block
+    // index. A snapshot restricted to a list of objects has an entry in Resources_RequestedIds, the others dump
+    // every live resource. TopLevelResources holds the snapshots taken right after a block that is not recorded in
+    // a command buffer, sorted by block index.
+    std::vector<CommandIndices>               Resources_Indices;
+    ResourcesRequestedIds                     Resources_RequestedIds;
+    std::vector<DumpResourcesResourceRequest> TopLevelResources;
 
     // ExecuteCommands block index : vector or BeginCommandBuffer indices of secondary cbs.
     std::vector<ExecuteCommands> ExecuteCommands_Indices;

@@ -49,7 +49,8 @@ enum class DumpResourcesPipelineStage
     kGraphics,
     kCompute,
     kRayTracing,
-    kTransfer
+    kTransfer,
+    kResources
 };
 
 enum class DumpResourceType
@@ -78,6 +79,10 @@ enum class DumpResourceType
     kBlitImage,
     kBuildAccelerationStructure,
     kCopyAccelerationStructure,
+    // "Resources" requests
+    kSnapshotBuffer,
+    kSnapshotImage,
+    kSnapshotAccelerationStructure,
 };
 
 using DumpedHostData                  = std::vector<uint8_t>;
@@ -599,9 +604,77 @@ struct DumpedCommandLocation
     }
 };
 
-// What was dumped for a draw call, a dispatch or a trace rays command. Transfer commands do not use this: what is
-// dumped for one is stored with its parameters (TransferDumpingContext::TransferParams), a DumpedResourceBase
-// included.
+// A resource dumped by a "Resources" snapshot: a whole buffer, the requested subresources of an image or an
+// acceleration structure, as it is right after the block of the snapshot.
+struct DumpedSnapshotResource : DumpedResourceBase
+{
+    DumpedSnapshotResource() = delete;
+
+    // Buffer
+    DumpedSnapshotResource(const DumpedResourceBase& dumped_resource_base,
+                           DumpResourceType          t,
+                           VkBuffer                  buffer,
+                           format::HandleId          id,
+                           VkDeviceSize              size) :
+        DumpedResourceBase(dumped_resource_base, t),
+        capture_id(id), dumped_resource(std::in_place_type<DumpedBuffer>, buffer, id, 0, size)
+    {
+        GFXRECON_ASSERT(t == DumpResourceType::kSnapshotBuffer);
+    }
+
+    // Image. l is the layout the image is in when it is read.
+    DumpedSnapshotResource(const DumpedResourceBase& dumped_resource_base,
+                           DumpResourceType          t,
+                           const VulkanImageInfo*    image_info,
+                           ImageDumpResult           can_dump,
+                           VkImageLayout             l) :
+        DumpedResourceBase(dumped_resource_base, t),
+        capture_id(image_info->capture_id), layout(l),
+        dumped_resource(std::in_place_type<DumpedImage>, image_info, can_dump)
+    {
+        GFXRECON_ASSERT(t == DumpResourceType::kSnapshotImage);
+    }
+
+    // Acceleration structure
+    DumpedSnapshotResource(const DumpedResourceBase&                 dumped_resource_base,
+                           DumpResourceType                          t,
+                           const VulkanAccelerationStructureKHRInfo* as_info,
+                           bool                                      dump_input_buffers) :
+        DumpedResourceBase(dumped_resource_base, t),
+        capture_id(as_info->capture_id),
+        dumped_resource(std::in_place_type<DumpedAccelerationStructure>, as_info, dump_input_buffers)
+    {
+        GFXRECON_ASSERT(t == DumpResourceType::kSnapshotAccelerationStructure);
+    }
+
+    // Capture ID of the buffer, image or acceleration structure
+    format::HandleId capture_id{ format::kNullHandleId };
+
+    // Images only
+    VkImageLayout layout{ VK_IMAGE_LAYOUT_UNDEFINED };
+
+    std::variant<std::monostate, DumpedBuffer, DumpedImage, DumpedAccelerationStructure> dumped_resource;
+};
+
+// A live resource that a "Resources" snapshot did not dump, and why
+struct SkippedSnapshotResource
+{
+    enum class Type
+    {
+        kUnknown,
+        kBuffer,
+        kImage,
+        kAccelerationStructure
+    };
+
+    format::HandleId capture_id{ format::kNullHandleId };
+    Type             type{ Type::kUnknown };
+    std::string      reason;
+};
+
+// What was dumped for a draw call, a dispatch, a trace rays command or a "Resources" snapshot. Transfer commands do
+// not use this: what is dumped for one is stored with its parameters (TransferDumpingContext::TransferParams), a
+// DumpedResourceBase included.
 struct DumpedResourcesInfo : DumpedCommandLocation
 {
     DumpedResourcesInfo() = default;
@@ -612,11 +685,18 @@ struct DumpedResourcesInfo : DumpedCommandLocation
     // We need to keep references to inserted elements. Use a list instead of a vector
     std::list<DumpedDescriptor> dumped_descriptors;
 
+    // What a "Resources" snapshot dumped, in the order it was dumped, and what it left out. A list, for the same
+    // reason as the descriptors.
+    std::list<DumpedSnapshotResource>    dumped_snapshot_resources;
+    std::vector<SkippedSnapshotResource> skipped_snapshot_resources;
+
     void Reset()
     {
         dumped_vertex_index_buffers.clear();
         dumped_render_targets.clear();
         dumped_descriptors.clear();
+        dumped_snapshot_resources.clear();
+        skipped_snapshot_resources.clear();
     }
 };
 

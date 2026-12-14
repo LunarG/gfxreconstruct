@@ -64,6 +64,7 @@ set(GFXRECON_TEST_LAUNCHER_LINK_LIBRARIES
     gfxrecon-testapp-secondary-as-rebuild-twice
     gfxrecon-testapp-transform-feedback-byte-count
     gfxrecon-testapp-dump-resources-position
+    gfxrecon-testapp-dump-resources-snapshot
 )
 
 if(CMAKE_SYSTEM_NAME MATCHES "Linux|BSD|GNU")

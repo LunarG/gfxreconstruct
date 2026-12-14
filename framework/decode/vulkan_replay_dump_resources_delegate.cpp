@@ -110,6 +110,9 @@ void DefaultVulkanDumpResourcesDelegate::DumpDrawCallInfo(const VulkanDelegateDu
         case DumpResourcesPipelineStage::kTransfer:
             GenerateOutputJsonTransferInfo(draw_call_info);
             break;
+        case DumpResourcesPipelineStage::kResources:
+            GenerateOutputJsonResourcesInfo(draw_call_info);
+            break;
         default:
             break;
     }
@@ -152,6 +155,12 @@ bool DefaultVulkanDumpResourcesDelegate::DumpResource(const VulkanDelegateDumpRe
         case DumpResourceType::kBuildAccelerationStructure:
         case DumpResourceType::kCopyAccelerationStructure:
             return DumpTransferCommandToFile(delegate_context);
+            break;
+
+        case DumpResourceType::kSnapshotBuffer:
+        case DumpResourceType::kSnapshotImage:
+        case DumpResourceType::kSnapshotAccelerationStructure:
+            return DumpSnapshotResourceToFile(delegate_context);
             break;
 
         default:
@@ -211,6 +220,11 @@ nlohmann::ordered_json DefaultVulkanDumpResourcesDelegate::GenerateFileMeta(cons
         auto& entry = meta["traceRaysCommands"];
         GenerateTraceRaysHeader(**tr_params, entry);
         InsertDescriptorFile(entry, file_info);
+    }
+    else if (const auto* snapshot_params = std::get_if<const ResourcesSnapshotParams*>(&file_info.command_parameters))
+    {
+        // Only the snapshot's header: the chain down to the file is not described yet
+        GenerateResourcesHeader(**snapshot_params, meta["resourceSnapshots"]);
     }
     else
     {
@@ -335,6 +349,15 @@ std::string DefaultVulkanDumpResourcesDelegate::GenerateBufferFilename(const Dum
 
             util::hash::hash_combine_64(hash, copy_image_to_buffer->dst_buffer);
             util::hash::hash_combine_64(hash, region_index);
+        }
+        break;
+
+        case DumpResourceType::kSnapshotBuffer:
+        {
+            GFXRECON_ASSERT(region_index == NO_INDEX);
+
+            const auto& dumped_snapshot_resource = static_cast<const DumpedSnapshotResource&>(dumped_resource);
+            util::hash::hash_combine_64(hash, dumped_snapshot_resource.capture_id);
         }
         break;
 
@@ -976,6 +999,13 @@ std::string DefaultVulkanDumpResourcesDelegate::GenerateImageFilename(const Dump
             const auto* blit_image = static_cast<const TransferParams::BlitImage*>(transfer_params->params.get());
 
             util::hash::hash_combine_64(hash, blit_image->dst_image.image_info.capture_id);
+        }
+        break;
+
+        case DumpResourceType::kSnapshotImage:
+        {
+            const auto& dumped_snapshot_resource = static_cast<const DumpedSnapshotResource&>(dumped_resource);
+            util::hash::hash_combine_64(hash, dumped_snapshot_resource.capture_id);
         }
         break;
 
@@ -2901,6 +2931,195 @@ void DefaultVulkanDumpResourcesDelegate::InsertTransferFile(nlohmann::ordered_js
             GFXRECON_LOG_ERROR(
                 "%s(): Unexpected transfer command type (%d)", __func__, static_cast<int>(params.dumped_command.type));
             GFXRECON_ASSERT(0);
+    }
+}
+
+bool DefaultVulkanDumpResourcesDelegate::DumpSnapshotResourceToFile(
+    const VulkanDelegateDumpResourceContext& delegate_context)
+{
+    auto* dumped_snapshot_resource = static_cast<DumpedSnapshotResource*>(delegate_context.dumped_resource);
+    GFXRECON_ASSERT(dumped_snapshot_resource != nullptr);
+
+    // A snapshot is taken after its block. There is no "before".
+    GFXRECON_ASSERT(!delegate_context.before_command);
+
+    const DumpedFileInfo file_info{ delegate_context.command_parameters, dumped_snapshot_resource, false, NO_INDEX };
+
+    if (auto* dumped_buffer = std::get_if<DumpedBuffer>(&dumped_snapshot_resource->dumped_resource))
+    {
+        const auto* buffer_host_data = std::get_if<VulkanDelegateBufferDumpedData>(&delegate_context.dumped_data);
+        GFXRECON_ASSERT(buffer_host_data != nullptr);
+
+        const std::string filename = GenerateBufferFilename(*dumped_snapshot_resource, false);
+        return DumpBufferToFile(
+            *dumped_buffer, filename, buffer_host_data->data, delegate_context.compressor, file_info);
+    }
+    else if (auto* dumped_image = std::get_if<DumpedImage>(&dumped_snapshot_resource->dumped_resource))
+    {
+        const auto* image_host_data = std::get_if<VulkanDelegateImageDumpedData>(&delegate_context.dumped_data);
+        GFXRECON_ASSERT(image_host_data != nullptr);
+
+        return DumpImageToFile(dumped_snapshot_resource,
+                               *dumped_image,
+                               image_host_data->data,
+                               false,
+                               delegate_context.compressor,
+                               delegate_context.command_parameters);
+    }
+    else if (auto* dumped_as = std::get_if<DumpedAccelerationStructure>(&dumped_snapshot_resource->dumped_resource))
+    {
+        const auto* as_host_data =
+            std::get_if<VulkanDelegateAccelerationStructureDumpedData>(&delegate_context.dumped_data);
+        GFXRECON_ASSERT(as_host_data != nullptr);
+        GFXRECON_ASSERT(dumped_as->as_info != nullptr);
+
+        if (dumped_as->as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR)
+        {
+            return DumpTLASToFile(file_info, *dumped_as, as_host_data->data, delegate_context.compressor);
+        }
+        else if (dumped_as->as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR)
+        {
+            return DumpBLASToFile(file_info, NO_INDEX, *dumped_as, as_host_data->data, delegate_context.compressor);
+        }
+
+        return true;
+    }
+
+    GFXRECON_LOG_ERROR("%s(): Unexpected snapshot resource", __func__);
+    GFXRECON_ASSERT(0);
+
+    return false;
+}
+
+// A snapshot taken after a block that is not recorded in a command buffer is not part of a submission: both
+// indices are zero for it, as for the meta commands of the state setup block.
+static bool IsSnapshotInCommandBuffer(const DumpedResourcesInfo& dumped_resources)
+{
+    return (dumped_resources.bcb_index != 0) || (dumped_resources.qs_index != 0);
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateResourcesHeader(const ResourcesSnapshotParams& snapshot_params,
+                                                                 nlohmann::ordered_json&        snapshot_entry)
+{
+    const DumpedResourcesInfo& dumped_resources = snapshot_params.dumped_resources;
+
+    // The block the snapshot is taken after
+    snapshot_entry["index"] = dumped_resources.cmd_index;
+    if (IsSnapshotInCommandBuffer(dumped_resources))
+    {
+        WriteCommandLocation(snapshot_entry, dumped_resources);
+    }
+}
+
+void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonResourcesInfo(
+    const VulkanDelegateDumpDrawCallContext& draw_call_info)
+{
+    const ResourcesSnapshotParams* snapshot_params =
+        std::get<const ResourcesSnapshotParams*>(draw_call_info.command_parameters);
+    GFXRECON_ASSERT(snapshot_params != nullptr);
+
+    const DumpedResourcesInfo& dumped_resources = snapshot_params->dumped_resources;
+
+    if (options_.dump_resources_json_per_command)
+    {
+        std::stringstream filename;
+        filename << "resources_" << dumped_resources.cmd_index;
+        if (IsSnapshotInCommandBuffer(dumped_resources))
+        {
+            filename << CommandLocationFileNameSuffix(dumped_resources);
+        }
+
+        nlohmann::ordered_json meta = ProducerMeta();
+        if (!meta.is_null())
+        {
+            GenerateResourcesHeader(*snapshot_params, meta["resourceSnapshots"]);
+        }
+        dump_json_.Open(filename.str(), options_.dump_resources_output_dir, meta);
+        dump_json_.BlockStart();
+    }
+
+    auto& current_block = dump_json_.GetCurrentSubEntry();
+    auto& snapshot_json_entries =
+        !options_.dump_resources_json_per_command ? current_block["resourceSnapshots"] : current_block;
+
+    const uint32_t snapshot_json_entry = dump_json_.FetchAndAddResourcesEntryIndex();
+    auto&          snapshot_entry =
+        !options_.dump_resources_json_per_command ? snapshot_json_entries[snapshot_json_entry] : snapshot_json_entries;
+
+    GenerateResourcesHeader(*snapshot_params, snapshot_entry);
+
+    uint32_t buffer_count = 0;
+    uint32_t image_count  = 0;
+    uint32_t as_count     = 0;
+    for (const DumpedSnapshotResource& resource : dumped_resources.dumped_snapshot_resources)
+    {
+        if (const auto* dumped_buffer = std::get_if<DumpedBuffer>(&resource.dumped_resource))
+        {
+            dump_json_.InsertBufferInfo(snapshot_entry["buffers"][buffer_count++], *dumped_buffer);
+        }
+        else if (const auto* dumped_image = std::get_if<DumpedImage>(&resource.dumped_resource))
+        {
+            GFXRECON_ASSERT(dumped_image->image_info != nullptr);
+
+            auto& image_entry = snapshot_entry["images"][image_count++];
+            dump_json_.InsertImageInfo(image_entry, *dumped_image->image_info);
+            image_entry["layout"] = util::ToString<VkImageLayout>(resource.layout);
+
+            if (dumped_image->scaling_failed)
+            {
+                image_entry["scaleFailed"] = true;
+            }
+
+            auto& subresource_entries = image_entry["subresources"];
+            for (size_t sr = 0; sr < dumped_image->dumped_subresources.size(); ++sr)
+            {
+                dump_json_.InsertImageSubresourceInfo(subresource_entries[sr],
+                                                      dumped_image->dumped_subresources[sr],
+                                                      dumped_image->image_info->format,
+                                                      options_.dump_resources_dump_separate_alpha,
+                                                      dumped_image->dumped_raw);
+            }
+        }
+        else if (const auto* dumped_as = std::get_if<DumpedAccelerationStructure>(&resource.dumped_resource))
+        {
+            GFXRECON_ASSERT(dumped_as->as_info != nullptr);
+
+            auto& as_entry                      = snapshot_entry["accelerationStructures"][as_count++];
+            as_entry["accelerationStructureId"] = resource.capture_id;
+            as_entry["type"] = util::ToString<VkAccelerationStructureTypeKHR>(dumped_as->as_info->type);
+            GenerateAccelerationStructureJsonInfo(as_entry, *dumped_as);
+        }
+    }
+
+    // What the snapshot left out, and why
+    for (size_t i = 0; i < dumped_resources.skipped_snapshot_resources.size(); ++i)
+    {
+        const SkippedSnapshotResource& skipped = dumped_resources.skipped_snapshot_resources[i];
+
+        auto& skipped_entry = snapshot_entry["skipped"][i];
+        skipped_entry["id"] = skipped.capture_id;
+        switch (skipped.type)
+        {
+            case SkippedSnapshotResource::Type::kBuffer:
+                skipped_entry["type"] = "buffer";
+                break;
+            case SkippedSnapshotResource::Type::kImage:
+                skipped_entry["type"] = "image";
+                break;
+            case SkippedSnapshotResource::Type::kAccelerationStructure:
+                skipped_entry["type"] = "accelerationStructure";
+                break;
+            default:
+                skipped_entry["type"] = "unknown";
+                break;
+        }
+        skipped_entry["reason"] = skipped.reason;
+    }
+
+    if (options_.dump_resources_json_per_command)
+    {
+        dump_json_.BlockEnd();
+        dump_json_.Close();
     }
 }
 

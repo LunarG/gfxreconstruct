@@ -36,7 +36,7 @@
             "additionalProperties": false
         },
         "Resources": {
-            "description": "Resource snapshots after blocks that are not recorded in a command buffer. Part of the format, but not implemented by the replayer yet: a non-empty list is rejected.",
+            "description": "Resource snapshots after blocks that are not recorded in a command buffer.",
             "$ref": "#/$defs/resourceList"
         }
     },
@@ -191,7 +191,7 @@
                     }
                 },
                 "Resources": {
-                    "description": "Part of the format, but not implemented by the replayer yet: a non-empty list is rejected.",
+                    "description": "Resource snapshots after commands recorded in this command buffer, outside of render pass instances.",
                     "$ref": "#/$defs/resourceList"
                 }
             },
@@ -407,6 +407,7 @@
                             }
                         },
                         "DumpingOptions": {
+                            "description": "Options for this snapshot only. Part of the format, but not implemented by the replayer yet: a non-empty object is rejected.",
                             "$ref": "#/$defs/commandDumpingOptions"
                         }
                     },

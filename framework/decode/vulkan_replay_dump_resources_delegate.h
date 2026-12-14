@@ -26,6 +26,7 @@
 #include "decode/vulkan_replay_dump_resources_draw_calls.h"
 #include "decode/vulkan_replay_dump_resources_compute_ray_tracing.h"
 #include "decode/vulkan_replay_dump_resources_transfer.h"
+#include "decode/vulkan_replay_dump_resources_snapshot.h"
 #include "decode/vulkan_replay_dump_resources_json.h"
 #include "format/format.h"
 #include "graphics/vulkan_injected_calls.h"
@@ -40,11 +41,12 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
-// The command a dump belongs to
+// The command, or the "Resources" snapshot, a dump belongs to
 using VulkanDelegateCommandParameters = std::variant<const DrawCallsDumpingContext::DrawCallParams*,
                                                      const DispatchTraceRaysDumpingContext::DispatchParams*,
                                                      const DispatchTraceRaysDumpingContext::TraceRaysParams*,
-                                                     const TransferDumpingContext::TransferParams*>;
+                                                     const TransferDumpingContext::TransferParams*,
+                                                     const ResourcesSnapshotParams*>;
 
 struct VulkanDelegateDumpDrawCallContext
 {
@@ -86,6 +88,17 @@ struct VulkanDelegateDumpDrawCallContext
         instance_table(it), device_table(dt), command_parameters(tr_params)
     {
         GFXRECON_ASSERT(t == DumpResourcesPipelineStage::kTransfer);
+    }
+
+    // A "Resources" snapshot. Not a command, but its info is written out the same way.
+    VulkanDelegateDumpDrawCallContext(DumpResourcesPipelineStage                 t,
+                                      const graphics::VulkanInstanceTable*       it,
+                                      const graphics::VulkanInjectedDeviceCalls& dt,
+                                      const ResourcesSnapshotParams*             snapshot_params) :
+        command_type(t),
+        instance_table(it), device_table(dt), command_parameters(snapshot_params)
+    {
+        GFXRECON_ASSERT(t == DumpResourcesPipelineStage::kResources);
     }
 
     DumpResourcesPipelineStage           command_type;
@@ -329,6 +342,9 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
     // Transfer
     bool DumpTransferCommandToFile(const VulkanDelegateDumpResourceContext& delegate_context);
 
+    // A buffer, image or acceleration structure of a "Resources" snapshot
+    bool DumpSnapshotResourceToFile(const VulkanDelegateDumpResourceContext& delegate_context);
+
     void GenerateOutputJsonTransferImage(nlohmann::ordered_json&    json_entry,
                                          const TransferedImageInfo& transf_img_info);
 
@@ -421,6 +437,11 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
     void InsertTransferImageSubresourcesJson(nlohmann::ordered_json& subresources_entry,
                                              const DumpedImage&      image,
                                              const DumpedImage*      image_before);
+
+    void GenerateOutputJsonResourcesInfo(const VulkanDelegateDumpDrawCallContext& draw_call_info);
+
+    void GenerateResourcesHeader(const ResourcesSnapshotParams& snapshot_params,
+                                 nlohmann::ordered_json&        snapshot_entry);
 
     // One for each transfer command. Everything about the command is in its parameters: what it was called with and
     // the files that were dumped for it.
