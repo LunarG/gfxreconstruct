@@ -4690,11 +4690,7 @@ void VulkanReplayConsumerBase::OverrideGetDeviceQueue(PFN_vkGetDeviceQueue      
                                                       uint32_t                       queueIndex,
                                                       HandlePointerDecoder<VkQueue>* pQueue)
 {
-    VkDevice device = device_info->handle;
-    if (!pQueue->IsNull())
-    {
-        pQueue->SetHandleLength(1);
-    }
+    VkDevice device     = device_info->handle;
     VkQueue* out_pQueue = pQueue->GetHandlePointer();
 
     // vkGetDeviceQueue can only retrieve queues created without flags
@@ -4718,11 +4714,7 @@ void VulkanReplayConsumerBase::OverrideGetDeviceQueue2(PFN_vkGetDeviceQueue2    
 {
     VkDevice                  device        = device_info->handle;
     const VkDeviceQueueInfo2* in_pQueueInfo = pQueueInfo->GetPointer();
-    if (!pQueue->IsNull())
-    {
-        pQueue->SetHandleLength(1);
-    }
-    VkQueue* out_pQueue = pQueue->GetHandlePointer();
+    VkQueue*                  out_pQueue    = pQueue->GetHandlePointer();
 
     VkDeviceQueueInfo2 modified_queue_info = *in_pQueueInfo;
     MapDeviceQueue(
@@ -8509,7 +8501,8 @@ VkResult VulkanReplayConsumerBase::OverrideGetPipelineCacheData(PFN_vkGetPipelin
                                                                 const VulkanDeviceInfo*    device_info,
                                                                 VulkanPipelineCacheInfo*   pipeline_cache_info,
                                                                 PointerDecoder<size_t>*    pDataSize,
-                                                                PointerDecoder<uint8_t>*   pData)
+                                                                PointerDecoder<uint8_t>*   pData,
+                                                                util::MonotonicAllocator&  arena)
 {
     if ((options_.omit_pipeline_cache_data) || (original_result != VK_SUCCESS) || pData->GetPointer() == nullptr)
     {
@@ -8529,7 +8522,7 @@ VkResult VulkanReplayConsumerBase::OverrideGetPipelineCacheData(PFN_vkGetPipelin
         // that the cache data size is same. So here we first query the replay time cache data size, then get the cache
         // data.
 
-        size_t*  replay_cache_data_size = pDataSize->AllocateOutputData(1);
+        size_t*  replay_cache_data_size = pDataSize->AllocateOutputData(1, arena);
         uint8_t* replay_cache_data      = nullptr;
 
         VkResult replay_result =
@@ -8539,7 +8532,7 @@ VkResult VulkanReplayConsumerBase::OverrideGetPipelineCacheData(PFN_vkGetPipelin
 
         if (*replay_cache_data_size != 0)
         {
-            replay_cache_data = pData->AllocateOutputData(*replay_cache_data_size);
+            replay_cache_data = pData->AllocateOutputData(*replay_cache_data_size, arena);
 
             replay_result =
                 func(device_info->handle, pipeline_cache_info->handle, replay_cache_data_size, replay_cache_data);
@@ -8880,7 +8873,8 @@ VkResult VulkanReplayConsumerBase::OverrideSetDebugUtilsObjectNameEXT(
     PFN_vkSetDebugUtilsObjectNameEXT                             func,
     const VkResult                                               original_result,
     const VulkanDeviceInfo*                                      device_info,
-    StructPointerDecoder<Decoded_VkDebugUtilsObjectNameInfoEXT>* name_info)
+    StructPointerDecoder<Decoded_VkDebugUtilsObjectNameInfoEXT>* name_info,
+    util::MonotonicAllocator&                                    arena)
 {
     GFXRECON_ASSERT(device_info != nullptr);
     GFXRECON_ASSERT(name_info != nullptr);
@@ -8898,7 +8892,7 @@ VkResult VulkanReplayConsumerBase::OverrideSetDebugUtilsObjectNameEXT(
     if (info->objectType == VK_OBJECT_TYPE_IMAGE && info->pObjectName != nullptr)
     {
         // correct referenced handle in info
-        MapStructHandles(meta_info, GetObjectInfoTable());
+        MapStructHandles(meta_info, GetObjectInfoTable(), arena);
 
         // reverse lookup of handle-id
         if (auto img_id_it = image_handle_id_map_.find((VkImage)info->objectHandle);
@@ -8967,7 +8961,7 @@ VkResult VulkanReplayConsumerBase::OverrideSetDebugUtilsObjectNameEXT(
     }
 
     // correct referenced handle in info
-    MapStructHandles(meta_info, GetObjectInfoTable());
+    MapStructHandles(meta_info, GetObjectInfoTable(), arena);
 
     uintptr_t allocator_data = GetObjectAllocatorData(info->objectType, meta_info->objectHandle);
 
@@ -12931,7 +12925,9 @@ VkResult VulkanReplayConsumerBase::OverrideWaitForPresentKHR(PFN_vkWaitForPresen
 }
 
 void VulkanReplayConsumerBase::MapDescriptorUpdateTemplateHandles(
-    const VulkanDescriptorUpdateTemplateInfo* update_template_info, DescriptorUpdateTemplateDecoder* decoder)
+    const VulkanDescriptorUpdateTemplateInfo* update_template_info,
+    DescriptorUpdateTemplateDecoder*          decoder,
+    util::MonotonicAllocator&                 arena)
 {
     assert(decoder != nullptr);
 
@@ -12967,7 +12963,7 @@ void VulkanReplayConsumerBase::MapDescriptorUpdateTemplateHandles(
 
     if (buffer_info_count > 0)
     {
-        MapStructArrayHandles(decoder->GetBufferInfoMetaStructPointer(), buffer_info_count, *object_info_table_);
+        MapStructArrayHandles(decoder->GetBufferInfoMetaStructPointer(), buffer_info_count, *object_info_table_, arena);
     }
 
     if (texel_buffer_view_count > 0)
@@ -13834,7 +13830,7 @@ void VulkanReplayConsumerBase::Process_vkUpdateDescriptorSetWithTemplate(const A
     VkDescriptorUpdateTemplate in_descriptorUpdateTemplate = VK_NULL_HANDLE;
     auto update_template_info = object_info_table_->GetVkDescriptorUpdateTemplateInfo(args.descriptorUpdateTemplate);
 
-    MapDescriptorUpdateTemplateHandles(update_template_info, &args.pData);
+    MapDescriptorUpdateTemplateHandles(update_template_info, &args.pData, args.arena);
 
     if (update_template_info != nullptr)
     {
@@ -13857,7 +13853,8 @@ void VulkanReplayConsumerBase::ReplayCmdPushDescriptorSetWithTemplate(const ApiC
                                                                       format::HandleId   layout,
                                                                       uint32_t           set,
                                                                       DescriptorUpdateTemplateDecoder* data,
-                                                                      bool                             khr)
+                                                                      bool                             khr,
+                                                                      util::MonotonicAllocator&        arena)
 {
     VkCommandBuffer in_commandBuffer =
         MapHandle<VulkanCommandBufferInfo>(command_buffer, &CommonObjectInfoTable::GetVkCommandBufferInfo);
@@ -13866,7 +13863,7 @@ void VulkanReplayConsumerBase::ReplayCmdPushDescriptorSetWithTemplate(const ApiC
         MapHandle<VulkanPipelineLayoutInfo>(layout, &CommonObjectInfoTable::GetVkPipelineLayoutInfo);
     auto update_template_info = object_info_table_->GetVkDescriptorUpdateTemplateInfo(descriptor_update_template);
 
-    MapDescriptorUpdateTemplateHandles(update_template_info, data);
+    MapDescriptorUpdateTemplateHandles(update_template_info, data, arena);
 
     if (update_template_info != nullptr)
     {
@@ -13914,22 +13911,35 @@ void VulkanReplayConsumerBase::ReplayCmdPushDescriptorSetWithTemplate(const ApiC
 void VulkanReplayConsumerBase::Process_vkCmdPushDescriptorSetWithTemplate(const ApiCallInfo& call_info,
                                                                           args::CmdPushDescriptorSetWithTemplate& args)
 {
-    ReplayCmdPushDescriptorSetWithTemplate(
-        call_info, args.commandBuffer, args.descriptorUpdateTemplate, args.layout, args.set, &args.pData, false);
+    ReplayCmdPushDescriptorSetWithTemplate(call_info,
+                                           args.commandBuffer,
+                                           args.descriptorUpdateTemplate,
+                                           args.layout,
+                                           args.set,
+                                           &args.pData,
+                                           false,
+                                           args.arena);
 }
 
 void VulkanReplayConsumerBase::Process_vkCmdPushDescriptorSetWithTemplateKHR(
     const ApiCallInfo& call_info, args::CmdPushDescriptorSetWithTemplateKHR& args)
 {
-    ReplayCmdPushDescriptorSetWithTemplate(
-        call_info, args.commandBuffer, args.descriptorUpdateTemplate, args.layout, args.set, &args.pData, true);
+    ReplayCmdPushDescriptorSetWithTemplate(call_info,
+                                           args.commandBuffer,
+                                           args.descriptorUpdateTemplate,
+                                           args.layout,
+                                           args.set,
+                                           &args.pData,
+                                           true,
+                                           args.arena);
 }
 
 void VulkanReplayConsumerBase::ReplayCmdPushDescriptorSetWithTemplate2(
     const ApiCallInfo&                           call_info,
     format::HandleId                             command_buffer,
     Decoded_VkPushDescriptorSetWithTemplateInfo* in_info,
-    bool                                         khr)
+    bool                                         khr,
+    util::MonotonicAllocator&                    arena)
 {
     VkPushDescriptorSetWithTemplateInfo* value = in_info->decoded_value;
     VulkanDescriptorUpdateTemplateInfo*  update_template_info =
@@ -13940,7 +13950,7 @@ void VulkanReplayConsumerBase::ReplayCmdPushDescriptorSetWithTemplate2(
     value->layout =
         MapHandle<VulkanPipelineLayoutInfo>(in_info->layout, &CommonObjectInfoTable::GetVkPipelineLayoutInfo);
 
-    MapDescriptorUpdateTemplateHandles(update_template_info, &in_info->pData);
+    MapDescriptorUpdateTemplateHandles(update_template_info, &in_info->pData, arena);
     value->pData = in_info->pData.GetPointer();
 
     if (update_template_info != nullptr)
@@ -13975,15 +13985,21 @@ void VulkanReplayConsumerBase::ReplayCmdPushDescriptorSetWithTemplate2(
 void VulkanReplayConsumerBase::Process_vkCmdPushDescriptorSetWithTemplate2(
     const ApiCallInfo& call_info, args::CmdPushDescriptorSetWithTemplate2& args)
 {
-    ReplayCmdPushDescriptorSetWithTemplate2(
-        call_info, args.commandBuffer, args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer(), false);
+    ReplayCmdPushDescriptorSetWithTemplate2(call_info,
+                                            args.commandBuffer,
+                                            args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer(),
+                                            false,
+                                            args.arena);
 }
 
 void VulkanReplayConsumerBase::Process_vkCmdPushDescriptorSetWithTemplate2KHR(
     const ApiCallInfo& call_info, args::CmdPushDescriptorSetWithTemplate2KHR& args)
 {
-    ReplayCmdPushDescriptorSetWithTemplate2(
-        call_info, args.commandBuffer, args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer(), true);
+    ReplayCmdPushDescriptorSetWithTemplate2(call_info,
+                                            args.commandBuffer,
+                                            args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer(),
+                                            true,
+                                            args.arena);
 }
 
 void VulkanReplayConsumerBase::Process_vkUpdateDescriptorSetWithTemplateKHR(
@@ -13995,7 +14011,7 @@ void VulkanReplayConsumerBase::Process_vkUpdateDescriptorSetWithTemplateKHR(
     VkDescriptorUpdateTemplate in_descriptorUpdateTemplate = VK_NULL_HANDLE;
     auto update_template_info = object_info_table_->GetVkDescriptorUpdateTemplateInfo(args.descriptorUpdateTemplate);
 
-    MapDescriptorUpdateTemplateHandles(update_template_info, &args.pData);
+    MapDescriptorUpdateTemplateHandles(update_template_info, &args.pData, args.arena);
 
     if (update_template_info != nullptr)
     {
@@ -14018,19 +14034,20 @@ void VulkanReplayConsumerBase::Process_vkCreateRayTracingPipelinesKHR(const ApiC
     auto in_device            = GetObjectInfoTable().GetVkDeviceInfo(args.device);
     auto in_deferredOperation = GetObjectInfoTable().GetVkDeferredOperationKHRInfo(args.deferredOperation);
     auto in_pipelineCache     = GetObjectInfoTable().GetVkPipelineCacheInfo(args.pipelineCache);
+
     MapStructArrayHandles(
-        args.pCreateInfos.GetMetaStructPointer(), args.pCreateInfos.GetLength(), GetObjectInfoTable());
+        args.pCreateInfos.GetMetaStructPointer(), args.pCreateInfos.GetLength(), GetObjectInfoTable(), args.arena);
 
     if (!args.pPipelines.IsNull())
     {
-        args.pPipelines.SetHandleLength(args.createInfoCount);
+        args.pPipelines.SetHandleLength(args.createInfoCount, args.arena);
     }
 
     std::vector<VulkanPipelineInfo> handle_info(args.createInfoCount);
 
     for (size_t i = 0; i < args.createInfoCount; ++i)
     {
-        args.pPipelines.SetConsumerData(i, &handle_info[i]);
+        args.pPipelines.SetConsumerData(i, &handle_info[i], args.arena);
     }
 
     if (UseAsyncOperations())
@@ -14092,7 +14109,11 @@ void VulkanReplayConsumerBase::ProcessVulkanCopyAccelerationStructuresCommand(
         VulkanDeviceInfo* device_info = GetObjectInfoTable().GetVkDeviceInfo(device);
         GFXRECON_ASSERT(device_info != nullptr);
 
-        MapStructArrayHandles(copy_infos->GetMetaStructPointer(), copy_infos->GetLength(), GetObjectInfoTable());
+        // The decoder decodes this metacommand into the block arena.
+        MapStructArrayHandles(copy_infos->GetMetaStructPointer(),
+                              copy_infos->GetLength(),
+                              GetObjectInfoTable(),
+                              DecodeAllocator::GetBlockArena());
 
         if (options_.dumping_resources)
         {
@@ -14127,7 +14148,11 @@ void VulkanReplayConsumerBase::ProcessVulkanBuildAccelerationStructuresCommand(
         VulkanDeviceInfo* device_info = GetObjectInfoTable().GetVkDeviceInfo(device);
         GFXRECON_ASSERT(device_info != nullptr);
 
-        MapStructArrayHandles(pInfos->GetMetaStructPointer(), pInfos->GetLength(), GetObjectInfoTable());
+        // The decoder decodes this metacommand into the block arena.
+        MapStructArrayHandles(pInfos->GetMetaStructPointer(),
+                              pInfos->GetLength(),
+                              GetObjectInfoTable(),
+                              DecodeAllocator::GetBlockArena());
 
         VkAccelerationStructureBuildGeometryInfoKHR* build_geometry_infos = pInfos->GetPointer();
         VkAccelerationStructureBuildRangeInfoKHR**   range_infos          = ppRangeInfos->GetPointer();
@@ -15647,10 +15672,7 @@ void VulkanReplayConsumerBase::OverrideGetDeviceMemoryCommitment(PFN_vkGetDevice
                                                                  const VulkanDeviceMemoryInfo*   memory_info,
                                                                  PointerDecoder<VkDeviceSize>* pCommittedMemoryInBytes)
 {
-    auto* committed_memory_in_bytes =
-        pCommittedMemoryInBytes->IsNull()
-            ? nullptr
-            : pCommittedMemoryInBytes->AllocateOutputData(1, static_cast<VkDeviceSize>(0));
+    auto* committed_memory_in_bytes = pCommittedMemoryInBytes->GetOutputPointer();
 
     auto allocator = device_info->allocator.get();
     GFXRECON_ASSERT(allocator != nullptr);
@@ -15794,13 +15816,14 @@ void VulkanReplayConsumerBase::OverrideGetAccelerationStructureMemoryRequirement
     PFN_vkGetAccelerationStructureMemoryRequirementsNV                             func,
     const VulkanDeviceInfo*                                                        device_info,
     StructPointerDecoder<Decoded_VkAccelerationStructureMemoryRequirementsInfoNV>* pInfo,
-    StructPointerDecoder<Decoded_VkMemoryRequirements2>*                           pMemoryRequirements)
+    StructPointerDecoder<Decoded_VkMemoryRequirements2>*                           pMemoryRequirements,
+    util::MonotonicAllocator&                                                      arena)
 {
     GFXRECON_UNREFERENCED_PARAMETER(func);
 
     const auto* meta_info = pInfo->GetMetaStructPointer();
     const auto* info      = pInfo->GetPointer();
-    auto*       mem_reqs  = pMemoryRequirements->IsNull() ? nullptr : pMemoryRequirements->AllocateOutputData(1);
+    auto*       mem_reqs  = pMemoryRequirements->IsNull() ? nullptr : pMemoryRequirements->AllocateOutputData(1, arena);
     auto        acc_info  = object_info_table_->GetVkAccelerationStructureNVInfo(meta_info->accelerationStructure);
 
     auto allocator = device_info->allocator.get();
@@ -15886,7 +15909,7 @@ VulkanReplayConsumerBase::OverrideGetMemoryFdKHR(PFN_vkGetMemoryFdKHR           
 {
     const auto* meta_get_fd_info = pGetFdInfo->GetMetaStructPointer();
     const auto* get_fd_info      = pGetFdInfo->GetPointer();
-    auto*       fd               = pFd->IsNull() ? nullptr : pFd->AllocateOutputData(1, static_cast<int>(0));
+    auto*       fd               = pFd->GetOutputPointer();
 
     auto allocator = device_info->allocator.get();
     GFXRECON_ASSERT(allocator != nullptr);
@@ -15932,7 +15955,8 @@ VkResult VulkanReplayConsumerBase::OverrideCreatePipelineBinariesKHR(
     VulkanDeviceInfo*                                             device_info,
     StructPointerDecoder<Decoded_VkPipelineBinaryCreateInfoKHR>*  pCreateInfo,
     StructPointerDecoder<Decoded_VkAllocationCallbacks>*          pAllocator,
-    StructPointerDecoder<Decoded_VkPipelineBinaryHandlesInfoKHR>* pBinaries)
+    StructPointerDecoder<Decoded_VkPipelineBinaryHandlesInfoKHR>* pBinaries,
+    util::MonotonicAllocator&                                     arena)
 {
     const VkPipelineBinaryCreateInfoKHR*  in_pCreateInfo = pCreateInfo->GetPointer();
     const VkAllocationCallbacks*          in_pAllocator  = GetAllocationCallbacks(pAllocator);
@@ -15943,8 +15967,7 @@ VkResult VulkanReplayConsumerBase::OverrideCreatePipelineBinariesKHR(
     if (out_pBinaries != nullptr && in_pBinaries->pipelineBinaryCount > 0 && in_pPipelineBinaries != nullptr)
     {
         out_pBinaries->pipelineBinaryCount = in_pBinaries->pipelineBinaryCount;
-        out_pBinaries->pPipelineBinaries =
-            DecodeAllocator::Allocate<VkPipelineBinaryKHR>(out_pBinaries->pipelineBinaryCount);
+        out_pBinaries->pPipelineBinaries   = arena.Allocate<VkPipelineBinaryKHR>(out_pBinaries->pipelineBinaryCount);
     }
 
     VkResult replay_result = func(device_info->handle, in_pCreateInfo, in_pAllocator, out_pBinaries);

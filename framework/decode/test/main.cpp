@@ -51,7 +51,7 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 // Defined in the generated pNext decoder, which has no header.
-size_t DecodePNextStruct(const uint8_t* buffer, size_t buffer_size, PNextNode** pNext);
+size_t DecodePNextStruct(const uint8_t* buffer, size_t buffer_size, PNextNode** pNext, util::MonotonicAllocator& arena);
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)
 
@@ -814,7 +814,8 @@ TEST_CASE("DecodePNextStruct decodes a pNext value at an unaligned offset", "[pn
     gfxrecon::decode::DecodeAllocator::Begin();
 
     gfxrecon::decode::PNextNode* pnext      = nullptr;
-    const size_t                 bytes_read = gfxrecon::decode::DecodePNextStruct(encoded, encoded_size, &pnext);
+    const size_t                 bytes_read = gfxrecon::decode::DecodePNextStruct(
+        encoded, encoded_size, &pnext, gfxrecon::decode::DecodeAllocator::GetBlockArena());
 
     REQUIRE(bytes_read == encoded_size);
     REQUIRE(pnext != nullptr);

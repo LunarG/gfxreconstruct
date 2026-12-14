@@ -43,6 +43,18 @@ class MonotonicAllocator
         block_size_(block_size), current_block_(0), current_block_free_bytes_(block_size)
     {}
 
+    // The blocks move with the allocator, so objects allocated in them keep their addresses. The source is left
+    // empty.
+    MonotonicAllocator(MonotonicAllocator&& other) noexcept :
+        memory_blocks_(std::move(other.memory_blocks_)),
+        oversized_allocations_(std::move(other.oversized_allocations_)), destructors_(std::move(other.destructors_)),
+        block_size_(other.block_size_), current_block_(other.current_block_),
+        current_block_free_bytes_(other.current_block_free_bytes_)
+    {
+        other.current_block_            = 0;
+        other.current_block_free_bytes_ = other.block_size_;
+    }
+
     ~MonotonicAllocator() { Clear(true); }
 
     // Allocates memory for count objects of type T and optionally initializes them with default constructor. Objects

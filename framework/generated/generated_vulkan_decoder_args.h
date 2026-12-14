@@ -31,6 +31,7 @@
 #define  GFXRECON_GENERATED_VULKAN_DECODER_ARGS_H
 
 #include "decode/custom_vulkan_struct_decoders.h"
+#include "decode/decode_allocator.h"
 #include "decode/handle_pointer_decoder.h"
 #include "decode/pointer_decoder.h"
 #include "decode/string_array_decoder.h"
@@ -40,6 +41,7 @@
 #include "format/format.h"
 #include "generated/generated_vulkan_struct_decoders.h"
 #include "util/defines.h"
+#include "util/monotonic_allocator.h"
 
 #include "vulkan/vulkan.h"
 #include "vk_video/vulkan_video_codec_h264std.h"
@@ -67,6 +69,7 @@ GFXRECON_BEGIN_NAMESPACE(args)
 
 struct CreateInstance
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     StructPointerDecoder<Decoded_VkInstanceCreateInfo> pCreateInfo;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -78,6 +81,7 @@ struct CreateInstance
 
 struct DestroyInstance
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
 
@@ -87,6 +91,7 @@ struct DestroyInstance
 
 struct EnumeratePhysicalDevices
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     PointerDecoder<uint32_t> pPhysicalDeviceCount;
@@ -98,6 +103,7 @@ struct EnumeratePhysicalDevices
 
 struct GetPhysicalDeviceFeatures
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceFeatures> pFeatures;
 
@@ -107,6 +113,7 @@ struct GetPhysicalDeviceFeatures
 
 struct GetPhysicalDeviceFormatProperties
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     VkFormat format;
     StructPointerDecoder<Decoded_VkFormatProperties> pFormatProperties;
@@ -117,6 +124,7 @@ struct GetPhysicalDeviceFormatProperties
 
 struct GetPhysicalDeviceImageFormatProperties
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     VkFormat format;
@@ -132,6 +140,7 @@ struct GetPhysicalDeviceImageFormatProperties
 
 struct GetPhysicalDeviceProperties
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceProperties> pProperties;
 
@@ -141,6 +150,7 @@ struct GetPhysicalDeviceProperties
 
 struct GetPhysicalDeviceQueueFamilyProperties
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pQueueFamilyPropertyCount;
     StructPointerDecoder<Decoded_VkQueueFamilyProperties> pQueueFamilyProperties;
@@ -151,6 +161,7 @@ struct GetPhysicalDeviceQueueFamilyProperties
 
 struct GetPhysicalDeviceMemoryProperties
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceMemoryProperties> pMemoryProperties;
 
@@ -160,6 +171,7 @@ struct GetPhysicalDeviceMemoryProperties
 
 struct CreateDevice
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkDeviceCreateInfo> pCreateInfo;
@@ -172,6 +184,7 @@ struct CreateDevice
 
 struct DestroyDevice
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
 
@@ -181,6 +194,7 @@ struct DestroyDevice
 
 struct GetDeviceQueue
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     uint32_t queueFamilyIndex;
     uint32_t queueIndex;
@@ -192,6 +206,7 @@ struct GetDeviceQueue
 
 struct QueueSubmit
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId queue;
     uint32_t submitCount;
@@ -222,6 +237,7 @@ struct DeviceWaitIdle
 
 struct AllocateMemory
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkMemoryAllocateInfo> pAllocateInfo;
@@ -234,6 +250,7 @@ struct AllocateMemory
 
 struct FreeMemory
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId memory;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -244,6 +261,7 @@ struct FreeMemory
 
 struct MapMemory
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId memory;
@@ -267,6 +285,7 @@ struct UnmapMemory
 
 struct FlushMappedMemoryRanges
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t memoryRangeCount;
@@ -278,6 +297,7 @@ struct FlushMappedMemoryRanges
 
 struct InvalidateMappedMemoryRanges
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t memoryRangeCount;
@@ -289,6 +309,7 @@ struct InvalidateMappedMemoryRanges
 
 struct GetDeviceMemoryCommitment
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId memory;
     PointerDecoder<VkDeviceSize> pCommittedMemoryInBytes;
@@ -323,6 +344,7 @@ struct BindImageMemory
 
 struct GetBufferMemoryRequirements
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId buffer;
     StructPointerDecoder<Decoded_VkMemoryRequirements> pMemoryRequirements;
@@ -333,6 +355,7 @@ struct GetBufferMemoryRequirements
 
 struct GetImageMemoryRequirements
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId image;
     StructPointerDecoder<Decoded_VkMemoryRequirements> pMemoryRequirements;
@@ -343,6 +366,7 @@ struct GetImageMemoryRequirements
 
 struct GetImageSparseMemoryRequirements
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId image;
     PointerDecoder<uint32_t> pSparseMemoryRequirementCount;
@@ -354,6 +378,7 @@ struct GetImageSparseMemoryRequirements
 
 struct GetPhysicalDeviceSparseImageFormatProperties
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     VkFormat format;
     VkImageType type;
@@ -369,6 +394,7 @@ struct GetPhysicalDeviceSparseImageFormatProperties
 
 struct QueueBindSparse
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId queue;
     uint32_t bindInfoCount;
@@ -381,6 +407,7 @@ struct QueueBindSparse
 
 struct CreateFence
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkFenceCreateInfo> pCreateInfo;
@@ -393,6 +420,7 @@ struct CreateFence
 
 struct DestroyFence
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId fence;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -403,6 +431,7 @@ struct DestroyFence
 
 struct ResetFences
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t fenceCount;
@@ -424,6 +453,7 @@ struct GetFenceStatus
 
 struct WaitForFences
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t fenceCount;
@@ -437,6 +467,7 @@ struct WaitForFences
 
 struct CreateSemaphore
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkSemaphoreCreateInfo> pCreateInfo;
@@ -449,6 +480,7 @@ struct CreateSemaphore
 
 struct DestroySemaphore
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId semaphore;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -459,6 +491,7 @@ struct DestroySemaphore
 
 struct CreateQueryPool
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkQueryPoolCreateInfo> pCreateInfo;
@@ -471,6 +504,7 @@ struct CreateQueryPool
 
 struct DestroyQueryPool
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId queryPool;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -481,6 +515,7 @@ struct DestroyQueryPool
 
 struct GetQueryPoolResults
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId queryPool;
@@ -497,6 +532,7 @@ struct GetQueryPoolResults
 
 struct CreateBuffer
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkBufferCreateInfo> pCreateInfo;
@@ -509,6 +545,7 @@ struct CreateBuffer
 
 struct DestroyBuffer
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId buffer;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -519,6 +556,7 @@ struct DestroyBuffer
 
 struct CreateImage
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImageCreateInfo> pCreateInfo;
@@ -531,6 +569,7 @@ struct CreateImage
 
 struct DestroyImage
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId image;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -541,6 +580,7 @@ struct DestroyImage
 
 struct GetImageSubresourceLayout
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId image;
     StructPointerDecoder<Decoded_VkImageSubresource> pSubresource;
@@ -552,6 +592,7 @@ struct GetImageSubresourceLayout
 
 struct CreateImageView
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImageViewCreateInfo> pCreateInfo;
@@ -564,6 +605,7 @@ struct CreateImageView
 
 struct DestroyImageView
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId imageView;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -574,6 +616,7 @@ struct DestroyImageView
 
 struct CreateCommandPool
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkCommandPoolCreateInfo> pCreateInfo;
@@ -586,6 +629,7 @@ struct CreateCommandPool
 
 struct DestroyCommandPool
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId commandPool;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -607,6 +651,7 @@ struct ResetCommandPool
 
 struct AllocateCommandBuffers
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkCommandBufferAllocateInfo> pAllocateInfo;
@@ -618,6 +663,7 @@ struct AllocateCommandBuffers
 
 struct FreeCommandBuffers
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId commandPool;
     uint32_t commandBufferCount;
@@ -629,6 +675,7 @@ struct FreeCommandBuffers
 
 struct BeginCommandBuffer
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCommandBufferBeginInfo> pBeginInfo;
@@ -658,6 +705,7 @@ struct ResetCommandBuffer
 
 struct CmdCopyBuffer
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId srcBuffer;
     format::HandleId dstBuffer;
@@ -670,6 +718,7 @@ struct CmdCopyBuffer
 
 struct CmdCopyImage
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId srcImage;
     VkImageLayout srcImageLayout;
@@ -684,6 +733,7 @@ struct CmdCopyImage
 
 struct CmdCopyBufferToImage
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId srcBuffer;
     format::HandleId dstImage;
@@ -697,6 +747,7 @@ struct CmdCopyBufferToImage
 
 struct CmdCopyImageToBuffer
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId srcImage;
     VkImageLayout srcImageLayout;
@@ -710,6 +761,7 @@ struct CmdCopyImageToBuffer
 
 struct CmdUpdateBuffer
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId dstBuffer;
     VkDeviceSize dstOffset;
@@ -734,6 +786,7 @@ struct CmdFillBuffer
 
 struct CmdPipelineBarrier
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     VkPipelineStageFlags srcStageMask;
     VkPipelineStageFlags dstStageMask;
@@ -809,6 +862,7 @@ struct CmdCopyQueryPoolResults
 
 struct CmdExecuteCommands
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t commandBufferCount;
     HandlePointerDecoder<VkCommandBuffer> pCommandBuffers;
@@ -819,6 +873,7 @@ struct CmdExecuteCommands
 
 struct CreateEvent
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkEventCreateInfo> pCreateInfo;
@@ -831,6 +886,7 @@ struct CreateEvent
 
 struct DestroyEvent
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId event;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -871,6 +927,7 @@ struct ResetEvent
 
 struct CreateBufferView
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkBufferViewCreateInfo> pCreateInfo;
@@ -883,6 +940,7 @@ struct CreateBufferView
 
 struct DestroyBufferView
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId bufferView;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -893,6 +951,7 @@ struct DestroyBufferView
 
 struct CreateShaderModule
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkShaderModuleCreateInfo> pCreateInfo;
@@ -905,6 +964,7 @@ struct CreateShaderModule
 
 struct DestroyShaderModule
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId shaderModule;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -915,6 +975,7 @@ struct DestroyShaderModule
 
 struct CreatePipelineCache
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPipelineCacheCreateInfo> pCreateInfo;
@@ -927,6 +988,7 @@ struct CreatePipelineCache
 
 struct DestroyPipelineCache
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId pipelineCache;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -937,6 +999,7 @@ struct DestroyPipelineCache
 
 struct GetPipelineCacheData
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId pipelineCache;
@@ -949,6 +1012,7 @@ struct GetPipelineCacheData
 
 struct MergePipelineCaches
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId dstCache;
@@ -961,6 +1025,7 @@ struct MergePipelineCaches
 
 struct CreateComputePipelines
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId pipelineCache;
@@ -975,6 +1040,7 @@ struct CreateComputePipelines
 
 struct DestroyPipeline
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId pipeline;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -985,6 +1051,7 @@ struct DestroyPipeline
 
 struct CreatePipelineLayout
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPipelineLayoutCreateInfo> pCreateInfo;
@@ -997,6 +1064,7 @@ struct CreatePipelineLayout
 
 struct DestroyPipelineLayout
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId pipelineLayout;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -1007,6 +1075,7 @@ struct DestroyPipelineLayout
 
 struct CreateSampler
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkSamplerCreateInfo> pCreateInfo;
@@ -1019,6 +1088,7 @@ struct CreateSampler
 
 struct DestroySampler
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId sampler;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -1029,6 +1099,7 @@ struct DestroySampler
 
 struct CreateDescriptorSetLayout
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDescriptorSetLayoutCreateInfo> pCreateInfo;
@@ -1041,6 +1112,7 @@ struct CreateDescriptorSetLayout
 
 struct DestroyDescriptorSetLayout
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId descriptorSetLayout;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -1051,6 +1123,7 @@ struct DestroyDescriptorSetLayout
 
 struct CreateDescriptorPool
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDescriptorPoolCreateInfo> pCreateInfo;
@@ -1063,6 +1136,7 @@ struct CreateDescriptorPool
 
 struct DestroyDescriptorPool
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId descriptorPool;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -1084,6 +1158,7 @@ struct ResetDescriptorPool
 
 struct AllocateDescriptorSets
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDescriptorSetAllocateInfo> pAllocateInfo;
@@ -1095,6 +1170,7 @@ struct AllocateDescriptorSets
 
 struct FreeDescriptorSets
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId descriptorPool;
@@ -1107,6 +1183,7 @@ struct FreeDescriptorSets
 
 struct UpdateDescriptorSets
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     uint32_t descriptorWriteCount;
     StructPointerDecoder<Decoded_VkWriteDescriptorSet> pDescriptorWrites;
@@ -1129,6 +1206,7 @@ struct CmdBindPipeline
 
 struct CmdBindDescriptorSets
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     VkPipelineBindPoint pipelineBindPoint;
     format::HandleId layout;
@@ -1144,6 +1222,7 @@ struct CmdBindDescriptorSets
 
 struct CmdClearColorImage
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId image;
     VkImageLayout imageLayout;
@@ -1198,6 +1277,7 @@ struct CmdResetEvent
 
 struct CmdWaitEvents
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t eventCount;
     HandlePointerDecoder<VkEvent> pEvents;
@@ -1216,6 +1296,7 @@ struct CmdWaitEvents
 
 struct CmdPushConstants
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId layout;
     VkShaderStageFlags stageFlags;
@@ -1229,6 +1310,7 @@ struct CmdPushConstants
 
 struct CreateGraphicsPipelines
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId pipelineCache;
@@ -1243,6 +1325,7 @@ struct CreateGraphicsPipelines
 
 struct CreateFramebuffer
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkFramebufferCreateInfo> pCreateInfo;
@@ -1255,6 +1338,7 @@ struct CreateFramebuffer
 
 struct DestroyFramebuffer
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId framebuffer;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -1265,6 +1349,7 @@ struct DestroyFramebuffer
 
 struct CreateRenderPass
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkRenderPassCreateInfo> pCreateInfo;
@@ -1277,6 +1362,7 @@ struct CreateRenderPass
 
 struct DestroyRenderPass
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId renderPass;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -1287,6 +1373,7 @@ struct DestroyRenderPass
 
 struct GetRenderAreaGranularity
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId renderPass;
     StructPointerDecoder<Decoded_VkExtent2D> pGranularity;
@@ -1297,6 +1384,7 @@ struct GetRenderAreaGranularity
 
 struct CmdSetViewport
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstViewport;
     uint32_t viewportCount;
@@ -1308,6 +1396,7 @@ struct CmdSetViewport
 
 struct CmdSetScissor
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstScissor;
     uint32_t scissorCount;
@@ -1339,6 +1428,7 @@ struct CmdSetDepthBias
 
 struct CmdSetBlendConstants
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     PointerDecoder<float> blendConstants;
 
@@ -1399,6 +1489,7 @@ struct CmdBindIndexBuffer
 
 struct CmdBindVertexBuffers
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstBinding;
     uint32_t bindingCount;
@@ -1460,6 +1551,7 @@ struct CmdDrawIndexedIndirect
 
 struct CmdBlitImage
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId srcImage;
     VkImageLayout srcImageLayout;
@@ -1475,6 +1567,7 @@ struct CmdBlitImage
 
 struct CmdClearDepthStencilImage
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId image;
     VkImageLayout imageLayout;
@@ -1488,6 +1581,7 @@ struct CmdClearDepthStencilImage
 
 struct CmdClearAttachments
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t attachmentCount;
     StructPointerDecoder<Decoded_VkClearAttachment> pAttachments;
@@ -1500,6 +1594,7 @@ struct CmdClearAttachments
 
 struct CmdResolveImage
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId srcImage;
     VkImageLayout srcImageLayout;
@@ -1514,6 +1609,7 @@ struct CmdResolveImage
 
 struct CmdBeginRenderPass
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderPassBeginInfo> pRenderPassBegin;
     VkSubpassContents contents;
@@ -1541,6 +1637,7 @@ struct CmdEndRenderPass
 
 struct BindBufferMemory2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t bindInfoCount;
@@ -1552,6 +1649,7 @@ struct BindBufferMemory2
 
 struct BindImageMemory2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t bindInfoCount;
@@ -1563,6 +1661,7 @@ struct BindImageMemory2
 
 struct GetDeviceGroupPeerMemoryFeatures
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     uint32_t heapIndex;
     uint32_t localDeviceIndex;
@@ -1584,6 +1683,7 @@ struct CmdSetDeviceMask
 
 struct EnumeratePhysicalDeviceGroups
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     PointerDecoder<uint32_t> pPhysicalDeviceGroupCount;
@@ -1595,6 +1695,7 @@ struct EnumeratePhysicalDeviceGroups
 
 struct GetImageMemoryRequirements2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImageMemoryRequirementsInfo2> pInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -1605,6 +1706,7 @@ struct GetImageMemoryRequirements2
 
 struct GetBufferMemoryRequirements2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkBufferMemoryRequirementsInfo2> pInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -1615,6 +1717,7 @@ struct GetBufferMemoryRequirements2
 
 struct GetImageSparseMemoryRequirements2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImageSparseMemoryRequirementsInfo2> pInfo;
     PointerDecoder<uint32_t> pSparseMemoryRequirementCount;
@@ -1626,6 +1729,7 @@ struct GetImageSparseMemoryRequirements2
 
 struct GetPhysicalDeviceFeatures2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceFeatures2> pFeatures;
 
@@ -1635,6 +1739,7 @@ struct GetPhysicalDeviceFeatures2
 
 struct GetPhysicalDeviceProperties2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceProperties2> pProperties;
 
@@ -1644,6 +1749,7 @@ struct GetPhysicalDeviceProperties2
 
 struct GetPhysicalDeviceFormatProperties2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     VkFormat format;
     StructPointerDecoder<Decoded_VkFormatProperties2> pFormatProperties;
@@ -1654,6 +1760,7 @@ struct GetPhysicalDeviceFormatProperties2
 
 struct GetPhysicalDeviceImageFormatProperties2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceImageFormatInfo2> pImageFormatInfo;
@@ -1665,6 +1772,7 @@ struct GetPhysicalDeviceImageFormatProperties2
 
 struct GetPhysicalDeviceQueueFamilyProperties2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pQueueFamilyPropertyCount;
     StructPointerDecoder<Decoded_VkQueueFamilyProperties2> pQueueFamilyProperties;
@@ -1675,6 +1783,7 @@ struct GetPhysicalDeviceQueueFamilyProperties2
 
 struct GetPhysicalDeviceMemoryProperties2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceMemoryProperties2> pMemoryProperties;
 
@@ -1684,6 +1793,7 @@ struct GetPhysicalDeviceMemoryProperties2
 
 struct GetPhysicalDeviceSparseImageFormatProperties2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceSparseImageFormatInfo2> pFormatInfo;
     PointerDecoder<uint32_t> pPropertyCount;
@@ -1705,6 +1815,7 @@ struct TrimCommandPool
 
 struct GetDeviceQueue2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceQueueInfo2> pQueueInfo;
     HandlePointerDecoder<VkQueue> pQueue;
@@ -1715,6 +1826,7 @@ struct GetDeviceQueue2
 
 struct GetPhysicalDeviceExternalBufferProperties
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceExternalBufferInfo> pExternalBufferInfo;
     StructPointerDecoder<Decoded_VkExternalBufferProperties> pExternalBufferProperties;
@@ -1725,6 +1837,7 @@ struct GetPhysicalDeviceExternalBufferProperties
 
 struct GetPhysicalDeviceExternalFenceProperties
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceExternalFenceInfo> pExternalFenceInfo;
     StructPointerDecoder<Decoded_VkExternalFenceProperties> pExternalFenceProperties;
@@ -1735,6 +1848,7 @@ struct GetPhysicalDeviceExternalFenceProperties
 
 struct GetPhysicalDeviceExternalSemaphoreProperties
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceExternalSemaphoreInfo> pExternalSemaphoreInfo;
     StructPointerDecoder<Decoded_VkExternalSemaphoreProperties> pExternalSemaphoreProperties;
@@ -1759,6 +1873,7 @@ struct CmdDispatchBase
 
 struct CreateDescriptorUpdateTemplate
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDescriptorUpdateTemplateCreateInfo> pCreateInfo;
@@ -1771,6 +1886,7 @@ struct CreateDescriptorUpdateTemplate
 
 struct DestroyDescriptorUpdateTemplate
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId descriptorUpdateTemplate;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -1781,6 +1897,7 @@ struct DestroyDescriptorUpdateTemplate
 
 struct GetDescriptorSetLayoutSupport
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDescriptorSetLayoutCreateInfo> pCreateInfo;
     StructPointerDecoder<Decoded_VkDescriptorSetLayoutSupport> pSupport;
@@ -1791,6 +1908,7 @@ struct GetDescriptorSetLayoutSupport
 
 struct CreateSamplerYcbcrConversion
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkSamplerYcbcrConversionCreateInfo> pCreateInfo;
@@ -1803,6 +1921,7 @@ struct CreateSamplerYcbcrConversion
 
 struct DestroySamplerYcbcrConversion
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId ycbcrConversion;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -1824,6 +1943,7 @@ struct ResetQueryPool
 
 struct GetSemaphoreCounterValue
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId semaphore;
@@ -1835,6 +1955,7 @@ struct GetSemaphoreCounterValue
 
 struct WaitSemaphores
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkSemaphoreWaitInfo> pWaitInfo;
@@ -1846,6 +1967,7 @@ struct WaitSemaphores
 
 struct SignalSemaphore
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkSemaphoreSignalInfo> pSignalInfo;
@@ -1856,6 +1978,7 @@ struct SignalSemaphore
 
 struct GetBufferDeviceAddress
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkDeviceAddress result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkBufferDeviceAddressInfo> pInfo;
@@ -1866,6 +1989,7 @@ struct GetBufferDeviceAddress
 
 struct GetBufferOpaqueCaptureAddress
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     uint64_t result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkBufferDeviceAddressInfo> pInfo;
@@ -1876,6 +2000,7 @@ struct GetBufferOpaqueCaptureAddress
 
 struct GetDeviceMemoryOpaqueCaptureAddress
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     uint64_t result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceMemoryOpaqueCaptureAddressInfo> pInfo;
@@ -1914,6 +2039,7 @@ struct CmdDrawIndexedIndirectCount
 
 struct CreateRenderPass2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkRenderPassCreateInfo2> pCreateInfo;
@@ -1926,6 +2052,7 @@ struct CreateRenderPass2
 
 struct CmdBeginRenderPass2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderPassBeginInfo> pRenderPassBegin;
     StructPointerDecoder<Decoded_VkSubpassBeginInfo> pSubpassBeginInfo;
@@ -1936,6 +2063,7 @@ struct CmdBeginRenderPass2
 
 struct CmdNextSubpass2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkSubpassBeginInfo> pSubpassBeginInfo;
     StructPointerDecoder<Decoded_VkSubpassEndInfo> pSubpassEndInfo;
@@ -1946,6 +2074,7 @@ struct CmdNextSubpass2
 
 struct CmdEndRenderPass2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkSubpassEndInfo> pSubpassEndInfo;
 
@@ -1955,6 +2084,7 @@ struct CmdEndRenderPass2
 
 struct GetPhysicalDeviceToolProperties
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pToolCount;
@@ -1966,6 +2096,7 @@ struct GetPhysicalDeviceToolProperties
 
 struct CreatePrivateDataSlot
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPrivateDataSlotCreateInfo> pCreateInfo;
@@ -1978,6 +2109,7 @@ struct CreatePrivateDataSlot
 
 struct DestroyPrivateDataSlot
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId privateDataSlot;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -2001,6 +2133,7 @@ struct SetPrivateData
 
 struct GetPrivateData
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     VkObjectType objectType;
     uint64_t objectHandle;
@@ -2013,6 +2146,7 @@ struct GetPrivateData
 
 struct CmdPipelineBarrier2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDependencyInfo> pDependencyInfo;
 
@@ -2033,6 +2167,7 @@ struct CmdWriteTimestamp2
 
 struct QueueSubmit2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId queue;
     uint32_t submitCount;
@@ -2045,6 +2180,7 @@ struct QueueSubmit2
 
 struct CmdCopyBuffer2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyBufferInfo2> pCopyBufferInfo;
 
@@ -2054,6 +2190,7 @@ struct CmdCopyBuffer2
 
 struct CmdCopyImage2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyImageInfo2> pCopyImageInfo;
 
@@ -2063,6 +2200,7 @@ struct CmdCopyImage2
 
 struct CmdCopyBufferToImage2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2> pCopyBufferToImageInfo;
 
@@ -2072,6 +2210,7 @@ struct CmdCopyBufferToImage2
 
 struct CmdCopyImageToBuffer2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2> pCopyImageToBufferInfo;
 
@@ -2081,6 +2220,7 @@ struct CmdCopyImageToBuffer2
 
 struct GetDeviceBufferMemoryRequirements
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceBufferMemoryRequirements> pInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -2091,6 +2231,7 @@ struct GetDeviceBufferMemoryRequirements
 
 struct GetDeviceImageMemoryRequirements
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceImageMemoryRequirements> pInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -2101,6 +2242,7 @@ struct GetDeviceImageMemoryRequirements
 
 struct GetDeviceImageSparseMemoryRequirements
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceImageMemoryRequirements> pInfo;
     PointerDecoder<uint32_t> pSparseMemoryRequirementCount;
@@ -2112,6 +2254,7 @@ struct GetDeviceImageSparseMemoryRequirements
 
 struct CmdSetEvent2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId event;
     StructPointerDecoder<Decoded_VkDependencyInfo> pDependencyInfo;
@@ -2132,6 +2275,7 @@ struct CmdResetEvent2
 
 struct CmdWaitEvents2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t eventCount;
     HandlePointerDecoder<VkEvent> pEvents;
@@ -2143,6 +2287,7 @@ struct CmdWaitEvents2
 
 struct CmdBlitImage2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBlitImageInfo2> pBlitImageInfo;
 
@@ -2152,6 +2297,7 @@ struct CmdBlitImage2
 
 struct CmdResolveImage2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkResolveImageInfo2> pResolveImageInfo;
 
@@ -2161,6 +2307,7 @@ struct CmdResolveImage2
 
 struct CmdBeginRendering
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingInfo> pRenderingInfo;
 
@@ -2205,6 +2352,7 @@ struct CmdSetPrimitiveTopology
 
 struct CmdSetViewportWithCount
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t viewportCount;
     StructPointerDecoder<Decoded_VkViewport> pViewports;
@@ -2215,6 +2363,7 @@ struct CmdSetViewportWithCount
 
 struct CmdSetScissorWithCount
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t scissorCount;
     StructPointerDecoder<Decoded_VkRect2D> pScissors;
@@ -2225,6 +2374,7 @@ struct CmdSetScissorWithCount
 
 struct CmdBindVertexBuffers2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstBinding;
     uint32_t bindingCount;
@@ -2324,6 +2474,7 @@ struct CmdSetPrimitiveRestartEnable
 
 struct MapMemory2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkMemoryMapInfo> pMemoryMapInfo;
@@ -2335,6 +2486,7 @@ struct MapMemory2
 
 struct UnmapMemory2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkMemoryUnmapInfo> pMemoryUnmapInfo;
@@ -2345,6 +2497,7 @@ struct UnmapMemory2
 
 struct GetDeviceImageSubresourceLayout
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceImageSubresourceInfo> pInfo;
     StructPointerDecoder<Decoded_VkSubresourceLayout2> pLayout;
@@ -2355,6 +2508,7 @@ struct GetDeviceImageSubresourceLayout
 
 struct GetImageSubresourceLayout2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId image;
     StructPointerDecoder<Decoded_VkImageSubresource2> pSubresource;
@@ -2366,6 +2520,7 @@ struct GetImageSubresourceLayout2
 
 struct CopyMemoryToImage
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkCopyMemoryToImageInfo> pCopyMemoryToImageInfo;
@@ -2376,6 +2531,7 @@ struct CopyMemoryToImage
 
 struct CopyImageToMemory
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkCopyImageToMemoryInfo> pCopyImageToMemoryInfo;
@@ -2386,6 +2542,7 @@ struct CopyImageToMemory
 
 struct CopyImageToImage
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkCopyImageToImageInfo> pCopyImageToImageInfo;
@@ -2396,6 +2553,7 @@ struct CopyImageToImage
 
 struct TransitionImageLayout
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t transitionCount;
@@ -2407,6 +2565,7 @@ struct TransitionImageLayout
 
 struct CmdPushDescriptorSet
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     VkPipelineBindPoint pipelineBindPoint;
     format::HandleId layout;
@@ -2420,6 +2579,7 @@ struct CmdPushDescriptorSet
 
 struct CmdBindDescriptorSets2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBindDescriptorSetsInfo> pBindDescriptorSetsInfo;
 
@@ -2429,6 +2589,7 @@ struct CmdBindDescriptorSets2
 
 struct CmdPushConstants2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPushConstantsInfo> pPushConstantsInfo;
 
@@ -2438,6 +2599,7 @@ struct CmdPushConstants2
 
 struct CmdPushDescriptorSet2
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPushDescriptorSetInfo> pPushDescriptorSetInfo;
 
@@ -2469,6 +2631,7 @@ struct CmdBindIndexBuffer2
 
 struct GetRenderingAreaGranularity
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkRenderingAreaInfo> pRenderingAreaInfo;
     StructPointerDecoder<Decoded_VkExtent2D> pGranularity;
@@ -2479,6 +2642,7 @@ struct GetRenderingAreaGranularity
 
 struct CmdSetRenderingAttachmentLocations
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingAttachmentLocationInfo> pLocationInfo;
 
@@ -2488,6 +2652,7 @@ struct CmdSetRenderingAttachmentLocations
 
 struct CmdSetRenderingInputAttachmentIndices
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingInputAttachmentIndexInfo> pInputAttachmentIndexInfo;
 
@@ -2497,6 +2662,7 @@ struct CmdSetRenderingInputAttachmentIndices
 
 struct DestroySurfaceKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId instance;
     format::HandleId surface;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -2507,6 +2673,7 @@ struct DestroySurfaceKHR
 
 struct GetPhysicalDeviceSurfaceSupportKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     uint32_t queueFamilyIndex;
@@ -2519,6 +2686,7 @@ struct GetPhysicalDeviceSurfaceSupportKHR
 
 struct GetPhysicalDeviceSurfaceCapabilitiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     format::HandleId surface;
@@ -2530,6 +2698,7 @@ struct GetPhysicalDeviceSurfaceCapabilitiesKHR
 
 struct GetPhysicalDeviceSurfaceFormatsKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     format::HandleId surface;
@@ -2542,6 +2711,7 @@ struct GetPhysicalDeviceSurfaceFormatsKHR
 
 struct GetPhysicalDeviceSurfacePresentModesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     format::HandleId surface;
@@ -2554,6 +2724,7 @@ struct GetPhysicalDeviceSurfacePresentModesKHR
 
 struct CreateSwapchainKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkSwapchainCreateInfoKHR> pCreateInfo;
@@ -2566,6 +2737,7 @@ struct CreateSwapchainKHR
 
 struct DestroySwapchainKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId swapchain;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -2576,6 +2748,7 @@ struct DestroySwapchainKHR
 
 struct GetSwapchainImagesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId swapchain;
@@ -2588,6 +2761,7 @@ struct GetSwapchainImagesKHR
 
 struct AcquireNextImageKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId swapchain;
@@ -2602,6 +2776,7 @@ struct AcquireNextImageKHR
 
 struct QueuePresentKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId queue;
     StructPointerDecoder<Decoded_VkPresentInfoKHR> pPresentInfo;
@@ -2612,6 +2787,7 @@ struct QueuePresentKHR
 
 struct GetDeviceGroupPresentCapabilitiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceGroupPresentCapabilitiesKHR> pDeviceGroupPresentCapabilities;
@@ -2622,6 +2798,7 @@ struct GetDeviceGroupPresentCapabilitiesKHR
 
 struct GetDeviceGroupSurfacePresentModesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId surface;
@@ -2633,6 +2810,7 @@ struct GetDeviceGroupSurfacePresentModesKHR
 
 struct GetPhysicalDevicePresentRectanglesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     format::HandleId surface;
@@ -2645,6 +2823,7 @@ struct GetPhysicalDevicePresentRectanglesKHR
 
 struct AcquireNextImage2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAcquireNextImageInfoKHR> pAcquireInfo;
@@ -2656,6 +2835,7 @@ struct AcquireNextImage2KHR
 
 struct GetPhysicalDeviceDisplayPropertiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pPropertyCount;
@@ -2667,6 +2847,7 @@ struct GetPhysicalDeviceDisplayPropertiesKHR
 
 struct GetPhysicalDeviceDisplayPlanePropertiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pPropertyCount;
@@ -2678,6 +2859,7 @@ struct GetPhysicalDeviceDisplayPlanePropertiesKHR
 
 struct GetDisplayPlaneSupportedDisplaysKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     uint32_t planeIndex;
@@ -2690,6 +2872,7 @@ struct GetDisplayPlaneSupportedDisplaysKHR
 
 struct GetDisplayModePropertiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     format::HandleId display;
@@ -2702,6 +2885,7 @@ struct GetDisplayModePropertiesKHR
 
 struct CreateDisplayModeKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     format::HandleId display;
@@ -2715,6 +2899,7 @@ struct CreateDisplayModeKHR
 
 struct GetDisplayPlaneCapabilitiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     format::HandleId mode;
@@ -2727,6 +2912,7 @@ struct GetDisplayPlaneCapabilitiesKHR
 
 struct CreateDisplayPlaneSurfaceKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkDisplaySurfaceCreateInfoKHR> pCreateInfo;
@@ -2739,6 +2925,7 @@ struct CreateDisplayPlaneSurfaceKHR
 
 struct CreateSharedSwapchainsKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t swapchainCount;
@@ -2752,6 +2939,7 @@ struct CreateSharedSwapchainsKHR
 
 struct CreateXlibSurfaceKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkXlibSurfaceCreateInfoKHR> pCreateInfo;
@@ -2776,6 +2964,7 @@ struct GetPhysicalDeviceXlibPresentationSupportKHR
 
 struct CreateXcbSurfaceKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkXcbSurfaceCreateInfoKHR> pCreateInfo;
@@ -2800,6 +2989,7 @@ struct GetPhysicalDeviceXcbPresentationSupportKHR
 
 struct CreateWaylandSurfaceKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkWaylandSurfaceCreateInfoKHR> pCreateInfo;
@@ -2823,6 +3013,7 @@ struct GetPhysicalDeviceWaylandPresentationSupportKHR
 
 struct CreateAndroidSurfaceKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkAndroidSurfaceCreateInfoKHR> pCreateInfo;
@@ -2835,6 +3026,7 @@ struct CreateAndroidSurfaceKHR
 
 struct CreateWin32SurfaceKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkWin32SurfaceCreateInfoKHR> pCreateInfo;
@@ -2857,6 +3049,7 @@ struct GetPhysicalDeviceWin32PresentationSupportKHR
 
 struct GetPhysicalDeviceVideoCapabilitiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkVideoProfileInfoKHR> pVideoProfile;
@@ -2868,6 +3061,7 @@ struct GetPhysicalDeviceVideoCapabilitiesKHR
 
 struct GetPhysicalDeviceVideoFormatPropertiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceVideoFormatInfoKHR> pVideoFormatInfo;
@@ -2880,6 +3074,7 @@ struct GetPhysicalDeviceVideoFormatPropertiesKHR
 
 struct CreateVideoSessionKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkVideoSessionCreateInfoKHR> pCreateInfo;
@@ -2892,6 +3087,7 @@ struct CreateVideoSessionKHR
 
 struct DestroyVideoSessionKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId videoSession;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -2902,6 +3098,7 @@ struct DestroyVideoSessionKHR
 
 struct GetVideoSessionMemoryRequirementsKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId videoSession;
@@ -2914,6 +3111,7 @@ struct GetVideoSessionMemoryRequirementsKHR
 
 struct BindVideoSessionMemoryKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId videoSession;
@@ -2926,6 +3124,7 @@ struct BindVideoSessionMemoryKHR
 
 struct CreateVideoSessionParametersKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkVideoSessionParametersCreateInfoKHR> pCreateInfo;
@@ -2938,6 +3137,7 @@ struct CreateVideoSessionParametersKHR
 
 struct UpdateVideoSessionParametersKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId videoSessionParameters;
@@ -2949,6 +3149,7 @@ struct UpdateVideoSessionParametersKHR
 
 struct DestroyVideoSessionParametersKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId videoSessionParameters;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -2959,6 +3160,7 @@ struct DestroyVideoSessionParametersKHR
 
 struct CmdBeginVideoCodingKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkVideoBeginCodingInfoKHR> pBeginInfo;
 
@@ -2968,6 +3170,7 @@ struct CmdBeginVideoCodingKHR
 
 struct CmdEndVideoCodingKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkVideoEndCodingInfoKHR> pEndCodingInfo;
 
@@ -2977,6 +3180,7 @@ struct CmdEndVideoCodingKHR
 
 struct CmdControlVideoCodingKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkVideoCodingControlInfoKHR> pCodingControlInfo;
 
@@ -2986,6 +3190,7 @@ struct CmdControlVideoCodingKHR
 
 struct CmdDecodeVideoKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkVideoDecodeInfoKHR> pDecodeInfo;
 
@@ -2995,6 +3200,7 @@ struct CmdDecodeVideoKHR
 
 struct CmdBeginRenderingKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingInfo> pRenderingInfo;
 
@@ -3012,6 +3218,7 @@ struct CmdEndRenderingKHR
 
 struct GetPhysicalDeviceFeatures2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceFeatures2> pFeatures;
 
@@ -3021,6 +3228,7 @@ struct GetPhysicalDeviceFeatures2KHR
 
 struct GetPhysicalDeviceProperties2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceProperties2> pProperties;
 
@@ -3030,6 +3238,7 @@ struct GetPhysicalDeviceProperties2KHR
 
 struct GetPhysicalDeviceFormatProperties2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     VkFormat format;
     StructPointerDecoder<Decoded_VkFormatProperties2> pFormatProperties;
@@ -3040,6 +3249,7 @@ struct GetPhysicalDeviceFormatProperties2KHR
 
 struct GetPhysicalDeviceImageFormatProperties2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceImageFormatInfo2> pImageFormatInfo;
@@ -3051,6 +3261,7 @@ struct GetPhysicalDeviceImageFormatProperties2KHR
 
 struct GetPhysicalDeviceQueueFamilyProperties2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pQueueFamilyPropertyCount;
     StructPointerDecoder<Decoded_VkQueueFamilyProperties2> pQueueFamilyProperties;
@@ -3061,6 +3272,7 @@ struct GetPhysicalDeviceQueueFamilyProperties2KHR
 
 struct GetPhysicalDeviceMemoryProperties2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceMemoryProperties2> pMemoryProperties;
 
@@ -3070,6 +3282,7 @@ struct GetPhysicalDeviceMemoryProperties2KHR
 
 struct GetPhysicalDeviceSparseImageFormatProperties2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceSparseImageFormatInfo2> pFormatInfo;
     PointerDecoder<uint32_t> pPropertyCount;
@@ -3081,6 +3294,7 @@ struct GetPhysicalDeviceSparseImageFormatProperties2KHR
 
 struct GetDeviceGroupPeerMemoryFeaturesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     uint32_t heapIndex;
     uint32_t localDeviceIndex;
@@ -3126,6 +3340,7 @@ struct TrimCommandPoolKHR
 
 struct EnumeratePhysicalDeviceGroupsKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     PointerDecoder<uint32_t> pPhysicalDeviceGroupCount;
@@ -3137,6 +3352,7 @@ struct EnumeratePhysicalDeviceGroupsKHR
 
 struct GetPhysicalDeviceExternalBufferPropertiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceExternalBufferInfo> pExternalBufferInfo;
     StructPointerDecoder<Decoded_VkExternalBufferProperties> pExternalBufferProperties;
@@ -3147,6 +3363,7 @@ struct GetPhysicalDeviceExternalBufferPropertiesKHR
 
 struct GetMemoryWin32HandleKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkMemoryGetWin32HandleInfoKHR> pGetWin32HandleInfo;
@@ -3158,6 +3375,7 @@ struct GetMemoryWin32HandleKHR
 
 struct GetMemoryWin32HandlePropertiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     VkExternalMemoryHandleTypeFlagBits handleType;
@@ -3170,6 +3388,7 @@ struct GetMemoryWin32HandlePropertiesKHR
 
 struct GetMemoryFdKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkMemoryGetFdInfoKHR> pGetFdInfo;
@@ -3181,6 +3400,7 @@ struct GetMemoryFdKHR
 
 struct GetMemoryFdPropertiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     VkExternalMemoryHandleTypeFlagBits handleType;
@@ -3193,6 +3413,7 @@ struct GetMemoryFdPropertiesKHR
 
 struct GetPhysicalDeviceExternalSemaphorePropertiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceExternalSemaphoreInfo> pExternalSemaphoreInfo;
     StructPointerDecoder<Decoded_VkExternalSemaphoreProperties> pExternalSemaphoreProperties;
@@ -3203,6 +3424,7 @@ struct GetPhysicalDeviceExternalSemaphorePropertiesKHR
 
 struct ImportSemaphoreWin32HandleKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImportSemaphoreWin32HandleInfoKHR> pImportSemaphoreWin32HandleInfo;
@@ -3213,6 +3435,7 @@ struct ImportSemaphoreWin32HandleKHR
 
 struct GetSemaphoreWin32HandleKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkSemaphoreGetWin32HandleInfoKHR> pGetWin32HandleInfo;
@@ -3224,6 +3447,7 @@ struct GetSemaphoreWin32HandleKHR
 
 struct ImportSemaphoreFdKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImportSemaphoreFdInfoKHR> pImportSemaphoreFdInfo;
@@ -3234,6 +3458,7 @@ struct ImportSemaphoreFdKHR
 
 struct GetSemaphoreFdKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkSemaphoreGetFdInfoKHR> pGetFdInfo;
@@ -3245,6 +3470,7 @@ struct GetSemaphoreFdKHR
 
 struct CmdPushDescriptorSetKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     VkPipelineBindPoint pipelineBindPoint;
     format::HandleId layout;
@@ -3258,6 +3484,7 @@ struct CmdPushDescriptorSetKHR
 
 struct CreateDescriptorUpdateTemplateKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDescriptorUpdateTemplateCreateInfo> pCreateInfo;
@@ -3270,6 +3497,7 @@ struct CreateDescriptorUpdateTemplateKHR
 
 struct DestroyDescriptorUpdateTemplateKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId descriptorUpdateTemplate;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -3280,6 +3508,7 @@ struct DestroyDescriptorUpdateTemplateKHR
 
 struct CreateRenderPass2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkRenderPassCreateInfo2> pCreateInfo;
@@ -3292,6 +3521,7 @@ struct CreateRenderPass2KHR
 
 struct CmdBeginRenderPass2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderPassBeginInfo> pRenderPassBegin;
     StructPointerDecoder<Decoded_VkSubpassBeginInfo> pSubpassBeginInfo;
@@ -3302,6 +3532,7 @@ struct CmdBeginRenderPass2KHR
 
 struct CmdNextSubpass2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkSubpassBeginInfo> pSubpassBeginInfo;
     StructPointerDecoder<Decoded_VkSubpassEndInfo> pSubpassEndInfo;
@@ -3312,6 +3543,7 @@ struct CmdNextSubpass2KHR
 
 struct CmdEndRenderPass2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkSubpassEndInfo> pSubpassEndInfo;
 
@@ -3331,6 +3563,7 @@ struct GetSwapchainStatusKHR
 
 struct GetPhysicalDeviceExternalFencePropertiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceExternalFenceInfo> pExternalFenceInfo;
     StructPointerDecoder<Decoded_VkExternalFenceProperties> pExternalFenceProperties;
@@ -3341,6 +3574,7 @@ struct GetPhysicalDeviceExternalFencePropertiesKHR
 
 struct ImportFenceWin32HandleKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImportFenceWin32HandleInfoKHR> pImportFenceWin32HandleInfo;
@@ -3351,6 +3585,7 @@ struct ImportFenceWin32HandleKHR
 
 struct GetFenceWin32HandleKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkFenceGetWin32HandleInfoKHR> pGetWin32HandleInfo;
@@ -3362,6 +3597,7 @@ struct GetFenceWin32HandleKHR
 
 struct ImportFenceFdKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImportFenceFdInfoKHR> pImportFenceFdInfo;
@@ -3372,6 +3608,7 @@ struct ImportFenceFdKHR
 
 struct GetFenceFdKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkFenceGetFdInfoKHR> pGetFdInfo;
@@ -3383,6 +3620,7 @@ struct GetFenceFdKHR
 
 struct EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     uint32_t queueFamilyIndex;
@@ -3396,6 +3634,7 @@ struct EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR
 
 struct GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkQueryPoolPerformanceCreateInfoKHR> pPerformanceQueryCreateInfo;
     PointerDecoder<uint32_t> pNumPasses;
@@ -3406,6 +3645,7 @@ struct GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR
 
 struct AcquireProfilingLockKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAcquireProfilingLockInfoKHR> pInfo;
@@ -3424,6 +3664,7 @@ struct ReleaseProfilingLockKHR
 
 struct GetPhysicalDeviceSurfaceCapabilities2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceSurfaceInfo2KHR> pSurfaceInfo;
@@ -3435,6 +3676,7 @@ struct GetPhysicalDeviceSurfaceCapabilities2KHR
 
 struct GetPhysicalDeviceSurfaceFormats2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceSurfaceInfo2KHR> pSurfaceInfo;
@@ -3447,6 +3689,7 @@ struct GetPhysicalDeviceSurfaceFormats2KHR
 
 struct GetPhysicalDeviceDisplayProperties2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pPropertyCount;
@@ -3458,6 +3701,7 @@ struct GetPhysicalDeviceDisplayProperties2KHR
 
 struct GetPhysicalDeviceDisplayPlaneProperties2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pPropertyCount;
@@ -3469,6 +3713,7 @@ struct GetPhysicalDeviceDisplayPlaneProperties2KHR
 
 struct GetDisplayModeProperties2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     format::HandleId display;
@@ -3481,6 +3726,7 @@ struct GetDisplayModeProperties2KHR
 
 struct GetDisplayPlaneCapabilities2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkDisplayPlaneInfo2KHR> pDisplayPlaneInfo;
@@ -3492,6 +3738,7 @@ struct GetDisplayPlaneCapabilities2KHR
 
 struct GetImageMemoryRequirements2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImageMemoryRequirementsInfo2> pInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -3502,6 +3749,7 @@ struct GetImageMemoryRequirements2KHR
 
 struct GetBufferMemoryRequirements2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkBufferMemoryRequirementsInfo2> pInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -3512,6 +3760,7 @@ struct GetBufferMemoryRequirements2KHR
 
 struct GetImageSparseMemoryRequirements2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImageSparseMemoryRequirementsInfo2> pInfo;
     PointerDecoder<uint32_t> pSparseMemoryRequirementCount;
@@ -3523,6 +3772,7 @@ struct GetImageSparseMemoryRequirements2KHR
 
 struct CreateSamplerYcbcrConversionKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkSamplerYcbcrConversionCreateInfo> pCreateInfo;
@@ -3535,6 +3785,7 @@ struct CreateSamplerYcbcrConversionKHR
 
 struct DestroySamplerYcbcrConversionKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId ycbcrConversion;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -3545,6 +3796,7 @@ struct DestroySamplerYcbcrConversionKHR
 
 struct BindBufferMemory2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t bindInfoCount;
@@ -3556,6 +3808,7 @@ struct BindBufferMemory2KHR
 
 struct BindImageMemory2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t bindInfoCount;
@@ -3567,6 +3820,7 @@ struct BindImageMemory2KHR
 
 struct GetDescriptorSetLayoutSupportKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDescriptorSetLayoutCreateInfo> pCreateInfo;
     StructPointerDecoder<Decoded_VkDescriptorSetLayoutSupport> pSupport;
@@ -3605,6 +3859,7 @@ struct CmdDrawIndexedIndirectCountKHR
 
 struct GetSemaphoreCounterValueKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId semaphore;
@@ -3616,6 +3871,7 @@ struct GetSemaphoreCounterValueKHR
 
 struct WaitSemaphoresKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkSemaphoreWaitInfo> pWaitInfo;
@@ -3627,6 +3883,7 @@ struct WaitSemaphoresKHR
 
 struct SignalSemaphoreKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkSemaphoreSignalInfo> pSignalInfo;
@@ -3637,6 +3894,7 @@ struct SignalSemaphoreKHR
 
 struct GetPhysicalDeviceFragmentShadingRatesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pFragmentShadingRateCount;
@@ -3648,6 +3906,7 @@ struct GetPhysicalDeviceFragmentShadingRatesKHR
 
 struct CmdSetFragmentShadingRateKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkExtent2D> pFragmentSize;
     PointerDecoder<VkFragmentShadingRateCombinerOpKHR> combinerOps;
@@ -3658,6 +3917,7 @@ struct CmdSetFragmentShadingRateKHR
 
 struct CmdSetRenderingAttachmentLocationsKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingAttachmentLocationInfo> pLocationInfo;
 
@@ -3667,6 +3927,7 @@ struct CmdSetRenderingAttachmentLocationsKHR
 
 struct CmdSetRenderingInputAttachmentIndicesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingInputAttachmentIndexInfo> pInputAttachmentIndexInfo;
 
@@ -3688,6 +3949,7 @@ struct WaitForPresentKHR
 
 struct GetBufferDeviceAddressKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkDeviceAddress result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkBufferDeviceAddressInfo> pInfo;
@@ -3698,6 +3960,7 @@ struct GetBufferDeviceAddressKHR
 
 struct GetBufferOpaqueCaptureAddressKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     uint64_t result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkBufferDeviceAddressInfo> pInfo;
@@ -3708,6 +3971,7 @@ struct GetBufferOpaqueCaptureAddressKHR
 
 struct GetDeviceMemoryOpaqueCaptureAddressKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     uint64_t result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceMemoryOpaqueCaptureAddressInfo> pInfo;
@@ -3718,6 +3982,7 @@ struct GetDeviceMemoryOpaqueCaptureAddressKHR
 
 struct CreateDeferredOperationKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -3729,6 +3994,7 @@ struct CreateDeferredOperationKHR
 
 struct DestroyDeferredOperationKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId operation;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -3759,6 +4025,7 @@ struct GetDeferredOperationResultKHR
 
 struct GetPipelineExecutablePropertiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPipelineInfoKHR> pPipelineInfo;
@@ -3771,6 +4038,7 @@ struct GetPipelineExecutablePropertiesKHR
 
 struct GetPipelineExecutableStatisticsKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPipelineExecutableInfoKHR> pExecutableInfo;
@@ -3783,6 +4051,7 @@ struct GetPipelineExecutableStatisticsKHR
 
 struct GetPipelineExecutableInternalRepresentationsKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPipelineExecutableInfoKHR> pExecutableInfo;
@@ -3795,6 +4064,7 @@ struct GetPipelineExecutableInternalRepresentationsKHR
 
 struct MapMemory2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkMemoryMapInfo> pMemoryMapInfo;
@@ -3806,6 +4076,7 @@ struct MapMemory2KHR
 
 struct UnmapMemory2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkMemoryUnmapInfo> pMemoryUnmapInfo;
@@ -3816,6 +4087,7 @@ struct UnmapMemory2KHR
 
 struct GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceVideoEncodeQualityLevelInfoKHR> pQualityLevelInfo;
@@ -3827,6 +4099,7 @@ struct GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR
 
 struct GetEncodedVideoSessionParametersKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkVideoEncodeSessionParametersGetInfoKHR> pVideoSessionParametersInfo;
@@ -3840,6 +4113,7 @@ struct GetEncodedVideoSessionParametersKHR
 
 struct CmdEncodeVideoKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkVideoEncodeInfoKHR> pEncodeInfo;
 
@@ -3849,6 +4123,7 @@ struct CmdEncodeVideoKHR
 
 struct CmdSetEvent2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId event;
     StructPointerDecoder<Decoded_VkDependencyInfo> pDependencyInfo;
@@ -3869,6 +4144,7 @@ struct CmdResetEvent2KHR
 
 struct CmdWaitEvents2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t eventCount;
     HandlePointerDecoder<VkEvent> pEvents;
@@ -3880,6 +4156,7 @@ struct CmdWaitEvents2KHR
 
 struct CmdPipelineBarrier2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDependencyInfo> pDependencyInfo;
 
@@ -3900,6 +4177,7 @@ struct CmdWriteTimestamp2KHR
 
 struct QueueSubmit2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId queue;
     uint32_t submitCount;
@@ -3912,6 +4190,7 @@ struct QueueSubmit2KHR
 
 struct CmdBindIndexBuffer3KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBindIndexBuffer3InfoKHR> pInfo;
 
@@ -3921,6 +4200,7 @@ struct CmdBindIndexBuffer3KHR
 
 struct CmdBindVertexBuffers3KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstBinding;
     uint32_t bindingCount;
@@ -3932,6 +4212,7 @@ struct CmdBindVertexBuffers3KHR
 
 struct CmdDrawIndirect2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDrawIndirect2InfoKHR> pInfo;
 
@@ -3941,6 +4222,7 @@ struct CmdDrawIndirect2KHR
 
 struct CmdDrawIndexedIndirect2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDrawIndirect2InfoKHR> pInfo;
 
@@ -3950,6 +4232,7 @@ struct CmdDrawIndexedIndirect2KHR
 
 struct CmdDispatchIndirect2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDispatchIndirect2InfoKHR> pInfo;
 
@@ -3959,6 +4242,7 @@ struct CmdDispatchIndirect2KHR
 
 struct CmdCopyMemoryKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyDeviceMemoryInfoKHR> pCopyMemoryInfo;
 
@@ -3968,6 +4252,7 @@ struct CmdCopyMemoryKHR
 
 struct CmdCopyMemoryToImageKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyDeviceMemoryImageInfoKHR> pCopyMemoryInfo;
 
@@ -3977,6 +4262,7 @@ struct CmdCopyMemoryToImageKHR
 
 struct CmdCopyImageToMemoryKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyDeviceMemoryImageInfoKHR> pCopyMemoryInfo;
 
@@ -3986,6 +4272,7 @@ struct CmdCopyImageToMemoryKHR
 
 struct CmdUpdateMemoryKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDeviceAddressRangeKHR> pDstRange;
     VkAddressCommandFlagsKHR dstFlags;
@@ -3998,6 +4285,7 @@ struct CmdUpdateMemoryKHR
 
 struct CmdFillMemoryKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDeviceAddressRangeKHR> pDstRange;
     VkAddressCommandFlagsKHR dstFlags;
@@ -4009,6 +4297,7 @@ struct CmdFillMemoryKHR
 
 struct CmdCopyQueryPoolResultsToMemoryKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId queryPool;
     uint32_t firstQuery;
@@ -4023,6 +4312,7 @@ struct CmdCopyQueryPoolResultsToMemoryKHR
 
 struct CmdDrawIndirectCount2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDrawIndirectCount2InfoKHR> pInfo;
 
@@ -4032,6 +4322,7 @@ struct CmdDrawIndirectCount2KHR
 
 struct CmdDrawIndexedIndirectCount2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDrawIndirectCount2InfoKHR> pInfo;
 
@@ -4041,6 +4332,7 @@ struct CmdDrawIndexedIndirectCount2KHR
 
 struct CmdBeginConditionalRendering2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkConditionalRenderingBeginInfo2EXT> pConditionalRenderingBegin;
 
@@ -4050,6 +4342,7 @@ struct CmdBeginConditionalRendering2EXT
 
 struct CmdBindTransformFeedbackBuffers2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstBinding;
     uint32_t bindingCount;
@@ -4061,6 +4354,7 @@ struct CmdBindTransformFeedbackBuffers2EXT
 
 struct CmdBeginTransformFeedback2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstCounterRange;
     uint32_t counterRangeCount;
@@ -4072,6 +4366,7 @@ struct CmdBeginTransformFeedback2EXT
 
 struct CmdEndTransformFeedback2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstCounterRange;
     uint32_t counterRangeCount;
@@ -4083,6 +4378,7 @@ struct CmdEndTransformFeedback2EXT
 
 struct CmdDrawIndirectByteCount2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t instanceCount;
     uint32_t firstInstance;
@@ -4096,6 +4392,7 @@ struct CmdDrawIndirectByteCount2EXT
 
 struct CmdDrawMeshTasksIndirect2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDrawIndirect2InfoKHR> pInfo;
 
@@ -4105,6 +4402,7 @@ struct CmdDrawMeshTasksIndirect2EXT
 
 struct CmdDrawMeshTasksIndirectCount2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDrawIndirectCount2InfoKHR> pInfo;
 
@@ -4114,6 +4412,7 @@ struct CmdDrawMeshTasksIndirectCount2EXT
 
 struct CmdWriteMarkerToMemoryAMD
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkMemoryMarkerInfoAMD> pInfo;
 
@@ -4123,6 +4422,7 @@ struct CmdWriteMarkerToMemoryAMD
 
 struct CreateAccelerationStructure2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAccelerationStructureCreateInfo2KHR> pCreateInfo;
@@ -4135,6 +4435,7 @@ struct CreateAccelerationStructure2KHR
 
 struct CmdCopyBuffer2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyBufferInfo2> pCopyBufferInfo;
 
@@ -4144,6 +4445,7 @@ struct CmdCopyBuffer2KHR
 
 struct CmdCopyImage2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyImageInfo2> pCopyImageInfo;
 
@@ -4153,6 +4455,7 @@ struct CmdCopyImage2KHR
 
 struct CmdCopyBufferToImage2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2> pCopyBufferToImageInfo;
 
@@ -4162,6 +4465,7 @@ struct CmdCopyBufferToImage2KHR
 
 struct CmdCopyImageToBuffer2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2> pCopyImageToBufferInfo;
 
@@ -4171,6 +4475,7 @@ struct CmdCopyImageToBuffer2KHR
 
 struct CmdBlitImage2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBlitImageInfo2> pBlitImageInfo;
 
@@ -4180,6 +4485,7 @@ struct CmdBlitImage2KHR
 
 struct CmdResolveImage2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkResolveImageInfo2> pResolveImageInfo;
 
@@ -4198,6 +4504,7 @@ struct CmdTraceRaysIndirect2KHR
 
 struct GetDeviceBufferMemoryRequirementsKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceBufferMemoryRequirements> pInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -4208,6 +4515,7 @@ struct GetDeviceBufferMemoryRequirementsKHR
 
 struct GetDeviceImageMemoryRequirementsKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceImageMemoryRequirements> pInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -4218,6 +4526,7 @@ struct GetDeviceImageMemoryRequirementsKHR
 
 struct GetDeviceImageSparseMemoryRequirementsKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceImageMemoryRequirements> pInfo;
     PointerDecoder<uint32_t> pSparseMemoryRequirementCount;
@@ -4241,6 +4550,7 @@ struct CmdBindIndexBuffer2KHR
 
 struct GetRenderingAreaGranularityKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkRenderingAreaInfo> pRenderingAreaInfo;
     StructPointerDecoder<Decoded_VkExtent2D> pGranularity;
@@ -4251,6 +4561,7 @@ struct GetRenderingAreaGranularityKHR
 
 struct GetDeviceImageSubresourceLayoutKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceImageSubresourceInfo> pInfo;
     StructPointerDecoder<Decoded_VkSubresourceLayout2> pLayout;
@@ -4261,6 +4572,7 @@ struct GetDeviceImageSubresourceLayoutKHR
 
 struct GetImageSubresourceLayout2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId image;
     StructPointerDecoder<Decoded_VkImageSubresource2> pSubresource;
@@ -4272,6 +4584,7 @@ struct GetImageSubresourceLayout2KHR
 
 struct WaitForPresent2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId swapchain;
@@ -4283,6 +4596,7 @@ struct WaitForPresent2KHR
 
 struct CreatePipelineBinariesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPipelineBinaryCreateInfoKHR> pCreateInfo;
@@ -4295,6 +4609,7 @@ struct CreatePipelineBinariesKHR
 
 struct DestroyPipelineBinaryKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId pipelineBinary;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -4305,6 +4620,7 @@ struct DestroyPipelineBinaryKHR
 
 struct GetPipelineKeyKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPipelineCreateInfoKHR> pPipelineCreateInfo;
@@ -4316,6 +4632,7 @@ struct GetPipelineKeyKHR
 
 struct GetPipelineBinaryDataKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPipelineBinaryDataInfoKHR> pInfo;
@@ -4329,6 +4646,7 @@ struct GetPipelineBinaryDataKHR
 
 struct ReleaseCapturedPipelineDataKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkReleaseCapturedPipelineDataInfoKHR> pInfo;
@@ -4340,6 +4658,7 @@ struct ReleaseCapturedPipelineDataKHR
 
 struct ReleaseSwapchainImagesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkReleaseSwapchainImagesInfoKHR> pReleaseInfo;
@@ -4350,6 +4669,7 @@ struct ReleaseSwapchainImagesKHR
 
 struct GetPhysicalDeviceCooperativeMatrixPropertiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pPropertyCount;
@@ -4371,6 +4691,7 @@ struct CmdSetLineStippleKHR
 
 struct GetPhysicalDeviceCalibrateableTimeDomainsKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pTimeDomainCount;
@@ -4382,6 +4703,7 @@ struct GetPhysicalDeviceCalibrateableTimeDomainsKHR
 
 struct GetCalibratedTimestampsKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t timestampCount;
@@ -4395,6 +4717,7 @@ struct GetCalibratedTimestampsKHR
 
 struct CmdBindDescriptorSets2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBindDescriptorSetsInfo> pBindDescriptorSetsInfo;
 
@@ -4404,6 +4727,7 @@ struct CmdBindDescriptorSets2KHR
 
 struct CmdPushConstants2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPushConstantsInfo> pPushConstantsInfo;
 
@@ -4413,6 +4737,7 @@ struct CmdPushConstants2KHR
 
 struct CmdPushDescriptorSet2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPushDescriptorSetInfo> pPushDescriptorSetInfo;
 
@@ -4422,6 +4747,7 @@ struct CmdPushDescriptorSet2KHR
 
 struct CmdSetDescriptorBufferOffsets2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkSetDescriptorBufferOffsetsInfoEXT> pSetDescriptorBufferOffsetsInfo;
 
@@ -4431,6 +4757,7 @@ struct CmdSetDescriptorBufferOffsets2EXT
 
 struct CmdBindDescriptorBufferEmbeddedSamplers2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBindDescriptorBufferEmbeddedSamplersInfoEXT> pBindDescriptorBufferEmbeddedSamplersInfo;
 
@@ -4440,6 +4767,7 @@ struct CmdBindDescriptorBufferEmbeddedSamplers2EXT
 
 struct CmdCopyMemoryIndirectKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyMemoryIndirectInfoKHR> pCopyMemoryIndirectInfo;
 
@@ -4449,6 +4777,7 @@ struct CmdCopyMemoryIndirectKHR
 
 struct CmdCopyMemoryToImageIndirectKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyMemoryToImageIndirectInfoKHR> pCopyMemoryToImageIndirectInfo;
 
@@ -4458,6 +4787,7 @@ struct CmdCopyMemoryToImageIndirectKHR
 
 struct GetDeviceFaultReportsKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint64_t timeout;
@@ -4470,6 +4800,7 @@ struct GetDeviceFaultReportsKHR
 
 struct GetDeviceFaultDebugInfoKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceFaultDebugInfoKHR> pDebugInfo;
@@ -4480,6 +4811,7 @@ struct GetDeviceFaultDebugInfoKHR
 
 struct CmdEndRendering2KHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingEndInfoKHR> pRenderingEndInfo;
 
@@ -4499,6 +4831,7 @@ struct FrameBoundaryANDROID
 
 struct CreateDebugReportCallbackEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkDebugReportCallbackCreateInfoEXT> pCreateInfo;
@@ -4511,6 +4844,7 @@ struct CreateDebugReportCallbackEXT
 
 struct DestroyDebugReportCallbackEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId instance;
     format::HandleId callback;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -4521,6 +4855,7 @@ struct DestroyDebugReportCallbackEXT
 
 struct DebugReportMessageEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId instance;
     VkDebugReportFlagsEXT flags;
     VkDebugReportObjectTypeEXT objectType;
@@ -4536,6 +4871,7 @@ struct DebugReportMessageEXT
 
 struct DebugMarkerSetObjectTagEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDebugMarkerObjectTagInfoEXT> pTagInfo;
@@ -4546,6 +4882,7 @@ struct DebugMarkerSetObjectTagEXT
 
 struct DebugMarkerSetObjectNameEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDebugMarkerObjectNameInfoEXT> pNameInfo;
@@ -4556,6 +4893,7 @@ struct DebugMarkerSetObjectNameEXT
 
 struct CmdDebugMarkerBeginEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDebugMarkerMarkerInfoEXT> pMarkerInfo;
 
@@ -4573,6 +4911,7 @@ struct CmdDebugMarkerEndEXT
 
 struct CmdDebugMarkerInsertEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDebugMarkerMarkerInfoEXT> pMarkerInfo;
 
@@ -4582,6 +4921,7 @@ struct CmdDebugMarkerInsertEXT
 
 struct CmdBindTransformFeedbackBuffersEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstBinding;
     uint32_t bindingCount;
@@ -4595,6 +4935,7 @@ struct CmdBindTransformFeedbackBuffersEXT
 
 struct CmdBeginTransformFeedbackEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstCounterBuffer;
     uint32_t counterBufferCount;
@@ -4607,6 +4948,7 @@ struct CmdBeginTransformFeedbackEXT
 
 struct CmdEndTransformFeedbackEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstCounterBuffer;
     uint32_t counterBufferCount;
@@ -4656,6 +4998,7 @@ struct CmdDrawIndirectByteCountEXT
 
 struct GetImageViewHandleNVX
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     uint32_t result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImageViewHandleInfoNVX> pInfo;
@@ -4666,6 +5009,7 @@ struct GetImageViewHandleNVX
 
 struct GetImageViewHandle64NVX
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     uint64_t result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImageViewHandleInfoNVX> pInfo;
@@ -4676,6 +5020,7 @@ struct GetImageViewHandle64NVX
 
 struct GetImageViewAddressNVX
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId imageView;
@@ -4726,6 +5071,7 @@ struct CmdDrawIndexedIndirectCountAMD
 
 struct GetShaderInfoAMD
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId pipeline;
@@ -4740,6 +5086,7 @@ struct GetShaderInfoAMD
 
 struct CreateStreamDescriptorSurfaceGGP
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkStreamDescriptorSurfaceCreateInfoGGP> pCreateInfo;
@@ -4752,6 +5099,7 @@ struct CreateStreamDescriptorSurfaceGGP
 
 struct GetPhysicalDeviceExternalImageFormatPropertiesNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     VkFormat format;
@@ -4768,6 +5116,7 @@ struct GetPhysicalDeviceExternalImageFormatPropertiesNV
 
 struct GetMemoryWin32HandleNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId memory;
@@ -4780,6 +5129,7 @@ struct GetMemoryWin32HandleNV
 
 struct CreateViSurfaceNN
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkViSurfaceCreateInfoNN> pCreateInfo;
@@ -4792,6 +5142,7 @@ struct CreateViSurfaceNN
 
 struct CmdBeginConditionalRenderingEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkConditionalRenderingBeginInfoEXT> pConditionalRenderingBegin;
 
@@ -4809,6 +5160,7 @@ struct CmdEndConditionalRenderingEXT
 
 struct CmdSetViewportWScalingNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstViewport;
     uint32_t viewportCount;
@@ -4841,6 +5193,7 @@ struct AcquireXlibDisplayEXT
 
 struct GetRandROutputDisplayEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     uint64_t dpy;
@@ -4853,6 +5206,7 @@ struct GetRandROutputDisplayEXT
 
 struct GetPhysicalDeviceSurfaceCapabilities2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     format::HandleId surface;
@@ -4864,6 +5218,7 @@ struct GetPhysicalDeviceSurfaceCapabilities2EXT
 
 struct DisplayPowerControlEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId display;
@@ -4875,6 +5230,7 @@ struct DisplayPowerControlEXT
 
 struct RegisterDeviceEventEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceEventInfoEXT> pDeviceEventInfo;
@@ -4887,6 +5243,7 @@ struct RegisterDeviceEventEXT
 
 struct RegisterDisplayEventEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId display;
@@ -4900,6 +5257,7 @@ struct RegisterDisplayEventEXT
 
 struct GetSwapchainCounterEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId swapchain;
@@ -4912,6 +5270,7 @@ struct GetSwapchainCounterEXT
 
 struct GetRefreshCycleDurationGOOGLE
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId swapchain;
@@ -4923,6 +5282,7 @@ struct GetRefreshCycleDurationGOOGLE
 
 struct GetPastPresentationTimingGOOGLE
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId swapchain;
@@ -4935,6 +5295,7 @@ struct GetPastPresentationTimingGOOGLE
 
 struct CmdSetDiscardRectangleEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstDiscardRectangle;
     uint32_t discardRectangleCount;
@@ -4964,6 +5325,7 @@ struct CmdSetDiscardRectangleModeEXT
 
 struct SetHdrMetadataEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     uint32_t swapchainCount;
     HandlePointerDecoder<VkSwapchainKHR> pSwapchains;
@@ -4975,6 +5337,7 @@ struct SetHdrMetadataEXT
 
 struct CreateIOSSurfaceMVK
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkIOSSurfaceCreateInfoMVK> pCreateInfo;
@@ -4987,6 +5350,7 @@ struct CreateIOSSurfaceMVK
 
 struct CreateMacOSSurfaceMVK
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkMacOSSurfaceCreateInfoMVK> pCreateInfo;
@@ -4999,6 +5363,7 @@ struct CreateMacOSSurfaceMVK
 
 struct SetDebugUtilsObjectNameEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDebugUtilsObjectNameInfoEXT> pNameInfo;
@@ -5009,6 +5374,7 @@ struct SetDebugUtilsObjectNameEXT
 
 struct SetDebugUtilsObjectTagEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDebugUtilsObjectTagInfoEXT> pTagInfo;
@@ -5019,6 +5385,7 @@ struct SetDebugUtilsObjectTagEXT
 
 struct QueueBeginDebugUtilsLabelEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId queue;
     StructPointerDecoder<Decoded_VkDebugUtilsLabelEXT> pLabelInfo;
 
@@ -5036,6 +5403,7 @@ struct QueueEndDebugUtilsLabelEXT
 
 struct QueueInsertDebugUtilsLabelEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId queue;
     StructPointerDecoder<Decoded_VkDebugUtilsLabelEXT> pLabelInfo;
 
@@ -5045,6 +5413,7 @@ struct QueueInsertDebugUtilsLabelEXT
 
 struct CmdBeginDebugUtilsLabelEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDebugUtilsLabelEXT> pLabelInfo;
 
@@ -5062,6 +5431,7 @@ struct CmdEndDebugUtilsLabelEXT
 
 struct CmdInsertDebugUtilsLabelEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDebugUtilsLabelEXT> pLabelInfo;
 
@@ -5071,6 +5441,7 @@ struct CmdInsertDebugUtilsLabelEXT
 
 struct CreateDebugUtilsMessengerEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkDebugUtilsMessengerCreateInfoEXT> pCreateInfo;
@@ -5083,6 +5454,7 @@ struct CreateDebugUtilsMessengerEXT
 
 struct DestroyDebugUtilsMessengerEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId instance;
     format::HandleId messenger;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -5093,6 +5465,7 @@ struct DestroyDebugUtilsMessengerEXT
 
 struct SubmitDebugUtilsMessageEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId instance;
     VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity;
     VkDebugUtilsMessageTypeFlagsEXT messageTypes;
@@ -5104,6 +5477,7 @@ struct SubmitDebugUtilsMessageEXT
 
 struct GetAndroidHardwareBufferPropertiesANDROID
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint64_t buffer;
@@ -5115,6 +5489,7 @@ struct GetAndroidHardwareBufferPropertiesANDROID
 
 struct GetMemoryAndroidHardwareBufferANDROID
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkMemoryGetAndroidHardwareBufferInfoANDROID> pInfo;
@@ -5126,6 +5501,7 @@ struct GetMemoryAndroidHardwareBufferANDROID
 
 struct CreateGpaSessionAMD
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkGpaSessionCreateInfoAMD> pCreateInfo;
@@ -5138,6 +5514,7 @@ struct CreateGpaSessionAMD
 
 struct DestroyGpaSessionAMD
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId gpaSession;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -5148,6 +5525,7 @@ struct DestroyGpaSessionAMD
 
 struct SetGpaDeviceClockModeAMD
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkGpaDeviceClockModeInfoAMD> pInfo;
@@ -5158,6 +5536,7 @@ struct SetGpaDeviceClockModeAMD
 
 struct GetGpaDeviceClockInfoAMD
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkGpaDeviceGetClockInfoAMD> pInfo;
@@ -5188,6 +5567,7 @@ struct CmdEndGpaSessionAMD
 
 struct CmdBeginGpaSampleAMD
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId commandBuffer;
     format::HandleId gpaSession;
@@ -5220,6 +5600,7 @@ struct GetGpaSessionStatusAMD
 
 struct GetGpaSessionResultsAMD
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId gpaSession;
@@ -5252,6 +5633,7 @@ struct CmdCopyGpaSessionResultsAMD
 
 struct WriteSamplerDescriptorsEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t samplerCount;
@@ -5264,6 +5646,7 @@ struct WriteSamplerDescriptorsEXT
 
 struct WriteResourceDescriptorsEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t resourceCount;
@@ -5276,6 +5659,7 @@ struct WriteResourceDescriptorsEXT
 
 struct CmdBindSamplerHeapEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBindHeapInfoEXT> pBindInfo;
 
@@ -5285,6 +5669,7 @@ struct CmdBindSamplerHeapEXT
 
 struct CmdBindResourceHeapEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBindHeapInfoEXT> pBindInfo;
 
@@ -5294,6 +5679,7 @@ struct CmdBindResourceHeapEXT
 
 struct CmdPushDataEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPushDataInfoEXT> pPushDataInfo;
 
@@ -5313,6 +5699,7 @@ struct GetPhysicalDeviceDescriptorSizeEXT
 
 struct RegisterCustomBorderColorEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkSamplerCustomBorderColorCreateInfoEXT> pBorderColor;
@@ -5334,6 +5721,7 @@ struct UnregisterCustomBorderColorEXT
 
 struct CmdSetSampleLocationsEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkSampleLocationsInfoEXT> pSampleLocationsInfo;
 
@@ -5343,6 +5731,7 @@ struct CmdSetSampleLocationsEXT
 
 struct GetPhysicalDeviceMultisamplePropertiesEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     VkSampleCountFlagBits samples;
     StructPointerDecoder<Decoded_VkMultisamplePropertiesEXT> pMultisampleProperties;
@@ -5353,6 +5742,7 @@ struct GetPhysicalDeviceMultisamplePropertiesEXT
 
 struct GetImageDrmFormatModifierPropertiesEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId image;
@@ -5364,6 +5754,7 @@ struct GetImageDrmFormatModifierPropertiesEXT
 
 struct CreateValidationCacheEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkValidationCacheCreateInfoEXT> pCreateInfo;
@@ -5376,6 +5767,7 @@ struct CreateValidationCacheEXT
 
 struct DestroyValidationCacheEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId validationCache;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -5386,6 +5778,7 @@ struct DestroyValidationCacheEXT
 
 struct MergeValidationCachesEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId dstCache;
@@ -5398,6 +5791,7 @@ struct MergeValidationCachesEXT
 
 struct GetValidationCacheDataEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId validationCache;
@@ -5420,6 +5814,7 @@ struct CmdBindShadingRateImageNV
 
 struct CmdSetViewportShadingRatePaletteNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstViewport;
     uint32_t viewportCount;
@@ -5431,6 +5826,7 @@ struct CmdSetViewportShadingRatePaletteNV
 
 struct CmdSetCoarseSampleOrderNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     VkCoarseSampleOrderTypeNV sampleOrderType;
     uint32_t customSampleOrderCount;
@@ -5442,6 +5838,7 @@ struct CmdSetCoarseSampleOrderNV
 
 struct CreateAccelerationStructureNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAccelerationStructureCreateInfoNV> pCreateInfo;
@@ -5454,6 +5851,7 @@ struct CreateAccelerationStructureNV
 
 struct DestroyAccelerationStructureNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId accelerationStructure;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -5464,6 +5862,7 @@ struct DestroyAccelerationStructureNV
 
 struct GetAccelerationStructureMemoryRequirementsNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAccelerationStructureMemoryRequirementsInfoNV> pInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -5474,6 +5873,7 @@ struct GetAccelerationStructureMemoryRequirementsNV
 
 struct BindAccelerationStructureMemoryNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t bindInfoCount;
@@ -5485,6 +5885,7 @@ struct BindAccelerationStructureMemoryNV
 
 struct CmdBuildAccelerationStructureNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkAccelerationStructureInfoNV> pInfo;
     format::HandleId instanceData;
@@ -5534,6 +5935,7 @@ struct CmdTraceRaysNV
 
 struct CreateRayTracingPipelinesNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId pipelineCache;
@@ -5548,6 +5950,7 @@ struct CreateRayTracingPipelinesNV
 
 struct GetRayTracingShaderGroupHandlesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId pipeline;
@@ -5562,6 +5965,7 @@ struct GetRayTracingShaderGroupHandlesKHR
 
 struct GetRayTracingShaderGroupHandlesNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId pipeline;
@@ -5576,6 +5980,7 @@ struct GetRayTracingShaderGroupHandlesNV
 
 struct GetAccelerationStructureHandleNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId accelerationStructure;
@@ -5588,6 +5993,7 @@ struct GetAccelerationStructureHandleNV
 
 struct CmdWriteAccelerationStructuresPropertiesNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t accelerationStructureCount;
     HandlePointerDecoder<VkAccelerationStructureNV> pAccelerationStructures;
@@ -5612,6 +6018,7 @@ struct CompileDeferredNV
 
 struct GetMemoryHostPointerPropertiesEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     VkExternalMemoryHandleTypeFlagBits handleType;
@@ -5648,6 +6055,7 @@ struct CmdWriteBufferMarker2AMD
 
 struct GetPhysicalDeviceCalibrateableTimeDomainsEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pTimeDomainCount;
@@ -5659,6 +6067,7 @@ struct GetPhysicalDeviceCalibrateableTimeDomainsEXT
 
 struct GetCalibratedTimestampsEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t timestampCount;
@@ -5708,6 +6117,7 @@ struct CmdDrawMeshTasksIndirectCountNV
 
 struct CmdSetExclusiveScissorEnableNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstExclusiveScissor;
     uint32_t exclusiveScissorCount;
@@ -5719,6 +6129,7 @@ struct CmdSetExclusiveScissorEnableNV
 
 struct CmdSetExclusiveScissorNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstExclusiveScissor;
     uint32_t exclusiveScissorCount;
@@ -5739,6 +6150,7 @@ struct CmdSetCheckpointNV
 
 struct GetQueueCheckpointDataNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId queue;
     PointerDecoder<uint32_t> pCheckpointDataCount;
     StructPointerDecoder<Decoded_VkCheckpointDataNV> pCheckpointData;
@@ -5749,6 +6161,7 @@ struct GetQueueCheckpointDataNV
 
 struct GetQueueCheckpointData2NV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId queue;
     PointerDecoder<uint32_t> pCheckpointDataCount;
     StructPointerDecoder<Decoded_VkCheckpointData2NV> pCheckpointData;
@@ -5770,6 +6183,7 @@ struct SetSwapchainPresentTimingQueueSizeEXT
 
 struct GetSwapchainTimingPropertiesEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId swapchain;
@@ -5782,6 +6196,7 @@ struct GetSwapchainTimingPropertiesEXT
 
 struct GetSwapchainTimeDomainPropertiesEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId swapchain;
@@ -5794,6 +6209,7 @@ struct GetSwapchainTimeDomainPropertiesEXT
 
 struct GetPastPresentationTimingEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPastPresentationTimingInfoEXT> pPastPresentationTimingInfo;
@@ -5805,6 +6221,7 @@ struct GetPastPresentationTimingEXT
 
 struct InitializePerformanceApiINTEL
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkInitializePerformanceApiInfoINTEL> pInitializeInfo;
@@ -5823,6 +6240,7 @@ struct UninitializePerformanceApiINTEL
 
 struct CmdSetPerformanceMarkerINTEL
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPerformanceMarkerInfoINTEL> pMarkerInfo;
@@ -5833,6 +6251,7 @@ struct CmdSetPerformanceMarkerINTEL
 
 struct CmdSetPerformanceStreamMarkerINTEL
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPerformanceStreamMarkerInfoINTEL> pMarkerInfo;
@@ -5843,6 +6262,7 @@ struct CmdSetPerformanceStreamMarkerINTEL
 
 struct CmdSetPerformanceOverrideINTEL
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPerformanceOverrideInfoINTEL> pOverrideInfo;
@@ -5853,6 +6273,7 @@ struct CmdSetPerformanceOverrideINTEL
 
 struct AcquirePerformanceConfigurationINTEL
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPerformanceConfigurationAcquireInfoINTEL> pAcquireInfo;
@@ -5884,6 +6305,7 @@ struct QueueSetPerformanceConfigurationINTEL
 
 struct GetPerformanceParameterINTEL
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     VkPerformanceParameterTypeINTEL parameter;
@@ -5905,6 +6327,7 @@ struct SetLocalDimmingAMD
 
 struct CreateImagePipeSurfaceFUCHSIA
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkImagePipeSurfaceCreateInfoFUCHSIA> pCreateInfo;
@@ -5917,6 +6340,7 @@ struct CreateImagePipeSurfaceFUCHSIA
 
 struct CreateMetalSurfaceEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkMetalSurfaceCreateInfoEXT> pCreateInfo;
@@ -5929,6 +6353,7 @@ struct CreateMetalSurfaceEXT
 
 struct GetBufferDeviceAddressEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkDeviceAddress result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkBufferDeviceAddressInfo> pInfo;
@@ -5939,6 +6364,7 @@ struct GetBufferDeviceAddressEXT
 
 struct GetPhysicalDeviceToolPropertiesEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pToolCount;
@@ -5950,6 +6376,7 @@ struct GetPhysicalDeviceToolPropertiesEXT
 
 struct GetPhysicalDeviceCooperativeMatrixPropertiesNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pPropertyCount;
@@ -5961,6 +6388,7 @@ struct GetPhysicalDeviceCooperativeMatrixPropertiesNV
 
 struct GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pCombinationCount;
@@ -5972,6 +6400,7 @@ struct GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV
 
 struct GetPhysicalDeviceSurfacePresentModes2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceSurfaceInfo2KHR> pSurfaceInfo;
@@ -6004,6 +6433,7 @@ struct ReleaseFullScreenExclusiveModeEXT
 
 struct GetDeviceGroupSurfacePresentModes2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPhysicalDeviceSurfaceInfo2KHR> pSurfaceInfo;
@@ -6015,6 +6445,7 @@ struct GetDeviceGroupSurfacePresentModes2EXT
 
 struct CreateHeadlessSurfaceEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkHeadlessSurfaceCreateInfoEXT> pCreateInfo;
@@ -6075,6 +6506,7 @@ struct CmdSetPrimitiveTopologyEXT
 
 struct CmdSetViewportWithCountEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t viewportCount;
     StructPointerDecoder<Decoded_VkViewport> pViewports;
@@ -6085,6 +6517,7 @@ struct CmdSetViewportWithCountEXT
 
 struct CmdSetScissorWithCountEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t scissorCount;
     StructPointerDecoder<Decoded_VkRect2D> pScissors;
@@ -6095,6 +6528,7 @@ struct CmdSetScissorWithCountEXT
 
 struct CmdBindVertexBuffers2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstBinding;
     uint32_t bindingCount;
@@ -6167,6 +6601,7 @@ struct CmdSetStencilOpEXT
 
 struct CopyMemoryToImageEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkCopyMemoryToImageInfo> pCopyMemoryToImageInfo;
@@ -6177,6 +6612,7 @@ struct CopyMemoryToImageEXT
 
 struct CopyImageToMemoryEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkCopyImageToMemoryInfo> pCopyImageToMemoryInfo;
@@ -6187,6 +6623,7 @@ struct CopyImageToMemoryEXT
 
 struct CopyImageToImageEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkCopyImageToImageInfo> pCopyImageToImageInfo;
@@ -6197,6 +6634,7 @@ struct CopyImageToImageEXT
 
 struct TransitionImageLayoutEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t transitionCount;
@@ -6208,6 +6646,7 @@ struct TransitionImageLayoutEXT
 
 struct GetImageSubresourceLayout2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId image;
     StructPointerDecoder<Decoded_VkImageSubresource2> pSubresource;
@@ -6219,6 +6658,7 @@ struct GetImageSubresourceLayout2EXT
 
 struct ReleaseSwapchainImagesEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkReleaseSwapchainImagesInfoKHR> pReleaseInfo;
@@ -6229,6 +6669,7 @@ struct ReleaseSwapchainImagesEXT
 
 struct GetGeneratedCommandsMemoryRequirementsNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkGeneratedCommandsMemoryRequirementsInfoNV> pInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -6239,6 +6680,7 @@ struct GetGeneratedCommandsMemoryRequirementsNV
 
 struct CmdPreprocessGeneratedCommandsNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkGeneratedCommandsInfoNV> pGeneratedCommandsInfo;
 
@@ -6248,6 +6690,7 @@ struct CmdPreprocessGeneratedCommandsNV
 
 struct CmdExecuteGeneratedCommandsNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     VkBool32 isPreprocessed;
     StructPointerDecoder<Decoded_VkGeneratedCommandsInfoNV> pGeneratedCommandsInfo;
@@ -6269,6 +6712,7 @@ struct CmdBindPipelineShaderGroupNV
 
 struct CreateIndirectCommandsLayoutNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkIndirectCommandsLayoutCreateInfoNV> pCreateInfo;
@@ -6281,6 +6725,7 @@ struct CreateIndirectCommandsLayoutNV
 
 struct DestroyIndirectCommandsLayoutNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId indirectCommandsLayout;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -6291,6 +6736,7 @@ struct DestroyIndirectCommandsLayoutNV
 
 struct CmdSetDepthBias2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDepthBiasInfoEXT> pDepthBiasInfo;
 
@@ -6311,6 +6757,7 @@ struct AcquireDrmDisplayEXT
 
 struct GetDrmDisplayEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     int32_t drmFd;
@@ -6323,6 +6770,7 @@ struct GetDrmDisplayEXT
 
 struct CreatePrivateDataSlotEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPrivateDataSlotCreateInfo> pCreateInfo;
@@ -6335,6 +6783,7 @@ struct CreatePrivateDataSlotEXT
 
 struct DestroyPrivateDataSlotEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId privateDataSlot;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -6358,6 +6807,7 @@ struct SetPrivateDataEXT
 
 struct GetPrivateDataEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     VkObjectType objectType;
     uint64_t objectHandle;
@@ -6370,6 +6820,7 @@ struct GetPrivateDataEXT
 
 struct QueueSetPerfHintQCOM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId queue;
     StructPointerDecoder<Decoded_VkPerfHintInfoQCOM> pPerfHintInfo;
@@ -6380,6 +6831,7 @@ struct QueueSetPerfHintQCOM
 
 struct CmdDispatchTileQCOM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDispatchTileInfoQCOM> pDispatchTileInfo;
 
@@ -6389,6 +6841,7 @@ struct CmdDispatchTileQCOM
 
 struct CmdBeginPerTileExecutionQCOM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPerTileBeginInfoQCOM> pPerTileBeginInfo;
 
@@ -6398,6 +6851,7 @@ struct CmdBeginPerTileExecutionQCOM
 
 struct CmdEndPerTileExecutionQCOM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPerTileEndInfoQCOM> pPerTileEndInfo;
 
@@ -6407,6 +6861,7 @@ struct CmdEndPerTileExecutionQCOM
 
 struct GetDescriptorSetLayoutSizeEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId layout;
     PointerDecoder<VkDeviceSize> pLayoutSizeInBytes;
@@ -6417,6 +6872,7 @@ struct GetDescriptorSetLayoutSizeEXT
 
 struct GetDescriptorSetLayoutBindingOffsetEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId layout;
     uint32_t binding;
@@ -6428,6 +6884,7 @@ struct GetDescriptorSetLayoutBindingOffsetEXT
 
 struct GetDescriptorEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDescriptorGetInfoEXT> pDescriptorInfo;
     size_t dataSize;
@@ -6439,6 +6896,7 @@ struct GetDescriptorEXT
 
 struct CmdBindDescriptorBuffersEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t bufferCount;
     StructPointerDecoder<Decoded_VkDescriptorBufferBindingInfoEXT> pBindingInfos;
@@ -6449,6 +6907,7 @@ struct CmdBindDescriptorBuffersEXT
 
 struct CmdSetDescriptorBufferOffsetsEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     VkPipelineBindPoint pipelineBindPoint;
     format::HandleId layout;
@@ -6474,6 +6933,7 @@ struct CmdBindDescriptorBufferEmbeddedSamplersEXT
 
 struct CmdSetFragmentShadingRateEnumNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     VkFragmentShadingRateNV shadingRate;
     PointerDecoder<VkFragmentShadingRateCombinerOpKHR> combinerOps;
@@ -6484,6 +6944,7 @@ struct CmdSetFragmentShadingRateEnumNV
 
 struct GetDeviceFaultInfoEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceFaultCountsEXT> pFaultCounts;
@@ -6505,6 +6966,7 @@ struct AcquireWinrtDisplayNV
 
 struct GetWinrtDisplayNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     uint32_t deviceRelativeId;
@@ -6516,6 +6978,7 @@ struct GetWinrtDisplayNV
 
 struct CreateDirectFBSurfaceEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkDirectFBSurfaceCreateInfoEXT> pCreateInfo;
@@ -6539,6 +7002,7 @@ struct GetPhysicalDeviceDirectFBPresentationSupportEXT
 
 struct CmdSetVertexInputEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t vertexBindingDescriptionCount;
     StructPointerDecoder<Decoded_VkVertexInputBindingDescription2EXT> pVertexBindingDescriptions;
@@ -6551,6 +7015,7 @@ struct CmdSetVertexInputEXT
 
 struct GetMemoryZirconHandleFUCHSIA
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkMemoryGetZirconHandleInfoFUCHSIA> pGetZirconHandleInfo;
@@ -6562,6 +7027,7 @@ struct GetMemoryZirconHandleFUCHSIA
 
 struct GetMemoryZirconHandlePropertiesFUCHSIA
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     VkExternalMemoryHandleTypeFlagBits handleType;
@@ -6574,6 +7040,7 @@ struct GetMemoryZirconHandlePropertiesFUCHSIA
 
 struct ImportSemaphoreZirconHandleFUCHSIA
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImportSemaphoreZirconHandleInfoFUCHSIA> pImportSemaphoreZirconHandleInfo;
@@ -6584,6 +7051,7 @@ struct ImportSemaphoreZirconHandleFUCHSIA
 
 struct GetSemaphoreZirconHandleFUCHSIA
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkSemaphoreGetZirconHandleInfoFUCHSIA> pGetZirconHandleInfo;
@@ -6605,6 +7073,7 @@ struct CmdBindInvocationMaskHUAWEI
 
 struct GetMemoryRemoteAddressNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkMemoryGetRemoteAddressInfoNV> pMemoryGetRemoteAddressInfo;
@@ -6661,6 +7130,7 @@ struct CmdSetPrimitiveRestartEnableEXT
 
 struct CreateScreenSurfaceQNX
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkScreenSurfaceCreateInfoQNX> pCreateInfo;
@@ -6684,6 +7154,7 @@ struct GetPhysicalDeviceScreenPresentationSupportQNX
 
 struct CmdSetColorWriteEnableEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t attachmentCount;
     PointerDecoder<VkBool32> pColorWriteEnables;
@@ -6694,6 +7165,7 @@ struct CmdSetColorWriteEnableEXT
 
 struct CmdDrawMultiEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t drawCount;
     StructPointerDecoder<Decoded_VkMultiDrawInfoEXT> pVertexInfo;
@@ -6707,6 +7179,7 @@ struct CmdDrawMultiEXT
 
 struct CmdDrawMultiIndexedEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t drawCount;
     StructPointerDecoder<Decoded_VkMultiDrawIndexedInfoEXT> pIndexInfo;
@@ -6721,6 +7194,7 @@ struct CmdDrawMultiIndexedEXT
 
 struct CreateMicromapEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkMicromapCreateInfoEXT> pCreateInfo;
@@ -6733,6 +7207,7 @@ struct CreateMicromapEXT
 
 struct DestroyMicromapEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId micromap;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -6743,6 +7218,7 @@ struct DestroyMicromapEXT
 
 struct CmdBuildMicromapsEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t infoCount;
     StructPointerDecoder<Decoded_VkMicromapBuildInfoEXT> pInfos;
@@ -6753,6 +7229,7 @@ struct CmdBuildMicromapsEXT
 
 struct BuildMicromapsEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId deferredOperation;
@@ -6765,6 +7242,7 @@ struct BuildMicromapsEXT
 
 struct CopyMicromapEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId deferredOperation;
@@ -6776,6 +7254,7 @@ struct CopyMicromapEXT
 
 struct CopyMicromapToMemoryEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId deferredOperation;
@@ -6787,6 +7266,7 @@ struct CopyMicromapToMemoryEXT
 
 struct CopyMemoryToMicromapEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId deferredOperation;
@@ -6798,6 +7278,7 @@ struct CopyMemoryToMicromapEXT
 
 struct WriteMicromapsPropertiesEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t micromapCount;
@@ -6813,6 +7294,7 @@ struct WriteMicromapsPropertiesEXT
 
 struct CmdCopyMicromapEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyMicromapInfoEXT> pInfo;
 
@@ -6822,6 +7304,7 @@ struct CmdCopyMicromapEXT
 
 struct CmdCopyMicromapToMemoryEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyMicromapToMemoryInfoEXT> pInfo;
 
@@ -6831,6 +7314,7 @@ struct CmdCopyMicromapToMemoryEXT
 
 struct CmdCopyMemoryToMicromapEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyMemoryToMicromapInfoEXT> pInfo;
 
@@ -6840,6 +7324,7 @@ struct CmdCopyMemoryToMicromapEXT
 
 struct CmdWriteMicromapsPropertiesEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t micromapCount;
     HandlePointerDecoder<VkMicromapEXT> pMicromaps;
@@ -6853,6 +7338,7 @@ struct CmdWriteMicromapsPropertiesEXT
 
 struct GetDeviceMicromapCompatibilityEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkMicromapVersionInfoEXT> pVersionInfo;
     PointerDecoder<VkAccelerationStructureCompatibilityKHR> pCompatibility;
@@ -6863,6 +7349,7 @@ struct GetDeviceMicromapCompatibilityEXT
 
 struct GetMicromapBuildSizesEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     VkAccelerationStructureBuildTypeKHR buildType;
     StructPointerDecoder<Decoded_VkMicromapBuildInfoEXT> pBuildInfo;
@@ -6905,6 +7392,7 @@ struct SetDeviceMemoryPriorityEXT
 
 struct CmdSetDispatchParametersARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDispatchParametersARM> pDispatchParameters;
 
@@ -6914,6 +7402,7 @@ struct CmdSetDispatchParametersARM
 
 struct GetDescriptorSetLayoutHostMappingInfoVALVE
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDescriptorSetBindingReferenceVALVE> pBindingReference;
     StructPointerDecoder<Decoded_VkDescriptorSetLayoutHostMappingInfoVALVE> pHostMapping;
@@ -6924,6 +7413,7 @@ struct GetDescriptorSetLayoutHostMappingInfoVALVE
 
 struct GetDescriptorSetHostMappingVALVE
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId descriptorSet;
     PointerDecoder<uint64_t, void*> ppData;
@@ -6934,6 +7424,7 @@ struct GetDescriptorSetHostMappingVALVE
 
 struct GetPipelineIndirectMemoryRequirementsNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkComputePipelineCreateInfo> pCreateInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -6954,6 +7445,7 @@ struct CmdUpdatePipelineIndirectBufferNV
 
 struct GetPipelineIndirectDeviceAddressNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkDeviceAddress result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPipelineIndirectDeviceAddressInfoNV> pInfo;
@@ -6991,6 +7483,7 @@ struct CmdSetRasterizationSamplesEXT
 
 struct CmdSetSampleMaskEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     VkSampleCountFlagBits samples;
     PointerDecoder<VkSampleMask> pSampleMask;
@@ -7028,6 +7521,7 @@ struct CmdSetLogicOpEnableEXT
 
 struct CmdSetColorBlendEnableEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstAttachment;
     uint32_t attachmentCount;
@@ -7039,6 +7533,7 @@ struct CmdSetColorBlendEnableEXT
 
 struct CmdSetColorBlendEquationEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstAttachment;
     uint32_t attachmentCount;
@@ -7050,6 +7545,7 @@ struct CmdSetColorBlendEquationEXT
 
 struct CmdSetColorWriteMaskEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstAttachment;
     uint32_t attachmentCount;
@@ -7115,6 +7611,7 @@ struct CmdSetSampleLocationsEnableEXT
 
 struct CmdSetColorBlendAdvancedEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstAttachment;
     uint32_t attachmentCount;
@@ -7171,6 +7668,7 @@ struct CmdSetViewportWScalingEnableNV
 
 struct CmdSetViewportSwizzleNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t firstViewport;
     uint32_t viewportCount;
@@ -7218,6 +7716,7 @@ struct CmdSetCoverageModulationTableEnableNV
 
 struct CmdSetCoverageModulationTableNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t coverageModulationTableCount;
     PointerDecoder<float> pCoverageModulationTable;
@@ -7255,6 +7754,7 @@ struct CmdSetCoverageReductionModeNV
 
 struct CreateTensorARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkTensorCreateInfoARM> pCreateInfo;
@@ -7267,6 +7767,7 @@ struct CreateTensorARM
 
 struct DestroyTensorARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId tensor;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -7277,6 +7778,7 @@ struct DestroyTensorARM
 
 struct CreateTensorViewARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkTensorViewCreateInfoARM> pCreateInfo;
@@ -7289,6 +7791,7 @@ struct CreateTensorViewARM
 
 struct DestroyTensorViewARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId tensorView;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -7299,6 +7802,7 @@ struct DestroyTensorViewARM
 
 struct GetTensorMemoryRequirementsARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkTensorMemoryRequirementsInfoARM> pInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -7309,6 +7813,7 @@ struct GetTensorMemoryRequirementsARM
 
 struct BindTensorMemoryARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t bindInfoCount;
@@ -7320,6 +7825,7 @@ struct BindTensorMemoryARM
 
 struct GetDeviceTensorMemoryRequirementsARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceTensorMemoryRequirementsARM> pInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -7330,6 +7836,7 @@ struct GetDeviceTensorMemoryRequirementsARM
 
 struct CmdCopyTensorARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyTensorInfoARM> pCopyTensorInfo;
 
@@ -7339,6 +7846,7 @@ struct CmdCopyTensorARM
 
 struct GetPhysicalDeviceExternalTensorPropertiesARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceExternalTensorInfoARM> pExternalTensorInfo;
     StructPointerDecoder<Decoded_VkExternalTensorPropertiesARM> pExternalTensorProperties;
@@ -7349,6 +7857,7 @@ struct GetPhysicalDeviceExternalTensorPropertiesARM
 
 struct GetShaderModuleIdentifierEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId shaderModule;
     StructPointerDecoder<Decoded_VkShaderModuleIdentifierEXT> pIdentifier;
@@ -7359,6 +7868,7 @@ struct GetShaderModuleIdentifierEXT
 
 struct GetShaderModuleCreateInfoIdentifierEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkShaderModuleCreateInfo> pCreateInfo;
     StructPointerDecoder<Decoded_VkShaderModuleIdentifierEXT> pIdentifier;
@@ -7369,6 +7879,7 @@ struct GetShaderModuleCreateInfoIdentifierEXT
 
 struct GetPhysicalDeviceOpticalFlowImageFormatsNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkOpticalFlowImageFormatInfoNV> pOpticalFlowImageFormatInfo;
@@ -7381,6 +7892,7 @@ struct GetPhysicalDeviceOpticalFlowImageFormatsNV
 
 struct CreateOpticalFlowSessionNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkOpticalFlowSessionCreateInfoNV> pCreateInfo;
@@ -7393,6 +7905,7 @@ struct CreateOpticalFlowSessionNV
 
 struct DestroyOpticalFlowSessionNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId session;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -7416,6 +7929,7 @@ struct BindOpticalFlowSessionImageNV
 
 struct CmdOpticalFlowExecuteNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId session;
     StructPointerDecoder<Decoded_VkOpticalFlowExecuteInfoNV> pExecuteInfo;
@@ -7426,6 +7940,7 @@ struct CmdOpticalFlowExecuteNV
 
 struct AntiLagUpdateAMD
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAntiLagDataAMD> pData;
 
@@ -7435,6 +7950,7 @@ struct AntiLagUpdateAMD
 
 struct CreateShadersEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t createInfoCount;
@@ -7448,6 +7964,7 @@ struct CreateShadersEXT
 
 struct DestroyShaderEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId shader;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -7458,6 +7975,7 @@ struct DestroyShaderEXT
 
 struct GetShaderBinaryDataEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId shader;
@@ -7470,6 +7988,7 @@ struct GetShaderBinaryDataEXT
 
 struct CmdBindShadersEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t stageCount;
     PointerDecoder<VkShaderStageFlagBits> pStages;
@@ -7481,6 +8000,7 @@ struct CmdBindShadersEXT
 
 struct CmdSetDepthClampRangeEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     VkDepthClampModeEXT depthClampMode;
     StructPointerDecoder<Decoded_VkDepthClampRangeEXT> pDepthClampRange;
@@ -7491,6 +8011,7 @@ struct CmdSetDepthClampRangeEXT
 
 struct GetFramebufferTilePropertiesQCOM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId framebuffer;
@@ -7503,6 +8024,7 @@ struct GetFramebufferTilePropertiesQCOM
 
 struct GetDynamicRenderingTilePropertiesQCOM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkRenderingInfo> pRenderingInfo;
@@ -7514,6 +8036,7 @@ struct GetDynamicRenderingTilePropertiesQCOM
 
 struct GetPhysicalDeviceCooperativeVectorPropertiesEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pPropertyCount;
@@ -7525,6 +8048,7 @@ struct GetPhysicalDeviceCooperativeVectorPropertiesEXT
 
 struct GetPhysicalDeviceCooperativeVectorPropertiesNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pPropertyCount;
@@ -7536,6 +8060,7 @@ struct GetPhysicalDeviceCooperativeVectorPropertiesNV
 
 struct ConvertCooperativeVectorMatrixEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoEXT> pInfo;
@@ -7546,6 +8071,7 @@ struct ConvertCooperativeVectorMatrixEXT
 
 struct ConvertCooperativeVectorMatrixNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoEXT> pInfo;
@@ -7556,6 +8082,7 @@ struct ConvertCooperativeVectorMatrixNV
 
 struct CmdConvertCooperativeVectorMatrixEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t infoCount;
     StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoEXT> pInfos;
@@ -7566,6 +8093,7 @@ struct CmdConvertCooperativeVectorMatrixEXT
 
 struct CmdConvertCooperativeVectorMatrixNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t infoCount;
     StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoEXT> pInfos;
@@ -7576,6 +8104,7 @@ struct CmdConvertCooperativeVectorMatrixNV
 
 struct SetLatencySleepModeNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId swapchain;
@@ -7587,6 +8116,7 @@ struct SetLatencySleepModeNV
 
 struct LatencySleepNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId swapchain;
@@ -7598,6 +8128,7 @@ struct LatencySleepNV
 
 struct SetLatencyMarkerNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId swapchain;
     StructPointerDecoder<Decoded_VkSetLatencyMarkerInfoNV> pLatencyMarkerInfo;
@@ -7608,6 +8139,7 @@ struct SetLatencyMarkerNV
 
 struct GetLatencyTimingsNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId swapchain;
     StructPointerDecoder<Decoded_VkGetLatencyMarkerInfoNV> pLatencyMarkerInfo;
@@ -7618,6 +8150,7 @@ struct GetLatencyTimingsNV
 
 struct QueueNotifyOutOfBandNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId queue;
     StructPointerDecoder<Decoded_VkOutOfBandQueueTypeInfoNV> pQueueTypeInfo;
 
@@ -7627,6 +8160,7 @@ struct QueueNotifyOutOfBandNV
 
 struct CreateDataGraphPipelinesARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId deferredOperation;
@@ -7642,6 +8176,7 @@ struct CreateDataGraphPipelinesARM
 
 struct CreateDataGraphPipelineSessionARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDataGraphPipelineSessionCreateInfoARM> pCreateInfo;
@@ -7654,6 +8189,7 @@ struct CreateDataGraphPipelineSessionARM
 
 struct GetDataGraphPipelineSessionBindPointRequirementsARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDataGraphPipelineSessionBindPointRequirementsInfoARM> pInfo;
@@ -7666,6 +8202,7 @@ struct GetDataGraphPipelineSessionBindPointRequirementsARM
 
 struct GetDataGraphPipelineSessionMemoryRequirementsARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDataGraphPipelineSessionMemoryRequirementsInfoARM> pInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -7676,6 +8213,7 @@ struct GetDataGraphPipelineSessionMemoryRequirementsARM
 
 struct BindDataGraphPipelineSessionMemoryARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t bindInfoCount;
@@ -7687,6 +8225,7 @@ struct BindDataGraphPipelineSessionMemoryARM
 
 struct DestroyDataGraphPipelineSessionARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId session;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -7697,6 +8236,7 @@ struct DestroyDataGraphPipelineSessionARM
 
 struct CmdDispatchDataGraphARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     format::HandleId session;
     StructPointerDecoder<Decoded_VkDataGraphPipelineDispatchInfoARM> pInfo;
@@ -7707,6 +8247,7 @@ struct CmdDispatchDataGraphARM
 
 struct GetDataGraphPipelineAvailablePropertiesARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDataGraphPipelineInfoARM> pPipelineInfo;
@@ -7719,6 +8260,7 @@ struct GetDataGraphPipelineAvailablePropertiesARM
 
 struct GetDataGraphPipelinePropertiesARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDataGraphPipelineInfoARM> pPipelineInfo;
@@ -7731,6 +8273,7 @@ struct GetDataGraphPipelinePropertiesARM
 
 struct GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     uint32_t queueFamilyIndex;
@@ -7743,6 +8286,7 @@ struct GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM
 
 struct GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceQueueFamilyDataGraphProcessingEngineInfoARM> pQueueFamilyDataGraphProcessingEngineInfo;
     StructPointerDecoder<Decoded_VkQueueFamilyDataGraphProcessingEnginePropertiesARM> pQueueFamilyDataGraphProcessingEngineProperties;
@@ -7762,6 +8306,7 @@ struct CmdSetAttachmentFeedbackLoopEnableEXT
 
 struct CmdBindTileMemoryQCOM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkTileMemoryBindInfoQCOM> pTileMemoryBindInfo;
 
@@ -7771,6 +8316,7 @@ struct CmdBindTileMemoryQCOM
 
 struct CmdDecompressMemoryEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDecompressMemoryInfoEXT> pDecompressMemoryInfoEXT;
 
@@ -7793,6 +8339,7 @@ struct CmdDecompressMemoryIndirectCountEXT
 
 struct GetPartitionedAccelerationStructuresBuildSizesNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPartitionedAccelerationStructureInstancesInputNV> pInfo;
     StructPointerDecoder<Decoded_VkAccelerationStructureBuildSizesInfoKHR> pSizeInfo;
@@ -7803,6 +8350,7 @@ struct GetPartitionedAccelerationStructuresBuildSizesNV
 
 struct CmdBuildPartitionedAccelerationStructuresNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBuildPartitionedAccelerationStructureInfoNV> pBuildInfo;
 
@@ -7812,6 +8360,7 @@ struct CmdBuildPartitionedAccelerationStructuresNV
 
 struct GetGeneratedCommandsMemoryRequirementsEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkGeneratedCommandsMemoryRequirementsInfoEXT> pInfo;
     StructPointerDecoder<Decoded_VkMemoryRequirements2> pMemoryRequirements;
@@ -7822,6 +8371,7 @@ struct GetGeneratedCommandsMemoryRequirementsEXT
 
 struct CmdPreprocessGeneratedCommandsEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkGeneratedCommandsInfoEXT> pGeneratedCommandsInfo;
     format::HandleId stateCommandBuffer;
@@ -7832,6 +8382,7 @@ struct CmdPreprocessGeneratedCommandsEXT
 
 struct CmdExecuteGeneratedCommandsEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     VkBool32 isPreprocessed;
     StructPointerDecoder<Decoded_VkGeneratedCommandsInfoEXT> pGeneratedCommandsInfo;
@@ -7842,6 +8393,7 @@ struct CmdExecuteGeneratedCommandsEXT
 
 struct CreateIndirectCommandsLayoutEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkIndirectCommandsLayoutCreateInfoEXT> pCreateInfo;
@@ -7854,6 +8406,7 @@ struct CreateIndirectCommandsLayoutEXT
 
 struct DestroyIndirectCommandsLayoutEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId indirectCommandsLayout;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -7864,6 +8417,7 @@ struct DestroyIndirectCommandsLayoutEXT
 
 struct CreateIndirectExecutionSetEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkIndirectExecutionSetCreateInfoEXT> pCreateInfo;
@@ -7876,6 +8430,7 @@ struct CreateIndirectExecutionSetEXT
 
 struct DestroyIndirectExecutionSetEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId indirectExecutionSet;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -7886,6 +8441,7 @@ struct DestroyIndirectExecutionSetEXT
 
 struct UpdateIndirectExecutionSetPipelineEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId indirectExecutionSet;
     uint32_t executionSetWriteCount;
@@ -7897,6 +8453,7 @@ struct UpdateIndirectExecutionSetPipelineEXT
 
 struct UpdateIndirectExecutionSetShaderEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId indirectExecutionSet;
     uint32_t executionSetWriteCount;
@@ -7908,6 +8465,7 @@ struct UpdateIndirectExecutionSetShaderEXT
 
 struct GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pPropertyCount;
@@ -7919,6 +8477,7 @@ struct GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV
 
 struct GetMemoryMetalHandleEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkMemoryGetMetalHandleInfoEXT> pGetMetalHandleInfo;
@@ -7930,6 +8489,7 @@ struct GetMemoryMetalHandleEXT
 
 struct GetMemoryMetalHandlePropertiesEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     VkExternalMemoryHandleTypeFlagBits handleType;
@@ -7942,6 +8502,7 @@ struct GetMemoryMetalHandlePropertiesEXT
 
 struct EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     uint32_t queueFamilyIndex;
@@ -7955,6 +8516,7 @@ struct EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM
 
 struct CmdEndRendering2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingEndInfoKHR> pRenderingEndInfo;
 
@@ -7964,6 +8526,7 @@ struct CmdEndRendering2EXT
 
 struct CmdBeginCustomResolveEXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBeginCustomResolveInfoEXT> pBeginCustomResolveInfo;
 
@@ -7973,6 +8536,7 @@ struct CmdBeginCustomResolveEXT
 
 struct GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     uint32_t queueFamilyIndex;
@@ -7987,6 +8551,7 @@ struct GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM
 
 struct GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     uint32_t queueFamilyIndex;
@@ -7999,6 +8564,7 @@ struct GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM
 
 struct CmdSetComputeOccupancyPriorityNV
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkComputeOccupancyPriorityParametersNV> pParameters;
 
@@ -8008,6 +8574,7 @@ struct CmdSetComputeOccupancyPriorityNV
 
 struct GetPhysicalDeviceCooperativeMatrixProperties2EXT
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceCooperativeMatrixInfo2EXT> pCooperativeMatrixInfo;
@@ -8029,6 +8596,7 @@ struct CmdSetPrimitiveRestartIndexEXT
 
 struct CreateAccelerationStructureKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAccelerationStructureCreateInfoKHR> pCreateInfo;
@@ -8041,6 +8609,7 @@ struct CreateAccelerationStructureKHR
 
 struct DestroyAccelerationStructureKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     format::HandleId accelerationStructure;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -8051,6 +8620,7 @@ struct DestroyAccelerationStructureKHR
 
 struct CmdBuildAccelerationStructuresKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t infoCount;
     StructPointerDecoder<Decoded_VkAccelerationStructureBuildGeometryInfoKHR> pInfos;
@@ -8062,6 +8632,7 @@ struct CmdBuildAccelerationStructuresKHR
 
 struct CmdBuildAccelerationStructuresIndirectKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t infoCount;
     StructPointerDecoder<Decoded_VkAccelerationStructureBuildGeometryInfoKHR> pInfos;
@@ -8075,6 +8646,7 @@ struct CmdBuildAccelerationStructuresIndirectKHR
 
 struct CopyAccelerationStructureToMemoryKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId deferredOperation;
@@ -8086,6 +8658,7 @@ struct CopyAccelerationStructureToMemoryKHR
 
 struct CopyMemoryToAccelerationStructureKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId deferredOperation;
@@ -8097,6 +8670,7 @@ struct CopyMemoryToAccelerationStructureKHR
 
 struct WriteAccelerationStructuresPropertiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     uint32_t accelerationStructureCount;
@@ -8112,6 +8686,7 @@ struct WriteAccelerationStructuresPropertiesKHR
 
 struct CmdCopyAccelerationStructureKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyAccelerationStructureInfoKHR> pInfo;
 
@@ -8121,6 +8696,7 @@ struct CmdCopyAccelerationStructureKHR
 
 struct CmdCopyAccelerationStructureToMemoryKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyAccelerationStructureToMemoryInfoKHR> pInfo;
 
@@ -8130,6 +8706,7 @@ struct CmdCopyAccelerationStructureToMemoryKHR
 
 struct CmdCopyMemoryToAccelerationStructureKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyMemoryToAccelerationStructureInfoKHR> pInfo;
 
@@ -8139,6 +8716,7 @@ struct CmdCopyMemoryToAccelerationStructureKHR
 
 struct GetAccelerationStructureDeviceAddressKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkDeviceAddress result;
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAccelerationStructureDeviceAddressInfoKHR> pInfo;
@@ -8149,6 +8727,7 @@ struct GetAccelerationStructureDeviceAddressKHR
 
 struct CmdWriteAccelerationStructuresPropertiesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     uint32_t accelerationStructureCount;
     HandlePointerDecoder<VkAccelerationStructureKHR> pAccelerationStructures;
@@ -8162,6 +8741,7 @@ struct CmdWriteAccelerationStructuresPropertiesKHR
 
 struct GetDeviceAccelerationStructureCompatibilityKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAccelerationStructureVersionInfoKHR> pVersionInfo;
     PointerDecoder<VkAccelerationStructureCompatibilityKHR> pCompatibility;
@@ -8172,6 +8752,7 @@ struct GetDeviceAccelerationStructureCompatibilityKHR
 
 struct GetAccelerationStructureBuildSizesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId device;
     VkAccelerationStructureBuildTypeKHR buildType;
     StructPointerDecoder<Decoded_VkAccelerationStructureBuildGeometryInfoKHR> pBuildInfo;
@@ -8184,6 +8765,7 @@ struct GetAccelerationStructureBuildSizesKHR
 
 struct CmdTraceRaysKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkStridedDeviceAddressRegionKHR> pRaygenShaderBindingTable;
     StructPointerDecoder<Decoded_VkStridedDeviceAddressRegionKHR> pMissShaderBindingTable;
@@ -8199,6 +8781,7 @@ struct CmdTraceRaysKHR
 
 struct GetRayTracingCaptureReplayShaderGroupHandlesKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     VkResult result;
     format::HandleId device;
     format::HandleId pipeline;
@@ -8213,6 +8796,7 @@ struct GetRayTracingCaptureReplayShaderGroupHandlesKHR
 
 struct CmdTraceRaysIndirectKHR
 {
+    util::MonotonicAllocator arena{ kArgsArenaBlockSize };
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkStridedDeviceAddressRegionKHR> pRaygenShaderBindingTable;
     StructPointerDecoder<Decoded_VkStridedDeviceAddressRegionKHR> pMissShaderBindingTable;

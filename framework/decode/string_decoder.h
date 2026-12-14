@@ -29,6 +29,7 @@
 #include "decode/value_decoder.h"
 #include "format/format.h"
 #include "util/defines.h"
+#include "util/monotonic_allocator.h"
 
 #include <cassert>
 #include <cwchar>
@@ -60,7 +61,7 @@ class BasicStringDecoder : public PointerDecoderBase
         }
     }
 
-    size_t Decode(const uint8_t* buffer, size_t buffer_size)
+    size_t Decode(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)
     {
         size_t bytes_read = DecodeAttributes(buffer, buffer_size);
 
@@ -77,7 +78,7 @@ class BasicStringDecoder : public PointerDecoderBase
             {
                 assert(data_ == nullptr);
 
-                data_     = DecodeAllocator::Allocate<CharT>(alloc_len, false);
+                data_     = arena.Allocate<CharT>(alloc_len, false);
                 capacity_ = alloc_len;
                 bytes_read += ValueDecoder::DecodeArrayFrom<EncodeT>(
                     (buffer + bytes_read), (buffer_size - bytes_read), data_, string_len);

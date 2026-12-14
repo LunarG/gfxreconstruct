@@ -26,25 +26,31 @@
 #include "decode/common_consumer_base.h"
 
 template <typename T>
-void MapStructArrayHandles(T* structs, size_t len, const CommonObjectInfoTable& object_info_table)
+void MapStructArrayHandles(T*                           structs,
+                           size_t                       len,
+                           const CommonObjectInfoTable& object_info_table,
+                           util::MonotonicAllocator&    arena)
 {
     if (structs != nullptr)
     {
         for (size_t i = 0; i < len; ++i)
         {
-            MapStructHandles(&structs[i], object_info_table);
+            MapStructHandles(&structs[i], object_info_table, arena);
         }
     }
 }
 
 template <typename T>
-void MapStructPtrArrayHandles(T* structs, size_t len, const CommonObjectInfoTable& object_info_table)
+void MapStructPtrArrayHandles(T*                           structs,
+                              size_t                       len,
+                              const CommonObjectInfoTable& object_info_table,
+                              util::MonotonicAllocator&    arena)
 {
     if (structs != nullptr)
     {
         for (size_t i = 0; i < len; ++i)
         {
-            MapStructHandles(structs[i], object_info_table);
+            MapStructHandles(structs[i], object_info_table, arena);
         }
     }
 }
@@ -82,13 +88,13 @@ void PushRecaptureStructArrayHandleIds(const T* id_wrappers, size_t id_len, Comm
 }
 
 template <typename T>
-void SetStructArrayHandleLengths(T* wrappers, size_t len)
+void SetStructArrayHandleLengths(T* wrappers, size_t len, util::MonotonicAllocator& arena)
 {
     if (wrappers != nullptr)
     {
         for (size_t i = 0; i < len; ++i)
         {
-            SetStructHandleLengths(&wrappers[i]);
+            SetStructHandleLengths(&wrappers[i], arena);
         }
     }
 }

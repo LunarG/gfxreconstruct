@@ -47,6 +47,7 @@ void Dx12ReplayConsumer::Process_D3D12SerializeRootSignature(
     HandlePointerDecoder<ID3D10Blob*>*          ppBlob,
     HandlePointerDecoder<ID3D10Blob*>*          ppErrorBlob)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     CustomReplayPreCall<format::ApiCallId::ApiCall_D3D12SerializeRootSignature>::Dispatch(
         this,
         call_info,
@@ -54,10 +55,10 @@ void Dx12ReplayConsumer::Process_D3D12SerializeRootSignature(
         Version,
         ppBlob,
         ppErrorBlob);
-    if(!ppBlob->IsNull()) ppBlob->SetHandleLength(1);
+    if(!ppBlob->IsNull()) ppBlob->SetHandleLength(1, arena);
     auto out_p_ppBlob    = ppBlob->GetPointer();
     auto out_hp_ppBlob   = ppBlob->GetHandlePointer();
-    if(!ppErrorBlob->IsNull()) ppErrorBlob->SetHandleLength(1);
+    if(!ppErrorBlob->IsNull()) ppErrorBlob->SetHandleLength(1, arena);
     auto out_p_ppErrorBlob    = ppErrorBlob->GetPointer();
     auto out_hp_ppErrorBlob   = ppErrorBlob->GetHandlePointer();
     auto replay_result = D3D12SerializeRootSignature(pRootSignature->GetPointer(),
@@ -89,6 +90,7 @@ void Dx12ReplayConsumer::Process_D3D12CreateRootSignatureDeserializer(
     Decoded_GUID                                pRootSignatureDeserializerInterface,
     HandlePointerDecoder<void*>*                ppRootSignatureDeserializer)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     CustomReplayPreCall<format::ApiCallId::ApiCall_D3D12CreateRootSignatureDeserializer>::Dispatch(
         this,
         call_info,
@@ -96,7 +98,7 @@ void Dx12ReplayConsumer::Process_D3D12CreateRootSignatureDeserializer(
         SrcDataSizeInBytes,
         pRootSignatureDeserializerInterface,
         ppRootSignatureDeserializer);
-    if(!ppRootSignatureDeserializer->IsNull()) ppRootSignatureDeserializer->SetHandleLength(1);
+    if(!ppRootSignatureDeserializer->IsNull()) ppRootSignatureDeserializer->SetHandleLength(1, arena);
     auto out_p_ppRootSignatureDeserializer    = ppRootSignatureDeserializer->GetPointer();
     auto out_hp_ppRootSignatureDeserializer   = ppRootSignatureDeserializer->GetHandlePointer();
     auto replay_result = D3D12CreateRootSignatureDeserializer(pSrcData->GetPointer(),
@@ -126,16 +128,17 @@ void Dx12ReplayConsumer::Process_D3D12SerializeVersionedRootSignature(
     HandlePointerDecoder<ID3D10Blob*>*          ppBlob,
     HandlePointerDecoder<ID3D10Blob*>*          ppErrorBlob)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     CustomReplayPreCall<format::ApiCallId::ApiCall_D3D12SerializeVersionedRootSignature>::Dispatch(
         this,
         call_info,
         pRootSignature,
         ppBlob,
         ppErrorBlob);
-    if(!ppBlob->IsNull()) ppBlob->SetHandleLength(1);
+    if(!ppBlob->IsNull()) ppBlob->SetHandleLength(1, arena);
     auto out_p_ppBlob    = ppBlob->GetPointer();
     auto out_hp_ppBlob   = ppBlob->GetHandlePointer();
-    if(!ppErrorBlob->IsNull()) ppErrorBlob->SetHandleLength(1);
+    if(!ppErrorBlob->IsNull()) ppErrorBlob->SetHandleLength(1, arena);
     auto out_p_ppErrorBlob    = ppErrorBlob->GetPointer();
     auto out_hp_ppErrorBlob   = ppErrorBlob->GetHandlePointer();
     auto replay_result = D3D12SerializeVersionedRootSignature(pRootSignature->GetPointer(),
@@ -165,6 +168,7 @@ void Dx12ReplayConsumer::Process_D3D12CreateVersionedRootSignatureDeserializer(
     Decoded_GUID                                pRootSignatureDeserializerInterface,
     HandlePointerDecoder<void*>*                ppRootSignatureDeserializer)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     CustomReplayPreCall<format::ApiCallId::ApiCall_D3D12CreateVersionedRootSignatureDeserializer>::Dispatch(
         this,
         call_info,
@@ -172,7 +176,7 @@ void Dx12ReplayConsumer::Process_D3D12CreateVersionedRootSignatureDeserializer(
         SrcDataSizeInBytes,
         pRootSignatureDeserializerInterface,
         ppRootSignatureDeserializer);
-    if(!ppRootSignatureDeserializer->IsNull()) ppRootSignatureDeserializer->SetHandleLength(1);
+    if(!ppRootSignatureDeserializer->IsNull()) ppRootSignatureDeserializer->SetHandleLength(1, arena);
     auto out_p_ppRootSignatureDeserializer    = ppRootSignatureDeserializer->GetPointer();
     auto out_hp_ppRootSignatureDeserializer   = ppRootSignatureDeserializer->GetHandlePointer();
     auto replay_result = D3D12CreateVersionedRootSignatureDeserializer(pSrcData->GetPointer(),
@@ -204,6 +208,7 @@ void Dx12ReplayConsumer::Process_D3D12CreateVersionedRootSignatureDeserializerFr
     Decoded_GUID                                pRootSignatureDeserializerInterface,
     PointerDecoder<uint64_t, void*>*            ppRootSignatureDeserializer)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     CustomReplayPreCall<format::ApiCallId::ApiCall_D3D12CreateVersionedRootSignatureDeserializerFromSubobjectInLibrary>::Dispatch(
         this,
         call_info,
@@ -214,7 +219,7 @@ void Dx12ReplayConsumer::Process_D3D12CreateVersionedRootSignatureDeserializerFr
         ppRootSignatureDeserializer);
     if(!ppRootSignatureDeserializer->IsNull())
     {
-        ppRootSignatureDeserializer->AllocateOutputData(1);
+        ppRootSignatureDeserializer->AllocateOutputData(1, arena);
     }
     auto replay_result = OverrideD3D12CreateVersionedRootSignatureDeserializerFromSubobjectInLibrary(return_value,
                                                                                                      pSrcData,
@@ -243,6 +248,7 @@ void Dx12ReplayConsumer::Process_D3D12CreateDevice(
     Decoded_GUID                                riid,
     HandlePointerDecoder<void*>*                ppDevice)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     CustomReplayPreCall<format::ApiCallId::ApiCall_D3D12CreateDevice>::Dispatch(
         this,
         call_info,
@@ -254,8 +260,8 @@ void Dx12ReplayConsumer::Process_D3D12CreateDevice(
     DxObjectInfo object_info_ppDevice{};
     if(!ppDevice->IsNull())
     {
-        ppDevice->SetHandleLength(1);
-        ppDevice->SetConsumerData(0, &object_info_ppDevice);
+        ppDevice->SetHandleLength(1, arena);
+        ppDevice->SetConsumerData(0, &object_info_ppDevice, arena);
     }
     auto replay_result = OverrideD3D12CreateDevice(return_value,
                                                    in_pAdapter,
@@ -284,12 +290,13 @@ void Dx12ReplayConsumer::Process_D3D12GetDebugInterface(
     Decoded_GUID                                riid,
     HandlePointerDecoder<void*>*                ppvDebug)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     CustomReplayPreCall<format::ApiCallId::ApiCall_D3D12GetDebugInterface>::Dispatch(
         this,
         call_info,
         riid,
         ppvDebug);
-    if(!ppvDebug->IsNull()) ppvDebug->SetHandleLength(1);
+    if(!ppvDebug->IsNull()) ppvDebug->SetHandleLength(1, arena);
     auto out_p_ppvDebug    = ppvDebug->GetPointer();
     auto out_hp_ppvDebug   = ppvDebug->GetHandlePointer();
     auto replay_result = D3D12GetDebugInterface(*riid.decoded_value,
@@ -346,13 +353,14 @@ void Dx12ReplayConsumer::Process_D3D12GetInterface(
     Decoded_GUID                                riid,
     HandlePointerDecoder<void*>*                ppvDebug)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     CustomReplayPreCall<format::ApiCallId::ApiCall_D3D12GetInterface>::Dispatch(
         this,
         call_info,
         rclsid,
         riid,
         ppvDebug);
-    if(!ppvDebug->IsNull()) ppvDebug->SetHandleLength(1);
+    if(!ppvDebug->IsNull()) ppvDebug->SetHandleLength(1, arena);
     auto out_p_ppvDebug    = ppvDebug->GetPointer();
     auto out_hp_ppvDebug   = ppvDebug->GetHandlePointer();
     auto replay_result = D3D12GetInterface(*rclsid.decoded_value,
@@ -379,12 +387,13 @@ void Dx12ReplayConsumer::Process_CreateDXGIFactory(
     Decoded_GUID                                riid,
     HandlePointerDecoder<void*>*                ppFactory)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     CustomReplayPreCall<format::ApiCallId::ApiCall_CreateDXGIFactory>::Dispatch(
         this,
         call_info,
         riid,
         ppFactory);
-    if(!ppFactory->IsNull()) ppFactory->SetHandleLength(1);
+    if(!ppFactory->IsNull()) ppFactory->SetHandleLength(1, arena);
     auto out_p_ppFactory    = ppFactory->GetPointer();
     auto out_hp_ppFactory   = ppFactory->GetHandlePointer();
     auto replay_result = CreateDXGIFactory(*riid.decoded_value,
@@ -409,12 +418,13 @@ void Dx12ReplayConsumer::Process_CreateDXGIFactory1(
     Decoded_GUID                                riid,
     HandlePointerDecoder<void*>*                ppFactory)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     CustomReplayPreCall<format::ApiCallId::ApiCall_CreateDXGIFactory1>::Dispatch(
         this,
         call_info,
         riid,
         ppFactory);
-    if(!ppFactory->IsNull()) ppFactory->SetHandleLength(1);
+    if(!ppFactory->IsNull()) ppFactory->SetHandleLength(1, arena);
     auto out_p_ppFactory    = ppFactory->GetPointer();
     auto out_hp_ppFactory   = ppFactory->GetHandlePointer();
     auto replay_result = CreateDXGIFactory1(*riid.decoded_value,
@@ -440,6 +450,7 @@ void Dx12ReplayConsumer::Process_CreateDXGIFactory2(
     Decoded_GUID                                riid,
     HandlePointerDecoder<void*>*                ppFactory)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     CustomReplayPreCall<format::ApiCallId::ApiCall_CreateDXGIFactory2>::Dispatch(
         this,
         call_info,
@@ -449,8 +460,8 @@ void Dx12ReplayConsumer::Process_CreateDXGIFactory2(
     DxObjectInfo object_info_ppFactory{};
     if(!ppFactory->IsNull())
     {
-        ppFactory->SetHandleLength(1);
-        ppFactory->SetConsumerData(0, &object_info_ppFactory);
+        ppFactory->SetHandleLength(1, arena);
+        ppFactory->SetConsumerData(0, &object_info_ppFactory, arena);
     }
     auto replay_result = OverrideCreateDXGIFactory2(return_value,
                                                     Flags,
@@ -478,13 +489,14 @@ void Dx12ReplayConsumer::Process_DXGIGetDebugInterface1(
     Decoded_GUID                                riid,
     HandlePointerDecoder<void*>*                pDebug)
 {
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
     CustomReplayPreCall<format::ApiCallId::ApiCall_DXGIGetDebugInterface1>::Dispatch(
         this,
         call_info,
         Flags,
         riid,
         pDebug);
-    if(!pDebug->IsNull()) pDebug->SetHandleLength(1);
+    if(!pDebug->IsNull()) pDebug->SetHandleLength(1, arena);
     auto out_p_pDebug    = pDebug->GetPointer();
     auto out_hp_pDebug   = pDebug->GetHandlePointer();
     auto replay_result = DXGIGetDebugInterface1(Flags,
@@ -531,6 +543,7 @@ void Dx12ReplayConsumer::Process_ID3D12Object_GetPrivateData(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Object_GetPrivateData>::Dispatch(
             this,
             call_info,
@@ -540,11 +553,11 @@ void Dx12ReplayConsumer::Process_ID3D12Object_GetPrivateData(
             pData);
         if(!pDataSize->IsNull())
         {
-            pDataSize->AllocateOutputData(1, GetOutputArrayCount("ID3D12Object::GetPrivateData", return_value, object_id, VariableLengthArrayIndices::kD3D12ObjectArrayGetPrivateData, pDataSize, pData));
+            pDataSize->AllocateOutputData(1, GetOutputArrayCount("ID3D12Object::GetPrivateData", return_value, object_id, VariableLengthArrayIndices::kD3D12ObjectArrayGetPrivateData, pDataSize, pData), arena);
         }
         if(!pData->IsNull() && !pDataSize->IsNull())
         {
-            pData->AllocateOutputData(*pDataSize->GetOutputPointer());
+            pData->AllocateOutputData(*pDataSize->GetOutputPointer(), arena);
         }
         auto replay_result = reinterpret_cast<ID3D12Object*>(replay_object->object)->GetPrivateData(*guid.decoded_value,
                                                                                                     pDataSize->GetOutputPointer(),
@@ -666,13 +679,14 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceChild_GetDevice(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DeviceChild_GetDevice>::Dispatch(
             this,
             call_info,
             replay_object,
             riid,
             ppvDevice);
-        if(!ppvDevice->IsNull()) ppvDevice->SetHandleLength(1);
+        if(!ppvDevice->IsNull()) ppvDevice->SetHandleLength(1, arena);
         auto out_p_ppvDevice    = ppvDevice->GetPointer();
         auto out_hp_ppvDevice   = ppvDevice->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12DeviceChild*>(replay_object->object)->GetDevice(*riid.decoded_value,
@@ -725,6 +739,7 @@ void Dx12ReplayConsumer::Process_ID3D12RootSignature1_GetSerializedData(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12RootSignature1_GetSerializedData>::Dispatch(
             this,
             call_info,
@@ -733,7 +748,7 @@ void Dx12ReplayConsumer::Process_ID3D12RootSignature1_GetSerializedData(
             Size);
         if(!pData->IsNull())
         {
-            pData->AllocateOutputData(Size);
+            pData->AllocateOutputData(Size, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12RootSignature1*>(replay_object->object)->GetSerializedData(pData->GetOutputPointer(),
                                                                                                                Size);
@@ -781,6 +796,7 @@ void Dx12ReplayConsumer::Process_ID3D12VersionedRootSignatureDeserializer_GetRoo
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12VersionedRootSignatureDeserializer_GetRootSignatureDescAtVersion>::Dispatch(
             this,
             call_info,
@@ -789,7 +805,7 @@ void Dx12ReplayConsumer::Process_ID3D12VersionedRootSignatureDeserializer_GetRoo
             ppDesc);
         if(!ppDesc->IsNull())
         {
-            ppDesc->AllocateOutputData(1);
+            ppDesc->AllocateOutputData(1, arena);
         }
         auto in_ppDesc    = ppDesc->GetOutputPointer();
         auto replay_result = reinterpret_cast<ID3D12VersionedRootSignatureDeserializer*>(replay_object->object)->GetRootSignatureDescAtVersion(convertToVersion,
@@ -861,6 +877,7 @@ void Dx12ReplayConsumer::Process_ID3D12Resource_Map(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Resource_Map>::Dispatch(
             this,
             call_info,
@@ -870,7 +887,7 @@ void Dx12ReplayConsumer::Process_ID3D12Resource_Map(
             ppData);
         if(!ppData->IsNull())
         {
-            ppData->AllocateOutputData(1);
+            ppData->AllocateOutputData(1, arena);
         }
         auto replay_result = OverrideResourceMap(replay_object,
                                                  return_value,
@@ -1016,6 +1033,7 @@ void Dx12ReplayConsumer::Process_ID3D12Resource_GetHeapProperties(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Resource_GetHeapProperties>::Dispatch(
             this,
             call_info,
@@ -1024,11 +1042,11 @@ void Dx12ReplayConsumer::Process_ID3D12Resource_GetHeapProperties(
             pHeapFlags);
         if(!pHeapProperties->IsNull())
         {
-            pHeapProperties->AllocateOutputData(1);
+            pHeapProperties->AllocateOutputData(1, arena);
         }
         if(!pHeapFlags->IsNull())
         {
-            pHeapFlags->AllocateOutputData(1);
+            pHeapFlags->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12Resource*>(replay_object->object)->GetHeapProperties(pHeapProperties->GetOutputPointer(),
                                                                                                          pHeapFlags->GetOutputPointer());
@@ -1181,12 +1199,13 @@ void Dx12ReplayConsumer::Process_ID3D12PipelineState_GetCachedBlob(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12PipelineState_GetCachedBlob>::Dispatch(
             this,
             call_info,
             replay_object,
             ppBlob);
-        if(!ppBlob->IsNull()) ppBlob->SetHandleLength(1);
+        if(!ppBlob->IsNull()) ppBlob->SetHandleLength(1, arena);
         auto out_p_ppBlob    = ppBlob->GetPointer();
         auto out_hp_ppBlob   = ppBlob->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12PipelineState*>(replay_object->object)->GetCachedBlob(out_hp_ppBlob);
@@ -1215,13 +1234,14 @@ void Dx12ReplayConsumer::Process_ID3D12PipelineState1_GetRootSignature(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12PipelineState1_GetRootSignature>::Dispatch(
             this,
             call_info,
             replay_object,
             riid,
             ppvRootSignature);
-        if(!ppvRootSignature->IsNull()) ppvRootSignature->SetHandleLength(1);
+        if(!ppvRootSignature->IsNull()) ppvRootSignature->SetHandleLength(1, arena);
         auto out_p_ppvRootSignature    = ppvRootSignature->GetPointer();
         auto out_hp_ppvRootSignature   = ppvRootSignature->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12PipelineState1*>(replay_object->object)->GetRootSignature(*riid.decoded_value,
@@ -4251,6 +4271,7 @@ void Dx12ReplayConsumer::Process_ID3D12CommandQueue_GetTimestampFrequency(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12CommandQueue_GetTimestampFrequency>::Dispatch(
             this,
             call_info,
@@ -4258,7 +4279,7 @@ void Dx12ReplayConsumer::Process_ID3D12CommandQueue_GetTimestampFrequency(
             pFrequency);
         if(!pFrequency->IsNull())
         {
-            pFrequency->AllocateOutputData(1);
+            pFrequency->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12CommandQueue*>(replay_object->object)->GetTimestampFrequency(pFrequency->GetOutputPointer());
         CheckReplayResult("ID3D12CommandQueue_GetTimestampFrequency", return_value, replay_result);
@@ -4282,6 +4303,7 @@ void Dx12ReplayConsumer::Process_ID3D12CommandQueue_GetClockCalibration(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12CommandQueue_GetClockCalibration>::Dispatch(
             this,
             call_info,
@@ -4290,11 +4312,11 @@ void Dx12ReplayConsumer::Process_ID3D12CommandQueue_GetClockCalibration(
             pCpuTimestamp);
         if(!pGpuTimestamp->IsNull())
         {
-            pGpuTimestamp->AllocateOutputData(1);
+            pGpuTimestamp->AllocateOutputData(1, arena);
         }
         if(!pCpuTimestamp->IsNull())
         {
-            pCpuTimestamp->AllocateOutputData(1);
+            pCpuTimestamp->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12CommandQueue*>(replay_object->object)->GetClockCalibration(pGpuTimestamp->GetOutputPointer(),
                                                                                                                pCpuTimestamp->GetOutputPointer());
@@ -4469,6 +4491,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateCommandQueue(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreateCommandQueue>::Dispatch(
             this,
             call_info,
@@ -4479,8 +4502,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateCommandQueue(
         DxObjectInfo object_info_ppCommandQueue{};
         if(!ppCommandQueue->IsNull())
         {
-            ppCommandQueue->SetHandleLength(1);
-            ppCommandQueue->SetConsumerData(0, &object_info_ppCommandQueue);
+            ppCommandQueue->SetHandleLength(1, arena);
+            ppCommandQueue->SetConsumerData(0, &object_info_ppCommandQueue, arena);
         }
         auto replay_result = OverrideCreateCommandQueue(replay_object,
                                                         return_value,
@@ -4515,6 +4538,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateCommandAllocator(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreateCommandAllocator>::Dispatch(
             this,
             call_info,
@@ -4522,7 +4546,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateCommandAllocator(
             type,
             riid,
             ppCommandAllocator);
-        if(!ppCommandAllocator->IsNull()) ppCommandAllocator->SetHandleLength(1);
+        if(!ppCommandAllocator->IsNull()) ppCommandAllocator->SetHandleLength(1, arena);
         auto out_p_ppCommandAllocator    = ppCommandAllocator->GetPointer();
         auto out_hp_ppCommandAllocator   = ppCommandAllocator->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12Device*>(replay_object->object)->CreateCommandAllocator(type,
@@ -4556,6 +4580,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateGraphicsPipelineState(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreateGraphicsPipelineState>::Dispatch(
             this,
             call_info,
@@ -4567,8 +4592,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateGraphicsPipelineState(
         DxObjectInfo object_info_ppPipelineState{};
         if(!ppPipelineState->IsNull())
         {
-            ppPipelineState->SetHandleLength(1);
-            ppPipelineState->SetConsumerData(0, &object_info_ppPipelineState);
+            ppPipelineState->SetHandleLength(1, arena);
+            ppPipelineState->SetConsumerData(0, &object_info_ppPipelineState, arena);
         }
         auto replay_result = OverrideCreateGraphicsPipelineState(replay_object,
                                                                  return_value,
@@ -4603,6 +4628,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateComputePipelineState(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreateComputePipelineState>::Dispatch(
             this,
             call_info,
@@ -4614,8 +4640,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateComputePipelineState(
         DxObjectInfo object_info_ppPipelineState{};
         if(!ppPipelineState->IsNull())
         {
-            ppPipelineState->SetHandleLength(1);
-            ppPipelineState->SetConsumerData(0, &object_info_ppPipelineState);
+            ppPipelineState->SetHandleLength(1, arena);
+            ppPipelineState->SetConsumerData(0, &object_info_ppPipelineState, arena);
         }
         auto replay_result = OverrideCreateComputePipelineState(replay_object,
                                                                 return_value,
@@ -4653,6 +4679,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateCommandList(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreateCommandList>::Dispatch(
             this,
             call_info,
@@ -4668,8 +4695,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateCommandList(
         DxObjectInfo object_info_ppCommandList{};
         if(!ppCommandList->IsNull())
         {
-            ppCommandList->SetHandleLength(1);
-            ppCommandList->SetConsumerData(0, &object_info_ppCommandList);
+            ppCommandList->SetHandleLength(1, arena);
+            ppCommandList->SetConsumerData(0, &object_info_ppCommandList, arena);
         }
         auto replay_result = OverrideCreateCommandList(replay_object,
                                                        return_value,
@@ -4710,6 +4737,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateDescriptorHeap(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreateDescriptorHeap>::Dispatch(
             this,
             call_info,
@@ -4720,8 +4748,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateDescriptorHeap(
         DxObjectInfo object_info_ppvHeap{};
         if(!ppvHeap->IsNull())
         {
-            ppvHeap->SetHandleLength(1);
-            ppvHeap->SetConsumerData(0, &object_info_ppvHeap);
+            ppvHeap->SetHandleLength(1, arena);
+            ppvHeap->SetConsumerData(0, &object_info_ppvHeap, arena);
         }
         auto replay_result = OverrideCreateDescriptorHeap(replay_object,
                                                           return_value,
@@ -4785,6 +4813,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateRootSignature(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreateRootSignature>::Dispatch(
             this,
             call_info,
@@ -4797,8 +4826,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateRootSignature(
         DxObjectInfo object_info_ppvRootSignature{};
         if(!ppvRootSignature->IsNull())
         {
-            ppvRootSignature->SetHandleLength(1);
-            ppvRootSignature->SetConsumerData(0, &object_info_ppvRootSignature);
+            ppvRootSignature->SetHandleLength(1, arena);
+            ppvRootSignature->SetConsumerData(0, &object_info_ppvRootSignature, arena);
         }
         auto replay_result = OverrideCreateRootSignature(replay_object,
                                                          return_value,
@@ -5176,6 +5205,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateCommittedResource(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreateCommittedResource>::Dispatch(
             this,
             call_info,
@@ -5190,8 +5220,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateCommittedResource(
         DxObjectInfo object_info_ppvResource{};
         if(!ppvResource->IsNull())
         {
-            ppvResource->SetHandleLength(1);
-            ppvResource->SetConsumerData(0, &object_info_ppvResource);
+            ppvResource->SetHandleLength(1, arena);
+            ppvResource->SetConsumerData(0, &object_info_ppvResource, arena);
         }
         auto replay_result = OverrideCreateCommittedResource(replay_object,
                                                              return_value,
@@ -5235,6 +5265,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateHeap(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreateHeap>::Dispatch(
             this,
             call_info,
@@ -5245,8 +5276,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateHeap(
         DxObjectInfo object_info_ppvHeap{};
         if(!ppvHeap->IsNull())
         {
-            ppvHeap->SetHandleLength(1);
-            ppvHeap->SetConsumerData(0, &object_info_ppvHeap);
+            ppvHeap->SetHandleLength(1, arena);
+            ppvHeap->SetConsumerData(0, &object_info_ppvHeap, arena);
         }
         auto replay_result = OverrideCreateHeap(replay_object,
                                                 return_value,
@@ -5285,6 +5316,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreatePlacedResource(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreatePlacedResource>::Dispatch(
             this,
             call_info,
@@ -5300,8 +5332,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreatePlacedResource(
         DxObjectInfo object_info_ppvResource{};
         if(!ppvResource->IsNull())
         {
-            ppvResource->SetHandleLength(1);
-            ppvResource->SetConsumerData(0, &object_info_ppvResource);
+            ppvResource->SetHandleLength(1, arena);
+            ppvResource->SetConsumerData(0, &object_info_ppvResource, arena);
         }
         auto replay_result = OverrideCreatePlacedResource(replay_object,
                                                           return_value,
@@ -5347,6 +5379,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateReservedResource(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreateReservedResource>::Dispatch(
             this,
             call_info,
@@ -5359,8 +5392,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateReservedResource(
         DxObjectInfo object_info_ppvResource{};
         if(!ppvResource->IsNull())
         {
-            ppvResource->SetHandleLength(1);
-            ppvResource->SetConsumerData(0, &object_info_ppvResource);
+            ppvResource->SetHandleLength(1, arena);
+            ppvResource->SetConsumerData(0, &object_info_ppvResource, arena);
         }
         auto replay_result = OverrideCreateReservedResource(replay_object,
                                                             return_value,
@@ -5402,6 +5435,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateSharedHandle(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreateSharedHandle>::Dispatch(
             this,
             call_info,
@@ -5414,7 +5448,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateSharedHandle(
         auto in_pObject = MapObject<ID3D12DeviceChild>(pObject);
         if(!pHandle->IsNull())
         {
-            pHandle->AllocateOutputData(1);
+            pHandle->AllocateOutputData(1, arena);
         }
         auto out_p_pHandle    = pHandle->GetPointer();
         auto out_op_pHandle   = reinterpret_cast<HANDLE*>(pHandle->GetOutputPointer());
@@ -5450,6 +5484,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_OpenSharedHandle(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_OpenSharedHandle>::Dispatch(
             this,
             call_info,
@@ -5460,8 +5495,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device_OpenSharedHandle(
         DxObjectInfo object_info_ppvObj{};
         if(!ppvObj->IsNull())
         {
-            ppvObj->SetHandleLength(1);
-            ppvObj->SetConsumerData(0, &object_info_ppvObj);
+            ppvObj->SetHandleLength(1, arena);
+            ppvObj->SetConsumerData(0, &object_info_ppvObj, arena);
         }
         auto replay_result = OverrideOpenSharedHandle(replay_object,
                                                       return_value,
@@ -5496,6 +5531,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_OpenSharedHandleByName(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_OpenSharedHandleByName>::Dispatch(
             this,
             call_info,
@@ -5505,7 +5541,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_OpenSharedHandleByName(
             pNTHandle);
         if(!pNTHandle->IsNull())
         {
-            pNTHandle->AllocateOutputData(1);
+            pNTHandle->AllocateOutputData(1, arena);
         }
         auto out_p_pNTHandle    = pNTHandle->GetPointer();
         auto out_op_pNTHandle   = reinterpret_cast<HANDLE*>(pNTHandle->GetOutputPointer());
@@ -5600,6 +5636,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateFence(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreateFence>::Dispatch(
             this,
             call_info,
@@ -5611,8 +5648,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateFence(
         DxObjectInfo object_info_ppFence{};
         if(!ppFence->IsNull())
         {
-            ppFence->SetHandleLength(1);
-            ppFence->SetConsumerData(0, &object_info_ppFence);
+            ppFence->SetHandleLength(1, arena);
+            ppFence->SetConsumerData(0, &object_info_ppFence, arena);
         }
         auto replay_result = OverrideCreateFence(replay_object,
                                                  return_value,
@@ -5676,6 +5713,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_GetCopyableFootprints(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_GetCopyableFootprints>::Dispatch(
             this,
             call_info,
@@ -5690,19 +5728,19 @@ void Dx12ReplayConsumer::Process_ID3D12Device_GetCopyableFootprints(
             pTotalBytes);
         if(!pLayouts->IsNull())
         {
-            pLayouts->AllocateOutputData(NumSubresources);
+            pLayouts->AllocateOutputData(NumSubresources, arena);
         }
         if(!pNumRows->IsNull())
         {
-            pNumRows->AllocateOutputData(NumSubresources);
+            pNumRows->AllocateOutputData(NumSubresources, arena);
         }
         if(!pRowSizeInBytes->IsNull())
         {
-            pRowSizeInBytes->AllocateOutputData(NumSubresources);
+            pRowSizeInBytes->AllocateOutputData(NumSubresources, arena);
         }
         if(!pTotalBytes->IsNull())
         {
-            pTotalBytes->AllocateOutputData(1);
+            pTotalBytes->AllocateOutputData(1, arena);
         }
         reinterpret_cast<ID3D12Device*>(replay_object->object)->GetCopyableFootprints(pResourceDesc->GetPointer(),
                                                                                       FirstSubresource,
@@ -5738,6 +5776,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateQueryHeap(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreateQueryHeap>::Dispatch(
             this,
             call_info,
@@ -5745,7 +5784,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateQueryHeap(
             pDesc,
             riid,
             ppvHeap);
-        if(!ppvHeap->IsNull()) ppvHeap->SetHandleLength(1);
+        if(!ppvHeap->IsNull()) ppvHeap->SetHandleLength(1, arena);
         auto out_p_ppvHeap    = ppvHeap->GetPointer();
         auto out_hp_ppvHeap   = ppvHeap->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12Device*>(replay_object->object)->CreateQueryHeap(pDesc->GetPointer(),
@@ -5806,6 +5845,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateCommandSignature(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_CreateCommandSignature>::Dispatch(
             this,
             call_info,
@@ -5818,8 +5858,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device_CreateCommandSignature(
         DxObjectInfo object_info_ppvCommandSignature{};
         if(!ppvCommandSignature->IsNull())
         {
-            ppvCommandSignature->SetHandleLength(1);
-            ppvCommandSignature->SetConsumerData(0, &object_info_ppvCommandSignature);
+            ppvCommandSignature->SetHandleLength(1, arena);
+            ppvCommandSignature->SetConsumerData(0, &object_info_ppvCommandSignature, arena);
         }
         auto replay_result = OverrideCreateCommandSignature(replay_object,
                                                             return_value,
@@ -5859,6 +5899,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device_GetResourceTiling(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device_GetResourceTiling>::Dispatch(
             this,
             call_info,
@@ -5873,23 +5914,23 @@ void Dx12ReplayConsumer::Process_ID3D12Device_GetResourceTiling(
         auto in_pTiledResource = MapObject<ID3D12Resource>(pTiledResource);
         if(!pNumTilesForEntireResource->IsNull())
         {
-            pNumTilesForEntireResource->AllocateOutputData(1);
+            pNumTilesForEntireResource->AllocateOutputData(1, arena);
         }
         if(!pPackedMipDesc->IsNull())
         {
-            pPackedMipDesc->AllocateOutputData(1);
+            pPackedMipDesc->AllocateOutputData(1, arena);
         }
         if(!pStandardTileShapeForNonPackedMips->IsNull())
         {
-            pStandardTileShapeForNonPackedMips->AllocateOutputData(1);
+            pStandardTileShapeForNonPackedMips->AllocateOutputData(1, arena);
         }
         if(!pNumSubresourceTilings->IsNull())
         {
-            pNumSubresourceTilings->AllocateOutputData(1);
+            pNumSubresourceTilings->AllocateOutputData(1, arena);
         }
         if(!pSubresourceTilingsForNonPackedMips->IsNull())
         {
-            pSubresourceTilingsForNonPackedMips->AllocateOutputData(!pNumSubresourceTilings->IsNull() ? *pNumSubresourceTilings->GetPointer() : 0);
+            pSubresourceTilingsForNonPackedMips->AllocateOutputData(!pNumSubresourceTilings->IsNull() ? *pNumSubresourceTilings->GetPointer() : 0, arena);
         }
         reinterpret_cast<ID3D12Device*>(replay_object->object)->GetResourceTiling(in_pTiledResource,
                                                                                   pNumTilesForEntireResource->GetOutputPointer(),
@@ -5977,6 +6018,7 @@ void Dx12ReplayConsumer::Process_ID3D12PipelineLibrary_LoadGraphicsPipeline(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12PipelineLibrary_LoadGraphicsPipeline>::Dispatch(
             this,
             call_info,
@@ -5989,8 +6031,8 @@ void Dx12ReplayConsumer::Process_ID3D12PipelineLibrary_LoadGraphicsPipeline(
         DxObjectInfo object_info_ppPipelineState{};
         if(!ppPipelineState->IsNull())
         {
-            ppPipelineState->SetHandleLength(1);
-            ppPipelineState->SetConsumerData(0, &object_info_ppPipelineState);
+            ppPipelineState->SetHandleLength(1, arena);
+            ppPipelineState->SetConsumerData(0, &object_info_ppPipelineState, arena);
         }
         auto replay_result = OverrideLoadGraphicsPipeline(replay_object,
                                                           return_value,
@@ -6028,6 +6070,7 @@ void Dx12ReplayConsumer::Process_ID3D12PipelineLibrary_LoadComputePipeline(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12PipelineLibrary_LoadComputePipeline>::Dispatch(
             this,
             call_info,
@@ -6040,8 +6083,8 @@ void Dx12ReplayConsumer::Process_ID3D12PipelineLibrary_LoadComputePipeline(
         DxObjectInfo object_info_ppPipelineState{};
         if(!ppPipelineState->IsNull())
         {
-            ppPipelineState->SetHandleLength(1);
-            ppPipelineState->SetConsumerData(0, &object_info_ppPipelineState);
+            ppPipelineState->SetHandleLength(1, arena);
+            ppPipelineState->SetConsumerData(0, &object_info_ppPipelineState, arena);
         }
         auto replay_result = OverrideLoadComputePipeline(replay_object,
                                                          return_value,
@@ -6099,6 +6142,7 @@ void Dx12ReplayConsumer::Process_ID3D12PipelineLibrary_Serialize(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12PipelineLibrary_Serialize>::Dispatch(
             this,
             call_info,
@@ -6107,7 +6151,7 @@ void Dx12ReplayConsumer::Process_ID3D12PipelineLibrary_Serialize(
             DataSizeInBytes);
         if(!pData->IsNull())
         {
-            pData->AllocateOutputData(DataSizeInBytes);
+            pData->AllocateOutputData(DataSizeInBytes, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12PipelineLibrary*>(replay_object->object)->Serialize(pData->GetOutputPointer(),
                                                                                                         DataSizeInBytes);
@@ -6135,6 +6179,7 @@ void Dx12ReplayConsumer::Process_ID3D12PipelineLibrary1_LoadPipeline(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12PipelineLibrary1_LoadPipeline>::Dispatch(
             this,
             call_info,
@@ -6147,8 +6192,8 @@ void Dx12ReplayConsumer::Process_ID3D12PipelineLibrary1_LoadPipeline(
         DxObjectInfo object_info_ppPipelineState{};
         if(!ppPipelineState->IsNull())
         {
-            ppPipelineState->SetHandleLength(1);
-            ppPipelineState->SetConsumerData(0, &object_info_ppPipelineState);
+            ppPipelineState->SetHandleLength(1, arena);
+            ppPipelineState->SetConsumerData(0, &object_info_ppPipelineState, arena);
         }
         auto replay_result = OverrideLoadPipeline(replay_object,
                                                   return_value,
@@ -6186,6 +6231,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device1_CreatePipelineLibrary(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device1_CreatePipelineLibrary>::Dispatch(
             this,
             call_info,
@@ -6197,8 +6243,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device1_CreatePipelineLibrary(
         DxObjectInfo object_info_ppPipelineLibrary{};
         if(!ppPipelineLibrary->IsNull())
         {
-            ppPipelineLibrary->SetHandleLength(1);
-            ppPipelineLibrary->SetConsumerData(0, &object_info_ppPipelineLibrary);
+            ppPipelineLibrary->SetHandleLength(1, arena);
+            ppPipelineLibrary->SetConsumerData(0, &object_info_ppPipelineLibrary, arena);
         }
         auto replay_result = OverrideCreatePipelineLibrary(replay_object,
                                                            return_value,
@@ -6314,6 +6360,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device2_CreatePipelineState(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device2_CreatePipelineState>::Dispatch(
             this,
             call_info,
@@ -6325,8 +6372,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device2_CreatePipelineState(
         DxObjectInfo object_info_ppPipelineState{};
         if(!ppPipelineState->IsNull())
         {
-            ppPipelineState->SetHandleLength(1);
-            ppPipelineState->SetConsumerData(0, &object_info_ppPipelineState);
+            ppPipelineState->SetHandleLength(1, arena);
+            ppPipelineState->SetConsumerData(0, &object_info_ppPipelineState, arena);
         }
         auto replay_result = OverrideCreatePipelineState(replay_object,
                                                          return_value,
@@ -6361,6 +6408,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device3_OpenExistingHeapFromAddress(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device3_OpenExistingHeapFromAddress>::Dispatch(
             this,
             call_info,
@@ -6371,8 +6419,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device3_OpenExistingHeapFromAddress(
         DxObjectInfo object_info_ppvHeap{};
         if(!ppvHeap->IsNull())
         {
-            ppvHeap->SetHandleLength(1);
-            ppvHeap->SetConsumerData(0, &object_info_ppvHeap);
+            ppvHeap->SetHandleLength(1, arena);
+            ppvHeap->SetConsumerData(0, &object_info_ppvHeap, arena);
         }
         auto replay_result = OverrideOpenExistingHeapFromAddress(replay_object,
                                                                  return_value,
@@ -6407,6 +6455,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device3_OpenExistingHeapFromFileMapping(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device3_OpenExistingHeapFromFileMapping>::Dispatch(
             this,
             call_info,
@@ -6417,8 +6466,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device3_OpenExistingHeapFromFileMapping(
         DxObjectInfo object_info_ppvHeap{};
         if(!ppvHeap->IsNull())
         {
-            ppvHeap->SetHandleLength(1);
-            ppvHeap->SetConsumerData(0, &object_info_ppvHeap);
+            ppvHeap->SetHandleLength(1, arena);
+            ppvHeap->SetConsumerData(0, &object_info_ppvHeap, arena);
         }
         auto replay_result = OverrideOpenExistingHeapFromFileMapping(replay_object,
                                                                      return_value,
@@ -6498,13 +6547,14 @@ void Dx12ReplayConsumer::Process_ID3D12ProtectedSession_GetStatusFence(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12ProtectedSession_GetStatusFence>::Dispatch(
             this,
             call_info,
             replay_object,
             riid,
             ppFence);
-        if(!ppFence->IsNull()) ppFence->SetHandleLength(1);
+        if(!ppFence->IsNull()) ppFence->SetHandleLength(1, arena);
         auto out_p_ppFence    = ppFence->GetPointer();
         auto out_hp_ppFence   = ppFence->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12ProtectedSession*>(replay_object->object)->GetStatusFence(*riid.decoded_value,
@@ -6582,6 +6632,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device4_CreateCommandList1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device4_CreateCommandList1>::Dispatch(
             this,
             call_info,
@@ -6594,8 +6645,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device4_CreateCommandList1(
         DxObjectInfo object_info_ppCommandList{};
         if(!ppCommandList->IsNull())
         {
-            ppCommandList->SetHandleLength(1);
-            ppCommandList->SetConsumerData(0, &object_info_ppCommandList);
+            ppCommandList->SetHandleLength(1, arena);
+            ppCommandList->SetConsumerData(0, &object_info_ppCommandList, arena);
         }
         auto replay_result = OverrideCreateCommandList1(replay_object,
                                                         return_value,
@@ -6634,6 +6685,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device4_CreateProtectedResourceSession(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device4_CreateProtectedResourceSession>::Dispatch(
             this,
             call_info,
@@ -6641,7 +6693,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device4_CreateProtectedResourceSession(
             pDesc,
             riid,
             ppSession);
-        if(!ppSession->IsNull()) ppSession->SetHandleLength(1);
+        if(!ppSession->IsNull()) ppSession->SetHandleLength(1, arena);
         auto out_p_ppSession    = ppSession->GetPointer();
         auto out_hp_ppSession   = ppSession->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12Device4*>(replay_object->object)->CreateProtectedResourceSession(pDesc->GetPointer(),
@@ -6680,6 +6732,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device4_CreateCommittedResource1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device4_CreateCommittedResource1>::Dispatch(
             this,
             call_info,
@@ -6696,8 +6749,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device4_CreateCommittedResource1(
         DxObjectInfo object_info_ppvResource{};
         if(!ppvResource->IsNull())
         {
-            ppvResource->SetHandleLength(1);
-            ppvResource->SetConsumerData(0, &object_info_ppvResource);
+            ppvResource->SetHandleLength(1, arena);
+            ppvResource->SetConsumerData(0, &object_info_ppvResource, arena);
         }
         auto replay_result = OverrideCreateCommittedResource1(replay_object,
                                                               return_value,
@@ -6744,6 +6797,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device4_CreateHeap1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device4_CreateHeap1>::Dispatch(
             this,
             call_info,
@@ -6756,8 +6810,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device4_CreateHeap1(
         DxObjectInfo object_info_ppvHeap{};
         if(!ppvHeap->IsNull())
         {
-            ppvHeap->SetHandleLength(1);
-            ppvHeap->SetConsumerData(0, &object_info_ppvHeap);
+            ppvHeap->SetHandleLength(1, arena);
+            ppvHeap->SetConsumerData(0, &object_info_ppvHeap, arena);
         }
         auto replay_result = OverrideCreateHeap1(replay_object,
                                                  return_value,
@@ -6797,6 +6851,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device4_CreateReservedResource1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device4_CreateReservedResource1>::Dispatch(
             this,
             call_info,
@@ -6811,8 +6866,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device4_CreateReservedResource1(
         DxObjectInfo object_info_ppvResource{};
         if(!ppvResource->IsNull())
         {
-            ppvResource->SetHandleLength(1);
-            ppvResource->SetConsumerData(0, &object_info_ppvResource);
+            ppvResource->SetHandleLength(1, arena);
+            ppvResource->SetConsumerData(0, &object_info_ppvResource, arena);
         }
         auto replay_result = OverrideCreateReservedResource1(replay_object,
                                                              return_value,
@@ -6855,6 +6910,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device4_GetResourceAllocationInfo1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device4_GetResourceAllocationInfo1>::Dispatch(
             this,
             call_info,
@@ -6865,7 +6921,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device4_GetResourceAllocationInfo1(
             pResourceAllocationInfo1);
         if(!pResourceAllocationInfo1->IsNull())
         {
-            pResourceAllocationInfo1->AllocateOutputData(numResourceDescs);
+            pResourceAllocationInfo1->AllocateOutputData(numResourceDescs, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12Device4*>(replay_object->object)->GetResourceAllocationInfo1(visibleMask,
                                                                                                                  numResourceDescs,
@@ -6938,13 +6994,14 @@ void Dx12ReplayConsumer::Process_ID3D12SwapChainAssistant_GetSwapChainObject(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12SwapChainAssistant_GetSwapChainObject>::Dispatch(
             this,
             call_info,
             replay_object,
             riid,
             ppv);
-        if(!ppv->IsNull()) ppv->SetHandleLength(1);
+        if(!ppv->IsNull()) ppv->SetHandleLength(1, arena);
         auto out_p_ppv    = ppv->GetPointer();
         auto out_hp_ppv   = ppv->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12SwapChainAssistant*>(replay_object->object)->GetSwapChainObject(*riid.decoded_value,
@@ -6977,6 +7034,7 @@ void Dx12ReplayConsumer::Process_ID3D12SwapChainAssistant_GetCurrentResourceAndC
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12SwapChainAssistant_GetCurrentResourceAndCommandQueue>::Dispatch(
             this,
             call_info,
@@ -6985,10 +7043,10 @@ void Dx12ReplayConsumer::Process_ID3D12SwapChainAssistant_GetCurrentResourceAndC
             ppvResource,
             riidQueue,
             ppvQueue);
-        if(!ppvResource->IsNull()) ppvResource->SetHandleLength(1);
+        if(!ppvResource->IsNull()) ppvResource->SetHandleLength(1, arena);
         auto out_p_ppvResource    = ppvResource->GetPointer();
         auto out_hp_ppvResource   = ppvResource->GetHandlePointer();
-        if(!ppvQueue->IsNull()) ppvQueue->SetHandleLength(1);
+        if(!ppvQueue->IsNull()) ppvQueue->SetHandleLength(1, arena);
         auto out_p_ppvQueue    = ppvQueue->GetPointer();
         auto out_hp_ppvQueue   = ppvQueue->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12SwapChainAssistant*>(replay_object->object)->GetCurrentResourceAndCommandQueue(*riidResource.decoded_value,
@@ -7196,6 +7254,7 @@ void Dx12ReplayConsumer::Process_ID3D12StateObjectProperties2_GetGlobalRootSigna
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12StateObjectProperties2_GetGlobalRootSignatureForProgram>::Dispatch(
             this,
             call_info,
@@ -7203,7 +7262,7 @@ void Dx12ReplayConsumer::Process_ID3D12StateObjectProperties2_GetGlobalRootSigna
             pProgramName,
             riid,
             ppvRootSignature);
-        if(!ppvRootSignature->IsNull()) ppvRootSignature->SetHandleLength(1);
+        if(!ppvRootSignature->IsNull()) ppvRootSignature->SetHandleLength(1, arena);
         auto out_p_ppvRootSignature    = ppvRootSignature->GetPointer();
         auto out_hp_ppvRootSignature   = ppvRootSignature->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12StateObjectProperties2*>(replay_object->object)->GetGlobalRootSignatureForProgram(pProgramName->GetPointer(),
@@ -7237,6 +7296,7 @@ void Dx12ReplayConsumer::Process_ID3D12StateObjectProperties2_GetGlobalRootSigna
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12StateObjectProperties2_GetGlobalRootSignatureForShader>::Dispatch(
             this,
             call_info,
@@ -7244,7 +7304,7 @@ void Dx12ReplayConsumer::Process_ID3D12StateObjectProperties2_GetGlobalRootSigna
             pExportName,
             riid,
             ppvRootSignature);
-        if(!ppvRootSignature->IsNull()) ppvRootSignature->SetHandleLength(1);
+        if(!ppvRootSignature->IsNull()) ppvRootSignature->SetHandleLength(1, arena);
         auto out_p_ppvRootSignature    = ppvRootSignature->GetPointer();
         auto out_hp_ppvRootSignature   = ppvRootSignature->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12StateObjectProperties2*>(replay_object->object)->GetGlobalRootSignatureForShader(pExportName->GetPointer(),
@@ -7572,6 +7632,7 @@ void Dx12ReplayConsumer::Process_ID3D12WorkGraphProperties_GetWorkGraphMemoryReq
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12WorkGraphProperties_GetWorkGraphMemoryRequirements>::Dispatch(
             this,
             call_info,
@@ -7580,7 +7641,7 @@ void Dx12ReplayConsumer::Process_ID3D12WorkGraphProperties_GetWorkGraphMemoryReq
             pWorkGraphMemoryRequirements);
         if(!pWorkGraphMemoryRequirements->IsNull())
         {
-            pWorkGraphMemoryRequirements->AllocateOutputData(1);
+            pWorkGraphMemoryRequirements->AllocateOutputData(1, arena);
         }
         reinterpret_cast<ID3D12WorkGraphProperties*>(replay_object->object)->GetWorkGraphMemoryRequirements(WorkGraphIndex,
                                                                                                             pWorkGraphMemoryRequirements->GetOutputPointer());
@@ -7633,6 +7694,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device5_CreateLifetimeTracker(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device5_CreateLifetimeTracker>::Dispatch(
             this,
             call_info,
@@ -7641,7 +7703,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device5_CreateLifetimeTracker(
             riid,
             ppvTracker);
         auto in_pOwner = MapObject<ID3D12LifetimeOwner>(pOwner);
-        if(!ppvTracker->IsNull()) ppvTracker->SetHandleLength(1);
+        if(!ppvTracker->IsNull()) ppvTracker->SetHandleLength(1, arena);
         auto out_p_ppvTracker    = ppvTracker->GetPointer();
         auto out_hp_ppvTracker   = ppvTracker->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12Device5*>(replay_object->object)->CreateLifetimeTracker(in_pOwner,
@@ -7693,6 +7755,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device5_EnumerateMetaCommands(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device5_EnumerateMetaCommands>::Dispatch(
             this,
             call_info,
@@ -7701,11 +7764,11 @@ void Dx12ReplayConsumer::Process_ID3D12Device5_EnumerateMetaCommands(
             pDescs);
         if(!pNumMetaCommands->IsNull())
         {
-            pNumMetaCommands->AllocateOutputData(1, GetOutputArrayCount("ID3D12Device5::EnumerateMetaCommands", return_value, object_id, VariableLengthArrayIndices::kD3D12Device5ArrayEnumerateMetaCommands, pNumMetaCommands, pDescs));
+            pNumMetaCommands->AllocateOutputData(1, GetOutputArrayCount("ID3D12Device5::EnumerateMetaCommands", return_value, object_id, VariableLengthArrayIndices::kD3D12Device5ArrayEnumerateMetaCommands, pNumMetaCommands, pDescs), arena);
         }
         if(!pDescs->IsNull() && !pNumMetaCommands->IsNull())
         {
-            pDescs->AllocateOutputData(*pNumMetaCommands->GetOutputPointer());
+            pDescs->AllocateOutputData(*pNumMetaCommands->GetOutputPointer(), arena);
         }
         auto replay_result = reinterpret_cast<ID3D12Device5*>(replay_object->object)->EnumerateMetaCommands(pNumMetaCommands->GetOutputPointer(),
                                                                                                             pDescs->GetOutputPointer());
@@ -7735,6 +7798,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device5_EnumerateMetaCommandParameters(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device5_EnumerateMetaCommandParameters>::Dispatch(
             this,
             call_info,
@@ -7746,15 +7810,15 @@ void Dx12ReplayConsumer::Process_ID3D12Device5_EnumerateMetaCommandParameters(
             pParameterDescs);
         if(!pTotalStructureSizeInBytes->IsNull())
         {
-            pTotalStructureSizeInBytes->AllocateOutputData(1);
+            pTotalStructureSizeInBytes->AllocateOutputData(1, arena);
         }
         if(!pParameterCount->IsNull())
         {
-            pParameterCount->AllocateOutputData(1, GetOutputArrayCount("ID3D12Device5::EnumerateMetaCommandParameters", return_value, object_id, VariableLengthArrayIndices::kD3D12Device5ArrayEnumerateMetaCommandParameters, pParameterCount, pParameterDescs));
+            pParameterCount->AllocateOutputData(1, GetOutputArrayCount("ID3D12Device5::EnumerateMetaCommandParameters", return_value, object_id, VariableLengthArrayIndices::kD3D12Device5ArrayEnumerateMetaCommandParameters, pParameterCount, pParameterDescs), arena);
         }
         if(!pParameterDescs->IsNull() && !pParameterCount->IsNull())
         {
-            pParameterDescs->AllocateOutputData(*pParameterCount->GetOutputPointer());
+            pParameterDescs->AllocateOutputData(*pParameterCount->GetOutputPointer(), arena);
         }
         auto replay_result = reinterpret_cast<ID3D12Device5*>(replay_object->object)->EnumerateMetaCommandParameters(*CommandId.decoded_value,
                                                                                                                      Stage,
@@ -7791,6 +7855,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device5_CreateMetaCommand(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device5_CreateMetaCommand>::Dispatch(
             this,
             call_info,
@@ -7804,8 +7869,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device5_CreateMetaCommand(
         DxObjectInfo object_info_ppMetaCommand{};
         if(!ppMetaCommand->IsNull())
         {
-            ppMetaCommand->SetHandleLength(1);
-            ppMetaCommand->SetConsumerData(0, &object_info_ppMetaCommand);
+            ppMetaCommand->SetHandleLength(1, arena);
+            ppMetaCommand->SetConsumerData(0, &object_info_ppMetaCommand, arena);
         }
         auto replay_result = OverrideCreateMetaCommand(replay_object,
                                                        return_value,
@@ -7846,6 +7911,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device5_CreateStateObject(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device5_CreateStateObject>::Dispatch(
             this,
             call_info,
@@ -7857,8 +7923,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device5_CreateStateObject(
         DxObjectInfo object_info_ppStateObject{};
         if(!ppStateObject->IsNull())
         {
-            ppStateObject->SetHandleLength(1);
-            ppStateObject->SetConsumerData(0, &object_info_ppStateObject);
+            ppStateObject->SetHandleLength(1, arena);
+            ppStateObject->SetConsumerData(0, &object_info_ppStateObject, arena);
         }
         auto replay_result = OverrideCreateStateObject(replay_object,
                                                        return_value,
@@ -7891,6 +7957,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device5_GetRaytracingAccelerationStructur
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device5_GetRaytracingAccelerationStructurePrebuildInfo>::Dispatch(
             this,
             call_info,
@@ -7900,7 +7967,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device5_GetRaytracingAccelerationStructur
         MapStructObjects(pDesc->GetMetaStructPointer(), GetObjectInfoTable(), GetGpuVaTable());
         if(!pInfo->IsNull())
         {
-            pInfo->AllocateOutputData(1);
+            pInfo->AllocateOutputData(1, arena);
         }
         OverrideGetRaytracingAccelerationStructurePrebuildInfo(replay_object,
                                                                pDesc,
@@ -8065,6 +8132,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceRemovedExtendedData_GetAutoBreadcru
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DeviceRemovedExtendedData_GetAutoBreadcrumbsOutput>::Dispatch(
             this,
             call_info,
@@ -8072,7 +8140,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceRemovedExtendedData_GetAutoBreadcru
             pOutput);
         if(!pOutput->IsNull())
         {
-            pOutput->AllocateOutputData(1);
+            pOutput->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12DeviceRemovedExtendedData*>(replay_object->object)->GetAutoBreadcrumbsOutput(pOutput->GetOutputPointer());
         if (SUCCEEDED(replay_result))
@@ -8126,6 +8194,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceRemovedExtendedData1_GetAutoBreadcr
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DeviceRemovedExtendedData1_GetAutoBreadcrumbsOutput1>::Dispatch(
             this,
             call_info,
@@ -8133,7 +8202,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceRemovedExtendedData1_GetAutoBreadcr
             pOutput);
         if(!pOutput->IsNull())
         {
-            pOutput->AllocateOutputData(1);
+            pOutput->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12DeviceRemovedExtendedData1*>(replay_object->object)->GetAutoBreadcrumbsOutput1(pOutput->GetOutputPointer());
         if (SUCCEEDED(replay_result))
@@ -8247,6 +8316,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device6_SetBackgroundProcessingMode(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device6_SetBackgroundProcessingMode>::Dispatch(
             this,
             call_info,
@@ -8258,7 +8328,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device6_SetBackgroundProcessingMode(
         auto in_hEventToSignalUponCompletion = static_cast<HANDLE>(PreProcessExternalObject(hEventToSignalUponCompletion, format::ApiCallId::ApiCall_ID3D12Device6_SetBackgroundProcessingMode, "ID3D12Device6_SetBackgroundProcessingMode"));
         if(!pbFurtherMeasurementsDesired->IsNull())
         {
-            pbFurtherMeasurementsDesired->AllocateOutputData(1);
+            pbFurtherMeasurementsDesired->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12Device6*>(replay_object->object)->SetBackgroundProcessingMode(Mode,
                                                                                                                   MeasurementsAction,
@@ -8312,6 +8382,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device7_AddToStateObject(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device7_AddToStateObject>::Dispatch(
             this,
             call_info,
@@ -8325,8 +8396,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device7_AddToStateObject(
         DxObjectInfo object_info_ppNewStateObject{};
         if(!ppNewStateObject->IsNull())
         {
-            ppNewStateObject->SetHandleLength(1);
-            ppNewStateObject->SetConsumerData(0, &object_info_ppNewStateObject);
+            ppNewStateObject->SetHandleLength(1, arena);
+            ppNewStateObject->SetConsumerData(0, &object_info_ppNewStateObject, arena);
         }
         auto replay_result = OverrideAddToStateObject(replay_object,
                                                       return_value,
@@ -8363,6 +8434,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device7_CreateProtectedResourceSession1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device7_CreateProtectedResourceSession1>::Dispatch(
             this,
             call_info,
@@ -8370,7 +8442,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device7_CreateProtectedResourceSession1(
             pDesc,
             riid,
             ppSession);
-        if(!ppSession->IsNull()) ppSession->SetHandleLength(1);
+        if(!ppSession->IsNull()) ppSession->SetHandleLength(1, arena);
         auto out_p_ppSession    = ppSession->GetPointer();
         auto out_hp_ppSession   = ppSession->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12Device7*>(replay_object->object)->CreateProtectedResourceSession1(pDesc->GetPointer(),
@@ -8405,6 +8477,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device8_GetResourceAllocationInfo2(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device8_GetResourceAllocationInfo2>::Dispatch(
             this,
             call_info,
@@ -8415,7 +8488,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device8_GetResourceAllocationInfo2(
             pResourceAllocationInfo1);
         if(!pResourceAllocationInfo1->IsNull())
         {
-            pResourceAllocationInfo1->AllocateOutputData(numResourceDescs);
+            pResourceAllocationInfo1->AllocateOutputData(numResourceDescs, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12Device8*>(replay_object->object)->GetResourceAllocationInfo2(visibleMask,
                                                                                                                  numResourceDescs,
@@ -8450,6 +8523,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device8_CreateCommittedResource2(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device8_CreateCommittedResource2>::Dispatch(
             this,
             call_info,
@@ -8466,8 +8540,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device8_CreateCommittedResource2(
         DxObjectInfo object_info_ppvResource{};
         if(!ppvResource->IsNull())
         {
-            ppvResource->SetHandleLength(1);
-            ppvResource->SetConsumerData(0, &object_info_ppvResource);
+            ppvResource->SetHandleLength(1, arena);
+            ppvResource->SetConsumerData(0, &object_info_ppvResource, arena);
         }
         auto replay_result = OverrideCreateCommittedResource2(replay_object,
                                                               return_value,
@@ -8517,6 +8591,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device8_CreatePlacedResource1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device8_CreatePlacedResource1>::Dispatch(
             this,
             call_info,
@@ -8532,8 +8607,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device8_CreatePlacedResource1(
         DxObjectInfo object_info_ppvResource{};
         if(!ppvResource->IsNull())
         {
-            ppvResource->SetHandleLength(1);
-            ppvResource->SetConsumerData(0, &object_info_ppvResource);
+            ppvResource->SetHandleLength(1, arena);
+            ppvResource->SetConsumerData(0, &object_info_ppvResource, arena);
         }
         auto replay_result = OverrideCreatePlacedResource1(replay_object,
                                                            return_value,
@@ -8614,6 +8689,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device8_GetCopyableFootprints1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device8_GetCopyableFootprints1>::Dispatch(
             this,
             call_info,
@@ -8628,19 +8704,19 @@ void Dx12ReplayConsumer::Process_ID3D12Device8_GetCopyableFootprints1(
             pTotalBytes);
         if(!pLayouts->IsNull())
         {
-            pLayouts->AllocateOutputData(NumSubresources);
+            pLayouts->AllocateOutputData(NumSubresources, arena);
         }
         if(!pNumRows->IsNull())
         {
-            pNumRows->AllocateOutputData(NumSubresources);
+            pNumRows->AllocateOutputData(NumSubresources, arena);
         }
         if(!pRowSizeInBytes->IsNull())
         {
-            pRowSizeInBytes->AllocateOutputData(NumSubresources);
+            pRowSizeInBytes->AllocateOutputData(NumSubresources, arena);
         }
         if(!pTotalBytes->IsNull())
         {
-            pTotalBytes->AllocateOutputData(1);
+            pTotalBytes->AllocateOutputData(1, arena);
         }
         reinterpret_cast<ID3D12Device8*>(replay_object->object)->GetCopyableFootprints1(pResourceDesc->GetPointer(),
                                                                                         FirstSubresource,
@@ -8675,13 +8751,14 @@ void Dx12ReplayConsumer::Process_ID3D12Resource1_GetProtectedResourceSession(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Resource1_GetProtectedResourceSession>::Dispatch(
             this,
             call_info,
             replay_object,
             riid,
             ppProtectedSession);
-        if(!ppProtectedSession->IsNull()) ppProtectedSession->SetHandleLength(1);
+        if(!ppProtectedSession->IsNull()) ppProtectedSession->SetHandleLength(1, arena);
         auto out_p_ppProtectedSession    = ppProtectedSession->GetPointer();
         auto out_hp_ppProtectedSession   = ppProtectedSession->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12Resource1*>(replay_object->object)->GetProtectedResourceSession(*riid.decoded_value,
@@ -8734,13 +8811,14 @@ void Dx12ReplayConsumer::Process_ID3D12Heap1_GetProtectedResourceSession(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Heap1_GetProtectedResourceSession>::Dispatch(
             this,
             call_info,
             replay_object,
             riid,
             ppProtectedSession);
-        if(!ppProtectedSession->IsNull()) ppProtectedSession->SetHandleLength(1);
+        if(!ppProtectedSession->IsNull()) ppProtectedSession->SetHandleLength(1, arena);
         auto out_p_ppProtectedSession    = ppProtectedSession->GetPointer();
         auto out_hp_ppProtectedSession   = ppProtectedSession->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12Heap1*>(replay_object->object)->GetProtectedResourceSession(*riid.decoded_value,
@@ -9181,6 +9259,7 @@ void Dx12ReplayConsumer::Process_ID3D12ShaderCacheSession_FindValue(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12ShaderCacheSession_FindValue>::Dispatch(
             this,
             call_info,
@@ -9191,11 +9270,11 @@ void Dx12ReplayConsumer::Process_ID3D12ShaderCacheSession_FindValue(
             pValueSize);
         if(!pValueSize->IsNull())
         {
-            pValueSize->AllocateOutputData(1, GetOutputArrayCount("ID3D12ShaderCacheSession::FindValue", return_value, object_id, VariableLengthArrayIndices::kD3D12ShaderCacheSessionArrayFindValue, pValueSize, pValue));
+            pValueSize->AllocateOutputData(1, GetOutputArrayCount("ID3D12ShaderCacheSession::FindValue", return_value, object_id, VariableLengthArrayIndices::kD3D12ShaderCacheSessionArrayFindValue, pValueSize, pValue), arena);
         }
         if(!pValue->IsNull() && !pValueSize->IsNull())
         {
-            pValue->AllocateOutputData(*pValueSize->GetOutputPointer());
+            pValue->AllocateOutputData(*pValueSize->GetOutputPointer(), arena);
         }
         auto replay_result = reinterpret_cast<ID3D12ShaderCacheSession*>(replay_object->object)->FindValue(pKey->GetPointer(),
                                                                                                            KeySize,
@@ -9306,6 +9385,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device9_CreateShaderCacheSession(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device9_CreateShaderCacheSession>::Dispatch(
             this,
             call_info,
@@ -9313,7 +9393,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device9_CreateShaderCacheSession(
             pDesc,
             riid,
             ppvSession);
-        if(!ppvSession->IsNull()) ppvSession->SetHandleLength(1);
+        if(!ppvSession->IsNull()) ppvSession->SetHandleLength(1, arena);
         auto out_p_ppvSession    = ppvSession->GetPointer();
         auto out_hp_ppvSession   = ppvSession->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12Device9*>(replay_object->object)->CreateShaderCacheSession(pDesc->GetPointer(),
@@ -9378,6 +9458,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device9_CreateCommandQueue1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device9_CreateCommandQueue1>::Dispatch(
             this,
             call_info,
@@ -9389,8 +9470,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device9_CreateCommandQueue1(
         DxObjectInfo object_info_ppCommandQueue{};
         if(!ppCommandQueue->IsNull())
         {
-            ppCommandQueue->SetHandleLength(1);
-            ppCommandQueue->SetConsumerData(0, &object_info_ppCommandQueue);
+            ppCommandQueue->SetHandleLength(1, arena);
+            ppCommandQueue->SetConsumerData(0, &object_info_ppCommandQueue, arena);
         }
         auto replay_result = OverrideCreateCommandQueue1(replay_object,
                                                          return_value,
@@ -9434,6 +9515,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device10_CreateCommittedResource3(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device10_CreateCommittedResource3>::Dispatch(
             this,
             call_info,
@@ -9452,8 +9534,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device10_CreateCommittedResource3(
         DxObjectInfo object_info_ppvResource{};
         if(!ppvResource->IsNull())
         {
-            ppvResource->SetHandleLength(1);
-            ppvResource->SetConsumerData(0, &object_info_ppvResource);
+            ppvResource->SetHandleLength(1, arena);
+            ppvResource->SetConsumerData(0, &object_info_ppvResource, arena);
         }
         auto replay_result = OverrideCreateCommittedResource3(replay_object,
                                                               return_value,
@@ -9509,6 +9591,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device10_CreatePlacedResource2(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device10_CreatePlacedResource2>::Dispatch(
             this,
             call_info,
@@ -9526,8 +9609,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device10_CreatePlacedResource2(
         DxObjectInfo object_info_ppvResource{};
         if(!ppvResource->IsNull())
         {
-            ppvResource->SetHandleLength(1);
-            ppvResource->SetConsumerData(0, &object_info_ppvResource);
+            ppvResource->SetHandleLength(1, arena);
+            ppvResource->SetConsumerData(0, &object_info_ppvResource, arena);
         }
         auto replay_result = OverrideCreatePlacedResource2(replay_object,
                                                            return_value,
@@ -9580,6 +9663,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device10_CreateReservedResource2(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device10_CreateReservedResource2>::Dispatch(
             this,
             call_info,
@@ -9596,8 +9680,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device10_CreateReservedResource2(
         DxObjectInfo object_info_ppvResource{};
         if(!ppvResource->IsNull())
         {
-            ppvResource->SetHandleLength(1);
-            ppvResource->SetConsumerData(0, &object_info_ppvResource);
+            ppvResource->SetHandleLength(1, arena);
+            ppvResource->SetConsumerData(0, &object_info_ppvResource, arena);
         }
         auto replay_result = OverrideCreateReservedResource2(replay_object,
                                                              return_value,
@@ -9673,6 +9757,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device12_GetResourceAllocationInfo3(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device12_GetResourceAllocationInfo3>::Dispatch(
             this,
             call_info,
@@ -9685,7 +9770,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device12_GetResourceAllocationInfo3(
             pResourceAllocationInfo1);
         if(!pResourceAllocationInfo1->IsNull())
         {
-            pResourceAllocationInfo1->AllocateOutputData(numResourceDescs);
+            pResourceAllocationInfo1->AllocateOutputData(numResourceDescs, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12Device12*>(replay_object->object)->GetResourceAllocationInfo3(visibleMask,
                                                                                                                   numResourceDescs,
@@ -9720,6 +9805,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device13_OpenExistingHeapFromAddress1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device13_OpenExistingHeapFromAddress1>::Dispatch(
             this,
             call_info,
@@ -9731,8 +9817,8 @@ void Dx12ReplayConsumer::Process_ID3D12Device13_OpenExistingHeapFromAddress1(
         DxObjectInfo object_info_ppvHeap{};
         if(!ppvHeap->IsNull())
         {
-            ppvHeap->SetHandleLength(1);
-            ppvHeap->SetConsumerData(0, &object_info_ppvHeap);
+            ppvHeap->SetHandleLength(1, arena);
+            ppvHeap->SetConsumerData(0, &object_info_ppvHeap, arena);
         }
         auto replay_result = OverrideOpenExistingHeapFromAddress1(replay_object,
                                                                   return_value,
@@ -9772,6 +9858,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device14_CreateRootSignatureFromSubobject
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device14_CreateRootSignatureFromSubobjectInLibrary>::Dispatch(
             this,
             call_info,
@@ -9782,7 +9869,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device14_CreateRootSignatureFromSubobject
             subobjectName,
             riid,
             ppvRootSignature);
-        if(!ppvRootSignature->IsNull()) ppvRootSignature->SetHandleLength(1);
+        if(!ppvRootSignature->IsNull()) ppvRootSignature->SetHandleLength(1, arena);
         auto out_p_ppvRootSignature    = ppvRootSignature->GetPointer();
         auto out_hp_ppvRootSignature   = ppvRootSignature->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12Device14*>(replay_object->object)->CreateRootSignatureFromSubobjectInLibrary(nodeMask,
@@ -9820,6 +9907,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device15_RegisterTrimNotificationCallback
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device15_RegisterTrimNotificationCallback>::Dispatch(
             this,
             call_info,
@@ -9827,7 +9915,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device15_RegisterTrimNotificationCallback
             pData);
         if(!pData->IsNull())
         {
-            pData->AllocateOutputData(1);
+            pData->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12Device15*>(replay_object->object)->RegisterTrimNotificationCallback(pData->GetOutputPointer());
         CheckReplayResult("ID3D12Device15_RegisterTrimNotificationCallback", return_value, replay_result);
@@ -10129,6 +10217,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device15_CreateQueryHeap1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12Device15_CreateQueryHeap1>::Dispatch(
             this,
             call_info,
@@ -10137,7 +10226,7 @@ void Dx12ReplayConsumer::Process_ID3D12Device15_CreateQueryHeap1(
             Flags,
             riid,
             ppvHeap);
-        if(!ppvHeap->IsNull()) ppvHeap->SetHandleLength(1);
+        if(!ppvHeap->IsNull()) ppvHeap->SetHandleLength(1, arena);
         auto out_p_ppvHeap    = ppvHeap->GetPointer();
         auto out_hp_ppvHeap   = ppvHeap->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12Device15*>(replay_object->object)->CreateQueryHeap1(pDesc->GetPointer(),
@@ -10440,6 +10529,7 @@ void Dx12ReplayConsumer::Process_ID3D12StateObjectDatabase_FindObjectVersion(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12StateObjectDatabase_FindObjectVersion>::Dispatch(
             this,
             call_info,
@@ -10449,7 +10539,7 @@ void Dx12ReplayConsumer::Process_ID3D12StateObjectDatabase_FindObjectVersion(
             pVersion);
         if(!pVersion->IsNull())
         {
-            pVersion->AllocateOutputData(1);
+            pVersion->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12StateObjectDatabase*>(replay_object->object)->FindObjectVersion(pKey->GetPointer(),
                                                                                                                     KeySize,
@@ -10477,6 +10567,7 @@ void Dx12ReplayConsumer::Process_ID3D12VirtualizationGuestDevice_ShareWithHost(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12VirtualizationGuestDevice_ShareWithHost>::Dispatch(
             this,
             call_info,
@@ -10486,7 +10577,7 @@ void Dx12ReplayConsumer::Process_ID3D12VirtualizationGuestDevice_ShareWithHost(
         auto in_pObject = MapObject<ID3D12DeviceChild>(pObject);
         if(!pHandle->IsNull())
         {
-            pHandle->AllocateOutputData(1);
+            pHandle->AllocateOutputData(1, arena);
         }
         auto out_p_pHandle    = pHandle->GetPointer();
         auto out_op_pHandle   = reinterpret_cast<HANDLE*>(pHandle->GetOutputPointer());
@@ -10516,6 +10607,7 @@ void Dx12ReplayConsumer::Process_ID3D12VirtualizationGuestDevice_CreateFenceFd(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12VirtualizationGuestDevice_CreateFenceFd>::Dispatch(
             this,
             call_info,
@@ -10526,7 +10618,7 @@ void Dx12ReplayConsumer::Process_ID3D12VirtualizationGuestDevice_CreateFenceFd(
         auto in_pFence = MapObject<ID3D12Fence>(pFence);
         if(!pFenceFd->IsNull())
         {
-            pFenceFd->AllocateOutputData(1);
+            pFenceFd->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12VirtualizationGuestDevice*>(replay_object->object)->CreateFenceFd(in_pFence,
                                                                                                                       FenceValue,
@@ -10773,12 +10865,13 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceTools1_GetApplicationSpecificDriver
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DeviceTools1_GetApplicationSpecificDriverState>::Dispatch(
             this,
             call_info,
             replay_object,
             ppBlob);
-        if(!ppBlob->IsNull()) ppBlob->SetHandleLength(1);
+        if(!ppBlob->IsNull()) ppBlob->SetHandleLength(1, arena);
         auto out_p_ppBlob    = ppBlob->GetPointer();
         auto out_hp_ppBlob   = ppBlob->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12DeviceTools1*>(replay_object->object)->GetApplicationSpecificDriverState(out_hp_ppBlob);
@@ -10861,6 +10954,7 @@ void Dx12ReplayConsumer::Process_ID3D12SDKConfiguration1_CreateDeviceFactory(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12SDKConfiguration1_CreateDeviceFactory>::Dispatch(
             this,
             call_info,
@@ -10869,7 +10963,7 @@ void Dx12ReplayConsumer::Process_ID3D12SDKConfiguration1_CreateDeviceFactory(
             SDKPath,
             riid,
             ppvFactory);
-        if(!ppvFactory->IsNull()) ppvFactory->SetHandleLength(1);
+        if(!ppvFactory->IsNull()) ppvFactory->SetHandleLength(1, arena);
         auto out_p_ppvFactory    = ppvFactory->GetPointer();
         auto out_hp_ppvFactory   = ppvFactory->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12SDKConfiguration1*>(replay_object->object)->CreateDeviceFactory(SDKVersion,
@@ -11018,6 +11112,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceFactory_GetConfigurationInterface(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DeviceFactory_GetConfigurationInterface>::Dispatch(
             this,
             call_info,
@@ -11025,7 +11120,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceFactory_GetConfigurationInterface(
             clsid,
             iid,
             ppv);
-        if(!ppv->IsNull()) ppv->SetHandleLength(1);
+        if(!ppv->IsNull()) ppv->SetHandleLength(1, arena);
         auto out_p_ppv    = ppv->GetPointer();
         auto out_hp_ppv   = ppv->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12DeviceFactory*>(replay_object->object)->GetConfigurationInterface(*clsid.decoded_value,
@@ -11098,6 +11193,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceFactory_CreateDevice(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DeviceFactory_CreateDevice>::Dispatch(
             this,
             call_info,
@@ -11110,8 +11206,8 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceFactory_CreateDevice(
         DxObjectInfo object_info_ppvDevice{};
         if(!ppvDevice->IsNull())
         {
-            ppvDevice->SetHandleLength(1);
-            ppvDevice->SetConsumerData(0, &object_info_ppvDevice);
+            ppvDevice->SetHandleLength(1, arena);
+            ppvDevice->SetConsumerData(0, &object_info_ppvDevice, arena);
         }
         auto replay_result = OverrideD3D12DeviceFactoryCreateDevice(replay_object,
                                                                     return_value,
@@ -11169,6 +11265,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceConfiguration_GetEnabledExperimenta
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DeviceConfiguration_GetEnabledExperimentalFeatures>::Dispatch(
             this,
             call_info,
@@ -11177,7 +11274,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceConfiguration_GetEnabledExperimenta
             NumGuids);
         if(!pGuids->IsNull())
         {
-            pGuids->AllocateOutputData(NumGuids);
+            pGuids->AllocateOutputData(NumGuids, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12DeviceConfiguration*>(replay_object->object)->GetEnabledExperimentalFeatures(pGuids->GetOutputPointer(),
                                                                                                                                  NumGuids);
@@ -11204,6 +11301,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceConfiguration_SerializeVersionedRoo
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DeviceConfiguration_SerializeVersionedRootSignature>::Dispatch(
             this,
             call_info,
@@ -11211,10 +11309,10 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceConfiguration_SerializeVersionedRoo
             pDesc,
             ppResult,
             ppError);
-        if(!ppResult->IsNull()) ppResult->SetHandleLength(1);
+        if(!ppResult->IsNull()) ppResult->SetHandleLength(1, arena);
         auto out_p_ppResult    = ppResult->GetPointer();
         auto out_hp_ppResult   = ppResult->GetHandlePointer();
-        if(!ppError->IsNull()) ppError->SetHandleLength(1);
+        if(!ppError->IsNull()) ppError->SetHandleLength(1, arena);
         auto out_p_ppError    = ppError->GetPointer();
         auto out_hp_ppError   = ppError->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12DeviceConfiguration*>(replay_object->object)->SerializeVersionedRootSignature(pDesc->GetPointer(),
@@ -11250,6 +11348,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceConfiguration_CreateVersionedRootSi
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DeviceConfiguration_CreateVersionedRootSignatureDeserializer>::Dispatch(
             this,
             call_info,
@@ -11258,7 +11357,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceConfiguration_CreateVersionedRootSi
             Size,
             riid,
             ppvDeserializer);
-        if(!ppvDeserializer->IsNull()) ppvDeserializer->SetHandleLength(1);
+        if(!ppvDeserializer->IsNull()) ppvDeserializer->SetHandleLength(1, arena);
         auto out_p_ppvDeserializer    = ppvDeserializer->GetPointer();
         auto out_hp_ppvDeserializer   = ppvDeserializer->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12DeviceConfiguration*>(replay_object->object)->CreateVersionedRootSignatureDeserializer(pBlob->GetPointer(),
@@ -11296,6 +11395,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceConfiguration1_CreateVersionedRootS
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DeviceConfiguration1_CreateVersionedRootSignatureDeserializerFromSubobjectInLibrary>::Dispatch(
             this,
             call_info,
@@ -11305,7 +11405,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceConfiguration1_CreateVersionedRootS
             RootSignatureSubobjectName,
             riid,
             ppvDeserializer);
-        if(!ppvDeserializer->IsNull()) ppvDeserializer->SetHandleLength(1);
+        if(!ppvDeserializer->IsNull()) ppvDeserializer->SetHandleLength(1, arena);
         auto out_p_ppvDeserializer    = ppvDeserializer->GetPointer();
         auto out_hp_ppvDeserializer   = ppvDeserializer->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12DeviceConfiguration1*>(replay_object->object)->CreateVersionedRootSignatureDeserializerFromSubobjectInLibrary(pLibraryBlob->GetPointer(),
@@ -11344,6 +11444,7 @@ void Dx12ReplayConsumer::Process_ID3D12StateObjectDatabaseFactory_CreateStateObj
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12StateObjectDatabaseFactory_CreateStateObjectDatabaseFromFile>::Dispatch(
             this,
             call_info,
@@ -11352,7 +11453,7 @@ void Dx12ReplayConsumer::Process_ID3D12StateObjectDatabaseFactory_CreateStateObj
             flags,
             riid,
             ppvStateObjectDatabase);
-        if(!ppvStateObjectDatabase->IsNull()) ppvStateObjectDatabase->SetHandleLength(1);
+        if(!ppvStateObjectDatabase->IsNull()) ppvStateObjectDatabase->SetHandleLength(1, arena);
         auto out_p_ppvStateObjectDatabase    = ppvStateObjectDatabase->GetPointer();
         auto out_hp_ppvStateObjectDatabase   = ppvStateObjectDatabase->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12StateObjectDatabaseFactory*>(replay_object->object)->CreateStateObjectDatabaseFromFile(pDatabaseFile->GetPointer(),
@@ -11771,6 +11872,7 @@ void Dx12ReplayConsumer::Process_ID3D12DSRDeviceFactory_CreateDSRDevice(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DSRDeviceFactory_CreateDSRDevice>::Dispatch(
             this,
             call_info,
@@ -11780,7 +11882,7 @@ void Dx12ReplayConsumer::Process_ID3D12DSRDeviceFactory_CreateDSRDevice(
             riid,
             ppvDSRDevice);
         auto in_pD3D12Device = MapObject<ID3D12Device>(pD3D12Device);
-        if(!ppvDSRDevice->IsNull()) ppvDSRDevice->SetHandleLength(1);
+        if(!ppvDSRDevice->IsNull()) ppvDSRDevice->SetHandleLength(1, arena);
         auto out_p_ppvDSRDevice    = ppvDSRDevice->GetPointer();
         auto out_hp_ppvDSRDevice   = ppvDSRDevice->GetHandlePointer();
         auto replay_result = reinterpret_cast<ID3D12DSRDeviceFactory*>(replay_object->object)->CreateDSRDevice(in_pD3D12Device,
@@ -11816,6 +11918,7 @@ void Dx12ReplayConsumer::Process_ID3D12GBVDiagnostics_GetGBVEntireSubresourceSta
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12GBVDiagnostics_GetGBVEntireSubresourceStatesData>::Dispatch(
             this,
             call_info,
@@ -11826,7 +11929,7 @@ void Dx12ReplayConsumer::Process_ID3D12GBVDiagnostics_GetGBVEntireSubresourceSta
         auto in_pResource = MapObject<ID3D12Resource>(pResource);
         if(!pData->IsNull())
         {
-            pData->AllocateOutputData(DataSize /sizeof(int));
+            pData->AllocateOutputData(DataSize /sizeof(int), arena);
         }
         auto replay_result = reinterpret_cast<ID3D12GBVDiagnostics*>(replay_object->object)->GetGBVEntireSubresourceStatesData(in_pResource,
                                                                                                                                pData->GetOutputPointer(),
@@ -11855,6 +11958,7 @@ void Dx12ReplayConsumer::Process_ID3D12GBVDiagnostics_GetGBVSubresourceState(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12GBVDiagnostics_GetGBVSubresourceState>::Dispatch(
             this,
             call_info,
@@ -11865,7 +11969,7 @@ void Dx12ReplayConsumer::Process_ID3D12GBVDiagnostics_GetGBVSubresourceState(
         auto in_pResource = MapObject<ID3D12Resource>(pResource);
         if(!pData->IsNull())
         {
-            pData->AllocateOutputData(1);
+            pData->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12GBVDiagnostics*>(replay_object->object)->GetGBVSubresourceState(in_pResource,
                                                                                                                     Subresource,
@@ -11893,6 +11997,7 @@ void Dx12ReplayConsumer::Process_ID3D12GBVDiagnostics_GetGBVResourceUniformState
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12GBVDiagnostics_GetGBVResourceUniformState>::Dispatch(
             this,
             call_info,
@@ -11902,7 +12007,7 @@ void Dx12ReplayConsumer::Process_ID3D12GBVDiagnostics_GetGBVResourceUniformState
         auto in_pResource = MapObject<ID3D12Resource>(pResource);
         if(!pData->IsNull())
         {
-            pData->AllocateOutputData(1);
+            pData->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12GBVDiagnostics*>(replay_object->object)->GetGBVResourceUniformState(in_pResource,
                                                                                                                         pData->GetOutputPointer());
@@ -12004,6 +12109,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceStatistics_GetStateObjectStatistics
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DeviceStatistics_GetStateObjectStatistics>::Dispatch(
             this,
             call_info,
@@ -12011,7 +12117,7 @@ void Dx12ReplayConsumer::Process_ID3D12DeviceStatistics_GetStateObjectStatistics
             pStatistics);
         if(!pStatistics->IsNull())
         {
-            pStatistics->AllocateOutputData(1);
+            pStatistics->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12DeviceStatistics*>(replay_object->object)->GetStateObjectStatistics(pStatistics->GetOutputPointer());
         CheckReplayResult("ID3D12DeviceStatistics_GetStateObjectStatistics", return_value, replay_result);
@@ -12080,6 +12186,7 @@ void Dx12ReplayConsumer::Process_ID3DDestructionNotifier_RegisterDestructionCall
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3DDestructionNotifier_RegisterDestructionCallback>::Dispatch(
             this,
             call_info,
@@ -12091,7 +12198,7 @@ void Dx12ReplayConsumer::Process_ID3DDestructionNotifier_RegisterDestructionCall
         auto in_pData = PreProcessExternalObject(pData, format::ApiCallId::ApiCall_ID3DDestructionNotifier_RegisterDestructionCallback, "ID3DDestructionNotifier_RegisterDestructionCallback");
         if(!pCallbackID->IsNull())
         {
-            pCallbackID->AllocateOutputData(1);
+            pCallbackID->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3DDestructionNotifier*>(replay_object->object)->RegisterDestructionCallback(in_callbackFn,
                                                                                                                             in_pData,
@@ -12413,6 +12520,7 @@ void Dx12ReplayConsumer::Process_ID3D12DebugDevice1_GetDebugParameter(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DebugDevice1_GetDebugParameter>::Dispatch(
             this,
             call_info,
@@ -12422,7 +12530,7 @@ void Dx12ReplayConsumer::Process_ID3D12DebugDevice1_GetDebugParameter(
             DataSize);
         if(!pData->IsNull())
         {
-            pData->AllocateOutputData(DataSize);
+            pData->AllocateOutputData(DataSize, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12DebugDevice1*>(replay_object->object)->GetDebugParameter(Type,
                                                                                                              pData->GetOutputPointer(),
@@ -12585,6 +12693,7 @@ void Dx12ReplayConsumer::Process_ID3D12DebugDevice2_GetDebugParameter(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DebugDevice2_GetDebugParameter>::Dispatch(
             this,
             call_info,
@@ -12594,7 +12703,7 @@ void Dx12ReplayConsumer::Process_ID3D12DebugDevice2_GetDebugParameter(
             DataSize);
         if(!pData->IsNull())
         {
-            pData->AllocateOutputData(DataSize);
+            pData->AllocateOutputData(DataSize, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12DebugDevice2*>(replay_object->object)->GetDebugParameter(Type,
                                                                                                              pData->GetOutputPointer(),
@@ -12787,6 +12896,7 @@ void Dx12ReplayConsumer::Process_ID3D12DebugCommandList1_GetDebugParameter(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DebugCommandList1_GetDebugParameter>::Dispatch(
             this,
             call_info,
@@ -12796,7 +12906,7 @@ void Dx12ReplayConsumer::Process_ID3D12DebugCommandList1_GetDebugParameter(
             DataSize);
         if(!pData->IsNull())
         {
-            pData->AllocateOutputData(DataSize);
+            pData->AllocateOutputData(DataSize, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12DebugCommandList1*>(replay_object->object)->GetDebugParameter(Type,
                                                                                                                   pData->GetOutputPointer(),
@@ -12941,6 +13051,7 @@ void Dx12ReplayConsumer::Process_ID3D12DebugCommandList2_GetDebugParameter(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12DebugCommandList2_GetDebugParameter>::Dispatch(
             this,
             call_info,
@@ -12950,7 +13061,7 @@ void Dx12ReplayConsumer::Process_ID3D12DebugCommandList2_GetDebugParameter(
             DataSize);
         if(!pData->IsNull())
         {
-            pData->AllocateOutputData(DataSize);
+            pData->AllocateOutputData(DataSize, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12DebugCommandList2*>(replay_object->object)->GetDebugParameter(Type,
                                                                                                                   pData->GetOutputPointer(),
@@ -13215,6 +13326,7 @@ void Dx12ReplayConsumer::Process_ID3D12InfoQueue_GetMessage(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12InfoQueue_GetMessage>::Dispatch(
             this,
             call_info,
@@ -13224,11 +13336,11 @@ void Dx12ReplayConsumer::Process_ID3D12InfoQueue_GetMessage(
             pMessageByteLength);
         if(!pMessage->IsNull())
         {
-            pMessage->AllocateOutputData(!pMessageByteLength->IsNull() ? *pMessageByteLength->GetPointer() : 1);
+            pMessage->AllocateOutputData(!pMessageByteLength->IsNull() ? *pMessageByteLength->GetPointer() : 1, arena);
         }
         if(!pMessageByteLength->IsNull())
         {
-            pMessageByteLength->AllocateOutputData(1);
+            pMessageByteLength->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12InfoQueue*>(replay_object->object)->GetMessage(MessageIndex,
                                                                                                    pMessage->GetOutputPointer(),
@@ -13414,6 +13526,7 @@ void Dx12ReplayConsumer::Process_ID3D12InfoQueue_GetStorageFilter(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12InfoQueue_GetStorageFilter>::Dispatch(
             this,
             call_info,
@@ -13422,11 +13535,11 @@ void Dx12ReplayConsumer::Process_ID3D12InfoQueue_GetStorageFilter(
             pFilterByteLength);
         if(!pFilter->IsNull())
         {
-            pFilter->AllocateOutputData(!pFilterByteLength->IsNull() ? *pFilterByteLength->GetPointer() : 1);
+            pFilter->AllocateOutputData(!pFilterByteLength->IsNull() ? *pFilterByteLength->GetPointer() : 1, arena);
         }
         if(!pFilterByteLength->IsNull())
         {
-            pFilterByteLength->AllocateOutputData(1);
+            pFilterByteLength->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12InfoQueue*>(replay_object->object)->GetStorageFilter(pFilter->GetOutputPointer(),
                                                                                                          pFilterByteLength->GetOutputPointer());
@@ -13610,6 +13723,7 @@ void Dx12ReplayConsumer::Process_ID3D12InfoQueue_GetRetrievalFilter(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12InfoQueue_GetRetrievalFilter>::Dispatch(
             this,
             call_info,
@@ -13618,11 +13732,11 @@ void Dx12ReplayConsumer::Process_ID3D12InfoQueue_GetRetrievalFilter(
             pFilterByteLength);
         if(!pFilter->IsNull())
         {
-            pFilter->AllocateOutputData(!pFilterByteLength->IsNull() ? *pFilterByteLength->GetPointer() : 1);
+            pFilter->AllocateOutputData(!pFilterByteLength->IsNull() ? *pFilterByteLength->GetPointer() : 1, arena);
         }
         if(!pFilterByteLength->IsNull())
         {
-            pFilterByteLength->AllocateOutputData(1);
+            pFilterByteLength->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12InfoQueue*>(replay_object->object)->GetRetrievalFilter(pFilter->GetOutputPointer(),
                                                                                                            pFilterByteLength->GetOutputPointer());
@@ -14059,6 +14173,7 @@ void Dx12ReplayConsumer::Process_ID3D12InfoQueue1_RegisterMessageCallback(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_ID3D12InfoQueue1_RegisterMessageCallback>::Dispatch(
             this,
             call_info,
@@ -14071,7 +14186,7 @@ void Dx12ReplayConsumer::Process_ID3D12InfoQueue1_RegisterMessageCallback(
         auto in_pContext = PreProcessExternalObject(pContext, format::ApiCallId::ApiCall_ID3D12InfoQueue1_RegisterMessageCallback, "ID3D12InfoQueue1_RegisterMessageCallback");
         if(!pCallbackCookie->IsNull())
         {
-            pCallbackCookie->AllocateOutputData(1);
+            pCallbackCookie->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<ID3D12InfoQueue1*>(replay_object->object)->RegisterMessageCallback(in_CallbackFunc,
                                                                                                                  CallbackFilterFlags,
@@ -14193,6 +14308,7 @@ void Dx12ReplayConsumer::Process_IDXGIObject_GetPrivateData(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIObject_GetPrivateData>::Dispatch(
             this,
             call_info,
@@ -14202,11 +14318,11 @@ void Dx12ReplayConsumer::Process_IDXGIObject_GetPrivateData(
             pData);
         if(!pDataSize->IsNull())
         {
-            pDataSize->AllocateOutputData(1, GetOutputArrayCount("IDXGIObject::GetPrivateData", return_value, object_id, VariableLengthArrayIndices::kDxgiObjectArrayGetPrivateData, pDataSize, pData));
+            pDataSize->AllocateOutputData(1, GetOutputArrayCount("IDXGIObject::GetPrivateData", return_value, object_id, VariableLengthArrayIndices::kDxgiObjectArrayGetPrivateData, pDataSize, pData), arena);
         }
         if(!pData->IsNull() && !pDataSize->IsNull())
         {
-            pData->AllocateOutputData(*pDataSize->GetOutputPointer());
+            pData->AllocateOutputData(*pDataSize->GetOutputPointer(), arena);
         }
         auto replay_result = reinterpret_cast<IDXGIObject*>(replay_object->object)->GetPrivateData(*Name.decoded_value,
                                                                                                    pDataSize->GetOutputPointer(),
@@ -14235,13 +14351,14 @@ void Dx12ReplayConsumer::Process_IDXGIObject_GetParent(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIObject_GetParent>::Dispatch(
             this,
             call_info,
             replay_object,
             riid,
             ppParent);
-        if(!ppParent->IsNull()) ppParent->SetHandleLength(1);
+        if(!ppParent->IsNull()) ppParent->SetHandleLength(1, arena);
         auto out_p_ppParent    = ppParent->GetPointer();
         auto out_hp_ppParent   = ppParent->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIObject*>(replay_object->object)->GetParent(*riid.decoded_value,
@@ -14272,13 +14389,14 @@ void Dx12ReplayConsumer::Process_IDXGIDeviceSubObject_GetDevice(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIDeviceSubObject_GetDevice>::Dispatch(
             this,
             call_info,
             replay_object,
             riid,
             ppDevice);
-        if(!ppDevice->IsNull()) ppDevice->SetHandleLength(1);
+        if(!ppDevice->IsNull()) ppDevice->SetHandleLength(1, arena);
         auto out_p_ppDevice    = ppDevice->GetPointer();
         auto out_hp_ppDevice   = ppDevice->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIDeviceSubObject*>(replay_object->object)->GetDevice(*riid.decoded_value,
@@ -14308,6 +14426,7 @@ void Dx12ReplayConsumer::Process_IDXGIResource_GetSharedHandle(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIResource_GetSharedHandle>::Dispatch(
             this,
             call_info,
@@ -14315,7 +14434,7 @@ void Dx12ReplayConsumer::Process_IDXGIResource_GetSharedHandle(
             pSharedHandle);
         if(!pSharedHandle->IsNull())
         {
-            pSharedHandle->AllocateOutputData(1);
+            pSharedHandle->AllocateOutputData(1, arena);
         }
         auto out_p_pSharedHandle    = pSharedHandle->GetPointer();
         auto out_op_pSharedHandle   = reinterpret_cast<HANDLE*>(pSharedHandle->GetOutputPointer());
@@ -14393,6 +14512,7 @@ void Dx12ReplayConsumer::Process_IDXGIResource_GetEvictionPriority(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIResource_GetEvictionPriority>::Dispatch(
             this,
             call_info,
@@ -14400,7 +14520,7 @@ void Dx12ReplayConsumer::Process_IDXGIResource_GetEvictionPriority(
             pEvictionPriority);
         if(!pEvictionPriority->IsNull())
         {
-            pEvictionPriority->AllocateOutputData(1);
+            pEvictionPriority->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIResource*>(replay_object->object)->GetEvictionPriority(pEvictionPriority->GetOutputPointer());
         CheckReplayResult("IDXGIResource_GetEvictionPriority", return_value, replay_result);
@@ -14479,6 +14599,7 @@ void Dx12ReplayConsumer::Process_IDXGISurface_GetDesc(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISurface_GetDesc>::Dispatch(
             this,
             call_info,
@@ -14486,7 +14607,7 @@ void Dx12ReplayConsumer::Process_IDXGISurface_GetDesc(
             pDesc);
         if(!pDesc->IsNull())
         {
-            pDesc->AllocateOutputData(1);
+            pDesc->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISurface*>(replay_object->object)->GetDesc(pDesc->GetOutputPointer());
         CheckReplayResult("IDXGISurface_GetDesc", return_value, replay_result);
@@ -14510,6 +14631,7 @@ void Dx12ReplayConsumer::Process_IDXGISurface_Map(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISurface_Map>::Dispatch(
             this,
             call_info,
@@ -14518,7 +14640,7 @@ void Dx12ReplayConsumer::Process_IDXGISurface_Map(
             MapFlags);
         if(!pLockedRect->IsNull())
         {
-            pLockedRect->AllocateOutputData(1);
+            pLockedRect->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISurface*>(replay_object->object)->Map(pLockedRect->GetOutputPointer(),
                                                                                          MapFlags);
@@ -14567,6 +14689,7 @@ void Dx12ReplayConsumer::Process_IDXGISurface1_GetDC(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISurface1_GetDC>::Dispatch(
             this,
             call_info,
@@ -14575,7 +14698,7 @@ void Dx12ReplayConsumer::Process_IDXGISurface1_GetDC(
             phdc);
         if(!phdc->IsNull())
         {
-            phdc->AllocateOutputData(1);
+            phdc->AllocateOutputData(1, arena);
         }
         auto out_p_phdc    = phdc->GetPointer();
         auto out_op_phdc   = reinterpret_cast<HDC*>(phdc->GetOutputPointer());
@@ -14630,13 +14753,14 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter_EnumOutputs(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIAdapter_EnumOutputs>::Dispatch(
             this,
             call_info,
             replay_object,
             Output,
             ppOutput);
-        if(!ppOutput->IsNull()) ppOutput->SetHandleLength(1);
+        if(!ppOutput->IsNull()) ppOutput->SetHandleLength(1, arena);
         auto out_p_ppOutput    = ppOutput->GetPointer();
         auto out_hp_ppOutput   = ppOutput->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIAdapter*>(replay_object->object)->EnumOutputs(Output,
@@ -14666,6 +14790,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter_GetDesc(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIAdapter_GetDesc>::Dispatch(
             this,
             call_info,
@@ -14673,7 +14798,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter_GetDesc(
             pDesc);
         if(!pDesc->IsNull())
         {
-            pDesc->AllocateOutputData(1);
+            pDesc->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIAdapter*>(replay_object->object)->GetDesc(pDesc->GetOutputPointer());
         CheckReplayResult("IDXGIAdapter_GetDesc", return_value, replay_result);
@@ -14697,6 +14822,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter_CheckInterfaceSupport(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIAdapter_CheckInterfaceSupport>::Dispatch(
             this,
             call_info,
@@ -14705,7 +14831,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter_CheckInterfaceSupport(
             pUMDVersion);
         if(!pUMDVersion->IsNull())
         {
-            pUMDVersion->AllocateOutputData(1);
+            pUMDVersion->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIAdapter*>(replay_object->object)->CheckInterfaceSupport(*InterfaceName.decoded_value,
                                                                                                            pUMDVersion->GetOutputPointer());
@@ -14730,6 +14856,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput_GetDesc(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutput_GetDesc>::Dispatch(
             this,
             call_info,
@@ -14737,7 +14864,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput_GetDesc(
             pDesc);
         if(!pDesc->IsNull())
         {
-            pDesc->AllocateOutputData(1);
+            pDesc->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIOutput*>(replay_object->object)->GetDesc(pDesc->GetOutputPointer());
         CheckReplayResult("IDXGIOutput_GetDesc", return_value, replay_result);
@@ -14763,6 +14890,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput_GetDisplayModeList(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutput_GetDisplayModeList>::Dispatch(
             this,
             call_info,
@@ -14773,11 +14901,11 @@ void Dx12ReplayConsumer::Process_IDXGIOutput_GetDisplayModeList(
             pDesc);
         if(!pNumModes->IsNull())
         {
-            pNumModes->AllocateOutputData(1, GetOutputArrayCount("IDXGIOutput::GetDisplayModeList", return_value, object_id, VariableLengthArrayIndices::kDxgiOutputArrayGetDisplayModeList, pNumModes, pDesc));
+            pNumModes->AllocateOutputData(1, GetOutputArrayCount("IDXGIOutput::GetDisplayModeList", return_value, object_id, VariableLengthArrayIndices::kDxgiOutputArrayGetDisplayModeList, pNumModes, pDesc), arena);
         }
         if(!pDesc->IsNull() && !pNumModes->IsNull())
         {
-            pDesc->AllocateOutputData(*pNumModes->GetOutputPointer());
+            pDesc->AllocateOutputData(*pNumModes->GetOutputPointer(), arena);
         }
         auto replay_result = reinterpret_cast<IDXGIOutput*>(replay_object->object)->GetDisplayModeList(EnumFormat,
                                                                                                        Flags,
@@ -14809,6 +14937,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput_FindClosestMatchingMode(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutput_FindClosestMatchingMode>::Dispatch(
             this,
             call_info,
@@ -14818,7 +14947,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput_FindClosestMatchingMode(
             pConcernedDevice);
         if(!pClosestMatch->IsNull())
         {
-            pClosestMatch->AllocateOutputData(1);
+            pClosestMatch->AllocateOutputData(1, arena);
         }
         auto in_pConcernedDevice = MapObject<IUnknown>(pConcernedDevice);
         auto replay_result = reinterpret_cast<IDXGIOutput*>(replay_object->object)->FindClosestMatchingMode(pModeToMatch->GetPointer(),
@@ -14919,6 +15048,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput_GetGammaControlCapabilities(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutput_GetGammaControlCapabilities>::Dispatch(
             this,
             call_info,
@@ -14926,7 +15056,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput_GetGammaControlCapabilities(
             pGammaCaps);
         if(!pGammaCaps->IsNull())
         {
-            pGammaCaps->AllocateOutputData(1);
+            pGammaCaps->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIOutput*>(replay_object->object)->GetGammaControlCapabilities(pGammaCaps->GetOutputPointer());
         CheckReplayResult("IDXGIOutput_GetGammaControlCapabilities", return_value, replay_result);
@@ -14975,6 +15105,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput_GetGammaControl(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutput_GetGammaControl>::Dispatch(
             this,
             call_info,
@@ -14982,7 +15113,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput_GetGammaControl(
             pArray);
         if(!pArray->IsNull())
         {
-            pArray->AllocateOutputData(1);
+            pArray->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIOutput*>(replay_object->object)->GetGammaControl(pArray->GetOutputPointer());
         CheckReplayResult("IDXGIOutput_GetGammaControl", return_value, replay_result);
@@ -15059,6 +15190,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput_GetFrameStatistics(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutput_GetFrameStatistics>::Dispatch(
             this,
             call_info,
@@ -15066,7 +15198,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput_GetFrameStatistics(
             pStats);
         if(!pStats->IsNull())
         {
-            pStats->AllocateOutputData(1);
+            pStats->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIOutput*>(replay_object->object)->GetFrameStatistics(pStats->GetOutputPointer());
         CheckReplayResult("IDXGIOutput_GetFrameStatistics", return_value, replay_result);
@@ -15123,6 +15255,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain_GetBuffer(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain_GetBuffer>::Dispatch(
             this,
             call_info,
@@ -15133,8 +15266,8 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain_GetBuffer(
         DxObjectInfo object_info_ppSurface{};
         if(!ppSurface->IsNull())
         {
-            ppSurface->SetHandleLength(1);
-            ppSurface->SetConsumerData(0, &object_info_ppSurface);
+            ppSurface->SetHandleLength(1, arena);
+            ppSurface->SetConsumerData(0, &object_info_ppSurface, arena);
         }
         auto replay_result = OverrideGetBuffer(replay_object,
                                                return_value,
@@ -15201,6 +15334,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain_GetFullscreenState(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain_GetFullscreenState>::Dispatch(
             this,
             call_info,
@@ -15209,9 +15343,9 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain_GetFullscreenState(
             ppTarget);
         if(!pFullscreen->IsNull())
         {
-            pFullscreen->AllocateOutputData(1);
+            pFullscreen->AllocateOutputData(1, arena);
         }
-        if(!ppTarget->IsNull()) ppTarget->SetHandleLength(1);
+        if(!ppTarget->IsNull()) ppTarget->SetHandleLength(1, arena);
         auto out_p_ppTarget    = ppTarget->GetPointer();
         auto out_hp_ppTarget   = ppTarget->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGISwapChain*>(replay_object->object)->GetFullscreenState(pFullscreen->GetOutputPointer(),
@@ -15241,6 +15375,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain_GetDesc(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain_GetDesc>::Dispatch(
             this,
             call_info,
@@ -15248,7 +15383,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain_GetDesc(
             pDesc);
         if(!pDesc->IsNull())
         {
-            pDesc->AllocateOutputData(1);
+            pDesc->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISwapChain*>(replay_object->object)->GetDesc(pDesc->GetOutputPointer());
         CheckReplayResult("IDXGISwapChain_GetDesc", return_value, replay_result);
@@ -15341,12 +15476,13 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain_GetContainingOutput(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain_GetContainingOutput>::Dispatch(
             this,
             call_info,
             replay_object,
             ppOutput);
-        if(!ppOutput->IsNull()) ppOutput->SetHandleLength(1);
+        if(!ppOutput->IsNull()) ppOutput->SetHandleLength(1, arena);
         auto out_p_ppOutput    = ppOutput->GetPointer();
         auto out_hp_ppOutput   = ppOutput->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGISwapChain*>(replay_object->object)->GetContainingOutput(out_hp_ppOutput);
@@ -15374,6 +15510,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain_GetFrameStatistics(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain_GetFrameStatistics>::Dispatch(
             this,
             call_info,
@@ -15381,7 +15518,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain_GetFrameStatistics(
             pStats);
         if(!pStats->IsNull())
         {
-            pStats->AllocateOutputData(1);
+            pStats->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISwapChain*>(replay_object->object)->GetFrameStatistics(pStats->GetOutputPointer());
         CheckReplayResult("IDXGISwapChain_GetFrameStatistics", return_value, replay_result);
@@ -15404,6 +15541,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain_GetLastPresentCount(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain_GetLastPresentCount>::Dispatch(
             this,
             call_info,
@@ -15411,7 +15549,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain_GetLastPresentCount(
             pLastPresentCount);
         if(!pLastPresentCount->IsNull())
         {
-            pLastPresentCount->AllocateOutputData(1);
+            pLastPresentCount->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISwapChain*>(replay_object->object)->GetLastPresentCount(pLastPresentCount->GetOutputPointer());
         CheckReplayResult("IDXGISwapChain_GetLastPresentCount", return_value, replay_result);
@@ -15435,13 +15573,14 @@ void Dx12ReplayConsumer::Process_IDXGIFactory_EnumAdapters(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory_EnumAdapters>::Dispatch(
             this,
             call_info,
             replay_object,
             Adapter,
             ppAdapter);
-        if(!ppAdapter->IsNull()) ppAdapter->SetHandleLength(1);
+        if(!ppAdapter->IsNull()) ppAdapter->SetHandleLength(1, arena);
         auto out_p_ppAdapter    = ppAdapter->GetPointer();
         auto out_hp_ppAdapter   = ppAdapter->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIFactory*>(replay_object->object)->EnumAdapters(Adapter,
@@ -15502,6 +15641,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory_GetWindowAssociation(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory_GetWindowAssociation>::Dispatch(
             this,
             call_info,
@@ -15509,7 +15649,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory_GetWindowAssociation(
             pWindowHandle);
         if(!pWindowHandle->IsNull())
         {
-            pWindowHandle->AllocateOutputData(1);
+            pWindowHandle->AllocateOutputData(1, arena);
         }
         auto out_p_pWindowHandle    = pWindowHandle->GetPointer();
         auto out_op_pWindowHandle   = reinterpret_cast<HWND*>(pWindowHandle->GetOutputPointer());
@@ -15537,6 +15677,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory_CreateSwapChain(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory_CreateSwapChain>::Dispatch(
             this,
             call_info,
@@ -15548,8 +15689,8 @@ void Dx12ReplayConsumer::Process_IDXGIFactory_CreateSwapChain(
         DxObjectInfo object_info_ppSwapChain{};
         if(!ppSwapChain->IsNull())
         {
-            ppSwapChain->SetHandleLength(1);
-            ppSwapChain->SetConsumerData(0, &object_info_ppSwapChain);
+            ppSwapChain->SetHandleLength(1, arena);
+            ppSwapChain->SetConsumerData(0, &object_info_ppSwapChain, arena);
         }
         auto replay_result = OverrideCreateSwapChain(replay_object,
                                                      return_value,
@@ -15583,6 +15724,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory_CreateSoftwareAdapter(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory_CreateSoftwareAdapter>::Dispatch(
             this,
             call_info,
@@ -15590,7 +15732,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory_CreateSoftwareAdapter(
             Module,
             ppAdapter);
         auto in_Module = static_cast<HMODULE>(PreProcessExternalObject(Module, format::ApiCallId::ApiCall_IDXGIFactory_CreateSoftwareAdapter, "IDXGIFactory_CreateSoftwareAdapter"));
-        if(!ppAdapter->IsNull()) ppAdapter->SetHandleLength(1);
+        if(!ppAdapter->IsNull()) ppAdapter->SetHandleLength(1, arena);
         auto out_p_ppAdapter    = ppAdapter->GetPointer();
         auto out_hp_ppAdapter   = ppAdapter->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIFactory*>(replay_object->object)->CreateSoftwareAdapter(in_Module,
@@ -15620,12 +15762,13 @@ void Dx12ReplayConsumer::Process_IDXGIDevice_GetAdapter(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIDevice_GetAdapter>::Dispatch(
             this,
             call_info,
             replay_object,
             pAdapter);
-        if(!pAdapter->IsNull()) pAdapter->SetHandleLength(1);
+        if(!pAdapter->IsNull()) pAdapter->SetHandleLength(1, arena);
         auto out_p_pAdapter    = pAdapter->GetPointer();
         auto out_hp_pAdapter   = pAdapter->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIDevice*>(replay_object->object)->GetAdapter(out_hp_pAdapter);
@@ -15657,6 +15800,7 @@ void Dx12ReplayConsumer::Process_IDXGIDevice_CreateSurface(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIDevice_CreateSurface>::Dispatch(
             this,
             call_info,
@@ -15666,7 +15810,7 @@ void Dx12ReplayConsumer::Process_IDXGIDevice_CreateSurface(
             Usage,
             pSharedResource,
             ppSurface);
-        if(!ppSurface->IsNull()) ppSurface->SetHandleLength(NumSurfaces);
+        if(!ppSurface->IsNull()) ppSurface->SetHandleLength(NumSurfaces, arena);
         auto out_p_ppSurface    = ppSurface->GetPointer();
         auto out_hp_ppSurface   = ppSurface->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIDevice*>(replay_object->object)->CreateSurface(pDesc->GetPointer(),
@@ -15704,6 +15848,7 @@ void Dx12ReplayConsumer::Process_IDXGIDevice_QueryResourceResidency(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIDevice_QueryResourceResidency>::Dispatch(
             this,
             call_info,
@@ -15714,7 +15859,7 @@ void Dx12ReplayConsumer::Process_IDXGIDevice_QueryResourceResidency(
         auto in_ppResources = MapObjects<IUnknown>(ppResources, NumResources);
         if(!pResidencyStatus->IsNull())
         {
-            pResidencyStatus->AllocateOutputData(NumResources);
+            pResidencyStatus->AllocateOutputData(NumResources, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIDevice*>(replay_object->object)->QueryResourceResidency(in_ppResources,
                                                                                                            pResidencyStatus->GetOutputPointer(),
@@ -15767,6 +15912,7 @@ void Dx12ReplayConsumer::Process_IDXGIDevice_GetGPUThreadPriority(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIDevice_GetGPUThreadPriority>::Dispatch(
             this,
             call_info,
@@ -15774,7 +15920,7 @@ void Dx12ReplayConsumer::Process_IDXGIDevice_GetGPUThreadPriority(
             pPriority);
         if(!pPriority->IsNull())
         {
-            pPriority->AllocateOutputData(1);
+            pPriority->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIDevice*>(replay_object->object)->GetGPUThreadPriority(pPriority->GetOutputPointer());
         CheckReplayResult("IDXGIDevice_GetGPUThreadPriority", return_value, replay_result);
@@ -15798,13 +15944,14 @@ void Dx12ReplayConsumer::Process_IDXGIFactory1_EnumAdapters1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory1_EnumAdapters1>::Dispatch(
             this,
             call_info,
             replay_object,
             Adapter,
             ppAdapter);
-        if(!ppAdapter->IsNull()) ppAdapter->SetHandleLength(1);
+        if(!ppAdapter->IsNull()) ppAdapter->SetHandleLength(1, arena);
         auto out_p_ppAdapter    = ppAdapter->GetPointer();
         auto out_hp_ppAdapter   = ppAdapter->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIFactory1*>(replay_object->object)->EnumAdapters1(Adapter,
@@ -15856,6 +16003,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter1_GetDesc1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIAdapter1_GetDesc1>::Dispatch(
             this,
             call_info,
@@ -15863,7 +16011,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter1_GetDesc1(
             pDesc);
         if(!pDesc->IsNull())
         {
-            pDesc->AllocateOutputData(1);
+            pDesc->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIAdapter1*>(replay_object->object)->GetDesc1(pDesc->GetOutputPointer());
         CheckReplayResult("IDXGIAdapter1_GetDesc1", return_value, replay_result);
@@ -15912,6 +16060,7 @@ void Dx12ReplayConsumer::Process_IDXGIDevice1_GetMaximumFrameLatency(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIDevice1_GetMaximumFrameLatency>::Dispatch(
             this,
             call_info,
@@ -15919,7 +16068,7 @@ void Dx12ReplayConsumer::Process_IDXGIDevice1_GetMaximumFrameLatency(
             pMaxLatency);
         if(!pMaxLatency->IsNull())
         {
-            pMaxLatency->AllocateOutputData(1);
+            pMaxLatency->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIDevice1*>(replay_object->object)->GetMaximumFrameLatency(pMaxLatency->GetOutputPointer());
         CheckReplayResult("IDXGIDevice1_GetMaximumFrameLatency", return_value, replay_result);
@@ -15985,6 +16134,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutputDuplication_GetDesc(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutputDuplication_GetDesc>::Dispatch(
             this,
             call_info,
@@ -15992,7 +16142,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutputDuplication_GetDesc(
             pDesc);
         if(!pDesc->IsNull())
         {
-            pDesc->AllocateOutputData(1);
+            pDesc->AllocateOutputData(1, arena);
         }
         reinterpret_cast<IDXGIOutputDuplication*>(replay_object->object)->GetDesc(pDesc->GetOutputPointer());
         CustomReplayPostCall<format::ApiCallId::ApiCall_IDXGIOutputDuplication_GetDesc>::Dispatch(
@@ -16014,6 +16164,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutputDuplication_AcquireNextFrame(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutputDuplication_AcquireNextFrame>::Dispatch(
             this,
             call_info,
@@ -16023,9 +16174,9 @@ void Dx12ReplayConsumer::Process_IDXGIOutputDuplication_AcquireNextFrame(
             ppDesktopResource);
         if(!pFrameInfo->IsNull())
         {
-            pFrameInfo->AllocateOutputData(1);
+            pFrameInfo->AllocateOutputData(1, arena);
         }
-        if(!ppDesktopResource->IsNull()) ppDesktopResource->SetHandleLength(1);
+        if(!ppDesktopResource->IsNull()) ppDesktopResource->SetHandleLength(1, arena);
         auto out_p_ppDesktopResource    = ppDesktopResource->GetPointer();
         auto out_hp_ppDesktopResource   = ppDesktopResource->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIOutputDuplication*>(replay_object->object)->AcquireNextFrame(TimeoutInMilliseconds,
@@ -16059,6 +16210,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutputDuplication_GetFrameDirtyRects(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutputDuplication_GetFrameDirtyRects>::Dispatch(
             this,
             call_info,
@@ -16068,11 +16220,11 @@ void Dx12ReplayConsumer::Process_IDXGIOutputDuplication_GetFrameDirtyRects(
             pDirtyRectsBufferSizeRequired);
         if(!pDirtyRectsBuffer->IsNull())
         {
-            pDirtyRectsBuffer->AllocateOutputData(DirtyRectsBufferSize/sizeof(tagRECT));
+            pDirtyRectsBuffer->AllocateOutputData(DirtyRectsBufferSize/sizeof(tagRECT), arena);
         }
         if(!pDirtyRectsBufferSizeRequired->IsNull())
         {
-            pDirtyRectsBufferSizeRequired->AllocateOutputData(1);
+            pDirtyRectsBufferSizeRequired->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIOutputDuplication*>(replay_object->object)->GetFrameDirtyRects(DirtyRectsBufferSize,
                                                                                                                   pDirtyRectsBuffer->GetOutputPointer(),
@@ -16101,6 +16253,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutputDuplication_GetFrameMoveRects(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutputDuplication_GetFrameMoveRects>::Dispatch(
             this,
             call_info,
@@ -16110,11 +16263,11 @@ void Dx12ReplayConsumer::Process_IDXGIOutputDuplication_GetFrameMoveRects(
             pMoveRectsBufferSizeRequired);
         if(!pMoveRectBuffer->IsNull())
         {
-            pMoveRectBuffer->AllocateOutputData(MoveRectsBufferSize/sizeof(DXGI_OUTDUPL_MOVE_RECT));
+            pMoveRectBuffer->AllocateOutputData(MoveRectsBufferSize/sizeof(DXGI_OUTDUPL_MOVE_RECT), arena);
         }
         if(!pMoveRectsBufferSizeRequired->IsNull())
         {
-            pMoveRectsBufferSizeRequired->AllocateOutputData(1);
+            pMoveRectsBufferSizeRequired->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIOutputDuplication*>(replay_object->object)->GetFrameMoveRects(MoveRectsBufferSize,
                                                                                                                  pMoveRectBuffer->GetOutputPointer(),
@@ -16144,6 +16297,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutputDuplication_GetFramePointerShape(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutputDuplication_GetFramePointerShape>::Dispatch(
             this,
             call_info,
@@ -16154,15 +16308,15 @@ void Dx12ReplayConsumer::Process_IDXGIOutputDuplication_GetFramePointerShape(
             pPointerShapeInfo);
         if(!pPointerShapeBuffer->IsNull())
         {
-            pPointerShapeBuffer->AllocateOutputData(PointerShapeBufferSize);
+            pPointerShapeBuffer->AllocateOutputData(PointerShapeBufferSize, arena);
         }
         if(!pPointerShapeBufferSizeRequired->IsNull())
         {
-            pPointerShapeBufferSizeRequired->AllocateOutputData(1);
+            pPointerShapeBufferSizeRequired->AllocateOutputData(1, arena);
         }
         if(!pPointerShapeInfo->IsNull())
         {
-            pPointerShapeInfo->AllocateOutputData(1);
+            pPointerShapeInfo->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIOutputDuplication*>(replay_object->object)->GetFramePointerShape(PointerShapeBufferSize,
                                                                                                                     pPointerShapeBuffer->GetOutputPointer(),
@@ -16191,6 +16345,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutputDuplication_MapDesktopSurface(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutputDuplication_MapDesktopSurface>::Dispatch(
             this,
             call_info,
@@ -16198,7 +16353,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutputDuplication_MapDesktopSurface(
             pLockedRect);
         if(!pLockedRect->IsNull())
         {
-            pLockedRect->AllocateOutputData(1);
+            pLockedRect->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIOutputDuplication*>(replay_object->object)->MapDesktopSurface(pLockedRect->GetOutputPointer());
         CheckReplayResult("IDXGIOutputDuplication_MapDesktopSurface", return_value, replay_result);
@@ -16269,6 +16424,7 @@ void Dx12ReplayConsumer::Process_IDXGISurface2_GetResource(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISurface2_GetResource>::Dispatch(
             this,
             call_info,
@@ -16276,12 +16432,12 @@ void Dx12ReplayConsumer::Process_IDXGISurface2_GetResource(
             riid,
             ppParentResource,
             pSubresourceIndex);
-        if(!ppParentResource->IsNull()) ppParentResource->SetHandleLength(1);
+        if(!ppParentResource->IsNull()) ppParentResource->SetHandleLength(1, arena);
         auto out_p_ppParentResource    = ppParentResource->GetPointer();
         auto out_hp_ppParentResource   = ppParentResource->GetHandlePointer();
         if(!pSubresourceIndex->IsNull())
         {
-            pSubresourceIndex->AllocateOutputData(1);
+            pSubresourceIndex->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISurface2*>(replay_object->object)->GetResource(*riid.decoded_value,
                                                                                                   out_hp_ppParentResource,
@@ -16313,13 +16469,14 @@ void Dx12ReplayConsumer::Process_IDXGIResource1_CreateSubresourceSurface(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIResource1_CreateSubresourceSurface>::Dispatch(
             this,
             call_info,
             replay_object,
             index,
             ppSurface);
-        if(!ppSurface->IsNull()) ppSurface->SetHandleLength(1);
+        if(!ppSurface->IsNull()) ppSurface->SetHandleLength(1, arena);
         auto out_p_ppSurface    = ppSurface->GetPointer();
         auto out_hp_ppSurface   = ppSurface->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIResource1*>(replay_object->object)->CreateSubresourceSurface(index,
@@ -16352,6 +16509,7 @@ void Dx12ReplayConsumer::Process_IDXGIResource1_CreateSharedHandle(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIResource1_CreateSharedHandle>::Dispatch(
             this,
             call_info,
@@ -16362,7 +16520,7 @@ void Dx12ReplayConsumer::Process_IDXGIResource1_CreateSharedHandle(
             pHandle);
         if(!pHandle->IsNull())
         {
-            pHandle->AllocateOutputData(1);
+            pHandle->AllocateOutputData(1, arena);
         }
         auto out_p_pHandle    = pHandle->GetPointer();
         auto out_op_pHandle   = reinterpret_cast<HANDLE*>(pHandle->GetOutputPointer());
@@ -16431,6 +16589,7 @@ void Dx12ReplayConsumer::Process_IDXGIDevice2_ReclaimResources(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIDevice2_ReclaimResources>::Dispatch(
             this,
             call_info,
@@ -16441,7 +16600,7 @@ void Dx12ReplayConsumer::Process_IDXGIDevice2_ReclaimResources(
         auto in_ppResources = MapObjects<IDXGIResource>(ppResources, NumResources);
         if(!pDiscarded->IsNull())
         {
-            pDiscarded->AllocateOutputData(NumResources);
+            pDiscarded->AllocateOutputData(NumResources, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIDevice2*>(replay_object->object)->ReclaimResources(NumResources,
                                                                                                       in_ppResources,
@@ -16495,6 +16654,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain1_GetDesc1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain1_GetDesc1>::Dispatch(
             this,
             call_info,
@@ -16502,7 +16662,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain1_GetDesc1(
             pDesc);
         if(!pDesc->IsNull())
         {
-            pDesc->AllocateOutputData(1);
+            pDesc->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISwapChain1*>(replay_object->object)->GetDesc1(pDesc->GetOutputPointer());
         CheckReplayResult("IDXGISwapChain1_GetDesc1", return_value, replay_result);
@@ -16525,6 +16685,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain1_GetFullscreenDesc(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain1_GetFullscreenDesc>::Dispatch(
             this,
             call_info,
@@ -16532,7 +16693,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain1_GetFullscreenDesc(
             pDesc);
         if(!pDesc->IsNull())
         {
-            pDesc->AllocateOutputData(1);
+            pDesc->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISwapChain1*>(replay_object->object)->GetFullscreenDesc(pDesc->GetOutputPointer());
         CheckReplayResult("IDXGISwapChain1_GetFullscreenDesc", return_value, replay_result);
@@ -16555,6 +16716,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain1_GetHwnd(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain1_GetHwnd>::Dispatch(
             this,
             call_info,
@@ -16562,7 +16724,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain1_GetHwnd(
             pHwnd);
         if(!pHwnd->IsNull())
         {
-            pHwnd->AllocateOutputData(1);
+            pHwnd->AllocateOutputData(1, arena);
         }
         auto out_p_pHwnd    = pHwnd->GetPointer();
         auto out_op_pHwnd   = reinterpret_cast<HWND*>(pHwnd->GetOutputPointer());
@@ -16589,13 +16751,14 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain1_GetCoreWindow(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain1_GetCoreWindow>::Dispatch(
             this,
             call_info,
             replay_object,
             refiid,
             ppUnk);
-        if(!ppUnk->IsNull()) ppUnk->SetHandleLength(1);
+        if(!ppUnk->IsNull()) ppUnk->SetHandleLength(1, arena);
         auto out_p_ppUnk    = ppUnk->GetPointer();
         auto out_hp_ppUnk   = ppUnk->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGISwapChain1*>(replay_object->object)->GetCoreWindow(*refiid.decoded_value,
@@ -16683,12 +16846,13 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain1_GetRestrictToOutput(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain1_GetRestrictToOutput>::Dispatch(
             this,
             call_info,
             replay_object,
             ppRestrictToOutput);
-        if(!ppRestrictToOutput->IsNull()) ppRestrictToOutput->SetHandleLength(1);
+        if(!ppRestrictToOutput->IsNull()) ppRestrictToOutput->SetHandleLength(1, arena);
         auto out_p_ppRestrictToOutput    = ppRestrictToOutput->GetPointer();
         auto out_hp_ppRestrictToOutput   = ppRestrictToOutput->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGISwapChain1*>(replay_object->object)->GetRestrictToOutput(out_hp_ppRestrictToOutput);
@@ -16742,6 +16906,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain1_GetBackgroundColor(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain1_GetBackgroundColor>::Dispatch(
             this,
             call_info,
@@ -16749,7 +16914,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain1_GetBackgroundColor(
             pColor);
         if(!pColor->IsNull())
         {
-            pColor->AllocateOutputData(1);
+            pColor->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISwapChain1*>(replay_object->object)->GetBackgroundColor(pColor->GetOutputPointer());
         CheckReplayResult("IDXGISwapChain1_GetBackgroundColor", return_value, replay_result);
@@ -16798,6 +16963,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain1_GetRotation(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain1_GetRotation>::Dispatch(
             this,
             call_info,
@@ -16805,7 +16971,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain1_GetRotation(
             pRotation);
         if(!pRotation->IsNull())
         {
-            pRotation->AllocateOutputData(1);
+            pRotation->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISwapChain1*>(replay_object->object)->GetRotation(pRotation->GetOutputPointer());
         CheckReplayResult("IDXGISwapChain1_GetRotation", return_value, replay_result);
@@ -16855,6 +17021,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_CreateSwapChainForHwnd(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory2_CreateSwapChainForHwnd>::Dispatch(
             this,
             call_info,
@@ -16870,8 +17037,8 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_CreateSwapChainForHwnd(
         DxObjectInfo object_info_ppSwapChain{};
         if(!ppSwapChain->IsNull())
         {
-            ppSwapChain->SetHandleLength(1);
-            ppSwapChain->SetConsumerData(0, &object_info_ppSwapChain);
+            ppSwapChain->SetHandleLength(1, arena);
+            ppSwapChain->SetConsumerData(0, &object_info_ppSwapChain, arena);
         }
         auto replay_result = OverrideCreateSwapChainForHwnd(replay_object,
                                                             return_value,
@@ -16914,6 +17081,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_CreateSwapChainForCoreWindow(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory2_CreateSwapChainForCoreWindow>::Dispatch(
             this,
             call_info,
@@ -16929,8 +17097,8 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_CreateSwapChainForCoreWindow(
         DxObjectInfo object_info_ppSwapChain{};
         if(!ppSwapChain->IsNull())
         {
-            ppSwapChain->SetHandleLength(1);
-            ppSwapChain->SetConsumerData(0, &object_info_ppSwapChain);
+            ppSwapChain->SetHandleLength(1, arena);
+            ppSwapChain->SetConsumerData(0, &object_info_ppSwapChain, arena);
         }
         auto replay_result = OverrideCreateSwapChainForCoreWindow(replay_object,
                                                                   return_value,
@@ -16968,6 +17136,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_GetSharedResourceAdapterLuid(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory2_GetSharedResourceAdapterLuid>::Dispatch(
             this,
             call_info,
@@ -16977,7 +17146,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_GetSharedResourceAdapterLuid(
         auto in_hResource = static_cast<HANDLE>(PreProcessExternalObject(hResource, format::ApiCallId::ApiCall_IDXGIFactory2_GetSharedResourceAdapterLuid, "IDXGIFactory2_GetSharedResourceAdapterLuid"));
         if(!pLuid->IsNull())
         {
-            pLuid->AllocateOutputData(1);
+            pLuid->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIFactory2*>(replay_object->object)->GetSharedResourceAdapterLuid(in_hResource,
                                                                                                                    pLuid->GetOutputPointer());
@@ -17004,6 +17173,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_RegisterStereoStatusWindow(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory2_RegisterStereoStatusWindow>::Dispatch(
             this,
             call_info,
@@ -17014,7 +17184,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_RegisterStereoStatusWindow(
         auto in_WindowHandle = static_cast<HWND>(PreProcessExternalObject(WindowHandle, format::ApiCallId::ApiCall_IDXGIFactory2_RegisterStereoStatusWindow, "IDXGIFactory2_RegisterStereoStatusWindow"));
         if(!pdwCookie->IsNull())
         {
-            pdwCookie->AllocateOutputData(1);
+            pdwCookie->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIFactory2*>(replay_object->object)->RegisterStereoStatusWindow(in_WindowHandle,
                                                                                                                  wMsg,
@@ -17042,6 +17212,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_RegisterStereoStatusEvent(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory2_RegisterStereoStatusEvent>::Dispatch(
             this,
             call_info,
@@ -17051,7 +17222,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_RegisterStereoStatusEvent(
         auto in_hEvent = static_cast<HANDLE>(PreProcessExternalObject(hEvent, format::ApiCallId::ApiCall_IDXGIFactory2_RegisterStereoStatusEvent, "IDXGIFactory2_RegisterStereoStatusEvent"));
         if(!pdwCookie->IsNull())
         {
-            pdwCookie->AllocateOutputData(1);
+            pdwCookie->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIFactory2*>(replay_object->object)->RegisterStereoStatusEvent(in_hEvent,
                                                                                                                 pdwCookie->GetOutputPointer());
@@ -17100,6 +17271,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_RegisterOcclusionStatusWindow(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory2_RegisterOcclusionStatusWindow>::Dispatch(
             this,
             call_info,
@@ -17110,7 +17282,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_RegisterOcclusionStatusWindow(
         auto in_WindowHandle = static_cast<HWND>(PreProcessExternalObject(WindowHandle, format::ApiCallId::ApiCall_IDXGIFactory2_RegisterOcclusionStatusWindow, "IDXGIFactory2_RegisterOcclusionStatusWindow"));
         if(!pdwCookie->IsNull())
         {
-            pdwCookie->AllocateOutputData(1);
+            pdwCookie->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIFactory2*>(replay_object->object)->RegisterOcclusionStatusWindow(in_WindowHandle,
                                                                                                                     wMsg,
@@ -17138,6 +17310,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_RegisterOcclusionStatusEvent(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory2_RegisterOcclusionStatusEvent>::Dispatch(
             this,
             call_info,
@@ -17147,7 +17320,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_RegisterOcclusionStatusEvent(
         auto in_hEvent = static_cast<HANDLE>(PreProcessExternalObject(hEvent, format::ApiCallId::ApiCall_IDXGIFactory2_RegisterOcclusionStatusEvent, "IDXGIFactory2_RegisterOcclusionStatusEvent"));
         if(!pdwCookie->IsNull())
         {
-            pdwCookie->AllocateOutputData(1);
+            pdwCookie->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIFactory2*>(replay_object->object)->RegisterOcclusionStatusEvent(in_hEvent,
                                                                                                                    pdwCookie->GetOutputPointer());
@@ -17197,6 +17370,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_CreateSwapChainForComposition(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory2_CreateSwapChainForComposition>::Dispatch(
             this,
             call_info,
@@ -17210,8 +17384,8 @@ void Dx12ReplayConsumer::Process_IDXGIFactory2_CreateSwapChainForComposition(
         DxObjectInfo object_info_ppSwapChain{};
         if(!ppSwapChain->IsNull())
         {
-            ppSwapChain->SetHandleLength(1);
-            ppSwapChain->SetConsumerData(0, &object_info_ppSwapChain);
+            ppSwapChain->SetHandleLength(1, arena);
+            ppSwapChain->SetConsumerData(0, &object_info_ppSwapChain, arena);
         }
         auto replay_result = OverrideCreateSwapChainForComposition(replay_object,
                                                                    return_value,
@@ -17246,6 +17420,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter2_GetDesc2(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIAdapter2_GetDesc2>::Dispatch(
             this,
             call_info,
@@ -17253,7 +17428,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter2_GetDesc2(
             pDesc);
         if(!pDesc->IsNull())
         {
-            pDesc->AllocateOutputData(1);
+            pDesc->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIAdapter2*>(replay_object->object)->GetDesc2(pDesc->GetOutputPointer());
         CheckReplayResult("IDXGIAdapter2_GetDesc2", return_value, replay_result);
@@ -17279,6 +17454,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput1_GetDisplayModeList1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutput1_GetDisplayModeList1>::Dispatch(
             this,
             call_info,
@@ -17289,11 +17465,11 @@ void Dx12ReplayConsumer::Process_IDXGIOutput1_GetDisplayModeList1(
             pDesc);
         if(!pNumModes->IsNull())
         {
-            pNumModes->AllocateOutputData(1, GetOutputArrayCount("IDXGIOutput1::GetDisplayModeList1", return_value, object_id, VariableLengthArrayIndices::kDxgiOutput1ArrayGetDisplayModeList1, pNumModes, pDesc));
+            pNumModes->AllocateOutputData(1, GetOutputArrayCount("IDXGIOutput1::GetDisplayModeList1", return_value, object_id, VariableLengthArrayIndices::kDxgiOutput1ArrayGetDisplayModeList1, pNumModes, pDesc), arena);
         }
         if(!pDesc->IsNull() && !pNumModes->IsNull())
         {
-            pDesc->AllocateOutputData(*pNumModes->GetOutputPointer());
+            pDesc->AllocateOutputData(*pNumModes->GetOutputPointer(), arena);
         }
         auto replay_result = reinterpret_cast<IDXGIOutput1*>(replay_object->object)->GetDisplayModeList1(EnumFormat,
                                                                                                          Flags,
@@ -17325,6 +17501,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput1_FindClosestMatchingMode1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutput1_FindClosestMatchingMode1>::Dispatch(
             this,
             call_info,
@@ -17334,7 +17511,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput1_FindClosestMatchingMode1(
             pConcernedDevice);
         if(!pClosestMatch->IsNull())
         {
-            pClosestMatch->AllocateOutputData(1);
+            pClosestMatch->AllocateOutputData(1, arena);
         }
         auto in_pConcernedDevice = MapObject<IUnknown>(pConcernedDevice);
         auto replay_result = reinterpret_cast<IDXGIOutput1*>(replay_object->object)->FindClosestMatchingMode1(pModeToMatch->GetPointer(),
@@ -17390,6 +17567,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput1_DuplicateOutput(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutput1_DuplicateOutput>::Dispatch(
             this,
             call_info,
@@ -17397,7 +17575,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput1_DuplicateOutput(
             pDevice,
             ppOutputDuplication);
         auto in_pDevice = MapObject<IUnknown>(pDevice);
-        if(!ppOutputDuplication->IsNull()) ppOutputDuplication->SetHandleLength(1);
+        if(!ppOutputDuplication->IsNull()) ppOutputDuplication->SetHandleLength(1, arena);
         auto out_p_ppOutputDuplication    = ppOutputDuplication->GetPointer();
         auto out_hp_ppOutputDuplication   = ppOutputDuplication->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIOutput1*>(replay_object->object)->DuplicateOutput(in_pDevice,
@@ -17477,6 +17655,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain2_GetSourceSize(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain2_GetSourceSize>::Dispatch(
             this,
             call_info,
@@ -17485,11 +17664,11 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain2_GetSourceSize(
             pHeight);
         if(!pWidth->IsNull())
         {
-            pWidth->AllocateOutputData(1);
+            pWidth->AllocateOutputData(1, arena);
         }
         if(!pHeight->IsNull())
         {
-            pHeight->AllocateOutputData(1);
+            pHeight->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISwapChain2*>(replay_object->object)->GetSourceSize(pWidth->GetOutputPointer(),
                                                                                                       pHeight->GetOutputPointer());
@@ -17540,6 +17719,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain2_GetMaximumFrameLatency(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain2_GetMaximumFrameLatency>::Dispatch(
             this,
             call_info,
@@ -17547,7 +17727,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain2_GetMaximumFrameLatency(
             pMaxLatency);
         if(!pMaxLatency->IsNull())
         {
-            pMaxLatency->AllocateOutputData(1);
+            pMaxLatency->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISwapChain2*>(replay_object->object)->GetMaximumFrameLatency(pMaxLatency->GetOutputPointer());
         CheckReplayResult("IDXGISwapChain2_GetMaximumFrameLatency", return_value, replay_result);
@@ -17618,6 +17798,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain2_GetMatrixTransform(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain2_GetMatrixTransform>::Dispatch(
             this,
             call_info,
@@ -17625,7 +17806,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain2_GetMatrixTransform(
             pMatrix);
         if(!pMatrix->IsNull())
         {
-            pMatrix->AllocateOutputData(1);
+            pMatrix->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISwapChain2*>(replay_object->object)->GetMatrixTransform(pMatrix->GetOutputPointer());
         CheckReplayResult("IDXGISwapChain2_GetMatrixTransform", return_value, replay_result);
@@ -17808,6 +17989,7 @@ void Dx12ReplayConsumer::Process_IDXGIDecodeSwapChain_GetSourceRect(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIDecodeSwapChain_GetSourceRect>::Dispatch(
             this,
             call_info,
@@ -17815,7 +17997,7 @@ void Dx12ReplayConsumer::Process_IDXGIDecodeSwapChain_GetSourceRect(
             pRect);
         if(!pRect->IsNull())
         {
-            pRect->AllocateOutputData(1);
+            pRect->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIDecodeSwapChain*>(replay_object->object)->GetSourceRect(pRect->GetOutputPointer());
         CheckReplayResult("IDXGIDecodeSwapChain_GetSourceRect", return_value, replay_result);
@@ -17838,6 +18020,7 @@ void Dx12ReplayConsumer::Process_IDXGIDecodeSwapChain_GetTargetRect(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIDecodeSwapChain_GetTargetRect>::Dispatch(
             this,
             call_info,
@@ -17845,7 +18028,7 @@ void Dx12ReplayConsumer::Process_IDXGIDecodeSwapChain_GetTargetRect(
             pRect);
         if(!pRect->IsNull())
         {
-            pRect->AllocateOutputData(1);
+            pRect->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIDecodeSwapChain*>(replay_object->object)->GetTargetRect(pRect->GetOutputPointer());
         CheckReplayResult("IDXGIDecodeSwapChain_GetTargetRect", return_value, replay_result);
@@ -17869,6 +18052,7 @@ void Dx12ReplayConsumer::Process_IDXGIDecodeSwapChain_GetDestSize(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIDecodeSwapChain_GetDestSize>::Dispatch(
             this,
             call_info,
@@ -17877,11 +18061,11 @@ void Dx12ReplayConsumer::Process_IDXGIDecodeSwapChain_GetDestSize(
             pHeight);
         if(!pWidth->IsNull())
         {
-            pWidth->AllocateOutputData(1);
+            pWidth->AllocateOutputData(1, arena);
         }
         if(!pHeight->IsNull())
         {
-            pHeight->AllocateOutputData(1);
+            pHeight->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIDecodeSwapChain*>(replay_object->object)->GetDestSize(pWidth->GetOutputPointer(),
                                                                                                          pHeight->GetOutputPointer());
@@ -17958,6 +18142,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactoryMedia_CreateSwapChainForComposition
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactoryMedia_CreateSwapChainForCompositionSurfaceHandle>::Dispatch(
             this,
             call_info,
@@ -17970,7 +18155,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactoryMedia_CreateSwapChainForComposition
         auto in_pDevice = MapObject<IUnknown>(pDevice);
         auto in_hSurface = static_cast<HANDLE>(PreProcessExternalObject(hSurface, format::ApiCallId::ApiCall_IDXGIFactoryMedia_CreateSwapChainForCompositionSurfaceHandle, "IDXGIFactoryMedia_CreateSwapChainForCompositionSurfaceHandle"));
         auto in_pRestrictToOutput = MapObject<IDXGIOutput>(pRestrictToOutput);
-        if(!ppSwapChain->IsNull()) ppSwapChain->SetHandleLength(1);
+        if(!ppSwapChain->IsNull()) ppSwapChain->SetHandleLength(1, arena);
         auto out_p_ppSwapChain    = ppSwapChain->GetPointer();
         auto out_hp_ppSwapChain   = ppSwapChain->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIFactoryMedia*>(replay_object->object)->CreateSwapChainForCompositionSurfaceHandle(in_pDevice,
@@ -18011,6 +18196,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactoryMedia_CreateDecodeSwapChainForCompo
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactoryMedia_CreateDecodeSwapChainForCompositionSurfaceHandle>::Dispatch(
             this,
             call_info,
@@ -18025,7 +18211,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactoryMedia_CreateDecodeSwapChainForCompo
         auto in_hSurface = static_cast<HANDLE>(PreProcessExternalObject(hSurface, format::ApiCallId::ApiCall_IDXGIFactoryMedia_CreateDecodeSwapChainForCompositionSurfaceHandle, "IDXGIFactoryMedia_CreateDecodeSwapChainForCompositionSurfaceHandle"));
         auto in_pYuvDecodeBuffers = MapObject<IDXGIResource>(pYuvDecodeBuffers);
         auto in_pRestrictToOutput = MapObject<IDXGIOutput>(pRestrictToOutput);
-        if(!ppSwapChain->IsNull()) ppSwapChain->SetHandleLength(1);
+        if(!ppSwapChain->IsNull()) ppSwapChain->SetHandleLength(1, arena);
         auto out_p_ppSwapChain    = ppSwapChain->GetPointer();
         auto out_hp_ppSwapChain   = ppSwapChain->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIFactoryMedia*>(replay_object->object)->CreateDecodeSwapChainForCompositionSurfaceHandle(in_pDevice,
@@ -18063,6 +18249,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChainMedia_GetFrameStatisticsMedia(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChainMedia_GetFrameStatisticsMedia>::Dispatch(
             this,
             call_info,
@@ -18070,7 +18257,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChainMedia_GetFrameStatisticsMedia(
             pStats);
         if(!pStats->IsNull())
         {
-            pStats->AllocateOutputData(1);
+            pStats->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISwapChainMedia*>(replay_object->object)->GetFrameStatisticsMedia(pStats->GetOutputPointer());
         CheckReplayResult("IDXGISwapChainMedia_GetFrameStatisticsMedia", return_value, replay_result);
@@ -18121,6 +18308,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChainMedia_CheckPresentDurationSupport
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChainMedia_CheckPresentDurationSupport>::Dispatch(
             this,
             call_info,
@@ -18130,11 +18318,11 @@ void Dx12ReplayConsumer::Process_IDXGISwapChainMedia_CheckPresentDurationSupport
             pClosestLargerPresentDuration);
         if(!pClosestSmallerPresentDuration->IsNull())
         {
-            pClosestSmallerPresentDuration->AllocateOutputData(1);
+            pClosestSmallerPresentDuration->AllocateOutputData(1, arena);
         }
         if(!pClosestLargerPresentDuration->IsNull())
         {
-            pClosestLargerPresentDuration->AllocateOutputData(1);
+            pClosestLargerPresentDuration->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISwapChainMedia*>(replay_object->object)->CheckPresentDurationSupport(DesiredPresentDuration,
                                                                                                                         pClosestSmallerPresentDuration->GetOutputPointer(),
@@ -18163,6 +18351,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput3_CheckOverlaySupport(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutput3_CheckOverlaySupport>::Dispatch(
             this,
             call_info,
@@ -18173,7 +18362,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput3_CheckOverlaySupport(
         auto in_pConcernedDevice = MapObject<IUnknown>(pConcernedDevice);
         if(!pFlags->IsNull())
         {
-            pFlags->AllocateOutputData(1);
+            pFlags->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIOutput3*>(replay_object->object)->CheckOverlaySupport(EnumFormat,
                                                                                                          in_pConcernedDevice,
@@ -18223,6 +18412,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain3_CheckColorSpaceSupport(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGISwapChain3_CheckColorSpaceSupport>::Dispatch(
             this,
             call_info,
@@ -18231,7 +18421,7 @@ void Dx12ReplayConsumer::Process_IDXGISwapChain3_CheckColorSpaceSupport(
             pColorSpaceSupport);
         if(!pColorSpaceSupport->IsNull())
         {
-            pColorSpaceSupport->AllocateOutputData(1);
+            pColorSpaceSupport->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGISwapChain3*>(replay_object->object)->CheckColorSpaceSupport(ColorSpace,
                                                                                                                pColorSpaceSupport->GetOutputPointer());
@@ -18338,6 +18528,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput4_CheckOverlayColorSpaceSupport(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutput4_CheckOverlayColorSpaceSupport>::Dispatch(
             this,
             call_info,
@@ -18349,7 +18540,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput4_CheckOverlayColorSpaceSupport(
         auto in_pConcernedDevice = MapObject<IUnknown>(pConcernedDevice);
         if(!pFlags->IsNull())
         {
-            pFlags->AllocateOutputData(1);
+            pFlags->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIOutput4*>(replay_object->object)->CheckOverlayColorSpaceSupport(Format,
                                                                                                                    ColorSpace,
@@ -18380,6 +18571,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory4_EnumAdapterByLuid(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory4_EnumAdapterByLuid>::Dispatch(
             this,
             call_info,
@@ -18390,8 +18582,8 @@ void Dx12ReplayConsumer::Process_IDXGIFactory4_EnumAdapterByLuid(
         DxObjectInfo object_info_ppvAdapter{};
         if(!ppvAdapter->IsNull())
         {
-            ppvAdapter->SetHandleLength(1);
-            ppvAdapter->SetConsumerData(0, &object_info_ppvAdapter);
+            ppvAdapter->SetHandleLength(1, arena);
+            ppvAdapter->SetConsumerData(0, &object_info_ppvAdapter, arena);
         }
         auto replay_result = OverrideEnumAdapterByLuid(replay_object,
                                                        return_value,
@@ -18425,13 +18617,14 @@ void Dx12ReplayConsumer::Process_IDXGIFactory4_EnumWarpAdapter(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory4_EnumWarpAdapter>::Dispatch(
             this,
             call_info,
             replay_object,
             riid,
             ppvAdapter);
-        if(!ppvAdapter->IsNull()) ppvAdapter->SetHandleLength(1);
+        if(!ppvAdapter->IsNull()) ppvAdapter->SetHandleLength(1, arena);
         auto out_p_ppvAdapter    = ppvAdapter->GetPointer();
         auto out_hp_ppvAdapter   = ppvAdapter->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIFactory4*>(replay_object->object)->EnumWarpAdapter(*riid.decoded_value,
@@ -18462,6 +18655,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter3_RegisterHardwareContentProtection
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIAdapter3_RegisterHardwareContentProtectionTeardownStatusEvent>::Dispatch(
             this,
             call_info,
@@ -18471,7 +18665,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter3_RegisterHardwareContentProtection
         auto in_hEvent = static_cast<HANDLE>(PreProcessExternalObject(hEvent, format::ApiCallId::ApiCall_IDXGIAdapter3_RegisterHardwareContentProtectionTeardownStatusEvent, "IDXGIAdapter3_RegisterHardwareContentProtectionTeardownStatusEvent"));
         if(!pdwCookie->IsNull())
         {
-            pdwCookie->AllocateOutputData(1);
+            pdwCookie->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIAdapter3*>(replay_object->object)->RegisterHardwareContentProtectionTeardownStatusEvent(in_hEvent,
                                                                                                                                            pdwCookie->GetOutputPointer());
@@ -18520,6 +18714,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter3_QueryVideoMemoryInfo(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIAdapter3_QueryVideoMemoryInfo>::Dispatch(
             this,
             call_info,
@@ -18529,7 +18724,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter3_QueryVideoMemoryInfo(
             pVideoMemoryInfo);
         if(!pVideoMemoryInfo->IsNull())
         {
-            pVideoMemoryInfo->AllocateOutputData(1);
+            pVideoMemoryInfo->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIAdapter3*>(replay_object->object)->QueryVideoMemoryInfo(NodeIndex,
                                                                                                            MemorySegmentGroup,
@@ -18591,6 +18786,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter3_RegisterVideoMemoryBudgetChangeNo
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIAdapter3_RegisterVideoMemoryBudgetChangeNotificationEvent>::Dispatch(
             this,
             call_info,
@@ -18600,7 +18796,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter3_RegisterVideoMemoryBudgetChangeNo
         auto in_hEvent = static_cast<HANDLE>(PreProcessExternalObject(hEvent, format::ApiCallId::ApiCall_IDXGIAdapter3_RegisterVideoMemoryBudgetChangeNotificationEvent, "IDXGIAdapter3_RegisterVideoMemoryBudgetChangeNotificationEvent"));
         if(!pdwCookie->IsNull())
         {
-            pdwCookie->AllocateOutputData(1);
+            pdwCookie->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIAdapter3*>(replay_object->object)->RegisterVideoMemoryBudgetChangeNotificationEvent(in_hEvent,
                                                                                                                                        pdwCookie->GetOutputPointer());
@@ -18651,6 +18847,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput5_DuplicateOutput1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutput5_DuplicateOutput1>::Dispatch(
             this,
             call_info,
@@ -18661,7 +18858,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput5_DuplicateOutput1(
             pSupportedFormats,
             ppOutputDuplication);
         auto in_pDevice = MapObject<IUnknown>(pDevice);
-        if(!ppOutputDuplication->IsNull()) ppOutputDuplication->SetHandleLength(1);
+        if(!ppOutputDuplication->IsNull()) ppOutputDuplication->SetHandleLength(1, arena);
         auto out_p_ppOutputDuplication    = ppOutputDuplication->GetPointer();
         auto out_hp_ppOutputDuplication   = ppOutputDuplication->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIOutput5*>(replay_object->object)->DuplicateOutput1(in_pDevice,
@@ -18772,6 +18969,7 @@ void Dx12ReplayConsumer::Process_IDXGIDevice4_ReclaimResources1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIDevice4_ReclaimResources1>::Dispatch(
             this,
             call_info,
@@ -18782,7 +18980,7 @@ void Dx12ReplayConsumer::Process_IDXGIDevice4_ReclaimResources1(
         auto in_ppResources = MapObjects<IDXGIResource>(ppResources, NumResources);
         if(!pResults->IsNull())
         {
-            pResults->AllocateOutputData(NumResources);
+            pResults->AllocateOutputData(NumResources, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIDevice4*>(replay_object->object)->ReclaimResources1(NumResources,
                                                                                                        in_ppResources,
@@ -18809,6 +19007,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter4_GetDesc3(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIAdapter4_GetDesc3>::Dispatch(
             this,
             call_info,
@@ -18816,7 +19015,7 @@ void Dx12ReplayConsumer::Process_IDXGIAdapter4_GetDesc3(
             pDesc);
         if(!pDesc->IsNull())
         {
-            pDesc->AllocateOutputData(1);
+            pDesc->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIAdapter4*>(replay_object->object)->GetDesc3(pDesc->GetOutputPointer());
         CheckReplayResult("IDXGIAdapter4_GetDesc3", return_value, replay_result);
@@ -18839,6 +19038,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput6_GetDesc1(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutput6_GetDesc1>::Dispatch(
             this,
             call_info,
@@ -18846,7 +19046,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput6_GetDesc1(
             pDesc);
         if(!pDesc->IsNull())
         {
-            pDesc->AllocateOutputData(1);
+            pDesc->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIOutput6*>(replay_object->object)->GetDesc1(pDesc->GetOutputPointer());
         CheckReplayResult("IDXGIOutput6_GetDesc1", return_value, replay_result);
@@ -18869,6 +19069,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput6_CheckHardwareCompositionSupport(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIOutput6_CheckHardwareCompositionSupport>::Dispatch(
             this,
             call_info,
@@ -18876,7 +19077,7 @@ void Dx12ReplayConsumer::Process_IDXGIOutput6_CheckHardwareCompositionSupport(
             pFlags);
         if(!pFlags->IsNull())
         {
-            pFlags->AllocateOutputData(1);
+            pFlags->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIOutput6*>(replay_object->object)->CheckHardwareCompositionSupport(pFlags->GetOutputPointer());
         CheckReplayResult("IDXGIOutput6_CheckHardwareCompositionSupport", return_value, replay_result);
@@ -18902,6 +19103,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory6_EnumAdapterByGpuPreference(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory6_EnumAdapterByGpuPreference>::Dispatch(
             this,
             call_info,
@@ -18910,7 +19112,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory6_EnumAdapterByGpuPreference(
             GpuPreference,
             riid,
             ppvAdapter);
-        if(!ppvAdapter->IsNull()) ppvAdapter->SetHandleLength(1);
+        if(!ppvAdapter->IsNull()) ppvAdapter->SetHandleLength(1, arena);
         auto out_p_ppvAdapter    = ppvAdapter->GetPointer();
         auto out_hp_ppvAdapter   = ppvAdapter->GetHandlePointer();
         auto replay_result = reinterpret_cast<IDXGIFactory6*>(replay_object->object)->EnumAdapterByGpuPreference(Adapter,
@@ -18945,6 +19147,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory7_RegisterAdaptersChangedEvent(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IDXGIFactory7_RegisterAdaptersChangedEvent>::Dispatch(
             this,
             call_info,
@@ -18954,7 +19157,7 @@ void Dx12ReplayConsumer::Process_IDXGIFactory7_RegisterAdaptersChangedEvent(
         auto in_hEvent = static_cast<HANDLE>(PreProcessExternalObject(hEvent, format::ApiCallId::ApiCall_IDXGIFactory7_RegisterAdaptersChangedEvent, "IDXGIFactory7_RegisterAdaptersChangedEvent"));
         if(!pdwCookie->IsNull())
         {
-            pdwCookie->AllocateOutputData(1);
+            pdwCookie->AllocateOutputData(1, arena);
         }
         auto replay_result = reinterpret_cast<IDXGIFactory7*>(replay_object->object)->RegisterAdaptersChangedEvent(in_hEvent,
                                                                                                                    pdwCookie->GetOutputPointer());
@@ -19006,13 +19209,14 @@ void Dx12ReplayConsumer::Process_IUnknown_QueryInterface(
     auto replay_object = GetObjectInfo(object_id);
     if ((replay_object != nullptr) && (replay_object->object != nullptr))
     {
+        util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
         CustomReplayPreCall<format::ApiCallId::ApiCall_IUnknown_QueryInterface>::Dispatch(
             this,
             call_info,
             replay_object,
             riid,
             ppvObject);
-        if(!ppvObject->IsNull()) ppvObject->SetHandleLength(1);
+        if(!ppvObject->IsNull()) ppvObject->SetHandleLength(1, arena);
         auto out_p_ppvObject    = ppvObject->GetPointer();
         auto out_hp_ppvObject   = ppvObject->GetHandlePointer();
         auto replay_result = reinterpret_cast<IUnknown*>(replay_object->object)->QueryInterface(*riid.decoded_value,

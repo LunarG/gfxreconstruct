@@ -32,7 +32,7 @@ class Dx12BaseStructDecodersBodyGenerator():
         first = True
         for struct in self.get_filtered_struct_names():
             body = '' if first else '\n'
-            body += 'size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_{}* wrapper)\n'.format(
+            body += 'size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_{}* wrapper, util::MonotonicAllocator& arena)\n'.format(
                 struct
             )
             body += '{\n'
@@ -58,7 +58,7 @@ class Dx12BaseStructDecodersBodyGenerator():
         for value in values:
             # pNext fields require special treatment and are not processed by type name
             if 'pNext' in value.name and value.base_type == 'void':
-                body += '    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->{}));\n'.format(
+                body += '    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->{}), arena);\n'.format(
                     value.name
                 )
                 body += '    value->pNext = wrapper->pNext ? wrapper->pNext->GetPointer() : nullptr;\n'
@@ -112,7 +112,7 @@ class Dx12BaseStructDecodersBodyGenerator():
                 access_op = '.'
 
                 if is_struct:
-                    body += '    wrapper->{} = DecodeAllocator::Allocate<{}>();\n'.format(
+                    body += '    wrapper->{} = arena.Allocate<{}>();\n'.format(
                         value.name, self.make_decoded_param_type(value)
                     )
                     access_op = '->'
@@ -134,7 +134,7 @@ class Dx12BaseStructDecodersBodyGenerator():
                 if is_struct or is_string or is_handle or (
                     is_class and value.pointer_count > 1
                 ):
-                    body += '    bytes_read += wrapper->{}{}Decode({});\n'.format(
+                    body += '    bytes_read += wrapper->{}{}Decode({}, arena);\n'.format(
                         value.name, access_op, buffer_args
                     )
                 elif is_class and value.pointer_count == 1:
@@ -143,11 +143,11 @@ class Dx12BaseStructDecodersBodyGenerator():
                     )
                 elif self.has_basetype(value.base_type):
                     base_type = self.get_basetype(value.base_type)
-                    body += '    bytes_read += wrapper->{}.Decode{}({});\n'.format(
+                    body += '    bytes_read += wrapper->{}.Decode{}({}, arena);\n'.format(
                         value.name, self.encode_types[base_type], buffer_args
                     )
                 else:
-                    body += '    bytes_read += wrapper->{}.Decode{}({});\n'.format(
+                    body += '    bytes_read += wrapper->{}.Decode{}({}, arena);\n'.format(
                         value.name, type_name, buffer_args
                     )
 
@@ -176,13 +176,13 @@ class Dx12BaseStructDecodersBodyGenerator():
                         )
         else:
             if is_struct:
-                body += '    wrapper->{} = DecodeAllocator::Allocate<{}>();\n'.format(
+                body += '    wrapper->{} = arena.Allocate<{}>();\n'.format(
                     value.name, self.make_decoded_param_type(value)
                 )
                 body += '    wrapper->{name}->decoded_value = &(value->{name});\n'.format(
                     name=value.name
                 )
-                body += '    bytes_read += DecodeStruct({}, wrapper->{});\n'.format(
+                body += '    bytes_read += DecodeStruct({}, wrapper->{}, arena);\n'.format(
                     buffer_args, value.name
                 )
             elif is_funcp:

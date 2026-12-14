@@ -38,7 +38,7 @@ class KhronosStructDecodersForwardGenerator():
 
         for struct in self.get_all_filtered_struct_names():
             write(
-                'size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_{}* wrapper);'
+                'size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_{}* wrapper, util::MonotonicAllocator& arena);'
                 .format(struct),
                 file=self.outFile
             )

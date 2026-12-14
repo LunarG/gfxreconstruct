@@ -34,9 +34,12 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
-size_t DecodePNextStruct(const uint8_t* buffer, size_t buffer_size, PNextNode** pNext);
+size_t DecodePNextStruct(const uint8_t* buffer, size_t buffer_size, PNextNode** pNext, util::MonotonicAllocator& arena);
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearColorValue* wrapper)
+size_t DecodeStruct(const uint8_t*             buffer,
+                    size_t                     buffer_size,
+                    Decoded_VkClearColorValue* wrapper,
+                    util::MonotonicAllocator&  arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -44,26 +47,30 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearCo
     VkClearColorValue* value      = wrapper->decoded_value;
 
     wrapper->uint32.SetExternalMemory(value->uint32, 4);
-    bytes_read += wrapper->uint32.DecodeUInt32((buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += wrapper->uint32.DecodeUInt32((buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearValue* wrapper)
+size_t
+DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearValue* wrapper, util::MonotonicAllocator& arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
     size_t        bytes_read = 0;
     VkClearValue* value      = wrapper->decoded_value;
 
-    wrapper->color                = DecodeAllocator::Allocate<Decoded_VkClearColorValue>();
+    wrapper->color                = arena.Allocate<Decoded_VkClearColorValue>();
     wrapper->color->decoded_value = &(value->color);
-    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->color);
+    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->color, arena);
 
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPipelineExecutableStatisticValueKHR* wrapper)
+size_t DecodeStruct(const uint8_t*                                 buffer,
+                    size_t                                         buffer_size,
+                    Decoded_VkPipelineExecutableStatisticValueKHR* wrapper,
+                    util::MonotonicAllocator&                      arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -75,7 +82,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPipelin
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDeviceOrHostAddressKHR* wrapper)
+size_t DecodeStruct(const uint8_t*                    buffer,
+                    size_t                            buffer_size,
+                    Decoded_VkDeviceOrHostAddressKHR* wrapper,
+                    util::MonotonicAllocator&         arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -89,7 +99,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDeviceO
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDeviceOrHostAddressConstKHR* wrapper)
+size_t DecodeStruct(const uint8_t*                         buffer,
+                    size_t                                 buffer_size,
+                    Decoded_VkDeviceOrHostAddressConstKHR* wrapper,
+                    util::MonotonicAllocator&              arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -103,14 +116,20 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDeviceO
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkAccelerationStructureGeometryDataKHR* wrapper)
+size_t DecodeStruct(const uint8_t*                                  buffer,
+                    size_t                                          buffer_size,
+                    Decoded_VkAccelerationStructureGeometryDataKHR* wrapper,
+                    util::MonotonicAllocator&                       arena)
 {
     // TODO
     GFXRECON_LOG_ERROR("VkAccelerationStructureGeometryDataKHR is not supported");
     return 0;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDescriptorImageInfo* wrapper)
+size_t DecodeStruct(const uint8_t*                 buffer,
+                    size_t                         buffer_size,
+                    Decoded_VkDescriptorImageInfo* wrapper,
+                    util::MonotonicAllocator&      arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -129,7 +148,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDescrip
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkWriteDescriptorSet* wrapper)
+size_t DecodeStruct(const uint8_t*                buffer,
+                    size_t                        buffer_size,
+                    Decoded_VkWriteDescriptorSet* wrapper,
+                    util::MonotonicAllocator&     arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -137,7 +159,7 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkWriteDe
     VkWriteDescriptorSet* value      = wrapper->decoded_value;
 
     bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->sType));
-    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext));
+    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext), arena);
     value->pNext = wrapper->pNext ? wrapper->pNext->GetPointer() : nullptr;
 
     bytes_read +=
@@ -152,21 +174,24 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkWriteDe
     bytes_read +=
         ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->descriptorType));
 
-    wrapper->pImageInfo = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkDescriptorImageInfo>>();
-    bytes_read += wrapper->pImageInfo->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    wrapper->pImageInfo = arena.Allocate<StructPointerDecoder<Decoded_VkDescriptorImageInfo>>();
+    bytes_read += wrapper->pImageInfo->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->pImageInfo = wrapper->pImageInfo->GetPointer();
 
-    wrapper->pBufferInfo = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkDescriptorBufferInfo>>();
-    bytes_read += wrapper->pBufferInfo->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    wrapper->pBufferInfo = arena.Allocate<StructPointerDecoder<Decoded_VkDescriptorBufferInfo>>();
+    bytes_read += wrapper->pBufferInfo->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->pBufferInfo = wrapper->pBufferInfo->GetPointer();
 
-    bytes_read += wrapper->pTexelBufferView.Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += wrapper->pTexelBufferView.Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->pTexelBufferView = wrapper->pTexelBufferView.GetHandlePointer();
 
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPerformanceValueINTEL* wrapper)
+size_t DecodeStruct(const uint8_t*                   buffer,
+                    size_t                           buffer_size,
+                    Decoded_VkPerformanceValueINTEL* wrapper,
+                    util::MonotonicAllocator&        arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -175,12 +200,12 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPerform
 
     bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->type));
 
-    wrapper->data                = DecodeAllocator::Allocate<Decoded_VkPerformanceValueDataINTEL>();
+    wrapper->data                = arena.Allocate<Decoded_VkPerformanceValueDataINTEL>();
     wrapper->data->decoded_value = &(value->data);
 
     if (value->type == VK_PERFORMANCE_VALUE_TYPE_STRING_INTEL)
     {
-        bytes_read += wrapper->data->valueString.Decode((buffer + bytes_read), (buffer_size - bytes_read));
+        bytes_read += wrapper->data->valueString.Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
         value->data.valueString = wrapper->data->valueString.GetPointer();
     }
     else
@@ -192,7 +217,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPerform
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkAccelerationStructureGeometryKHR* wrapper)
+size_t DecodeStruct(const uint8_t*                              buffer,
+                    size_t                                      buffer_size,
+                    Decoded_VkAccelerationStructureGeometryKHR* wrapper,
+                    util::MonotonicAllocator&                   arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -200,33 +228,34 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkAcceler
     VkAccelerationStructureGeometryKHR* value      = wrapper->decoded_value;
 
     bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->sType));
-    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext));
+    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext), arena);
     value->pNext = wrapper->pNext ? wrapper->pNext->GetPointer() : nullptr;
 
     bytes_read +=
         ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->geometryType));
 
-    wrapper->geometry                = DecodeAllocator::Allocate<Decoded_VkAccelerationStructureGeometryDataKHR>();
+    wrapper->geometry                = arena.Allocate<Decoded_VkAccelerationStructureGeometryDataKHR>();
     wrapper->geometry->decoded_value = &(value->geometry);
 
     switch (value->geometryType)
     {
         case VK_GEOMETRY_TYPE_TRIANGLES_KHR:
-            wrapper->geometry->triangles =
-                DecodeAllocator::Allocate<Decoded_VkAccelerationStructureGeometryTrianglesDataKHR>();
+            wrapper->geometry->triangles = arena.Allocate<Decoded_VkAccelerationStructureGeometryTrianglesDataKHR>();
             wrapper->geometry->triangles->decoded_value = &(value->geometry.triangles);
-            bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->geometry->triangles);
+            bytes_read +=
+                DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->geometry->triangles, arena);
             break;
         case VK_GEOMETRY_TYPE_AABBS_KHR:
-            wrapper->geometry->aabbs = DecodeAllocator::Allocate<Decoded_VkAccelerationStructureGeometryAabbsDataKHR>();
+            wrapper->geometry->aabbs = arena.Allocate<Decoded_VkAccelerationStructureGeometryAabbsDataKHR>();
             wrapper->geometry->aabbs->decoded_value = &(value->geometry.aabbs);
-            bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->geometry->aabbs);
+            bytes_read +=
+                DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->geometry->aabbs, arena);
             break;
         case VK_GEOMETRY_TYPE_INSTANCES_KHR:
-            wrapper->geometry->instances =
-                DecodeAllocator::Allocate<Decoded_VkAccelerationStructureGeometryInstancesDataKHR>();
+            wrapper->geometry->instances = arena.Allocate<Decoded_VkAccelerationStructureGeometryInstancesDataKHR>();
             wrapper->geometry->instances->decoded_value = &(value->geometry.instances);
-            bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->geometry->instances);
+            bytes_read +=
+                DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->geometry->instances, arena);
             break;
         default:
             break;
@@ -237,7 +266,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkAcceler
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPushDescriptorSetWithTemplateInfo* wrapper)
+size_t DecodeStruct(const uint8_t*                               buffer,
+                    size_t                                       buffer_size,
+                    Decoded_VkPushDescriptorSetWithTemplateInfo* wrapper,
+                    util::MonotonicAllocator&                    arena)
 {
     GFXRECON_ASSERT((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -245,7 +277,7 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPushDes
     VkPushDescriptorSetWithTemplateInfoKHR* value      = wrapper->decoded_value;
 
     bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &value->sType);
-    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &wrapper->pNext);
+    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &wrapper->pNext, arena);
     bytes_read += ValueDecoder::DecodeHandleIdValue(
         (buffer + bytes_read), (buffer_size - bytes_read), &wrapper->descriptorUpdateTemplate);
     bytes_read +=
@@ -259,7 +291,7 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPushDes
 }
 
 // The WIN32 SID structure has a variable size, so was encoded as an array of bytes instead of a struct.
-static uint8_t* unpack_sid_struct(const PointerDecoder<uint8_t>& packed_value)
+static uint8_t* unpack_sid_struct(const PointerDecoder<uint8_t>& packed_value, util::MonotonicAllocator& arena)
 {
     const uint8_t* bytes = packed_value.GetPointer();
 
@@ -270,7 +302,7 @@ static uint8_t* unpack_sid_struct(const PointerDecoder<uint8_t>& packed_value)
     // sizeof(SID) already includes the size of one of the SidAuthority elements,
     // so we can subtract 4 bytes from sid_authority_size.
     size_t   allocation_size = sizeof(SID) + (sid_authority_size - sizeof(uint32_t));
-    uint8_t* unpacked_memory = DecodeAllocator::Allocate<uint8_t>(allocation_size);
+    uint8_t* unpacked_memory = arena.Allocate<uint8_t>(allocation_size);
 
     SID* sid               = reinterpret_cast<SID*>(unpacked_memory);
     sid->Revision          = bytes[0];
@@ -281,7 +313,7 @@ static uint8_t* unpack_sid_struct(const PointerDecoder<uint8_t>& packed_value)
     return unpacked_memory;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_ACL* wrapper)
+size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_ACL* wrapper, util::MonotonicAllocator& arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -299,7 +331,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_ACL* wrap
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_SECURITY_DESCRIPTOR* wrapper)
+size_t DecodeStruct(const uint8_t*               buffer,
+                    size_t                       buffer_size,
+                    Decoded_SECURITY_DESCRIPTOR* wrapper,
+                    util::MonotonicAllocator&    arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -311,26 +346,29 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_SECURITY_
     bytes_read += ValueDecoder::DecodeUInt16Value((buffer + bytes_read), (buffer_size - bytes_read), &(value->Control));
 
     // The SID structure has a variable size, so has been packed into an array of bytes.
-    bytes_read += wrapper->PackedOwner.DecodeUInt8((buffer + bytes_read), (buffer_size - bytes_read));
-    wrapper->Owner = unpack_sid_struct(wrapper->PackedOwner);
+    bytes_read += wrapper->PackedOwner.DecodeUInt8((buffer + bytes_read), (buffer_size - bytes_read), arena);
+    wrapper->Owner = unpack_sid_struct(wrapper->PackedOwner, arena);
     value->Owner   = wrapper->Owner;
 
-    bytes_read += wrapper->PackedGroup.DecodeUInt8((buffer + bytes_read), (buffer_size - bytes_read));
-    wrapper->Group = unpack_sid_struct(wrapper->PackedGroup);
+    bytes_read += wrapper->PackedGroup.DecodeUInt8((buffer + bytes_read), (buffer_size - bytes_read), arena);
+    wrapper->Group = unpack_sid_struct(wrapper->PackedGroup, arena);
     value->Group   = wrapper->Group;
 
-    wrapper->Sacl = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_ACL>>();
-    bytes_read += wrapper->Sacl->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    wrapper->Sacl = arena.Allocate<StructPointerDecoder<Decoded_ACL>>();
+    bytes_read += wrapper->Sacl->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->Sacl = wrapper->Sacl->GetPointer();
 
-    wrapper->Dacl = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_ACL>>();
-    bytes_read += wrapper->Dacl->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    wrapper->Dacl = arena.Allocate<StructPointerDecoder<Decoded_ACL>>();
+    bytes_read += wrapper->Dacl->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->Dacl = wrapper->Dacl->GetPointer();
 
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_SECURITY_ATTRIBUTES* wrapper)
+size_t DecodeStruct(const uint8_t*               buffer,
+                    size_t                       buffer_size,
+                    Decoded_SECURITY_ATTRIBUTES* wrapper,
+                    util::MonotonicAllocator&    arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -341,8 +379,8 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_SECURITY_
     bytes_read += ValueDecoder::DecodeUInt32Value((buffer + bytes_read), (buffer_size - bytes_read), &nLength);
     value->nLength = nLength;
 
-    wrapper->lpSecurityDescriptor = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_SECURITY_DESCRIPTOR>>();
-    bytes_read += wrapper->lpSecurityDescriptor->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    wrapper->lpSecurityDescriptor = arena.Allocate<StructPointerDecoder<Decoded_SECURITY_DESCRIPTOR>>();
+    bytes_read += wrapper->lpSecurityDescriptor->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->lpSecurityDescriptor = wrapper->lpSecurityDescriptor->GetPointer();
 
     bytes_read +=
@@ -351,7 +389,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_SECURITY_
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkCopyMemoryToImageInfo* wrapper)
+size_t DecodeStruct(const uint8_t*                   buffer,
+                    size_t                           buffer_size,
+                    Decoded_VkCopyMemoryToImageInfo* wrapper,
+                    util::MonotonicAllocator&        arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -359,7 +400,7 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkCopyMem
     VkCopyMemoryToImageInfo* value      = wrapper->decoded_value;
 
     bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->sType));
-    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext));
+    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext), arena);
     value->pNext = wrapper->pNext ? wrapper->pNext->GetPointer() : nullptr;
     bytes_read += ValueDecoder::DecodeFlagsValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->flags));
     bytes_read +=
@@ -369,14 +410,17 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkCopyMem
         ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->dstImageLayout));
     bytes_read +=
         ValueDecoder::DecodeUInt32Value((buffer + bytes_read), (buffer_size - bytes_read), &(value->regionCount));
-    wrapper->pRegions = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkMemoryToImageCopy>>();
-    bytes_read += wrapper->pRegions->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    wrapper->pRegions = arena.Allocate<StructPointerDecoder<Decoded_VkMemoryToImageCopy>>();
+    bytes_read += wrapper->pRegions->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->pRegions = wrapper->pRegions->GetPointer();
 
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkMemoryToImageCopy* wrapper)
+size_t DecodeStruct(const uint8_t*               buffer,
+                    size_t                       buffer_size,
+                    Decoded_VkMemoryToImageCopy* wrapper,
+                    util::MonotonicAllocator&    arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -384,28 +428,31 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkMemoryT
     VkMemoryToImageCopy* value      = wrapper->decoded_value;
 
     bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->sType));
-    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext));
+    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext), arena);
     value->pNext = wrapper->pNext ? wrapper->pNext->GetPointer() : nullptr;
-    bytes_read += wrapper->pHostPointer.DecodeVoid((buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += wrapper->pHostPointer.DecodeVoid((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->pHostPointer = wrapper->pHostPointer.GetPointer();
     bytes_read +=
         ValueDecoder::DecodeUInt32Value((buffer + bytes_read), (buffer_size - bytes_read), &(value->memoryRowLength));
     bytes_read +=
         ValueDecoder::DecodeUInt32Value((buffer + bytes_read), (buffer_size - bytes_read), &(value->memoryImageHeight));
-    wrapper->imageSubresource                = DecodeAllocator::Allocate<Decoded_VkImageSubresourceLayers>();
+    wrapper->imageSubresource                = arena.Allocate<Decoded_VkImageSubresourceLayers>();
     wrapper->imageSubresource->decoded_value = &(value->imageSubresource);
-    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->imageSubresource);
-    wrapper->imageOffset                = DecodeAllocator::Allocate<Decoded_VkOffset3D>();
+    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->imageSubresource, arena);
+    wrapper->imageOffset                = arena.Allocate<Decoded_VkOffset3D>();
     wrapper->imageOffset->decoded_value = &(value->imageOffset);
-    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->imageOffset);
-    wrapper->imageExtent                = DecodeAllocator::Allocate<Decoded_VkExtent3D>();
+    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->imageOffset, arena);
+    wrapper->imageExtent                = arena.Allocate<Decoded_VkExtent3D>();
     wrapper->imageExtent->decoded_value = &(value->imageExtent);
-    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->imageExtent);
+    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->imageExtent, arena);
 
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkCopyImageToMemoryInfo* wrapper)
+size_t DecodeStruct(const uint8_t*                   buffer,
+                    size_t                           buffer_size,
+                    Decoded_VkCopyImageToMemoryInfo* wrapper,
+                    util::MonotonicAllocator&        arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -413,7 +460,7 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkCopyIma
     VkCopyImageToMemoryInfo* value      = wrapper->decoded_value;
 
     bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->sType));
-    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext));
+    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext), arena);
     value->pNext = wrapper->pNext ? wrapper->pNext->GetPointer() : nullptr;
     bytes_read += ValueDecoder::DecodeFlagsValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->flags));
     bytes_read +=
@@ -423,14 +470,17 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkCopyIma
         ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->srcImageLayout));
     bytes_read +=
         ValueDecoder::DecodeUInt32Value((buffer + bytes_read), (buffer_size - bytes_read), &(value->regionCount));
-    wrapper->pRegions = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkImageToMemoryCopy>>();
-    bytes_read += wrapper->pRegions->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    wrapper->pRegions = arena.Allocate<StructPointerDecoder<Decoded_VkImageToMemoryCopy>>();
+    bytes_read += wrapper->pRegions->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->pRegions = wrapper->pRegions->GetPointer();
 
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkImageToMemoryCopy* wrapper)
+size_t DecodeStruct(const uint8_t*               buffer,
+                    size_t                       buffer_size,
+                    Decoded_VkImageToMemoryCopy* wrapper,
+                    util::MonotonicAllocator&    arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -438,37 +488,40 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkImageTo
     VkImageToMemoryCopy* value      = wrapper->decoded_value;
 
     bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->sType));
-    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext));
+    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext), arena);
     value->pNext = wrapper->pNext ? wrapper->pNext->GetPointer() : nullptr;
-    bytes_read += wrapper->pHostPointer.DecodeVoid((buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += wrapper->pHostPointer.DecodeVoid((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->pHostPointer = wrapper->pHostPointer.GetPointer();
     bytes_read +=
         ValueDecoder::DecodeUInt32Value((buffer + bytes_read), (buffer_size - bytes_read), &(value->memoryRowLength));
     bytes_read +=
         ValueDecoder::DecodeUInt32Value((buffer + bytes_read), (buffer_size - bytes_read), &(value->memoryImageHeight));
-    wrapper->imageSubresource                = DecodeAllocator::Allocate<Decoded_VkImageSubresourceLayers>();
+    wrapper->imageSubresource                = arena.Allocate<Decoded_VkImageSubresourceLayers>();
     wrapper->imageSubresource->decoded_value = &(value->imageSubresource);
-    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->imageSubresource);
-    wrapper->imageOffset                = DecodeAllocator::Allocate<Decoded_VkOffset3D>();
+    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->imageSubresource, arena);
+    wrapper->imageOffset                = arena.Allocate<Decoded_VkOffset3D>();
     wrapper->imageOffset->decoded_value = &(value->imageOffset);
-    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->imageOffset);
-    wrapper->imageExtent                = DecodeAllocator::Allocate<Decoded_VkExtent3D>();
+    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->imageOffset, arena);
+    wrapper->imageExtent                = arena.Allocate<Decoded_VkExtent3D>();
     wrapper->imageExtent->decoded_value = &(value->imageExtent);
-    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->imageExtent);
+    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->imageExtent, arena);
 
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkLayerSettingEXT* wrapper)
+size_t DecodeStruct(const uint8_t*             buffer,
+                    size_t                     buffer_size,
+                    Decoded_VkLayerSettingEXT* wrapper,
+                    util::MonotonicAllocator&  arena)
 {
     GFXRECON_ASSERT((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
     size_t             bytes_read = 0;
     VkLayerSettingEXT* value      = wrapper->decoded_value;
 
-    bytes_read += wrapper->pLayerName.Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += wrapper->pLayerName.Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->pLayerName = wrapper->pLayerName.GetPointer();
-    bytes_read += wrapper->pSettingName.Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += wrapper->pSettingName.Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->pSettingName = wrapper->pSettingName.GetPointer();
     bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->type));
     bytes_read +=
@@ -478,27 +531,27 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkLayerSe
     {
         case VK_LAYER_SETTING_TYPE_BOOL32_EXT:
         case VK_LAYER_SETTING_TYPE_UINT32_EXT:
-            bytes_read += wrapper->pValues.DecodeUInt32(buffer + bytes_read, buffer_size - bytes_read);
+            bytes_read += wrapper->pValues.DecodeUInt32(buffer + bytes_read, buffer_size - bytes_read, arena);
             value->pValues = static_cast<const void*>(wrapper->pValues.GetPointer());
             break;
         case VK_LAYER_SETTING_TYPE_INT32_EXT:
-            bytes_read += wrapper->pValues.DecodeInt32(buffer + bytes_read, buffer_size - bytes_read);
+            bytes_read += wrapper->pValues.DecodeInt32(buffer + bytes_read, buffer_size - bytes_read, arena);
             value->pValues = static_cast<const void*>(wrapper->pValues.GetPointer());
             break;
         case VK_LAYER_SETTING_TYPE_INT64_EXT:
-            bytes_read += wrapper->pValues.DecodeInt64(buffer + bytes_read, buffer_size - bytes_read);
+            bytes_read += wrapper->pValues.DecodeInt64(buffer + bytes_read, buffer_size - bytes_read, arena);
             value->pValues = static_cast<const void*>(wrapper->pValues.GetPointer());
             break;
         case VK_LAYER_SETTING_TYPE_UINT64_EXT:
-            bytes_read += wrapper->pValues.DecodeUInt64(buffer + bytes_read, buffer_size - bytes_read);
+            bytes_read += wrapper->pValues.DecodeUInt64(buffer + bytes_read, buffer_size - bytes_read, arena);
             value->pValues = static_cast<const void*>(wrapper->pValues.GetPointer());
             break;
         case VK_LAYER_SETTING_TYPE_FLOAT32_EXT:
-            bytes_read += wrapper->pValues.DecodeFloat(buffer + bytes_read, buffer_size - bytes_read);
+            bytes_read += wrapper->pValues.DecodeFloat(buffer + bytes_read, buffer_size - bytes_read, arena);
             value->pValues = static_cast<const void*>(wrapper->pValues.GetPointer());
             break;
         case VK_LAYER_SETTING_TYPE_FLOAT64_EXT:
-            bytes_read += wrapper->pValues.DecodeDouble(buffer + bytes_read, buffer_size - bytes_read);
+            bytes_read += wrapper->pValues.DecodeDouble(buffer + bytes_read, buffer_size - bytes_read, arena);
             value->pValues = static_cast<const void*>(wrapper->pValues.GetPointer());
             break;
         case VK_LAYER_SETTING_TYPE_STRING_EXT:
@@ -514,7 +567,7 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkLayerSe
 
             if (is_string)
             {
-                bytes_read += wrapper->string_decoder.Decode(buffer + bytes_read, buffer_size - bytes_read);
+                bytes_read += wrapper->string_decoder.Decode(buffer + bytes_read, buffer_size - bytes_read, arena);
                 value->pValues = static_cast<const void*>(wrapper->string_decoder.GetPointer());
             }
             else
@@ -523,7 +576,7 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkLayerSe
                                   "void*. Settings will not be passed downstream. See commit 23f420bd.");
                 // XXX Note that it is unlikely the encoded buffer (1 uint8_t) will contain the captured layer settings
                 // settings.  Decode a uint8_t buffer to move past the data and discard the results.
-                bytes_read += wrapper->pValues.DecodeVoid((buffer + bytes_read), (buffer_size - bytes_read));
+                bytes_read += wrapper->pValues.DecodeVoid((buffer + bytes_read), (buffer_size - bytes_read), arena);
                 value->valueCount = 0;
             }
             break;
@@ -535,7 +588,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkLayerSe
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDescriptorDataEXT* wrapper)
+size_t DecodeStruct(const uint8_t*               buffer,
+                    size_t                       buffer_size,
+                    Decoded_VkDescriptorDataEXT* wrapper,
+                    util::MonotonicAllocator&    arena)
 {
     GFXRECON_ASSERT((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -548,7 +604,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDescrip
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDescriptorGetInfoEXT* wrapper)
+size_t DecodeStruct(const uint8_t*                  buffer,
+                    size_t                          buffer_size,
+                    Decoded_VkDescriptorGetInfoEXT* wrapper,
+                    util::MonotonicAllocator&       arena)
 {
     GFXRECON_ASSERT((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -556,72 +615,74 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDescrip
     VkDescriptorGetInfoEXT* value      = wrapper->decoded_value;
 
     bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->sType));
-    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext));
+    bytes_read += DecodePNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pNext), arena);
     value->pNext = wrapper->pNext ? wrapper->pNext->GetPointer() : nullptr;
     bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->type));
 
-    wrapper->data                = DecodeAllocator::Allocate<Decoded_VkDescriptorDataEXT>();
+    wrapper->data                = arena.Allocate<Decoded_VkDescriptorDataEXT>();
     wrapper->data->decoded_value = &(value->data);
 
     switch (value->type)
     {
         case VK_DESCRIPTOR_TYPE_SAMPLER:
-            bytes_read += wrapper->data->pSampler.Decode((buffer + bytes_read), (buffer_size - bytes_read));
+            bytes_read += wrapper->data->pSampler.Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
             value->data.pSampler = wrapper->data->pSampler.GetHandlePointer();
             break;
         case VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER:
             wrapper->data->pCombinedImageSampler =
-                DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkDescriptorImageInfo>>();
+                arena.Allocate<StructPointerDecoder<Decoded_VkDescriptorImageInfo>>();
             bytes_read +=
-                wrapper->data->pCombinedImageSampler->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+                wrapper->data->pCombinedImageSampler->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
             value->data.pCombinedImageSampler = wrapper->data->pCombinedImageSampler->GetPointer();
             break;
         case VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT:
             wrapper->data->pInputAttachmentImage =
-                DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkDescriptorImageInfo>>();
+                arena.Allocate<StructPointerDecoder<Decoded_VkDescriptorImageInfo>>();
             bytes_read +=
-                wrapper->data->pInputAttachmentImage->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+                wrapper->data->pInputAttachmentImage->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
             value->data.pInputAttachmentImage = wrapper->data->pInputAttachmentImage->GetPointer();
             break;
         case VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE:
-            wrapper->data->pSampledImage =
-                DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkDescriptorImageInfo>>();
-            bytes_read += wrapper->data->pSampledImage->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+            wrapper->data->pSampledImage = arena.Allocate<StructPointerDecoder<Decoded_VkDescriptorImageInfo>>();
+            bytes_read +=
+                wrapper->data->pSampledImage->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
             value->data.pSampledImage = wrapper->data->pSampledImage->GetPointer();
             break;
         case VK_DESCRIPTOR_TYPE_STORAGE_IMAGE:
-            wrapper->data->pStorageImage =
-                DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkDescriptorImageInfo>>();
-            bytes_read += wrapper->data->pStorageImage->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+            wrapper->data->pStorageImage = arena.Allocate<StructPointerDecoder<Decoded_VkDescriptorImageInfo>>();
+            bytes_read +=
+                wrapper->data->pStorageImage->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
             value->data.pStorageImage = wrapper->data->pStorageImage->GetPointer();
             break;
         case VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER:
             wrapper->data->pUniformTexelBuffer =
-                DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkDescriptorAddressInfoEXT>>();
-            bytes_read += wrapper->data->pUniformTexelBuffer->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+                arena.Allocate<StructPointerDecoder<Decoded_VkDescriptorAddressInfoEXT>>();
+            bytes_read +=
+                wrapper->data->pUniformTexelBuffer->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
             value->data.pUniformTexelBuffer = wrapper->data->pUniformTexelBuffer->GetPointer();
             break;
         case VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER:
             wrapper->data->pStorageTexelBuffer =
-                DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkDescriptorAddressInfoEXT>>();
-            bytes_read += wrapper->data->pStorageTexelBuffer->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+                arena.Allocate<StructPointerDecoder<Decoded_VkDescriptorAddressInfoEXT>>();
+            bytes_read +=
+                wrapper->data->pStorageTexelBuffer->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
             value->data.pStorageTexelBuffer = wrapper->data->pStorageTexelBuffer->GetPointer();
             break;
         case VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER:
-            wrapper->data->pUniformBuffer =
-                DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkDescriptorAddressInfoEXT>>();
-            bytes_read += wrapper->data->pUniformBuffer->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+            wrapper->data->pUniformBuffer = arena.Allocate<StructPointerDecoder<Decoded_VkDescriptorAddressInfoEXT>>();
+            bytes_read +=
+                wrapper->data->pUniformBuffer->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
             value->data.pUniformBuffer = wrapper->data->pUniformBuffer->GetPointer();
             break;
         case VK_DESCRIPTOR_TYPE_STORAGE_BUFFER:
-            wrapper->data->pStorageBuffer =
-                DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkDescriptorAddressInfoEXT>>();
-            bytes_read += wrapper->data->pStorageBuffer->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+            wrapper->data->pStorageBuffer = arena.Allocate<StructPointerDecoder<Decoded_VkDescriptorAddressInfoEXT>>();
+            bytes_read +=
+                wrapper->data->pStorageBuffer->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
             value->data.pStorageBuffer = wrapper->data->pStorageBuffer->GetPointer();
             break;
         case VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR:
         case VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_NV:
-            bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->data);
+            bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->data, arena);
             value->data.accelerationStructure = wrapper->data->decoded_value->accelerationStructure;
             break;
         default:
@@ -631,7 +692,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDescrip
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDataGraphPipelineConstantARM* wrapper)
+size_t DecodeStruct(const uint8_t*                          buffer,
+                    size_t                                  buffer_size,
+                    Decoded_VkDataGraphPipelineConstantARM* wrapper,
+                    util::MonotonicAllocator&               arena)
 {
     GFXRECON_ASSERT(wrapper != nullptr && wrapper->decoded_value != nullptr);
 
@@ -639,7 +703,7 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDataGra
     VkDataGraphPipelineConstantARM* value      = wrapper->decoded_value;
 
     bytes_read += ValueDecoder::DecodeEnumValue(buffer + bytes_read, buffer_size - bytes_read, &value->sType);
-    bytes_read += DecodePNextStruct(buffer + bytes_read, buffer_size - bytes_read, &wrapper->pNext);
+    bytes_read += DecodePNextStruct(buffer + bytes_read, buffer_size - bytes_read, &wrapper->pNext, arena);
     value->pNext = wrapper->pNext ? wrapper->pNext->GetPointer() : nullptr;
     bytes_read += ValueDecoder::DecodeUInt32Value(buffer + bytes_read, buffer_size - bytes_read, &value->id);
     value->pConstantData = nullptr;
@@ -650,7 +714,7 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDataGra
         bytes_read += ValueDecoder::DecodeUInt32Value(buffer + bytes_read, buffer_size - bytes_read, &pointer_attrib);
         size_t size = 0;
         bytes_read += ValueDecoder::DecodeSizeTValue(buffer + bytes_read, buffer_size - bytes_read, &size);
-        wrapper->pConstantData = DecodeAllocator::Allocate<uint8_t>(size);
+        wrapper->pConstantData = arena.Allocate<uint8_t>(size);
         bytes_read +=
             ValueDecoder::DecodeUInt8Array(buffer + bytes_read, buffer_size - bytes_read, wrapper->pConstantData, size);
 

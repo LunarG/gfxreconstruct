@@ -72,7 +72,9 @@ static T* MapObject(format::HandleId id, const Dx12ObjectInfoTable& object_info_
 }
 
 template <typename T>
-static T** MapObjectArray(HandlePointerDecoder<T*>* handles_pointer, const Dx12ObjectInfoTable& object_info_table)
+static T** MapObjectArray(HandlePointerDecoder<T*>*  handles_pointer,
+                          const Dx12ObjectInfoTable& object_info_table,
+                          util::MonotonicAllocator&  arena)
 {
     assert(handles_pointer != nullptr);
 
@@ -83,7 +85,7 @@ static T** MapObjectArray(HandlePointerDecoder<T*>* handles_pointer, const Dx12O
         size_t                  len = handles_pointer->GetLength();
         const format::HandleId* ids = handles_pointer->GetPointer();
 
-        handles_pointer->SetHandleLength(len);
+        handles_pointer->SetHandleLength(len, arena);
 
         handles = handles_pointer->GetHandlePointer();
 

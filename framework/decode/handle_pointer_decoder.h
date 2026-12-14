@@ -26,6 +26,7 @@
 
 #include "decode/decode_allocator.h"
 #include "decode/pointer_decoder.h"
+#include "util/monotonic_allocator.h"
 
 #include <cassert>
 #include <memory>
@@ -94,13 +95,13 @@ class HandlePointerDecoder
     // See PointerDecoderBase::SetExpectedLength().
     void SetExpectedLength(size_t len) { decoder_.SetExpectedLength(len); }
 
-    void SetHandleLength(size_t len)
+    void SetHandleLength(size_t len, util::MonotonicAllocator& arena)
     {
         handle_data_len_ = len;
 
         if (!is_memory_external_)
         {
-            handle_data_ = decoder_.AllocateOutputData(len);
+            handle_data_ = decoder_.AllocateOutputData(len, arena);
         }
     }
 
@@ -112,9 +113,9 @@ class HandlePointerDecoder
 
     std::span<const T> GetHandleSpan() const { return std::span<const T>(GetHandlePointer(), GetHandleLength()); }
 
-    size_t Decode(const uint8_t* buffer, size_t buffer_size)
+    size_t Decode(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)
     {
-        size_t bytes_read = decoder_.DecodeHandleId(buffer, buffer_size);
+        size_t bytes_read = decoder_.DecodeHandleId(buffer, buffer_size, arena);
 
         if (is_memory_external_ && !decoder_.IsNull())
         {
@@ -137,13 +138,13 @@ class HandlePointerDecoder
         return consumer_data;
     }
 
-    void SetConsumerData(size_t index, void* consumer_data)
+    void SetConsumerData(size_t index, void* consumer_data, util::MonotonicAllocator& arena)
     {
         if (index < handle_data_len_)
         {
             if (consumer_data_ == nullptr)
             {
-                consumer_data_ = DecodeAllocator::Allocate<void*>(handle_data_len_);
+                consumer_data_ = arena.Allocate<void*>(handle_data_len_);
             }
 
             consumer_data_[index] = consumer_data;

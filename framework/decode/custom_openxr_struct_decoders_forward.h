@@ -28,6 +28,7 @@
 
 #include "format/platform_types.h"
 #include "util/defines.h"
+#include "util/monotonic_allocator.h"
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
@@ -36,9 +37,16 @@ struct Decoded_XrVulkanInstanceCreateInfoKHR;
 struct Decoded_XrVulkanDeviceCreateInfoKHR;
 struct Decoded_timespec;
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_XrVulkanInstanceCreateInfoKHR* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_XrVulkanDeviceCreateInfoKHR* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_timespec* wrapper);
+size_t DecodeStruct(const uint8_t*                         buffer,
+                    size_t                                 buffer_size,
+                    Decoded_XrVulkanInstanceCreateInfoKHR* wrapper,
+                    util::MonotonicAllocator&              arena);
+size_t DecodeStruct(const uint8_t*                       buffer,
+                    size_t                               buffer_size,
+                    Decoded_XrVulkanDeviceCreateInfoKHR* wrapper,
+                    util::MonotonicAllocator&            arena);
+size_t
+DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_timespec* wrapper, util::MonotonicAllocator& arena);
 
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)

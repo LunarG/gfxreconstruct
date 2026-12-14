@@ -45,7 +45,8 @@ DescriptorUpdateTemplateDecoder::DescriptorUpdateTemplateDecoder() :
 
 DescriptorUpdateTemplateDecoder::~DescriptorUpdateTemplateDecoder() {}
 
-size_t DescriptorUpdateTemplateDecoder::Decode(const uint8_t* buffer, size_t buffer_size)
+size_t
+DescriptorUpdateTemplateDecoder::Decode(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)
 {
     size_t bytes_read = DecodeAttributes(buffer, buffer_size);
 
@@ -171,37 +172,38 @@ size_t DescriptorUpdateTemplateDecoder::Decode(const uint8_t* buffer, size_t buf
         }
 
         assert(template_memory_ == nullptr);
-        template_memory_ = DecodeAllocator::Allocate<uint8_t>(total_size);
+        template_memory_ = arena.Allocate<uint8_t>(total_size);
         // Read each value type.
         if (image_info_count_ > 0)
         {
             image_info_         = reinterpret_cast<VkDescriptorImageInfo*>(template_memory_);
-            decoded_image_info_ = DecodeAllocator::Allocate<Decoded_VkDescriptorImageInfo>(image_info_count_);
+            decoded_image_info_ = arena.Allocate<Decoded_VkDescriptorImageInfo>(image_info_count_);
 
             for (size_t i = 0; i < image_info_count_; ++i)
             {
                 decoded_image_info_[i].decoded_value = &image_info_[i];
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), &decoded_image_info_[i]);
+                bytes_read +=
+                    DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), &decoded_image_info_[i], arena);
             }
         }
 
         if (buffer_info_count_ > 0)
         {
             buffer_info_         = reinterpret_cast<VkDescriptorBufferInfo*>(template_memory_ + buffer_info_offset);
-            decoded_buffer_info_ = DecodeAllocator::Allocate<Decoded_VkDescriptorBufferInfo>(buffer_info_count_);
+            decoded_buffer_info_ = arena.Allocate<Decoded_VkDescriptorBufferInfo>(buffer_info_count_);
 
             for (size_t i = 0; i < buffer_info_count_; ++i)
             {
                 decoded_buffer_info_[i].decoded_value = &buffer_info_[i];
-                bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), &decoded_buffer_info_[i]);
+                bytes_read +=
+                    DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), &decoded_buffer_info_[i], arena);
             }
         }
 
         if (texel_buffer_view_count_ > 0)
         {
             texel_buffer_views_ = reinterpret_cast<VkBufferView*>(template_memory_ + texel_buffer_view_offset);
-            decoded_texel_buffer_view_handle_ids_ =
-                DecodeAllocator::Allocate<format::HandleId>(texel_buffer_view_count_);
+            decoded_texel_buffer_view_handle_ids_ = arena.Allocate<format::HandleId>(texel_buffer_view_count_);
 
             bytes_read += ValueDecoder::DecodeHandleIdArray((buffer + bytes_read),
                                                             (buffer_size - bytes_read),
@@ -236,7 +238,7 @@ size_t DescriptorUpdateTemplateDecoder::Decode(const uint8_t* buffer, size_t buf
                     acceleration_structures_khr_ =
                         reinterpret_cast<VkAccelerationStructureKHR*>(template_memory_ + cur_type.offset);
                     decoded_acceleration_structure_khr_handle_ids_ =
-                        DecodeAllocator::Allocate<format::HandleId>(acceleration_structure_khr_count_);
+                        arena.Allocate<format::HandleId>(acceleration_structure_khr_count_);
 
                     bytes_read += ValueDecoder::DecodeHandleIdArray((buffer + bytes_read),
                                                                     (buffer_size - bytes_read),

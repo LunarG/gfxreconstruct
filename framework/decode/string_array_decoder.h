@@ -29,6 +29,7 @@
 #include "decode/value_decoder.h"
 #include "format/format.h"
 #include "util/defines.h"
+#include "util/monotonic_allocator.h"
 
 #include <cassert>
 #include <cwchar>
@@ -51,7 +52,7 @@ class BasicStringArrayDecoder : public PointerDecoderBase
 
     const CharT* const* GetPointer() const { return strings_; }
 
-    size_t Decode(const uint8_t* buffer, size_t buffer_size)
+    size_t Decode(const uint8_t* buffer, size_t buffer_size, util::MonotonicAllocator& arena)
     {
         size_t bytes_read = DecodeAttributes(buffer, buffer_size);
 
@@ -62,10 +63,10 @@ class BasicStringArrayDecoder : public PointerDecoderBase
         if (!IsNull() && HasData())
         {
             size_t len         = GetLength();
-            strings_           = DecodeAllocator::Allocate<CharT*>(len);
-            string_attributes_ = DecodeAllocator::Allocate<uint32_t>(len);
-            string_addresses_  = DecodeAllocator::Allocate<uint64_t>(len);
-            string_lengths_    = DecodeAllocator::Allocate<size_t>(len);
+            strings_           = arena.Allocate<CharT*>(len);
+            string_attributes_ = arena.Allocate<uint32_t>(len);
+            string_addresses_  = arena.Allocate<uint64_t>(len);
+            string_lengths_    = arena.Allocate<size_t>(len);
 
             for (size_t i = 0; i < len; ++i)
             {
@@ -87,7 +88,7 @@ class BasicStringArrayDecoder : public PointerDecoderBase
                     bytes_read +=
                         ValueDecoder::DecodeSizeTValue((buffer + bytes_read), (buffer_size - bytes_read), &slen);
 
-                    CharT* value = DecodeAllocator::Allocate<CharT>(slen + 1, false);
+                    CharT* value = arena.Allocate<CharT>(slen + 1, false);
 
                     if (((attrib & format::PointerAttributes::kHasData) == format::PointerAttributes::kHasData))
                     {

@@ -41,21 +41,14 @@ void DecodeAllocator::Begin()
 void DecodeAllocator::End()
 {
     assert((instance_ != nullptr) && instance_->can_allocate_);
-    if (instance_->end_can_clear_)
-    {
-        instance_->allocator_.Clear(false);
-    }
+    instance_->allocator_.Clear(false);
     instance_->can_allocate_ = false;
 }
 
-void DecodeAllocator::TurnOnEndCanClear()
+util::MonotonicAllocator& DecodeAllocator::GetBlockArena()
 {
-    instance_->end_can_clear_ = true;
-}
-
-void DecodeAllocator::TurnOffEndCanClear()
-{
-    instance_->end_can_clear_ = false;
+    assert((instance_ != nullptr) && instance_->can_allocate_);
+    return instance_->allocator_;
 }
 
 void DecodeAllocator::FreeSystemMemory()

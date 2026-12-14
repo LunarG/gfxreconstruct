@@ -63,7 +63,8 @@ TEST_CASE("VkBaseOutStructure decodes to the appropriate returned ARM type", "[e
     DecodeAllocator::Begin();
 
     StructPointerDecoder<Decoded_VkBaseOutStructure> wrapper;
-    wrapper.DecodeBaseHeader(parameter_buffer->GetData(), parameter_buffer->GetDataSize());
+    wrapper.DecodeBaseHeader(
+        parameter_buffer->GetData(), parameter_buffer->GetDataSize(), DecodeAllocator::GetBlockArena());
 
     auto* decoded_properties =
         reinterpret_cast<const VkQueueFamilyDataGraphOpticalFlowPropertiesARM*>(wrapper.GetPointer());
@@ -179,7 +180,8 @@ TEST_CASE("VkDataGraphPipelineCreateInfoARM with optical flow structs can be enc
     VkDataGraphPipelineCreateInfoARM         decoded_value;
     wrapper.decoded_value = &decoded_value;
 
-    DecodeStruct(parameter_buffer->GetData(), parameter_buffer->GetDataSize(), &wrapper);
+    DecodeStruct(
+        parameter_buffer->GetData(), parameter_buffer->GetDataSize(), &wrapper, DecodeAllocator::GetBlockArena());
 
     REQUIRE(decoded_value.sType == pipeline_info.sType);
     REQUIRE(decoded_value.flags == pipeline_info.flags);

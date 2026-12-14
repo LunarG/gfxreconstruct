@@ -38,9 +38,13 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
-size_t DecodeNextStruct(const uint8_t* buffer, size_t buffer_size, OpenXrNextNode** next);
+size_t
+DecodeNextStruct(const uint8_t* buffer, size_t buffer_size, OpenXrNextNode** next, util::MonotonicAllocator& arena);
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_XrVulkanInstanceCreateInfoKHR* wrapper)
+size_t DecodeStruct(const uint8_t*                         buffer,
+                    size_t                                 buffer_size,
+                    Decoded_XrVulkanInstanceCreateInfoKHR* wrapper,
+                    util::MonotonicAllocator&              arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -48,7 +52,7 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_XrVulkanI
     XrVulkanInstanceCreateInfoKHR* value      = wrapper->decoded_value;
 
     bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->type));
-    bytes_read += DecodeNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->next));
+    bytes_read += DecodeNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->next), arena);
     value->next = wrapper->next ? wrapper->next->GetPointer() : nullptr;
     bytes_read +=
         ValueDecoder::DecodeHandleIdValue((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->systemId));
@@ -57,17 +61,20 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_XrVulkanI
     bytes_read += ValueDecoder::DecodeAddress(
         (buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->pfnGetInstanceProcAddr));
     value->pfnGetInstanceProcAddr = nullptr;
-    wrapper->vulkanCreateInfo     = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkInstanceCreateInfo>>();
-    bytes_read += wrapper->vulkanCreateInfo->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    wrapper->vulkanCreateInfo     = arena.Allocate<StructPointerDecoder<Decoded_VkInstanceCreateInfo>>();
+    bytes_read += wrapper->vulkanCreateInfo->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->vulkanCreateInfo  = wrapper->vulkanCreateInfo->GetPointer();
-    wrapper->vulkanAllocator = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkAllocationCallbacks>>();
-    bytes_read += wrapper->vulkanAllocator->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    wrapper->vulkanAllocator = arena.Allocate<StructPointerDecoder<Decoded_VkAllocationCallbacks>>();
+    bytes_read += wrapper->vulkanAllocator->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->vulkanAllocator = wrapper->vulkanAllocator->GetPointer();
 
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_XrVulkanDeviceCreateInfoKHR* wrapper)
+size_t DecodeStruct(const uint8_t*                       buffer,
+                    size_t                               buffer_size,
+                    Decoded_XrVulkanDeviceCreateInfoKHR* wrapper,
+                    util::MonotonicAllocator&            arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -75,7 +82,7 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_XrVulkanD
     XrVulkanDeviceCreateInfoKHR* value      = wrapper->decoded_value;
 
     bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &(value->type));
-    bytes_read += DecodeNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->next));
+    bytes_read += DecodeNextStruct((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->next), arena);
     value->next = wrapper->next ? wrapper->next->GetPointer() : nullptr;
     bytes_read +=
         ValueDecoder::DecodeHandleIdValue((buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->systemId));
@@ -86,17 +93,18 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_XrVulkanD
     value->pfnGetInstanceProcAddr = nullptr;
     bytes_read += ValueDecoder::DecodeHandleIdValue(
         (buffer + bytes_read), (buffer_size - bytes_read), &(wrapper->vulkanPhysicalDevice));
-    wrapper->vulkanCreateInfo = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkDeviceCreateInfo>>();
-    bytes_read += wrapper->vulkanCreateInfo->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    wrapper->vulkanCreateInfo = arena.Allocate<StructPointerDecoder<Decoded_VkDeviceCreateInfo>>();
+    bytes_read += wrapper->vulkanCreateInfo->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->vulkanCreateInfo  = wrapper->vulkanCreateInfo->GetPointer();
-    wrapper->vulkanAllocator = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_VkAllocationCallbacks>>();
-    bytes_read += wrapper->vulkanAllocator->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    wrapper->vulkanAllocator = arena.Allocate<StructPointerDecoder<Decoded_VkAllocationCallbacks>>();
+    bytes_read += wrapper->vulkanAllocator->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->vulkanAllocator = wrapper->vulkanAllocator->GetPointer();
 
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_timespec* wrapper)
+size_t
+DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_timespec* wrapper, util::MonotonicAllocator& arena)
 {
     assert((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 

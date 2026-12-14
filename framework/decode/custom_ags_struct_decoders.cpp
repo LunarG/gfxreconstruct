@@ -25,7 +25,8 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_RECT* wrapper)
+size_t
+DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_RECT* wrapper, util::MonotonicAllocator& arena)
 {
     GFXRECON_ASSERT((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -43,7 +44,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_RECT*
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DISPLAY_INFO* wrapper)
+size_t DecodeStruct(const uint8_t*            buffer,
+                    size_t                    buffer_size,
+                    Decoded_AGS_DISPLAY_INFO* wrapper,
+                    util::MonotonicAllocator& arena)
 {
     GFXRECON_ASSERT((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -52,8 +56,8 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DISPL
 
     wrapper->name.SetExternalMemory(value->name, sizeof(AGSDisplayInfo::name));
     wrapper->displayDeviceName.SetExternalMemory(value->displayDeviceName, sizeof(AGSDisplayInfo::displayDeviceName));
-    bytes_read += wrapper->name.Decode((buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += wrapper->displayDeviceName.Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += wrapper->name.Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += wrapper->displayDeviceName.Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     uint32_t bit_value = 0;
     bytes_read += ValueDecoder::DecodeUInt32Value((buffer + bytes_read), (buffer_size - bytes_read), &bit_value);
@@ -82,13 +86,13 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DISPL
     bytes_read +=
         ValueDecoder::DecodeFloatValue((buffer + bytes_read), (buffer_size - bytes_read), &value->maxRefreshRate);
 
-    wrapper->currentResolution                = DecodeAllocator::Allocate<Decoded_AGS_RECT>();
+    wrapper->currentResolution                = arena.Allocate<Decoded_AGS_RECT>();
     wrapper->currentResolution->decoded_value = &(value->currentResolution);
-    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->currentResolution);
+    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->currentResolution, arena);
 
-    wrapper->visibleResolution                = DecodeAllocator::Allocate<Decoded_AGS_RECT>();
+    wrapper->visibleResolution                = arena.Allocate<Decoded_AGS_RECT>();
     wrapper->visibleResolution->decoded_value = &(value->visibleResolution);
-    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->visibleResolution);
+    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->visibleResolution, arena);
 
     bytes_read +=
         ValueDecoder::DecodeFloatValue((buffer + bytes_read), (buffer_size - bytes_read), &value->currentRefreshRate);
@@ -134,16 +138,19 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DISPL
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DEVICE_INFO* wrapper)
+size_t DecodeStruct(const uint8_t*            buffer,
+                    size_t                    buffer_size,
+                    Decoded_AGS_DEVICE_INFO*  wrapper,
+                    util::MonotonicAllocator& arena)
 {
     GFXRECON_ASSERT((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
     size_t         bytes_read = 0;
     AGSDeviceInfo* value      = wrapper->decoded_value;
 
-    value->adapterString = DecodeAllocator::Allocate<char>(kAdapterStringSize, true);
+    value->adapterString = arena.Allocate<char>(kAdapterStringSize, true);
     wrapper->adapterString.SetExternalMemory(const_cast<char*>(value->adapterString), kAdapterStringSize);
-    bytes_read += wrapper->adapterString.Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += wrapper->adapterString.Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     bytes_read += ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &value->asicFamily);
 
@@ -178,8 +185,8 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DEVIC
         ValueDecoder::DecodeInt32Value((buffer + bytes_read), (buffer_size - bytes_read), &value->numDisplays);
 
     // displays: it can be multiple
-    wrapper->ppAgsDisplayInfo = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_AGS_DISPLAY_INFO>>();
-    bytes_read += wrapper->ppAgsDisplayInfo->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    wrapper->ppAgsDisplayInfo = arena.Allocate<StructPointerDecoder<Decoded_AGS_DISPLAY_INFO>>();
+    bytes_read += wrapper->ppAgsDisplayInfo->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->displays = wrapper->ppAgsDisplayInfo->GetPointer();
 
     bytes_read +=
@@ -201,7 +208,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DEVIC
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DX12_DEVICE_CREATION_PARAMS* wrapper)
+size_t DecodeStruct(const uint8_t*                           buffer,
+                    size_t                                   buffer_size,
+                    Decoded_AGS_DX12_DEVICE_CREATION_PARAMS* wrapper,
+                    util::MonotonicAllocator&                arena)
 {
     GFXRECON_ASSERT((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -212,9 +222,9 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DX12_
     bytes_read += ValueDecoder::DecodeHandleIdValue((buffer + bytes_read), (buffer_size - bytes_read), &adapter_id);
     value->pAdapter = reinterpret_cast<IDXGIAdapter*>(adapter_id);
 
-    wrapper->iid                = DecodeAllocator::Allocate<Decoded_GUID>();
+    wrapper->iid                = arena.Allocate<Decoded_GUID>();
     wrapper->iid->decoded_value = &(value->iid);
-    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->iid);
+    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->iid, arena);
     value->iid = *(wrapper->iid->decoded_value);
     bytes_read +=
         ValueDecoder::DecodeEnumValue((buffer + bytes_read), (buffer_size - bytes_read), &value->FeatureLevel);
@@ -222,19 +232,22 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DX12_
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DX12_EXTENSION_PARAMS* wrapper)
+size_t DecodeStruct(const uint8_t*                     buffer,
+                    size_t                             buffer_size,
+                    Decoded_AGS_DX12_EXTENSION_PARAMS* wrapper,
+                    util::MonotonicAllocator&          arena)
 {
     GFXRECON_ASSERT((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
     size_t                  bytes_read = 0;
     AGSDX12ExtensionParams* value      = wrapper->decoded_value;
 
-    value->pAppName = DecodeAllocator::Allocate<wchar_t>(kAdapterStringSize, true);
+    value->pAppName = arena.Allocate<wchar_t>(kAdapterStringSize, true);
     wrapper->pAppName.SetExternalMemory(const_cast<wchar_t*>(value->pAppName), kAdapterStringSize);
-    bytes_read += wrapper->pAppName.Decode((buffer + bytes_read), (buffer_size - bytes_read));
-    value->pEngineName = DecodeAllocator::Allocate<wchar_t>(kAdapterStringSize, true);
+    bytes_read += wrapper->pAppName.Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
+    value->pEngineName = arena.Allocate<wchar_t>(kAdapterStringSize, true);
     wrapper->pEngineName.SetExternalMemory(const_cast<wchar_t*>(value->pEngineName), kAdapterStringSize);
-    bytes_read += wrapper->pEngineName.Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += wrapper->pEngineName.Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read +=
         ValueDecoder::DecodeUInt32Value((buffer + bytes_read), (buffer_size - bytes_read), &value->appVersion);
     bytes_read +=
@@ -244,7 +257,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DX12_
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DX12_EXTENSIONS_SUPPORTED* wrapper)
+size_t DecodeStruct(const uint8_t*                         buffer,
+                    size_t                                 buffer_size,
+                    Decoded_AGS_DX12_EXTENSIONS_SUPPORTED* wrapper,
+                    util::MonotonicAllocator&              arena)
 {
     GFXRECON_ASSERT((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -282,7 +298,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DX12_
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DX12_RETURN_PARAMS* wrapper)
+size_t DecodeStruct(const uint8_t*                  buffer,
+                    size_t                          buffer_size,
+                    Decoded_AGS_DX12_RETURN_PARAMS* wrapper,
+                    util::MonotonicAllocator&       arena)
 {
     GFXRECON_ASSERT((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -292,14 +311,17 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DX12_
     gfxrecon::format::HandleId device_id = 0;
     bytes_read += ValueDecoder::DecodeUInt64Value((buffer + bytes_read), (buffer_size - bytes_read), &device_id);
     wrapper->pDevice                            = device_id;
-    wrapper->extensionsSupported                = DecodeAllocator::Allocate<Decoded_AGS_DX12_EXTENSIONS_SUPPORTED>();
+    wrapper->extensionsSupported                = arena.Allocate<Decoded_AGS_DX12_EXTENSIONS_SUPPORTED>();
     wrapper->extensionsSupported->decoded_value = &(value->extensionsSupported);
-    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->extensionsSupported);
+    bytes_read += DecodeStruct((buffer + bytes_read), (buffer_size - bytes_read), wrapper->extensionsSupported, arena);
 
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_CONFIGURATION* wrapper)
+size_t DecodeStruct(const uint8_t*             buffer,
+                    size_t                     buffer_size,
+                    Decoded_AGS_CONFIGURATION* wrapper,
+                    util::MonotonicAllocator&  arena)
 {
     GFXRECON_ASSERT((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
@@ -323,31 +345,35 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_CONFI
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_GPU_INFO* wrapper)
+size_t
+DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_GPU_INFO* wrapper, util::MonotonicAllocator& arena)
 {
     GFXRECON_ASSERT((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 
     size_t      bytes_read = 0;
     AGSGPUInfo* value      = wrapper->decoded_value;
 
-    value->driverVersion = DecodeAllocator::Allocate<char>(kDriverSoftwareStringSize, true);
+    value->driverVersion = arena.Allocate<char>(kDriverSoftwareStringSize, true);
     wrapper->driverVersion.SetExternalMemory(const_cast<char*>(value->driverVersion), kDriverSoftwareStringSize);
-    bytes_read += wrapper->driverVersion.Decode((buffer + bytes_read), (buffer_size - bytes_read));
-    value->radeonSoftwareVersion = DecodeAllocator::Allocate<char>(kDriverSoftwareStringSize, true);
+    bytes_read += wrapper->driverVersion.Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
+    value->radeonSoftwareVersion = arena.Allocate<char>(kDriverSoftwareStringSize, true);
     wrapper->radeonSoftwareVersion.SetExternalMemory(const_cast<char*>(value->radeonSoftwareVersion),
                                                      kDriverSoftwareStringSize);
-    bytes_read += wrapper->radeonSoftwareVersion.Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += wrapper->radeonSoftwareVersion.Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
 
     bytes_read += ValueDecoder::DecodeInt32Value((buffer + bytes_read), (buffer_size - bytes_read), &value->numDevices);
 
-    wrapper->ppAgsDeviceInfo = DecodeAllocator::Allocate<StructPointerDecoder<Decoded_AGS_DEVICE_INFO>>();
-    bytes_read += wrapper->ppAgsDeviceInfo->Decode((buffer + bytes_read), (buffer_size - bytes_read));
+    wrapper->ppAgsDeviceInfo = arena.Allocate<StructPointerDecoder<Decoded_AGS_DEVICE_INFO>>();
+    bytes_read += wrapper->ppAgsDeviceInfo->Decode((buffer + bytes_read), (buffer_size - bytes_read), arena);
     value->devices = wrapper->ppAgsDeviceInfo->GetPointer();
 
     return bytes_read;
 }
 
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_AGS_DISPLAY_SETTINGS* wrapper)
+size_t DecodeStruct(const uint8_t*                buffer,
+                    size_t                        buffer_size,
+                    Decoded_AGS_DISPLAY_SETTINGS* wrapper,
+                    util::MonotonicAllocator&     arena)
 {
     GFXRECON_ASSERT((wrapper != nullptr) && (wrapper->decoded_value != nullptr));
 

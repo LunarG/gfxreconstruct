@@ -53,6 +53,7 @@ class VulkanStructDecodersForwardGeneratorOptions(VulkanBaseGeneratorOptions):
         )
 
         self.begin_end_file_data.specific_headers.append('util/defines.h')
+        self.begin_end_file_data.specific_headers.append('util/monotonic_allocator.h')
         self.begin_end_file_data.system_headers.append('cstdint')
         self.begin_end_file_data.namespaces.extend((
             'gfxrecon',
@@ -80,7 +81,7 @@ class VulkanStructDecodersForwardGenerator(VulkanBaseGenerator, KhronosStructDec
         """Method override."""
         KhronosStructDecodersForwardGenerator.write_struct_decoder_forward_prototypes(self)
         write('struct Decoded_VkBaseOutStructure;', file=self.outFile)
-        write('size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkBaseOutStructure* wrapper);', file=self.outFile)
+        write('size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkBaseOutStructure* wrapper, util::MonotonicAllocator& arena);', file=self.outFile)
 
         self.newline()
 

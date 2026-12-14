@@ -76,9 +76,10 @@ size_t OpenXrDecoder::Decode_xrGetInstanceProperties(const ApiCallInfo& call_inf
     format::HandleId instance;
     StructPointerDecoder<Decoded_XrInstanceProperties> instanceProperties;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += instanceProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += instanceProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -97,6 +98,7 @@ size_t OpenXrDecoder::Decode_xrResultToString(const ApiCallInfo& call_info, cons
     XrResult value;
     StringDecoder buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &value);
@@ -106,7 +108,7 @@ size_t OpenXrDecoder::Decode_xrResultToString(const ApiCallInfo& call_info, cons
         buffer_store = new char[XR_MAX_RESULT_STRING_SIZE];
         buffer.SetExternalMemory(buffer_store, XR_MAX_RESULT_STRING_SIZE);
     }
-    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -129,6 +131,7 @@ size_t OpenXrDecoder::Decode_xrStructureTypeToString(const ApiCallInfo& call_inf
     XrStructureType value;
     StringDecoder buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &value);
@@ -138,7 +141,7 @@ size_t OpenXrDecoder::Decode_xrStructureTypeToString(const ApiCallInfo& call_inf
         buffer_store = new char[XR_MAX_STRUCTURE_NAME_SIZE];
         buffer.SetExternalMemory(buffer_store, XR_MAX_STRUCTURE_NAME_SIZE);
     }
-    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -161,10 +164,11 @@ size_t OpenXrDecoder::Decode_xrGetSystem(const ApiCallInfo& call_info, const uin
     StructPointerDecoder<Decoded_XrSystemGetInfo> getInfo;
     HandlePointerDecoder<XrSystemId> systemId;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += systemId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += systemId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -183,10 +187,11 @@ size_t OpenXrDecoder::Decode_xrGetSystemProperties(const ApiCallInfo& call_info,
     format::HandleId systemId;
     StructPointerDecoder<Decoded_XrSystemProperties> properties;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
-    bytes_read += properties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += properties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -208,13 +213,14 @@ size_t OpenXrDecoder::Decode_xrEnumerateEnvironmentBlendModes(const ApiCallInfo&
     PointerDecoder<uint32_t> environmentBlendModeCountOutput;
     PointerDecoder<XrEnvironmentBlendMode> environmentBlendModes;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &viewConfigurationType);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &environmentBlendModeCapacityInput);
-    bytes_read += environmentBlendModeCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += environmentBlendModes.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += environmentBlendModeCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += environmentBlendModes.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -233,10 +239,11 @@ size_t OpenXrDecoder::Decode_xrCreateSession(const ApiCallInfo& call_info, const
     StructPointerDecoder<Decoded_XrSessionCreateInfo> createInfo;
     HandlePointerDecoder<XrSession> session;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += session.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += session.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -274,11 +281,12 @@ size_t OpenXrDecoder::Decode_xrEnumerateReferenceSpaces(const ApiCallInfo& call_
     PointerDecoder<uint32_t> spaceCountOutput;
     PointerDecoder<XrReferenceSpaceType> spaces;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &spaceCapacityInput);
-    bytes_read += spaceCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += spaces.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += spaceCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += spaces.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -297,10 +305,11 @@ size_t OpenXrDecoder::Decode_xrCreateReferenceSpace(const ApiCallInfo& call_info
     StructPointerDecoder<Decoded_XrReferenceSpaceCreateInfo> createInfo;
     HandlePointerDecoder<XrSpace> space;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -319,10 +328,11 @@ size_t OpenXrDecoder::Decode_xrGetReferenceSpaceBoundsRect(const ApiCallInfo& ca
     XrReferenceSpaceType referenceSpaceType;
     StructPointerDecoder<Decoded_XrExtent2Df> bounds;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &referenceSpaceType);
-    bytes_read += bounds.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += bounds.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -341,10 +351,11 @@ size_t OpenXrDecoder::Decode_xrCreateActionSpace(const ApiCallInfo& call_info, c
     StructPointerDecoder<Decoded_XrActionSpaceCreateInfo> createInfo;
     HandlePointerDecoder<XrSpace> space;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -364,11 +375,12 @@ size_t OpenXrDecoder::Decode_xrLocateSpace(const ApiCallInfo& call_info, const u
     XrTime time;
     StructPointerDecoder<Decoded_XrSpaceLocation> location;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &space);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &baseSpace);
     bytes_read += ValueDecoder::DecodeXrTimeValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &time);
-    bytes_read += location.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += location.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -407,12 +419,13 @@ size_t OpenXrDecoder::Decode_xrEnumerateViewConfigurations(const ApiCallInfo& ca
     PointerDecoder<uint32_t> viewConfigurationTypeCountOutput;
     PointerDecoder<XrViewConfigurationType> viewConfigurationTypes;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &viewConfigurationTypeCapacityInput);
-    bytes_read += viewConfigurationTypeCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += viewConfigurationTypes.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += viewConfigurationTypeCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += viewConfigurationTypes.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -432,11 +445,12 @@ size_t OpenXrDecoder::Decode_xrGetViewConfigurationProperties(const ApiCallInfo&
     XrViewConfigurationType viewConfigurationType;
     StructPointerDecoder<Decoded_XrViewConfigurationProperties> configurationProperties;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &viewConfigurationType);
-    bytes_read += configurationProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += configurationProperties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -458,13 +472,14 @@ size_t OpenXrDecoder::Decode_xrEnumerateViewConfigurationViews(const ApiCallInfo
     PointerDecoder<uint32_t> viewCountOutput;
     StructPointerDecoder<Decoded_XrViewConfigurationView> views;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &viewConfigurationType);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &viewCapacityInput);
-    bytes_read += viewCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += views.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += viewCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += views.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -484,11 +499,12 @@ size_t OpenXrDecoder::Decode_xrEnumerateSwapchainFormats(const ApiCallInfo& call
     PointerDecoder<uint32_t> formatCountOutput;
     PointerDecoder<int64_t> formats;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &formatCapacityInput);
-    bytes_read += formatCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += formats.DecodeInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += formatCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += formats.DecodeInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -507,10 +523,11 @@ size_t OpenXrDecoder::Decode_xrCreateSwapchain(const ApiCallInfo& call_info, con
     StructPointerDecoder<Decoded_XrSwapchainCreateInfo> createInfo;
     HandlePointerDecoder<XrSwapchain> swapchain;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += swapchain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += swapchain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -547,10 +564,11 @@ size_t OpenXrDecoder::Decode_xrAcquireSwapchainImage(const ApiCallInfo& call_inf
     StructPointerDecoder<Decoded_XrSwapchainImageAcquireInfo> acquireInfo;
     PointerDecoder<uint32_t> index;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &swapchain);
-    bytes_read += acquireInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += index.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += acquireInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += index.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -568,9 +586,10 @@ size_t OpenXrDecoder::Decode_xrWaitSwapchainImage(const ApiCallInfo& call_info, 
     format::HandleId swapchain;
     StructPointerDecoder<Decoded_XrSwapchainImageWaitInfo> waitInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &swapchain);
-    bytes_read += waitInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += waitInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -588,9 +607,10 @@ size_t OpenXrDecoder::Decode_xrReleaseSwapchainImage(const ApiCallInfo& call_inf
     format::HandleId swapchain;
     StructPointerDecoder<Decoded_XrSwapchainImageReleaseInfo> releaseInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &swapchain);
-    bytes_read += releaseInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += releaseInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -608,9 +628,10 @@ size_t OpenXrDecoder::Decode_xrBeginSession(const ApiCallInfo& call_info, const 
     format::HandleId session;
     StructPointerDecoder<Decoded_XrSessionBeginInfo> beginInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += beginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += beginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -665,10 +686,11 @@ size_t OpenXrDecoder::Decode_xrWaitFrame(const ApiCallInfo& call_info, const uin
     StructPointerDecoder<Decoded_XrFrameWaitInfo> frameWaitInfo;
     StructPointerDecoder<Decoded_XrFrameState> frameState;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += frameWaitInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += frameState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += frameWaitInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += frameState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -686,9 +708,10 @@ size_t OpenXrDecoder::Decode_xrBeginFrame(const ApiCallInfo& call_info, const ui
     format::HandleId session;
     StructPointerDecoder<Decoded_XrFrameBeginInfo> frameBeginInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += frameBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += frameBeginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -706,9 +729,10 @@ size_t OpenXrDecoder::Decode_xrEndFrame(const ApiCallInfo& call_info, const uint
     format::HandleId session;
     StructPointerDecoder<Decoded_XrFrameEndInfo> frameEndInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += frameEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += frameEndInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -730,13 +754,14 @@ size_t OpenXrDecoder::Decode_xrLocateViews(const ApiCallInfo& call_info, const u
     PointerDecoder<uint32_t> viewCountOutput;
     StructPointerDecoder<Decoded_XrView> views;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += viewLocateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += viewState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += viewLocateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += viewState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &viewCapacityInput);
-    bytes_read += viewCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += views.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += viewCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += views.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -755,10 +780,11 @@ size_t OpenXrDecoder::Decode_xrStringToPath(const ApiCallInfo& call_info, const 
     StringDecoder pathString;
     HandlePointerDecoder<XrPath> path;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += pathString.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += path.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pathString.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += path.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -779,18 +805,19 @@ size_t OpenXrDecoder::Decode_xrPathToString(const ApiCallInfo& call_info, const 
     PointerDecoder<uint32_t> bufferCountOutput;
     StringDecoder buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &path);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &bufferCapacityInput);
-    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     char* buffer_store = nullptr;
     if (bufferCapacityInput > 0)
     {
         buffer_store = new char[bufferCapacityInput];
         buffer.SetExternalMemory(buffer_store, bufferCapacityInput);
     }
-    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -813,10 +840,11 @@ size_t OpenXrDecoder::Decode_xrCreateActionSet(const ApiCallInfo& call_info, con
     StructPointerDecoder<Decoded_XrActionSetCreateInfo> createInfo;
     HandlePointerDecoder<XrActionSet> actionSet;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += actionSet.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += actionSet.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -853,10 +881,11 @@ size_t OpenXrDecoder::Decode_xrCreateAction(const ApiCallInfo& call_info, const 
     StructPointerDecoder<Decoded_XrActionCreateInfo> createInfo;
     HandlePointerDecoder<XrAction> action;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &actionSet);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += action.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += action.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -892,9 +921,10 @@ size_t OpenXrDecoder::Decode_xrSuggestInteractionProfileBindings(const ApiCallIn
     format::HandleId instance;
     StructPointerDecoder<Decoded_XrInteractionProfileSuggestedBinding> suggestedBindings;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += suggestedBindings.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += suggestedBindings.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -912,9 +942,10 @@ size_t OpenXrDecoder::Decode_xrAttachSessionActionSets(const ApiCallInfo& call_i
     format::HandleId session;
     StructPointerDecoder<Decoded_XrSessionActionSetsAttachInfo> attachInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += attachInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += attachInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -933,10 +964,11 @@ size_t OpenXrDecoder::Decode_xrGetCurrentInteractionProfile(const ApiCallInfo& c
     format::HandleId topLevelUserPath;
     StructPointerDecoder<Decoded_XrInteractionProfileState> interactionProfile;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &topLevelUserPath);
-    bytes_read += interactionProfile.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += interactionProfile.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -955,10 +987,11 @@ size_t OpenXrDecoder::Decode_xrGetActionStateBoolean(const ApiCallInfo& call_inf
     StructPointerDecoder<Decoded_XrActionStateGetInfo> getInfo;
     StructPointerDecoder<Decoded_XrActionStateBoolean> state;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -977,10 +1010,11 @@ size_t OpenXrDecoder::Decode_xrGetActionStateFloat(const ApiCallInfo& call_info,
     StructPointerDecoder<Decoded_XrActionStateGetInfo> getInfo;
     StructPointerDecoder<Decoded_XrActionStateFloat> state;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -999,10 +1033,11 @@ size_t OpenXrDecoder::Decode_xrGetActionStateVector2f(const ApiCallInfo& call_in
     StructPointerDecoder<Decoded_XrActionStateGetInfo> getInfo;
     StructPointerDecoder<Decoded_XrActionStateVector2f> state;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1021,10 +1056,11 @@ size_t OpenXrDecoder::Decode_xrGetActionStatePose(const ApiCallInfo& call_info, 
     StructPointerDecoder<Decoded_XrActionStateGetInfo> getInfo;
     StructPointerDecoder<Decoded_XrActionStatePose> state;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1042,9 +1078,10 @@ size_t OpenXrDecoder::Decode_xrSyncActions(const ApiCallInfo& call_info, const u
     format::HandleId session;
     StructPointerDecoder<Decoded_XrActionsSyncInfo> syncInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += syncInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += syncInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1065,12 +1102,13 @@ size_t OpenXrDecoder::Decode_xrEnumerateBoundSourcesForAction(const ApiCallInfo&
     PointerDecoder<uint32_t> sourceCountOutput;
     HandlePointerDecoder<XrPath> sources;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += enumerateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += enumerateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &sourceCapacityInput);
-    bytes_read += sourceCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += sources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += sourceCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += sources.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1091,18 +1129,19 @@ size_t OpenXrDecoder::Decode_xrGetInputSourceLocalizedName(const ApiCallInfo& ca
     PointerDecoder<uint32_t> bufferCountOutput;
     StringDecoder buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &bufferCapacityInput);
-    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     char* buffer_store = nullptr;
     if (bufferCapacityInput > 0)
     {
         buffer_store = new char[bufferCapacityInput];
         buffer.SetExternalMemory(buffer_store, bufferCapacityInput);
     }
-    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1129,6 +1168,7 @@ size_t OpenXrDecoder::Decode_xrApplyHapticFeedback(const ApiCallInfo& call_info,
     StructPointerDecoder<Decoded_XrHapticAmplitudeEnvelopeVibrationFB> haptic_amplitude_envelope_vibration_fb;
     StructPointerDecoder<Decoded_XrHapticPcmVibrationFB> haptic_pcm_vibration_fb;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bool     peak_is_null    = false;
     bool     peak_is_struct  = false;
@@ -1136,7 +1176,7 @@ size_t OpenXrDecoder::Decode_xrApplyHapticFeedback(const ApiCallInfo& call_info,
     size_t   peak_length{};
     uint32_t peak_structure_type = 0;
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += hapticActionInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += hapticActionInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     if (PointerDecoderBase::PeekAttributesAndType((parameter_buffer + bytes_read),
                                                    (buffer_size - bytes_read),
                                                    peak_is_null,
@@ -1149,19 +1189,19 @@ size_t OpenXrDecoder::Decode_xrApplyHapticFeedback(const ApiCallInfo& call_info,
          switch (xr_type)
          {
              case XR_TYPE_HAPTIC_VIBRATION:
-                 bytes_read += haptic_vibration.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += haptic_vibration.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  hapticFeedback = reinterpret_cast<StructPointerDecoder<Decoded_XrHapticBaseHeader>*>(&haptic_vibration);
                  break;
              case XR_TYPE_HAPTIC_AMPLITUDE_ENVELOPE_VIBRATION_FB:
-                 bytes_read += haptic_amplitude_envelope_vibration_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += haptic_amplitude_envelope_vibration_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  hapticFeedback = reinterpret_cast<StructPointerDecoder<Decoded_XrHapticBaseHeader>*>(&haptic_amplitude_envelope_vibration_fb);
                  break;
              case XR_TYPE_HAPTIC_PCM_VIBRATION_FB:
-                 bytes_read += haptic_pcm_vibration_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += haptic_pcm_vibration_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  hapticFeedback = reinterpret_cast<StructPointerDecoder<Decoded_XrHapticBaseHeader>*>(&haptic_pcm_vibration_fb);
                  break;
              default:
-                 bytes_read += haptic_base_header.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += haptic_base_header.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  hapticFeedback = &haptic_base_header;
                  break;
          }
@@ -1183,9 +1223,10 @@ size_t OpenXrDecoder::Decode_xrStopHapticFeedback(const ApiCallInfo& call_info, 
     format::HandleId session;
     StructPointerDecoder<Decoded_XrHapticActionInfo> hapticActionInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += hapticActionInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += hapticActionInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1204,10 +1245,11 @@ size_t OpenXrDecoder::Decode_xrCreateApiLayerInstance(const ApiCallInfo& call_in
     StructPointerDecoder<Decoded_XrApiLayerCreateInfo> layerInfo;
     HandlePointerDecoder<XrInstance> instance;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += layerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += instance.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += layerInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += instance.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1226,10 +1268,11 @@ size_t OpenXrDecoder::Decode_xrLocateSpaces(const ApiCallInfo& call_info, const 
     StructPointerDecoder<Decoded_XrSpacesLocateInfo> locateInfo;
     StructPointerDecoder<Decoded_XrSpaceLocations> spaceLocations;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += locateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += spaceLocations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += locateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += spaceLocations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1271,10 +1314,11 @@ size_t OpenXrDecoder::Decode_xrCreateSwapchainAndroidSurfaceKHR(const ApiCallInf
     HandlePointerDecoder<XrSwapchain> swapchain;
     uint64_t surface;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += swapchain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += swapchain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &surface);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
@@ -1294,10 +1338,11 @@ size_t OpenXrDecoder::Decode_xrGetOpenGLGraphicsRequirementsKHR(const ApiCallInf
     format::HandleId systemId;
     StructPointerDecoder<Decoded_XrGraphicsRequirementsOpenGLKHR> graphicsRequirements;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
-    bytes_read += graphicsRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += graphicsRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1316,10 +1361,11 @@ size_t OpenXrDecoder::Decode_xrGetOpenGLESGraphicsRequirementsKHR(const ApiCallI
     format::HandleId systemId;
     StructPointerDecoder<Decoded_XrGraphicsRequirementsOpenGLESKHR> graphicsRequirements;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
-    bytes_read += graphicsRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += graphicsRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1340,18 +1386,19 @@ size_t OpenXrDecoder::Decode_xrGetVulkanInstanceExtensionsKHR(const ApiCallInfo&
     PointerDecoder<uint32_t> bufferCountOutput;
     StringDecoder buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &bufferCapacityInput);
-    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     char* buffer_store = nullptr;
     if (bufferCapacityInput > 0)
     {
         buffer_store = new char[bufferCapacityInput];
         buffer.SetExternalMemory(buffer_store, bufferCapacityInput);
     }
-    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1376,18 +1423,19 @@ size_t OpenXrDecoder::Decode_xrGetVulkanDeviceExtensionsKHR(const ApiCallInfo& c
     PointerDecoder<uint32_t> bufferCountOutput;
     StringDecoder buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &bufferCapacityInput);
-    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     char* buffer_store = nullptr;
     if (bufferCapacityInput > 0)
     {
         buffer_store = new char[bufferCapacityInput];
         buffer.SetExternalMemory(buffer_store, bufferCapacityInput);
     }
-    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1411,11 +1459,12 @@ size_t OpenXrDecoder::Decode_xrGetVulkanGraphicsDeviceKHR(const ApiCallInfo& cal
     format::HandleId vkInstance;
     HandlePointerDecoder<VkPhysicalDevice> vkPhysicalDevice;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &vkInstance);
-    bytes_read += vkPhysicalDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += vkPhysicalDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1434,10 +1483,11 @@ size_t OpenXrDecoder::Decode_xrGetVulkanGraphicsRequirementsKHR(const ApiCallInf
     format::HandleId systemId;
     StructPointerDecoder<Decoded_XrGraphicsRequirementsVulkanKHR> graphicsRequirements;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
-    bytes_read += graphicsRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += graphicsRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1456,10 +1506,11 @@ size_t OpenXrDecoder::Decode_xrGetD3D11GraphicsRequirementsKHR(const ApiCallInfo
     format::HandleId systemId;
     StructPointerDecoder<Decoded_XrGraphicsRequirementsD3D11KHR> graphicsRequirements;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
-    bytes_read += graphicsRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += graphicsRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1478,10 +1529,11 @@ size_t OpenXrDecoder::Decode_xrGetD3D12GraphicsRequirementsKHR(const ApiCallInfo
     format::HandleId systemId;
     StructPointerDecoder<Decoded_XrGraphicsRequirementsD3D12KHR> graphicsRequirements;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
-    bytes_read += graphicsRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += graphicsRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1500,10 +1552,11 @@ size_t OpenXrDecoder::Decode_xrGetMetalGraphicsRequirementsKHR(const ApiCallInfo
     format::HandleId systemId;
     StructPointerDecoder<Decoded_XrGraphicsRequirementsMetalKHR> graphicsRequirements;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
-    bytes_read += graphicsRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += graphicsRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1524,12 +1577,13 @@ size_t OpenXrDecoder::Decode_xrGetVisibilityMaskKHR(const ApiCallInfo& call_info
     XrVisibilityMaskTypeKHR visibilityMaskType;
     StructPointerDecoder<Decoded_XrVisibilityMaskKHR> visibilityMask;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &viewConfigurationType);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &viewIndex);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &visibilityMaskType);
-    bytes_read += visibilityMask.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += visibilityMask.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1548,10 +1602,11 @@ size_t OpenXrDecoder::Decode_xrConvertWin32PerformanceCounterToTimeKHR(const Api
     PointerDecoder<LARGE_INTEGER> performanceCounter;
     PointerDecoder<XrTime> time;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += performanceCounter.DecodeLARGE_INTEGER((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += time.DecodeXrTime((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += performanceCounter.DecodeLARGE_INTEGER((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += time.DecodeXrTime((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1570,10 +1625,11 @@ size_t OpenXrDecoder::Decode_xrConvertTimeToWin32PerformanceCounterKHR(const Api
     XrTime time;
     PointerDecoder<LARGE_INTEGER> performanceCounter;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeXrTimeValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &time);
-    bytes_read += performanceCounter.DecodeLARGE_INTEGER((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += performanceCounter.DecodeLARGE_INTEGER((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1592,10 +1648,11 @@ size_t OpenXrDecoder::Decode_xrConvertTimespecTimeToTimeKHR(const ApiCallInfo& c
     StructPointerDecoder<Decoded_timespec> timespecTime;
     PointerDecoder<XrTime> time;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += timespecTime.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += time.DecodeXrTime((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += timespecTime.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += time.DecodeXrTime((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1614,10 +1671,11 @@ size_t OpenXrDecoder::Decode_xrConvertTimeToTimespecTimeKHR(const ApiCallInfo& c
     XrTime time;
     StructPointerDecoder<Decoded_timespec> timespecTime;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeXrTimeValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &time);
-    bytes_read += timespecTime.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += timespecTime.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1636,6 +1694,7 @@ size_t OpenXrDecoder::Decode_xrInitializeLoaderKHR(const ApiCallInfo& call_info,
     StructPointerDecoder<Decoded_XrLoaderInitInfoBaseHeaderKHR> loader_init_info_base_header_khr;
     StructPointerDecoder<Decoded_XrLoaderInitInfoAndroidKHR> loader_init_info_android_khr;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bool     peak_is_null    = false;
     bool     peak_is_struct  = false;
@@ -1654,11 +1713,11 @@ size_t OpenXrDecoder::Decode_xrInitializeLoaderKHR(const ApiCallInfo& call_info,
          switch (xr_type)
          {
              case XR_TYPE_LOADER_INIT_INFO_ANDROID_KHR:
-                 bytes_read += loader_init_info_android_khr.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += loader_init_info_android_khr.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  loaderInitInfo = reinterpret_cast<StructPointerDecoder<Decoded_XrLoaderInitInfoBaseHeaderKHR>*>(&loader_init_info_android_khr);
                  break;
              default:
-                 bytes_read += loader_init_info_base_header_khr.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += loader_init_info_base_header_khr.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  loaderInitInfo = &loader_init_info_base_header_khr;
                  break;
          }
@@ -1682,11 +1741,12 @@ size_t OpenXrDecoder::Decode_xrCreateVulkanInstanceKHR(const ApiCallInfo& call_i
     HandlePointerDecoder<VkInstance> vulkanInstance;
     PointerDecoder<VkResult> vulkanResult;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += vulkanInstance.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += vulkanResult.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += vulkanInstance.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += vulkanResult.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1706,11 +1766,12 @@ size_t OpenXrDecoder::Decode_xrCreateVulkanDeviceKHR(const ApiCallInfo& call_inf
     HandlePointerDecoder<VkDevice> vulkanDevice;
     PointerDecoder<VkResult> vulkanResult;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += vulkanDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += vulkanResult.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += vulkanDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += vulkanResult.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1729,10 +1790,11 @@ size_t OpenXrDecoder::Decode_xrGetVulkanGraphicsDevice2KHR(const ApiCallInfo& ca
     StructPointerDecoder<Decoded_XrVulkanGraphicsDeviceGetInfoKHR> getInfo;
     HandlePointerDecoder<VkPhysicalDevice> vulkanPhysicalDevice;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += vulkanPhysicalDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += vulkanPhysicalDevice.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1751,10 +1813,11 @@ size_t OpenXrDecoder::Decode_xrGetVulkanGraphicsRequirements2KHR(const ApiCallIn
     format::HandleId systemId;
     StructPointerDecoder<Decoded_XrGraphicsRequirementsVulkanKHR> graphicsRequirements;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
-    bytes_read += graphicsRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += graphicsRequirements.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1773,10 +1836,11 @@ size_t OpenXrDecoder::Decode_xrLocateSpacesKHR(const ApiCallInfo& call_info, con
     StructPointerDecoder<Decoded_XrSpacesLocateInfo> locateInfo;
     StructPointerDecoder<Decoded_XrSpaceLocations> spaceLocations;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += locateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += spaceLocations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += locateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += spaceLocations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1819,12 +1883,13 @@ size_t OpenXrDecoder::Decode_xrThermalGetTemperatureTrendEXT(const ApiCallInfo& 
     PointerDecoder<float> tempHeadroom;
     PointerDecoder<float> tempSlope;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &domain);
-    bytes_read += notificationLevel.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += tempHeadroom.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += tempSlope.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += notificationLevel.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += tempHeadroom.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += tempSlope.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1842,9 +1907,10 @@ size_t OpenXrDecoder::Decode_xrSetDebugUtilsObjectNameEXT(const ApiCallInfo& cal
     format::HandleId instance;
     StructPointerDecoder<Decoded_XrDebugUtilsObjectNameInfoEXT> nameInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += nameInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += nameInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1863,10 +1929,11 @@ size_t OpenXrDecoder::Decode_xrCreateDebugUtilsMessengerEXT(const ApiCallInfo& c
     StructPointerDecoder<Decoded_XrDebugUtilsMessengerCreateInfoEXT> createInfo;
     HandlePointerDecoder<XrDebugUtilsMessengerEXT> messenger;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += messenger.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += messenger.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1904,11 +1971,12 @@ size_t OpenXrDecoder::Decode_xrSubmitDebugUtilsMessageEXT(const ApiCallInfo& cal
     XrDebugUtilsMessageTypeFlagsEXT messageTypes;
     StructPointerDecoder<Decoded_XrDebugUtilsMessengerCallbackDataEXT> callbackData;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeFlags64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &messageSeverity);
     bytes_read += ValueDecoder::DecodeFlags64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &messageTypes);
-    bytes_read += callbackData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += callbackData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1926,9 +1994,10 @@ size_t OpenXrDecoder::Decode_xrSessionBeginDebugUtilsLabelRegionEXT(const ApiCal
     format::HandleId session;
     StructPointerDecoder<Decoded_XrDebugUtilsLabelEXT> labelInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += labelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += labelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1964,9 +2033,10 @@ size_t OpenXrDecoder::Decode_xrSessionInsertDebugUtilsLabelEXT(const ApiCallInfo
     format::HandleId session;
     StructPointerDecoder<Decoded_XrDebugUtilsLabelEXT> labelInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += labelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += labelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -1985,10 +2055,11 @@ size_t OpenXrDecoder::Decode_xrCreateSpatialAnchorMSFT(const ApiCallInfo& call_i
     StructPointerDecoder<Decoded_XrSpatialAnchorCreateInfoMSFT> createInfo;
     HandlePointerDecoder<XrSpatialAnchorMSFT> anchor;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += anchor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += anchor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2007,10 +2078,11 @@ size_t OpenXrDecoder::Decode_xrCreateSpatialAnchorSpaceMSFT(const ApiCallInfo& c
     StructPointerDecoder<Decoded_XrSpatialAnchorSpaceCreateInfoMSFT> createInfo;
     HandlePointerDecoder<XrSpace> space;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2122,11 +2194,12 @@ size_t OpenXrDecoder::Decode_xrSetInputDeviceStateVector2fEXT(const ApiCallInfo&
     XrVector2f value_state;
     state.decoded_value = &value_state;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &topLevelPath);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &inputSourcePath);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &state);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &state, arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2149,12 +2222,13 @@ size_t OpenXrDecoder::Decode_xrSetInputDeviceLocationEXT(const ApiCallInfo& call
     XrPosef value_pose;
     pose.decoded_value = &value_pose;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &topLevelPath);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &inputSourcePath);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &space);
-    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pose);
+    bytes_read += DecodeStruct((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pose, arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2173,10 +2247,11 @@ size_t OpenXrDecoder::Decode_xrCreateSpatialGraphNodeSpaceMSFT(const ApiCallInfo
     StructPointerDecoder<Decoded_XrSpatialGraphNodeSpaceCreateInfoMSFT> createInfo;
     HandlePointerDecoder<XrSpace> space;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2195,10 +2270,11 @@ size_t OpenXrDecoder::Decode_xrTryCreateSpatialGraphStaticNodeBindingMSFT(const 
     StructPointerDecoder<Decoded_XrSpatialGraphStaticNodeBindingCreateInfoMSFT> createInfo;
     HandlePointerDecoder<XrSpatialGraphNodeBindingMSFT> nodeBinding;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += nodeBinding.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += nodeBinding.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2235,10 +2311,11 @@ size_t OpenXrDecoder::Decode_xrGetSpatialGraphNodeBindingPropertiesMSFT(const Ap
     StructPointerDecoder<Decoded_XrSpatialGraphNodeBindingPropertiesGetInfoMSFT> getInfo;
     StructPointerDecoder<Decoded_XrSpatialGraphNodeBindingPropertiesMSFT> properties;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &nodeBinding);
-    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += properties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += properties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2257,10 +2334,11 @@ size_t OpenXrDecoder::Decode_xrCreateHandTrackerEXT(const ApiCallInfo& call_info
     StructPointerDecoder<Decoded_XrHandTrackerCreateInfoEXT> createInfo;
     HandlePointerDecoder<XrHandTrackerEXT> handTracker;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += handTracker.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += handTracker.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2297,10 +2375,11 @@ size_t OpenXrDecoder::Decode_xrLocateHandJointsEXT(const ApiCallInfo& call_info,
     StructPointerDecoder<Decoded_XrHandJointsLocateInfoEXT> locateInfo;
     StructPointerDecoder<Decoded_XrHandJointLocationsEXT> locations;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &handTracker);
-    bytes_read += locateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += locations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += locateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += locations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2319,10 +2398,11 @@ size_t OpenXrDecoder::Decode_xrCreateHandMeshSpaceMSFT(const ApiCallInfo& call_i
     StructPointerDecoder<Decoded_XrHandMeshSpaceCreateInfoMSFT> createInfo;
     HandlePointerDecoder<XrSpace> space;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &handTracker);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2341,10 +2421,11 @@ size_t OpenXrDecoder::Decode_xrUpdateHandMeshMSFT(const ApiCallInfo& call_info, 
     StructPointerDecoder<Decoded_XrHandMeshUpdateInfoMSFT> updateInfo;
     StructPointerDecoder<Decoded_XrHandMeshMSFT> handMesh;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &handTracker);
-    bytes_read += updateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += handMesh.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += updateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += handMesh.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2363,10 +2444,11 @@ size_t OpenXrDecoder::Decode_xrGetControllerModelKeyMSFT(const ApiCallInfo& call
     format::HandleId topLevelUserPath;
     StructPointerDecoder<Decoded_XrControllerModelKeyStateMSFT> controllerModelKeyState;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &topLevelUserPath);
-    bytes_read += controllerModelKeyState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += controllerModelKeyState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2387,12 +2469,13 @@ size_t OpenXrDecoder::Decode_xrLoadControllerModelMSFT(const ApiCallInfo& call_i
     PointerDecoder<uint32_t> bufferCountOutput;
     PointerDecoder<uint8_t> buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &modelKey);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &bufferCapacityInput);
-    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += buffer.DecodeUInt8((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += buffer.DecodeUInt8((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2411,10 +2494,11 @@ size_t OpenXrDecoder::Decode_xrGetControllerModelPropertiesMSFT(const ApiCallInf
     format::HandleId modelKey;
     StructPointerDecoder<Decoded_XrControllerModelPropertiesMSFT> properties;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &modelKey);
-    bytes_read += properties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += properties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2433,10 +2517,11 @@ size_t OpenXrDecoder::Decode_xrGetControllerModelStateMSFT(const ApiCallInfo& ca
     format::HandleId modelKey;
     StructPointerDecoder<Decoded_XrControllerModelStateMSFT> state;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &modelKey);
-    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2455,10 +2540,11 @@ size_t OpenXrDecoder::Decode_xrCreateSpatialAnchorFromPerceptionAnchorMSFT(const
     uint64_t perceptionAnchor;
     HandlePointerDecoder<XrSpatialAnchorMSFT> anchor;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeAddress((parameter_buffer + bytes_read), (buffer_size - bytes_read), &perceptionAnchor);
-    bytes_read += anchor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += anchor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2477,10 +2563,11 @@ size_t OpenXrDecoder::Decode_xrTryGetPerceptionAnchorFromSpatialAnchorMSFT(const
     format::HandleId anchor;
     PointerDecoder<uint64_t, void*> perceptionAnchor;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &anchor);
-    bytes_read += perceptionAnchor.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += perceptionAnchor.DecodeVoidPtr((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2502,13 +2589,14 @@ size_t OpenXrDecoder::Decode_xrEnumerateReprojectionModesMSFT(const ApiCallInfo&
     PointerDecoder<uint32_t> modeCountOutput;
     PointerDecoder<XrReprojectionModeMSFT> modes;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &viewConfigurationType);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &modeCapacityInput);
-    bytes_read += modeCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += modes.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += modeCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += modes.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2531,6 +2619,7 @@ size_t OpenXrDecoder::Decode_xrUpdateSwapchainFB(const ApiCallInfo& call_info, c
     StructPointerDecoder<Decoded_XrSwapchainStateSamplerOpenGLESFB> swapchain_state_sampler_open_glesfb;
     StructPointerDecoder<Decoded_XrSwapchainStateSamplerVulkanFB> swapchain_state_sampler_vulkan_fb;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bool     peak_is_null    = false;
     bool     peak_is_struct  = false;
@@ -2550,23 +2639,23 @@ size_t OpenXrDecoder::Decode_xrUpdateSwapchainFB(const ApiCallInfo& call_info, c
          switch (xr_type)
          {
              case XR_TYPE_SWAPCHAIN_STATE_FOVEATION_FB:
-                 bytes_read += swapchain_state_foveation_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_state_foveation_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  state = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainStateBaseHeaderFB>*>(&swapchain_state_foveation_fb);
                  break;
              case XR_TYPE_SWAPCHAIN_STATE_ANDROID_SURFACE_DIMENSIONS_FB:
-                 bytes_read += swapchain_state_android_surface_dimensions_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_state_android_surface_dimensions_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  state = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainStateBaseHeaderFB>*>(&swapchain_state_android_surface_dimensions_fb);
                  break;
              case XR_TYPE_SWAPCHAIN_STATE_SAMPLER_OPENGL_ES_FB:
-                 bytes_read += swapchain_state_sampler_open_glesfb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_state_sampler_open_glesfb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  state = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainStateBaseHeaderFB>*>(&swapchain_state_sampler_open_glesfb);
                  break;
              case XR_TYPE_SWAPCHAIN_STATE_SAMPLER_VULKAN_FB:
-                 bytes_read += swapchain_state_sampler_vulkan_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_state_sampler_vulkan_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  state = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainStateBaseHeaderFB>*>(&swapchain_state_sampler_vulkan_fb);
                  break;
              default:
-                 bytes_read += swapchain_state_base_header_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_state_base_header_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  state = &swapchain_state_base_header_fb;
                  break;
          }
@@ -2593,6 +2682,7 @@ size_t OpenXrDecoder::Decode_xrGetSwapchainStateFB(const ApiCallInfo& call_info,
     StructPointerDecoder<Decoded_XrSwapchainStateSamplerOpenGLESFB> swapchain_state_sampler_open_glesfb;
     StructPointerDecoder<Decoded_XrSwapchainStateSamplerVulkanFB> swapchain_state_sampler_vulkan_fb;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bool     peak_is_null    = false;
     bool     peak_is_struct  = false;
@@ -2612,23 +2702,23 @@ size_t OpenXrDecoder::Decode_xrGetSwapchainStateFB(const ApiCallInfo& call_info,
          switch (xr_type)
          {
              case XR_TYPE_SWAPCHAIN_STATE_FOVEATION_FB:
-                 bytes_read += swapchain_state_foveation_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_state_foveation_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  state = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainStateBaseHeaderFB>*>(&swapchain_state_foveation_fb);
                  break;
              case XR_TYPE_SWAPCHAIN_STATE_ANDROID_SURFACE_DIMENSIONS_FB:
-                 bytes_read += swapchain_state_android_surface_dimensions_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_state_android_surface_dimensions_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  state = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainStateBaseHeaderFB>*>(&swapchain_state_android_surface_dimensions_fb);
                  break;
              case XR_TYPE_SWAPCHAIN_STATE_SAMPLER_OPENGL_ES_FB:
-                 bytes_read += swapchain_state_sampler_open_glesfb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_state_sampler_open_glesfb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  state = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainStateBaseHeaderFB>*>(&swapchain_state_sampler_open_glesfb);
                  break;
              case XR_TYPE_SWAPCHAIN_STATE_SAMPLER_VULKAN_FB:
-                 bytes_read += swapchain_state_sampler_vulkan_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_state_sampler_vulkan_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  state = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainStateBaseHeaderFB>*>(&swapchain_state_sampler_vulkan_fb);
                  break;
              default:
-                 bytes_read += swapchain_state_base_header_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_state_base_header_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  state = &swapchain_state_base_header_fb;
                  break;
          }
@@ -2651,10 +2741,11 @@ size_t OpenXrDecoder::Decode_xrCreateBodyTrackerFB(const ApiCallInfo& call_info,
     StructPointerDecoder<Decoded_XrBodyTrackerCreateInfoFB> createInfo;
     HandlePointerDecoder<XrBodyTrackerFB> bodyTracker;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += bodyTracker.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += bodyTracker.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2691,10 +2782,11 @@ size_t OpenXrDecoder::Decode_xrLocateBodyJointsFB(const ApiCallInfo& call_info, 
     StructPointerDecoder<Decoded_XrBodyJointsLocateInfoFB> locateInfo;
     StructPointerDecoder<Decoded_XrBodyJointLocationsFB> locations;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &bodyTracker);
-    bytes_read += locateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += locations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += locateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += locations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2712,9 +2804,10 @@ size_t OpenXrDecoder::Decode_xrGetBodySkeletonFB(const ApiCallInfo& call_info, c
     format::HandleId bodyTracker;
     StructPointerDecoder<Decoded_XrBodySkeletonFB> skeleton;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &bodyTracker);
-    bytes_read += skeleton.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += skeleton.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2735,12 +2828,13 @@ size_t OpenXrDecoder::Decode_xrEnumerateSceneComputeFeaturesMSFT(const ApiCallIn
     PointerDecoder<uint32_t> featureCountOutput;
     PointerDecoder<XrSceneComputeFeatureMSFT> features;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &systemId);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &featureCapacityInput);
-    bytes_read += featureCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += features.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += featureCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += features.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2759,10 +2853,11 @@ size_t OpenXrDecoder::Decode_xrCreateSceneObserverMSFT(const ApiCallInfo& call_i
     StructPointerDecoder<Decoded_XrSceneObserverCreateInfoMSFT> createInfo;
     HandlePointerDecoder<XrSceneObserverMSFT> sceneObserver;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += sceneObserver.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += sceneObserver.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2799,10 +2894,11 @@ size_t OpenXrDecoder::Decode_xrCreateSceneMSFT(const ApiCallInfo& call_info, con
     StructPointerDecoder<Decoded_XrSceneCreateInfoMSFT> createInfo;
     HandlePointerDecoder<XrSceneMSFT> scene;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &sceneObserver);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += scene.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += scene.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2838,9 +2934,10 @@ size_t OpenXrDecoder::Decode_xrComputeNewSceneMSFT(const ApiCallInfo& call_info,
     format::HandleId sceneObserver;
     StructPointerDecoder<Decoded_XrNewSceneComputeInfoMSFT> computeInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &sceneObserver);
-    bytes_read += computeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += computeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2858,9 +2955,10 @@ size_t OpenXrDecoder::Decode_xrGetSceneComputeStateMSFT(const ApiCallInfo& call_
     format::HandleId sceneObserver;
     PointerDecoder<XrSceneComputeStateMSFT> state;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &sceneObserver);
-    bytes_read += state.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += state.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2879,10 +2977,11 @@ size_t OpenXrDecoder::Decode_xrGetSceneComponentsMSFT(const ApiCallInfo& call_in
     StructPointerDecoder<Decoded_XrSceneComponentsGetInfoMSFT> getInfo;
     StructPointerDecoder<Decoded_XrSceneComponentsMSFT> components;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &scene);
-    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += components.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += components.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2901,10 +3000,11 @@ size_t OpenXrDecoder::Decode_xrLocateSceneComponentsMSFT(const ApiCallInfo& call
     StructPointerDecoder<Decoded_XrSceneComponentsLocateInfoMSFT> locateInfo;
     StructPointerDecoder<Decoded_XrSceneComponentLocationsMSFT> locations;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &scene);
-    bytes_read += locateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += locations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += locateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += locations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2923,10 +3023,11 @@ size_t OpenXrDecoder::Decode_xrGetSceneMeshBuffersMSFT(const ApiCallInfo& call_i
     StructPointerDecoder<Decoded_XrSceneMeshBuffersGetInfoMSFT> getInfo;
     StructPointerDecoder<Decoded_XrSceneMeshBuffersMSFT> buffers;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &scene);
-    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += buffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += buffers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2944,9 +3045,10 @@ size_t OpenXrDecoder::Decode_xrDeserializeSceneMSFT(const ApiCallInfo& call_info
     format::HandleId sceneObserver;
     StructPointerDecoder<Decoded_XrSceneDeserializeInfoMSFT> deserializeInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &sceneObserver);
-    bytes_read += deserializeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += deserializeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2967,12 +3069,13 @@ size_t OpenXrDecoder::Decode_xrGetSerializedSceneFragmentDataMSFT(const ApiCallI
     PointerDecoder<uint32_t> readOutput;
     PointerDecoder<uint8_t> buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &scene);
-    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &countInput);
-    bytes_read += readOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += buffer.DecodeUInt8((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += readOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += buffer.DecodeUInt8((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -2992,11 +3095,12 @@ size_t OpenXrDecoder::Decode_xrEnumerateDisplayRefreshRatesFB(const ApiCallInfo&
     PointerDecoder<uint32_t> displayRefreshRateCountOutput;
     PointerDecoder<float> displayRefreshRates;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &displayRefreshRateCapacityInput);
-    bytes_read += displayRefreshRateCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += displayRefreshRates.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += displayRefreshRateCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += displayRefreshRates.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3014,9 +3118,10 @@ size_t OpenXrDecoder::Decode_xrGetDisplayRefreshRateFB(const ApiCallInfo& call_i
     format::HandleId session;
     PointerDecoder<float> displayRefreshRate;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += displayRefreshRate.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += displayRefreshRate.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3056,11 +3161,12 @@ size_t OpenXrDecoder::Decode_xrEnumerateViveTrackerPathsHTCX(const ApiCallInfo& 
     PointerDecoder<uint32_t> pathCountOutput;
     StructPointerDecoder<Decoded_XrViveTrackerPathsHTCX> paths;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pathCapacityInput);
-    bytes_read += pathCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += paths.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pathCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += paths.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3079,10 +3185,11 @@ size_t OpenXrDecoder::Decode_xrCreateFacialTrackerHTC(const ApiCallInfo& call_in
     StructPointerDecoder<Decoded_XrFacialTrackerCreateInfoHTC> createInfo;
     HandlePointerDecoder<XrFacialTrackerHTC> facialTracker;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += facialTracker.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += facialTracker.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3118,9 +3225,10 @@ size_t OpenXrDecoder::Decode_xrGetFacialExpressionsHTC(const ApiCallInfo& call_i
     format::HandleId facialTracker;
     StructPointerDecoder<Decoded_XrFacialExpressionsHTC> facialExpressions;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &facialTracker);
-    bytes_read += facialExpressions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += facialExpressions.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3140,11 +3248,12 @@ size_t OpenXrDecoder::Decode_xrEnumerateColorSpacesFB(const ApiCallInfo& call_in
     PointerDecoder<uint32_t> colorSpaceCountOutput;
     PointerDecoder<XrColorSpaceFB> colorSpaces;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &colorSpaceCapacityInput);
-    bytes_read += colorSpaceCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += colorSpaces.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += colorSpaceCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += colorSpaces.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3182,9 +3291,10 @@ size_t OpenXrDecoder::Decode_xrGetHandMeshFB(const ApiCallInfo& call_info, const
     format::HandleId handTracker;
     StructPointerDecoder<Decoded_XrHandTrackingMeshFB> mesh;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &handTracker);
-    bytes_read += mesh.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += mesh.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3203,10 +3313,11 @@ size_t OpenXrDecoder::Decode_xrCreateSpatialAnchorFB(const ApiCallInfo& call_inf
     StructPointerDecoder<Decoded_XrSpatialAnchorCreateInfoFB> info;
     HandlePointerDecoder<XrAsyncRequestIdFB> requestId;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3224,9 +3335,10 @@ size_t OpenXrDecoder::Decode_xrGetSpaceUuidFB(const ApiCallInfo& call_info, cons
     format::HandleId space;
     StructPointerDecoder<Decoded_XrUuid> uuid;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &space);
-    bytes_read += uuid.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += uuid.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3246,11 +3358,12 @@ size_t OpenXrDecoder::Decode_xrEnumerateSpaceSupportedComponentsFB(const ApiCall
     PointerDecoder<uint32_t> componentTypeCountOutput;
     PointerDecoder<XrSpaceComponentTypeFB> componentTypes;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &space);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &componentTypeCapacityInput);
-    bytes_read += componentTypeCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += componentTypes.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += componentTypeCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += componentTypes.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3269,10 +3382,11 @@ size_t OpenXrDecoder::Decode_xrSetSpaceComponentStatusFB(const ApiCallInfo& call
     StructPointerDecoder<Decoded_XrSpaceComponentStatusSetInfoFB> info;
     HandlePointerDecoder<XrAsyncRequestIdFB> requestId;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &space);
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3291,10 +3405,11 @@ size_t OpenXrDecoder::Decode_xrGetSpaceComponentStatusFB(const ApiCallInfo& call
     XrSpaceComponentTypeFB componentType;
     StructPointerDecoder<Decoded_XrSpaceComponentStatusFB> status;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &space);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &componentType);
-    bytes_read += status.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += status.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3313,10 +3428,11 @@ size_t OpenXrDecoder::Decode_xrCreateFoveationProfileFB(const ApiCallInfo& call_
     StructPointerDecoder<Decoded_XrFoveationProfileCreateInfoFB> createInfo;
     HandlePointerDecoder<XrFoveationProfileFB> profile;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += profile.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += profile.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3353,10 +3469,11 @@ size_t OpenXrDecoder::Decode_xrQuerySystemTrackedKeyboardFB(const ApiCallInfo& c
     StructPointerDecoder<Decoded_XrKeyboardTrackingQueryFB> queryInfo;
     StructPointerDecoder<Decoded_XrKeyboardTrackingDescriptionFB> keyboard;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += queryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += keyboard.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += queryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += keyboard.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3375,10 +3492,11 @@ size_t OpenXrDecoder::Decode_xrCreateKeyboardSpaceFB(const ApiCallInfo& call_inf
     StructPointerDecoder<Decoded_XrKeyboardSpaceCreateInfoFB> createInfo;
     HandlePointerDecoder<XrSpace> keyboardSpace;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += keyboardSpace.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += keyboardSpace.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3436,9 +3554,10 @@ size_t OpenXrDecoder::Decode_xrTriangleMeshBeginVertexBufferUpdateFB(const ApiCa
     format::HandleId mesh;
     PointerDecoder<uint32_t> outVertexCount;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &mesh);
-    bytes_read += outVertexCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += outVertexCount.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3475,10 +3594,11 @@ size_t OpenXrDecoder::Decode_xrCreatePassthroughFB(const ApiCallInfo& call_info,
     StructPointerDecoder<Decoded_XrPassthroughCreateInfoFB> createInfo;
     HandlePointerDecoder<XrPassthroughFB> outPassthrough;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += outPassthrough.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += outPassthrough.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3551,10 +3671,11 @@ size_t OpenXrDecoder::Decode_xrCreatePassthroughLayerFB(const ApiCallInfo& call_
     StructPointerDecoder<Decoded_XrPassthroughLayerCreateInfoFB> createInfo;
     HandlePointerDecoder<XrPassthroughLayerFB> outLayer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += outLayer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += outLayer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3626,9 +3747,10 @@ size_t OpenXrDecoder::Decode_xrPassthroughLayerSetStyleFB(const ApiCallInfo& cal
     format::HandleId layer;
     StructPointerDecoder<Decoded_XrPassthroughStyleFB> style;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &layer);
-    bytes_read += style.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += style.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3647,10 +3769,11 @@ size_t OpenXrDecoder::Decode_xrCreateGeometryInstanceFB(const ApiCallInfo& call_
     StructPointerDecoder<Decoded_XrGeometryInstanceCreateInfoFB> createInfo;
     HandlePointerDecoder<XrGeometryInstanceFB> outGeometryInstance;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += outGeometryInstance.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += outGeometryInstance.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3686,9 +3809,10 @@ size_t OpenXrDecoder::Decode_xrGeometryInstanceSetTransformFB(const ApiCallInfo&
     format::HandleId instance;
     StructPointerDecoder<Decoded_XrGeometryInstanceTransformFB> transformation;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += transformation.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += transformation.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3708,11 +3832,12 @@ size_t OpenXrDecoder::Decode_xrEnumerateRenderModelPathsFB(const ApiCallInfo& ca
     PointerDecoder<uint32_t> pathCountOutput;
     StructPointerDecoder<Decoded_XrRenderModelPathInfoFB> paths;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &pathCapacityInput);
-    bytes_read += pathCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += paths.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pathCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += paths.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3731,10 +3856,11 @@ size_t OpenXrDecoder::Decode_xrGetRenderModelPropertiesFB(const ApiCallInfo& cal
     format::HandleId path;
     StructPointerDecoder<Decoded_XrRenderModelPropertiesFB> properties;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &path);
-    bytes_read += properties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += properties.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3753,10 +3879,11 @@ size_t OpenXrDecoder::Decode_xrLoadRenderModelFB(const ApiCallInfo& call_info, c
     StructPointerDecoder<Decoded_XrRenderModelLoadInfoFB> info;
     StructPointerDecoder<Decoded_XrRenderModelBufferFB> buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3859,10 +3986,11 @@ size_t OpenXrDecoder::Decode_xrGetMarkerSizeVARJO(const ApiCallInfo& call_info, 
     uint64_t markerId;
     StructPointerDecoder<Decoded_XrExtent2Df> size;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &markerId);
-    bytes_read += size.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += size.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3881,10 +4009,11 @@ size_t OpenXrDecoder::Decode_xrCreateMarkerSpaceVARJO(const ApiCallInfo& call_in
     StructPointerDecoder<Decoded_XrMarkerSpaceCreateInfoVARJO> createInfo;
     HandlePointerDecoder<XrSpace> space;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3923,10 +4052,11 @@ size_t OpenXrDecoder::Decode_xrCreateSpaceFromCoordinateFrameUIDML(const ApiCall
     StructPointerDecoder<Decoded_XrCoordinateSpaceCreateInfoML> createInfo;
     HandlePointerDecoder<XrSpace> space;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3945,10 +4075,11 @@ size_t OpenXrDecoder::Decode_xrCreateMarkerDetectorML(const ApiCallInfo& call_in
     StructPointerDecoder<Decoded_XrMarkerDetectorCreateInfoML> createInfo;
     HandlePointerDecoder<XrMarkerDetectorML> markerDetector;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += markerDetector.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += markerDetector.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -3984,9 +4115,10 @@ size_t OpenXrDecoder::Decode_xrSnapshotMarkerDetectorML(const ApiCallInfo& call_
     format::HandleId markerDetector;
     StructPointerDecoder<Decoded_XrMarkerDetectorSnapshotInfoML> snapshotInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &markerDetector);
-    bytes_read += snapshotInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += snapshotInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4004,9 +4136,10 @@ size_t OpenXrDecoder::Decode_xrGetMarkerDetectorStateML(const ApiCallInfo& call_
     format::HandleId markerDetector;
     StructPointerDecoder<Decoded_XrMarkerDetectorStateML> state;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &markerDetector);
-    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4026,11 +4159,12 @@ size_t OpenXrDecoder::Decode_xrGetMarkersML(const ApiCallInfo& call_info, const 
     PointerDecoder<uint32_t> markerCountOutput;
     HandlePointerDecoder<XrMarkerML> markers;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &markerDetector);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &markerCapacityInput);
-    bytes_read += markerCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += markers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += markerCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += markers.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4049,10 +4183,11 @@ size_t OpenXrDecoder::Decode_xrGetMarkerReprojectionErrorML(const ApiCallInfo& c
     format::HandleId marker;
     PointerDecoder<float> reprojectionErrorMeters;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &markerDetector);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &marker);
-    bytes_read += reprojectionErrorMeters.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += reprojectionErrorMeters.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4071,10 +4206,11 @@ size_t OpenXrDecoder::Decode_xrGetMarkerLengthML(const ApiCallInfo& call_info, c
     format::HandleId marker;
     PointerDecoder<float> meters;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &markerDetector);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &marker);
-    bytes_read += meters.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += meters.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4093,10 +4229,11 @@ size_t OpenXrDecoder::Decode_xrGetMarkerNumberML(const ApiCallInfo& call_info, c
     format::HandleId marker;
     PointerDecoder<uint64_t> number;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &markerDetector);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &marker);
-    bytes_read += number.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += number.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4117,18 +4254,19 @@ size_t OpenXrDecoder::Decode_xrGetMarkerStringML(const ApiCallInfo& call_info, c
     PointerDecoder<uint32_t> bufferCountOutput;
     StringDecoder buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &markerDetector);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &marker);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &bufferCapacityInput);
-    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     char* buffer_store = nullptr;
     if (bufferCapacityInput > 0)
     {
         buffer_store = new char[bufferCapacityInput];
         buffer.SetExternalMemory(buffer_store, bufferCapacityInput);
     }
-    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4151,10 +4289,11 @@ size_t OpenXrDecoder::Decode_xrCreateMarkerSpaceML(const ApiCallInfo& call_info,
     StructPointerDecoder<Decoded_XrMarkerSpaceCreateInfoML> createInfo;
     HandlePointerDecoder<XrSpace> space;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += space.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4172,9 +4311,10 @@ size_t OpenXrDecoder::Decode_xrEnableLocalizationEventsML(const ApiCallInfo& cal
     format::HandleId session;
     StructPointerDecoder<Decoded_XrLocalizationEnableEventsInfoML> info;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4195,12 +4335,13 @@ size_t OpenXrDecoder::Decode_xrQueryLocalizationMapsML(const ApiCallInfo& call_i
     PointerDecoder<uint32_t> mapCountOutput;
     StructPointerDecoder<Decoded_XrLocalizationMapML> maps;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += queryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += queryInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &mapCapacityInput);
-    bytes_read += mapCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += maps.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += mapCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += maps.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4218,9 +4359,10 @@ size_t OpenXrDecoder::Decode_xrRequestMapLocalizationML(const ApiCallInfo& call_
     format::HandleId session;
     StructPointerDecoder<Decoded_XrMapLocalizationRequestInfoML> requestInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += requestInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += requestInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4239,10 +4381,11 @@ size_t OpenXrDecoder::Decode_xrImportLocalizationMapML(const ApiCallInfo& call_i
     StructPointerDecoder<Decoded_XrLocalizationMapImportInfoML> importInfo;
     StructPointerDecoder<Decoded_XrUuid> mapUuid;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += importInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += mapUuid.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += importInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += mapUuid.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4261,10 +4404,11 @@ size_t OpenXrDecoder::Decode_xrCreateExportedLocalizationMapML(const ApiCallInfo
     StructPointerDecoder<Decoded_XrUuid> mapUuid;
     HandlePointerDecoder<XrExportedLocalizationMapML> map;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += mapUuid.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += map.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += mapUuid.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += map.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4302,17 +4446,18 @@ size_t OpenXrDecoder::Decode_xrGetExportedLocalizationMapDataML(const ApiCallInf
     PointerDecoder<uint32_t> bufferCountOutput;
     StringDecoder buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &map);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &bufferCapacityInput);
-    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     char* buffer_store = nullptr;
     if (bufferCapacityInput > 0)
     {
         buffer_store = new char[bufferCapacityInput];
         buffer.SetExternalMemory(buffer_store, bufferCapacityInput);
     }
-    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4334,9 +4479,10 @@ size_t OpenXrDecoder::Decode_xrCreateSpatialAnchorStoreConnectionMSFT(const ApiC
     format::HandleId session;
     HandlePointerDecoder<XrSpatialAnchorStoreConnectionMSFT> spatialAnchorStore;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += spatialAnchorStore.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += spatialAnchorStore.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4372,9 +4518,10 @@ size_t OpenXrDecoder::Decode_xrPersistSpatialAnchorMSFT(const ApiCallInfo& call_
     format::HandleId spatialAnchorStore;
     StructPointerDecoder<Decoded_XrSpatialAnchorPersistenceInfoMSFT> spatialAnchorPersistenceInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &spatialAnchorStore);
-    bytes_read += spatialAnchorPersistenceInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += spatialAnchorPersistenceInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4394,11 +4541,12 @@ size_t OpenXrDecoder::Decode_xrEnumeratePersistedSpatialAnchorNamesMSFT(const Ap
     PointerDecoder<uint32_t> spatialAnchorNameCountOutput;
     StructPointerDecoder<Decoded_XrSpatialAnchorPersistenceNameMSFT> spatialAnchorNames;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &spatialAnchorStore);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &spatialAnchorNameCapacityInput);
-    bytes_read += spatialAnchorNameCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += spatialAnchorNames.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += spatialAnchorNameCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += spatialAnchorNames.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4417,10 +4565,11 @@ size_t OpenXrDecoder::Decode_xrCreateSpatialAnchorFromPersistedNameMSFT(const Ap
     StructPointerDecoder<Decoded_XrSpatialAnchorFromPersistedAnchorCreateInfoMSFT> spatialAnchorCreateInfo;
     HandlePointerDecoder<XrSpatialAnchorMSFT> spatialAnchor;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += spatialAnchorCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += spatialAnchor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += spatialAnchorCreateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += spatialAnchor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4438,9 +4587,10 @@ size_t OpenXrDecoder::Decode_xrUnpersistSpatialAnchorMSFT(const ApiCallInfo& cal
     format::HandleId spatialAnchorStore;
     StructPointerDecoder<Decoded_XrSpatialAnchorPersistenceNameMSFT> spatialAnchorPersistenceName;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &spatialAnchorStore);
-    bytes_read += spatialAnchorPersistenceName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += spatialAnchorPersistenceName.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4479,12 +4629,13 @@ size_t OpenXrDecoder::Decode_xrGetSceneMarkerRawDataMSFT(const ApiCallInfo& call
     PointerDecoder<uint32_t> bufferCountOutput;
     PointerDecoder<uint8_t> buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &scene);
-    bytes_read += markerId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += markerId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &bufferCapacityInput);
-    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += buffer.DecodeUInt8((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += buffer.DecodeUInt8((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4505,18 +4656,19 @@ size_t OpenXrDecoder::Decode_xrGetSceneMarkerDecodedStringMSFT(const ApiCallInfo
     PointerDecoder<uint32_t> bufferCountOutput;
     StringDecoder buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &scene);
-    bytes_read += markerId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += markerId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &bufferCapacityInput);
-    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += bufferCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     char* buffer_store = nullptr;
     if (bufferCapacityInput > 0)
     {
         buffer_store = new char[bufferCapacityInput];
         buffer.SetExternalMemory(buffer_store, bufferCapacityInput);
     }
-    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4541,6 +4693,7 @@ size_t OpenXrDecoder::Decode_xrQuerySpacesFB(const ApiCallInfo& call_info, const
     StructPointerDecoder<Decoded_XrSpaceQueryInfoFB> space_query_info_fb;
     HandlePointerDecoder<XrAsyncRequestIdFB> requestId;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bool     peak_is_null    = false;
     bool     peak_is_struct  = false;
@@ -4560,16 +4713,16 @@ size_t OpenXrDecoder::Decode_xrQuerySpacesFB(const ApiCallInfo& call_info, const
          switch (xr_type)
          {
              case XR_TYPE_SPACE_QUERY_INFO_FB:
-                 bytes_read += space_query_info_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += space_query_info_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  info = reinterpret_cast<StructPointerDecoder<Decoded_XrSpaceQueryInfoBaseHeaderFB>*>(&space_query_info_fb);
                  break;
              default:
-                 bytes_read += space_query_info_base_header_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += space_query_info_base_header_fb.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  info = &space_query_info_base_header_fb;
                  break;
          }
      }
-    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4588,10 +4741,11 @@ size_t OpenXrDecoder::Decode_xrRetrieveSpaceQueryResultsFB(const ApiCallInfo& ca
     format::HandleId requestId;
     StructPointerDecoder<Decoded_XrSpaceQueryResultsFB> results;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &requestId);
-    bytes_read += results.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += results.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4610,10 +4764,11 @@ size_t OpenXrDecoder::Decode_xrSaveSpaceFB(const ApiCallInfo& call_info, const u
     StructPointerDecoder<Decoded_XrSpaceSaveInfoFB> info;
     HandlePointerDecoder<XrAsyncRequestIdFB> requestId;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4632,10 +4787,11 @@ size_t OpenXrDecoder::Decode_xrEraseSpaceFB(const ApiCallInfo& call_info, const 
     StructPointerDecoder<Decoded_XrSpaceEraseInfoFB> info;
     HandlePointerDecoder<XrAsyncRequestIdFB> requestId;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4653,6 +4809,7 @@ size_t OpenXrDecoder::Decode_xrGetAudioOutputDeviceGuidOculus(const ApiCallInfo&
     format::HandleId instance;
     WStringDecoder buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     wchar_t* buffer_store = nullptr;
@@ -4661,7 +4818,7 @@ size_t OpenXrDecoder::Decode_xrGetAudioOutputDeviceGuidOculus(const ApiCallInfo&
         buffer_store = new wchar_t[XR_MAX_AUDIO_DEVICE_STR_SIZE_OCULUS];
         buffer.SetExternalMemory(buffer_store, XR_MAX_AUDIO_DEVICE_STR_SIZE_OCULUS);
     }
-    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4683,6 +4840,7 @@ size_t OpenXrDecoder::Decode_xrGetAudioInputDeviceGuidOculus(const ApiCallInfo& 
     format::HandleId instance;
     WStringDecoder buffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     wchar_t* buffer_store = nullptr;
@@ -4691,7 +4849,7 @@ size_t OpenXrDecoder::Decode_xrGetAudioInputDeviceGuidOculus(const ApiCallInfo& 
         buffer_store = new wchar_t[XR_MAX_AUDIO_DEVICE_STR_SIZE_OCULUS];
         buffer.SetExternalMemory(buffer_store, XR_MAX_AUDIO_DEVICE_STR_SIZE_OCULUS);
     }
-    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += buffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4714,10 +4872,11 @@ size_t OpenXrDecoder::Decode_xrShareSpacesFB(const ApiCallInfo& call_info, const
     StructPointerDecoder<Decoded_XrSpaceShareInfoFB> info;
     HandlePointerDecoder<XrAsyncRequestIdFB> requestId;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4736,10 +4895,11 @@ size_t OpenXrDecoder::Decode_xrGetSpaceBoundingBox2DFB(const ApiCallInfo& call_i
     format::HandleId space;
     StructPointerDecoder<Decoded_XrRect2Df> boundingBox2DOutput;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &space);
-    bytes_read += boundingBox2DOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += boundingBox2DOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4758,10 +4918,11 @@ size_t OpenXrDecoder::Decode_xrGetSpaceBoundingBox3DFB(const ApiCallInfo& call_i
     format::HandleId space;
     StructPointerDecoder<Decoded_XrRect3DfFB> boundingBox3DOutput;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &space);
-    bytes_read += boundingBox3DOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += boundingBox3DOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4780,10 +4941,11 @@ size_t OpenXrDecoder::Decode_xrGetSpaceSemanticLabelsFB(const ApiCallInfo& call_
     format::HandleId space;
     StructPointerDecoder<Decoded_XrSemanticLabelsFB> semanticLabelsOutput;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &space);
-    bytes_read += semanticLabelsOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += semanticLabelsOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4802,10 +4964,11 @@ size_t OpenXrDecoder::Decode_xrGetSpaceBoundary2DFB(const ApiCallInfo& call_info
     format::HandleId space;
     StructPointerDecoder<Decoded_XrBoundary2DFB> boundary2DOutput;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &space);
-    bytes_read += boundary2DOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += boundary2DOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4824,10 +4987,11 @@ size_t OpenXrDecoder::Decode_xrGetSpaceRoomLayoutFB(const ApiCallInfo& call_info
     format::HandleId space;
     StructPointerDecoder<Decoded_XrRoomLayoutFB> roomLayoutOutput;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &space);
-    bytes_read += roomLayoutOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += roomLayoutOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4845,9 +5009,10 @@ size_t OpenXrDecoder::Decode_xrSetDigitalLensControlALMALENCE(const ApiCallInfo&
     format::HandleId session;
     StructPointerDecoder<Decoded_XrDigitalLensControlALMALENCE> digitalLensControl;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += digitalLensControl.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += digitalLensControl.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4866,10 +5031,11 @@ size_t OpenXrDecoder::Decode_xrRequestSceneCaptureFB(const ApiCallInfo& call_inf
     StructPointerDecoder<Decoded_XrSceneCaptureRequestInfoFB> info;
     HandlePointerDecoder<XrAsyncRequestIdFB> requestId;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4888,10 +5054,11 @@ size_t OpenXrDecoder::Decode_xrGetSpaceContainerFB(const ApiCallInfo& call_info,
     format::HandleId space;
     StructPointerDecoder<Decoded_XrSpaceContainerFB> spaceContainerOutput;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &space);
-    bytes_read += spaceContainerOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += spaceContainerOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4909,9 +5076,10 @@ size_t OpenXrDecoder::Decode_xrGetFoveationEyeTrackedStateMETA(const ApiCallInfo
     format::HandleId session;
     StructPointerDecoder<Decoded_XrFoveationEyeTrackedStateMETA> foveationState;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += foveationState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += foveationState.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4930,10 +5098,11 @@ size_t OpenXrDecoder::Decode_xrCreateFaceTrackerFB(const ApiCallInfo& call_info,
     StructPointerDecoder<Decoded_XrFaceTrackerCreateInfoFB> createInfo;
     HandlePointerDecoder<XrFaceTrackerFB> faceTracker;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += faceTracker.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += faceTracker.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4970,10 +5139,11 @@ size_t OpenXrDecoder::Decode_xrGetFaceExpressionWeightsFB(const ApiCallInfo& cal
     StructPointerDecoder<Decoded_XrFaceExpressionInfoFB> expressionInfo;
     StructPointerDecoder<Decoded_XrFaceExpressionWeightsFB> expressionWeights;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &faceTracker);
-    bytes_read += expressionInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += expressionWeights.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += expressionInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += expressionWeights.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -4992,10 +5162,11 @@ size_t OpenXrDecoder::Decode_xrCreateEyeTrackerFB(const ApiCallInfo& call_info, 
     StructPointerDecoder<Decoded_XrEyeTrackerCreateInfoFB> createInfo;
     HandlePointerDecoder<XrEyeTrackerFB> eyeTracker;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += eyeTracker.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += eyeTracker.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5032,10 +5203,11 @@ size_t OpenXrDecoder::Decode_xrGetEyeGazesFB(const ApiCallInfo& call_info, const
     StructPointerDecoder<Decoded_XrEyeGazesInfoFB> gazeInfo;
     StructPointerDecoder<Decoded_XrEyeGazesFB> eyeGazes;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &eyeTracker);
-    bytes_read += gazeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += eyeGazes.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += gazeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += eyeGazes.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5053,9 +5225,10 @@ size_t OpenXrDecoder::Decode_xrPassthroughLayerSetKeyboardHandsIntensityFB(const
     format::HandleId layer;
     StructPointerDecoder<Decoded_XrPassthroughKeyboardHandsIntensityFB> intensity;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &layer);
-    bytes_read += intensity.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += intensity.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5074,10 +5247,11 @@ size_t OpenXrDecoder::Decode_xrGetDeviceSampleRateFB(const ApiCallInfo& call_inf
     StructPointerDecoder<Decoded_XrHapticActionInfo> hapticActionInfo;
     StructPointerDecoder<Decoded_XrDevicePcmSampleRateStateFB> deviceSampleRate;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += hapticActionInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += deviceSampleRate.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += hapticActionInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += deviceSampleRate.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5095,9 +5269,10 @@ size_t OpenXrDecoder::Decode_xrGetPassthroughPreferencesMETA(const ApiCallInfo& 
     format::HandleId session;
     StructPointerDecoder<Decoded_XrPassthroughPreferencesMETA> preferences;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += preferences.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += preferences.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5116,10 +5291,11 @@ size_t OpenXrDecoder::Decode_xrCreateVirtualKeyboardMETA(const ApiCallInfo& call
     StructPointerDecoder<Decoded_XrVirtualKeyboardCreateInfoMETA> createInfo;
     HandlePointerDecoder<XrVirtualKeyboardMETA> keyboard;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += keyboard.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += keyboard.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5157,11 +5333,12 @@ size_t OpenXrDecoder::Decode_xrCreateVirtualKeyboardSpaceMETA(const ApiCallInfo&
     StructPointerDecoder<Decoded_XrVirtualKeyboardSpaceCreateInfoMETA> createInfo;
     HandlePointerDecoder<XrSpace> keyboardSpace;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &keyboard);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += keyboardSpace.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += keyboardSpace.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5179,9 +5356,10 @@ size_t OpenXrDecoder::Decode_xrSuggestVirtualKeyboardLocationMETA(const ApiCallI
     format::HandleId keyboard;
     StructPointerDecoder<Decoded_XrVirtualKeyboardLocationInfoMETA> locationInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &keyboard);
-    bytes_read += locationInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += locationInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5199,9 +5377,10 @@ size_t OpenXrDecoder::Decode_xrGetVirtualKeyboardScaleMETA(const ApiCallInfo& ca
     format::HandleId keyboard;
     PointerDecoder<float> scale;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &keyboard);
-    bytes_read += scale.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += scale.DecodeFloat((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5219,9 +5398,10 @@ size_t OpenXrDecoder::Decode_xrSetVirtualKeyboardModelVisibilityMETA(const ApiCa
     format::HandleId keyboard;
     StructPointerDecoder<Decoded_XrVirtualKeyboardModelVisibilitySetInfoMETA> modelVisibility;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &keyboard);
-    bytes_read += modelVisibility.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += modelVisibility.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5239,9 +5419,10 @@ size_t OpenXrDecoder::Decode_xrGetVirtualKeyboardModelAnimationStatesMETA(const 
     format::HandleId keyboard;
     StructPointerDecoder<Decoded_XrVirtualKeyboardModelAnimationStatesMETA> animationStates;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &keyboard);
-    bytes_read += animationStates.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += animationStates.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5261,11 +5442,12 @@ size_t OpenXrDecoder::Decode_xrGetVirtualKeyboardDirtyTexturesMETA(const ApiCall
     PointerDecoder<uint32_t> textureIdCountOutput;
     PointerDecoder<uint64_t> textureIds;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &keyboard);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &textureIdCapacityInput);
-    bytes_read += textureIdCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += textureIds.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += textureIdCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += textureIds.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5284,10 +5466,11 @@ size_t OpenXrDecoder::Decode_xrGetVirtualKeyboardTextureDataMETA(const ApiCallIn
     uint64_t textureId;
     StructPointerDecoder<Decoded_XrVirtualKeyboardTextureDataMETA> textureData;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &keyboard);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &textureId);
-    bytes_read += textureData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += textureData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5306,10 +5489,11 @@ size_t OpenXrDecoder::Decode_xrSendVirtualKeyboardInputMETA(const ApiCallInfo& c
     StructPointerDecoder<Decoded_XrVirtualKeyboardInputInfoMETA> info;
     StructPointerDecoder<Decoded_XrPosef> interactorRootPose;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &keyboard);
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += interactorRootPose.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += interactorRootPose.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5327,9 +5511,10 @@ size_t OpenXrDecoder::Decode_xrChangeVirtualKeyboardTextContextMETA(const ApiCal
     format::HandleId keyboard;
     StructPointerDecoder<Decoded_XrVirtualKeyboardTextContextChangeInfoMETA> changeInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &keyboard);
-    bytes_read += changeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += changeInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5349,11 +5534,12 @@ size_t OpenXrDecoder::Decode_xrEnumerateExternalCamerasOCULUS(const ApiCallInfo&
     PointerDecoder<uint32_t> cameraCountOutput;
     StructPointerDecoder<Decoded_XrExternalCameraOCULUS> cameras;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &cameraCapacityInput);
-    bytes_read += cameraCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += cameras.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += cameraCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += cameras.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5373,11 +5559,12 @@ size_t OpenXrDecoder::Decode_xrEnumeratePerformanceMetricsCounterPathsMETA(const
     PointerDecoder<uint32_t> counterPathCountOutput;
     HandlePointerDecoder<XrPath> counterPaths;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &counterPathCapacityInput);
-    bytes_read += counterPathCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += counterPaths.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += counterPathCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += counterPaths.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5395,9 +5582,10 @@ size_t OpenXrDecoder::Decode_xrSetPerformanceMetricsStateMETA(const ApiCallInfo&
     format::HandleId session;
     StructPointerDecoder<Decoded_XrPerformanceMetricsStateMETA> state;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5415,9 +5603,10 @@ size_t OpenXrDecoder::Decode_xrGetPerformanceMetricsStateMETA(const ApiCallInfo&
     format::HandleId session;
     StructPointerDecoder<Decoded_XrPerformanceMetricsStateMETA> state;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5436,10 +5625,11 @@ size_t OpenXrDecoder::Decode_xrQueryPerformanceMetricsCounterMETA(const ApiCallI
     format::HandleId counterPath;
     StructPointerDecoder<Decoded_XrPerformanceMetricsCounterMETA> counter;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &counterPath);
-    bytes_read += counter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += counter.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5458,10 +5648,11 @@ size_t OpenXrDecoder::Decode_xrSaveSpaceListFB(const ApiCallInfo& call_info, con
     StructPointerDecoder<Decoded_XrSpaceListSaveInfoFB> info;
     HandlePointerDecoder<XrAsyncRequestIdFB> requestId;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += requestId.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5480,10 +5671,11 @@ size_t OpenXrDecoder::Decode_xrCreateSpaceUserFB(const ApiCallInfo& call_info, c
     StructPointerDecoder<Decoded_XrSpaceUserCreateInfoFB> info;
     HandlePointerDecoder<XrSpaceUserFB> user;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += user.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += user.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5501,9 +5693,10 @@ size_t OpenXrDecoder::Decode_xrGetSpaceUserIdFB(const ApiCallInfo& call_info, co
     format::HandleId user;
     PointerDecoder<XrSpaceUserIdFB> userId;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &user);
-    bytes_read += userId.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += userId.DecodeUInt64((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5540,10 +5733,11 @@ size_t OpenXrDecoder::Decode_xrGetRecommendedLayerResolutionMETA(const ApiCallIn
     StructPointerDecoder<Decoded_XrRecommendedLayerResolutionGetInfoMETA> info;
     StructPointerDecoder<Decoded_XrRecommendedLayerResolutionMETA> resolution;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += resolution.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += resolution.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5562,10 +5756,11 @@ size_t OpenXrDecoder::Decode_xrCreatePassthroughColorLutMETA(const ApiCallInfo& 
     StructPointerDecoder<Decoded_XrPassthroughColorLutCreateInfoMETA> createInfo;
     HandlePointerDecoder<XrPassthroughColorLutMETA> colorLut;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &passthrough);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += colorLut.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += colorLut.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5601,9 +5796,10 @@ size_t OpenXrDecoder::Decode_xrUpdatePassthroughColorLutMETA(const ApiCallInfo& 
     format::HandleId colorLut;
     StructPointerDecoder<Decoded_XrPassthroughColorLutUpdateInfoMETA> updateInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &colorLut);
-    bytes_read += updateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += updateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5622,10 +5818,11 @@ size_t OpenXrDecoder::Decode_xrGetSpaceTriangleMeshMETA(const ApiCallInfo& call_
     StructPointerDecoder<Decoded_XrSpaceTriangleMeshGetInfoMETA> getInfo;
     StructPointerDecoder<Decoded_XrSpaceTriangleMeshMETA> triangleMeshOutput;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &space);
-    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += triangleMeshOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += getInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += triangleMeshOutput.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5644,10 +5841,11 @@ size_t OpenXrDecoder::Decode_xrCreateFaceTracker2FB(const ApiCallInfo& call_info
     StructPointerDecoder<Decoded_XrFaceTrackerCreateInfo2FB> createInfo;
     HandlePointerDecoder<XrFaceTracker2FB> faceTracker;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += faceTracker.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += faceTracker.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5684,10 +5882,11 @@ size_t OpenXrDecoder::Decode_xrGetFaceExpressionWeights2FB(const ApiCallInfo& ca
     StructPointerDecoder<Decoded_XrFaceExpressionInfo2FB> expressionInfo;
     StructPointerDecoder<Decoded_XrFaceExpressionWeights2FB> expressionWeights;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &faceTracker);
-    bytes_read += expressionInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += expressionWeights.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += expressionInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += expressionWeights.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5706,10 +5905,11 @@ size_t OpenXrDecoder::Decode_xrCreateEnvironmentDepthProviderMETA(const ApiCallI
     StructPointerDecoder<Decoded_XrEnvironmentDepthProviderCreateInfoMETA> createInfo;
     HandlePointerDecoder<XrEnvironmentDepthProviderMETA> environmentDepthProvider;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += environmentDepthProvider.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += environmentDepthProvider.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5782,10 +5982,11 @@ size_t OpenXrDecoder::Decode_xrCreateEnvironmentDepthSwapchainMETA(const ApiCall
     StructPointerDecoder<Decoded_XrEnvironmentDepthSwapchainCreateInfoMETA> createInfo;
     HandlePointerDecoder<XrEnvironmentDepthSwapchainMETA> swapchain;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &environmentDepthProvider);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += swapchain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += swapchain.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5829,6 +6030,7 @@ size_t OpenXrDecoder::Decode_xrEnumerateEnvironmentDepthSwapchainImagesMETA(cons
     StructPointerDecoder<Decoded_XrSwapchainImageD3D11KHR> swapchain_image_d3_d11_khr;
     StructPointerDecoder<Decoded_XrSwapchainImageD3D12KHR> swapchain_image_d3_d12_khr;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bool     peak_is_null    = false;
     bool     peak_is_struct  = false;
@@ -5837,7 +6039,7 @@ size_t OpenXrDecoder::Decode_xrEnumerateEnvironmentDepthSwapchainImagesMETA(cons
     uint32_t peak_structure_type = 0;
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &swapchain);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &imageCapacityInput);
-    bytes_read += imageCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += imageCountOutput.DecodeUInt32((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     if (PointerDecoderBase::PeekAttributesAndType((parameter_buffer + bytes_read),
                                                    (buffer_size - bytes_read),
                                                    peak_is_null,
@@ -5850,27 +6052,27 @@ size_t OpenXrDecoder::Decode_xrEnumerateEnvironmentDepthSwapchainImagesMETA(cons
          switch (xr_type)
          {
              case XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_KHR:
-                 bytes_read += swapchain_image_open_glkhr.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_image_open_glkhr.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  images = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainImageBaseHeader>*>(&swapchain_image_open_glkhr);
                  break;
              case XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_ES_KHR:
-                 bytes_read += swapchain_image_open_gleskhr.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_image_open_gleskhr.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  images = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainImageBaseHeader>*>(&swapchain_image_open_gleskhr);
                  break;
              case XR_TYPE_SWAPCHAIN_IMAGE_VULKAN_KHR:
-                 bytes_read += swapchain_image_vulkan_khr.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_image_vulkan_khr.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  images = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainImageBaseHeader>*>(&swapchain_image_vulkan_khr);
                  break;
              case XR_TYPE_SWAPCHAIN_IMAGE_D3D11_KHR:
-                 bytes_read += swapchain_image_d3_d11_khr.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_image_d3_d11_khr.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  images = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainImageBaseHeader>*>(&swapchain_image_d3_d11_khr);
                  break;
              case XR_TYPE_SWAPCHAIN_IMAGE_D3D12_KHR:
-                 bytes_read += swapchain_image_d3_d12_khr.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_image_d3_d12_khr.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  images = reinterpret_cast<StructPointerDecoder<Decoded_XrSwapchainImageBaseHeader>*>(&swapchain_image_d3_d12_khr);
                  break;
              default:
-                 bytes_read += swapchain_image_base_header.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+                 bytes_read += swapchain_image_base_header.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
                  images = &swapchain_image_base_header;
                  break;
          }
@@ -5892,9 +6094,10 @@ size_t OpenXrDecoder::Decode_xrGetEnvironmentDepthSwapchainStateMETA(const ApiCa
     format::HandleId swapchain;
     StructPointerDecoder<Decoded_XrEnvironmentDepthSwapchainStateMETA> state;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &swapchain);
-    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += state.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5913,10 +6116,11 @@ size_t OpenXrDecoder::Decode_xrAcquireEnvironmentDepthImageMETA(const ApiCallInf
     StructPointerDecoder<Decoded_XrEnvironmentDepthImageAcquireInfoMETA> acquireInfo;
     StructPointerDecoder<Decoded_XrEnvironmentDepthImageMETA> environmentDepthImage;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &environmentDepthProvider);
-    bytes_read += acquireInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += environmentDepthImage.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += acquireInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += environmentDepthImage.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5934,9 +6138,10 @@ size_t OpenXrDecoder::Decode_xrSetEnvironmentDepthHandRemovalMETA(const ApiCallI
     format::HandleId environmentDepthProvider;
     StructPointerDecoder<Decoded_XrEnvironmentDepthHandRemovalSetInfoMETA> setInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &environmentDepthProvider);
-    bytes_read += setInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += setInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -5977,10 +6182,11 @@ size_t OpenXrDecoder::Decode_xrCreatePassthroughHTC(const ApiCallInfo& call_info
     StructPointerDecoder<Decoded_XrPassthroughCreateInfoHTC> createInfo;
     HandlePointerDecoder<XrPassthroughHTC> passthrough;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += passthrough.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += passthrough.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6016,9 +6222,10 @@ size_t OpenXrDecoder::Decode_xrApplyFoveationHTC(const ApiCallInfo& call_info, c
     format::HandleId session;
     StructPointerDecoder<Decoded_XrFoveationApplyInfoHTC> applyInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += applyInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += applyInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6037,10 +6244,11 @@ size_t OpenXrDecoder::Decode_xrCreateSpatialAnchorHTC(const ApiCallInfo& call_in
     StructPointerDecoder<Decoded_XrSpatialAnchorCreateInfoHTC> createInfo;
     HandlePointerDecoder<XrSpace> anchor;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += anchor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += anchor.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6058,9 +6266,10 @@ size_t OpenXrDecoder::Decode_xrGetSpatialAnchorNameHTC(const ApiCallInfo& call_i
     format::HandleId anchor;
     StructPointerDecoder<Decoded_XrSpatialAnchorNameHTC> name;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &anchor);
-    bytes_read += name.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += name.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6078,9 +6287,10 @@ size_t OpenXrDecoder::Decode_xrApplyForceFeedbackCurlMNDX(const ApiCallInfo& cal
     format::HandleId handTracker;
     StructPointerDecoder<Decoded_XrForceFeedbackCurlApplyLocationsMNDX> locations;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &handTracker);
-    bytes_read += locations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += locations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6099,10 +6309,11 @@ size_t OpenXrDecoder::Decode_xrCreatePlaneDetectorEXT(const ApiCallInfo& call_in
     StructPointerDecoder<Decoded_XrPlaneDetectorCreateInfoEXT> createInfo;
     HandlePointerDecoder<XrPlaneDetectorEXT> planeDetector;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &session);
-    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += planeDetector.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += createInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += planeDetector.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6138,9 +6349,10 @@ size_t OpenXrDecoder::Decode_xrBeginPlaneDetectionEXT(const ApiCallInfo& call_in
     format::HandleId planeDetector;
     StructPointerDecoder<Decoded_XrPlaneDetectorBeginInfoEXT> beginInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &planeDetector);
-    bytes_read += beginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += beginInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6158,9 +6370,10 @@ size_t OpenXrDecoder::Decode_xrGetPlaneDetectionStateEXT(const ApiCallInfo& call
     format::HandleId planeDetector;
     PointerDecoder<XrPlaneDetectionStateEXT> state;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &planeDetector);
-    bytes_read += state.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += state.DecodeEnum((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6179,10 +6392,11 @@ size_t OpenXrDecoder::Decode_xrGetPlaneDetectionsEXT(const ApiCallInfo& call_inf
     StructPointerDecoder<Decoded_XrPlaneDetectorGetInfoEXT> info;
     StructPointerDecoder<Decoded_XrPlaneDetectorLocationsEXT> locations;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &planeDetector);
-    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += locations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += info.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += locations.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6202,11 +6416,12 @@ size_t OpenXrDecoder::Decode_xrGetPlanePolygonBufferEXT(const ApiCallInfo& call_
     uint32_t polygonBufferIndex;
     StructPointerDecoder<Decoded_XrPlaneDetectorPolygonBufferEXT> polygonBuffer;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &planeDetector);
     bytes_read += ValueDecoder::DecodeUInt64Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &planeId);
     bytes_read += ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &polygonBufferIndex);
-    bytes_read += polygonBuffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += polygonBuffer.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6225,10 +6440,11 @@ size_t OpenXrDecoder::Decode_xrPollFutureEXT(const ApiCallInfo& call_info, const
     StructPointerDecoder<Decoded_XrFuturePollInfoEXT> pollInfo;
     StructPointerDecoder<Decoded_XrFuturePollResultEXT> pollResult;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += pollInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += pollResult.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += pollInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
+    bytes_read += pollResult.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6246,9 +6462,10 @@ size_t OpenXrDecoder::Decode_xrCancelFutureEXT(const ApiCallInfo& call_info, con
     format::HandleId instance;
     StructPointerDecoder<Decoded_XrFutureCancelInfoEXT> cancelInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += cancelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += cancelInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())
@@ -6266,9 +6483,10 @@ size_t OpenXrDecoder::Decode_xrEnableUserCalibrationEventsML(const ApiCallInfo& 
     format::HandleId instance;
     StructPointerDecoder<Decoded_XrUserCalibrationEnableEventsInfoML> enableInfo;
     XrResult return_value;
+    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();
 
     bytes_read += ValueDecoder::DecodeHandleIdValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &instance);
-    bytes_read += enableInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += enableInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read), arena);
     bytes_read += ValueDecoder::DecodeEnumValue((parameter_buffer + bytes_read), (buffer_size - bytes_read), &return_value);
 
     for (auto consumer : GetConsumers())

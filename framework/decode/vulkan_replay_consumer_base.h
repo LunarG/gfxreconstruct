@@ -371,7 +371,8 @@ class VulkanReplayConsumerBase : public VulkanConsumer
     template <typename T>
     typename T::HandleType* MapHandles(HandlePointerDecoder<typename T::HandleType>* handles_pointer,
                                        size_t                                        handles_len,
-                                       const T* (CommonObjectInfoTable::*MapFunc)(format::HandleId) const) const
+                                       const T* (CommonObjectInfoTable::*MapFunc)(format::HandleId) const,
+                                       util::MonotonicAllocator& arena) const
     {
         // This parameter is only referenced by debug builds.
         GFXRECON_UNREFERENCED_PARAMETER(handles_len);
@@ -383,7 +384,7 @@ class VulkanReplayConsumerBase : public VulkanConsumer
             // The handle and ID array sizes are expected to be the same for mapping operations.
             assert(handles_len == handles_pointer->GetLength());
 
-            handles = handle_mapping::MapHandleArray(handles_pointer, *object_info_table_, MapFunc);
+            handles = handle_mapping::MapHandleArray(handles_pointer, *object_info_table_, MapFunc, arena);
         }
 
         return handles;
@@ -1113,7 +1114,8 @@ class VulkanReplayConsumerBase : public VulkanConsumer
                                           const VulkanDeviceInfo*    device_info,
                                           VulkanPipelineCacheInfo*   pipeline_cache_info,
                                           PointerDecoder<size_t>*    pDataSize,
-                                          PointerDecoder<uint8_t>*   pData);
+                                          PointerDecoder<uint8_t>*   pData,
+                                          util::MonotonicAllocator&  arena);
 
     VkResult OverrideCreatePipelineCache(PFN_vkCreatePipelineCache                                      func,
                                          VkResult                                                       original_result,
@@ -1154,7 +1156,8 @@ class VulkanReplayConsumerBase : public VulkanConsumer
     VkResult OverrideSetDebugUtilsObjectNameEXT(PFN_vkSetDebugUtilsObjectNameEXT func,
                                                 VkResult                         original_result,
                                                 const VulkanDeviceInfo*          device_info,
-                                                StructPointerDecoder<Decoded_VkDebugUtilsObjectNameInfoEXT>* name_info);
+                                                StructPointerDecoder<Decoded_VkDebugUtilsObjectNameInfoEXT>* name_info,
+                                                util::MonotonicAllocator&                                    arena);
 
     VkResult OverrideSetDebugUtilsObjectTagEXT(PFN_vkSetDebugUtilsObjectTagEXT func,
                                                VkResult                        original_result,
@@ -1754,7 +1757,8 @@ class VulkanReplayConsumerBase : public VulkanConsumer
         PFN_vkGetAccelerationStructureMemoryRequirementsNV                             func,
         const VulkanDeviceInfo*                                                        device_info,
         StructPointerDecoder<Decoded_VkAccelerationStructureMemoryRequirementsInfoNV>* pInfo,
-        StructPointerDecoder<Decoded_VkMemoryRequirements2>*                           pMemoryRequirements);
+        StructPointerDecoder<Decoded_VkMemoryRequirements2>*                           pMemoryRequirements,
+        util::MonotonicAllocator&                                                      arena);
 
     VkResult OverrideBindAccelerationStructureMemoryNV(
         PFN_vkBindAccelerationStructureMemoryNV                                func,
@@ -1870,7 +1874,8 @@ class VulkanReplayConsumerBase : public VulkanConsumer
                                                VulkanDeviceInfo*               device_info,
                                                StructPointerDecoder<Decoded_VkPipelineBinaryCreateInfoKHR>* pCreateInfo,
                                                StructPointerDecoder<Decoded_VkAllocationCallbacks>*         pAllocator,
-                                               StructPointerDecoder<Decoded_VkPipelineBinaryHandlesInfoKHR>* pBinaries);
+                                               StructPointerDecoder<Decoded_VkPipelineBinaryHandlesInfoKHR>* pBinaries,
+                                               util::MonotonicAllocator&                                     arena);
 
     VkResult OverrideCreateIndirectExecutionSetEXT(
         PFN_vkCreateIndirectExecutionSetEXT                                func,
@@ -2062,15 +2067,18 @@ class VulkanReplayConsumerBase : public VulkanConsumer
                                                 format::HandleId                 layout,
                                                 uint32_t                         set,
                                                 DescriptorUpdateTemplateDecoder* data,
-                                                bool                             khr);
+                                                bool                             khr,
+                                                util::MonotonicAllocator&        arena);
 
     void ReplayCmdPushDescriptorSetWithTemplate2(const ApiCallInfo&                           call_info,
                                                  format::HandleId                             command_buffer,
                                                  Decoded_VkPushDescriptorSetWithTemplateInfo* info,
-                                                 bool                                         khr);
+                                                 bool                                         khr,
+                                                 util::MonotonicAllocator&                    arena);
 
     void MapDescriptorUpdateTemplateHandles(const VulkanDescriptorUpdateTemplateInfo* update_template_info,
-                                            DescriptorUpdateTemplateDecoder*          decoder);
+                                            DescriptorUpdateTemplateDecoder*          decoder,
+                                            util::MonotonicAllocator&                 arena);
 
     // Wait and signal semaphores to omit from one submission.
     struct SemaphoreFilter

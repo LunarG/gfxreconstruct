@@ -30,6 +30,10 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
+// Block size of the arena that args own. Each decoded call takes and frees its own blocks, so a small block keeps that
+// cost low. Data larger than a block gets an allocation of its own.
+inline constexpr size_t kArgsArenaBlockSize{ 4 * 1024 };
+
 class DecodeAllocator
 {
   public:
@@ -44,13 +48,13 @@ class DecodeAllocator
         return instance_->can_allocate_ ? instance_->allocator_.Allocate<T>(count, initialize) : nullptr;
     }
 
+    // Decoders pass this arena to the functions that decode a call, so the arena that each function fills shows in
+    // its signature. Valid between Begin and End, like Allocate.
+    static util::MonotonicAllocator& GetBlockArena();
+
     // End must be called to release any allocations made since last call to Begin. Currently allocated system memory
     // is re-used for future allocations.
     static void End();
-
-    static void TurnOnEndCanClear();
-
-    static void TurnOffEndCanClear();
 
     // Free system memory blocks. Must not be called between Begin and End
     static void FreeSystemMemory();
@@ -59,7 +63,7 @@ class DecodeAllocator
     static void DestroyInstance();
 
   private:
-    DecodeAllocator() : allocator_(kAllocatorBlockSize), can_allocate_(false), end_can_clear_(true) {}
+    DecodeAllocator() : allocator_(kAllocatorBlockSize), can_allocate_(false) {}
 
   private:
     static const size_t     kAllocatorBlockSize{ 64 * 1024 };
@@ -67,7 +71,6 @@ class DecodeAllocator
 
     util::MonotonicAllocator allocator_;
     bool                     can_allocate_;
-    bool                     end_can_clear_;
 };
 
 // RAII guard that brackets a DecodeAllocator Begin/End scope.
