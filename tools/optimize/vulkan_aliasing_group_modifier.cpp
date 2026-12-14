@@ -22,9 +22,12 @@
 
 #include "vulkan_aliasing_group_modifier.h"
 
+#include "decode/vulkan_resource_aliasing_groups.h"
 #include "graphics/vulkan_struct_get_pnext.h"
 #include "util/logging.h"
 #include "util/memory_output_stream.h"
+
+#include <nlohmann/json.hpp>
 
 #include <algorithm>
 #include <utility>
@@ -433,7 +436,7 @@ bool VulkanAliasingGroupModifier::CanOptimize()
 {
     if (!write_groups_)
     {
-        return input_has_groups_block_;
+        return input_has_groups_;
     }
 
     // Grouping runs per device, because a group is only useful to a consumer that can query the
@@ -494,14 +497,64 @@ bool VulkanAliasingGroupModifier::CanOptimize()
 
     if (groups_by_device_.empty())
     {
-        return input_has_groups_block_;
+        return input_has_groups_;
     }
 
     GFXRECON_LOG_INFO("Resource aliasing detection: %zu group(s) with %zu member(s) across %zu device(s).",
                       total_groups,
                       total_members,
                       groups_by_device_.size());
+
+    if (!input_has_operation_annotation_)
+    {
+        // The only other place for the groups is a block of their own, which would shift the index of
+        // every block after it.
+        GFXRECON_LOG_WARNING("Resource aliasing detection: the capture has no operation annotation to hold the "
+                             "groups, so they are not recorded.");
+        groups_by_device_.clear();
+        return input_has_groups_;
+    }
+
     return true;
+}
+
+void VulkanAliasingGroupModifier::ScanOperationAnnotation(const nlohmann::ordered_json& operation)
+{
+    input_has_operation_annotation_ = true;
+
+    if (operation.contains(format::kOperationAnnotationResourceAliasingGroups))
+    {
+        input_has_groups_ = true;
+    }
+}
+
+bool VulkanAliasingGroupModifier::EditOperationAnnotation(nlohmann::ordered_json& operation)
+{
+    // Whatever an earlier run stored is replaced.
+    const bool had_groups = operation.contains(format::kOperationAnnotationResourceAliasingGroups);
+
+    // Only the first operation annotation of a capture gets the groups.
+    std::vector<std::vector<uint8_t>> blocks;
+    if (!groups_written_)
+    {
+        groups_written_ = true;
+
+        for (const auto& [device_id, groups] : groups_by_device_)
+        {
+            const auto             thread    = device_threads_.find(device_id);
+            const format::ThreadId thread_id = (thread != device_threads_.end()) ? thread->second : 0;
+
+            util::MemoryOutputStream block;
+            encode::WriteResourceAliasingGroupsCommand(&block, thread_id, device_id, groups);
+            blocks.emplace_back(block.GetData(), block.GetData() + block.GetDataSize());
+
+            GFXRECON_LOG_INFO(
+                "Resource aliasing detection: writing %zu group(s) for device %" PRIu64 ".", groups.size(), device_id);
+        }
+    }
+
+    decode::WriteResourceAliasingGroupsAnnotation(operation, blocks);
+    return had_groups || !blocks.empty();
 }
 
 void VulkanAliasingGroupModifier::ProcessResourceAliasingGroupsCommand(
@@ -511,10 +564,12 @@ void VulkanAliasingGroupModifier::ProcessResourceAliasingGroupsCommand(
 
     if (!IsModificationPass())
     {
-        input_has_groups_block_ = true;
+        input_has_groups_ = true;
         return;
     }
 
+    // A block from the first version of this pass.  The optimizer writes an annotation in its place, so
+    // the blocks after it keep their index.
     GFXRECON_LOG_INFO("Resource aliasing detection: dropping the existing block for device %" PRIu64 ".", device_id);
     CurrentBlockEdit().DropBlock();
 }
@@ -522,26 +577,11 @@ void VulkanAliasingGroupModifier::ProcessResourceAliasingGroupsCommand(
 void VulkanAliasingGroupModifier::Process_vkCreateDevice(const decode::ApiCallInfo&  call_info,
                                                          decode::args::CreateDevice& args)
 {
-    if (!IsModificationPass() || args.pDevice.IsNull())
+    // The block of a device is attributed to the thread that created the device.
+    if (!IsModificationPass() && !args.pDevice.IsNull())
     {
-        return;
+        device_threads_[*args.pDevice.GetPointer()] = call_info.thread_id;
     }
-
-    const format::HandleId device_id = *args.pDevice.GetPointer();
-
-    const auto entry = groups_by_device_.find(device_id);
-    if (entry == groups_by_device_.end() || emitted_devices_.contains(device_id))
-    {
-        return;
-    }
-    emitted_devices_.insert(device_id);
-
-    util::MemoryOutputStream block;
-    encode::WriteResourceAliasingGroupsCommand(&block, call_info.thread_id, device_id, entry->second);
-
-    GFXRECON_LOG_INFO(
-        "Resource aliasing detection: writing %zu group(s) for device %" PRIu64 ".", entry->second.size(), device_id);
-    CurrentBlockEdit().AddMetaCommand(BlockEdit::Position::kAfter, block);
 }
 
 GFXRECON_END_NAMESPACE(gfxrecon)

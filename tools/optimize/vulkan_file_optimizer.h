@@ -106,6 +106,14 @@ class VulkanFileOptimizer : public FileOptimizer
      */
     bool ProcessStateEndMarker(decode::ParsedBlock& parsed_block) override;
 
+    /**
+     * @brief   Offer the capture's operation annotation to every modifier.
+     *
+     * @param   operation  the annotation, a JSON object.
+     * @return  true if a modifier changed the annotation.
+     */
+    bool EditOperationAnnotation(nlohmann::ordered_json& operation) override;
+
   private:
     /**
      * @brief   Check if a function call only names unreferenced handles.

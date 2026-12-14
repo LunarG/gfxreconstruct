@@ -28,11 +28,14 @@
 #include "vulkan_unused_descriptor_set_modifier.h"
 #endif
 #include "vulkan_file_optimizer.h"
+#include "decode/annotation_handler.h"
 #include "decode/file_processor.h"
 #include "generated/generated_vulkan_referenced_resource_consumer.h"
 #include "util/api_version_info.h"
 #include "util/feature_module_registry.h"
 #include "util/logging.h"
+
+#include <nlohmann/json.hpp>
 
 #include <cinttypes>
 #include <memory>
@@ -42,15 +45,54 @@ GFXRECON_BEGIN_NAMESPACE(optimize)
 
 GFXR_UTIL_REGISTER_FEATURE_CREATOR(OptimizeFeature, OptimizeVulkanFeature)
 
-// Writing the resource aliasing groups block changes where a replayer places aliased resources, so
+// Recording the resource aliasing groups changes where a replayer places aliased resources, so
 // every existing caller of this tool gets that change by default and needs a way back.
 constexpr char kNoAliasingMetadata[] = "--no-aliasing-metadata";
+
+namespace
+{
+
+// Shows the capture's operation annotation to the modifiers during the scan pass.  The modification
+// pass offers it to them again, to edit.
+class OperationAnnotationScanner : public decode::AnnotationHandler
+{
+  public:
+    explicit OperationAnnotationScanner(const VulkanFileOptimizer::Modifiers& modifiers) : modifiers_(modifiers) {}
+
+    void ProcessAnnotation(uint64_t               block_index,
+                           format::AnnotationType type,
+                           const std::string&     label,
+                           const std::string&     data) override
+    {
+        GFXRECON_UNREFERENCED_PARAMETER(block_index);
+
+        if ((type != format::AnnotationType::kJson) || (label != format::kAnnotationLabelOperation))
+        {
+            return;
+        }
+
+        // Only an object can be edited, so nothing else counts as an operation annotation.
+        const auto operation = nlohmann::ordered_json::parse(data, nullptr, false);
+        if (operation.is_object())
+        {
+            for (const auto& modifier : modifiers_)
+            {
+                modifier->ScanOperationAnnotation(operation);
+            }
+        }
+    }
+
+  private:
+    const VulkanFileOptimizer::Modifiers& modifiers_;
+};
+
+} // namespace
 
 std::vector<util::FeatureOptionDesc> OptimizeVulkanFeature::GetOptionDescs() const
 {
     return { { .name          = "",
-               .description   = { "Do not detect aliased resources and do not write the resource aliasing",
-                                  "groups meta-data block, and remove one the input already has. Replay",
+               .description   = { "Do not detect aliased resources and do not record the resource aliasing",
+                                  "groups in the capture, and remove the ones the input already has. Replay",
                                   "then places aliased resources one bind at a time, as it does for a",
                                   "capture this tool has not seen." },
                .has_argument  = false,
@@ -95,7 +137,7 @@ bool OptimizeVulkanFeature::ScanInput(const std::string&                    inpu
     VulkanFileOptimizer::Modifiers candidates;
 
 #if defined(GFXRECON_ENABLE_VULKAN)
-    // Runs even with the opt-out, to strip a block an earlier run wrote.
+    // Runs even with the opt-out, to strip the groups an earlier run recorded.
     candidates.push_back(std::make_unique<VulkanAliasingGroupModifier>(!args.IsOptionSet(kNoAliasingMetadata)));
     candidates.push_back(std::make_unique<VulkanUnusedDescriptorSetModifier>());
 #endif
@@ -114,6 +156,10 @@ bool OptimizeVulkanFeature::ScanInput(const std::string&                    inpu
         decoder.AddConsumer(candidate.get());
     }
     file_processor.AddDecoder(&decoder);
+
+    OperationAnnotationScanner annotation_scanner(candidates);
+    file_processor.SetAnnotationProcessor(&annotation_scanner);
+
     file_processor.ProcessAllFrames();
 
     if (file_processor.GetErrorState() != decode::BlockIOError::kErrorNone)

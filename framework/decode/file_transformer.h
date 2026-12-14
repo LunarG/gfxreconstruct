@@ -29,6 +29,8 @@
 #include "util/defines.h"
 #include "util/compressor.h"
 
+#include <nlohmann/json_fwd.hpp>
+
 #include <cstdio>
 #include <memory>
 #include <string>
@@ -105,6 +107,11 @@ class FileTransformer
     virtual bool ProcessStateEndMarker(ParsedBlock& parsed_block);
     virtual bool ProcessFrameEndMarker(ParsedBlock& parsed_block);
 
+    // Lets a derived class edit the capture's operation annotation, a JSON object. The annotation is
+    // rewritten in place, so data recorded in it adds no block to the file.  Returns true if the
+    // annotation was changed.
+    virtual bool EditOperationAnnotation(nlohmann::ordered_json& operation);
+
     uint64_t GetCurrentBlockIndex() { return block_index_; }
 
     // Counts frames with the same rule as FileProcessor.
@@ -118,8 +125,8 @@ class FileTransformer
     template <typename Args>
     bool ProcessNextBlock(ParsedBlock& parsed_block, const Args& args);
 
-    // Records this transformation in the capture's operation annotation, rewriting that block in place.
-    // Every other annotation is passed through.
+    // Records this transformation in the capture's operation annotation and offers the annotation to
+    // EditOperationAnnotation(), rewriting that block in place.  Every other annotation is passed through.
     bool ProcessAnnotation(ParsedBlock& parsed_block);
 
     bool WriteAnnotationBlock(format::AnnotationType type, std::string_view label, std::string_view data);

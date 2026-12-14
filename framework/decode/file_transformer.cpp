@@ -225,31 +225,51 @@ bool FileTransformer::ProcessAnnotation(ParsedBlock& parsed_block)
 {
     const auto& args = parsed_block.Get<AnnotationArgs>();
 
-    if (!transform_recorded_ && (args.type == format::kJson) && (args.label == format::kAnnotationLabelOperation))
+    if ((args.type == format::kJson) && (args.label == format::kAnnotationLabelOperation))
     {
         // The ordered type keeps the keys in the order the capture layer wrote them.
         auto operation = nlohmann::ordered_json::parse(args.annotation_data, nullptr, false);
-        if (operation.is_object())
+
+        bool rewrite = operation.is_object() && EditOperationAnnotation(operation);
+
+        if (!transform_recorded_)
         {
-            auto& history = operation[format::kOperationAnnotationTransformations];
-            if (history.is_null())
+            if (operation.is_object())
             {
-                history = nlohmann::ordered_json::array();
+                auto& history = operation[format::kOperationAnnotationTransformations];
+                if (history.is_null())
+                {
+                    history = nlohmann::ordered_json::array();
+                }
+
+                if (history.is_array())
+                {
+                    history.push_back(MakeTransformRecord(input_filename_, output_filename_, tool_));
+                    transform_recorded_ = true;
+                    rewrite             = true;
+                }
             }
 
-            if (history.is_array())
+            if (!transform_recorded_)
             {
-                history.push_back(MakeTransformRecord(input_filename_, output_filename_, tool_));
-                transform_recorded_ = true;
-                return WriteAnnotationBlock(args.type, args.label, operation.dump(kOperationAnnotationIndent));
+                GFXRECON_LOG_WARNING("The operation annotation cannot hold the transformation record, which is "
+                                     "written to the end of the file instead");
             }
         }
 
-        GFXRECON_LOG_WARNING("The operation annotation cannot hold the transformation record, which is written to the "
-                             "end of the file instead");
+        if (rewrite)
+        {
+            return WriteAnnotationBlock(args.type, args.label, operation.dump(kOperationAnnotationIndent));
+        }
     }
 
     return WriteBytes(parsed_block);
+}
+
+bool FileTransformer::EditOperationAnnotation(nlohmann::ordered_json& operation)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(operation);
+    return false;
 }
 
 bool FileTransformer::WriteAnnotationBlock(format::AnnotationType type, std::string_view label, std::string_view data)

@@ -29,6 +29,8 @@
 #include "util/logging.h"
 #include "util/memory_output_stream.h"
 
+#include <nlohmann/json_fwd.hpp>
+
 #include <cstdint>
 #include <vector>
 
@@ -179,6 +181,31 @@ class CallModifierBase
      * @return  true if this modifier should take part in the modification pass.
      */
     virtual bool CanOptimize() = 0;
+
+    /**
+     * @brief   Show this modifier the capture's operation annotation during the scan pass.
+     *
+     * @param   operation  the annotation, a JSON object.
+     */
+    virtual void ScanOperationAnnotation(const nlohmann::ordered_json& operation)
+    {
+        GFXRECON_UNREFERENCED_PARAMETER(operation);
+    }
+
+    /**
+     * @brief   Let this modifier edit the capture's operation annotation during the modification pass.
+     *
+     * The optimizer rewrites the annotation in place, so a modifier can record data in it without
+     * adding a block to the file.
+     *
+     * @param   operation  the annotation, a JSON object.
+     * @return  true if the modifier changed the annotation.
+     */
+    virtual bool EditOperationAnnotation(nlohmann::ordered_json& operation)
+    {
+        GFXRECON_UNREFERENCED_PARAMETER(operation);
+        return false;
+    }
 
     /**
      * @brief   Point this modifier at the block being dispatched.

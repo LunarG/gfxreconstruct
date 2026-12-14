@@ -26,6 +26,7 @@
 
 #include "decode/decode_allocator.h"
 #include "decode/struct_pointer_decoder.h"
+#include "decode/vulkan_resource_aliasing_groups.h"
 #include "encode/vulkan_resource_aliasing_writer.h"
 #include "format/format.h"
 #include "generated/generated_vulkan_consumer.h"
@@ -34,8 +35,11 @@
 
 #include "vulkan/vulkan.h"
 
+#include <nlohmann/json.hpp>
+
 #include <cstring>
 #include <limits>
+#include <string>
 #include <vector>
 
 namespace
@@ -343,4 +347,148 @@ TEST_CASE("A resource aliasing groups member skips a property it does not know",
     REQUIRE(recorder.groups[1].members[1].resource_id == 201);
 
     decode::DecodeAllocator::End();
+}
+
+TEST_CASE("Resource aliasing groups blocks survive a trip through the operation annotation", "[optimize]")
+{
+    using namespace gfxrecon;
+
+    const WrittenBlock block = WriteTwoGroups();
+
+    auto operation = nlohmann::ordered_json::parse("{\"tool\": \"capture\"}");
+    decode::WriteResourceAliasingGroupsAnnotation(operation, { block.bytes });
+
+    // The annotation stays text: the blocks are a list of strings.
+    const auto& entry = operation[format::kOperationAnnotationResourceAliasingGroups];
+    REQUIRE(entry.is_array());
+    REQUIRE(entry.size() == 1);
+    REQUIRE(entry[0].is_string());
+
+    SECTION("the reader returns the payload of each block by device, and it decodes")
+    {
+        const decode::ResourceAliasingGroupsPayloads payloads =
+            decode::ReadResourceAliasingGroupsAnnotation(operation.dump(4));
+        REQUIRE(payloads.size() == 1);
+        REQUIRE(payloads.contains(42));
+
+        const std::vector<uint8_t>& payload = payloads.at(42);
+        REQUIRE(payload == std::vector<uint8_t>(block.Payload(), block.Payload() + block.PayloadSize()));
+
+        format::HandleId                           device_id = format::kNullHandleId;
+        std::vector<decode::ResourceAliasingGroup> groups;
+
+        decode::DecodeAllocator::Begin();
+        REQUIRE(decode::DecodeResourceAliasingGroups(payload.data(), payload.size(), &device_id, &groups));
+        REQUIRE(device_id == 42);
+        REQUIRE(groups.size() == 2);
+        REQUIRE(groups[0].members.size() == 2);
+        REQUIRE(groups[0].members[1].resource_id == 101);
+        REQUIRE(groups[1].members[0].bind_offset == 4096);
+        decode::DecodeAllocator::End();
+    }
+
+    SECTION("writing again replaces the entry, and writing no blocks removes it")
+    {
+        decode::WriteResourceAliasingGroupsAnnotation(operation, { block.bytes });
+        REQUIRE(operation[format::kOperationAnnotationResourceAliasingGroups].size() == 1);
+
+        decode::WriteResourceAliasingGroupsAnnotation(operation, {});
+        REQUIRE(!operation.contains(format::kOperationAnnotationResourceAliasingGroups));
+        REQUIRE(operation["tool"] == "capture");
+        REQUIRE(decode::ReadResourceAliasingGroupsAnnotation(operation.dump()).empty());
+    }
+}
+
+TEST_CASE("The operation annotation holds resource aliasing groups blocks of every length", "[optimize]")
+{
+    using namespace gfxrecon;
+
+    // The text encoding pads by the length modulo three, so cover each remainder.
+    for (size_t extra_bytes = 0; extra_bytes < 3; ++extra_bytes)
+    {
+        WrittenBlock block = WriteTwoGroups();
+        for (size_t i = 0; i < extra_bytes; ++i)
+        {
+            block.bytes.push_back(static_cast<uint8_t>(0xf9 + i));
+        }
+
+        format::BlockHeader block_header{};
+        std::memcpy(&block_header, block.bytes.data(), sizeof(block_header));
+        block_header.size += extra_bytes;
+        std::memcpy(block.bytes.data(), &block_header, sizeof(block_header));
+
+        auto operation = nlohmann::ordered_json::object();
+        decode::WriteResourceAliasingGroupsAnnotation(operation, { block.bytes });
+
+        const decode::ResourceAliasingGroupsPayloads payloads =
+            decode::ReadResourceAliasingGroupsAnnotation(operation.dump());
+        REQUIRE(payloads.size() == 1);
+        REQUIRE(payloads.at(42) == std::vector<uint8_t>(block.Payload(), block.Payload() + block.PayloadSize()));
+    }
+}
+
+TEST_CASE("Operation annotation entries that are not resource aliasing groups blocks are skipped", "[optimize]")
+{
+    using namespace gfxrecon;
+
+    const char* key = format::kOperationAnnotationResourceAliasingGroups;
+
+    const WrittenBlock block = WriteTwoGroups();
+
+    auto operation = nlohmann::ordered_json::object();
+    decode::WriteResourceAliasingGroupsAnnotation(operation, { block.bytes });
+    const std::string encoded_block = operation[key][0].get<std::string>();
+
+    SECTION("text that is not base64")
+    {
+        operation[key] = { "@@@@", encoded_block.substr(1), encoded_block + "=", encoded_block };
+    }
+
+    SECTION("a block cut short")
+    {
+        operation[key] = { encoded_block.substr(0, encoded_block.size() - 8),
+                           encoded_block.substr(0, 8),
+                           encoded_block };
+    }
+
+    SECTION("an entry that is not text")
+    {
+        operation[key] = nlohmann::ordered_json::array({ 7, nullptr, encoded_block });
+    }
+
+    SECTION("a block of another type")
+    {
+        std::vector<uint8_t> other = block.bytes;
+
+        format::MetaDataHeader meta_header{};
+        std::memcpy(&meta_header, other.data(), sizeof(meta_header));
+        meta_header.meta_data_id = format::MakeMetaDataId(format::ApiFamilyId::ApiFamily_Vulkan,
+                                                          format::MetaDataType::kCaptureStartQueueSubmitIndexCommand);
+        std::memcpy(other.data(), &meta_header, sizeof(meta_header));
+
+        decode::WriteResourceAliasingGroupsAnnotation(operation, { other, block.bytes });
+    }
+
+    SECTION("a second block for the same device")
+    {
+        operation[key] = { encoded_block, encoded_block };
+    }
+
+    // The one good block is still read in every case.
+    const decode::ResourceAliasingGroupsPayloads payloads =
+        decode::ReadResourceAliasingGroupsAnnotation(operation.dump());
+    REQUIRE(payloads.size() == 1);
+    REQUIRE(payloads.at(42) == std::vector<uint8_t>(block.Payload(), block.Payload() + block.PayloadSize()));
+}
+
+TEST_CASE("An operation annotation without readable resource aliasing groups yields none", "[optimize]")
+{
+    using namespace gfxrecon;
+
+    REQUIRE(decode::ReadResourceAliasingGroupsAnnotation("").empty());
+    REQUIRE(decode::ReadResourceAliasingGroupsAnnotation("not json").empty());
+    REQUIRE(decode::ReadResourceAliasingGroupsAnnotation("[1, 2]").empty());
+    REQUIRE(decode::ReadResourceAliasingGroupsAnnotation("{\"tool\": \"capture\"}").empty());
+    REQUIRE(decode::ReadResourceAliasingGroupsAnnotation("{\"resource-aliasing-groups\": \"AAAA\"}").empty());
+    REQUIRE(decode::ReadResourceAliasingGroupsAnnotation("{\"resource-aliasing-groups\": []}").empty());
 }

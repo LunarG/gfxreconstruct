@@ -38,12 +38,16 @@ GFXRECON_BEGIN_NAMESPACE(gfxrecon)
  * @brief   Detects resources that alias one another in device memory and records them in the capture.
  *
  * The scan pass follows resource creation, memory requirement queries, binds and destruction; the
- * modification pass writes one resource aliasing groups meta-data block per device, right after the
- * vkCreateDevice the groups belong to.  A replayer that understands the block can place the whole
- * group in one allocation instead of discovering the overlaps one bind at a time.
+ * modification pass stores one resource aliasing groups meta-data block per device in the capture's
+ * operation annotation.  A replayer that understands the blocks can place a whole group in one
+ * allocation instead of discovering the overlaps one bind at a time.
  *
- * Any such block already in the input is dropped, so re-optimizing a file never stacks a stale block
- * in front of the new one.
+ * The blocks go in the annotation, not in the block stream, because a block of their own would shift
+ * the index of every block after it.  A capture with no operation annotation gets no groups.
+ *
+ * Groups already in the input are removed, so re-optimizing a file never keeps a stale set next to the
+ * new one.  That covers the annotation entry, and the block the first version of this pass wrote after
+ * vkCreateDevice.
  */
 class VulkanAliasingGroupModifier : public VulkanModifierBase
 {
@@ -51,11 +55,14 @@ class VulkanAliasingGroupModifier : public VulkanModifierBase
     /**
      * @brief   Create the modifier.
      *
-     * @param   write_groups  false to only strip existing blocks, without writing new ones.
+     * @param   write_groups  false to only strip existing groups, without writing new ones.
      */
     explicit VulkanAliasingGroupModifier(bool write_groups = true) : write_groups_(write_groups) {}
 
     bool CanOptimize() override;
+
+    void ScanOperationAnnotation(const nlohmann::ordered_json& operation) override;
+    bool EditOperationAnnotation(nlohmann::ordered_json& operation) override;
 
     void ProcessResourceAliasingGroupsCommand(format::HandleId                                  device_id,
                                               const std::vector<decode::ResourceAliasingGroup>& groups) override;
@@ -148,13 +155,17 @@ class VulkanAliasingGroupModifier : public VulkanModifierBase
     void ExcludeMemory(format::HandleId memory_id);
 
     bool                                        write_groups_{ true };
-    bool                                        input_has_groups_block_{ false };
+    bool                                        input_has_groups_{ false };
+    bool                                        input_has_operation_annotation_{ false };
+    bool                                        groups_written_{ false };
     std::map<format::HandleId, TrackedResource> resources_;
     std::set<format::HandleId>                  excluded_memories_;
 
+    /// The thread that created each device, which its block is attributed to.
+    std::map<format::HandleId, format::ThreadId> device_threads_;
+
     /// Filled by CanOptimize(), read by the modification pass.  A device with no groups has no entry.
     std::map<format::HandleId, std::vector<encode::ResourceAliasingGroupInfo>> groups_by_device_;
-    std::set<format::HandleId>                                                 emitted_devices_;
 };
 
 GFXRECON_END_NAMESPACE(gfxrecon)

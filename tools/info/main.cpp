@@ -194,6 +194,12 @@ class AnnotationRecorder : public gfxrecon::decode::AnnotationHandler
                 json_obj.erase(transformations);
             }
 
+            // Encoded meta-data blocks for replay, which say nothing to a reader of this tool's output.
+            if (json_obj.is_object())
+            {
+                json_obj.erase(gfxrecon::format::kOperationAnnotationResourceAliasingGroups);
+            }
+
             operation_annotations_.push_back(json_obj);
         }
         else if (label.compare(gfxrecon::format::kAnnotationLabelTransformer) == 0)

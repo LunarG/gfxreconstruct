@@ -172,6 +172,32 @@ std::vector<std::string> Keys(const nlohmann::ordered_json& object)
     return keys;
 }
 
+// Stores a value in the operation annotation, the way a tool records data without adding a block.
+class AnnotatingTransformer : public gfxrecon::decode::FileTransformer
+{
+  public:
+    uint32_t edit_count{ 0 };
+
+  protected:
+    bool EditOperationAnnotation(nlohmann::ordered_json& operation) override
+    {
+        ++edit_count;
+        operation["note"] = "edited";
+        return true;
+    }
+};
+
+// Returns how many operation annotations the transformer was offered.
+uint32_t
+TransformAndAnnotate(const std::filesystem::path& input, const std::filesystem::path& output, const std::string& tool)
+{
+    // The output file is closed, and so complete, once the transformer is destroyed.
+    AnnotatingTransformer transformer;
+    REQUIRE(transformer.Initialize(input.string(), output.string(), tool));
+    REQUIRE(transformer.Process());
+    return transformer.edit_count;
+}
+
 } // namespace
 
 TEST_CASE("FileTransformer records the tool in the operation annotation and keeps every block index",
@@ -259,6 +285,65 @@ TEST_CASE("FileTransformer appends the record when no operation annotation can h
         REQUIRE(record.type == format::BlockType::kAnnotation);
         REQUIRE(record.label == format::kAnnotationLabelTransformer);
         REQUIRE(nlohmann::json::parse(record.data)["tool"] == "optimize");
+    }
+
+    std::filesystem::remove(input);
+    std::filesystem::remove(output);
+}
+
+TEST_CASE("FileTransformer lets a derived class edit the operation annotation and keeps every block index",
+          "[file_transformer]")
+{
+    const auto input  = TestFile("edit_in.gfxr");
+    const auto output = TestFile("edit_out.gfxr");
+    const auto blocks = std::vector<Bytes>{ MakeMetaData(1),
+                                            MakeAnnotation(format::kJson, "operation", kCaptureOperation),
+                                            MakeMetaData(2),
+                                            MakeAnnotation(format::kText, "note", "text"),
+                                            MakeMetaData(3) };
+    WriteCapture(input, blocks);
+
+    // The edit is written with or without a transformation record next to it.
+    const std::string tool = GENERATE(std::string("optimize"), std::string());
+
+    REQUIRE(TransformAndAnnotate(input, output, tool) == 1);
+
+    const auto written = ReadBlocks(output);
+    REQUIRE(written.size() == blocks.size());
+    for (const size_t index : { 0u, 2u, 3u, 4u })
+    {
+        REQUIRE(written[index].bytes == blocks[index]);
+    }
+    REQUIRE(written[1].type == format::BlockType::kAnnotation);
+    REQUIRE(written[1].label == format::kAnnotationLabelOperation);
+
+    const auto operation = nlohmann::ordered_json::parse(written[1].data);
+    REQUIRE(operation["tool"] == "capture");
+    REQUIRE(operation["note"] == "edited");
+    REQUIRE(operation.contains(format::kOperationAnnotationTransformations) == !tool.empty());
+
+    std::filesystem::remove(input);
+    std::filesystem::remove(output);
+}
+
+TEST_CASE("FileTransformer offers a derived class nothing when the file has no operation annotation",
+          "[file_transformer]")
+{
+    const auto input  = TestFile("no_edit_in.gfxr");
+    const auto output = TestFile("no_edit_out.gfxr");
+
+    // The second set has an operation annotation, but one that is not a JSON object.
+    const std::vector<std::vector<Bytes>> inputs = {
+        { MakeMetaData(1), MakeAnnotation(format::kText, "note", "text"), MakeMetaData(2) },
+        { MakeMetaData(1), MakeAnnotation(format::kJson, "operation", "[\"capture\"]"), MakeMetaData(2) }
+    };
+
+    for (const auto& blocks : inputs)
+    {
+        WriteCapture(input, blocks);
+
+        REQUIRE(TransformAndAnnotate(input, output, "") == 0);
+        REQUIRE(ReadFile(output) == ReadFile(input));
     }
 
     std::filesystem::remove(input);
