@@ -31,6 +31,7 @@
 #include <shader_objects_app.h>
 #include <sparse_resources_app.h>
 #include <debug_utils_app.h>
+#include <draw_dispatch_vdr_app.h>
 #include <isolate_render_passes_app.h>
 #include <serialize_compute_and_transfer_app.h>
 #include <serialize_queue_submissions_app.h>
@@ -38,6 +39,15 @@
 #include <triangle_extra_device_app.h>
 #include <deep_pnext_chain_app.h>
 #include <screenshot_frame_boundaries_app.h>
+#include <dispatch_big_buffers_app.h>
+#include <secondary_dispatch_twice_app.h>
+#include <secondary_draw_twice_app.h>
+#include <secondary_transfer_twice_app.h>
+#include <secondary_transfer_images_twice_app.h>
+#include <secondary_mixed_twice_app.h>
+#include <secondary_as_rebuild_twice_app.h>
+#include <transform_feedback_byte_count_app.h>
+#include <dump_resources_position_app.h>
 #ifdef VK_USE_PLATFORM_ANDROID_KHR
 #include <ahb_app.h>
 #endif
@@ -69,6 +79,7 @@ const char kArguments[] = "--wsi";
 static const char* kAppNames[] = {
     "acquired-image",
     "debug-utils",
+    "draw-dispatch-vdr",
     "host-image-copy",
     "isolate-render-passes",
     "serialize-compute-and-transfer",
@@ -86,6 +97,20 @@ static const char* kAppNames[] = {
     "screenshot-frame-boundary-command-buffer",
     "screenshot-frame-boundary-ext",
     "screenshot-frame-boundary-android",
+    "dispatch-big-buffers",
+    "secondary-dispatch-twice",
+    "secondary-draw-twice",
+    "secondary-transfer-twice",
+    "secondary-transfer-images-twice",
+    "secondary-mixed-twice",
+    "secondary-as-rebuild-twice",
+    "transform-feedback-byte-count",
+    "transform-feedback-byte-count-secondary",
+    "dump-resources-position-primary-draw",
+    "dump-resources-position-primary-dispatch",
+    "dump-resources-position-secondary-draw",
+    "dump-resources-position-secondary-dispatch",
+    "dump-resources-position-secondary-transfer",
 #ifdef __linux__
     "external-memory-fd-export",
     "external-memory-fd-import",
@@ -156,6 +181,10 @@ CreateTestApp(std::unique_ptr<gfxrecon::application::Application> application,
     {
         app = std::make_unique<gfxrecon::test_app::debug_utils::App>();
     }
+    else if (app_name == "draw-dispatch-vdr")
+    {
+        app = std::make_unique<gfxrecon::test_app::draw_dispatch_vdr::App>();
+    }
     else if (app_name == "triangle")
     {
         app = std::make_unique<gfxrecon::test_app::triangle::App>();
@@ -220,6 +249,69 @@ CreateTestApp(std::unique_ptr<gfxrecon::application::Application> application,
     {
         using App = gfxrecon::test_app::screenshot_frame_boundaries::App;
         app       = std::make_unique<App>(App::Boundary::kFrameBoundaryANDROID);
+    }
+    else if (app_name == "dispatch-big-buffers")
+    {
+        app = std::make_unique<gfxrecon::test_app::dispatch_big_buffers::App>();
+    }
+    else if (app_name == "secondary-dispatch-twice")
+    {
+        app = std::make_unique<gfxrecon::test_app::secondary_dispatch_twice::App>();
+    }
+    else if (app_name == "secondary-draw-twice")
+    {
+        app = std::make_unique<gfxrecon::test_app::secondary_draw_twice::App>();
+    }
+    else if (app_name == "secondary-transfer-twice")
+    {
+        app = std::make_unique<gfxrecon::test_app::secondary_transfer_twice::App>();
+    }
+    else if (app_name == "secondary-transfer-images-twice")
+    {
+        app = std::make_unique<gfxrecon::test_app::secondary_transfer_images_twice::App>();
+    }
+    else if (app_name == "secondary-mixed-twice")
+    {
+        app = std::make_unique<gfxrecon::test_app::secondary_mixed_twice::App>();
+    }
+    else if (app_name == "secondary-as-rebuild-twice")
+    {
+        app = std::make_unique<gfxrecon::test_app::secondary_as_rebuild_twice::App>();
+    }
+    else if (app_name == "transform-feedback-byte-count")
+    {
+        using App = gfxrecon::test_app::transform_feedback_byte_count::App;
+        app       = std::make_unique<App>(App::DrawLevel::kPrimary);
+    }
+    else if (app_name == "transform-feedback-byte-count-secondary")
+    {
+        using App = gfxrecon::test_app::transform_feedback_byte_count::App;
+        app       = std::make_unique<App>(App::DrawLevel::kSecondary);
+    }
+    else if (app_name == "dump-resources-position-primary-draw")
+    {
+        using App = gfxrecon::test_app::dump_resources_position::App;
+        app       = std::make_unique<App>(App::Scenario::kPrimaryDraw);
+    }
+    else if (app_name == "dump-resources-position-primary-dispatch")
+    {
+        using App = gfxrecon::test_app::dump_resources_position::App;
+        app       = std::make_unique<App>(App::Scenario::kPrimaryDispatch);
+    }
+    else if (app_name == "dump-resources-position-secondary-draw")
+    {
+        using App = gfxrecon::test_app::dump_resources_position::App;
+        app       = std::make_unique<App>(App::Scenario::kSecondaryDraw);
+    }
+    else if (app_name == "dump-resources-position-secondary-dispatch")
+    {
+        using App = gfxrecon::test_app::dump_resources_position::App;
+        app       = std::make_unique<App>(App::Scenario::kSecondaryDispatch);
+    }
+    else if (app_name == "dump-resources-position-secondary-transfer")
+    {
+        using App = gfxrecon::test_app::dump_resources_position::App;
+        app       = std::make_unique<App>(App::Scenario::kSecondaryTransfer);
     }
 #ifdef __linux__
     else if (app_name == "external-memory-fd-export")

@@ -23,6 +23,7 @@
 #include "decode/referenced_resource_table.h"
 
 #include <ranges>
+#include <vector>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
@@ -50,8 +51,7 @@ void ReferencedResourceTable::AddResource(format::HandleId parent_id, format::Ha
             if (resource_entry == resources_.end())
             {
                 // The resource is not in the table, so add it to both the table and to the parent's child list.
-                auto resource_info      = std::make_shared<ResourceInfo>();
-                resource_info->is_child = true;
+                auto resource_info = std::make_shared<ResourceInfo>();
 
                 parent_info->child_infos.emplace(resource_id, resource_info);
                 resources_.emplace(resource_id, resource_info);
@@ -60,7 +60,6 @@ void ReferencedResourceTable::AddResource(format::HandleId parent_id, format::Ha
             {
                 // The resource has already been added to the table, but has multiple parent objects (e.g. a framebuffer
                 // is created from multiple image views), so we add it to the parent's child list.
-                resource_entry->second->is_child = true;
                 parent_info->child_infos.emplace(resource_id, resource_entry->second);
 
                 if (add_children)
@@ -460,24 +459,42 @@ void ReferencedResourceTable::GetReferencedHandleIds(std::unordered_set<format::
         }
     }
 
-    for (auto& [handle_id, resource_entry] : resources_)
+    // A resource is referenced if it is used, directly or through a child, or if it descends from a used resource.
+    std::vector<std::pair<format::HandleId, const ResourceInfo*>> pending;
+    for (const auto& [handle_id, resource_info] : resources_)
     {
-        auto& resource_info = resource_entry;
-
-        if (!resource_info->is_child)
+        if (IsUsed(resource_info.get()))
         {
-            bool used = IsUsed(resource_info.get());
+            pending.emplace_back(handle_id, resource_info.get());
+        }
+    }
 
-            if (used && referenced_ids != nullptr)
+    std::unordered_set<format::HandleId> referenced;
+    while (!pending.empty())
+    {
+        const auto [handle_id, resource_info] = pending.back();
+        pending.pop_back();
+
+        if (referenced.insert(handle_id).second && resource_info != nullptr)
+        {
+            for (const auto& [child_id, child_info] : resource_info->child_infos)
             {
-                referenced_ids->insert(handle_id);
-
-                for (const auto& child_id : resource_entry->child_infos | std::views::keys)
-                {
-                    referenced_ids->insert(child_id);
-                }
+                // The table owns every resource, so the pointer outlives the lock.
+                pending.emplace_back(child_id, child_info.lock().get());
             }
-            else if (!used && unreferenced_ids != nullptr)
+        }
+    }
+
+    if (referenced_ids != nullptr)
+    {
+        referenced_ids->insert(referenced.begin(), referenced.end());
+    }
+
+    if (unreferenced_ids != nullptr)
+    {
+        for (const auto& handle_id : resources_ | std::views::keys)
+        {
+            if (!referenced.contains(handle_id))
             {
                 unreferenced_ids->insert(handle_id);
             }

@@ -1,5 +1,6 @@
 /*
 ** Copyright (c) 2020 LunarG, Inc.
+** Copyright (c) 2026 Arm Limited
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -459,20 +460,32 @@ void VulkanReferencedResourceConsumerBase::Process_vkUpdateDescriptorSetWithTemp
     UpdateDescriptorSetWithTemplate(args.descriptorSet, args.descriptorUpdateTemplate, &args.pData);
 }
 
+void VulkanReferencedResourceConsumerBase::Process_vkCmdPushDescriptorSetWithTemplate(
+    const ApiCallInfo& call_info, args::CmdPushDescriptorSetWithTemplate& args)
+{
+    PushDescriptorSetWithTemplate(args.commandBuffer, args.descriptorUpdateTemplate, &args.pData);
+}
+
 void VulkanReferencedResourceConsumerBase::Process_vkCmdPushDescriptorSetWithTemplateKHR(
     const ApiCallInfo& call_info, args::CmdPushDescriptorSetWithTemplateKHR& args)
 {
     PushDescriptorSetWithTemplate(args.commandBuffer, args.descriptorUpdateTemplate, &args.pData);
 }
 
+void VulkanReferencedResourceConsumerBase::Process_vkCmdPushDescriptorSetWithTemplate2(
+    const ApiCallInfo& call_info, args::CmdPushDescriptorSetWithTemplate2& args)
+{
+    Decoded_VkPushDescriptorSetWithTemplateInfo* info = args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer();
+
+    PushDescriptorSetWithTemplate(args.commandBuffer, info->descriptorUpdateTemplate, &info->pData);
+}
+
 void VulkanReferencedResourceConsumerBase::Process_vkCmdPushDescriptorSetWithTemplate2KHR(
     const ApiCallInfo& call_info, args::CmdPushDescriptorSetWithTemplate2KHR& args)
 {
     Decoded_VkPushDescriptorSetWithTemplateInfo* info = args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer();
-    format::HandleId                             descriptorUpdateTemplate = info->descriptorUpdateTemplate;
-    DescriptorUpdateTemplateDecoder              pData                    = info->pData;
 
-    PushDescriptorSetWithTemplate(args.commandBuffer, descriptorUpdateTemplate, &pData);
+    PushDescriptorSetWithTemplate(args.commandBuffer, info->descriptorUpdateTemplate, &info->pData);
 }
 
 void VulkanReferencedResourceConsumerBase::Process_vkUpdateDescriptorSetWithTemplateKHR(
@@ -964,6 +977,26 @@ void VulkanReferencedResourceConsumerBase::Process_vkCreateRayTracingPipelinesKH
     const ApiCallInfo& call_info, args::CreateRayTracingPipelinesKHR& args)
 {
     Process_vkCreatePipelines(args.createInfoCount, &args.pCreateInfos, &args.pPipelines);
+}
+
+void VulkanReferencedResourceConsumerBase::Process_vkCreatePipelineBinariesKHR(const ApiCallInfo& call_info,
+                                                                               args::CreatePipelineBinariesKHR& args)
+{
+    // The binaries are made from the pipeline, so its creation must stay.
+    if (const auto* create_info = args.pCreateInfo.GetMetaStructPointer())
+    {
+        table_.MarkResourceAsUsed(create_info->pipeline);
+    }
+}
+
+void VulkanReferencedResourceConsumerBase::Process_vkGetAccelerationStructureDeviceAddressKHR(
+    const ApiCallInfo& call_info, args::GetAccelerationStructureDeviceAddressKHR& args)
+{
+    // Instance data can name the acceleration structure by this address, which the table does not follow.
+    if (const auto* info = args.pInfo.GetMetaStructPointer())
+    {
+        table_.MarkResourceAsUsed(info->accelerationStructure);
+    }
 }
 
 GFXRECON_END_NAMESPACE(decode)

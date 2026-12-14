@@ -5320,12 +5320,12 @@ void MapStructHandles(Decoded_VkPipelineBinaryCreateInfoKHR* wrapper, const Comm
 
         value->pipeline = handle_mapping::MapHandle<VulkanPipelineInfo>(wrapper->pipeline, object_info_table, &CommonObjectInfoTable::GetVkPipelineInfo);
 
+        MapStructArrayHandles<Decoded_VkPipelineCreateInfoKHR>(wrapper->pPipelineCreateInfo->GetMetaStructPointer(), 1, object_info_table);
+
         if (wrapper->pNext)
         {
             MapPNextStructHandles(wrapper->pNext, object_info_table);
         }
-
-        MapStructArrayHandles<Decoded_VkPipelineCreateInfoKHR>(wrapper->pPipelineCreateInfo->GetMetaStructPointer(), 1, object_info_table);
     }
 }
 
@@ -6558,6 +6558,28 @@ void MapStructHandles(Decoded_VkSharedPresentSurfaceCapabilities2KHR* wrapper, c
     }
 }
 
+void MapStructHandles(Decoded_VkPhysicalDeviceMaintenance12FeaturesKHR* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkPhysicalDeviceMaintenance12PropertiesKHR* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
 void MapStructHandles(Decoded_VkDebugReportCallbackCreateInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
 {
     if (wrapper != nullptr)
@@ -7340,6 +7362,300 @@ void MapStructHandles(Decoded_VkGpaSessionCreateInfoAMD* wrapper, const CommonOb
 
         value->secondaryCopySource = handle_mapping::MapHandle<VulkanGpaSessionAMDInfo>(wrapper->secondaryCopySource, object_info_table, &CommonObjectInfoTable::GetVkGpaSessionAMDInfo);
 
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkTexelBufferDescriptorInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkImageDescriptorInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        MapStructArrayHandles<Decoded_VkImageViewCreateInfo>(wrapper->pView->GetMetaStructPointer(), 1, object_info_table);
+
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkTensorViewCreateInfoARM* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
+    {
+        VkTensorViewCreateInfoARM* value = wrapper->decoded_value;
+
+        value->tensor = handle_mapping::MapHandle<VulkanTensorARMInfo>(wrapper->tensor, object_info_table, &CommonObjectInfoTable::GetVkTensorARMInfo);
+
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkResourceDescriptorInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
+    {
+        VkResourceDescriptorInfoEXT* value = wrapper->decoded_value;
+
+        switch (value->type)
+        {
+            case VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE:
+            case VK_DESCRIPTOR_TYPE_STORAGE_IMAGE:
+            case VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT:
+            case VK_DESCRIPTOR_TYPE_BLOCK_MATCH_IMAGE_QCOM:
+            case VK_DESCRIPTOR_TYPE_SAMPLE_WEIGHT_IMAGE_QCOM:
+            {
+                MapStructArrayHandles<Decoded_VkImageDescriptorInfoEXT>(wrapper->data->pImage->GetMetaStructPointer(), 1, object_info_table);
+                break;
+            }
+            case VK_DESCRIPTOR_TYPE_TENSOR_ARM:
+            {
+                MapStructArrayHandles<Decoded_VkTensorViewCreateInfoARM>(wrapper->data->pTensorARM->GetMetaStructPointer(), 1, object_info_table);
+                break;
+            }
+            default:
+                break;
+        }
+
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkBindHeapInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkPushDataInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkDescriptorMappingSourceConstantOffsetEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        MapStructArrayHandles<Decoded_VkSamplerCreateInfo>(wrapper->pEmbeddedSampler->GetMetaStructPointer(), 1, object_info_table);
+    }
+}
+
+void MapStructHandles(Decoded_VkDescriptorMappingSourcePushIndexEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        MapStructArrayHandles<Decoded_VkSamplerCreateInfo>(wrapper->pEmbeddedSampler->GetMetaStructPointer(), 1, object_info_table);
+    }
+}
+
+void MapStructHandles(Decoded_VkDescriptorMappingSourceIndirectIndexEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        MapStructArrayHandles<Decoded_VkSamplerCreateInfo>(wrapper->pEmbeddedSampler->GetMetaStructPointer(), 1, object_info_table);
+    }
+}
+
+void MapStructHandles(Decoded_VkDescriptorMappingSourceShaderRecordIndexEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        MapStructArrayHandles<Decoded_VkSamplerCreateInfo>(wrapper->pEmbeddedSampler->GetMetaStructPointer(), 1, object_info_table);
+    }
+}
+
+void MapStructHandles(Decoded_VkDescriptorMappingSourceIndirectIndexArrayEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        MapStructArrayHandles<Decoded_VkSamplerCreateInfo>(wrapper->pEmbeddedSampler->GetMetaStructPointer(), 1, object_info_table);
+    }
+}
+
+void MapStructHandles(Decoded_VkDescriptorSetAndBindingMappingEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
+    {
+        VkDescriptorSetAndBindingMappingEXT* value = wrapper->decoded_value;
+
+        switch (value->source)
+        {
+            case VK_DESCRIPTOR_MAPPING_SOURCE_HEAP_WITH_CONSTANT_OFFSET_EXT:
+            {
+                MapStructHandles(wrapper->sourceData->constantOffset, object_info_table);
+                break;
+            }
+            case VK_DESCRIPTOR_MAPPING_SOURCE_HEAP_WITH_PUSH_INDEX_EXT:
+            {
+                MapStructHandles(wrapper->sourceData->pushIndex, object_info_table);
+                break;
+            }
+            case VK_DESCRIPTOR_MAPPING_SOURCE_HEAP_WITH_INDIRECT_INDEX_EXT:
+            {
+                MapStructHandles(wrapper->sourceData->indirectIndex, object_info_table);
+                break;
+            }
+            case VK_DESCRIPTOR_MAPPING_SOURCE_HEAP_WITH_INDIRECT_INDEX_ARRAY_EXT:
+            {
+                MapStructHandles(wrapper->sourceData->indirectIndexArray, object_info_table);
+                break;
+            }
+            case VK_DESCRIPTOR_MAPPING_SOURCE_HEAP_WITH_SHADER_RECORD_INDEX_EXT:
+            {
+                MapStructHandles(wrapper->sourceData->shaderRecordIndex, object_info_table);
+                break;
+            }
+            default:
+                break;
+        }
+
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkShaderDescriptorSetAndBindingMappingInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        MapStructArrayHandles<Decoded_VkDescriptorSetAndBindingMappingEXT>(wrapper->pMappings->GetMetaStructPointer(), wrapper->pMappings->GetLength(), object_info_table);
+
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkOpaqueCaptureDataCreateInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkPhysicalDeviceDescriptorHeapFeaturesEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkPhysicalDeviceDescriptorHeapPropertiesEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkCommandBufferInheritanceDescriptorHeapInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+
+        MapStructArrayHandles<Decoded_VkBindHeapInfoEXT>(wrapper->pSamplerHeapBindInfo->GetMetaStructPointer(), 1, object_info_table);
+
+        MapStructArrayHandles<Decoded_VkBindHeapInfoEXT>(wrapper->pResourceHeapBindInfo->GetMetaStructPointer(), 1, object_info_table);
+    }
+}
+
+void MapStructHandles(Decoded_VkSamplerCustomBorderColorIndexCreateInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkSamplerCustomBorderColorCreateInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkIndirectCommandsLayoutPushDataTokenNV* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkSubsampledImageFormatPropertiesEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkPhysicalDeviceDescriptorHeapTensorPropertiesARM* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
         if (wrapper->pNext)
         {
             MapPNextStructHandles(wrapper->pNext, object_info_table);
@@ -8934,27 +9250,20 @@ void MapStructHandles(Decoded_VkPhysicalDeviceDeviceMemoryReportFeaturesEXT* wra
 
 void MapStructHandles(Decoded_VkDeviceMemoryReportCallbackDataEXT* wrapper, const CommonObjectInfoTable& object_info_table)
 {
-    if (wrapper != nullptr)
+    if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
     {
+        VkDeviceMemoryReportCallbackDataEXT* value = wrapper->decoded_value;
+
         if (wrapper->pNext)
         {
             MapPNextStructHandles(wrapper->pNext, object_info_table);
         }
+
+        value->objectHandle = handle_mapping::MapHandle(wrapper->objectHandle, value->objectType, object_info_table);
     }
 }
 
 void MapStructHandles(Decoded_VkDeviceDeviceMemoryReportCreateInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
-{
-    if (wrapper != nullptr)
-    {
-        if (wrapper->pNext)
-        {
-            MapPNextStructHandles(wrapper->pNext, object_info_table);
-        }
-    }
-}
-
-void MapStructHandles(Decoded_VkSamplerCustomBorderColorCreateInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
 {
     if (wrapper != nullptr)
     {
@@ -10841,21 +11150,6 @@ void MapStructHandles(Decoded_VkTensorCreateInfoARM* wrapper, const CommonObject
     }
 }
 
-void MapStructHandles(Decoded_VkTensorViewCreateInfoARM* wrapper, const CommonObjectInfoTable& object_info_table)
-{
-    if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
-    {
-        VkTensorViewCreateInfoARM* value = wrapper->decoded_value;
-
-        value->tensor = handle_mapping::MapHandle<VulkanTensorARMInfo>(wrapper->tensor, object_info_table, &CommonObjectInfoTable::GetVkTensorARMInfo);
-
-        if (wrapper->pNext)
-        {
-            MapPNextStructHandles(wrapper->pNext, object_info_table);
-        }
-    }
-}
-
 void MapStructHandles(Decoded_VkTensorMemoryRequirementsInfoARM* wrapper, const CommonObjectInfoTable& object_info_table)
 {
     if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
@@ -11367,12 +11661,12 @@ void MapStructHandles(Decoded_VkShaderCreateInfoEXT* wrapper, const CommonObject
     {
         VkShaderCreateInfoEXT* value = wrapper->decoded_value;
 
-        value->pSetLayouts = handle_mapping::MapHandleArray<VulkanDescriptorSetLayoutInfo>(&wrapper->pSetLayouts, object_info_table, &CommonObjectInfoTable::GetVkDescriptorSetLayoutInfo);
-
         if (wrapper->pNext)
         {
             MapPNextStructHandles(wrapper->pNext, object_info_table);
         }
+
+        value->pSetLayouts = handle_mapping::MapHandleArray<VulkanDescriptorSetLayoutInfo>(&wrapper->pSetLayouts, object_info_table, &CommonObjectInfoTable::GetVkDescriptorSetLayoutInfo);
     }
 }
 
@@ -11453,7 +11747,7 @@ void MapStructHandles(Decoded_VkPhysicalDeviceRayTracingInvocationReorderFeature
     }
 }
 
-void MapStructHandles(Decoded_VkPhysicalDeviceCooperativeVectorPropertiesNV* wrapper, const CommonObjectInfoTable& object_info_table)
+void MapStructHandles(Decoded_VkPhysicalDeviceCooperativeVectorPropertiesEXT* wrapper, const CommonObjectInfoTable& object_info_table)
 {
     if (wrapper != nullptr)
     {
@@ -11475,7 +11769,7 @@ void MapStructHandles(Decoded_VkPhysicalDeviceCooperativeVectorFeaturesNV* wrapp
     }
 }
 
-void MapStructHandles(Decoded_VkCooperativeVectorPropertiesNV* wrapper, const CommonObjectInfoTable& object_info_table)
+void MapStructHandles(Decoded_VkCooperativeVectorPropertiesEXT* wrapper, const CommonObjectInfoTable& object_info_table)
 {
     if (wrapper != nullptr)
     {
@@ -11486,7 +11780,7 @@ void MapStructHandles(Decoded_VkCooperativeVectorPropertiesNV* wrapper, const Co
     }
 }
 
-void MapStructHandles(Decoded_VkConvertCooperativeVectorMatrixInfoNV* wrapper, const CommonObjectInfoTable& object_info_table)
+void MapStructHandles(Decoded_VkConvertCooperativeVectorMatrixInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
 {
     if (wrapper != nullptr)
     {
@@ -12463,6 +12757,35 @@ void MapStructHandles(Decoded_VkIndirectExecutionSetShaderInfoEXT* wrapper, cons
     }
 }
 
+void MapStructHandles(Decoded_VkIndirectExecutionSetCreateInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
+    {
+        VkIndirectExecutionSetCreateInfoEXT* value = wrapper->decoded_value;
+
+        switch (value->type)
+        {
+            case VK_INDIRECT_EXECUTION_SET_INFO_TYPE_PIPELINES_EXT:
+            {
+                MapStructArrayHandles<Decoded_VkIndirectExecutionSetPipelineInfoEXT>(wrapper->info->pPipelineInfo->GetMetaStructPointer(), 1, object_info_table);
+                break;
+            }
+            case VK_INDIRECT_EXECUTION_SET_INFO_TYPE_SHADER_OBJECTS_EXT:
+            {
+                MapStructArrayHandles<Decoded_VkIndirectExecutionSetShaderInfoEXT>(wrapper->info->pShaderInfo->GetMetaStructPointer(), 1, object_info_table);
+                break;
+            }
+            default:
+                break;
+        }
+
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
 void MapStructHandles(Decoded_VkGeneratedCommandsInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
 {
     if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
@@ -12495,6 +12818,17 @@ void MapStructHandles(Decoded_VkWriteIndirectExecutionSetPipelineEXT* wrapper, c
     }
 }
 
+void MapStructHandles(Decoded_VkIndirectCommandsLayoutTokenEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
 void MapStructHandles(Decoded_VkIndirectCommandsLayoutCreateInfoEXT* wrapper, const CommonObjectInfoTable& object_info_table)
 {
     if ((wrapper != nullptr) && (wrapper->decoded_value != nullptr))
@@ -12507,6 +12841,8 @@ void MapStructHandles(Decoded_VkIndirectCommandsLayoutCreateInfoEXT* wrapper, co
         }
 
         value->pipelineLayout = handle_mapping::MapHandle<VulkanPipelineLayoutInfo>(wrapper->pipelineLayout, object_info_table, &CommonObjectInfoTable::GetVkPipelineLayoutInfo);
+
+        MapStructArrayHandles<Decoded_VkIndirectCommandsLayoutTokenEXT>(wrapper->pTokens->GetMetaStructPointer(), wrapper->pTokens->GetLength(), object_info_table);
     }
 }
 
@@ -13166,6 +13502,17 @@ void MapStructHandles(Decoded_VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV
     }
 }
 
+void MapStructHandles(Decoded_VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
 void MapStructHandles(Decoded_VkCooperativeMatrixProperties2EXT* wrapper, const CommonObjectInfoTable& object_info_table)
 {
     if (wrapper != nullptr)
@@ -13200,6 +13547,17 @@ void MapStructHandles(Decoded_VkPhysicalDeviceCooperativeMatrixMaintenance1Featu
 }
 
 void MapStructHandles(Decoded_VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM* wrapper, const CommonObjectInfoTable& object_info_table)
 {
     if (wrapper != nullptr)
     {
@@ -13287,7 +13645,29 @@ void MapStructHandles(Decoded_VkDataGraphPipelineSessionNeuralStatisticsCreateIn
     }
 }
 
+void MapStructHandles(Decoded_VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
 void MapStructHandles(Decoded_VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT* wrapper, const CommonObjectInfoTable& object_info_table)
 {
     if (wrapper != nullptr)
     {
@@ -13321,6 +13701,28 @@ void MapStructHandles(Decoded_VkImageTilingControlCreateInfoEXT* wrapper, const 
 }
 
 void MapStructHandles(Decoded_VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkPhysicalDeviceCooperativeVectorFeaturesEXT* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT* wrapper, const CommonObjectInfoTable& object_info_table)
 {
     if (wrapper != nullptr)
     {
@@ -13376,6 +13778,61 @@ void MapStructHandles(Decoded_VkPhysicalDeviceBufferDeviceAddressAllocationAlign
 }
 
 void MapStructHandles(Decoded_VkBufferDeviceAddressAlignmentAllocateInfoVALVE* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkYcbcrImageMipmapsImageFormatPropertiesNV* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkHdrSmpteSt209450GOOGLE* wrapper, const CommonObjectInfoTable& object_info_table)
+{
+    if (wrapper != nullptr)
+    {
+        if (wrapper->pNext)
+        {
+            MapPNextStructHandles(wrapper->pNext, object_info_table);
+        }
+    }
+}
+
+void MapStructHandles(Decoded_VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE* wrapper, const CommonObjectInfoTable& object_info_table)
 {
     if (wrapper != nullptr)
     {
@@ -13798,6 +14255,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_BIND_DESCRIPTOR_SETS_INFO:
         MapStructHandles(reinterpret_cast<Decoded_VkBindDescriptorSetsInfo*>(wrapper), object_info_table);
         break;
+    case VK_STRUCTURE_TYPE_BIND_HEAP_INFO_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkBindHeapInfoEXT*>(wrapper), object_info_table);
+        break;
     case VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_DEVICE_GROUP_INFO:
         MapStructHandles(reinterpret_cast<Decoded_VkBindImageMemoryDeviceGroupInfo*>(wrapper), object_info_table);
         break;
@@ -13897,6 +14357,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_CONDITIONAL_RENDERING_INFO_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkCommandBufferInheritanceConditionalRenderingInfoEXT*>(wrapper), object_info_table);
         break;
+    case VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_DESCRIPTOR_HEAP_INFO_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkCommandBufferInheritanceDescriptorHeapInfoEXT*>(wrapper), object_info_table);
+        break;
     case VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_INFO:
         MapStructHandles(reinterpret_cast<Decoded_VkCommandBufferInheritanceInfo*>(wrapper), object_info_table);
         break;
@@ -13930,8 +14393,8 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_CONDITIONAL_RENDERING_BEGIN_INFO_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkConditionalRenderingBeginInfoEXT*>(wrapper), object_info_table);
         break;
-    case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV:
-        MapStructHandles(reinterpret_cast<Decoded_VkConvertCooperativeVectorMatrixInfoNV*>(wrapper), object_info_table);
+    case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkConvertCooperativeVectorMatrixInfoEXT*>(wrapper), object_info_table);
         break;
     case VK_STRUCTURE_TYPE_COOPERATIVE_MATRIX_FLEXIBLE_DIMENSIONS_PROPERTIES_NV:
         MapStructHandles(reinterpret_cast<Decoded_VkCooperativeMatrixFlexibleDimensionsPropertiesNV*>(wrapper), object_info_table);
@@ -13945,8 +14408,8 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_COOPERATIVE_MATRIX_PROPERTIES_NV:
         MapStructHandles(reinterpret_cast<Decoded_VkCooperativeMatrixPropertiesNV*>(wrapper), object_info_table);
         break;
-    case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV:
-        MapStructHandles(reinterpret_cast<Decoded_VkCooperativeVectorPropertiesNV*>(wrapper), object_info_table);
+    case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkCooperativeVectorPropertiesEXT*>(wrapper), object_info_table);
         break;
     case VK_STRUCTURE_TYPE_COPY_ACCELERATION_STRUCTURE_INFO_KHR:
         MapStructHandles(reinterpret_cast<Decoded_VkCopyAccelerationStructureInfoKHR*>(wrapper), object_info_table);
@@ -14148,6 +14611,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
         break;
     case VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO:
         MapStructHandles(reinterpret_cast<Decoded_VkDescriptorSetAllocateInfo*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_DESCRIPTOR_SET_AND_BINDING_MAPPING_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkDescriptorSetAndBindingMappingEXT*>(wrapper), object_info_table);
         break;
     case VK_STRUCTURE_TYPE_DESCRIPTOR_SET_BINDING_REFERENCE_VALVE:
         MapStructHandles(reinterpret_cast<Decoded_VkDescriptorSetBindingReferenceVALVE*>(wrapper), object_info_table);
@@ -14500,6 +14966,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_HDR_METADATA_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkHdrMetadataEXT*>(wrapper), object_info_table);
         break;
+    case VK_STRUCTURE_TYPE_HDR_SMPTE_ST_209450_GOOGLE:
+        MapStructHandles(reinterpret_cast<Decoded_VkHdrSmpteSt209450GOOGLE*>(wrapper), object_info_table);
+        break;
     case VK_STRUCTURE_TYPE_HDR_VIVID_DYNAMIC_METADATA_HUAWEI:
         MapStructHandles(reinterpret_cast<Decoded_VkHdrVividDynamicMetadataHUAWEI*>(wrapper), object_info_table);
         break;
@@ -14538,6 +15007,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
         break;
     case VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO:
         MapStructHandles(reinterpret_cast<Decoded_VkImageCreateInfo*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_IMAGE_DESCRIPTOR_INFO_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkImageDescriptorInfoEXT*>(wrapper), object_info_table);
         break;
     case VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_EXPLICIT_CREATE_INFO_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkImageDrmFormatModifierExplicitCreateInfoEXT*>(wrapper), object_info_table);
@@ -14665,8 +15137,17 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_CREATE_INFO_NV:
         MapStructHandles(reinterpret_cast<Decoded_VkIndirectCommandsLayoutCreateInfoNV*>(wrapper), object_info_table);
         break;
+    case VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_PUSH_DATA_TOKEN_NV:
+        MapStructHandles(reinterpret_cast<Decoded_VkIndirectCommandsLayoutPushDataTokenNV*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_TOKEN_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkIndirectCommandsLayoutTokenEXT*>(wrapper), object_info_table);
+        break;
     case VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_TOKEN_NV:
         MapStructHandles(reinterpret_cast<Decoded_VkIndirectCommandsLayoutTokenNV*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_INDIRECT_EXECUTION_SET_CREATE_INFO_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkIndirectExecutionSetCreateInfoEXT*>(wrapper), object_info_table);
         break;
     case VK_STRUCTURE_TYPE_INDIRECT_EXECUTION_SET_PIPELINE_INFO_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkIndirectExecutionSetPipelineInfoEXT*>(wrapper), object_info_table);
@@ -14820,6 +15301,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
         break;
     case VK_STRUCTURE_TYPE_MUTABLE_DESCRIPTOR_TYPE_CREATE_INFO_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkMutableDescriptorTypeCreateInfoEXT*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_OPAQUE_CAPTURE_DATA_CREATE_INFO_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkOpaqueCaptureDataCreateInfoEXT*>(wrapper), object_info_table);
         break;
     case VK_STRUCTURE_TYPE_OPAQUE_CAPTURE_DESCRIPTOR_DATA_CREATE_INFO_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkOpaqueCaptureDescriptorDataCreateInfoEXT*>(wrapper), object_info_table);
@@ -15001,6 +15485,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_INFO_2_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceCooperativeMatrixInfo2EXT*>(wrapper), object_info_table);
         break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_LAYOUTS_FEATURES_ARM:
+        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM*>(wrapper), object_info_table);
+        break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_MAINTENANCE_1_FEATURES_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT*>(wrapper), object_info_table);
         break;
@@ -15010,11 +15497,14 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_PROPERTIES_NV:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceCooperativeMatrixPropertiesNV*>(wrapper), object_info_table);
         break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceCooperativeVectorFeaturesEXT*>(wrapper), object_info_table);
+        break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_NV:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceCooperativeVectorFeaturesNV*>(wrapper), object_info_table);
         break;
-    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV:
-        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceCooperativeVectorPropertiesNV*>(wrapper), object_info_table);
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceCooperativeVectorPropertiesEXT*>(wrapper), object_info_table);
         break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COPY_MEMORY_INDIRECT_FEATURES_KHR:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceCopyMemoryIndirectFeaturesKHR*>(wrapper), object_info_table);
@@ -15090,6 +15580,15 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
         break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_BUFFER_TENSOR_PROPERTIES_ARM:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceDescriptorBufferTensorPropertiesARM*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_FEATURES_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceDescriptorHeapFeaturesEXT*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_PROPERTIES_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceDescriptorHeapPropertiesEXT*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_TENSOR_PROPERTIES_ARM:
+        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceDescriptorHeapTensorPropertiesARM*>(wrapper), object_info_table);
         break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceDescriptorIndexingFeatures*>(wrapper), object_info_table);
@@ -15199,6 +15698,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_MEMORY_RDMA_FEATURES_NV:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceExternalMemoryRDMAFeaturesNV*>(wrapper), object_info_table);
         break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT*>(wrapper), object_info_table);
+        break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_INFO:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceExternalSemaphoreInfo*>(wrapper), object_info_table);
         break;
@@ -15294,6 +15796,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
         break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GROUP_PROPERTIES:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceGroupProperties*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE:
+        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE*>(wrapper), object_info_table);
         break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_VIVID_FEATURES_HUAWEI:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceHdrVividFeaturesHUAWEI*>(wrapper), object_info_table);
@@ -15424,6 +15929,12 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_11_FEATURES_KHR:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceMaintenance11FeaturesKHR*>(wrapper), object_info_table);
         break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_FEATURES_KHR:
+        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceMaintenance12FeaturesKHR*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_PROPERTIES_KHR:
+        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceMaintenance12PropertiesKHR*>(wrapper), object_info_table);
+        break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_3_PROPERTIES:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceMaintenance3Properties*>(wrapper), object_info_table);
         break;
@@ -15498,6 +16009,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
         break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_DRAW_PROPERTIES_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceMultiDrawPropertiesEXT*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX:
+        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX*>(wrapper), object_info_table);
         break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_FEATURES_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceMultisampledRenderToSingleSampledFeaturesEXT*>(wrapper), object_info_table);
@@ -15832,6 +16346,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_AMD:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesAMD*>(wrapper), object_info_table);
         break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT*>(wrapper), object_info_table);
+        break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EXPECT_ASSUME_FEATURES:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceShaderExpectAssumeFeatures*>(wrapper), object_info_table);
         break;
@@ -16033,6 +16550,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VARIABLE_POINTERS_FEATURES:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceVariablePointersFeatures*>(wrapper), object_info_table);
         break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ADDRESS_BINDING_UNRESTRICTED_FEATURES_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT*>(wrapper), object_info_table);
+        break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ATTRIBUTE_DIVISOR_FEATURES:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceVertexAttributeDivisorFeatures*>(wrapper), object_info_table);
         break;
@@ -16113,6 +16633,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
         break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_ARRAYS_FEATURES_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceYcbcrImageArraysFeaturesEXT*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV:
+        MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV*>(wrapper), object_info_table);
         break;
     case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ZERO_INITIALIZE_DEVICE_MEMORY_FEATURES_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkPhysicalDeviceZeroInitializeDeviceMemoryFeaturesEXT*>(wrapper), object_info_table);
@@ -16336,6 +16859,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_PUSH_CONSTANTS_INFO:
         MapStructHandles(reinterpret_cast<Decoded_VkPushConstantsInfo*>(wrapper), object_info_table);
         break;
+    case VK_STRUCTURE_TYPE_PUSH_DATA_INFO_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkPushDataInfoEXT*>(wrapper), object_info_table);
+        break;
     case VK_STRUCTURE_TYPE_PUSH_DESCRIPTOR_SET_INFO:
         MapStructHandles(reinterpret_cast<Decoded_VkPushDescriptorSetInfo*>(wrapper), object_info_table);
         break;
@@ -16495,6 +17021,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_RESOLVE_IMAGE_MODE_INFO_KHR:
         MapStructHandles(reinterpret_cast<Decoded_VkResolveImageModeInfoKHR*>(wrapper), object_info_table);
         break;
+    case VK_STRUCTURE_TYPE_RESOURCE_DESCRIPTOR_INFO_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkResourceDescriptorInfoEXT*>(wrapper), object_info_table);
+        break;
     case VK_STRUCTURE_TYPE_SAMPLE_LOCATIONS_INFO_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkSampleLocationsInfoEXT*>(wrapper), object_info_table);
         break;
@@ -16515,6 +17044,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
         break;
     case VK_STRUCTURE_TYPE_SAMPLER_CUSTOM_BORDER_COLOR_CREATE_INFO_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkSamplerCustomBorderColorCreateInfoEXT*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_SAMPLER_CUSTOM_BORDER_COLOR_INDEX_CREATE_INFO_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkSamplerCustomBorderColorIndexCreateInfoEXT*>(wrapper), object_info_table);
         break;
     case VK_STRUCTURE_TYPE_SAMPLER_REDUCTION_MODE_CREATE_INFO:
         MapStructHandles(reinterpret_cast<Decoded_VkSamplerReductionModeCreateInfo*>(wrapper), object_info_table);
@@ -16570,6 +17102,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_SHADER_CREATE_INFO_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkShaderCreateInfoEXT*>(wrapper), object_info_table);
         break;
+    case VK_STRUCTURE_TYPE_SHADER_DESCRIPTOR_SET_AND_BINDING_MAPPING_INFO_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkShaderDescriptorSetAndBindingMappingInfoEXT*>(wrapper), object_info_table);
+        break;
     case VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO:
         MapStructHandles(reinterpret_cast<Decoded_VkShaderModuleCreateInfo*>(wrapper), object_info_table);
         break;
@@ -16624,6 +17159,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
     case VK_STRUCTURE_TYPE_SUBRESOURCE_LAYOUT_2:
         MapStructHandles(reinterpret_cast<Decoded_VkSubresourceLayout2*>(wrapper), object_info_table);
         break;
+    case VK_STRUCTURE_TYPE_SUBSAMPLED_IMAGE_FORMAT_PROPERTIES_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkSubsampledImageFormatPropertiesEXT*>(wrapper), object_info_table);
+        break;
     case VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_2_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkSurfaceCapabilities2EXT*>(wrapper), object_info_table);
         break;
@@ -16632,6 +17170,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
         break;
     case VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_FULL_SCREEN_EXCLUSIVE_EXT:
         MapStructHandles(reinterpret_cast<Decoded_VkSurfaceCapabilitiesFullScreenExclusiveEXT*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_HDR_SMPTE_ST_209450_GOOGLE:
+        MapStructHandles(reinterpret_cast<Decoded_VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE*>(wrapper), object_info_table);
         break;
     case VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_PRESENT_BARRIER_NV:
         MapStructHandles(reinterpret_cast<Decoded_VkSurfaceCapabilitiesPresentBarrierNV*>(wrapper), object_info_table);
@@ -16737,6 +17278,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
         break;
     case VK_STRUCTURE_TYPE_TENSOR_VIEW_CREATE_INFO_ARM:
         MapStructHandles(reinterpret_cast<Decoded_VkTensorViewCreateInfoARM*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_TEXEL_BUFFER_DESCRIPTOR_INFO_EXT:
+        MapStructHandles(reinterpret_cast<Decoded_VkTexelBufferDescriptorInfoEXT*>(wrapper), object_info_table);
         break;
     case VK_STRUCTURE_TYPE_TEXTURE_LOD_GATHER_FORMAT_PROPERTIES_AMD:
         MapStructHandles(reinterpret_cast<Decoded_VkTextureLODGatherFormatPropertiesAMD*>(wrapper), object_info_table);
@@ -17058,6 +17602,9 @@ void MapPNextStructHandles(PNextNode* pnext, const CommonObjectInfoTable& object
         break;
     case VK_STRUCTURE_TYPE_XLIB_SURFACE_CREATE_INFO_KHR:
         MapStructHandles(reinterpret_cast<Decoded_VkXlibSurfaceCreateInfoKHR*>(wrapper), object_info_table);
+        break;
+    case VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV:
+        MapStructHandles(reinterpret_cast<Decoded_VkYcbcrImageMipmapsImageFormatPropertiesNV*>(wrapper), object_info_table);
         break;
     }
 }

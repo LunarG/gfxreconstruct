@@ -763,16 +763,11 @@ void VulkanReplayConsumer::Process_vkCmdCopyBuffer(
     VkBuffer in_dstBuffer = MapHandle<VulkanBufferInfo>(args.dstBuffer, &CommonObjectInfoTable::GetVkBufferInfo);
     const VkBufferCopy* in_pRegions = args.pRegions.GetPointer();
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdCopyBuffer(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkBufferInfo(args.srcBuffer), GetObjectInfoTable().GetVkBufferInfo(args.dstBuffer), args.regionCount, &args.pRegions, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdCopyBuffer(in_commandBuffer, in_srcBuffer, in_dstBuffer, args.regionCount, in_pRegions);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdCopyBuffer(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkBufferInfo(args.srcBuffer), GetObjectInfoTable().GetVkBufferInfo(args.dstBuffer), args.regionCount, &args.pRegions, false);
+        resource_dumper_->Process_vkCmdCopyBuffer(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkBufferInfo(args.srcBuffer), GetObjectInfoTable().GetVkBufferInfo(args.dstBuffer), args.regionCount, &args.pRegions);
     }
 }
 
@@ -785,16 +780,11 @@ void VulkanReplayConsumer::Process_vkCmdCopyImage(
     VkImage in_dstImage = MapHandle<VulkanImageInfo>(args.dstImage, &CommonObjectInfoTable::GetVkImageInfo);
     const VkImageCopy* in_pRegions = args.pRegions.GetPointer();
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdCopyImage(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkImageInfo(args.srcImage), args.srcImageLayout, GetObjectInfoTable().GetVkImageInfo(args.dstImage), args.dstImageLayout, args.regionCount, &args.pRegions, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdCopyImage(in_commandBuffer, in_srcImage, args.srcImageLayout, in_dstImage, args.dstImageLayout, args.regionCount, in_pRegions);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdCopyImage(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkImageInfo(args.srcImage), args.srcImageLayout, GetObjectInfoTable().GetVkImageInfo(args.dstImage), args.dstImageLayout, args.regionCount, &args.pRegions, false);
+        resource_dumper_->Process_vkCmdCopyImage(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkImageInfo(args.srcImage), args.srcImageLayout, GetObjectInfoTable().GetVkImageInfo(args.dstImage), args.dstImageLayout, args.regionCount, &args.pRegions);
     }
 }
 
@@ -807,16 +797,11 @@ void VulkanReplayConsumer::Process_vkCmdCopyBufferToImage(
     VkImage in_dstImage = MapHandle<VulkanImageInfo>(args.dstImage, &CommonObjectInfoTable::GetVkImageInfo);
     const VkBufferImageCopy* in_pRegions = args.pRegions.GetPointer();
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdCopyBufferToImage(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkBufferInfo(args.srcBuffer), GetObjectInfoTable().GetVkImageInfo(args.dstImage), args.dstImageLayout, args.regionCount, &args.pRegions, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdCopyBufferToImage(in_commandBuffer, in_srcBuffer, in_dstImage, args.dstImageLayout, args.regionCount, in_pRegions);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdCopyBufferToImage(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkBufferInfo(args.srcBuffer), GetObjectInfoTable().GetVkImageInfo(args.dstImage), args.dstImageLayout, args.regionCount, &args.pRegions, false);
+        resource_dumper_->Process_vkCmdCopyBufferToImage(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkBufferInfo(args.srcBuffer), GetObjectInfoTable().GetVkImageInfo(args.dstImage), args.dstImageLayout, args.regionCount, &args.pRegions);
     }
 }
 
@@ -829,16 +814,11 @@ void VulkanReplayConsumer::Process_vkCmdCopyImageToBuffer(
     VkBuffer in_dstBuffer = MapHandle<VulkanBufferInfo>(args.dstBuffer, &CommonObjectInfoTable::GetVkBufferInfo);
     const VkBufferImageCopy* in_pRegions = args.pRegions.GetPointer();
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdCopyImageToBuffer(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkImageInfo(args.srcImage), args.srcImageLayout, GetObjectInfoTable().GetVkBufferInfo(args.dstBuffer), args.regionCount, &args.pRegions, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdCopyImageToBuffer(in_commandBuffer, in_srcImage, args.srcImageLayout, in_dstBuffer, args.regionCount, in_pRegions);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdCopyImageToBuffer(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkImageInfo(args.srcImage), args.srcImageLayout, GetObjectInfoTable().GetVkBufferInfo(args.dstBuffer), args.regionCount, &args.pRegions, false);
+        resource_dumper_->Process_vkCmdCopyImageToBuffer(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkImageInfo(args.srcImage), args.srcImageLayout, GetObjectInfoTable().GetVkBufferInfo(args.dstBuffer), args.regionCount, &args.pRegions);
     }
 }
 
@@ -1857,16 +1837,11 @@ void VulkanReplayConsumer::Process_vkCmdBlitImage(
     VkImage in_dstImage = MapHandle<VulkanImageInfo>(args.dstImage, &CommonObjectInfoTable::GetVkImageInfo);
     const VkImageBlit* in_pRegions = args.pRegions.GetPointer();
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdBlitImage(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkImageInfo(args.srcImage), args.srcImageLayout, GetObjectInfoTable().GetVkImageInfo(args.dstImage), args.dstImageLayout, args.regionCount, &args.pRegions, args.filter, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdBlitImage(in_commandBuffer, in_srcImage, args.srcImageLayout, in_dstImage, args.dstImageLayout, args.regionCount, in_pRegions, args.filter);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdBlitImage(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkImageInfo(args.srcImage), args.srcImageLayout, GetObjectInfoTable().GetVkImageInfo(args.dstImage), args.dstImageLayout, args.regionCount, &args.pRegions, args.filter, false);
+        resource_dumper_->Process_vkCmdBlitImage(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, GetObjectInfoTable().GetVkImageInfo(args.srcImage), args.srcImageLayout, GetObjectInfoTable().GetVkImageInfo(args.dstImage), args.dstImageLayout, args.regionCount, &args.pRegions, args.filter);
     }
 }
 
@@ -2615,16 +2590,11 @@ void VulkanReplayConsumer::Process_vkCmdCopyBuffer2(
     const VkCopyBufferInfo2* in_pCopyBufferInfo = args.pCopyBufferInfo.GetPointer();
     MapStructHandles(args.pCopyBufferInfo.GetMetaStructPointer(), GetObjectInfoTable());
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdCopyBuffer2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyBufferInfo, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdCopyBuffer2(in_commandBuffer, in_pCopyBufferInfo);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdCopyBuffer2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyBufferInfo, false);
+        resource_dumper_->Process_vkCmdCopyBuffer2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyBufferInfo);
     }
 }
 
@@ -2636,16 +2606,11 @@ void VulkanReplayConsumer::Process_vkCmdCopyImage2(
     const VkCopyImageInfo2* in_pCopyImageInfo = args.pCopyImageInfo.GetPointer();
     MapStructHandles(args.pCopyImageInfo.GetMetaStructPointer(), GetObjectInfoTable());
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdCopyImage2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyImageInfo, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdCopyImage2(in_commandBuffer, in_pCopyImageInfo);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdCopyImage2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyImageInfo, false);
+        resource_dumper_->Process_vkCmdCopyImage2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyImageInfo);
     }
 }
 
@@ -2657,16 +2622,11 @@ void VulkanReplayConsumer::Process_vkCmdCopyBufferToImage2(
     const VkCopyBufferToImageInfo2* in_pCopyBufferToImageInfo = args.pCopyBufferToImageInfo.GetPointer();
     MapStructHandles(args.pCopyBufferToImageInfo.GetMetaStructPointer(), GetObjectInfoTable());
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdCopyBufferToImage2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyBufferToImageInfo, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdCopyBufferToImage2(in_commandBuffer, in_pCopyBufferToImageInfo);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdCopyBufferToImage2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyBufferToImageInfo, false);
+        resource_dumper_->Process_vkCmdCopyBufferToImage2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyBufferToImageInfo);
     }
 }
 
@@ -2678,16 +2638,11 @@ void VulkanReplayConsumer::Process_vkCmdCopyImageToBuffer2(
     const VkCopyImageToBufferInfo2* in_pCopyImageToBufferInfo = args.pCopyImageToBufferInfo.GetPointer();
     MapStructHandles(args.pCopyImageToBufferInfo.GetMetaStructPointer(), GetObjectInfoTable());
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdCopyImageToBuffer2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyImageToBufferInfo, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdCopyImageToBuffer2(in_commandBuffer, in_pCopyImageToBufferInfo);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdCopyImageToBuffer2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyImageToBufferInfo, false);
+        resource_dumper_->Process_vkCmdCopyImageToBuffer2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyImageToBufferInfo);
     }
 }
 
@@ -2789,16 +2744,11 @@ void VulkanReplayConsumer::Process_vkCmdBlitImage2(
     const VkBlitImageInfo2* in_pBlitImageInfo = args.pBlitImageInfo.GetPointer();
     MapStructHandles(args.pBlitImageInfo.GetMetaStructPointer(), GetObjectInfoTable());
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdBlitImage2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pBlitImageInfo, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdBlitImage2(in_commandBuffer, in_pBlitImageInfo);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdBlitImage2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pBlitImageInfo, false);
+        resource_dumper_->Process_vkCmdBlitImage2(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pBlitImageInfo);
     }
 }
 
@@ -5610,16 +5560,11 @@ void VulkanReplayConsumer::Process_vkCmdCopyBuffer2KHR(
     const VkCopyBufferInfo2* in_pCopyBufferInfo = args.pCopyBufferInfo.GetPointer();
     MapStructHandles(args.pCopyBufferInfo.GetMetaStructPointer(), GetObjectInfoTable());
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdCopyBuffer2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyBufferInfo, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdCopyBuffer2KHR(in_commandBuffer, in_pCopyBufferInfo);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdCopyBuffer2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyBufferInfo, false);
+        resource_dumper_->Process_vkCmdCopyBuffer2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyBufferInfo);
     }
 }
 
@@ -5631,16 +5576,11 @@ void VulkanReplayConsumer::Process_vkCmdCopyImage2KHR(
     const VkCopyImageInfo2* in_pCopyImageInfo = args.pCopyImageInfo.GetPointer();
     MapStructHandles(args.pCopyImageInfo.GetMetaStructPointer(), GetObjectInfoTable());
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdCopyImage2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyImageInfo, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdCopyImage2KHR(in_commandBuffer, in_pCopyImageInfo);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdCopyImage2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyImageInfo, false);
+        resource_dumper_->Process_vkCmdCopyImage2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyImageInfo);
     }
 }
 
@@ -5652,16 +5592,11 @@ void VulkanReplayConsumer::Process_vkCmdCopyBufferToImage2KHR(
     const VkCopyBufferToImageInfo2* in_pCopyBufferToImageInfo = args.pCopyBufferToImageInfo.GetPointer();
     MapStructHandles(args.pCopyBufferToImageInfo.GetMetaStructPointer(), GetObjectInfoTable());
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdCopyBufferToImage2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyBufferToImageInfo, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdCopyBufferToImage2KHR(in_commandBuffer, in_pCopyBufferToImageInfo);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdCopyBufferToImage2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyBufferToImageInfo, false);
+        resource_dumper_->Process_vkCmdCopyBufferToImage2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyBufferToImageInfo);
     }
 }
 
@@ -5673,16 +5608,11 @@ void VulkanReplayConsumer::Process_vkCmdCopyImageToBuffer2KHR(
     const VkCopyImageToBufferInfo2* in_pCopyImageToBufferInfo = args.pCopyImageToBufferInfo.GetPointer();
     MapStructHandles(args.pCopyImageToBufferInfo.GetMetaStructPointer(), GetObjectInfoTable());
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdCopyImageToBuffer2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyImageToBufferInfo, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdCopyImageToBuffer2KHR(in_commandBuffer, in_pCopyImageToBufferInfo);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdCopyImageToBuffer2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyImageToBufferInfo, false);
+        resource_dumper_->Process_vkCmdCopyImageToBuffer2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pCopyImageToBufferInfo);
     }
 }
 
@@ -5694,16 +5624,11 @@ void VulkanReplayConsumer::Process_vkCmdBlitImage2KHR(
     const VkBlitImageInfo2* in_pBlitImageInfo = args.pBlitImageInfo.GetPointer();
     MapStructHandles(args.pBlitImageInfo.GetMetaStructPointer(), GetObjectInfoTable());
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdBlitImage2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pBlitImageInfo, true);
-    }
-
     GetDeviceTable(in_commandBuffer)->CmdBlitImage2KHR(in_commandBuffer, in_pBlitImageInfo);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdBlitImage2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pBlitImageInfo, false);
+        resource_dumper_->Process_vkCmdBlitImage2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pBlitImageInfo);
     }
 }
 
@@ -6373,7 +6298,7 @@ void VulkanReplayConsumer::Process_vkCmdDrawIndirectByteCountEXT(
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdDrawIndirectByteCountEXT(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, args.instanceCount, args.firstInstance, in_counterBuffer, args.counterBufferOffset, args.counterOffset, args.vertexStride);
+        resource_dumper_->Process_vkCmdDrawIndirectByteCountEXT(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, args.instanceCount, args.firstInstance, GetObjectInfoTable().GetVkBufferInfo(args.counterBuffer), args.counterBufferOffset, args.counterOffset, args.vertexStride);
     }
 }
 
@@ -7186,6 +7111,111 @@ void VulkanReplayConsumer::Process_vkCmdCopyGpaSessionResultsAMD(
     {
         resource_dumper_->Process_vkCmdCopyGpaSessionResultsAMD(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, in_gpaSession);
     }
+}
+
+void VulkanReplayConsumer::Process_vkWriteSamplerDescriptorsEXT(
+    const ApiCallInfo&                          call_info,
+    args::WriteSamplerDescriptorsEXT&           args)
+{
+    VkDevice in_device = MapHandle<VulkanDeviceInfo>(args.device, &CommonObjectInfoTable::GetVkDeviceInfo);
+    const VkSamplerCreateInfo* in_pSamplers = args.pSamplers.GetPointer();
+    MapStructArrayHandles(args.pSamplers.GetMetaStructPointer(), args.pSamplers.GetLength(), GetObjectInfoTable());
+    const VkHostAddressRangeEXT* in_pDescriptors = args.pDescriptors.GetPointer();
+
+    VkResult replay_result = GetDeviceTable(in_device)->WriteSamplerDescriptorsEXT(in_device, args.samplerCount, in_pSamplers, in_pDescriptors);
+    CheckResult("vkWriteSamplerDescriptorsEXT", args.result, replay_result, call_info);
+}
+
+void VulkanReplayConsumer::Process_vkWriteResourceDescriptorsEXT(
+    const ApiCallInfo&                          call_info,
+    args::WriteResourceDescriptorsEXT&          args)
+{
+    VkDevice in_device = MapHandle<VulkanDeviceInfo>(args.device, &CommonObjectInfoTable::GetVkDeviceInfo);
+    const VkResourceDescriptorInfoEXT* in_pResources = args.pResources.GetPointer();
+    MapStructArrayHandles(args.pResources.GetMetaStructPointer(), args.pResources.GetLength(), GetObjectInfoTable());
+    const VkHostAddressRangeEXT* in_pDescriptors = args.pDescriptors.GetPointer();
+
+    VkResult replay_result = GetDeviceTable(in_device)->WriteResourceDescriptorsEXT(in_device, args.resourceCount, in_pResources, in_pDescriptors);
+    CheckResult("vkWriteResourceDescriptorsEXT", args.result, replay_result, call_info);
+}
+
+void VulkanReplayConsumer::Process_vkCmdBindSamplerHeapEXT(
+    const ApiCallInfo&                          call_info,
+    args::CmdBindSamplerHeapEXT&                args)
+{
+    VkCommandBuffer in_commandBuffer = MapHandle<VulkanCommandBufferInfo>(args.commandBuffer, &CommonObjectInfoTable::GetVkCommandBufferInfo);
+    const VkBindHeapInfoEXT* in_pBindInfo = args.pBindInfo.GetPointer();
+    MapStructHandles(args.pBindInfo.GetMetaStructPointer(), GetObjectInfoTable());
+
+    GetDeviceTable(in_commandBuffer)->CmdBindSamplerHeapEXT(in_commandBuffer, in_pBindInfo);
+
+    if (options_.dumping_resources)
+    {
+        resource_dumper_->Process_vkCmdBindSamplerHeapEXT(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, in_pBindInfo);
+    }
+}
+
+void VulkanReplayConsumer::Process_vkCmdBindResourceHeapEXT(
+    const ApiCallInfo&                          call_info,
+    args::CmdBindResourceHeapEXT&               args)
+{
+    VkCommandBuffer in_commandBuffer = MapHandle<VulkanCommandBufferInfo>(args.commandBuffer, &CommonObjectInfoTable::GetVkCommandBufferInfo);
+    const VkBindHeapInfoEXT* in_pBindInfo = args.pBindInfo.GetPointer();
+    MapStructHandles(args.pBindInfo.GetMetaStructPointer(), GetObjectInfoTable());
+
+    GetDeviceTable(in_commandBuffer)->CmdBindResourceHeapEXT(in_commandBuffer, in_pBindInfo);
+
+    if (options_.dumping_resources)
+    {
+        resource_dumper_->Process_vkCmdBindResourceHeapEXT(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, in_pBindInfo);
+    }
+}
+
+void VulkanReplayConsumer::Process_vkCmdPushDataEXT(
+    const ApiCallInfo&                          call_info,
+    args::CmdPushDataEXT&                       args)
+{
+    VkCommandBuffer in_commandBuffer = MapHandle<VulkanCommandBufferInfo>(args.commandBuffer, &CommonObjectInfoTable::GetVkCommandBufferInfo);
+    const VkPushDataInfoEXT* in_pPushDataInfo = args.pPushDataInfo.GetPointer();
+    MapStructHandles(args.pPushDataInfo.GetMetaStructPointer(), GetObjectInfoTable());
+
+    GetDeviceTable(in_commandBuffer)->CmdPushDataEXT(in_commandBuffer, in_pPushDataInfo);
+
+    if (options_.dumping_resources)
+    {
+        resource_dumper_->Process_vkCmdPushDataEXT(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, in_pPushDataInfo);
+    }
+}
+
+void VulkanReplayConsumer::Process_vkGetPhysicalDeviceDescriptorSizeEXT(
+    const ApiCallInfo&                          call_info,
+    args::GetPhysicalDeviceDescriptorSizeEXT&   args)
+{
+    VkPhysicalDevice in_physicalDevice = MapHandle<VulkanPhysicalDeviceInfo>(args.physicalDevice, &CommonObjectInfoTable::GetVkPhysicalDeviceInfo);
+
+    GetInstanceTable(in_physicalDevice)->GetPhysicalDeviceDescriptorSizeEXT(in_physicalDevice, args.descriptorType);
+}
+
+void VulkanReplayConsumer::Process_vkRegisterCustomBorderColorEXT(
+    const ApiCallInfo&                          call_info,
+    args::RegisterCustomBorderColorEXT&         args)
+{
+    auto in_device = GetObjectInfoTable().GetVkDeviceInfo(args.device);
+
+    MapStructHandles(args.pBorderColor.GetMetaStructPointer(), GetObjectInfoTable());
+    args.pIndex.IsNull() ? nullptr : args.pIndex.AllocateOutputData(1, static_cast<uint32_t>(0));
+
+    VkResult replay_result = OverrideRegisterCustomBorderColorEXT(GetDeviceTable(in_device->handle)->RegisterCustomBorderColorEXT, args.result, in_device, &args.pBorderColor, args.requestIndex, &args.pIndex);
+    CheckResult("vkRegisterCustomBorderColorEXT", args.result, replay_result, call_info);
+}
+
+void VulkanReplayConsumer::Process_vkUnregisterCustomBorderColorEXT(
+    const ApiCallInfo&                          call_info,
+    args::UnregisterCustomBorderColorEXT&       args)
+{
+    VkDevice in_device = MapHandle<VulkanDeviceInfo>(args.device, &CommonObjectInfoTable::GetVkDeviceInfo);
+
+    GetDeviceTable(in_device)->UnregisterCustomBorderColorEXT(in_device, args.index);
 }
 
 void VulkanReplayConsumer::Process_vkCmdSetSampleLocationsEXT(
@@ -10171,13 +10201,27 @@ void VulkanReplayConsumer::Process_vkGetDynamicRenderingTilePropertiesQCOM(
     CheckResult("vkGetDynamicRenderingTilePropertiesQCOM", args.result, replay_result, call_info);
 }
 
+void VulkanReplayConsumer::Process_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(
+    const ApiCallInfo&                          call_info,
+    args::GetPhysicalDeviceCooperativeVectorPropertiesEXT& args)
+{
+    VkPhysicalDevice in_physicalDevice = MapHandle<VulkanPhysicalDeviceInfo>(args.physicalDevice, &CommonObjectInfoTable::GetVkPhysicalDeviceInfo);
+    uint32_t* out_pPropertyCount = args.pPropertyCount.IsNull() ? nullptr : args.pPropertyCount.AllocateOutputData(1, GetOutputArrayCount<uint32_t, VulkanPhysicalDeviceInfo>("vkGetPhysicalDeviceCooperativeVectorPropertiesEXT", args.result, args.physicalDevice, kPhysicalDeviceArrayGetPhysicalDeviceCooperativeVectorPropertiesEXT, &args.pPropertyCount, &args.pProperties, &CommonObjectInfoTable::GetVkPhysicalDeviceInfo));
+    VkCooperativeVectorPropertiesEXT* out_pProperties = args.pProperties.IsNull() ? nullptr : args.pProperties.AllocateOutputData(*out_pPropertyCount, VkCooperativeVectorPropertiesEXT{ VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT, nullptr });
+
+    VkResult replay_result = GetInstanceTable(in_physicalDevice)->GetPhysicalDeviceCooperativeVectorPropertiesEXT(in_physicalDevice, out_pPropertyCount, out_pProperties);
+    CheckResult("vkGetPhysicalDeviceCooperativeVectorPropertiesEXT", args.result, replay_result, call_info);
+
+    if (args.pProperties.IsNull()) { SetOutputArrayCount<VulkanPhysicalDeviceInfo>(args.physicalDevice, kPhysicalDeviceArrayGetPhysicalDeviceCooperativeVectorPropertiesEXT, *out_pPropertyCount, &CommonObjectInfoTable::GetVkPhysicalDeviceInfo); }
+}
+
 void VulkanReplayConsumer::Process_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(
     const ApiCallInfo&                          call_info,
     args::GetPhysicalDeviceCooperativeVectorPropertiesNV& args)
 {
     VkPhysicalDevice in_physicalDevice = MapHandle<VulkanPhysicalDeviceInfo>(args.physicalDevice, &CommonObjectInfoTable::GetVkPhysicalDeviceInfo);
     uint32_t* out_pPropertyCount = args.pPropertyCount.IsNull() ? nullptr : args.pPropertyCount.AllocateOutputData(1, GetOutputArrayCount<uint32_t, VulkanPhysicalDeviceInfo>("vkGetPhysicalDeviceCooperativeVectorPropertiesNV", args.result, args.physicalDevice, kPhysicalDeviceArrayGetPhysicalDeviceCooperativeVectorPropertiesNV, &args.pPropertyCount, &args.pProperties, &CommonObjectInfoTable::GetVkPhysicalDeviceInfo));
-    VkCooperativeVectorPropertiesNV* out_pProperties = args.pProperties.IsNull() ? nullptr : args.pProperties.AllocateOutputData(*out_pPropertyCount, VkCooperativeVectorPropertiesNV{ VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV, nullptr });
+    VkCooperativeVectorPropertiesEXT* out_pProperties = args.pProperties.IsNull() ? nullptr : args.pProperties.AllocateOutputData(*out_pPropertyCount, VkCooperativeVectorPropertiesEXT{ VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT, nullptr });
 
     VkResult replay_result = GetInstanceTable(in_physicalDevice)->GetPhysicalDeviceCooperativeVectorPropertiesNV(in_physicalDevice, out_pPropertyCount, out_pProperties);
     CheckResult("vkGetPhysicalDeviceCooperativeVectorPropertiesNV", args.result, replay_result, call_info);
@@ -10185,16 +10229,44 @@ void VulkanReplayConsumer::Process_vkGetPhysicalDeviceCooperativeVectorPropertie
     if (args.pProperties.IsNull()) { SetOutputArrayCount<VulkanPhysicalDeviceInfo>(args.physicalDevice, kPhysicalDeviceArrayGetPhysicalDeviceCooperativeVectorPropertiesNV, *out_pPropertyCount, &CommonObjectInfoTable::GetVkPhysicalDeviceInfo); }
 }
 
+void VulkanReplayConsumer::Process_vkConvertCooperativeVectorMatrixEXT(
+    const ApiCallInfo&                          call_info,
+    args::ConvertCooperativeVectorMatrixEXT&    args)
+{
+    VkDevice in_device = MapHandle<VulkanDeviceInfo>(args.device, &CommonObjectInfoTable::GetVkDeviceInfo);
+    const VkConvertCooperativeVectorMatrixInfoEXT* in_pInfo = args.pInfo.GetPointer();
+    MapStructHandles(args.pInfo.GetMetaStructPointer(), GetObjectInfoTable());
+
+    VkResult replay_result = GetDeviceTable(in_device)->ConvertCooperativeVectorMatrixEXT(in_device, in_pInfo);
+    CheckResult("vkConvertCooperativeVectorMatrixEXT", args.result, replay_result, call_info);
+}
+
 void VulkanReplayConsumer::Process_vkConvertCooperativeVectorMatrixNV(
     const ApiCallInfo&                          call_info,
     args::ConvertCooperativeVectorMatrixNV&     args)
 {
     VkDevice in_device = MapHandle<VulkanDeviceInfo>(args.device, &CommonObjectInfoTable::GetVkDeviceInfo);
-    const VkConvertCooperativeVectorMatrixInfoNV* in_pInfo = args.pInfo.GetPointer();
+    const VkConvertCooperativeVectorMatrixInfoEXT* in_pInfo = args.pInfo.GetPointer();
     MapStructHandles(args.pInfo.GetMetaStructPointer(), GetObjectInfoTable());
 
     VkResult replay_result = GetDeviceTable(in_device)->ConvertCooperativeVectorMatrixNV(in_device, in_pInfo);
     CheckResult("vkConvertCooperativeVectorMatrixNV", args.result, replay_result, call_info);
+}
+
+void VulkanReplayConsumer::Process_vkCmdConvertCooperativeVectorMatrixEXT(
+    const ApiCallInfo&                          call_info,
+    args::CmdConvertCooperativeVectorMatrixEXT& args)
+{
+    VkCommandBuffer in_commandBuffer = MapHandle<VulkanCommandBufferInfo>(args.commandBuffer, &CommonObjectInfoTable::GetVkCommandBufferInfo);
+    const VkConvertCooperativeVectorMatrixInfoEXT* in_pInfos = args.pInfos.GetPointer();
+    MapStructArrayHandles(args.pInfos.GetMetaStructPointer(), args.pInfos.GetLength(), GetObjectInfoTable());
+
+    GetDeviceTable(in_commandBuffer)->CmdConvertCooperativeVectorMatrixEXT(in_commandBuffer, args.infoCount, in_pInfos);
+
+    if (options_.dumping_resources)
+    {
+        resource_dumper_->Process_vkCmdConvertCooperativeVectorMatrixEXT(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, args.infoCount, in_pInfos);
+    }
 }
 
 void VulkanReplayConsumer::Process_vkCmdConvertCooperativeVectorMatrixNV(
@@ -10202,7 +10274,7 @@ void VulkanReplayConsumer::Process_vkCmdConvertCooperativeVectorMatrixNV(
     args::CmdConvertCooperativeVectorMatrixNV&  args)
 {
     VkCommandBuffer in_commandBuffer = MapHandle<VulkanCommandBufferInfo>(args.commandBuffer, &CommonObjectInfoTable::GetVkCommandBufferInfo);
-    const VkConvertCooperativeVectorMatrixInfoNV* in_pInfos = args.pInfos.GetPointer();
+    const VkConvertCooperativeVectorMatrixInfoEXT* in_pInfos = args.pInfos.GetPointer();
     MapStructArrayHandles(args.pInfos.GetMetaStructPointer(), args.pInfos.GetLength(), GetObjectInfoTable());
 
     GetDeviceTable(in_commandBuffer)->CmdConvertCooperativeVectorMatrixNV(in_commandBuffer, args.infoCount, in_pInfos);
@@ -10634,6 +10706,8 @@ void VulkanReplayConsumer::Process_vkCreateIndirectExecutionSetEXT(
     args::CreateIndirectExecutionSetEXT&        args)
 {
     auto in_device = GetObjectInfoTable().GetVkDeviceInfo(args.device);
+
+    MapStructHandles(args.pCreateInfo.GetMetaStructPointer(), GetObjectInfoTable());
     if (!args.pIndirectExecutionSet.IsNull()) { args.pIndirectExecutionSet.SetHandleLength(1); }
     VulkanIndirectExecutionSetEXTInfo handle_info;
     args.pIndirectExecutionSet.SetConsumerData(0, &handle_info);
@@ -10888,16 +10962,11 @@ void VulkanReplayConsumer::Process_vkCmdBuildAccelerationStructuresKHR(
 
     MapStructArrayHandles(args.pInfos.GetMetaStructPointer(), args.pInfos.GetLength(), GetObjectInfoTable());
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdBuildAccelerationStructuresKHR(call_info, GetInjectedDeviceCalls(in_commandBuffer->handle), in_commandBuffer->handle, args.infoCount, &args.pInfos, &args.ppBuildRangeInfos, true);
-    }
-
     OverrideCmdBuildAccelerationStructuresKHR(GetDeviceTable(in_commandBuffer->handle)->CmdBuildAccelerationStructuresKHR, in_commandBuffer, args.infoCount, &args.pInfos, &args.ppBuildRangeInfos);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdBuildAccelerationStructuresKHR(call_info, GetInjectedDeviceCalls(in_commandBuffer->handle), in_commandBuffer->handle, args.infoCount, &args.pInfos, &args.ppBuildRangeInfos, false);
+        resource_dumper_->Process_vkCmdBuildAccelerationStructuresKHR(call_info, GetInjectedDeviceCalls(in_commandBuffer->handle), in_commandBuffer->handle, args.infoCount, &args.pInfos, &args.ppBuildRangeInfos);
     }
 }
 
@@ -10966,16 +11035,11 @@ void VulkanReplayConsumer::Process_vkCmdCopyAccelerationStructureKHR(
 
     MapStructHandles(args.pInfo.GetMetaStructPointer(), GetObjectInfoTable());
 
-    if (options_.dumping_resources && options_.dump_resources_before)
-    {
-        resource_dumper_->Process_vkCmdCopyAccelerationStructureKHR(call_info, GetInjectedDeviceCalls(in_commandBuffer->handle), in_commandBuffer->handle, &args.pInfo, true);
-    }
-
     OverrideCmdCopyAccelerationStructureKHR(GetDeviceTable(in_commandBuffer->handle)->CmdCopyAccelerationStructureKHR, in_commandBuffer, &args.pInfo);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdCopyAccelerationStructureKHR(call_info, GetInjectedDeviceCalls(in_commandBuffer->handle), in_commandBuffer->handle, &args.pInfo, false);
+        resource_dumper_->Process_vkCmdCopyAccelerationStructureKHR(call_info, GetInjectedDeviceCalls(in_commandBuffer->handle), in_commandBuffer->handle, &args.pInfo);
     }
 }
 
@@ -13859,6 +13923,16 @@ void InitializeOutputStructPNextImpl(const VkBaseInStructure* in_pnext, VkBaseOu
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkSharedPresentSurfaceCapabilities2KHR>());
                 break;
             }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_FEATURES_KHR:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceMaintenance12FeaturesKHR>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_PROPERTIES_KHR:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceMaintenance12PropertiesKHR>());
+                break;
+            }
             case VK_STRUCTURE_TYPE_DEBUG_REPORT_CALLBACK_CREATE_INFO_EXT:
             {
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkDebugReportCallbackCreateInfoEXT>());
@@ -14192,6 +14266,91 @@ void InitializeOutputStructPNextImpl(const VkBaseInStructure* in_pnext, VkBaseOu
             case VK_STRUCTURE_TYPE_GPA_SESSION_CREATE_INFO_AMD:
             {
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkGpaSessionCreateInfoAMD>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_TEXEL_BUFFER_DESCRIPTOR_INFO_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkTexelBufferDescriptorInfoEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_IMAGE_DESCRIPTOR_INFO_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkImageDescriptorInfoEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_TENSOR_VIEW_CREATE_INFO_ARM:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkTensorViewCreateInfoARM>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_RESOURCE_DESCRIPTOR_INFO_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkResourceDescriptorInfoEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_BIND_HEAP_INFO_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkBindHeapInfoEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_PUSH_DATA_INFO_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPushDataInfoEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_DESCRIPTOR_SET_AND_BINDING_MAPPING_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkDescriptorSetAndBindingMappingEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_SHADER_DESCRIPTOR_SET_AND_BINDING_MAPPING_INFO_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkShaderDescriptorSetAndBindingMappingInfoEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_OPAQUE_CAPTURE_DATA_CREATE_INFO_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkOpaqueCaptureDataCreateInfoEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_FEATURES_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceDescriptorHeapFeaturesEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_PROPERTIES_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceDescriptorHeapPropertiesEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_DESCRIPTOR_HEAP_INFO_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkCommandBufferInheritanceDescriptorHeapInfoEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_SAMPLER_CUSTOM_BORDER_COLOR_INDEX_CREATE_INFO_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkSamplerCustomBorderColorIndexCreateInfoEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_SAMPLER_CUSTOM_BORDER_COLOR_CREATE_INFO_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkSamplerCustomBorderColorCreateInfoEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_PUSH_DATA_TOKEN_NV:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkIndirectCommandsLayoutPushDataTokenNV>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_SUBSAMPLED_IMAGE_FORMAT_PROPERTIES_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkSubsampledImageFormatPropertiesEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_TENSOR_PROPERTIES_ARM:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceDescriptorHeapTensorPropertiesARM>());
                 break;
             }
             case VK_STRUCTURE_TYPE_ATTACHMENT_SAMPLE_COUNT_INFO_AMD:
@@ -14867,11 +15026,6 @@ void InitializeOutputStructPNextImpl(const VkBaseInStructure* in_pnext, VkBaseOu
             case VK_STRUCTURE_TYPE_DEVICE_DEVICE_MEMORY_REPORT_CREATE_INFO_EXT:
             {
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkDeviceDeviceMemoryReportCreateInfoEXT>());
-                break;
-            }
-            case VK_STRUCTURE_TYPE_SAMPLER_CUSTOM_BORDER_COLOR_CREATE_INFO_EXT:
-            {
-                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkSamplerCustomBorderColorCreateInfoEXT>());
                 break;
             }
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUSTOM_BORDER_COLOR_PROPERTIES_EXT:
@@ -15689,11 +15843,6 @@ void InitializeOutputStructPNextImpl(const VkBaseInStructure* in_pnext, VkBaseOu
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkTensorCreateInfoARM>());
                 break;
             }
-            case VK_STRUCTURE_TYPE_TENSOR_VIEW_CREATE_INFO_ARM:
-            {
-                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkTensorViewCreateInfoARM>());
-                break;
-            }
             case VK_STRUCTURE_TYPE_TENSOR_MEMORY_REQUIREMENTS_INFO_ARM:
             {
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkTensorMemoryRequirementsInfoARM>());
@@ -15939,9 +16088,9 @@ void InitializeOutputStructPNextImpl(const VkBaseInStructure* in_pnext, VkBaseOu
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV>());
                 break;
             }
-            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV:
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT:
             {
-                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceCooperativeVectorPropertiesNV>());
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceCooperativeVectorPropertiesEXT>());
                 break;
             }
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_NV:
@@ -15949,14 +16098,14 @@ void InitializeOutputStructPNextImpl(const VkBaseInStructure* in_pnext, VkBaseOu
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceCooperativeVectorFeaturesNV>());
                 break;
             }
-            case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV:
+            case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT:
             {
-                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkCooperativeVectorPropertiesNV>());
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkCooperativeVectorPropertiesEXT>());
                 break;
             }
-            case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV:
+            case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT:
             {
-                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkConvertCooperativeVectorMatrixInfoNV>());
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkConvertCooperativeVectorMatrixInfoEXT>());
                 break;
             }
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_SPARSE_ADDRESS_SPACE_FEATURES_NV:
@@ -16689,6 +16838,11 @@ void InitializeOutputStructPNextImpl(const VkBaseInStructure* in_pnext, VkBaseOu
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV>());
                 break;
             }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX>());
+                break;
+            }
             case VK_STRUCTURE_TYPE_COOPERATIVE_MATRIX_PROPERTIES_2_EXT:
             {
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkCooperativeMatrixProperties2EXT>());
@@ -16707,6 +16861,11 @@ void InitializeOutputStructPNextImpl(const VkBaseInStructure* in_pnext, VkBaseOu
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SUBGROUP_PARTITIONED_FEATURES_EXT:
             {
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_LAYOUTS_FEATURES_ARM:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM>());
                 break;
             }
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_OCP_MICROSCALING_TYPES_FEATURES_EXT:
@@ -16744,9 +16903,19 @@ void InitializeOutputStructPNextImpl(const VkBaseInStructure* in_pnext, VkBaseOu
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM>());
                 break;
             }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT>());
+                break;
+            }
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT:
             {
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ADDRESS_BINDING_UNRESTRICTED_FEATURES_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT>());
                 break;
             }
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_TILING_CONTROL_FEATURES_EXT:
@@ -16762,6 +16931,16 @@ void InitializeOutputStructPNextImpl(const VkBaseInStructure* in_pnext, VkBaseOu
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_DECODE_VECTOR_FEATURES_NV:
             {
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceCooperativeVectorFeaturesEXT>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT>());
                 break;
             }
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIVATE_DATA_BASE_HANDLE_FEATURES_NV:
@@ -16787,6 +16966,31 @@ void InitializeOutputStructPNextImpl(const VkBaseInStructure* in_pnext, VkBaseOu
             case VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE:
             {
                 output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkBufferDeviceAddressAlignmentAllocateInfoVALVE>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkYcbcrImageMipmapsImageFormatPropertiesNV>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_HDR_SMPTE_ST_209450_GOOGLE:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkHdrSmpteSt209450GOOGLE>());
+                break;
+            }
+            case VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_HDR_SMPTE_ST_209450_GOOGLE:
+            {
+                output_struct->pNext = reinterpret_cast<VkBaseOutStructure*>(DecodeAllocator::Allocate<VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE>());
                 break;
             }
             case VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_TRIANGLES_DATA_KHR:

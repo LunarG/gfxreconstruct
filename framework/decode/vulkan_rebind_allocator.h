@@ -300,6 +300,8 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
     virtual bool SupportsOpaqueDeviceAddresses() override { return false; }
     virtual bool SupportBindVideoSessionMemory() override { return true; }
 
+    virtual void SetResourceAliasingGroups(const std::vector<AliasingGroup>& groups) override;
+
     virtual VkResult CreateDataGraphPipelineSession(const VkDataGraphPipelineSessionCreateInfoARM* create_info,
                                                     const VkAllocationCallbacks*                   allocation_callbacks,
                                                     format::HandleId                               capture_id,
@@ -472,6 +474,9 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
         std::vector<VmaMemoryInfo*>       bound_memory_infos; // VideoSession and sparse could be multiple bindings.
         std::vector<VkMemoryRequirements> capture_mem_reqs{};
 
+        // Capture handle id of the resource, matching the ids a resource aliasing groups block uses.
+        format::HandleId capture_id{ format::kNullHandleId };
+
         VkObjectType  object_type{ VK_OBJECT_TYPE_UNKNOWN };
         VkFlags       usage{ 0 };
         VkImageTiling tiling{};
@@ -515,6 +520,10 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
         VkDeviceSize                                     mapped_offset{ 0 };
         AHardwareBuffer*                                 ahb{ nullptr };
         VkDeviceMemory                                   ahb_memory{ VK_NULL_HANDLE };
+        VkExternalMemoryHandleTypeFlagBits               import_fd_handle_type{}; // Non-zero if the memory is imported.
+        VmaMemoryInfo*                                   imported_mem_info{ nullptr };
+        VkBuffer                                         import_dedicated_buffer{ VK_NULL_HANDLE };
+        VkImage                                          import_dedicated_image{ VK_NULL_HANDLE };
         std::unique_ptr<uint8_t[]>                       original_content;
         std::unordered_map<uint64_t, ResourceAllocInfo*> original_objects; // Key is object handle.
 
@@ -525,6 +534,38 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
         uint64_t             debug_utils_tag_name;
         bool                 is_free{ false };
     };
+
+    // One aliasing group from a resource aliasing groups meta-data block, plus the shared allocation
+    // it is placed in. The allocation is created at the first bind of any of its members.
+    struct AliasingGroupInfo
+    {
+        format::HandleId                                          memory_id{ format::kNullHandleId };
+        uint32_t                                                  group_id{ 0 };
+        std::unordered_map<format::HandleId, AliasingGroupMember> members;
+
+        VkDeviceSize base_offset{ 0 }; // min captured bind offset over the members
+        VkDeviceSize union_size{ 0 };  // extent the shared allocation needs, in replay bytes
+        VkDeviceSize alignment{ 0 };   // max replay alignment over the members
+        uint32_t     memory_type_bits{ 0 };
+
+        VmaMemoryInfo* allocation{ nullptr };
+        bool           abandoned{ false }; // setup failed: every member takes the per-resource path
+    };
+
+    // The group a resource belongs to, or null. Keyed by the resource's capture handle id.
+    AliasingGroupInfo* FindAliasingGroup(const ResourceAllocInfo& resource_alloc_info,
+                                         const MemoryAllocInfo&   memory_alloc_info);
+
+    // The shared allocation a grouped resource binds into, creating it on the group's first bind, or
+    // null when the group or this member cannot be honoured and the per-resource path must run.
+    VmaMemoryInfo* FindAliasingGroupMemoryInfo(const ResourceAllocInfo&    resource_alloc_info,
+                                               MemoryAllocInfo&            memory_alloc_info,
+                                               VkDeviceSize                memory_offset,
+                                               VkDeviceSize                footprint,
+                                               const VkMemoryRequirements& replay_req,
+                                               bool                        requires_dedicated_allocation,
+                                               bool                        prefers_dedicated_allocation,
+                                               VmaMemoryUsage              usage);
 
     struct StagingResources
     {
@@ -662,17 +703,22 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
                                          VkDeviceSize                footprint,
                                          const VkMemoryRequirements& replay_req,
                                          bool                        requires_dedicated_allocation,
-                                         bool                        prefers_dedicated_allocation);
+                                         bool                        prefers_dedicated_allocation,
+                                         VkObjectType                object_type);
 
     // True if placing a resource at [local, local + replay_size) inside an allocation would overlap
     // a resource already bound there that it does not alias in the capture. Replay sizes differ from
     // captured ones, so a join can collide with a resource the application kept separate.
+    // Also true if an image or tensor that grows at replay would cover more of a buffer it aliases.
+    // warn: log why the share is refused.
     bool OverlapsUnaliasedResource(const MemoryAllocInfo& memory_alloc_info,
                                    const VmaMemoryInfo*   allocation,
                                    VkDeviceSize           memory_offset,
                                    VkDeviceSize           footprint,
                                    VkDeviceSize           local,
-                                   VkDeviceSize           replay_size) const;
+                                   VkDeviceSize           replay_size,
+                                   VkObjectType           object_type,
+                                   bool                   warn) const;
 
     // Drop an object's entries from bound_ranges (on destroy or after a failed bind), so later
     // binds do not test overlap against a resource that is not actually bound.
@@ -694,16 +740,32 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
                                VkBuffer                    dedicated_buffer,
                                VkImage                     dedicated_image,
                                VmaMemoryUsage              usage,
+                               const ResourceAllocInfo&    resource_alloc_info,
                                VmaMemoryInfo**             vma_mem_info);
 
-    static bool FindVmaMemoryInfo(MemoryAllocInfo&               memory_alloc_info,
-                                  VkDeviceSize                   original_offset,
-                                  const VkMemoryRequirements&    capture_mem_req,
-                                  const VkMemoryRequirements&    replay_mem_req,
-                                  bool                           requires_dedicated_allocation,
-                                  bool                           prefers_dedicated_allocation,
-                                  const VmaAllocationCreateInfo& alc_create_info,
-                                  VmaMemoryInfo**                vma_mem_info);
+    // Creates the payload of imported external memory on the replay device and imports it. The memory type is chosen
+    // from replay_req and create_info like other rebind allocations, and the import uses the same type and size as the
+    // exported payload.
+    VkResult AllocateImportedMemory(MemoryAllocInfo&               memory_alloc_info,
+                                    VkDeviceSize                   memory_offset,
+                                    const VkMemoryRequirements&    capture_req,
+                                    const VkMemoryRequirements&    replay_req,
+                                    const VmaAllocationCreateInfo& create_info,
+                                    const ResourceAllocInfo&       resource_alloc_info,
+                                    VmaMemoryInfo**                vma_mem_info);
+
+    // Finds an allocation this resource can reuse at its captured offset. Skips blocks VMA made dedicated, and blocks
+    // where the resource would overlap a bound resource it does not alias in the capture (footprint 0: not checked).
+    bool FindVmaMemoryInfo(MemoryAllocInfo&               memory_alloc_info,
+                           VkDeviceSize                   original_offset,
+                           const VkMemoryRequirements&    capture_mem_req,
+                           const VkMemoryRequirements&    replay_mem_req,
+                           bool                           requires_dedicated_allocation,
+                           bool                           prefers_dedicated_allocation,
+                           const VmaAllocationCreateInfo& alc_create_info,
+                           VkDeviceSize                   footprint,
+                           VkObjectType                   object_type,
+                           VmaMemoryInfo**                vma_mem_info) const;
 
     void RemoveVmaMemoryInfo(ResourceAllocInfo& resource_alloc_info, uint64_t object_handle);
 
@@ -748,6 +810,11 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
     // use VkDeviceMemory-handles as key to cover all allocations sharing the same block.
     std::mutex                                                      block_mutexes_guard_;
     std::unordered_map<VkDeviceMemory, std::unique_ptr<std::mutex>> block_mutexes_;
+
+    // Aliasing groups from the capture's resource aliasing groups meta-data blocks, by capture memory
+    // id then group id, plus the group each grouped resource belongs to, by capture handle id.
+    std::unordered_map<format::HandleId, std::unordered_map<uint32_t, AliasingGroupInfo>> aliasing_groups_;
+    std::unordered_map<format::HandleId, AliasingGroupInfo*>                              resource_aliasing_groups_;
 };
 
 GFXRECON_END_NAMESPACE(decode)

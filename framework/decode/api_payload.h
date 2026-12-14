@@ -179,6 +179,15 @@ struct ExeFileArgs
 
     auto GetTuple() const { return std::tie(thread_id, info); }
 };
+struct CaptureStartQueueSubmitIndexArgs
+{
+    format::MetaDataId meta_data_id; // Needed by DispatchVisitor, but not ApiDecoder
+
+    format::ThreadId thread_id;
+    uint64_t         queue_submit_index;
+
+    auto GetTuple() const { return std::tie(thread_id, queue_submit_index); }
+};
 struct FillMemoryArgs
 {
     format::MetaDataId meta_data_id; // Needed by DispatchVisitor, but not ApiDecoder
@@ -526,6 +535,19 @@ template <>
 struct DispatchHasAllocGuard<VulkanAccelerationStructuresWritePropertiesMetaArgs> : std::true_type
 {};
 
+struct ResourceAliasingGroupsArgs
+{
+    format::MetaDataId meta_data_id; // Needed by DispatchVisitor, but not ApiDecoder
+
+    const uint8_t* parameter_buffer;
+    size_t         buffer_size;
+
+    auto GetTuple() const { return std::tie(parameter_buffer, buffer_size); }
+};
+template <>
+struct DispatchHasAllocGuard<ResourceAliasingGroupsArgs> : std::true_type
+{};
+
 struct ViewRelativeLocationArgs
 {
     format::MetaDataId meta_data_id; // Needed by DispatchVisitor, but not ApiDecoder
@@ -647,6 +669,12 @@ template <>
 struct DispatchTraits<ExeFileArgs> : DispatchFlagTraits<ExeFileArgs>
 {
     static constexpr auto kDecoderMethod = &ApiDecoder::DispatchExeFileInfo;
+};
+
+template <>
+struct DispatchTraits<CaptureStartQueueSubmitIndexArgs> : DispatchFlagTraits<CaptureStartQueueSubmitIndexArgs>
+{
+    static constexpr auto kDecoderMethod = &ApiDecoder::DispatchCaptureStartQueueSubmitIndexCommand;
 };
 
 template <>
@@ -815,6 +843,12 @@ struct DispatchTraits<VulkanAccelerationStructuresWritePropertiesMetaArgs>
 };
 
 template <>
+struct DispatchTraits<ResourceAliasingGroupsArgs> : DispatchFlagTraits<ResourceAliasingGroupsArgs>
+{
+    static constexpr auto kDecoderMethod = &ApiDecoder::DispatchResourceAliasingGroupsCommand;
+};
+
+template <>
 struct DispatchTraits<ViewRelativeLocationArgs> : DispatchFlagTraits<ViewRelativeLocationArgs>
 {
     static constexpr auto kDecoderMethod = &ApiDecoder::DispatchViewRelativeLocation;
@@ -881,6 +915,7 @@ using DispatchArgs = std::variant<std::monostate,
                                   DisplayMessageArgs*,
                                   DriverArgs*,
                                   ExeFileArgs*,
+                                  CaptureStartQueueSubmitIndexArgs*,
                                   FillMemoryArgs*,
                                   FillMemoryResourceValueArgs*,
                                   ResizeWindowArgs*,
@@ -908,6 +943,7 @@ using DispatchArgs = std::variant<std::monostate,
                                   VulkanAccelerationStructuresBuildMetaArgs*,
                                   VulkanAccelerationStructuresCopyMetaArgs*,
                                   VulkanAccelerationStructuresWritePropertiesMetaArgs*,
+                                  ResourceAliasingGroupsArgs*,
                                   ViewRelativeLocationArgs*,
                                   InitializeMetaArgs*,
                                   ExtendedMetaDataArgs*,

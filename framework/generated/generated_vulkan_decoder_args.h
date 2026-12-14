@@ -5250,6 +5250,88 @@ struct CmdCopyGpaSessionResultsAMD
 };
 
 
+struct WriteSamplerDescriptorsEXT
+{
+    VkResult result;
+    format::HandleId device;
+    uint32_t samplerCount;
+    StructPointerDecoder<Decoded_VkSamplerCreateInfo> pSamplers;
+    StructPointerDecoder<Decoded_VkHostAddressRangeEXT> pDescriptors;
+
+    auto GetTuple() const { return std::tie(result, device, samplerCount, pSamplers, pDescriptors); }
+};
+
+
+struct WriteResourceDescriptorsEXT
+{
+    VkResult result;
+    format::HandleId device;
+    uint32_t resourceCount;
+    StructPointerDecoder<Decoded_VkResourceDescriptorInfoEXT> pResources;
+    StructPointerDecoder<Decoded_VkHostAddressRangeEXT> pDescriptors;
+
+    auto GetTuple() const { return std::tie(result, device, resourceCount, pResources, pDescriptors); }
+};
+
+
+struct CmdBindSamplerHeapEXT
+{
+    format::HandleId commandBuffer;
+    StructPointerDecoder<Decoded_VkBindHeapInfoEXT> pBindInfo;
+
+    auto GetTuple() const { return std::tie(commandBuffer, pBindInfo); }
+};
+
+
+struct CmdBindResourceHeapEXT
+{
+    format::HandleId commandBuffer;
+    StructPointerDecoder<Decoded_VkBindHeapInfoEXT> pBindInfo;
+
+    auto GetTuple() const { return std::tie(commandBuffer, pBindInfo); }
+};
+
+
+struct CmdPushDataEXT
+{
+    format::HandleId commandBuffer;
+    StructPointerDecoder<Decoded_VkPushDataInfoEXT> pPushDataInfo;
+
+    auto GetTuple() const { return std::tie(commandBuffer, pPushDataInfo); }
+};
+
+
+struct GetPhysicalDeviceDescriptorSizeEXT
+{
+    VkDeviceSize result;
+    format::HandleId physicalDevice;
+    VkDescriptorType descriptorType;
+
+    auto GetTuple() const { return std::tie(result, physicalDevice, descriptorType); }
+};
+
+
+struct RegisterCustomBorderColorEXT
+{
+    VkResult result;
+    format::HandleId device;
+    StructPointerDecoder<Decoded_VkSamplerCustomBorderColorCreateInfoEXT> pBorderColor;
+    VkBool32 requestIndex;
+    PointerDecoder<uint32_t> pIndex;
+
+    auto GetTuple() const { return std::tie(result, device, pBorderColor, requestIndex, pIndex); }
+};
+
+
+struct UnregisterCustomBorderColorEXT
+{
+    format::HandleId device;
+    uint32_t index;
+
+    auto GetTuple() const { return std::tie(device, index); }
+};
+
+
 struct CmdSetSampleLocationsEXT
 {
     format::HandleId commandBuffer;
@@ -7430,14 +7512,35 @@ struct GetDynamicRenderingTilePropertiesQCOM
 };
 
 
+struct GetPhysicalDeviceCooperativeVectorPropertiesEXT
+{
+    VkResult result;
+    format::HandleId physicalDevice;
+    PointerDecoder<uint32_t> pPropertyCount;
+    StructPointerDecoder<Decoded_VkCooperativeVectorPropertiesEXT> pProperties;
+
+    auto GetTuple() const { return std::tie(result, physicalDevice, pPropertyCount, pProperties); }
+};
+
+
 struct GetPhysicalDeviceCooperativeVectorPropertiesNV
 {
     VkResult result;
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pPropertyCount;
-    StructPointerDecoder<Decoded_VkCooperativeVectorPropertiesNV> pProperties;
+    StructPointerDecoder<Decoded_VkCooperativeVectorPropertiesEXT> pProperties;
 
     auto GetTuple() const { return std::tie(result, physicalDevice, pPropertyCount, pProperties); }
+};
+
+
+struct ConvertCooperativeVectorMatrixEXT
+{
+    VkResult result;
+    format::HandleId device;
+    StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoEXT> pInfo;
+
+    auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
 
 
@@ -7445,9 +7548,19 @@ struct ConvertCooperativeVectorMatrixNV
 {
     VkResult result;
     format::HandleId device;
-    StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoNV> pInfo;
+    StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoEXT> pInfo;
 
     auto GetTuple() const { return std::tie(result, device, pInfo); }
+};
+
+
+struct CmdConvertCooperativeVectorMatrixEXT
+{
+    format::HandleId commandBuffer;
+    uint32_t infoCount;
+    StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoEXT> pInfos;
+
+    auto GetTuple() const { return std::tie(commandBuffer, infoCount, pInfos); }
 };
 
 
@@ -7455,7 +7568,7 @@ struct CmdConvertCooperativeVectorMatrixNV
 {
     format::HandleId commandBuffer;
     uint32_t infoCount;
-    StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoNV> pInfos;
+    StructPointerDecoder<Decoded_VkConvertCooperativeVectorMatrixInfoEXT> pInfos;
 
     auto GetTuple() const { return std::tie(commandBuffer, infoCount, pInfos); }
 };

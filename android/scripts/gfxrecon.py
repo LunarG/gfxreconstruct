@@ -91,17 +91,20 @@ def CreateInstallApkParser():
 
 def CreateReplayParser():
     parser = argparse.ArgumentParser(prog=os.path.basename(sys.argv[0]) + ' replay', description='Launch the replay tool.')
+    parser.add_argument('--remote-connect', metavar='ADDRESS', help='Connect out to a remote controller at the specified socket address (e.g. unix:@gfxrecon) for settings and output streaming (forwarded to replay tool)')
+    parser.add_argument('--remote-listen', metavar='ADDRESS', help='Listen for a remote controller to connect at the specified socket address (e.g. unix:@gfxrecon) for settings and output streaming (forwarded to replay tool)')
     parser.add_argument('-p', '--push-file', metavar='LOCAL_FILE', help='Local file to push to the location on device specified by <file>')
     parser.add_argument('--version', action='store_true', default=False, help='Print version information and exit (forwarded to replay tool)')
     parser.add_argument('--log-level', metavar='LEVEL', help='Specify lowest level message to log. Options are: fatal, error, warning, info, and debug. Default is info. (forwarded to replay tool)')
     parser.add_argument('--log-timestamps', action='store_true', help='Output a timestamp in front of each log message. (forwarded to replay tool)')
+    parser.add_argument('--log-flush', action='store_true', help='Flush each log message to console/file output. Default is disabled. (forwarded to replay tool)')
     parser.add_argument('--log-file', metavar='DEVICE_FILE', help='Write log messages to a file at the specified path instead of logcat (forwarded to replay tool)')
     parser.add_argument('--debug-messenger-level', metavar='LEVEL', help='Specify lowest debug messenger severity level. Options are: error, warning, info, and debug. Default is warning. (forwarded to replay tool)')
     parser.add_argument('--pause-frame', metavar='N', help='Pause after replaying frame number N (forwarded to replay tool)')
     parser.add_argument('--paused', action='store_true', default=False, help='Pause after replaying the first frame (same as "--pause-frame 1"; forwarded to replay tool)')
 
-    parser.add_argument('--loop-frame', default=0, help='Replay the given frame repeatedly')
-    parser.add_argument('--loop-count', default=0, help='Replay the repeated frame N times')
+    parser.add_argument('--loop-frame', metavar='N', default=0, help='Enable frame repeat (experimental). N specifies the frame number to repeat, where 1 is the first frame. (forwarded to replay tool)')
+    parser.add_argument('--loop-count', metavar='N', default=0, help='Specify the total number of times to play the loop frame. N must be greater than 1. Default is to repeat the frame until replay is interrupted. (forwarded to replay tool)')
 
     parser.add_argument('--cpu-mask', metavar='binary_mask', help='Set of CPU cores used by the replayer. `binary-mask` is a succession of "0" and "1" that specifies used/unused cores read from left to right. For example "10010" activates the first and fourth cores and deactivate all other cores. If the option is not set, all cores can be used. If the option is set only for some cores, the other cores are not used. (forwarded to replay tool)')
     parser.add_argument('--screenshot-all', action='store_true', default=False, help='Generate screenshots for all frames.  When this option is specified, --screenshots is ignored (forwarded to replay tool)')
@@ -112,7 +115,7 @@ def CreateReplayParser():
     parser.add_argument('--screenshot-prefix', metavar='PREFIX', help='Prefix to apply to the screenshot file name.  Default is "screenshot" (forwarded to replay tool)')
     parser.add_argument('--screenshot-size', metavar='SIZE', help='Screenshot dimensions. Ignored if --screenshot-scale is specified.  Expected format is <width>x<height>.')
     parser.add_argument('--screenshot-scale', metavar='SCALE', help='Scale screenshot dimensions. Overrides --screenshot-size, if specified. Expects a number which can be decimal')
-    parser.add_argument('--screenshot-results', action='store_true', default=False, help='Write a JSON file next to the screenshots, named after the screenshot prefix, that records for each requested frame which files were written and why any image was skipped (forwarded to replay tool)')
+    parser.add_argument('--screenshot-results', action='store_true', default=False, help='Write a JSON file next to the screenshots of each requested frame, named like the frame\'s screenshots, that records which files were written and why any image was skipped, plus a summary over all frames named after the screenshot prefix (forwarded to replay tool)')
     parser.add_argument('--capture', action='store_true', default=False, help='Capture the replaying GFXR file. Capture option behavior and usage is the same as when capturing with the GFXR layer. The capture functionality is included in the `gfxrecon-replay` executable--no GFXR capture layer is added to the Vulkan layer chain.')
     parser.add_argument('--sfa', '--skip-failed-allocations', action='store_true', default=False, help='Skip vkAllocateMemory, vkAllocateCommandBuffers, and vkAllocateDescriptorSets calls that failed during capture (forwarded to replay tool)')
     parser.add_argument('--opcd', '--omit-pipeline-cache-data', action='store_true', default=False, help='Omit pipeline cache data from calls to vkCreatePipelineCache and skip calls to vkGetPipelineCacheData (forwarded to replay tool)')
@@ -133,7 +136,7 @@ def CreateReplayParser():
     parser.add_argument('--wait-before-present', action='store_true', default=False, help='Force wait on completion of queue operations for all queues before calling Present. This is needed for accurate acquisition of instrumentation data on some platforms.')
     parser.add_argument('-m', '--memory-translation', metavar='MODE', choices=['none', 'remap', 'realign', 'rebind'], help='Enable memory translation for replay on GPUs with memory types that are not compatible with the capture GPU\'s memory types.  Available modes are: none, remap, realign, rebind (forwarded to replay tool)')
     parser.add_argument('--swapchain', metavar='MODE', choices=['virtual', 'captured', 'offscreen'], help='Choose a swapchain mode to replay. Available modes are: virtual, captured, offscreen (forwarded to replay tool)')
-    parser.add_argument('--present-mode', metavar='MODE', choices=['capture', 'immediate', 'mailbox', 'fifo', 'fifo_relaxed'], help='Set swapchain\'s VkPresentModeKHR. Available modes are: auto, immediate, mailbox, fifo, fifo_relaxed (forwarded to replay tool)')
+    parser.add_argument('--present-mode', metavar='MODE', choices=['capture', 'immediate', 'mailbox', 'fifo', 'fifo_relaxed'], help='Set swapchain\'s VkPresentModeKHR. Available modes are: capture, immediate, mailbox, fifo, fifo_relaxed (forwarded to replay tool)')
     parser.add_argument('--vssb', '--virtual-swapchain-skip-blit', action='store_true', default=False, help='Skip blit to real swapchain to gain performance during replay.')
     parser.add_argument('--use-captured-swapchain-indices', action='store_true', default=False, help='Same as "--swapchain captured". Ignored if the "--swapchain" option is used.')
     parser.add_argument('file', nargs='?', help='File on device to play (forwarded to replay tool)')
@@ -141,7 +144,7 @@ def CreateReplayParser():
     parser.add_argument('--dump-resources-dir', metavar='DIR', help='Directory to write dump resources output files.')
     parser.add_argument('--pbi-all', action='store_true', default=False, help='Print all block information.')
     parser.add_argument('--pbis', metavar='RANGES', default=False, help='Print block information between block index1 and block index2')
-    parser.add_argument('--pcj', '--pipeline-creation-jobs', metavar='PCJ', default=1, help='Specify the number of pipeline-creation-jobs or background-threads.')
+    parser.add_argument('--pcj', '--pipeline-creation-jobs', metavar='PCJ', default=0, help='Specify the number of pipeline-creation-jobs or background-threads.')
     parser.add_argument('--save-pipeline-cache', metavar='DEVICE_FILE', help='If set, produces pipeline caches at replay time instead of using the one saved at capture time and save those caches in DEVICE_FILE. (forwarded to replay tool)')
     parser.add_argument('--load-pipeline-cache', metavar='DEVICE_FILE', help='If set, loads data created by the `--save-pipeline-cache` option in DEVICE_FILE and uses it to create the pipelines instead of the pipeline caches saved at capture time. (forwarded to replay tool)')
     parser.add_argument('--add-new-pipeline-caches', action='store_true', default=False, help='If set, allows gfxreconstruct to create new vkPipelineCache objects when it encounters a pipeline created without cache. This option can be used in coordination with `--save-pipeline-cache` and `--load-pipeline-cache`. (forwarded to replay tool)')
@@ -167,12 +170,23 @@ def MakeExtrasString(args):
     if args.version:
         arg_list.append('--version')
 
+    if args.remote_connect:
+        arg_list.append('--remote-connect')
+        arg_list.append('{}'.format(args.remote_connect))
+
+    if args.remote_listen:
+        arg_list.append('--remote-listen')
+        arg_list.append('{}'.format(args.remote_listen))
+
     if args.log_level:
         arg_list.append('--log-level')
         arg_list.append('{}'.format(args.log_level))
 
     if args.log_timestamps:
         arg_list.append('--log-timestamps')
+
+    if args.log_flush:
+        arg_list.append('--log-flush')
 
     if args.log_file:
         arg_list.append('--log-file')
@@ -365,7 +379,7 @@ def MakeExtrasString(args):
     if args.frame_warm_up_load:
         arg_list.append('--frame-warm-up-load')
         arg_list.append('{}'.format(args.frame_warm_up_load))
-    
+
     if args.serialize_queue_submissions:
         arg_list.append('--serialize-queue-submissions')
 
@@ -389,7 +403,7 @@ def MakeExtrasString(args):
 
     if args.file:
         arg_list.append(args.file)
-    elif not args.version:
+    elif not args.version and not args.remote_connect and not args.remote_listen:
         print('gfxrecon.py release: error: the following arguments are required: file')
         return None
 

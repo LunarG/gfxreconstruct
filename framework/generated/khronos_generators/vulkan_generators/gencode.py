@@ -60,6 +60,7 @@ from vulkan_pnext_struct_decode_generator import DecodePNextStructGenerator, Dec
 
 # Consumers
 from vulkan_consumer_header_generator import VulkanConsumerHeaderGenerator, VulkanConsumerHeaderGeneratorOptions
+from vulkan_consumer_stage_header_generator import VulkanConsumerStageHeaderGenerator
 from vulkan_replay_frame_loop_consumer_base_header_generator import VulkanFrameLoopConsumerBaseHeaderGenerator, VulkanFrameLoopConsumerBaseHeaderGeneratorOptions
 from vulkan_cpp_consumer_body_generator import VulkanCppConsumerBodyGenerator,VulkanCppConsumerBodyGeneratorOptions
 from vulkan_cpp_consumer_header_generator import VulkanCppConsumerHeaderGenerator, VulkanCppConsumerHeaderGeneratorOptions
@@ -174,16 +175,23 @@ def getExtraVulkanHeaders(extraHeadersDir):
 
 
 def extend_xml(dest_tree, src_xml, debug=False):
-    '''Extend the parsed vk.xml registry tree with content from another xml file'''
+    '''Extend the parsed vk.xml registry tree with content from another xml file.'''
     def merge(dest, src):
         '''Perform a recursive merge of src into dest'''
         leaf_tags = ('command', 'enums', 'extension', 'feature', 'format',
                      'platform', 'spirvcapability', 'spirvextension', 'tag', 'type')
         for src_child in src:
             dest_child = dest.find(src_child.tag)
-            if (src_child.tag in leaf_tags) or (dest_child is not None):
+            if (src_child.tag in leaf_tags) or (dest_child is None):
                 # stop descent and copy if the heirarchy diverges or we reach a leaf tag
-                dest.append(src_child)
+                name = src_child.get('name')
+                # replace existing element with the same name, if it exists
+                existing = dest.find(f"{src_child.tag}[@name='{name}']") if name is not None else None
+                if existing is not None:
+                    dest.insert(list(dest).index(existing), src_child)
+                    dest.remove(existing)
+                else:
+                    dest.append(src_child)
             else:
                 merge(dest_child, src_child)
     merge(dest_tree.getroot(), etree.parse(src_xml).getroot())
@@ -356,6 +364,24 @@ def make_gen_opts(args):
             base_class_header='vulkan_consumer_base.h',
             is_override=False,
             filename='generated_vulkan_consumer.h',
+            directory=directory,
+            blacklists=blacklists,
+            platform_types=platform_types,
+            prefix_text=prefix_strings + vk_prefix_strings,
+            protect_file=True,
+            protect_feature=False,
+            generate_process_overloads=True,
+            extra_headers=extra_headers
+        )
+    ]
+
+    gen_opts['generated_vulkan_consumer_stage.h'] = [
+        VulkanConsumerStageHeaderGenerator,
+        VulkanConsumerHeaderGeneratorOptions(
+            class_name='VulkanConsumerStage',
+            base_class_header='vulkan_consumer_stage_base.h',
+            is_override=True,
+            filename='generated_vulkan_consumer_stage.h',
             directory=directory,
             blacklists=blacklists,
             platform_types=platform_types,
@@ -578,7 +604,7 @@ def make_gen_opts(args):
             is_override=True,
             constructor_args="""const VulkanReplayOptions& options,
                               CommonObjectInfoTable* object_info_table,
-                              const VulkanPerDeviceAddressTrackers& address_trackers,
+                              const VulkanPerDeviceContexts& device_contexts,
                               const graphics::InstanceDispatchTablesMap& instance_tables,
                               const graphics::DeviceDispatchTablesMap& device_tables""",
             filename='generated_vulkan_replay_dump_resources.h',

@@ -1,6 +1,7 @@
 /*
 ** Copyright (c) 2018-2020 Valve Corporation
 ** Copyright (c) 2018-2020 LunarG, Inc.
+** Copyright (c) 2026 Arm Limited
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -26,6 +27,10 @@
 #include "decode/descriptor_update_template_decoder.h"
 #include "decode/pointer_decoder.h"
 #include "decode/value_decoder.h"
+#include "decode/vulkan_resource_aliasing_groups.h"
+#include "util/platform.h"
+
+#include <algorithm>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
@@ -96,6 +101,17 @@ void VulkanDecoderBase::DispatchExeFileInfo(format::ThreadId thread_id, const fo
     for (auto consumer : consumers_)
     {
         consumer->Process_ExeFileInfo(info.info_record);
+    }
+}
+
+void VulkanDecoderBase::DispatchCaptureStartQueueSubmitIndexCommand(format::ThreadId thread_id,
+                                                                    uint64_t         queue_submit_index)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(thread_id);
+
+    for (auto consumer : consumers_)
+    {
+        consumer->ProcessCaptureStartQueueSubmitIndexCommand(queue_submit_index);
     }
 }
 
@@ -375,13 +391,11 @@ size_t VulkanDecoderBase::Decode_vkUpdateDescriptorSetWithTemplate(const ApiCall
     return bytes_read;
 }
 
-size_t VulkanDecoderBase::Decode_vkCmdPushDescriptorSetWithTemplateKHR(const ApiCallInfo& call_info,
-                                                                       const uint8_t*     parameter_buffer,
-                                                                       size_t             buffer_size)
+size_t VulkanDecoderBase::DecodeArgs_vkCmdPushDescriptorSetWithTemplate(const uint8_t* parameter_buffer,
+                                                                        size_t         buffer_size,
+                                                                        args::CmdPushDescriptorSetWithTemplate& args)
 {
     size_t bytes_read = 0;
-
-    args::CmdPushDescriptorSetWithTemplateKHR args;
 
     bytes_read += ValueDecoder::DecodeHandleIdValue(
         (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
@@ -393,9 +407,65 @@ size_t VulkanDecoderBase::Decode_vkCmdPushDescriptorSetWithTemplateKHR(const Api
         ValueDecoder::DecodeUInt32Value((parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.set);
     bytes_read += args.pData.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
 
+    return bytes_read;
+}
+
+size_t VulkanDecoderBase::Decode_vkCmdPushDescriptorSetWithTemplate(const ApiCallInfo& call_info,
+                                                                    const uint8_t*     parameter_buffer,
+                                                                    size_t             buffer_size)
+{
+    args::CmdPushDescriptorSetWithTemplate args;
+    const size_t bytes_read = DecodeArgs_vkCmdPushDescriptorSetWithTemplate(parameter_buffer, buffer_size, args);
+
+    for (auto consumer : consumers_)
+    {
+        consumer->Process_vkCmdPushDescriptorSetWithTemplate(call_info, args);
+    }
+
+    return bytes_read;
+}
+
+size_t VulkanDecoderBase::Decode_vkCmdPushDescriptorSetWithTemplateKHR(const ApiCallInfo& call_info,
+                                                                       const uint8_t*     parameter_buffer,
+                                                                       size_t             buffer_size)
+{
+    args::CmdPushDescriptorSetWithTemplateKHR args;
+    const size_t bytes_read = DecodeArgs_vkCmdPushDescriptorSetWithTemplate(parameter_buffer, buffer_size, args);
+
     for (auto consumer : consumers_)
     {
         consumer->Process_vkCmdPushDescriptorSetWithTemplateKHR(call_info, args);
+    }
+
+    return bytes_read;
+}
+
+size_t VulkanDecoderBase::DecodeArgs_vkCmdPushDescriptorSetWithTemplate2(const uint8_t* parameter_buffer,
+                                                                         size_t         buffer_size,
+                                                                         args::CmdPushDescriptorSetWithTemplate2& args)
+{
+    size_t bytes_read = 0;
+
+    bytes_read += ValueDecoder::DecodeHandleIdValue(
+        (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
+    bytes_read +=
+        args.pPushDescriptorSetWithTemplateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer()->pData.Decode(
+        (parameter_buffer + bytes_read), (buffer_size - bytes_read));
+
+    return bytes_read;
+}
+
+size_t VulkanDecoderBase::Decode_vkCmdPushDescriptorSetWithTemplate2(const ApiCallInfo& call_info,
+                                                                     const uint8_t*     parameter_buffer,
+                                                                     size_t             buffer_size)
+{
+    args::CmdPushDescriptorSetWithTemplate2 args;
+    const size_t bytes_read = DecodeArgs_vkCmdPushDescriptorSetWithTemplate2(parameter_buffer, buffer_size, args);
+
+    for (auto consumer : consumers_)
+    {
+        consumer->Process_vkCmdPushDescriptorSetWithTemplate2(call_info, args);
     }
 
     return bytes_read;
@@ -405,16 +475,8 @@ size_t VulkanDecoderBase::Decode_vkCmdPushDescriptorSetWithTemplate2KHR(const Ap
                                                                         const uint8_t*     parameter_buffer,
                                                                         size_t             buffer_size)
 {
-    size_t bytes_read = 0;
-
     args::CmdPushDescriptorSetWithTemplate2KHR args;
-
-    bytes_read += ValueDecoder::DecodeHandleIdValue(
-        (parameter_buffer + bytes_read), (buffer_size - bytes_read), &args.commandBuffer);
-    bytes_read +=
-        args.pPushDescriptorSetWithTemplateInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
-    bytes_read += args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer()->pData.Decode(
-        (parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    const size_t bytes_read = DecodeArgs_vkCmdPushDescriptorSetWithTemplate2(parameter_buffer, buffer_size, args);
 
     for (auto consumer : consumers_)
     {
@@ -528,6 +590,9 @@ void VulkanDecoderBase::DecodeFunctionCall(format::ApiCallId  call_id,
         case format::ApiCallId::ApiCall_vkUpdateDescriptorSetWithTemplate:
             Decode_vkUpdateDescriptorSetWithTemplate(call_info, parameter_buffer, buffer_size);
             break;
+        case format::ApiCallId::ApiCall_vkCmdPushDescriptorSetWithTemplate:
+            Decode_vkCmdPushDescriptorSetWithTemplate(call_info, parameter_buffer, buffer_size);
+            break;
         case format::ApiCallId::ApiCall_vkCmdPushDescriptorSetWithTemplateKHR:
             Decode_vkCmdPushDescriptorSetWithTemplateKHR(call_info, parameter_buffer, buffer_size);
             break;
@@ -536,6 +601,9 @@ void VulkanDecoderBase::DecodeFunctionCall(format::ApiCallId  call_id,
             break;
         case format::ApiCallId::ApiCall_vkCreateRayTracingPipelinesKHR:
             Decode_vkCreateRayTracingPipelinesKHR(call_info, parameter_buffer, buffer_size);
+            break;
+        case format::ApiCallId::ApiCall_vkCmdPushDescriptorSetWithTemplate2:
+            Decode_vkCmdPushDescriptorSetWithTemplate2(call_info, parameter_buffer, buffer_size);
             break;
         case format::ApiCallId::ApiCall_vkCmdPushDescriptorSetWithTemplate2KHR:
             Decode_vkCmdPushDescriptorSetWithTemplate2KHR(call_info, parameter_buffer, buffer_size);
@@ -632,6 +700,150 @@ void VulkanDecoderBase::DispatchVulkanAccelerationStructuresWritePropertiesMetaC
     {
         consumer->ProcessVulkanWriteAccelerationStructuresPropertiesCommand(
             device_id, query_type, acceleration_structure_id);
+    }
+}
+
+void VulkanDecoderBase::DispatchResourceAliasingGroupsCommand(const uint8_t* parameter_buffer, size_t buffer_size)
+{
+    // A malformed block is dropped whole: replay then places the resources with the per-bind detection in
+    // VulkanRebindAllocator, which is what a capture without this block gets.
+    size_t offset = 0;
+
+    auto read = [&](void* destination, size_t size) {
+        if ((buffer_size - offset) < size)
+        {
+            return false;
+        }
+        util::platform::MemoryCopy(destination, size, parameter_buffer + offset, size);
+        offset += size;
+        return true;
+    };
+
+    format::ResourceAliasingGroupsCommandHeader header{};
+    if (!read(&header.thread_id, sizeof(header.thread_id)) || !read(&header.device_id, sizeof(header.device_id)) ||
+        !read(&header.layout_version, sizeof(header.layout_version)) ||
+        !read(&header.group_count, sizeof(header.group_count)))
+    {
+        GFXRECON_LOG_WARNING("Ignoring a truncated resource aliasing groups meta-data block.");
+        return;
+    }
+
+    if (header.layout_version != format::kResourceAliasingGroupsLayoutVersion)
+    {
+        GFXRECON_LOG_WARNING("Ignoring a resource aliasing groups meta-data block with layout version %u, this "
+                             "build reads version %u.",
+                             header.layout_version,
+                             format::kResourceAliasingGroupsLayoutVersion);
+        return;
+    }
+
+    // reserve from what the block can actually hold, not from a count a corrupt block controls
+    std::vector<ResourceAliasingGroup> groups;
+    groups.reserve(
+        std::min<size_t>(header.group_count, (buffer_size - offset) / sizeof(format::ResourceAliasingGroupHeader)));
+
+    for (uint32_t group_index = 0; group_index < header.group_count; ++group_index)
+    {
+        format::ResourceAliasingGroupHeader group_header{};
+        if (!read(&group_header, sizeof(group_header)))
+        {
+            GFXRECON_LOG_WARNING("Ignoring a truncated resource aliasing groups meta-data block.");
+            return;
+        }
+
+        ResourceAliasingGroup group;
+        group.memory_id = group_header.memory_id;
+        group.group_id  = group_header.group_id;
+        group.members.reserve(std::min<size_t>(group_header.member_count,
+                                               (buffer_size - offset) / sizeof(format::ResourceAliasingMemberHeader)));
+
+        for (uint32_t member_index = 0; member_index < group_header.member_count; ++member_index)
+        {
+            format::ResourceAliasingMemberHeader member_header{};
+            if (!read(&member_header, sizeof(member_header)))
+            {
+                GFXRECON_LOG_WARNING("Ignoring a truncated resource aliasing groups meta-data block.");
+                return;
+            }
+
+            ResourceAliasingMember member;
+            member.resource_id = member_header.resource_id;
+            member.bind_offset = member_header.bind_offset;
+
+            switch (static_cast<format::ResourceAliasingResourceType>(member_header.resource_type))
+            {
+                case format::ResourceAliasingResourceType::kBuffer:
+                    member.create_info.emplace<StructPointerDecoder<Decoded_VkBufferCreateInfo>>();
+                    break;
+                case format::ResourceAliasingResourceType::kImage:
+                    member.create_info.emplace<StructPointerDecoder<Decoded_VkImageCreateInfo>>();
+                    break;
+                case format::ResourceAliasingResourceType::kTensor:
+                    member.create_info.emplace<StructPointerDecoder<Decoded_VkTensorCreateInfoARM>>();
+                    break;
+                default:
+                    GFXRECON_LOG_WARNING("Ignoring a resource aliasing groups meta-data block with unknown resource "
+                                         "type %u for resource %" PRIu64 ".",
+                                         member_header.resource_type,
+                                         member_header.resource_id);
+                    return;
+            }
+
+            bool has_create_info = false;
+
+            for (uint32_t property_index = 0; property_index < member_header.property_count; ++property_index)
+            {
+                format::ResourceAliasingPropertyHeader property_header{};
+                if (!read(&property_header, sizeof(property_header)) ||
+                    ((buffer_size - offset) < property_header.property_size))
+                {
+                    GFXRECON_LOG_WARNING("Ignoring a truncated resource aliasing groups meta-data block.");
+                    return;
+                }
+
+                if (static_cast<format::ResourceAliasingPropertyId>(property_header.property_id) ==
+                    format::ResourceAliasingPropertyId::kCreateInfo)
+                {
+                    const size_t decoded_size = std::visit(
+                        [&](auto& create_info_decoder) {
+                            return create_info_decoder.Decode(parameter_buffer + offset, property_header.property_size);
+                        },
+                        member.create_info);
+
+                    if (decoded_size != property_header.property_size)
+                    {
+                        GFXRECON_LOG_WARNING("Ignoring a resource aliasing groups meta-data block whose create-info "
+                                             "for resource %" PRIu64 " decoded %" PRIuPTR " of %u bytes.",
+                                             member_header.resource_id,
+                                             decoded_size,
+                                             property_header.property_size);
+                        return;
+                    }
+                    has_create_info = true;
+                }
+                // An unknown property is skipped by its length, which is what lets a reader of this layout
+                // version read a block that carries properties added later.
+
+                offset += property_header.property_size;
+            }
+
+            if (!has_create_info)
+            {
+                GFXRECON_LOG_WARNING("Ignoring a resource aliasing groups meta-data block with no create-info for "
+                                     "resource %" PRIu64 ".",
+                                     member_header.resource_id);
+                return;
+            }
+
+            group.members.emplace_back(std::move(member));
+        }
+
+        groups.emplace_back(std::move(group));
+    }
+
+    for (auto consumer : consumers_)
+    {
+        consumer->ProcessResourceAliasingGroupsCommand(header.device_id, groups);
     }
 }
 

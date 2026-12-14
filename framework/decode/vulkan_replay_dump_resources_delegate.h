@@ -319,6 +319,10 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
     void GenerateBLASJsonInfo(nlohmann::ordered_json&            dispatch_json_entry,
                               const DumpedAccelerationStructure& dumped_as);
 
+    // The content of an acceleration structure of either type
+    void GenerateAccelerationStructureJsonInfo(nlohmann::ordered_json&            as_json_entry,
+                                               const DumpedAccelerationStructure& dumped_as);
+
     VulkanReplayDumpResourcesJson dump_json_;
     const VulkanReplayOptions&    options_;
     CommonObjectInfoTable&        object_info_table_;

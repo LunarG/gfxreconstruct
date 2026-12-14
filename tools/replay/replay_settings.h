@@ -35,7 +35,8 @@ const char kOptions[] =
     "--debug-device-lost,--create-dummy-allocations,--screenshot-all,--screenshot-results,"
     "--qamr|--quit-after-measurement-range,"
     "--fmr|--flush-measurement-range,--flush-inside-measurement-range,--pbi-all,--preload-measurement-range,"
-    "--log-timestamps,--async-processing,--dump-resources-before-draw,--dump-resources-modifiable-state-only";
+    "--log-timestamps,--log-flush,--async-processing,--dump-resources-before-draw,"
+    "--dump-resources-modifiable-state-only";
 
 const char kArguments[] =
     "--log-level,--log-file,--cpu-mask,--gpu,--pause-frame,--wsi,--screenshots,--screenshot-interval,"
@@ -44,7 +45,7 @@ const char kArguments[] =
     "--dump-resources,--dump-resources-dir,--dump-resources-image-format,--pbis,"
     "--pcj|--pipeline-creation-jobs,--quit-after-frame,"
     "--wait-before-first-submit,--frame-warm-up-spirv,--frame-warm-up-load,--wait-before-frame,--loop-frame,"
-    "--loop-count";
+    "--loop-count,--remote-connect,--remote-listen";
 
 // The three names below belong to the D3D12 Feature, but they stay in the shared lists above:
 //     --dump-resources-before-draw            The D3D12 Feature reads it.
@@ -92,6 +93,17 @@ static void PrintFeatureSynopsisLines(const std::string& synopsis)
     }
 }
 
+// Replay options whose value names an input file a remote controller can push. Keep in sync with INPUT_FILE_OPTIONS
+// in scripts/replay_controller.py.
+const char* const kRemoteInputFileArguments[] = {
+    "--dump-resources",
+    "--frame-warm-up-spirv",
+    "--load-pipeline-cache",
+};
+
+// The settings-map key carrying the capture file, which is positional and so has no spelling to normalize.
+const char kRemoteCaptureFileKey[] = "capture_file";
+
 static void PrintUsage(const char* exe_name)
 {
     std::string app_name = std::filesystem::path(exe_name).stem().string();
@@ -100,12 +112,15 @@ static void PrintUsage(const char* exe_name)
     GFXRECON_WRITE_CONSOLE("Usage:");
     GFXRECON_WRITE_CONSOLE("  %s\t[-h | --help] [--version]", app_name.c_str());
     GFXRECON_WRITE_CONSOLE("\t\t\t[--cpu-mask <binary-mask>] [--gpu <index>]");
-    GFXRECON_WRITE_CONSOLE("\t\t\t[--pause-frame <N>] [--paused] [--sync] [--screenshot-all]");
+    GFXRECON_WRITE_CONSOLE("\t\t\t[--pause-frame <N>] [--paused]");
+    GFXRECON_WRITE_CONSOLE("\t\t\t[--loop-frame <N>] [--loop-count <N>]");
+    GFXRECON_WRITE_CONSOLE("\t\t\t[--sync] [--screenshot-all]");
     GFXRECON_WRITE_CONSOLE("\t\t\t[--screenshots <N1(-N2),...>] [--screenshot-format <format>]");
     GFXRECON_WRITE_CONSOLE("\t\t\t[--screenshot-dir <dir>] [--screenshot-prefix <file-prefix>]");
     GFXRECON_WRITE_CONSOLE("\t\t\t[--screenshot-size <width>x<height>]");
     GFXRECON_WRITE_CONSOLE("\t\t\t[--screenshot-scale <scale>] [--screenshot-interval <N>]");
-    GFXRECON_WRITE_CONSOLE("\t\t\t[--screenshot-results] [--wsi <platform>]");
+    GFXRECON_WRITE_CONSOLE("\t\t\t[--screenshot-results]");
+    GFXRECON_WRITE_CONSOLE("\t\t\t[--wsi <platform>]");
     GFXRECON_WRITE_CONSOLE("\t\t\t[--remove-unsupported] [--validate]");
     GFXRECON_WRITE_CONSOLE("\t\t\t[--mfr|--measurement-frame-range <start-frame>-<end-frame>]");
     GFXRECON_WRITE_CONSOLE("\t\t\t[--measurement-file <file>] [--quit-after-measurement-range]");
@@ -123,12 +138,12 @@ static void PrintUsage(const char* exe_name)
     GFXRECON_WRITE_CONSOLE("\t\t\t[--dump-resources-image-format <format>]");
     GFXRECON_WRITE_CONSOLE("\t\t\t[--dump-resources-modifiable-state-only]");
     GFXRECON_WRITE_CONSOLE("\t\t\t[--fwo <x,y> | --force-windowed-origin <x,y>]");
-    GFXRECON_WRITE_CONSOLE("\t\t\t[--log-level <level>] [--log-file <file>] [--log-debugview]");
+    GFXRECON_WRITE_CONSOLE("\t\t\t[--log-level <level>] [--log-file <file>] [--log-debugview] [--log-flush]");
 #if defined(_DEBUG)
     GFXRECON_WRITE_CONSOLE("\t\t\t[--no-debug-popup]");
 #endif
 #else
-    GFXRECON_WRITE_CONSOLE("\t\t\t[--log-level <level>] [--log-file <file>]");
+    GFXRECON_WRITE_CONSOLE("\t\t\t[--log-level <level>] [--log-file <file>] [--log-flush]");
 #endif
 
     // Each Feature contributes the entries that belong only to that Feature, so an entry is in
@@ -145,6 +160,7 @@ static void PrintUsage(const char* exe_name)
     GFXRECON_WRITE_CONSOLE("  --log-level <level>\tSpecify lowest level message to log. Options are:");
     GFXRECON_WRITE_CONSOLE("          \t\tfatal, error, warning, info, and debug. Default is info.");
     GFXRECON_WRITE_CONSOLE("  --log-timestamps\tOutput a timestamp in front of each log message.");
+    GFXRECON_WRITE_CONSOLE("  --log-flush\t\tFlush each log message to console/file output. Default is disabled.");
     GFXRECON_WRITE_CONSOLE("  --log-file <file>\tWrite log messages to a file at the specified path.");
     GFXRECON_WRITE_CONSOLE("          \t\tDefault is: Empty string (file logging disabled).");
 #if defined(_WIN32)
@@ -157,9 +173,11 @@ static void PrintUsage(const char* exe_name)
     GFXRECON_WRITE_CONSOLE("  --paused\t\tPause after replaying the first frame (same");
     GFXRECON_WRITE_CONSOLE("          \t\tas --pause-frame 1).");
     GFXRECON_WRITE_CONSOLE("  --loop-frame <N>\tEnable frame repeat (experimental).");
-    GFXRECON_WRITE_CONSOLE("          \t\tN specifies the frame number to repeat; default is 0.");
-    GFXRECON_WRITE_CONSOLE("  --loop-count <N>\tSpecify the number of times to repeat the frame when");
-    GFXRECON_WRITE_CONSOLE("          \t\tloop frame is enabled. Default is 0: replay forever.");
+    GFXRECON_WRITE_CONSOLE("          \t\tN specifies the frame number to repeat, where 1 is");
+    GFXRECON_WRITE_CONSOLE("          \t\tthe first frame.");
+    GFXRECON_WRITE_CONSOLE("  --loop-count <N>\tSpecify the total number of times to play the loop");
+    GFXRECON_WRITE_CONSOLE("          \t\tframe. N must be greater than 1. Default is to");
+    GFXRECON_WRITE_CONSOLE("          \t\trepeat the frame until replay is interrupted.");
     GFXRECON_WRITE_CONSOLE("  --screenshot-all");
     GFXRECON_WRITE_CONSOLE("          \t\tGenerate screenshots for all frames.  When this");
     GFXRECON_WRITE_CONSOLE("          \t\toption is specified, --screenshots is ignored.");
@@ -204,9 +222,10 @@ static void PrintUsage(const char* exe_name)
     GFXRECON_WRITE_CONSOLE("          \t\tscreenshots will use the swapchain images dimensions. If ");
     GFXRECON_WRITE_CONSOLE("          \t\t--screenshot-scale is also specified then this option is ignored.");
     GFXRECON_WRITE_CONSOLE("  --screenshot-results");
-    GFXRECON_WRITE_CONSOLE("          \t\tWrite a JSON file next to the screenshots, named after the");
-    GFXRECON_WRITE_CONSOLE("          \t\tscreenshot prefix, that records for each requested frame which");
-    GFXRECON_WRITE_CONSOLE("          \t\tfiles were written and why any image was skipped. Vulkan only.");
+    GFXRECON_WRITE_CONSOLE("          \t\tWrite a JSON file next to the screenshots of each requested frame,");
+    GFXRECON_WRITE_CONSOLE("          \t\tnamed like the frame's screenshots, that records which files were");
+    GFXRECON_WRITE_CONSOLE("          \t\twritten and why any image was skipped, plus a summary over all");
+    GFXRECON_WRITE_CONSOLE("          \t\tframes named after the screenshot prefix. Vulkan only.");
     GFXRECON_WRITE_CONSOLE("  --validate\t\tEnable the Khronos Vulkan validation layer when replaying a");
     GFXRECON_WRITE_CONSOLE("            \t\tVulkan capture or the Direct3D debug layer when replaying a");
     GFXRECON_WRITE_CONSOLE("            \t\tDirect3D 12 capture.");
@@ -314,6 +333,16 @@ static void PrintUsage(const char* exe_name)
     GFXRECON_WRITE_CONSOLE("  --wait-before-frame <milliseconds>");
     GFXRECON_WRITE_CONSOLE("          \t\tWait for the specified amount of milliseconds before starting to replay");
     GFXRECON_WRITE_CONSOLE("          \t\teach frame. Default is 0 (no wait).");
+    GFXRECON_WRITE_CONSOLE("  --remote-connect <address>");
+    GFXRECON_WRITE_CONSOLE("          \t\tConnect out to a controller process for replay settings");
+    GFXRECON_WRITE_CONSOLE("          \t\tand bidirectional I/O. Address forms: tcp:host:port,");
+    GFXRECON_WRITE_CONSOLE("          \t\tunix:@name (abstract), or unix:/path. The unix: forms");
+    GFXRECON_WRITE_CONSOLE("          \t\tare not available on Windows.");
+    GFXRECON_WRITE_CONSOLE("  --remote-listen <address>");
+    GFXRECON_WRITE_CONSOLE("          \t\tListen for a controller process to connect (same address");
+    GFXRECON_WRITE_CONSOLE("          \t\tforms as --remote-connect). Waits up to 30 seconds for a");
+    GFXRECON_WRITE_CONSOLE("          \t\tconnection, then fails. Mutually exclusive with");
+    GFXRECON_WRITE_CONSOLE("          \t\t--remote-connect.");
 
     // The entries that belong to one Feature come last, in one section for each Feature.
     PrintFeatureUsage(gfxrecon::replay::GetLoadedFeatures());

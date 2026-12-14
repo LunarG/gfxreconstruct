@@ -26,6 +26,7 @@
 
 #include "util/logging.h"
 #include "VK_ANDROID_frame_boundary.h"
+#include "VK_KHR_portability_subset.h"
 
 #if ENABLE_OPENXR_SUPPORT
 #include "openxr/openxr.h"
@@ -560,7 +561,7 @@ struct VkMetalSurfaceCreateInfoEXT
     VkStructureType              sType;
     const void*                  pNext;
     VkMetalSurfaceCreateFlagsEXT flags;
-    const CAMetalLayer*          pLayer;
+    CAMetalLayer*                pLayer;
 };
 
 struct VkImportMemoryMetalHandleInfoEXT

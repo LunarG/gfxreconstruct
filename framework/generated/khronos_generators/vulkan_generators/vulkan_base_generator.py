@@ -75,6 +75,7 @@ _remove_extensions = [
     "VK_NV_cuda_kernel_launch",
     "VK_NV_cluster_acceleration_structure",
     "VK_NV_external_compute_queue",
+    "VK_NV_internal_handle",
     "VK_NV_low_latency",
     "VK_OHOS_surface",
     "VK_OHOS_external_memory",
@@ -83,7 +84,6 @@ _remove_extensions = [
     "VK_KHR_video_decode_h265",
     "VK_KHR_video_encode_h265",
     "VK_KHR_video_maintenance2",
-    "VK_EXT_descriptor_heap",
     "VK_SEC_ubm_surface",
     "VK_ARM_shader_instrumentation",
     "VK_ARM_data_graph_instruction_set_tosa",
@@ -227,6 +227,18 @@ class VulkanBaseGenerator(KhronosBaseGenerator):
     Base class for Vulkan API parameter encoding and decoding generators.
     """
 
+    # Unions written by hand as one fixed-size value. A generated switch would change the capture format.
+    FIXED_LAYOUT_UNIONS = ['VkPerformanceValueDataINTEL', 'VkPipelineExecutableStatisticValueKHR']
+
+    # Selector values the spec allows but vk.xml leaves out of a union member's selection.
+    UNION_SELECTION_ADDITIONS = {
+        # VkResourceDescriptorInfoEXT description, VUID-VkResourceDescriptorInfoEXT-type-11467
+        ('VkResourceDescriptorDataEXT', 'pAddressRange'): [
+            'VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_NV',
+            'VK_DESCRIPTOR_TYPE_PARTITIONED_ACCELERATION_STRUCTURE_NV',
+        ],
+    }
+
     BASE_OUT_STRUCTURE_TYPE_INFO_OVERRIDES = {
         ('vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM', 'pProperties'): (
             'VkQueueFamilyDataGraphOpticalFlowPropertiesARM',
@@ -299,7 +311,7 @@ class VulkanBaseGenerator(KhronosBaseGenerator):
             'VkDebugUtilsObjectTagInfoEXT': {
                 'objectHandle': 'objectType'
             },
-            'VkDescriptorGetInfoEXT': {
+            'VkDeviceMemoryReportCallbackDataEXT': {
                 'objectHandle': 'objectType'
             }
         }
@@ -393,7 +405,7 @@ class VulkanBaseGenerator(KhronosBaseGenerator):
             self.enumEnumerants[group_name] = enumerants
 
     def make_dump_resources_func_decl(
-        self, return_type, name, values, is_override, is_transfer
+        self, return_type, name, values, is_override
     ):
         """make_consumer_decl - return VulkanConsumer class member function declaration.
         Generate VulkanConsumer class member function declaration.
@@ -462,10 +474,6 @@ class VulkanBaseGenerator(KhronosBaseGenerator):
             )
             param_decls.append(param_decl)
 
-        if is_transfer:
-            param_decl = ' ' * self.INDENT_SIZE + "bool before_command"
-            param_decls.append(param_decl)
-
         if param_decls:
             return 'void {}(\n{})'.format(name, ',\n'.join(param_decls))
 
@@ -521,12 +529,7 @@ class VulkanBaseGenerator(KhronosBaseGenerator):
         Generate API Call Consumer class member function declaration.
         """
         param_decls = []
-        param_decl = self.make_aligned_param_decl(
-            'const ApiCallInfo&', 'call_info', self.INDENT_SIZE,
-            self.genOpts.align_func_param
-        )
-        param_decls.append(param_decl)
-
+        param_decls.append(self.make_call_info_param_decl())
         param_decls.extend(self.make_param_decls(return_type, name, values))
 
         if param_decls:
@@ -534,16 +537,16 @@ class VulkanBaseGenerator(KhronosBaseGenerator):
 
         return f'void {name}()'
 
+    def make_call_info_param_decl(self):
+        """Helper to create the call_info parameter declaration."""
+        return self.make_aligned_param_decl(
+            'const ApiCallInfo&', 'call_info', self.INDENT_SIZE,
+            self.genOpts.align_func_param
+        )
+
     def make_param_decls(self, return_type, name, values):
         """make_param_decls - return list of parameter declarations for an API call consumer function."""
         param_decls = []
-
-        #if return_type != 'void':
-        #    param_decl = self.make_aligned_param_decl(
-        #        return_type, 'returnValue', self.INDENT_SIZE,
-        #        self.genOpts.align_func_param
-        #    )
-        #    param_decls.append(param_decl)
 
         if len(values) > 0:
             args_struct_name = self.make_args_struct_name(name, namespace='args::')

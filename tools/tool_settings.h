@@ -51,6 +51,7 @@ const char kApplicationName[] = "GFXReconstruct Replay";
 
 const char kLogLevelArgument[]                   = "--log-level";
 const char kLogTimestampsOption[]                = "--log-timestamps";
+const char kLogFlushOption[]                     = "--log-flush";
 const char kLogFileArgument[]                    = "--log-file";
 const char kLogDebugView[]                       = "--log-debugview";
 const char kNoDebugPopup[]                       = "--no-debug-popup";
@@ -369,6 +370,7 @@ static void GetLogSettings(const gfxrecon::util::ArgumentParser& arg_parser,
     // Update settings
     log_settings.min_severity              = log_level;
     log_settings.output_timestamps         = arg_parser.IsOptionSet(kLogTimestampsOption);
+    log_settings.flush_after_write         = arg_parser.IsOptionSet(kLogFlushOption);
     log_settings.file_name                 = arg_parser.GetArgumentValue(kLogFileArgument);
     log_settings.output_to_os_debug_string = arg_parser.IsOptionSet(kLogDebugView);
     if (log_settings.file_name.size() > 0)
@@ -599,9 +601,10 @@ static bool GetLoopCount(const gfxrecon::util::ArgumentParser& arg_parser, uint3
         }
 
         uint32_t parsed_loop_count = static_cast<uint32_t>(std::stoul(value));
-        if (parsed_loop_count == 0)
+        // A single iteration does not make sense for looping.
+        if (parsed_loop_count < 2)
         {
-            GFXRECON_LOG_WARNING("Ignoring invalid loop count \"%s\", which must be greater than zero", value.c_str());
+            GFXRECON_LOG_WARNING("Ignoring invalid loop count \"%s\", which must be greater than one", value.c_str());
             return false;
         }
 

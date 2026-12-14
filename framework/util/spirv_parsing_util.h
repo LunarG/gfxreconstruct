@@ -23,10 +23,7 @@
 #ifndef GFXRECONSTRUCT_UTIL_SPIRV_PARSING_UTIL_H
 #define GFXRECONSTRUCT_UTIL_SPIRV_PARSING_UTIL_H
 
-#include <optional>
-#include <string>
-#include <unordered_map>
-#include <map>
+#include <set>
 #include <vector>
 #include <tuple>
 
@@ -56,6 +53,13 @@ class SpirVParsingUtil
         uint32_t                buffer_offset = 0;
         uint32_t                array_stride  = 0;
 
+        //! an address inside the buffer that the address at 'buffer_offset' points to, at 'chain_offset'
+        bool     chain        = false;
+        uint32_t chain_offset = 0;
+
+        //! stride of 'chain_offset' in the pointee, 0 for a single location
+        uint32_t chain_stride = 0;
+
         bool operator==(const SpirVParsingUtil::BufferReferenceInfo& other) const = default;
     };
 
@@ -66,35 +70,24 @@ class SpirVParsingUtil
     [[nodiscard]] std::vector<BufferReferenceInfo> GetBufferReferenceInfos() const;
 
   private:
-    class Instruction;
-
-    const Instruction* FindDef(uint32_t id);
-    const Instruction* FindVariableStoring(uint32_t variable_id);
-    bool GetVariableDecorations(const Instruction* variable_insn, BufferReferenceInfo& buffer_reference_info);
-
-    //! peel pointer- and array-types to reach the struct-type they lead to, 0 if there is none
-    uint32_t ResolveStructTypeId(uint32_t type_id);
-
-    //! byte-offset of a struct-member, taken from the module's OpMemberDecorate/Offset
-    std::optional<uint32_t> GetMemberOffset(uint32_t struct_type_id, uint32_t member_index) const;
-
-    // LUT for hopping around instructions from a result ID
-    std::unordered_map<uint32_t, const Instruction*> definitions_{};
-
-    // struct-type-id -> member-index -> byte-offset, from OpMemberDecorate/Offset
-    std::unordered_map<uint32_t, std::unordered_map<uint32_t, uint32_t>> member_offsets_{};
-
-    std::vector<const Instruction*>                         store_instructions_{};
-    std::vector<const Instruction*>                         decorations_instructions_{};
-    std::map<BufferReferenceInfo, std::vector<std::string>> buffer_reference_map_{};
+    std::set<BufferReferenceInfo> buffer_references_{};
 };
 
 // used to enable type as key for std::set/map
 inline bool operator<(const SpirVParsingUtil::BufferReferenceInfo& lhs,
                       const SpirVParsingUtil::BufferReferenceInfo& rhs)
 {
-    return std::make_tuple(lhs.source, lhs.set, lhs.binding, lhs.buffer_offset, lhs.array_stride) <
-           std::make_tuple(rhs.source, rhs.set, rhs.binding, rhs.buffer_offset, rhs.array_stride);
+    auto key = [](const SpirVParsingUtil::BufferReferenceInfo& info) {
+        return std::tie(info.source,
+                        info.set,
+                        info.binding,
+                        info.buffer_offset,
+                        info.array_stride,
+                        info.chain,
+                        info.chain_offset,
+                        info.chain_stride);
+    };
+    return key(lhs) < key(rhs);
 }
 
 GFXRECON_END_NAMESPACE(util)

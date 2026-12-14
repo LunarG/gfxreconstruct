@@ -42,6 +42,7 @@
     "vkCmdDrawIndexedIndirectCount": "OverrideCmdDrawIndexedIndirectCount",
     "vkCmdDrawIndexedIndirectCountKHR": "OverrideCmdDrawIndexedIndirectCountKHR",
     "vkCmdDrawIndexedIndirectCountAMD": "OverrideCmdDrawIndexedIndirectCountAMD",
+    "vkCmdDrawIndirectByteCountEXT": "OverrideCmdDrawIndirectByteCountEXT",
     "vkCmdBindVertexBuffers": "OverrideCmdBindVertexBuffers",
     "vkCmdBindIndexBuffer": "OverrideCmdBindIndexBuffer",
     "vkCmdSetVertexInputEXT": "OverrideCmdSetVertexInputEXT",
@@ -80,24 +81,5 @@
     "vkCmdBlitImage2KHR": "OverrideCmdBlitImage2KHR",
     "vkCmdBuildAccelerationStructuresKHR": "OverrideCmdBuildAccelerationStructuresKHR",
     "vkCmdCopyAccelerationStructureKHR": "OverrideCmdCopyAccelerationStructureKHR"
-  },
-  "transfer": [
-      "vkCmdCopyBuffer",
-      "vkCmdCopyBuffer2",
-      "vkCmdCopyBuffer2KHR",
-      "vkCmdCopyBufferToImage",
-      "vkCmdCopyBufferToImage2",
-      "vkCmdCopyBufferToImage2KHR",
-      "vkCmdCopyImage",
-      "vkCmdCopyImage2",
-      "vkCmdCopyImage2KHR",
-      "vkCmdCopyImageToBuffer",
-      "vkCmdCopyImageToBuffer2",
-      "vkCmdCopyImageToBuffer2KHR",
-      "vkCmdBlitImage",
-      "vkCmdBlitImage2",
-      "vkCmdBlitImage2KHR",
-      "vkCmdBuildAccelerationStructuresKHR",
-      "vkCmdCopyAccelerationStructureKHR"
-  ]
+  }
 }

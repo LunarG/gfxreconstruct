@@ -31,8 +31,10 @@
 #include "format/format.h"
 #include "util/android/activity.h"
 #include "util/android/intent.h"
+#include "util/input_file_store.h"
 #include "util/logging.h"
 #include "util/platform.h"
+#include "util/remote_channel.h"
 #include "parse_dump_resources_cli.h"
 
 #include <android/log.h>
@@ -80,21 +82,34 @@ void android_main(struct android_app* app)
 
     gfxrecon::replay::LoadFeatures(g_features);
 
-    // Each Feature adds its own command-line entries to the shared name lists, so an entry
-    // exists only when the build contains the Feature that reads it. The ArgumentParser keeps
-    // its own copy of the names, so the two lists go out of scope as soon as it is built.
-    const std::string              args       = gfxrecon::util::GetIntentExtra(app, kArgsExtentKey);
-    gfxrecon::util::ArgumentParser arg_parser = [&args]() {
-        std::string options   = kOptions;
-        std::string arguments = kArguments;
-        AppendFeatureOptions(g_features, options, arguments);
-        return gfxrecon::util::ArgumentParser(false, args.c_str(), options, arguments);
-    }();
+    // Each Feature adds its own command-line entries to the shared name lists, so an entry exists only
+    // when the build contains the Feature that reads it. The lists outlive the parser because remote
+    // settings are parsed against the same names.
+    const std::string args      = gfxrecon::util::GetIntentExtra(app, kArgsExtentKey);
+    std::string       options   = kOptions;
+    std::string       arguments = kArguments;
+    AppendFeatureOptions(g_features, options, arguments);
+
+    gfxrecon::util::ArgumentParser arg_parser(false, args.c_str(), options, arguments);
+
+    bool run     = true;
+    bool success = false;
+
+    // If --remote-connect or --remote-listen is specified, the controller supplies the replay settings. Because the
+    // user explicitly requested remote control, treat any failure to establish it as fatal rather than silently
+    // falling back to the intent arguments.
+    // An app process has no reliable $TMPDIR or /tmp, so scratch input files go under the app's private data dir.
+    gfxrecon::util::InputFileStore            input_files(app->activity->internalDataPath);
+    gfxrecon::util::RemoteChannel             remote_channel;
+    const gfxrecon::replay::RemoteSetupResult remote_setup =
+        gfxrecon::replay::SetupRemoteChannel(remote_channel, input_files, arg_parser, options, arguments);
+    if (remote_setup == gfxrecon::replay::RemoteSetupResult::kFailed)
+    {
+        run = false;
+    }
 
     app->onAppCmd     = ProcessAppCmd;
     app->onInputEvent = ProcessInputEvent;
-
-    bool run = true;
 
     if (CheckOptionPrintUsage(kApplicationName, arg_parser))
     {
@@ -115,6 +130,11 @@ void android_main(struct android_app* app)
         gfxrecon::util::Log::Settings log_settings;
         GetLogSettings(arg_parser, log_settings);
         gfxrecon::util::Log::UpdateWithSettings(log_settings);
+        if (log_settings.flush_after_write)
+        {
+            // Flush startup messages emitted before the command-line log settings were applied.
+            gfxrecon::util::platform::FileFlush(stdout);
+        }
 
         // An entry that received a value outside its accepted set gets a warning. The Feature that
         // owns the entry then uses its default value. The log settings apply before this call, so
@@ -134,7 +154,11 @@ void android_main(struct android_app* app)
                     kApplicationName, fp, VK_KHR_ANDROID_SURFACE_EXTENSION_NAME, app);
             };
 
-            gfxrecon::replay::RunReplay(g_file_processor, g_features, arg_parser, filename, make_application);
+            gfxrecon::util::RemoteChannel* const controller =
+                (remote_setup == gfxrecon::replay::RemoteSetupResult::kConnected) ? &remote_channel : nullptr;
+
+            success = gfxrecon::replay::RunReplay(
+                g_file_processor, g_features, arg_parser, filename, make_application, controller);
         }
         catch (std::runtime_error& error)
         {
@@ -152,6 +176,9 @@ void android_main(struct android_app* app)
         // Ensure user data is cleared after either a successful run or an exception.
         app->userData = nullptr;
     }
+
+    // Notify the controller that replay is complete. A no-op when no remote controller is connected.
+    gfxrecon::replay::ShutdownRemoteChannel(remote_channel, input_files, success);
 
     GFXRECON_WRITE_CONSOLE("====== Exiting android_main");
 

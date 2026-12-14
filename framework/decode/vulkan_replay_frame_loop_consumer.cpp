@@ -21,12 +21,14 @@
 */
 
 #include "decode/custom_vulkan_struct_handle_mappers.h"
+#include "decode/decoder_util.h"
 #include "decode/vulkan_temporary_objects.h"
 #include "graphics/vulkan_device_util.h"
 #include "graphics/vulkan_resources_util.h"
 #include "graphics/vulkan_struct_get_pnext.h"
 #include "graphics/vulkan_util.h"
 #include "util/alignment_utils.h"
+#include "util/callbacks.h"
 #include "Vulkan-Utility-Libraries/vk_format_utils.h"
 #include "generated/generated_vulkan_replay_consumer.h"
 #include "generated/generated_vulkan_replay_frame_loop_consumer_base.h"
@@ -48,6 +50,25 @@ GFXRECON_BEGIN_NAMESPACE(decode)
             std::exit(-1);                                                    \
         }                                                                     \
     }
+
+static VkQueue GetFixupQueue(const graphics::VulkanDeviceTable& device_table, const VulkanDeviceInfo& device_info)
+{
+    const graphics::VulkanQueueFamilyFlags& families = device_info.enabled_queue_family_flags;
+
+    uint32_t family_index = graphics::FindGraphicsOrComputeQueueFamilyIndex(families);
+    if ((family_index == VK_QUEUE_FAMILY_IGNORED) && !families.queue_family_queue_counts.empty())
+    {
+        family_index = families.queue_family_queue_counts.begin()->first;
+    }
+
+    if (family_index == VK_QUEUE_FAMILY_IGNORED)
+    {
+        GFXRECON_LOG_WARNING("Device %" PRIu64 " has no queues for frame loop fixup", device_info.capture_id);
+        return VK_NULL_HANDLE;
+    }
+
+    return GetDeviceQueue(&device_table, &device_info, family_index, 0);
+}
 
 bool VulkanReplayFrameLoopConsumer::SemaphoreTracking::IsBinary(format::HandleId semaphore) const
 {
@@ -200,14 +221,14 @@ bool VulkanReplayFrameLoopConsumer::SemaphoreTracking::IsFixable(const VulkanSem
             !semaphore_info->shadow_signaled && semaphore_info->forward_progress);
 }
 
-void VulkanReplayFrameLoopConsumer::SemaphoreTracking::FixupSemaphores(format::HandleId queue)
+void VulkanReplayFrameLoopConsumer::SemaphoreTracking::FixupSemaphores()
 {
     // Device is expected to be idle at this point.
-    FixupBinarySemaphores(queue);
-    FixupTimelineSemaphores(queue);
+    FixupBinarySemaphores();
+    FixupTimelineSemaphores();
 }
 
-void VulkanReplayFrameLoopConsumer::SemaphoreTracking::FixupBinarySemaphores(format::HandleId queue)
+void VulkanReplayFrameLoopConsumer::SemaphoreTracking::FixupBinarySemaphores()
 {
     // The semaphores collected in this vector are semaphores that end up signaled within the loop range.
     // This means that, on repetition, they are going to be signaled again.
@@ -236,7 +257,7 @@ void VulkanReplayFrameLoopConsumer::SemaphoreTracking::FixupBinarySemaphores(for
         const VulkanSemaphoreInfo* semaphore_info = object_table_.GetVkSemaphoreInfo(semaphore);
         if (IsFixable(semaphore_info))
         {
-            GFXRECON_LOG_DEBUG("Fixing up semaphore %" PRIu64 " for queue %" PRIu64, semaphore, queue);
+            GFXRECON_LOG_DEBUG("Fixing up semaphore %" PRIu64, semaphore);
             drain.push_back(semaphore_info->handle);
             drain_stages.push_back(VK_PIPELINE_STAGE_ALL_COMMANDS_BIT);
         }
@@ -253,7 +274,7 @@ void VulkanReplayFrameLoopConsumer::SemaphoreTracking::FixupBinarySemaphores(for
         const VulkanSemaphoreInfo* semaphore_info = object_table_.GetVkSemaphoreInfo(semaphore);
         if (IsFixable(semaphore_info))
         {
-            GFXRECON_LOG_DEBUG("Fixing up semaphore %" PRIu64 " for queue %" PRIu64, semaphore, queue);
+            GFXRECON_LOG_DEBUG("Fixing up semaphore %" PRIu64, semaphore);
             replenish.push_back(semaphore_info->handle);
         }
     }
@@ -267,13 +288,20 @@ void VulkanReplayFrameLoopConsumer::SemaphoreTracking::FixupBinarySemaphores(for
         submit_info.signalSemaphoreCount = static_cast<uint32_t>(replenish.size());
         submit_info.pSignalSemaphores    = replenish.data();
 
-        VkQueue queue_handle = object_table_.GetVkQueueInfo(queue)->handle;
-        CHECK_VK_RESULT(device_table_.QueueSubmit(queue_handle, 1, &submit_info, VK_NULL_HANDLE), "vkQueueSubmit");
-        CHECK_VK_RESULT(device_table_.QueueWaitIdle(queue_handle), "vkQueueWaitIdle");
+        const VulkanDeviceInfo* device_info = object_table_.GetVkDeviceInfo(device_id_);
+        GFXRECON_ASSERT(device_info != nullptr);
+        const VkQueue queue = GetFixupQueue(device_table_, *device_info);
+        if (queue == VK_NULL_HANDLE)
+        {
+            return;
+        }
+
+        CHECK_VK_RESULT(device_table_.QueueSubmit(queue, 1, &submit_info, VK_NULL_HANDLE), "vkQueueSubmit");
+        CHECK_VK_RESULT(device_table_.QueueWaitIdle(queue), "vkQueueWaitIdle");
     }
 }
 
-void VulkanReplayFrameLoopConsumer::SemaphoreTracking::FixupTimelineSemaphores(format::HandleId queue)
+void VulkanReplayFrameLoopConsumer::SemaphoreTracking::FixupTimelineSemaphores()
 {
     // Timeline semaphores cannot be rewound, so we need to replace each drifted semaphore with a fresh one.
     for (const auto& [semaphore, initial_value] : initial_timeline_values_)
@@ -338,6 +366,9 @@ VulkanReplayFrameLoopConsumer::~VulkanReplayFrameLoopConsumer()
 
 void VulkanReplayFrameLoopConsumer::ResetBufferTracking()
 {
+    // Destroying the shadow resources of the loop is not a call of the application.
+    util::MarkInjectedCommandsHelper injected_commands_scope;
+
     for (auto& [device_id, buffer_tracking] : per_device_buffer_tracking_)
     {
         buffer_tracking.DestroyShadowBuffers();
@@ -347,6 +378,9 @@ void VulkanReplayFrameLoopConsumer::ResetBufferTracking()
 
 void VulkanReplayFrameLoopConsumer::ResetBufferTracking(format::HandleId device)
 {
+    // Destroying the shadow resources of the loop is not a call of the application.
+    util::MarkInjectedCommandsHelper injected_commands_scope;
+
     auto it = per_device_buffer_tracking_.find(device);
     if (it != per_device_buffer_tracking_.end())
     {
@@ -435,13 +469,48 @@ void VulkanReplayFrameLoopConsumer::Process_vkFreeMemory(const ApiCallInfo& call
     }
 }
 
+// These usages only let the device read from a buffer. Any other usage is assumed to be writable.
+static bool CanWriteBuffer(const VkBufferCreateInfo* create_info)
+{
+    if (const auto* usage_flags2 = graphics::vulkan_struct_get_pnext<VkBufferUsageFlags2CreateInfo>(create_info))
+    {
+        constexpr VkBufferUsageFlags2 kReadOnlyUsage2 =
+            VK_BUFFER_USAGE_2_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_2_UNIFORM_TEXEL_BUFFER_BIT |
+            VK_BUFFER_USAGE_2_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_2_INDEX_BUFFER_BIT |
+            VK_BUFFER_USAGE_2_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_2_INDIRECT_BUFFER_BIT |
+            VK_BUFFER_USAGE_2_CONDITIONAL_RENDERING_BIT_EXT | VK_BUFFER_USAGE_2_SHADER_BINDING_TABLE_BIT_KHR |
+            VK_BUFFER_USAGE_2_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR |
+            VK_BUFFER_USAGE_2_MICROMAP_BUILD_INPUT_READ_ONLY_BIT_EXT | VK_BUFFER_USAGE_2_VIDEO_DECODE_SRC_BIT_KHR |
+            VK_BUFFER_USAGE_2_VIDEO_ENCODE_SRC_BIT_KHR | VK_BUFFER_USAGE_2_SAMPLER_DESCRIPTOR_BUFFER_BIT_EXT |
+            VK_BUFFER_USAGE_2_RESOURCE_DESCRIPTOR_BUFFER_BIT_EXT |
+            VK_BUFFER_USAGE_2_PUSH_DESCRIPTORS_DESCRIPTOR_BUFFER_BIT_EXT;
+
+        return (usage_flags2->usage & ~kReadOnlyUsage2) != 0;
+    }
+
+    constexpr VkBufferUsageFlags kReadOnlyUsage =
+        VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_UNIFORM_TEXEL_BUFFER_BIT |
+        VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT |
+        VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT | VK_BUFFER_USAGE_CONDITIONAL_RENDERING_BIT_EXT |
+        VK_BUFFER_USAGE_SHADER_BINDING_TABLE_BIT_KHR |
+        VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR |
+        VK_BUFFER_USAGE_MICROMAP_BUILD_INPUT_READ_ONLY_BIT_EXT | VK_BUFFER_USAGE_VIDEO_DECODE_SRC_BIT_KHR |
+        VK_BUFFER_USAGE_VIDEO_ENCODE_SRC_BIT_KHR | VK_BUFFER_USAGE_SAMPLER_DESCRIPTOR_BUFFER_BIT_EXT |
+        VK_BUFFER_USAGE_RESOURCE_DESCRIPTOR_BUFFER_BIT_EXT | VK_BUFFER_USAGE_PUSH_DESCRIPTORS_DESCRIPTOR_BUFFER_BIT_EXT;
+
+    return (create_info->usage & ~kReadOnlyUsage) != 0;
+}
+
 void VulkanReplayFrameLoopConsumer::Process_vkCreateBuffer(const ApiCallInfo& call_info, args::CreateBuffer& args)
 {
     VkBufferCreateInfo* create_info = args.pCreateInfo.GetPointer();
+    bool                writable    = false;
 
-    // Ensure that buffers can be copied to and from so contents can be restored.
     if (create_info != nullptr)
     {
+        writable = CanWriteBuffer(create_info);
+
+        // Ensure that buffers can be copied to and from so contents can be restored.
         create_info->usage |= VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
 
         if (auto* usage_flags2 = graphics::vulkan_struct_get_pnext<VkBufferUsageFlags2CreateInfo>(create_info))
@@ -451,6 +520,14 @@ void VulkanReplayFrameLoopConsumer::Process_vkCreateBuffer(const ApiCallInfo& ca
     }
 
     VulkanReplayFrameLoopConsumerBase::Process_vkCreateBuffer(call_info, args);
+
+    if (writable && !args.pBuffer.IsNull())
+    {
+        if (VulkanBufferInfo* buffer_info = GetObjectInfoTable().GetVkBufferInfo(*args.pBuffer.GetPointer()))
+        {
+            buffer_info->writable = true;
+        }
+    }
 }
 
 static bool CanRestoreImage(const VkImageCreateInfo* create_info)
@@ -545,7 +622,7 @@ VulkanReplayFrameLoopConsumer::GetSemaphoreTracking(format::HandleId device)
         VkDevice          device_handle = device_info->handle;
         const auto&       device_table  = *GetDeviceTable(device_handle);
         auto              result        = per_device_semaphore_tracking_.emplace(
-            device, SemaphoreTracking(device_handle, device_table, object_table));
+            device, SemaphoreTracking(device, device_handle, device_table, object_table));
         it = result.first;
         GFXRECON_ASSERT(result.second);
     }
@@ -554,6 +631,9 @@ VulkanReplayFrameLoopConsumer::GetSemaphoreTracking(format::HandleId device)
 
 void VulkanReplayFrameLoopConsumer::StartLooping()
 {
+    // The calls that save the state of the loop are not calls of the application.
+    util::MarkInjectedCommandsHelper injected_commands_scope;
+
     WaitDevicesIdle();
     GFXRECON_LOG_DEBUG("VulkanReplayFrameLoopConsumer::StartLooping()");
     TrackFenceStates();
@@ -651,6 +731,12 @@ void VulkanReplayFrameLoopConsumer::RecordBufferStates()
     std::unordered_map<format::HandleId, std::vector<format::HandleId>> device_buffers;
     table.VisitVkBufferInfo([&table, &device_buffers](const VulkanBufferInfo* buffer_info) {
         if (buffer_info == nullptr || buffer_info->handle == VK_NULL_HANDLE || buffer_info->size == 0)
+        {
+            return;
+        }
+
+        // The host can write to a mapped buffer regardless of its usage.
+        if (!buffer_info->writable && (buffer_info->memory_property_flags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) == 0)
         {
             return;
         }
@@ -988,39 +1074,34 @@ void VulkanReplayFrameLoopConsumer::Process_vkCreateCommandPool(const ApiCallInf
 void VulkanReplayFrameLoopConsumer::Process_vkDestroyDescriptorPool(const ApiCallInfo&           call_info,
                                                                     args::DestroyDescriptorPool& args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.descriptorPool is in allocatedLoopResources
-
     // Call Process_vkDestroyDescriptorPool if:
     //    We are not looping
     //    We are looping and args.descriptorPool is in allocatedLoopResources
     //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
-    {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.descriptorPool))
-        VulkanReplayConsumer::Process_vkDestroyDescriptorPool(call_info, args);
-    }
-    else if (allocatedLoopResources.contains(args.descriptorPool))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
+    const bool allocated_within_loop = allocatedLoopResources.contains(args.descriptorPool);
+    GFXRECON_ASSERT(getFrameLoopInfo().IsLooping() || !allocated_within_loop);
 
-        // Check if this was the pool for any heretofore dangling descriptors
-        RemovePoolDanglingCreateDescriptors(args.descriptorPool);
-        VulkanReplayConsumer::Process_vkDestroyDescriptorPool(call_info, args);
-        allocatedLoopResources.erase(args.descriptorPool);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
+    if (getFrameLoopInfo().IsLooping() && !allocated_within_loop && !getFrameLoopInfo().IsFinalIteration())
     {
         // Looping special case:
         // This resource has been allocated BEFORE the loop range.
         // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-
-        // Check if this was the pool for any heretofore dangling descriptors
-        RemovePoolDanglingCreateDescriptors(args.descriptorPool);
-        VulkanReplayConsumer::Process_vkDestroyDescriptorPool(call_info, args);
+        return;
     }
+
+    // The descriptor sets allocated from the pool are freed along with it. Without any pool info, no pool exists on
+    // replay, as the destroyed handle is VK_NULL_HANDLE or the pool failed to be created, so neither do its sets.
+    const VulkanDescriptorPoolInfo* pool_info = GetObjectInfoTable().GetVkDescriptorPoolInfo(args.descriptorPool);
+    if (pool_info != nullptr)
+    {
+        lifetime_tracker_.OnPoolDestroy(pool_info->child_ids);
+    }
+
+    VulkanReplayConsumer::Process_vkDestroyDescriptorPool(call_info, args);
+
+    // A pool allocated WITHIN the loop range gets also destroyed within the same iteration.
+    // Therefore it should be allocated again by the next iteration.
+    allocatedLoopResources.erase(args.descriptorPool);
 }
 
 void VulkanReplayFrameLoopConsumer::Process_vkBeginCommandBuffer(const ApiCallInfo&        call_info,
@@ -1030,12 +1111,21 @@ void VulkanReplayFrameLoopConsumer::Process_vkBeginCommandBuffer(const ApiCallIn
 
     if (frame_loop_info_.IsLooping())
     {
+        // The query pool resets are not commands of the application.
+        util::MarkInjectedCommandsHelper injected_commands_scope;
+
         // Record query pool reset commands
         VulkanCommandBufferInfo* cb_info       = GetObjectInfoTable().GetVkCommandBufferInfo(args.commandBuffer);
         format::HandleId         device        = cb_info->parent_id;
         VkDevice                 replay_device = GetObjectInfoTable().GetVkDeviceInfo(device)->handle;
         GFXRECON_ASSERT(replay_device != 0);
         GetObjectInfoTable().VisitVkQueryPoolInfo([this, replay_device, cb_info](const VulkanQueryPoolInfo* info) {
+            // A command buffer can only reference query pools created from its own device.
+            if (info->parent_id != cb_info->parent_id)
+            {
+                return;
+            }
+
             GFXRECON_ASSERT(query_pool_sizes_.contains(info->capture_id));
             const graphics::VulkanDeviceTable* device_table = GetDeviceTable(replay_device);
             GFXRECON_ASSERT(device_table != nullptr);
@@ -1051,115 +1141,87 @@ void VulkanReplayFrameLoopConsumer::Process_vkBeginCommandBuffer(const ApiCallIn
     }
 }
 
-void VulkanReplayFrameLoopConsumer::RemovePoolDanglingCreateDescriptors(format::HandleId descriptorPool)
-{
-    std::vector<format::HandleId> handles_to_delete;
-    handles_to_delete.reserve(dangling_create_descriptor_sets_.size());
-    for (format::HandleId handle : dangling_create_descriptor_sets_)
-    {
-        VulkanDescriptorSetInfo* info = GetObjectInfoTable().GetVkDescriptorSetInfo(handle);
-        if (info != nullptr && info->pool_id == descriptorPool)
-        {
-            handles_to_delete.push_back(handle);
-        }
-    }
-    for (format::HandleId handle : handles_to_delete)
-    {
-        dangling_create_descriptor_sets_.erase(handle);
-    }
-}
-
 void VulkanReplayFrameLoopConsumer::Process_vkResetDescriptorPool(const ApiCallInfo&         call_info,
                                                                   args::ResetDescriptorPool& args)
 {
-    if (frame_loop_info_.IsLooping() && !frame_loop_info_.IsFinalIteration())
+    const VulkanDescriptorPoolInfo* pool_info = GetObjectInfoTable().GetVkDescriptorPoolInfo(args.descriptorPool);
+    if ((pool_info == nullptr) || lifetime_tracker_.OnPoolReset(pool_info->child_ids))
     {
-        // If any of the sets in this pool are dangling, skip pool reset
-        for (format::HandleId set_id : dangling_create_descriptor_sets_)
-        {
-            VulkanDescriptorSetInfo* info = GetObjectInfoTable().GetVkDescriptorSetInfo(set_id);
-            if (info != nullptr && info->pool_id == args.descriptorPool)
-            {
-                return;
-            }
-        }
+        VulkanReplayConsumer::Process_vkResetDescriptorPool(call_info, args);
     }
+}
 
-    VulkanReplayConsumer::Process_vkResetDescriptorPool(call_info, args);
+/// Restricts a vkAllocateDescriptorSets call to the descriptor sets at `indices`. Every array indexed like
+/// pDescriptorSets is restricted as well, so that each remaining set keeps its own layout and variable count.
+/// The arguments are decoded again for every iteration, so restricting them in place does not leak into the next one.
+static void RestrictDescriptorSets(args::AllocateDescriptorSets& args, const std::vector<uint32_t>& indices)
+{
+    const uint32_t count = static_cast<uint32_t>(indices.size());
+
+    Decoded_VkDescriptorSetAllocateInfo* allocate_info = args.pAllocateInfo.GetMetaStructPointer();
+    GFXRECON_ASSERT(allocate_info->decoded_value->descriptorSetCount == args.pDescriptorSets.GetLength());
+    GFXRECON_ASSERT(allocate_info->pSetLayouts.GetLength() == args.pDescriptorSets.GetLength());
+
+    allocate_info->decoded_value->descriptorSetCount = count;
+
+    args.pDescriptorSets.KeepIndices(indices);
+
+    // The replay consumer maps the layout IDs to replay handles, so restricting the IDs is enough.
+    allocate_info->pSetLayouts.KeepIndices(indices);
+
+    auto* variable_counts =
+        GetPNextMetaStruct<Decoded_VkDescriptorSetVariableDescriptorCountAllocateInfo>(allocate_info->pNext);
+
+    // A descriptorSetCount of zero gives every set a variable descriptor count of zero, which still holds.
+    if ((variable_counts != nullptr) && (variable_counts->decoded_value->descriptorSetCount != 0))
+    {
+        GFXRECON_ASSERT(variable_counts->pDescriptorCounts.GetLength() ==
+                        variable_counts->decoded_value->descriptorSetCount);
+
+        variable_counts->decoded_value->descriptorSetCount = count;
+
+        // decoded_value->pDescriptorCounts points to the decoded counts, which are restricted in place.
+        variable_counts->pDescriptorCounts.KeepIndices(indices);
+    }
+}
+
+/// Restricts a vkFreeDescriptorSets call to the descriptor sets at `indices`.
+static void RestrictDescriptorSets(args::FreeDescriptorSets& args, const std::vector<uint32_t>& indices)
+{
+    GFXRECON_ASSERT(args.descriptorSetCount == args.pDescriptorSets.GetLength());
+    args.descriptorSetCount = static_cast<uint32_t>(indices.size());
+
+    args.pDescriptorSets.KeepIndices(indices);
 }
 
 void VulkanReplayFrameLoopConsumer::Process_vkAllocateDescriptorSets(const ApiCallInfo&            call_info,
                                                                      args::AllocateDescriptorSets& args)
 {
-    if (frame_loop_info_.IsRepetition())
+    const FrameLoopLifetimeTracker::CallReplay replay = lifetime_tracker_.OnAllocate(args.pDescriptorSets.GetSpan());
+    if (!replay.IsSkipped())
     {
-        // Skip allocation of dangling descriptor sets
-        for (format::HandleId set_handle : args.pDescriptorSets.GetSpan())
+        if (replay.IsRestricted())
         {
-            if (dangling_create_descriptor_sets_.contains(set_handle))
-            {
-                return;
-            }
+            RestrictDescriptorSets(args, replay.indices);
         }
-    }
 
-    VulkanReplayConsumer::Process_vkAllocateDescriptorSets(call_info, args);
-
-    if (frame_loop_info_.IsLooping() && !frame_loop_info_.IsRepetition())
-    {
-        // During first iteration of looping range, record which descriptor sets are allocated
-        // They will be removed from the set if they are freed during the loop range
-        for (format::HandleId set_handle : args.pDescriptorSets.GetSpan())
-        {
-            dangling_create_descriptor_sets_.insert(set_handle);
-        }
+        VulkanReplayConsumer::Process_vkAllocateDescriptorSets(call_info, args);
     }
 }
 
 void VulkanReplayFrameLoopConsumer::Process_vkFreeDescriptorSets(const ApiCallInfo&        call_info,
                                                                  args::FreeDescriptorSets& args)
 {
-    if (frame_loop_info_.IsRepetition() && !frame_loop_info_.IsFinalIteration())
+    const FrameLoopLifetimeTracker::CallReplay replay = lifetime_tracker_.OnFree(args.pDescriptorSets.GetSpan());
+    if (!replay.IsSkipped())
     {
-        // If any of the descriptor sets are in the dangling list,
-        // then we want to omit their destruction
-        for (format::HandleId set_handle : args.pDescriptorSets.GetSpan())
+        if (replay.IsRestricted())
         {
-            if (dangling_destroy_descriptor_sets_.contains(set_handle))
-            {
-                return;
-            }
+            RestrictDescriptorSets(args, replay.indices);
         }
+
+        VulkanReplayConsumer::Process_vkFreeDescriptorSets(call_info, args);
     }
-
-    if (frame_loop_info_.IsLooping() && !frame_loop_info_.IsRepetition())
-    {
-        bool skip_call = false;
-        for (format::HandleId set_handle : args.pDescriptorSets.GetSpan())
-        {
-            if (dangling_create_descriptor_sets_.contains(set_handle))
-            {
-                // Any descriptor set that was freed during the loop range is not dangling
-                dangling_create_descriptor_sets_.erase(set_handle);
-            }
-            else
-            {
-                // Descriptor set freed during loop range but created before
-                dangling_destroy_descriptor_sets_.insert(set_handle);
-                skip_call = true;
-            }
-        }
-        if (skip_call)
-        {
-            return;
-        }
-    }
-
-    // For pools that contain dangling descriptor sets, this code will only be reached once,
-    // during the final iteration of the loop range.
-    RemovePoolDanglingCreateDescriptors(args.descriptorPool);
-
-    VulkanReplayConsumer::Process_vkFreeDescriptorSets(call_info, args);
 }
 
 void VulkanReplayFrameLoopConsumer::Process_vkCreateFence(const ApiCallInfo& call_info, args::CreateFence& args)
@@ -1211,7 +1273,7 @@ void VulkanReplayFrameLoopConsumer::TrackFenceState(format::HandleId device, for
     }
 }
 
-void VulkanReplayFrameLoopConsumer::FixupDeviceFences(format::HandleId device, format::HandleId queue)
+void VulkanReplayFrameLoopConsumer::FixupDeviceFences(format::HandleId device)
 {
     // Get fence tracking info associated with this VkDevice
     if (!per_device_fence_tracking_.contains(device))
@@ -1222,7 +1284,8 @@ void VulkanReplayFrameLoopConsumer::FixupDeviceFences(format::HandleId device, f
     FenceTracking& t = per_device_fence_tracking_[device];
 
     VulkanObjectInfoTable&             table        = GetObjectInfoTable();
-    VkDevice                           vk_device    = table.GetVkDeviceInfo(device)->handle;
+    const VulkanDeviceInfo*            device_info  = table.GetVkDeviceInfo(device);
+    VkDevice                           vk_device    = device_info->handle;
     const graphics::VulkanDeviceTable* device_table = GetDeviceTable(vk_device);
 
     // Reset all fences, then synthetically signal the fences that were signaled
@@ -1252,11 +1315,21 @@ void VulkanReplayFrameLoopConsumer::FixupDeviceFences(format::HandleId device, f
     }
 
     // Synthetically signal the ones that were originally signaled
+    if (fences_to_signal.empty())
+    {
+        return;
+    }
+
     GFXRECON_LOG_DEBUG("Synthetically signaling %zu fences...", fences_to_signal.size());
-    VulkanQueueInfo* queue_info = table.GetVkQueueInfo(queue);
+    const VkQueue queue = GetFixupQueue(*device_table, *device_info);
+    if (queue == VK_NULL_HANDLE)
+    {
+        return;
+    }
+
     for (VkFence fence : fences_to_signal)
     {
-        result = device_table->QueueSubmit(queue_info->handle, 0, nullptr, fence);
+        result = device_table->QueueSubmit(queue, 0, nullptr, fence);
         CHECK_VK_RESULT(result, "vkQueueSubmit");
     }
 }
@@ -1320,6 +1393,9 @@ void VulkanReplayFrameLoopConsumer::Process_vkCreateEvent(const ApiCallInfo& cal
         // Ignore device only events.
         if (!device_only)
         {
+            // The status query is not a call of the application.
+            util::MarkInjectedCommandsHelper injected_commands_scope;
+
             // Record the initial state of the new event
             EventTracking&                     t               = per_device_event_tracking_[args.device];
             VulkanObjectInfoTable&             table           = GetObjectInfoTable();
@@ -1437,11 +1513,15 @@ void VulkanReplayFrameLoopConsumer::FrameBoundaryEndOfFrame(format::HandleId que
             const graphics::VulkanDeviceTable* device_table = GetDeviceTable(device);
             GFXRECON_ASSERT(device_table != nullptr);
 
+            // The calls that restore the state of the loop are not calls of the application.
+            util::MarkInjectedCommandsHelper injected_commands_scope;
+
             GFXRECON_LOG_DEBUG("Waiting for device to idle...");
             VkResult result = device_table->DeviceWaitIdle(device);
             CHECK_VK_RESULT(result, "vkDeviceWaitIdle");
 
-            FixupDeviceObjects(queue_info->parent_id, queue);
+            FixupDeviceObjects(queue_info->parent_id);
+            lifetime_tracker_.OnFrameEnd();
         }
     }
 }
@@ -1817,7 +1897,7 @@ void VulkanReplayFrameLoopConsumer::TrackImageStates()
     }
 }
 
-void VulkanReplayFrameLoopConsumer::FixupDeviceImages(format::HandleId device, format::HandleId queue)
+void VulkanReplayFrameLoopConsumer::FixupDeviceImages(format::HandleId device)
 {
     auto it = per_device_image_tracking_.find(device);
     if (it == per_device_image_tracking_.end())
@@ -1825,11 +1905,14 @@ void VulkanReplayFrameLoopConsumer::FixupDeviceImages(format::HandleId device, f
         return;
     }
 
-    it->second.Restore(queue);
+    it->second.Restore();
 }
 
 void VulkanReplayFrameLoopConsumer::ResetImageTracking()
 {
+    // Destroying the shadow resources of the loop is not a call of the application.
+    util::MarkInjectedCommandsHelper injected_commands_scope;
+
     for (auto& [device_id, image_tracking] : per_device_image_tracking_)
     {
         image_tracking.DestroyShadowImages();
@@ -1839,6 +1922,9 @@ void VulkanReplayFrameLoopConsumer::ResetImageTracking()
 
 void VulkanReplayFrameLoopConsumer::ResetImageTracking(format::HandleId device)
 {
+    // Destroying the shadow resources of the loop is not a call of the application.
+    util::MarkInjectedCommandsHelper injected_commands_scope;
+
     auto it = per_device_image_tracking_.find(device);
     if (it != per_device_image_tracking_.end())
     {
@@ -2126,7 +2212,7 @@ void VulkanReplayFrameLoopConsumer::ImageTracking::BuildRestoreCommands()
     }
 }
 
-void VulkanReplayFrameLoopConsumer::ImageTracking::Restore(format::HandleId queue)
+void VulkanReplayFrameLoopConsumer::ImageTracking::Restore()
 {
     if (image_states_.empty())
     {
@@ -2134,8 +2220,7 @@ void VulkanReplayFrameLoopConsumer::ImageTracking::Restore(format::HandleId queu
     }
 
     VulkanDeviceInfo* device_info = object_table_.GetVkDeviceInfo(device_id_);
-    VulkanQueueInfo*  queue_info  = object_table_.GetVkQueueInfo(queue);
-    GFXRECON_ASSERT(device_info != nullptr && queue_info != nullptr);
+    GFXRECON_ASSERT(device_info != nullptr);
 
     const bool built_this_restore = !restore_commands_.built;
     if (built_this_restore)
@@ -2165,7 +2250,7 @@ void VulkanReplayFrameLoopConsumer::ImageTracking::Restore(format::HandleId queu
     }
 
     TemporaryCommandBuffer temp_cmd_buff(*device_info, device_table_);
-    if (temp_cmd_buff.CreateAndBegin(queue_info->family_index, queue_info->handle) != VK_SUCCESS)
+    if (temp_cmd_buff.CreateAndBegin(graphics::FindGraphicsOrComputeQueueFamilyIndex) != VK_SUCCESS)
     {
         return;
     }
@@ -2205,17 +2290,17 @@ void VulkanReplayFrameLoopConsumer::ImageTracking::DestroyShadowImages()
     restore_commands_ = {};
 }
 
-void VulkanReplayFrameLoopConsumer::FixupDeviceObjects(format::HandleId device, format::HandleId queue)
+void VulkanReplayFrameLoopConsumer::FixupDeviceObjects(format::HandleId device)
 {
     if (!frame_loop_info_.IsLooping() || frame_loop_info_.IsFinalIteration())
     {
         return;
     }
     FixupDeviceEvents(device);
-    FixupDeviceImages(device, queue);
-    FixupDeviceFences(device, queue);
+    FixupDeviceImages(device);
+    FixupDeviceFences(device);
     FixupDeviceBuffers(device);
-    GetSemaphoreTracking(device).FixupSemaphores(queue);
+    GetSemaphoreTracking(device).FixupSemaphores();
 }
 
 void VulkanReplayFrameLoopConsumer::Process_vkQueueBindSparse(const ApiCallInfo& call_info, args::QueueBindSparse& args)
@@ -2328,11 +2413,15 @@ void VulkanReplayFrameLoopConsumer::Process_vkQueuePresentKHR(const ApiCallInfo&
             GetSemaphoreTracking(queue_info->parent_id).TrackSemaphores(args);
         }
 
+        // The calls that restore the state of the loop are not calls of the application.
+        util::MarkInjectedCommandsHelper injected_commands_scope;
+
         GFXRECON_LOG_DEBUG("Waiting for device to idle...");
         VkResult result = device_table->DeviceWaitIdle(device);
         CHECK_VK_RESULT(result, "vkDeviceWaitIdle");
 
-        FixupDeviceObjects(queue_info->parent_id, args.queue);
+        FixupDeviceObjects(queue_info->parent_id);
+        lifetime_tracker_.OnFrameEnd();
     }
 }
 

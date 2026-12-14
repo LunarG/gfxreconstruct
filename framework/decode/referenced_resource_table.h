@@ -93,7 +93,6 @@ class ReferencedResourceTable
     struct ResourceInfo
     {
         bool                                                              used{ false };
-        bool                                                              is_child{ false };
         std::unordered_map<format::HandleId, std::weak_ptr<ResourceInfo>> child_infos;
     };
 

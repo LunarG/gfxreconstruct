@@ -34,6 +34,8 @@ to one of these other documents:
     2. [Key Controls](#key-controls)
     3. [Virtual Swapchain](#virtual-swapchain)
     4. [Dumping resources](#dumping-resources)
+    5. [Remote Replay Control](#remote-replay-control)
+    6. [Frame Looping](#frame-looping)
 3. [Other Capture File Processing Tools](#other-capture-file-processing-tools)
     1. [Capture File Info](#capture-file-info)
     2. [Capture File Compression](#capture-file-compression)
@@ -610,7 +612,9 @@ arguments:
 
 ```text
 gfxrecon-replay         [-h | --help] [--version] [--cpu-mask <binary-mask>] [--gpu <index>]
-                        [--pause-frame <N>] [--paused] [--sync] [--screenshot-all]
+                        [--pause-frame <N>] [--paused]
+                        [--loop-frame <N>] [--loop-count <N>]
+                        [--sync] [--screenshot-all]
                         [--screenshots <N1(-N2),...>] [--screenshot-format <format>]
                         [--screenshot-dir <dir>] [--screenshot-prefix <file-prefix>]
                         [--screenshot-scale SCALE] [--screenshot-size WIDTHxHEIGHT]
@@ -627,7 +631,7 @@ gfxrecon-replay         [-h | --help] [--version] [--cpu-mask <binary-mask>] [--
                         [--mfr|--measurement-frame-range <start-frame>-<end-frame>]
                         [--measurement-file <file>] [--quit-after-measurement-range]
                         [--flush-measurement-range]
-                        [--log-level <level>] [--log-file <file>] [--log-debugview]
+                        [--log-level <level>] [--log-file <file>] [--log-debugview] [--log-flush]
                         [--debug-messenger-level <level>]
                         [--no-debug-popup] [--use-colorspace-fallback]
                         [--wait-before-present]
@@ -644,6 +648,7 @@ gfxrecon-replay         [-h | --help] [--version] [--cpu-mask <binary-mask>] [--
                         [--isolate-render-passes]
                         [--serialize-compute-and-transfer]
                         [--annotate-injected-commands]
+                        [--remote-connect <address> | --remote-listen <address>]
 
 
 Required arguments:
@@ -655,6 +660,7 @@ Optional arguments:
   --log-level <level>   Specify lowest level message to log. Options are:
                         fatal, error, warning, info, and debug. Default is info.
   --log-timestamps      Output a timestamp in front of each log message.
+  --log-flush           Flush each log message to console/file output. Default is disabled.
   --log-file <file>     Write log messages to a file at the specified path.
                         Default is: Empty string (file logging disabled).
   --log-debugview       Log messages with OutputDebugStringA. Windows only.
@@ -683,6 +689,12 @@ Optional arguments:
   --pause-frame <N>     Pause after replaying frame number N.
   --paused              Pause after replaying the first frame (same
                         as --pause-frame 1).
+  --loop-frame <N>      Enable frame repeat (experimental).
+                        N specifies the frame number to repeat, where 1 is
+                        the first frame.
+  --loop-count <N>      Specify the total number of times to play the loop
+                        frame. N must be greater than 1. Default is to
+                        repeat the frame until replay is interrupted.
   --screenshot-all
                         Generate screenshots for all frames.  When this
                         option is specified, --screenshots is ignored.
@@ -724,10 +736,11 @@ Optional arguments:
                         unspecified screenshots will use the swapchain images
                         dimensions. If --screenshot-scale is also specified then
                         this option is ignored.
-  --screenshot-results  Write a JSON file next to the screenshots, named after
-                        the screenshot prefix, that records for each requested
-                        frame which files were written and why any image was
-                        skipped.
+  --screenshot-results  Write a JSON file next to the screenshots of each
+                        requested frame, named like the frame's screenshots,
+                        that records which files were written and why any
+                        image was skipped, plus a summary over all frames
+                        named after the screenshot prefix.
   --capture             Capture the replaying GFXR file. Capture uses the same log
                         options as replay. All other capture option behavior and
                         usage is the same as when capturing with the GFXR layer. The
@@ -794,13 +807,14 @@ Optional arguments:
                                         capture directly on the swapchain setup for replay.
                             offscreen   Disable creating swapchains, surfaces
                                         and windows. To see rendering, add the --screenshots option.
-  --present-mode <mode> Set swapchain's VkPresentModeKHR.
-                        Available modes are:
-                            capture: Present mode used at capture time.
-                            immediate: VK_PRESENT_MODE_IMMEDIATE_KHR
-                            mailbox: VK_PRESENT_MODE_MAILBOX_KHR
-                            fifo: VK_PRESENT_MODE_FIFO_KHR
-                            fifo_relaxed: VK_PRESENT_MODE_FIFO_RELAXED_KHR
+  --present-mode <mode> Set the VkPresentModeKHR of the swapchain. VK_PRESENT_MODE_FIFO_KHR is
+                        used if the selected present mode is not available on the replay
+                        device. Available present modes:
+                            capture       The present mode used at capture time. (default)
+                            immediate     VK_PRESENT_MODE_IMMEDIATE_KHR
+                            mailbox       VK_PRESENT_MODE_MAILBOX_KHR
+                            fifo          VK_PRESENT_MODE_FIFO_KHR
+                            fifo_relaxed  VK_PRESENT_MODE_FIFO_RELAXED_KHR
   --present-override <debug-name>
                         Additionally present an image identified by a substring
                         match against its VK_EXT_debug_utils object name
@@ -931,6 +945,17 @@ Optional arguments:
               Wrap commands injected by replay (not present in the capture,
               e.g. virtual-swapchain copies and ray-tracing SBT fixups) in
               VK_EXT_debug_utils labels named "GFXR Replay: <category>"
+  --remote-connect <address>
+              Connect out to a controller process, which supplies the replay
+              settings and receives replay's reports over the same socket.
+              Address forms: tcp:host:port, unix:@name (abstract), or
+              unix:/path. The unix: forms are not available on Windows.
+              See [Remote Replay Control](#remote-replay-control).
+  --remote-listen <address>
+              Listen for a controller process to connect, instead of dialing
+              out. Same address forms as --remote-connect. Waits up to 30
+              seconds for a connection, then fails. Mutually exclusive with
+              --remote-connect.
 ```
 
 ### Frame Warm-Up
@@ -1048,6 +1073,91 @@ The `--sgfr` option specify at which frames these conditions apply. If `--sgfr` 
 
 GFXReconstruct offers the capability to dump resources when replaying a capture file. Detailed documentation of that feature can be found in [vulkan_dump_resources.md](./vulkan_dump_resources.md)
 
+### Remote Replay Control
+
+`gfxrecon-replay` can take its entire configuration from a controller process
+over a socket, instead of from the command line, and reports back to the
+controller over the same socket.
+
+Either side may open the connection:
+
+* `--remote-connect <address>` dials out to a controller that is already
+  listening.
+* `--remote-listen <address>` binds and waits up to 30 seconds for a controller
+  to connect.
+
+The two are mutually exclusive, and if the requested connection is not
+established replay exits with an error rather than falling back to the command
+line. Addresses take the form `tcp:host:port`, `unix:@name` (an abstract socket,
+Linux and Android only), or `unix:/path` (POSIX only). Windows supports the
+`tcp:` form only.
+
+[scripts/replay_controller.py](./scripts/replay_controller.py) is a reference
+controller. With it listening, replay dials out:
+
+```bash
+# Terminal 1 - the controller, which also receives the streamed output.
+python3 scripts/replay_controller.py --listen 127.0.0.1:9001 \
+    --output-dir remote_output \
+    -- --loop-count=3 --screenshot-all capture_file=capture.gfxr
+
+# Terminal 2 - replay needs no settings and no capture file on its command line.
+gfxrecon-replay --remote-connect tcp:127.0.0.1:9001
+```
+
+Reversing the roles needs only the opposite options, `--remote-listen` on replay
+and `--connect` on the controller; nothing else about the session changes.
+
+Settings travel as `key=value` pairs rather than as a command line, so each
+option is joined to its value with `=` and the capture file is named by the
+`capture_file` key instead of being positional. Leading dashes are optional.
+Replay rejects any key it does not recognize and names it in the error.
+
+The controller pushes the files named by `--dump-resources`,
+`--frame-warm-up-spirv` and `--load-pipeline-cache` when they exist on its
+machine, so they do not have to exist on the replay machine.
+
+Output produced during replay — screenshots and their `--screenshot-results`
+JSON, and dump-resources buffers and images — streams to the controller and is
+written under its `--output-dir` instead of to local disk. Some output is not yet streamed and is still written
+by replay itself: `--measurement-file`, `--save-pipeline-cache`, `--log-file`,
+the `--capture` recapture file, and the dump-resources JSON for D3D12 and OpenXR.
+
+Replay bounds how much output it will buffer for a slow controller, blocking the
+thread producing files once the bound is reached, so a controller that cannot
+keep up slows replay down rather than growing its memory without limit. A single
+payload larger than the bound is still sent once the channel is idle. When
+replay does wait on the controller it reports the peak, the number of waits and
+the total time lost in its log.
+
+The channel is neither authenticated nor encrypted. It is intended for a trusted
+lab network or a local socket forwarded over adb; do not expose the listening
+port on an untrusted network.
+
+The wire protocol is specified in [docs/remote_protocol.md](./docs/remote_protocol.md).
+For Android, see the remote replay section of
+[USAGE_android.md](./USAGE_android.md).
+
+### Frame Looping
+
+Frame looping is currently experimental.
+
+Frame looping replays a single frame repeatedly instead of playing the capture
+through to the end.  It is intended for profiling a frame.
+
+`--loop-frame <N>` enables looping and selects the frame to repeat.  `N` is a
+1-based frame number. Replay proceeds normally up to and including frame `N`,
+and then replays frame `N` again for each iteration. Replay exits once the
+final iteration finishes.
+
+`--loop-count <N>` sets how many times the loop frame is replayed, counting the
+first play of that frame as the first iteration, so `N` must be greater than 1.
+When it is not given, the frame repeats until replay is interrupted.
+
+```bash
+gfxrecon-replay --loop-frame 100 --loop-count 500 capture.gfxr
+```
+
 ## Other Capture File Processing Tools
 
 ### Capture File Info
@@ -1135,12 +1245,28 @@ buffer and image objects that were initialized in the state snapshot, but
 were not used by any submitted command buffer, and generate a new capture
 file that omits the data for these unused buffer and image objects.
 
+The tool also detects resources that alias the same device memory and records
+them in a `ResourceAliasingGroupsCommand` meta-data block. Under `-m rebind`,
+where replay places resources itself, replay reads the block and reserves one
+shared allocation per group before the first member of that group binds. Every
+member is then placed correctly whatever order the members bind in. A replay
+tool that does not recognize the block skips it.
+
+The pass runs by default. Pass `--no-aliasing-metadata` to leave the block out.
+A block already in the input is always removed, so re-optimizing a file never
+keeps more than one per device.
+
+The tool also drops descriptor sets that no recorded command buffer binds: their
+allocation, updates, freeing and debug names. A trimmed capture allocates and
+fills every set the application has, and a frame binds only a fraction of them.
+
 ```text
 gfxrecon-optimize - Remove unused resource initialization data from trimmed
-                    GFXReconstruct capture files.
+                    GFXReconstruct capture files, and record the memory
+                    aliasing groups found in them.
 
 Usage:
-  gfxrecon-optimize [-h | --help] [--version] <input-file> <output-file>
+  gfxrecon-optimize [-h | --help] [--version] [--no-aliasing-metadata] <input-file> <output-file>
 
 Required arguments:
   <input-file>          The trimmed GFXReconstruct capture file to be
@@ -1151,6 +1277,12 @@ Required arguments:
 Optional arguments:
   -h                    Print usage information and exit (same as --help).
   --version             Print version information and exit.
+  --no-aliasing-metadata
+                        Do not detect aliased resources and do not write the
+                        resource aliasing groups meta-data block, and remove
+                        one the input already has. Replay then places aliased
+                        resources one bind at a time, as it does for a capture
+                        this tool has not seen.
 ```
 
 ### JSON Lines Conversion

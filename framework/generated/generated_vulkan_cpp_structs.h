@@ -1388,6 +1388,10 @@ std::string GenerateStruct_VkPhysicalDeviceExtendedFlagsFeaturesKHR(std::ostream
 
 std::string GenerateStruct_VkSharedPresentSurfaceCapabilities2KHR(std::ostream &out, const VkSharedPresentSurfaceCapabilities2KHR* structInfo, Decoded_VkSharedPresentSurfaceCapabilities2KHR* metaInfo, VulkanCppConsumerBase &consumer);
 
+std::string GenerateStruct_VkPhysicalDeviceMaintenance12FeaturesKHR(std::ostream &out, const VkPhysicalDeviceMaintenance12FeaturesKHR* structInfo, Decoded_VkPhysicalDeviceMaintenance12FeaturesKHR* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkPhysicalDeviceMaintenance12PropertiesKHR(std::ostream &out, const VkPhysicalDeviceMaintenance12PropertiesKHR* structInfo, Decoded_VkPhysicalDeviceMaintenance12PropertiesKHR* metaInfo, VulkanCppConsumerBase &consumer);
+
 std::string GenerateStruct_VkDebugReportCallbackCreateInfoEXT(std::ostream &out, const VkDebugReportCallbackCreateInfoEXT* structInfo, Decoded_VkDebugReportCallbackCreateInfoEXT* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkPipelineRasterizationStateRasterizationOrderAMD(std::ostream &out, const VkPipelineRasterizationStateRasterizationOrderAMD* structInfo, Decoded_VkPipelineRasterizationStateRasterizationOrderAMD* metaInfo, VulkanCppConsumerBase &consumer);
@@ -1539,6 +1543,58 @@ std::string GenerateStruct_VkPhysicalDeviceGpaFeaturesAMD(std::ostream &out, con
 std::string GenerateStruct_VkPhysicalDeviceGpaProperties2AMD(std::ostream &out, const VkPhysicalDeviceGpaProperties2AMD* structInfo, Decoded_VkPhysicalDeviceGpaProperties2AMD* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkPhysicalDeviceGpaPropertiesAMD(std::ostream &out, const VkPhysicalDeviceGpaPropertiesAMD* structInfo, Decoded_VkPhysicalDeviceGpaPropertiesAMD* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkBindHeapInfoEXT(std::ostream &out, const VkBindHeapInfoEXT* structInfo, Decoded_VkBindHeapInfoEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkCommandBufferInheritanceDescriptorHeapInfoEXT(std::ostream &out, const VkCommandBufferInheritanceDescriptorHeapInfoEXT* structInfo, Decoded_VkCommandBufferInheritanceDescriptorHeapInfoEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkDescriptorMappingSourceConstantOffsetEXT(std::ostream &out, const VkDescriptorMappingSourceConstantOffsetEXT* structInfo, Decoded_VkDescriptorMappingSourceConstantOffsetEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkDescriptorMappingSourceHeapDataEXT(std::ostream &out, const VkDescriptorMappingSourceHeapDataEXT* structInfo, Decoded_VkDescriptorMappingSourceHeapDataEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkDescriptorMappingSourceIndirectAddressEXT(std::ostream &out, const VkDescriptorMappingSourceIndirectAddressEXT* structInfo, Decoded_VkDescriptorMappingSourceIndirectAddressEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkDescriptorMappingSourceIndirectIndexArrayEXT(std::ostream &out, const VkDescriptorMappingSourceIndirectIndexArrayEXT* structInfo, Decoded_VkDescriptorMappingSourceIndirectIndexArrayEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkDescriptorMappingSourceIndirectIndexEXT(std::ostream &out, const VkDescriptorMappingSourceIndirectIndexEXT* structInfo, Decoded_VkDescriptorMappingSourceIndirectIndexEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkDescriptorMappingSourcePushIndexEXT(std::ostream &out, const VkDescriptorMappingSourcePushIndexEXT* structInfo, Decoded_VkDescriptorMappingSourcePushIndexEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkDescriptorMappingSourceShaderRecordIndexEXT(std::ostream &out, const VkDescriptorMappingSourceShaderRecordIndexEXT* structInfo, Decoded_VkDescriptorMappingSourceShaderRecordIndexEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkDescriptorSetAndBindingMappingEXT(std::ostream &out, const VkDescriptorSetAndBindingMappingEXT* structInfo, Decoded_VkDescriptorSetAndBindingMappingEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkHostAddressRangeConstEXT(std::ostream &out, const VkHostAddressRangeConstEXT* structInfo, Decoded_VkHostAddressRangeConstEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkHostAddressRangeEXT(std::ostream &out, const VkHostAddressRangeEXT* structInfo, Decoded_VkHostAddressRangeEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkImageDescriptorInfoEXT(std::ostream &out, const VkImageDescriptorInfoEXT* structInfo, Decoded_VkImageDescriptorInfoEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkIndirectCommandsLayoutPushDataTokenNV(std::ostream &out, const VkIndirectCommandsLayoutPushDataTokenNV* structInfo, Decoded_VkIndirectCommandsLayoutPushDataTokenNV* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkOpaqueCaptureDataCreateInfoEXT(std::ostream &out, const VkOpaqueCaptureDataCreateInfoEXT* structInfo, Decoded_VkOpaqueCaptureDataCreateInfoEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkPhysicalDeviceDescriptorHeapFeaturesEXT(std::ostream &out, const VkPhysicalDeviceDescriptorHeapFeaturesEXT* structInfo, Decoded_VkPhysicalDeviceDescriptorHeapFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkPhysicalDeviceDescriptorHeapPropertiesEXT(std::ostream &out, const VkPhysicalDeviceDescriptorHeapPropertiesEXT* structInfo, Decoded_VkPhysicalDeviceDescriptorHeapPropertiesEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkPhysicalDeviceDescriptorHeapTensorPropertiesARM(std::ostream &out, const VkPhysicalDeviceDescriptorHeapTensorPropertiesARM* structInfo, Decoded_VkPhysicalDeviceDescriptorHeapTensorPropertiesARM* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkPushDataInfoEXT(std::ostream &out, const VkPushDataInfoEXT* structInfo, Decoded_VkPushDataInfoEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkResourceDescriptorInfoEXT(std::ostream &out, const VkResourceDescriptorInfoEXT* structInfo, Decoded_VkResourceDescriptorInfoEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkSamplerCustomBorderColorCreateInfoEXT(std::ostream &out, const VkSamplerCustomBorderColorCreateInfoEXT* structInfo, Decoded_VkSamplerCustomBorderColorCreateInfoEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkSamplerCustomBorderColorIndexCreateInfoEXT(std::ostream &out, const VkSamplerCustomBorderColorIndexCreateInfoEXT* structInfo, Decoded_VkSamplerCustomBorderColorIndexCreateInfoEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkShaderDescriptorSetAndBindingMappingInfoEXT(std::ostream &out, const VkShaderDescriptorSetAndBindingMappingInfoEXT* structInfo, Decoded_VkShaderDescriptorSetAndBindingMappingInfoEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkSubsampledImageFormatPropertiesEXT(std::ostream &out, const VkSubsampledImageFormatPropertiesEXT* structInfo, Decoded_VkSubsampledImageFormatPropertiesEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkTensorViewCreateInfoARM(std::ostream &out, const VkTensorViewCreateInfoARM* structInfo, Decoded_VkTensorViewCreateInfoARM* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkTexelBufferDescriptorInfoEXT(std::ostream &out, const VkTexelBufferDescriptorInfoEXT* structInfo, Decoded_VkTexelBufferDescriptorInfoEXT* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkAttachmentSampleCountInfoAMD(std::ostream &out, const VkAttachmentSampleCountInfoAMD* structInfo, Decoded_VkAttachmentSampleCountInfoAMD* metaInfo, VulkanCppConsumerBase &consumer);
 
@@ -1849,8 +1905,6 @@ std::string GenerateStruct_VkPhysicalDeviceDeviceMemoryReportFeaturesEXT(std::os
 std::string GenerateStruct_VkPhysicalDeviceCustomBorderColorFeaturesEXT(std::ostream &out, const VkPhysicalDeviceCustomBorderColorFeaturesEXT* structInfo, Decoded_VkPhysicalDeviceCustomBorderColorFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkPhysicalDeviceCustomBorderColorPropertiesEXT(std::ostream &out, const VkPhysicalDeviceCustomBorderColorPropertiesEXT* structInfo, Decoded_VkPhysicalDeviceCustomBorderColorPropertiesEXT* metaInfo, VulkanCppConsumerBase &consumer);
-
-std::string GenerateStruct_VkSamplerCustomBorderColorCreateInfoEXT(std::ostream &out, const VkSamplerCustomBorderColorCreateInfoEXT* structInfo, Decoded_VkSamplerCustomBorderColorCreateInfoEXT* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkPhysicalDeviceTextureCompressionASTC3DFeaturesEXT(std::ostream &out, const VkPhysicalDeviceTextureCompressionASTC3DFeaturesEXT* structInfo, Decoded_VkPhysicalDeviceTextureCompressionASTC3DFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer);
 
@@ -2236,8 +2290,6 @@ std::string GenerateStruct_VkTensorMemoryRequirementsInfoARM(std::ostream &out, 
 
 std::string GenerateStruct_VkTensorViewCaptureDescriptorDataInfoARM(std::ostream &out, const VkTensorViewCaptureDescriptorDataInfoARM* structInfo, Decoded_VkTensorViewCaptureDescriptorDataInfoARM* metaInfo, VulkanCppConsumerBase &consumer);
 
-std::string GenerateStruct_VkTensorViewCreateInfoARM(std::ostream &out, const VkTensorViewCreateInfoARM* structInfo, Decoded_VkTensorViewCreateInfoARM* metaInfo, VulkanCppConsumerBase &consumer);
-
 std::string GenerateStruct_VkWriteDescriptorSetTensorARM(std::ostream &out, const VkWriteDescriptorSetTensorARM* structInfo, Decoded_VkWriteDescriptorSetTensorARM* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT(std::ostream &out, const VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT* structInfo, Decoded_VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer);
@@ -2298,13 +2350,13 @@ std::string GenerateStruct_VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV
 
 std::string GenerateStruct_VkPhysicalDeviceRayTracingInvocationReorderPropertiesNV(std::ostream &out, const VkPhysicalDeviceRayTracingInvocationReorderPropertiesNV* structInfo, Decoded_VkPhysicalDeviceRayTracingInvocationReorderPropertiesNV* metaInfo, VulkanCppConsumerBase &consumer);
 
-std::string GenerateStruct_VkConvertCooperativeVectorMatrixInfoNV(std::ostream &out, const VkConvertCooperativeVectorMatrixInfoNV* structInfo, Decoded_VkConvertCooperativeVectorMatrixInfoNV* metaInfo, VulkanCppConsumerBase &consumer);
+std::string GenerateStruct_VkConvertCooperativeVectorMatrixInfoEXT(std::ostream &out, const VkConvertCooperativeVectorMatrixInfoEXT* structInfo, Decoded_VkConvertCooperativeVectorMatrixInfoEXT* metaInfo, VulkanCppConsumerBase &consumer);
 
-std::string GenerateStruct_VkCooperativeVectorPropertiesNV(std::ostream &out, const VkCooperativeVectorPropertiesNV* structInfo, Decoded_VkCooperativeVectorPropertiesNV* metaInfo, VulkanCppConsumerBase &consumer);
+std::string GenerateStruct_VkCooperativeVectorPropertiesEXT(std::ostream &out, const VkCooperativeVectorPropertiesEXT* structInfo, Decoded_VkCooperativeVectorPropertiesEXT* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkPhysicalDeviceCooperativeVectorFeaturesNV(std::ostream &out, const VkPhysicalDeviceCooperativeVectorFeaturesNV* structInfo, Decoded_VkPhysicalDeviceCooperativeVectorFeaturesNV* metaInfo, VulkanCppConsumerBase &consumer);
 
-std::string GenerateStruct_VkPhysicalDeviceCooperativeVectorPropertiesNV(std::ostream &out, const VkPhysicalDeviceCooperativeVectorPropertiesNV* structInfo, Decoded_VkPhysicalDeviceCooperativeVectorPropertiesNV* metaInfo, VulkanCppConsumerBase &consumer);
+std::string GenerateStruct_VkPhysicalDeviceCooperativeVectorPropertiesEXT(std::ostream &out, const VkPhysicalDeviceCooperativeVectorPropertiesEXT* structInfo, Decoded_VkPhysicalDeviceCooperativeVectorPropertiesEXT* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkPhysicalDeviceExtendedSparseAddressSpaceFeaturesNV(std::ostream &out, const VkPhysicalDeviceExtendedSparseAddressSpaceFeaturesNV* structInfo, Decoded_VkPhysicalDeviceExtendedSparseAddressSpaceFeaturesNV* metaInfo, VulkanCppConsumerBase &consumer);
 
@@ -2624,6 +2676,8 @@ std::string GenerateStruct_VkComputeOccupancyPriorityParametersNV(std::ostream &
 
 std::string GenerateStruct_VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV(std::ostream &out, const VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV* structInfo, Decoded_VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV* metaInfo, VulkanCppConsumerBase &consumer);
 
+std::string GenerateStruct_VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX(std::ostream &out, const VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX* structInfo, Decoded_VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX* metaInfo, VulkanCppConsumerBase &consumer);
+
 std::string GenerateStruct_VkCooperativeMatrixProperties2EXT(std::ostream &out, const VkCooperativeMatrixProperties2EXT* structInfo, Decoded_VkCooperativeMatrixProperties2EXT* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkPhysicalDeviceCooperativeMatrixInfo2EXT(std::ostream &out, const VkPhysicalDeviceCooperativeMatrixInfo2EXT* structInfo, Decoded_VkPhysicalDeviceCooperativeMatrixInfo2EXT* metaInfo, VulkanCppConsumerBase &consumer);
@@ -2631,6 +2685,8 @@ std::string GenerateStruct_VkPhysicalDeviceCooperativeMatrixInfo2EXT(std::ostrea
 std::string GenerateStruct_VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT(std::ostream &out, const VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT* structInfo, Decoded_VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT(std::ostream &out, const VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT* structInfo, Decoded_VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM(std::ostream &out, const VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM* structInfo, Decoded_VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkPhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT(std::ostream &out, const VkPhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT* structInfo, Decoded_VkPhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer);
 
@@ -2646,13 +2702,21 @@ std::string GenerateStruct_VkDataGraphPipelineSessionNeuralStatisticsCreateInfoA
 
 std::string GenerateStruct_VkPhysicalDeviceDataGraphNeuralAcceleratorStatisticsFeaturesARM(std::ostream &out, const VkPhysicalDeviceDataGraphNeuralAcceleratorStatisticsFeaturesARM* structInfo, Decoded_VkPhysicalDeviceDataGraphNeuralAcceleratorStatisticsFeaturesARM* metaInfo, VulkanCppConsumerBase &consumer);
 
+std::string GenerateStruct_VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT(std::ostream &out, const VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT* structInfo, Decoded_VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
 std::string GenerateStruct_VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT(std::ostream &out, const VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT* structInfo, Decoded_VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT(std::ostream &out, const VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT* structInfo, Decoded_VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkImageTilingControlCreateInfoEXT(std::ostream &out, const VkImageTilingControlCreateInfoEXT* structInfo, Decoded_VkImageTilingControlCreateInfoEXT* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkPhysicalDeviceImageTilingControlFeaturesEXT(std::ostream &out, const VkPhysicalDeviceImageTilingControlFeaturesEXT* structInfo, Decoded_VkPhysicalDeviceImageTilingControlFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV(std::ostream &out, const VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV* structInfo, Decoded_VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkPhysicalDeviceCooperativeVectorFeaturesEXT(std::ostream &out, const VkPhysicalDeviceCooperativeVectorFeaturesEXT* structInfo, Decoded_VkPhysicalDeviceCooperativeVectorFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT(std::ostream &out, const VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT* structInfo, Decoded_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkPhysicalDevicePrivateDataBaseHandleFeaturesNV(std::ostream &out, const VkPhysicalDevicePrivateDataBaseHandleFeaturesNV* structInfo, Decoded_VkPhysicalDevicePrivateDataBaseHandleFeaturesNV* metaInfo, VulkanCppConsumerBase &consumer);
 
@@ -2663,6 +2727,16 @@ std::string GenerateStruct_VkBufferDeviceAddressAlignmentAllocateInfoVALVE(std::
 std::string GenerateStruct_VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE(std::ostream &out, const VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE* structInfo, Decoded_VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE(std::ostream &out, const VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE* structInfo, Decoded_VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV(std::ostream &out, const VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV* structInfo, Decoded_VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkYcbcrImageMipmapsImageFormatPropertiesNV(std::ostream &out, const VkYcbcrImageMipmapsImageFormatPropertiesNV* structInfo, Decoded_VkYcbcrImageMipmapsImageFormatPropertiesNV* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkHdrSmpteSt209450GOOGLE(std::ostream &out, const VkHdrSmpteSt209450GOOGLE* structInfo, Decoded_VkHdrSmpteSt209450GOOGLE* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE(std::ostream &out, const VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE* structInfo, Decoded_VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE* metaInfo, VulkanCppConsumerBase &consumer);
+
+std::string GenerateStruct_VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE(std::ostream &out, const VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE* structInfo, Decoded_VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE* metaInfo, VulkanCppConsumerBase &consumer);
 
 std::string GenerateStruct_VkAccelerationStructureBuildGeometryInfoKHR(std::ostream &out, const VkAccelerationStructureBuildGeometryInfoKHR* structInfo, Decoded_VkAccelerationStructureBuildGeometryInfoKHR* metaInfo, VulkanCppConsumerBase &consumer);
 

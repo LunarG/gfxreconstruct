@@ -41,6 +41,7 @@ set(GFXRECON_TEST_LAUNCHER_LINK_LIBRARIES
     gfxrecon-testapp-acquired-image
     gfxrecon-testapp-ahb
     gfxrecon-testapp-debug-utils
+    gfxrecon-testapp-draw-dispatch-vdr
     gfxrecon-testapp-host-image-copy
     gfxrecon-testapp-isolate-render-passes
     gfxrecon-testapp-serialize-compute-and-transfer
@@ -54,6 +55,15 @@ set(GFXRECON_TEST_LAUNCHER_LINK_LIBRARIES
     gfxrecon-testapp-triangle-extra-device
     gfxrecon-testapp-deep-pnext-chain
     gfxrecon-testapp-screenshot-frame-boundaries
+    gfxrecon-testapp-dispatch-big-buffers
+    gfxrecon-testapp-secondary-dispatch-twice
+    gfxrecon-testapp-secondary-draw-twice
+    gfxrecon-testapp-secondary-transfer-twice
+    gfxrecon-testapp-secondary-transfer-images-twice
+    gfxrecon-testapp-secondary-mixed-twice
+    gfxrecon-testapp-secondary-as-rebuild-twice
+    gfxrecon-testapp-transform-feedback-byte-count
+    gfxrecon-testapp-dump-resources-position
 )
 
 if(CMAKE_SYSTEM_NAME MATCHES "Linux|BSD|GNU")

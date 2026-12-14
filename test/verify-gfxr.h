@@ -9,6 +9,17 @@
 void run_in_background(const char* test_name);
 
 /**
+ * Get the name of the test app combined with the test suite and test case running it, e.g.
+ * "<test_name>_<test_suite>_<test_case>". This allows the same app to be used in different test cases, as otherwise
+ * their output files might conflict.
+ *
+ * @param test_name - the name of the test app
+ *
+ * @return the combined name, or just test_name when no test is running
+ */
+std::string test_file_name(const char* test_name);
+
+/**
  * Run an application with capture enabled, and compare the resulting gfxr file to a known good gfxr
  *
  * @param test_name         - the name of the test to launch
@@ -34,10 +45,14 @@ void verify_gfxr(const char* test_name, const char* trimming_frames = nullptr, b
  *
  * @param test_name          - the name of the test app to launch and capture
  * @param extra_replay_args  - additional arguments forwarded verbatim to gfxrecon-replay
+ * @param trimming_frames    - the frames to capture, e.g. "10" or "10-100", or nullptr to capture every frame. A range
+ *                             has to start past the first frame for the capture to hold a state block.
  *
  * @note expects the same environment variables as verify_gfxr().
  */
-void capture_and_replay(const char* test_name, std::vector<std::string> extra_replay_args = {});
+void capture_and_replay(const char*              test_name,
+                        std::vector<std::string> extra_replay_args = {},
+                        const char*              trimming_frames   = nullptr);
 
 /**
  * Run a test app with capture enabled, producing <test_name>_<test_suite>_<test_case>.gfxr next to the test runner for
@@ -80,15 +95,40 @@ void replay_and_count_recapture(const char*                      test_name,
                                 std::map<std::string, uint32_t>& counts);
 
 /**
- * Run an application with capture enabled, replay the resulting gfxr with screenshots and --screenshot-results, and
- * compare the json that replay writes about those screenshots to known_good/screenshots/<test_name>.json.
+ * The state bound at a draw call, keyed by the command that bound it. The value is the arguments of each such
+ * command recorded into that draw's command buffer, concatenated in the order they were recorded.
+ */
+using DrawCallState = std::map<std::string, std::string>;
+
+/**
+ * Replay and record the state bound at each draw to test reissuing command buffer states.
  *
- * Replay runs offscreen in the test directory with the screenshot prefix "<test_name>-screenshots", so the json is
- * "<test_name>-screenshots.json" and the images "<test_name>-screenshots_frame_N...". The json header, which holds
- * versions and the capture path, is left out of the comparison. Every image the json reports as written must exist.
+ * @param test_name         - the name of the test app whose capture to replay
+ * @param extra_replay_args - additional arguments forwarded verbatim to gfxrecon-replay
+ * @param recapture_suffix  - distinguishes this replay's recapture from another's, e.g. "_replay_baseline"
+ * @param[out] draw_states  - the state bound at each draw, in the order the draws were recorded
+ *
+ * @note expects the same environment variables as verify_gfxr().
+ */
+void replay_and_record_draw_states(const char*                 test_name,
+                                   std::vector<std::string>    extra_replay_args,
+                                   const std::string&          recapture_suffix,
+                                   std::vector<DrawCallState>& draw_states);
+
+/**
+ * Run an application with capture enabled, replay the resulting gfxr with screenshots and --screenshot-results, and
+ * compare the json files that replay writes about those screenshots to the files of the same names in
+ * known_good/screenshots/<test_name>/.
+ *
+ * Replay runs offscreen in the test directory with the screenshot prefix "<test_name>-screenshots", so the images are
+ * "<test_name>-screenshots_frame_N...", each frame's json "<test_name>-screenshots_frame_N.json" and the summary
+ * "<test_name>-screenshots.json". Replay must write exactly the files the reference directory holds. The header of
+ * each json, which holds versions and the capture path, is left out of the comparison. Every image a json reports as
+ * written must exist.
  *
  * @param test_name        - the name of the test app to launch and capture
- * @param screenshot_args  - which frames to screenshot, e.g. {"--screenshot-all"} or {"--screenshots", "1-2"}
+ * @param screenshot_args  - which frames to screenshot, e.g. {"--screenshot-all"} or {"--screenshots", "1-2"}, and any
+ *                           other screenshot option the test wants
  *
  * @note expects the same environment variables as verify_gfxr().
  */

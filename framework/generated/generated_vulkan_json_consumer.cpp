@@ -6326,6 +6326,107 @@ void VulkanExportJsonConsumer::Process_vkCmdCopyGpaSessionResultsAMD(
     WriteBlockEnd();
 }
 
+void VulkanExportJsonConsumer::Process_vkWriteSamplerDescriptorsEXT(
+    const ApiCallInfo&                          call_info,
+    args::WriteSamplerDescriptorsEXT&           args)
+{
+    nlohmann::ordered_json& jdata = WriteApiCallStart(call_info, "vkWriteSamplerDescriptorsEXT");
+    jdata[format::kNameReturn] = args.result;
+    auto& jargs = jdata[format::kNameArgs];
+        HandleToJson(jargs["device"], args.device);
+        jargs["samplerCount"] = args.samplerCount;
+        FieldToJson(jargs["pSamplers"], &args.pSamplers);
+        FieldToJson(jargs["pDescriptors"], &args.pDescriptors);
+    WriteBlockEnd();
+}
+
+void VulkanExportJsonConsumer::Process_vkWriteResourceDescriptorsEXT(
+    const ApiCallInfo&                          call_info,
+    args::WriteResourceDescriptorsEXT&          args)
+{
+    nlohmann::ordered_json& jdata = WriteApiCallStart(call_info, "vkWriteResourceDescriptorsEXT");
+    jdata[format::kNameReturn] = args.result;
+    auto& jargs = jdata[format::kNameArgs];
+        HandleToJson(jargs["device"], args.device);
+        jargs["resourceCount"] = args.resourceCount;
+        FieldToJson(jargs["pResources"], &args.pResources);
+        FieldToJson(jargs["pDescriptors"], &args.pDescriptors);
+    WriteBlockEnd();
+}
+
+void VulkanExportJsonConsumer::Process_vkCmdBindSamplerHeapEXT(
+    const ApiCallInfo&                          call_info,
+    args::CmdBindSamplerHeapEXT&                args)
+{
+    nlohmann::ordered_json& jdata = WriteApiCallStart(call_info, "vkCmdBindSamplerHeapEXT");
+    jdata[format::kNameCommandIndex] = GetCommandBufferRecordIndex(args.commandBuffer);
+    auto& jargs = jdata[format::kNameArgs];
+        HandleToJson(jargs["commandBuffer"], args.commandBuffer);
+        FieldToJson(jargs["pBindInfo"], &args.pBindInfo);
+    WriteBlockEnd();
+}
+
+void VulkanExportJsonConsumer::Process_vkCmdBindResourceHeapEXT(
+    const ApiCallInfo&                          call_info,
+    args::CmdBindResourceHeapEXT&               args)
+{
+    nlohmann::ordered_json& jdata = WriteApiCallStart(call_info, "vkCmdBindResourceHeapEXT");
+    jdata[format::kNameCommandIndex] = GetCommandBufferRecordIndex(args.commandBuffer);
+    auto& jargs = jdata[format::kNameArgs];
+        HandleToJson(jargs["commandBuffer"], args.commandBuffer);
+        FieldToJson(jargs["pBindInfo"], &args.pBindInfo);
+    WriteBlockEnd();
+}
+
+void VulkanExportJsonConsumer::Process_vkCmdPushDataEXT(
+    const ApiCallInfo&                          call_info,
+    args::CmdPushDataEXT&                       args)
+{
+    nlohmann::ordered_json& jdata = WriteApiCallStart(call_info, "vkCmdPushDataEXT");
+    jdata[format::kNameCommandIndex] = GetCommandBufferRecordIndex(args.commandBuffer);
+    auto& jargs = jdata[format::kNameArgs];
+        HandleToJson(jargs["commandBuffer"], args.commandBuffer);
+        FieldToJson(jargs["pPushDataInfo"], &args.pPushDataInfo);
+    WriteBlockEnd();
+}
+
+void VulkanExportJsonConsumer::Process_vkGetPhysicalDeviceDescriptorSizeEXT(
+    const ApiCallInfo&                          call_info,
+    args::GetPhysicalDeviceDescriptorSizeEXT&   args)
+{
+    nlohmann::ordered_json& jdata = WriteApiCallStart(call_info, "vkGetPhysicalDeviceDescriptorSizeEXT");
+    jdata[format::kNameReturn] = args.result;
+    auto& jargs = jdata[format::kNameArgs];
+        HandleToJson(jargs["physicalDevice"], args.physicalDevice);
+        jargs["descriptorType"] = args.descriptorType;
+    WriteBlockEnd();
+}
+
+void VulkanExportJsonConsumer::Process_vkRegisterCustomBorderColorEXT(
+    const ApiCallInfo&                          call_info,
+    args::RegisterCustomBorderColorEXT&         args)
+{
+    nlohmann::ordered_json& jdata = WriteApiCallStart(call_info, "vkRegisterCustomBorderColorEXT");
+    jdata[format::kNameReturn] = args.result;
+    auto& jargs = jdata[format::kNameArgs];
+        HandleToJson(jargs["device"], args.device);
+        FieldToJson(jargs["pBorderColor"], &args.pBorderColor);
+        Bool32ToJson(jargs["requestIndex"], args.requestIndex);
+        FieldToJson(jargs["pIndex"], &args.pIndex);
+    WriteBlockEnd();
+}
+
+void VulkanExportJsonConsumer::Process_vkUnregisterCustomBorderColorEXT(
+    const ApiCallInfo&                          call_info,
+    args::UnregisterCustomBorderColorEXT&       args)
+{
+    nlohmann::ordered_json& jdata = WriteApiCallStart(call_info, "vkUnregisterCustomBorderColorEXT");
+    auto& jargs = jdata[format::kNameArgs];
+        HandleToJson(jargs["device"], args.device);
+        jargs["index"] = args.index;
+    WriteBlockEnd();
+}
+
 void VulkanExportJsonConsumer::Process_vkCmdSetSampleLocationsEXT(
     const ApiCallInfo&                          call_info,
     args::CmdSetSampleLocationsEXT&             args)
@@ -9013,6 +9114,19 @@ void VulkanExportJsonConsumer::Process_vkGetDynamicRenderingTilePropertiesQCOM(
     WriteBlockEnd();
 }
 
+void VulkanExportJsonConsumer::Process_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(
+    const ApiCallInfo&                          call_info,
+    args::GetPhysicalDeviceCooperativeVectorPropertiesEXT& args)
+{
+    nlohmann::ordered_json& jdata = WriteApiCallStart(call_info, "vkGetPhysicalDeviceCooperativeVectorPropertiesEXT");
+    jdata[format::kNameReturn] = args.result;
+    auto& jargs = jdata[format::kNameArgs];
+        HandleToJson(jargs["physicalDevice"], args.physicalDevice);
+        FieldToJson(jargs["pPropertyCount"], &args.pPropertyCount);
+        FieldToJson(jargs["pProperties"], &args.pProperties);
+    WriteBlockEnd();
+}
+
 void VulkanExportJsonConsumer::Process_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(
     const ApiCallInfo&                          call_info,
     args::GetPhysicalDeviceCooperativeVectorPropertiesNV& args)
@@ -9026,6 +9140,18 @@ void VulkanExportJsonConsumer::Process_vkGetPhysicalDeviceCooperativeVectorPrope
     WriteBlockEnd();
 }
 
+void VulkanExportJsonConsumer::Process_vkConvertCooperativeVectorMatrixEXT(
+    const ApiCallInfo&                          call_info,
+    args::ConvertCooperativeVectorMatrixEXT&    args)
+{
+    nlohmann::ordered_json& jdata = WriteApiCallStart(call_info, "vkConvertCooperativeVectorMatrixEXT");
+    jdata[format::kNameReturn] = args.result;
+    auto& jargs = jdata[format::kNameArgs];
+        HandleToJson(jargs["device"], args.device);
+        FieldToJson(jargs["pInfo"], &args.pInfo);
+    WriteBlockEnd();
+}
+
 void VulkanExportJsonConsumer::Process_vkConvertCooperativeVectorMatrixNV(
     const ApiCallInfo&                          call_info,
     args::ConvertCooperativeVectorMatrixNV&     args)
@@ -9035,6 +9161,19 @@ void VulkanExportJsonConsumer::Process_vkConvertCooperativeVectorMatrixNV(
     auto& jargs = jdata[format::kNameArgs];
         HandleToJson(jargs["device"], args.device);
         FieldToJson(jargs["pInfo"], &args.pInfo);
+    WriteBlockEnd();
+}
+
+void VulkanExportJsonConsumer::Process_vkCmdConvertCooperativeVectorMatrixEXT(
+    const ApiCallInfo&                          call_info,
+    args::CmdConvertCooperativeVectorMatrixEXT& args)
+{
+    nlohmann::ordered_json& jdata = WriteApiCallStart(call_info, "vkCmdConvertCooperativeVectorMatrixEXT");
+    jdata[format::kNameCommandIndex] = GetCommandBufferRecordIndex(args.commandBuffer);
+    auto& jargs = jdata[format::kNameArgs];
+        HandleToJson(jargs["commandBuffer"], args.commandBuffer);
+        jargs["infoCount"] = args.infoCount;
+        FieldToJson(jargs["pInfos"], &args.pInfos);
     WriteBlockEnd();
 }
 

@@ -29,6 +29,7 @@
 
 #include <cassert>
 #include <memory>
+#include <span>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
@@ -67,6 +68,13 @@ class HandlePointerDecoder
 
     std::span<const format::HandleId> GetSpan() const { return decoder_.GetSpan(); }
 
+    // See PointerDecoder::KeepIndices(). The handles are not kept, so this has to be called before SetHandleLength().
+    void KeepIndices(std::span<const uint32_t> indices)
+    {
+        GFXRECON_ASSERT(handle_data_len_ == 0);
+        decoder_.KeepIndices(indices);
+    }
+
     void SetExternalMemory(T* data, size_t capacity)
     {
         assert(handle_data_ == nullptr);
@@ -101,6 +109,8 @@ class HandlePointerDecoder
     T* GetHandlePointer() { return handle_data_; }
 
     const T* GetHandlePointer() const { return handle_data_; }
+
+    std::span<const T> GetHandleSpan() const { return std::span<const T>(GetHandlePointer(), GetHandleLength()); }
 
     size_t Decode(const uint8_t* buffer, size_t buffer_size)
     {

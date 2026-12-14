@@ -87,7 +87,7 @@ class KhronosReplayConsumerBodyGenerator():
         """Method may be overriden. """
         return ''
 
-    def make_resource_dumper_call(self, api_data, name, values, is_override, is_dump_resources_transfer, return_type, arglist, before_command):
+    def make_resource_dumper_call(self, api_data, name, values, is_override, return_type, arglist):
         is_dr_override = name in self.DUMP_RESOURCES_OVERRIDES
         is_dump_resources = self.is_dump_resources_api_call(name)
 
@@ -143,20 +143,8 @@ class KhronosReplayConsumerBodyGenerator():
             else:
                 dump_resource_arglist = arglist
 
-        if is_dump_resources_transfer:
-            if before_command:
-                dump_resource_arglist += ', true'
-            else:
-                dump_resource_arglist += ', false'
-
-        if not before_command:
-            call_expr += '\n'
-
-
-        if not before_command:
-            call_expr += '    if (options_.dumping_resources)\n'
-        else:
-            call_expr += '    if (options_.dumping_resources && options_.dump_resources_before)\n'
+        call_expr += '\n'
+        call_expr += '    if (options_.dumping_resources)\n'
 
         device_table_expr = 'GetInjectedDeviceCalls(in_{}{})'.format(
             values[0].name, '->handle' if is_override else ''
@@ -170,9 +158,6 @@ class KhronosReplayConsumerBodyGenerator():
 
         call_expr += '    }\n'
 
-        if before_command:
-            call_expr += '\n'
-
         return call_expr
 
     def make_consumer_func_body(self, api_data, return_type, name, values):
@@ -183,7 +168,6 @@ class KhronosReplayConsumerBodyGenerator():
         body = ''
         is_override = name in self.REPLAY_OVERRIDES
         is_dump_resources = self.is_dump_resources_api_call(name)
-        is_dump_resources_transfer = name in self.DUMP_RESOURCES_TRANSFER_API_CALLS
 
         is_skip_offscreen = True
 
@@ -246,11 +230,6 @@ class KhronosReplayConsumerBodyGenerator():
             body += '\n'
             body += '\n'
 
-            # Dump resources code generation
-            if is_dump_resources and is_dump_resources_transfer:
-                body += self.make_resource_dumper_call(api_data, name, values, is_override, is_dump_resources_transfer,
-                                                       return_type, arglist, True)
-
         if return_type == api_data.return_type_enum:
             if is_async:
                 body += '    if (UseAsyncOperations())\n'
@@ -274,8 +253,7 @@ class KhronosReplayConsumerBodyGenerator():
 
         # Dump resources code generation
         if is_dump_resources:
-            body += self.make_resource_dumper_call(api_data, name, values, is_override, is_dump_resources_transfer,
-                                                   return_type, arglist, False)
+            body += self.make_resource_dumper_call(api_data, name, values, is_override, return_type, arglist)
 
         if postexpr:
             body += '\n'
@@ -320,7 +298,7 @@ class KhronosReplayConsumerBodyGenerator():
                 cmddef += self.make_dump_resources_func_decl(
                     return_type,
                     '{}ReplayDumpResources::Process_'.format(platform_type)
-                    + cmd, values, cmd in self.DUMP_RESOURCES_OVERRIDES, cmd in self.DUMP_RESOURCES_TRANSFER_API_CALLS
+                    + cmd, values, cmd in self.DUMP_RESOURCES_OVERRIDES
                 ) + '\n'
             else:
                 cmddef += self.make_consumer_func_decl(

@@ -89,6 +89,8 @@ class ApiDecoder
 
     virtual void DispatchExeFileInfo(format::ThreadId thread_id, const format::ExeFileInfoBlock& info) {}
 
+    virtual void DispatchCaptureStartQueueSubmitIndexCommand(format::ThreadId thread_id, uint64_t queue_submit_index) {}
+
     virtual void DispatchFillMemoryCommand(
         format::ThreadId thread_id, uint64_t memory_id, uint64_t offset, uint64_t size, const uint8_t* data)
     {}
@@ -247,6 +249,10 @@ class ApiDecoder
 
     virtual void DispatchVulkanAccelerationStructuresWritePropertiesMetaCommand(const uint8_t* parameter_buffer,
                                                                                 size_t         buffer_size){};
+
+    // The payload carries create-infos written by the generated struct encoders, so it is handed over
+    // undecoded and walked by the decoder that claims it.
+    virtual void DispatchResourceAliasingGroupsCommand(const uint8_t* parameter_buffer, size_t buffer_size){};
 
     virtual void DispatchViewRelativeLocation(format::ThreadId                    thread_id,
                                               const format::ViewRelativeLocation& location){};

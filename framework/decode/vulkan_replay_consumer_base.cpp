@@ -2,6 +2,7 @@
 ** Copyright (c) 2018-2020 Valve Corporation
 ** Copyright (c) 2018-2025 LunarG, Inc.
 ** Copyright (c) 2023-2025 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2026 Arm Limited
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -61,8 +62,6 @@
 #include "util/platform.h"
 #include "util/logging.h"
 #include "util/callbacks.h"
-
-#include "spirv_reflect.h"
 
 #include "generated/generated_vulkan_enum_to_string.h"
 #include "util/to_string.h"
@@ -336,15 +335,8 @@ VulkanReplayConsumerBase::~VulkanReplayConsumerBase()
     // Idle all devices before destroying other resources.
     VulkanReplayConsumerBase::WaitDevicesIdle();
 
-    // free replacer internal vulkan-resources
-    device_address_replacers_.clear();
-    device_command_buffer_utils_.clear();
-
-    // free frame warm up resources
-    device_frame_warmups_.clear();
-
-    // free injected timeline semaphores
-    device_submit_job_executors_.clear();
+    // free per-device replay resources: replacers, command buffer utils, frame warm up, injected timeline semaphores
+    device_contexts_.clear();
 
     // process queued async tasks
     background_queue_.join_all();
@@ -640,7 +632,7 @@ void VulkanReplayConsumerBase::ProcessFillMemoryCommand(uint64_t       memory_id
 
                 ProcessBeginResourceInitCommand(buffer_info.device_id, size, size);
 
-                VulkanResourceInitializer* initializer = device_info->resource_initializer.get();
+                VulkanResourceInitializer* initializer = GetDeviceResourceInitializer(device_info);
 
                 std::vector<VkImageAspectFlagBits> aspects;
                 graphics::GetFormatAspects(image_info.format, &aspects);
@@ -1011,7 +1003,7 @@ void VulkanReplayConsumerBase::ProcessSetOpaqueDescriptorDataCommand(format::Han
 
     if (device_info != nullptr && data != nullptr && data_size > 0)
     {
-        // Store the opaque descriptor-data to use at object creation.
+        // Store the opaque data (VK_EXT_descriptor_buffer or VK_EXT_descriptor_heap) to use at object creation.
         device_info->opaque_descriptor_data[object_id] = { data, data + data_size };
     }
 }
@@ -1116,14 +1108,14 @@ void VulkanReplayConsumerBase::ProcessBeginResourceInitCommand(format::HandleId 
             have_shader_stencil_write = true;
         }
 
-        device_info->resource_initializer = std::make_shared<VulkanResourceInitializer>(device_info,
-                                                                                        total_copy_size,
-                                                                                        max_copy_size,
-                                                                                        properties,
-                                                                                        memory_properties,
-                                                                                        have_shader_stencil_write,
-                                                                                        allocator,
-                                                                                        GetInjectedDeviceCalls(device));
+        device_contexts_[device_info].resource_initializer.emplace(device_info,
+                                                                   total_copy_size,
+                                                                   max_copy_size,
+                                                                   properties,
+                                                                   memory_properties,
+                                                                   have_shader_stencil_write,
+                                                                   allocator,
+                                                                   GetInjectedDeviceCalls(device));
     }
 }
 
@@ -1131,9 +1123,9 @@ void VulkanReplayConsumerBase::ProcessEndResourceInitCommand(format::HandleId de
 {
     VulkanDeviceInfo* device_info = object_info_table_->GetVkDeviceInfo(device_id);
 
-    if ((device_info != nullptr) && (device_info->resource_initializer != nullptr))
+    if (auto it = device_contexts_.find(device_info); it != device_contexts_.end())
     {
-        device_info->resource_initializer.reset();
+        it->second.resource_initializer.reset();
     }
 }
 
@@ -1150,7 +1142,7 @@ void VulkanReplayConsumerBase::ProcessInitBufferCommand(format::HandleId device_
         VkResult                   result      = VK_SUCCESS;
         VkDevice                   device      = device_info->handle;
         VkBuffer                   buffer      = buffer_info->handle;
-        VulkanResourceInitializer* initializer = device_info->resource_initializer.get();
+        VulkanResourceInitializer* initializer = GetDeviceResourceInitializer(device_info);
 
         assert((device != VK_NULL_HANDLE) && (buffer != VK_NULL_HANDLE));
 
@@ -1228,7 +1220,7 @@ void VulkanReplayConsumerBase::ProcessInitTensorCommand(format::HandleId device_
     {
         GFXRECON_ASSERT((device_info->handle != VK_NULL_HANDLE) && (tensor_info->handle != VK_NULL_HANDLE));
 
-        VulkanResourceInitializer* initializer = device_info->resource_initializer.get();
+        VulkanResourceInitializer* initializer = GetDeviceResourceInitializer(device_info);
         if (initializer != nullptr)
         {
             VkResult result = initializer->LoadData(data_size, data, tensor_info->allocator_data);
@@ -1277,7 +1269,7 @@ void VulkanReplayConsumerBase::ProcessInitImageCommand(format::HandleId         
         VkResult                   result      = VK_SUCCESS;
         VkDevice                   device      = device_info->handle;
         VkImage                    image       = image_info->handle;
-        VulkanResourceInitializer* initializer = device_info->resource_initializer.get();
+        VulkanResourceInitializer* initializer = GetDeviceResourceInitializer(device_info);
 
         assert((device != VK_NULL_HANDLE) && (image != VK_NULL_HANDLE));
 
@@ -1426,14 +1418,8 @@ void VulkanReplayConsumerBase::ProcessInitImageCommand(format::HandleId         
 
             if (options_.dumping_resources)
             {
-                VkCommandBuffer command_buffer = VK_NULL_HANDLE;
-                if (!copy_regions.empty())
-                {
-                    initializer->BeginCommandBuffer(image_info->queue_family_index, &command_buffer);
-                }
-
                 resource_dumper_->ProcessInitImageCommand(
-                    command_buffer, block_index_, device_id, image_id, data_size, aspect, layout, level_sizes, data);
+                    block_index_, device_id, image_id, data_size, aspect, layout, level_sizes, data);
             }
         }
     }
@@ -2216,7 +2202,7 @@ void VulkanReplayConsumerBase::InitializeReplayDumpResources()
     if (resource_dumper_ == nullptr)
     {
         resource_dumper_ = std::make_unique<VulkanReplayDumpResources>(
-            options_, object_info_table_, device_address_trackers_, instance_tables_, device_tables_);
+            options_, object_info_table_, device_contexts_, instance_tables_, device_tables_);
         GFXRECON_ASSERT(resource_dumper_);
     }
 }
@@ -2836,12 +2822,11 @@ void VulkanReplayConsumerBase::WriteScreenshots(const Decoded_VkPresentInfoKHR* 
                 if (override_img_info != nullptr)
                 {
                     // The defaults are correct for a presentable image: a single-sample 2D image with optimal
-                    // tiling on the first queue family.  An override image is not one, thus it gives its own
-                    // values.
-                    source_image.type               = override_img_info->type;
-                    source_image.tiling             = override_img_info->tiling;
-                    source_image.sample_count       = override_img_info->sample_count;
-                    source_image.queue_family_index = override_img_info->queue_family_index;
+                    // tiling.  An override image is not one, thus it gives its own values.
+                    source_image.type                 = override_img_info->type;
+                    source_image.tiling               = override_img_info->tiling;
+                    source_image.sample_count         = override_img_info->sample_count;
+                    source_image.queue_family_indices = override_img_info->queue_family_indices;
 
                     // The read-back barriers each layer from the layout of that layer, thus an image that
                     // tracks a layout for each of them gives all of those layouts.
@@ -2855,6 +2840,12 @@ void VulkanReplayConsumerBase::WriteScreenshots(const Decoded_VkPresentInfoKHR* 
                                                                  ? tracked_layout
                                                                  : VK_IMAGE_LAYOUT_READ_ONLY_OPTIMAL);
                     }
+                }
+                else if (swapchain_info->image_sharing_mode == VK_SHARING_MODE_CONCURRENT)
+                {
+                    // The images of the swapchain, and the virtual ones that stand for them, share its queue
+                    // families.
+                    source_image.queue_family_indices = swapchain_info->queue_family_indices;
                 }
 
                 VulkanScreenshotSource source(device_info,
@@ -3120,13 +3111,13 @@ void VulkanReplayConsumerBase::WriteFrameBoundaryAttachmentScreenshot(
         image_info->subresource_layouts.GetSubresourceLayout(VK_IMAGE_ASPECT_COLOR_BIT, 0, 0);
 
     VulkanScreenshotSource::Image source_image;
-    source_image.handle             = image_info->handle;
-    source_image.format             = image_info->format;
-    source_image.type               = image_info->type;
-    source_image.tiling             = image_info->tiling;
-    source_image.sample_count       = image_info->sample_count;
-    source_image.layer_layouts      = { image_layout };
-    source_image.queue_family_index = image_info->queue_family_index;
+    source_image.handle               = image_info->handle;
+    source_image.format               = image_info->format;
+    source_image.type                 = image_info->type;
+    source_image.tiling               = image_info->tiling;
+    source_image.sample_count         = image_info->sample_count;
+    source_image.queue_family_indices = image_info->queue_family_indices;
+    source_image.layer_layouts        = { image_layout };
 
     VulkanScreenshotSource source(device_info,
                                   GetInjectedDeviceCalls(device_info->handle),
@@ -3221,13 +3212,13 @@ bool VulkanReplayConsumerBase::CheckPNextChainForFrameBoundary(const VulkanDevic
                 image_info->subresource_layouts.GetSubresourceLayout(VK_IMAGE_ASPECT_COLOR_BIT, 0, 0);
 
             VulkanScreenshotSource::Image source_image;
-            source_image.handle             = image_info->handle;
-            source_image.format             = image_info->format;
-            source_image.type               = image_info->type;
-            source_image.tiling             = image_info->tiling;
-            source_image.sample_count       = image_info->sample_count;
-            source_image.layer_layouts      = { image_layout };
-            source_image.queue_family_index = image_info->queue_family_index;
+            source_image.handle               = image_info->handle;
+            source_image.format               = image_info->format;
+            source_image.type                 = image_info->type;
+            source_image.tiling               = image_info->tiling;
+            source_image.sample_count         = image_info->sample_count;
+            source_image.queue_family_indices = image_info->queue_family_indices;
+            source_image.layer_layouts        = { image_layout };
 
             VulkanScreenshotSource source(device_info,
                                           GetInjectedDeviceCalls(device_info->handle),
@@ -3488,16 +3479,17 @@ void VulkanReplayConsumerBase::ModifyCreateInstanceInfo(
             // Remove enabled extensions that are not available from the replay instance.
             graphics::feature_util::RemoveUnsupportedExtensions(available_extensions, &modified_extensions);
         }
-        else if (options_.use_colorspace_fallback)
-        {
-            for (auto& extension_name : kColorSpaceExtensionNames)
-            {
-                graphics::feature_util::RemoveExtensionIfUnsupported(
-                    available_extensions, &modified_extensions, extension_name);
-            }
-        }
         else
         {
+            if (options_.use_colorspace_fallback)
+            {
+                for (auto& extension_name : kColorSpaceExtensionNames)
+                {
+                    graphics::feature_util::RemoveExtensionIfUnsupported(
+                        available_extensions, &modified_extensions, extension_name);
+                }
+            }
+
             // Remove enabled extensions that are ignorable from the replay instance.
             graphics::feature_util::RemoveIgnorableExtensions(available_extensions, &modified_extensions);
         }
@@ -3986,6 +3978,15 @@ void VulkanReplayConsumerBase::ModifyCreateDeviceInfo(
         }
         else
         {
+            if (options_.use_colorspace_fallback)
+            {
+                for (auto& extension_name : kColorSpaceExtensionNames)
+                {
+                    graphics::feature_util::RemoveExtensionIfUnsupported(
+                        available_extensions, &modified_extensions, extension_name);
+                }
+            }
+
             // Remove enabled extensions that are not available on the replay device, but
             // that can still be safely ignored.
             graphics::feature_util::RemoveIgnorableExtensions(available_extensions, &modified_extensions);
@@ -3995,6 +3996,22 @@ void VulkanReplayConsumerBase::ModifyCreateDeviceInfo(
     {
         GFXRECON_LOG_WARNING("Failed to get device extensions. Cannot perform sanity checks or filters for "
                              "extension availability. Some replay features may not work correctly.");
+    }
+
+    // we require vkGetDeviceBufferMemoryRequirements (Vulkan 1.3+ or VK_KHR_maintenance4)
+    if (UseAddressReplacement(nullptr) &&
+        graphics::feature_util::IsSupportedExtension(available_extensions, VK_KHR_MAINTENANCE_4_EXTENSION_NAME) &&
+        !graphics::feature_util::IsSupportedExtension(modified_extensions, VK_KHR_MAINTENANCE_4_EXTENSION_NAME))
+    {
+        // SelectPhysicalDevice has filled the replay properties by now.
+        const uint32_t effective_api_version =
+            std::min(physical_device_info->parent_info.api_version,
+                     physical_device_info->replay_device_info->properties->apiVersion);
+
+        if (effective_api_version < VK_API_VERSION_1_3)
+        {
+            modified_extensions.push_back(VK_KHR_MAINTENANCE_4_EXTENSION_NAME);
+        }
     }
 
     // Enable device extensions required for resolving multisampled depth/stencil images
@@ -4122,7 +4139,8 @@ VkResult VulkanReplayConsumerBase::PostCreateDeviceUpdateState(VulkanPhysicalDev
 
     // Track the effective device version and enabled extensions for selecting core vs extension entry point flavors.
     device_info->version_extension_info.api_version =
-        std::min(physical_device_info->parent_info.api_version, replay_device_info->properties->apiVersion);
+        std::min(physical_device_info->parent_info.api_version,
+                 physical_device_info->replay_device_info->properties->apiVersion);
     device_info->version_extension_info.enabled_extensions = enabled_extensions;
 
     InitializeResourceAllocator(
@@ -4291,20 +4309,12 @@ void VulkanReplayConsumerBase::ReleaseDeviceResources(const VulkanDeviceInfo* de
         const auto device       = device_info->handle;
         const auto device_table = GetInjectedDeviceCalls(device);
 
-        // free replacer internal vulkan-resources for the device
-        device_address_replacers_.erase(device_info);
-
-        device_command_buffer_utils_.erase(device_info);
+        // free per-device replay resources before the device is destroyed
+        device_contexts_.erase(device_info);
 
         // free potential swapchain-resources for the device
         GFXRECON_ASSERT(swapchain_)
         swapchain_->CleanDeviceResources(device_info->handle, &device_table);
-
-        // free frame warm up resources before the device is destroyed
-        device_frame_warmups_.erase(device_info);
-
-        // free the timeline semaphores injected to serialize submits, while the device that owns them still exists
-        device_submit_job_executors_.erase(device_info);
 
         device_info->allocator->Destroy();
     }
@@ -5260,6 +5270,42 @@ void VulkanReplayConsumerBase::OverrideResetQueryPool(PFN_vkResetQueryPool    fu
     func(device_info->handle, query_pool_info->handle, firstQuery, queryCount);
 }
 
+static void WaitAndEmitEvents(plugin::ReplayEventSink& event_sink, std::chrono::milliseconds duration)
+{
+    event_sink.WaitBegin(static_cast<uint32_t>(duration.count()));
+    std::this_thread::sleep_for(duration);
+    event_sink.WaitEnd();
+}
+
+void VulkanReplayConsumerBase::MaybeWaitBeforeFirstSubmit()
+{
+    std::call_once(wait_before_first_submit_flag_, [this]() {
+        if (options_.wait_before_first_submit > 0)
+        {
+            auto current_time = std::chrono::high_resolution_clock::now();
+            auto time_elapsed_ms =
+                std::chrono::duration_cast<std::chrono::milliseconds>(current_time - options_.start_time);
+            auto wait_before_first_submit_ms = std::chrono::milliseconds(options_.wait_before_first_submit);
+            if (time_elapsed_ms < wait_before_first_submit_ms)
+            {
+                auto time_to_wait = wait_before_first_submit_ms - time_elapsed_ms;
+                GFXRECON_LOG_INFO("Waiting %lld ms before first queue submit.",
+                                  static_cast<long long>(time_to_wait.count()));
+                WaitAndEmitEvents(*application_->GetReplayEventSink(), time_to_wait);
+            }
+        }
+    });
+}
+
+void VulkanReplayConsumerBase::MaybeWaitBeforeFrame()
+{
+    if (options_.wait_before_frame > 0)
+    {
+        GFXRECON_LOG_INFO("Waiting %u ms before starting to replay the frame.", options_.wait_before_frame);
+        WaitAndEmitEvents(*application_->GetReplayEventSink(), std::chrono::milliseconds(options_.wait_before_frame));
+    }
+}
+
 VkResult VulkanReplayConsumerBase::OverrideQueueSubmit(PFN_vkQueueSubmit                           func,
                                                        uint64_t                                    index,
                                                        VkResult                                    original_result,
@@ -5268,10 +5314,10 @@ VkResult VulkanReplayConsumerBase::OverrideQueueSubmit(PFN_vkQueueSubmit        
                                                        StructPointerDecoder<Decoded_VkSubmitInfo>* pSubmits,
                                                        const VulkanFenceInfo*                      fence_info)
 {
-    options_.MaybeWaitBeforeFirstSubmit();
+    MaybeWaitBeforeFirstSubmit();
     if (!fps_info_->IsFirstSubmitDone())
     {
-        options_.MaybeWaitBeforeFrame();
+        MaybeWaitBeforeFrame();
     }
 
     GFXRECON_ASSERT((queue_info != nullptr) && (pSubmits != nullptr));
@@ -5358,10 +5404,9 @@ VkResult VulkanReplayConsumerBase::OverrideQueueSubmit(PFN_vkQueueSubmit        
 
     uint64_t submit_index = application_->GetReplayEventSink()->QueueSubmitBegin(queue_info->capture_id);
 
-    // Check for imported semaphores in the current submission list, mapping the pSubmits array index to a vector of
-    // imported semaphore info structures.
-    std::unordered_map<uint32_t, std::vector<const VulkanSemaphoreInfo*>> altered_submits;
-    std::vector<const VulkanSemaphoreInfo*>                               removed_semaphores;
+    // Check for semaphores to remove from the current submission list, mapping the pSubmits array index to the
+    // removed semaphores.
+    std::unordered_map<uint32_t, SemaphoreFilter> altered_submits;
 
     // Only attempt to filter imported semaphores if we know at least one has been imported.
     // If rendering is restricted to a specific surface, shadow semaphore and forward progress state will need to be
@@ -5372,20 +5417,21 @@ VkResult VulkanReplayConsumerBase::OverrideQueueSubmit(PFN_vkQueueSubmit        
         {
             for (uint32_t i = 0; i < submitCount; i++)
             {
-                GetImportedSemaphores(submit_info_data[i].pWaitSemaphores, &removed_semaphores);
-                GetShadowSemaphores(submit_info_data[i].pWaitSemaphores, &removed_semaphores);
+                SemaphoreFilter removed_semaphores;
+
+                GetImportedSemaphores(submit_info_data[i].pWaitSemaphores, &removed_semaphores.waits);
+                GetShadowSemaphores(submit_info_data[i].pWaitSemaphores, &removed_semaphores.waits);
 
                 // If rendering is restricted to a specific surface, need to track forward progress for semaphores that
                 // have been submitted with a null-swapchain.
-                TrackSemaphoreForwardProgress(submit_info_data[i].pWaitSemaphores, &removed_semaphores);
+                TrackSemaphoreForwardProgress(submit_info_data[i].pWaitSemaphores, removed_semaphores.waits);
 
                 // Remove non-forward progress of signal semaphores.
-                GetNonForwardProgress(submit_info_data[i].pSignalSemaphores, &removed_semaphores);
+                GetNonForwardProgress(submit_info_data[i].pSignalSemaphores, &removed_semaphores.signals);
 
-                if (!removed_semaphores.empty())
+                if (!removed_semaphores.waits.empty() || !removed_semaphores.signals.empty())
                 {
-                    altered_submits[i].swap(removed_semaphores);
-                    GFXRECON_ASSERT(removed_semaphores.empty());
+                    altered_submits.emplace(i, std::move(removed_semaphores));
                 }
             }
         }
@@ -5399,30 +5445,26 @@ VkResult VulkanReplayConsumerBase::OverrideQueueSubmit(PFN_vkQueueSubmit        
     if (!altered_submits.empty())
     {
         // Make shallow copies of the VkSubmit info structures and change pWaitSemaphores to reference a copy of the
-        // original semaphore array with the imported semaphores omitted.
+        // original semaphore array with the removed semaphores omitted.
         modified_submit_infos = std::vector<VkSubmitInfo>(current_submits_span.begin(), current_submits_span.end());
-        const VkSubmitInfo*       submit_info_key   = modified_submit_infos.data();
-        std::vector<VkSemaphore>& wait_semaphores   = per_submit_wait_semaphores[submit_info_key];
-        std::vector<VkSemaphore>& signal_semaphores = per_submit_signal_semaphores[submit_info_key];
 
         for (const auto& submit_iter : altered_submits)
         {
-            // Shallow copy with filtered copy of pWaitSemaphores for submission info with imported semaphores.
-            VkSubmitInfo& modified_submit_info = modified_submit_infos[submit_iter.first];
-            auto          semaphore_iter       = submit_iter.second.begin();
+            // Shallow copy with filtered copy of pWaitSemaphores for submission info with removed semaphores.
+            VkSubmitInfo&          modified_submit_info = modified_submit_infos[submit_iter.first];
+            const SemaphoreFilter& removed_semaphores   = submit_iter.second;
+
+            std::vector<VkSemaphore>& wait_semaphores   = per_submit_wait_semaphores[&modified_submit_info];
+            std::vector<VkSemaphore>& signal_semaphores = per_submit_signal_semaphores[&modified_submit_info];
 
             for (uint32_t i = 0; i < modified_submit_info.waitSemaphoreCount; ++i)
             {
                 VkSemaphore semaphore = modified_submit_info.pWaitSemaphores[i];
 
-                if ((semaphore_iter == submit_iter.second.end()) || ((*semaphore_iter)->handle != semaphore))
+                // Omit the removed semaphore from the current submission.
+                if (!removed_semaphores.waits.contains(semaphore))
                 {
                     wait_semaphores.push_back(semaphore);
-                }
-                else
-                {
-                    // Omit the ignored semaphore from the current submission.
-                    ++semaphore_iter;
                 }
             }
 
@@ -5430,14 +5472,10 @@ VkResult VulkanReplayConsumerBase::OverrideQueueSubmit(PFN_vkQueueSubmit        
             {
                 VkSemaphore semaphore = modified_submit_info.pSignalSemaphores[i];
 
-                if ((semaphore_iter == submit_iter.second.end()) || ((*semaphore_iter)->handle != semaphore))
+                // Omit the removed semaphore from the current submission.
+                if (!removed_semaphores.signals.contains(semaphore))
                 {
                     signal_semaphores.push_back(semaphore);
-                }
-                else
-                {
-                    // Omit the ignored semaphore from the current submission.
-                    ++semaphore_iter;
                 }
             }
 
@@ -5553,10 +5591,10 @@ VkResult VulkanReplayConsumerBase::OverrideQueueSubmit2(PFN_vkQueueSubmit2      
                                                         StructPointerDecoder<Decoded_VkSubmitInfo2>* pSubmits,
                                                         const VulkanFenceInfo*                       fence_info)
 {
-    options_.MaybeWaitBeforeFirstSubmit();
+    MaybeWaitBeforeFirstSubmit();
     if (!fps_info_->IsFirstSubmitDone())
     {
-        options_.MaybeWaitBeforeFrame();
+        MaybeWaitBeforeFrame();
     }
 
     GFXRECON_ASSERT((queue_info != nullptr) && (pSubmits != nullptr));
@@ -5643,10 +5681,9 @@ VkResult VulkanReplayConsumerBase::OverrideQueueSubmit2(PFN_vkQueueSubmit2      
 
     uint64_t submit_index = application_->GetReplayEventSink()->QueueSubmitBegin(queue_info->capture_id);
 
-    // Check for imported semaphores in the current submission list, mapping the pSubmits array index to a vector of
-    // imported semaphore info structures.
-    std::unordered_map<uint32_t, std::vector<const VulkanSemaphoreInfo*>> altered_submits;
-    std::vector<const VulkanSemaphoreInfo*>                               removed_semaphores;
+    // Check for semaphores to remove from the current submission list, mapping the pSubmits array index to the
+    // removed semaphores.
+    std::unordered_map<uint32_t, SemaphoreFilter> altered_submits;
 
     // Only attempt to filter imported semaphores if we know at least one has been imported.
     // If rendering is restricted to a specific surface, shadow semaphore and forward progress state will need to be
@@ -5657,20 +5694,21 @@ VkResult VulkanReplayConsumerBase::OverrideQueueSubmit2(PFN_vkQueueSubmit2      
         {
             for (uint32_t i = 0; i < submitCount; i++)
             {
-                GetImportedSemaphores(submit_info_data[i].pWaitSemaphoreInfos, &removed_semaphores);
-                GetShadowSemaphores(submit_info_data[i].pWaitSemaphoreInfos, &removed_semaphores);
+                SemaphoreFilter removed_semaphores;
+
+                GetImportedSemaphores(submit_info_data[i].pWaitSemaphoreInfos, &removed_semaphores.waits);
+                GetShadowSemaphores(submit_info_data[i].pWaitSemaphoreInfos, &removed_semaphores.waits);
 
                 // If rendering is restricted to a specific surface, need to track forward progress for semaphores that
                 // have been submitted with a null-swapchain.
-                TrackSemaphoreForwardProgress(submit_info_data[i].pWaitSemaphoreInfos, &removed_semaphores);
+                TrackSemaphoreForwardProgress(submit_info_data[i].pWaitSemaphoreInfos, removed_semaphores.waits);
 
                 // Remove non-forward progress of signal semaphores.
-                GetNonForwardProgress(submit_info_data[i].pWaitSemaphoreInfos, &removed_semaphores);
+                GetNonForwardProgress(submit_info_data[i].pSignalSemaphoreInfos, &removed_semaphores.signals);
 
-                if (!removed_semaphores.empty())
+                if (!removed_semaphores.waits.empty() || !removed_semaphores.signals.empty())
                 {
-                    altered_submits[i].swap(removed_semaphores);
-                    assert(removed_semaphores.empty());
+                    altered_submits.emplace(i, std::move(removed_semaphores));
                 }
             }
         }
@@ -5684,53 +5722,39 @@ VkResult VulkanReplayConsumerBase::OverrideQueueSubmit2(PFN_vkQueueSubmit2      
     if (!altered_submits.empty())
     {
         // Make shallow copies of the VkSubmit info structures and change pWaitSemaphores to reference a copy of the
-        // original semaphore array with the imported semaphores omitted.
+        // original semaphore array with the removed semaphores omitted.
         modified_submit_infos = std::vector<VkSubmitInfo2>(current_submits_span.begin(), current_submits_span.end());
-        const VkSubmitInfo2*                submit_info_key        = modified_submit_infos.data();
-        std::vector<VkSemaphoreSubmitInfo>& wait_semaphore_infos   = per_submit_wait_semaphore_infos[submit_info_key];
-        std::vector<VkSemaphoreSubmitInfo>& signal_semaphore_infos = per_submit_signal_semaphore_infos[submit_info_key];
 
         for (const auto& submit_iter : altered_submits)
         {
-            // Shallow copy with filtered copy of pWaitSemaphores for submission info with imported semaphores.
-            VkSubmitInfo2& modified_submit_info = modified_submit_infos[submit_iter.first];
-            auto           semaphore_iter       = submit_iter.second.begin();
+            // Shallow copy with filtered copy of pWaitSemaphores for submission info with removed semaphores.
+            VkSubmitInfo2&         modified_submit_info = modified_submit_infos[submit_iter.first];
+            const SemaphoreFilter& removed_semaphores   = submit_iter.second;
+
+            std::vector<VkSemaphoreSubmitInfo>& wait_semaphore_infos =
+                per_submit_wait_semaphore_infos[&modified_submit_info];
+            std::vector<VkSemaphoreSubmitInfo>& signal_semaphore_infos =
+                per_submit_signal_semaphore_infos[&modified_submit_info];
 
             for (uint32_t i = 0; i < modified_submit_info.waitSemaphoreInfoCount; ++i)
             {
-                VkSemaphore semaphore = modified_submit_info.pWaitSemaphoreInfos[i].semaphore;
+                const VkSemaphoreSubmitInfo& info = modified_submit_info.pWaitSemaphoreInfos[i];
 
-                if ((semaphore_iter == submit_iter.second.end()) || ((*semaphore_iter)->handle != semaphore))
+                // Omit the removed semaphore from the current submission.
+                if (!removed_semaphores.waits.contains(info.semaphore))
                 {
-                    VkSemaphoreSubmitInfo info{};
-                    info.sType     = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
-                    info.semaphore = semaphore;
-
-                    wait_semaphore_infos.emplace_back(info);
-                }
-                else
-                {
-                    // Omit the ignored semaphore from the current submission.
-                    ++semaphore_iter;
+                    wait_semaphore_infos.push_back(info);
                 }
             }
 
             for (uint32_t i = 0; i < modified_submit_info.signalSemaphoreInfoCount; ++i)
             {
-                VkSemaphore semaphore = modified_submit_info.pSignalSemaphoreInfos[i].semaphore;
+                const VkSemaphoreSubmitInfo& info = modified_submit_info.pSignalSemaphoreInfos[i];
 
-                if ((semaphore_iter == submit_iter.second.end()) || ((*semaphore_iter)->handle != semaphore))
+                // Omit the removed semaphore from the current submission.
+                if (!removed_semaphores.signals.contains(info.semaphore))
                 {
-                    VkSemaphoreSubmitInfo info{};
-                    info.sType     = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
-                    info.semaphore = semaphore;
-
-                    signal_semaphore_infos.emplace_back(info);
-                }
-                else
-                {
-                    // Omit the ignored semaphore from the current submission.
-                    ++semaphore_iter;
+                    signal_semaphore_infos.push_back(info);
                 }
             }
 
@@ -6026,30 +6050,30 @@ VulkanReplayConsumerBase::OverrideQueueBindSparse(PFN_vkQueueBindSparse         
     }
     else
     {
-        // Check for imported semaphores in the current bind info list, mapping the pBindInfo array index to a vector of
-        // imported semaphore info structures.
-        std::unordered_map<uint32_t, std::vector<const VulkanSemaphoreInfo*>> altered_submits;
-        std::vector<const VulkanSemaphoreInfo*>                               removed_semaphores;
+        // Check for semaphores to remove from the current bind info list, mapping the pBindInfo array index to the
+        // removed semaphores.
+        std::unordered_map<uint32_t, SemaphoreFilter> altered_submits;
 
         auto bind_info_data = pBindInfo->GetMetaStructPointer();
         if (bind_info_data != nullptr)
         {
             for (uint32_t i = 0; i < bindInfoCount; i++)
             {
-                GetImportedSemaphores(bind_info_data[i].pWaitSemaphores, &removed_semaphores);
-                GetShadowSemaphores(bind_info_data[i].pWaitSemaphores, &removed_semaphores);
+                SemaphoreFilter removed_semaphores;
+
+                GetImportedSemaphores(bind_info_data[i].pWaitSemaphores, &removed_semaphores.waits);
+                GetShadowSemaphores(bind_info_data[i].pWaitSemaphores, &removed_semaphores.waits);
 
                 // If rendering is restricted to a specific surface, need to track forward progress for semaphores that
                 // have been submitted with a null-swapchain.
-                TrackSemaphoreForwardProgress(bind_info_data[i].pWaitSemaphores, &removed_semaphores);
+                TrackSemaphoreForwardProgress(bind_info_data[i].pWaitSemaphores, removed_semaphores.waits);
 
                 // Remove non-forward progress of signal semaphores.
-                GetNonForwardProgress(bind_info_data[i].pSignalSemaphores, &removed_semaphores);
+                GetNonForwardProgress(bind_info_data[i].pSignalSemaphores, &removed_semaphores.signals);
 
-                if (!removed_semaphores.empty())
+                if (!removed_semaphores.waits.empty() || !removed_semaphores.signals.empty())
                 {
-                    altered_submits[i].swap(removed_semaphores);
-                    assert(removed_semaphores.empty());
+                    altered_submits.emplace(i, std::move(removed_semaphores));
                 }
             }
         }
@@ -6074,29 +6098,25 @@ VulkanReplayConsumerBase::OverrideQueueBindSparse(PFN_vkQueueBindSparse         
         {
             // Make shallow copies of the VkBindSparseInfo structures and change pWaitSemaphores to reference a copy of
             // the original semaphore array with the imported semaphores omitted.
-            std::vector<std::vector<VkSemaphore>> semaphore_memory(altered_submits.size());
-
-            std::vector<VkSemaphore> wait_semaphores;
-            std::vector<VkSemaphore> signal_semaphores;
+            std::unordered_map<const VkBindSparseInfo*, std::vector<VkSemaphore>> per_bind_wait_semaphores;
+            std::unordered_map<const VkBindSparseInfo*, std::vector<VkSemaphore>> per_bind_signal_semaphores;
 
             for (const auto& bind_iter : altered_submits)
             {
-                // Shallow copy with filtered copy of pWaitSemaphores for bind info with imported semaphores.
-                VkBindSparseInfo& modified_bind_info = modified_bind_infos[bind_iter.first];
-                auto              semaphore_iter     = bind_iter.second.begin();
+                // Shallow copy with filtered copy of pWaitSemaphores for bind info with removed semaphores.
+                VkBindSparseInfo&         modified_bind_info = modified_bind_infos[bind_iter.first];
+                const SemaphoreFilter&    removed_semaphores = bind_iter.second;
+                std::vector<VkSemaphore>& wait_semaphores    = per_bind_wait_semaphores[&modified_bind_info];
+                std::vector<VkSemaphore>& signal_semaphores  = per_bind_signal_semaphores[&modified_bind_info];
 
                 for (uint32_t j = 0; j < modified_bind_info.waitSemaphoreCount; ++j)
                 {
                     VkSemaphore semaphore = modified_bind_info.pWaitSemaphores[j];
 
-                    if ((semaphore_iter == bind_iter.second.end()) || ((*semaphore_iter)->handle != semaphore))
+                    // Omit the removed semaphore from the current submission.
+                    if (!removed_semaphores.waits.contains(semaphore))
                     {
                         wait_semaphores.push_back(semaphore);
-                    }
-                    else
-                    {
-                        // Omit the ignored semaphore from the current submission.
-                        ++semaphore_iter;
                     }
                 }
 
@@ -6104,14 +6124,10 @@ VulkanReplayConsumerBase::OverrideQueueBindSparse(PFN_vkQueueBindSparse         
                 {
                     VkSemaphore semaphore = modified_bind_info.pSignalSemaphores[j];
 
-                    if ((semaphore_iter == bind_iter.second.end()) || ((*semaphore_iter)->handle != semaphore))
+                    // Omit the removed semaphore from the current submission.
+                    if (!removed_semaphores.signals.contains(semaphore))
                     {
                         signal_semaphores.push_back(semaphore);
-                    }
-                    else
-                    {
-                        // Omit the ignored semaphore from the current submission.
-                        ++semaphore_iter;
                     }
                 }
 
@@ -6549,6 +6565,13 @@ void VulkanReplayConsumerBase::OverrideCmdExecuteCommands(PFN_vkCmdExecuteComman
                                                           secondary_cmd_buffer_info->addresses_to_replace.end());
         }
 
+        // pointer-chains are resolved at submit, from the primary
+        for (const auto& [buffer_info, chains] : secondary_cmd_buffer_info->addresses_to_resolve)
+        {
+            auto& primary_chains = in_commandBuffer->addresses_to_resolve[buffer_info];
+            primary_chains.insert(primary_chains.end(), chains.begin(), chains.end());
+        }
+
         // Update the image's layout based on the recorded layout transitions in the secondary command buffer.
         for (const auto& [image_id, secondary_layouts] : secondary_cmd_buffer_info->image_layout_barriers)
         {
@@ -6637,12 +6660,33 @@ void VulkanReplayConsumerBase::OverrideFreeCommandBuffers(PFN_vkFreeCommandBuffe
 
     if (options_.isolate_render_passes)
     {
-        GetDeviceCommandBufferUtil(device_info)
-            .FreeCommandBuffers(command_pool_info->handle, pCommandBuffers->GetSpan());
-    }
+        auto command_buffer_ids = pCommandBuffers->GetSpan();
+        // The splitter frees the split handles and restores the original handle in each info.
+        GetDeviceCommandBufferUtil(device_info).FreeCommandBuffers(command_pool_info->handle, command_buffer_ids);
 
-    const VkCommandBuffer* in_pCommandBuffers = pCommandBuffers->GetHandlePointer();
-    func(device_info->handle, command_pool_info->handle, command_buffer_count, in_pCommandBuffers);
+        // pCommandBuffers was mapped before that, so free the handles from the infos.
+        std::span<const VkCommandBuffer> command_buffer_handles = pCommandBuffers->GetHandleSpan();
+        std::vector<VkCommandBuffer>     original_command_buffers(command_buffer_count);
+        GFXRECON_ASSERT(command_buffer_ids.size() == command_buffer_count);
+        for (size_t i = 0; i < command_buffer_count; ++i)
+        {
+            const VulkanCommandBufferInfo* info = object_info_table_->GetVkCommandBufferInfo(command_buffer_ids[i]);
+            if (info != nullptr)
+            {
+                original_command_buffers[i] = info->handle;
+            }
+            else
+            {
+                original_command_buffers[i] = command_buffer_handles[i];
+            }
+        }
+        func(device_info->handle, command_pool_info->handle, command_buffer_count, original_command_buffers.data());
+    }
+    else
+    {
+        const VkCommandBuffer* in_pCommandBuffers = pCommandBuffers->GetHandlePointer();
+        func(device_info->handle, command_pool_info->handle, command_buffer_count, in_pCommandBuffers);
+    }
 }
 
 VkResult VulkanReplayConsumerBase::OverrideAllocateMemory(
@@ -6719,80 +6763,11 @@ VkResult VulkanReplayConsumerBase::OverrideAllocateMemory(
         }
 #endif
 
-        // Since the file descriptor in VkImportMemoryFdInfoKHR is only valid in the capture process
-        // we create a new FD at replay by allocating an exportable allocation and importing that FD
-        // instead.
-        VkDeviceMemory external_fd_backing_memory = VK_NULL_HANDLE;
-        int            replacement_import_fd      = -1;
-        auto* import_fd_info = graphics::vulkan_struct_get_pnext<VkImportMemoryFdInfoKHR>(modified_allocate_info);
-
+        // The file descriptor in VkImportMemoryFdInfoKHR is only valid in the capture process. The allocator replaces
+        // it with a valid one when it can preserve the external memory.
         if (!CanPreserveExternalMemory(device_info))
         {
             graphics::vulkan_struct_remove_pnext<VkImportMemoryFdInfoKHR>(modified_allocate_info);
-            import_fd_info = nullptr;
-        }
-
-        if (import_fd_info != nullptr)
-        {
-            auto device_table = GetInjectedDeviceCalls(device_info->handle);
-            auto injected     = device_table.Open();
-
-            VkExportMemoryAllocateInfo backing_export_info = { VK_STRUCTURE_TYPE_EXPORT_MEMORY_ALLOCATE_INFO };
-            backing_export_info.handleTypes                = import_fd_info->handleType;
-
-            VkMemoryAllocateInfo backing_allocate_info = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
-            backing_allocate_info.pNext                = &backing_export_info;
-            backing_allocate_info.allocationSize       = modified_allocate_info->allocationSize;
-            backing_allocate_info.memoryTypeIndex      = modified_allocate_info->memoryTypeIndex;
-
-            // Since external memory is commonly dedicated
-            VkMemoryDedicatedAllocateInfo backing_dedicated_info = { VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO };
-            if (const auto* dedicated_info =
-                    graphics::vulkan_struct_get_pnext<VkMemoryDedicatedAllocateInfo>(modified_allocate_info))
-            {
-                backing_dedicated_info.image  = dedicated_info->image;
-                backing_dedicated_info.buffer = dedicated_info->buffer;
-                backing_dedicated_info.pNext  = &backing_export_info;
-                backing_allocate_info.pNext   = &backing_dedicated_info;
-            }
-
-            VkResult backing_result = injected->AllocateMemory(
-                device_info->handle, &backing_allocate_info, nullptr, &external_fd_backing_memory);
-
-            if (backing_result == VK_SUCCESS)
-            {
-                VkMemoryGetFdInfoKHR get_fd_info = { VK_STRUCTURE_TYPE_MEMORY_GET_FD_INFO_KHR };
-                get_fd_info.memory               = external_fd_backing_memory;
-                get_fd_info.handleType           = import_fd_info->handleType;
-
-                backing_result = injected->GetMemoryFdKHR(device_info->handle, &get_fd_info, &replacement_import_fd);
-                if (backing_result != VK_SUCCESS)
-                {
-                    replacement_import_fd = -1;
-                }
-            }
-
-            if (backing_result == VK_SUCCESS)
-            {
-                import_fd_info->fd = replacement_import_fd;
-            }
-            else
-            {
-                // Strip the external memory struct if we could not create a new FD
-                GFXRECON_LOG_WARNING(
-                    "Could not synthesize a replacement import FD for vkAllocateMemory (%s); stripping "
-                    "VkImportMemoryFdInfoKHR and allocating non-external memory instead.",
-                    util::ToString<VkResult>(backing_result).c_str());
-
-                graphics::vulkan_struct_remove_pnext<VkImportMemoryFdInfoKHR>(modified_allocate_info);
-                import_fd_info = nullptr;
-
-                if (external_fd_backing_memory != VK_NULL_HANDLE)
-                {
-                    injected->FreeMemory(device_info->handle, external_fd_backing_memory, nullptr);
-                    external_fd_backing_memory = VK_NULL_HANDLE;
-                }
-            }
         }
 
         VkMemoryOpaqueCaptureAddressAllocateInfo address_info = {
@@ -6813,11 +6788,6 @@ VkResult VulkanReplayConsumerBase::OverrideAllocateMemory(
                     {
                         uses_address = true;
                         alloc_flags_info->flags |= VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_CAPTURE_REPLAY_BIT;
-                        auto opaque_address_pair = device_info->opaque_addresses.find(capture_id);
-                        if (opaque_address_pair != device_info->opaque_addresses.end())
-                        {
-                            opaque_address = opaque_address_pair->second;
-                        }
                     }
                 }
                 break;
@@ -6856,7 +6826,8 @@ VkResult VulkanReplayConsumerBase::OverrideAllocateMemory(
             current_struct = current_struct->pNext;
         }
 
-        if (device_info->property_feature_info.feature_descriptorBufferCaptureReplay &&
+        if ((device_info->property_feature_info.feature_descriptorBufferCaptureReplay ||
+             device_info->property_feature_info.feature_descriptorHeapCaptureReplay) &&
             !UseAddressReplacement(device_info))
         {
             uses_address     = true;
@@ -6868,6 +6839,12 @@ VkResult VulkanReplayConsumerBase::OverrideAllocateMemory(
 
         if (uses_address && !address_override_found)
         {
+            if (auto entry = device_info->opaque_addresses.find(capture_id);
+                entry != device_info->opaque_addresses.end())
+            {
+                opaque_address = entry->second;
+            }
+
             // The Vulkan spec states: If the pNext chain includes a VkImportMemoryHostPointerInfoEXT structure,
             // VkMemoryOpaqueCaptureAddressAllocateInfo::opaqueCaptureAddress must be zero
             // (https://vulkan.lunarg.com/doc/view/1.3.216.0/linux/1.3-extensions/vkspec.html#VUID-VkMemoryAllocateInfo-pNext-03332)
@@ -6903,20 +6880,6 @@ VkResult VulkanReplayConsumerBase::OverrideAllocateMemory(
         {
             external_memory_.emplace(*replay_memory,
                                      std::make_pair(external_memory_guard.release(), host_pointer_size));
-        }
-
-        // Imported memory holds its own reference to the payload and the FD ownership has transferred to the driver.
-        // On failure the import did not consume the FD, so close it to avoid a leak.
-        if (external_fd_backing_memory != VK_NULL_HANDLE)
-        {
-            auto device_table = GetInjectedDeviceCalls(device_info->handle);
-            auto injected     = device_table.Open();
-            injected->FreeMemory(device_info->handle, external_fd_backing_memory, nullptr);
-
-            if (result != VK_SUCCESS && replacement_import_fd >= 0)
-            {
-                util::platform::FileClose(replacement_import_fd);
-            }
         }
     }
     else
@@ -7177,6 +7140,8 @@ VkResult VulkanReplayConsumerBase::OverrideBindImageMemory(PFN_vkBindImageMemory
 
     assert((device_info != nullptr) && (image_info != nullptr) && (memory_info != nullptr));
 
+    RecreateImageWithLateOpaqueData(device_info, image_info);
+
     auto allocator = device_info->allocator.get();
     assert(allocator != nullptr);
 
@@ -7240,7 +7205,9 @@ VkResult VulkanReplayConsumerBase::OverrideBindImageMemory2(
 
         if (image_info != nullptr)
         {
-            allocator_image_datas[i] = image_info->allocator_data;
+            RecreateImageWithLateOpaqueData(device_info, image_info);
+            const_cast<VkBindImageMemoryInfo*>(replay_bind_infos)[i].image = image_info->handle;
+            allocator_image_datas[i]                                       = image_info->allocator_data;
         }
 
         if (memory_info != nullptr)
@@ -7280,6 +7247,52 @@ VkResult VulkanReplayConsumerBase::OverrideBindImageMemory2(
     }
 
     return result;
+}
+
+void VulkanReplayConsumerBase::RecreateImageWithLateOpaqueData(const VulkanDeviceInfo* device_info,
+                                                               VulkanImageInfo*        image_info)
+{
+    if (image_info->heap_create_info.empty())
+    {
+        return;
+    }
+
+    // The image is bound only once, so the copy is not needed after this.
+    const std::vector<uint8_t> create_info_data = std::move(image_info->heap_create_info);
+
+    auto opaque_data = device_info->opaque_descriptor_data.find(image_info->capture_id);
+    if (opaque_data == device_info->opaque_descriptor_data.end())
+    {
+        return;
+    }
+
+    // The opaque data takes effect only at image creation, so the image is created again.
+    VkImageCreateInfo                create_info = *reinterpret_cast<const VkImageCreateInfo*>(create_info_data.data());
+    VkHostAddressRangeConstEXT       opaque_range = { opaque_data->second.data(), opaque_data->second.size() };
+    VkOpaqueCaptureDataCreateInfoEXT opaque_info  = { VK_STRUCTURE_TYPE_OPAQUE_CAPTURE_DATA_CREATE_INFO_EXT };
+    opaque_info.pData                             = &opaque_range;
+    create_info.flags |= VK_IMAGE_CREATE_DESCRIPTOR_HEAP_CAPTURE_REPLAY_BIT_EXT;
+    graphics::vulkan_struct_add_pnext(&create_info, &opaque_info);
+
+    auto*                                 allocator      = device_info->allocator.get();
+    VkImage                               image          = VK_NULL_HANDLE;
+    VulkanResourceAllocator::ResourceData allocator_data = 0;
+
+    VkResult result = allocator->CreateImage(&create_info, nullptr, image_info->capture_id, &image, &allocator_data);
+    if (result != VK_SUCCESS)
+    {
+        GFXRECON_LOG_ERROR("Failed to recreate VkImage object (ID = %" PRIu64 ") with its opaque data: %s",
+                           image_info->capture_id,
+                           util::ToString<VkResult>(result).c_str());
+        return;
+    }
+
+    allocator->DestroyImage(image_info->handle, nullptr, image_info->allocator_data);
+    image_handle_id_map_.erase(image_info->handle);
+    image_handle_id_map_[image] = image_info->capture_id;
+
+    image_info->handle         = image;
+    image_info->allocator_data = allocator_data;
 }
 
 VkResult VulkanReplayConsumerBase::OverrideBindVideoSessionMemoryKHR(
@@ -7385,27 +7398,10 @@ VulkanReplayConsumerBase::OverrideCreateBuffer(PFN_vkCreateBuffer               
     auto               replay_create_info   = pCreateInfo->GetPointer();
     VkBufferCreateInfo modified_create_info = *replay_create_info;
 
-    auto* external_memory = graphics::vulkan_struct_get_pnext<VkExternalMemoryBufferCreateInfo>(&modified_create_info);
-    if (external_memory != nullptr && !CanPreserveExternalMemory(device_info) &&
-        (external_memory->handleTypes & VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT))
-    {
-        if (external_memory->handleTypes == VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT)
-        {
-            graphics::vulkan_struct_remove_pnext<VkExternalMemoryBufferCreateInfo>(&modified_create_info);
-        }
-        else
-        {
-            external_memory->handleTypes &= ~VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT;
-        }
-    }
+    ApplyReplayCreateInfoModifications(device_info, modified_create_info);
 
     // Check for a buffer device address.
     bool uses_address = false;
-
-    // when using opaque addresses (-m rebind), force support for VkBufferDeviceAddress to allow sanitizing
-    bool force_address =
-        UseAddressReplacement(device_info) && (replay_create_info->usage & VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT ||
-                                               replay_create_info->usage & VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
 
     VkBufferCreateFlags address_create_flags = 0;
     VkBufferUsageFlags  address_usage_flags  = 0;
@@ -7420,22 +7416,6 @@ VulkanReplayConsumerBase::OverrideCreateBuffer(PFN_vkCreateBuffer               
 
     auto* buffer_info = reinterpret_cast<VulkanBufferInfo*>(pBuffer->GetConsumerData(0));
     GFXRECON_ASSERT(buffer_info != nullptr);
-
-    // replaying a trimmed capture or dump-resources will require us to copy from buffers
-    if (replaying_trimmed_capture_ || options_.dumping_resources)
-    {
-        if (loading_trim_state_)
-        {
-            // ensure buffer-initialization can copy
-            modified_create_info.usage |= VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-        }
-
-        // The GFXR trimmed capture process sets VK_BUFFER_USAGE_TRANSFER_SRC_BIT flag for buffer VkBufferCreateInfo.
-        // Since buffer memory requirements can differ when VK_BUFFER_USAGE_TRANSFER_SRC_BIT is set, we sometimes hit
-        // vkBindBufferMemory failures due to memory requirement mismatch during replay. So here we add
-        // VK_BUFFER_USAGE_TRANSFER_SRC_BIT to keep things consistent with capture.
-        modified_create_info.usage |= VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
-    }
 
     if (device_info->property_feature_info.feature_bufferDeviceAddressCaptureReplay &&
         !UseAddressReplacement(device_info))
@@ -7491,10 +7471,6 @@ VulkanReplayConsumerBase::OverrideCreateBuffer(PFN_vkCreateBuffer               
                                capture_id);
         }
     }
-    else if (force_address)
-    {
-        modified_create_info.usage |= VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
-    }
 
     result = allocator->CreateBuffer(
         &modified_create_info, GetAllocationCallbacks(pAllocator), capture_id, replay_buffer, &allocator_data);
@@ -7517,6 +7493,11 @@ VulkanReplayConsumerBase::OverrideCreateBuffer(PFN_vkCreateBuffer               
         {
             buffer_info->queue_family_index = 0;
         }
+
+        buffer_info->queue_family_indices =
+            graphics::GetConcurrentQueueFamilyIndices(replay_create_info->sharingMode,
+                                                      replay_create_info->queueFamilyIndexCount,
+                                                      replay_create_info->pQueueFamilyIndices);
 
         // track buffer-handle
         buffer_info->capture_id = capture_id;
@@ -7608,32 +7589,21 @@ VulkanReplayConsumerBase::OverrideCreateImage(PFN_vkCreateImage                 
     auto              replay_create_info   = pCreateInfo->GetPointer();
     VkImageCreateInfo modified_create_info = *replay_create_info;
 
+    ApplyReplayCreateInfoModifications(device_info, modified_create_info);
+
+    // The external-memory and external-format state the helper left behind, for the bookkeeping below.
+    auto* external_memory = graphics::vulkan_struct_get_pnext<VkExternalMemoryImageCreateInfo>(&modified_create_info);
+    auto* external_format = graphics::vulkan_struct_get_pnext<VkExternalFormatANDROID>(&modified_create_info);
+    bool  has_external_format = external_format != nullptr && external_format->externalFormat != 0;
+
+    // VK_EXT_descriptor_buffer: opaque data goes into VkOpaqueCaptureDescriptorDataCreateInfoEXT
     VkOpaqueCaptureDescriptorDataCreateInfoEXT opaque_descriptor_info = {
         VK_STRUCTURE_TYPE_OPAQUE_CAPTURE_DESCRIPTOR_DATA_CREATE_INFO_EXT
     };
 
-    // replaying a trimmed capture, dump-resources or present-override might require us to copy from images
-    // NOTE: we skip TRANSFER_SRC_BIT flag when other incompatible flags are present
-    if ((replaying_trimmed_capture_ || options_.dumping_resources || !options_.present_override_image_name.empty()) &&
-        (modified_create_info.usage & VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT) == 0)
-    {
-        // The GFXR trimmed capture process sets VK_IMAGE_USAGE_TRANSFER_SRC_BIT flag for image VkImageCreateInfo.
-        // Since image memory requirements can differ when VK_IMAGE_USAGE_TRANSFER_SRC_BIT is set, we sometimes hit
-        // vkBindImageMemory failures due to memory requirement mismatch during replay. So here we add
-        // VK_IMAGE_USAGE_TRANSFER_SRC_BIT to keep things consistent with capture.
-
-        // In the case of dump resources we also want the TRANSFER_SRC_BIT in order to be able to dump all images.
-        // --present-override blits from an arbitrary image, which is only legal with the same flag.
-        modified_create_info.usage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
-
-        if (loading_trim_state_)
-        {
-            // ensure image-initialization can copy
-            modified_create_info.usage |= VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-        }
-    }
-
-    if (device_info->property_feature_info.feature_descriptorBufferCaptureReplay && !UseAddressReplacement(device_info))
+    // With both extensions on a device, capture stores the descriptor heap data for images.
+    if (device_info->property_feature_info.feature_descriptorBufferCaptureReplay &&
+        !device_info->property_feature_info.feature_descriptorHeapCaptureReplay && !UseAddressReplacement(device_info))
     {
         if (auto it = device_info->opaque_descriptor_data.find(capture_id);
             it != device_info->opaque_descriptor_data.end())
@@ -7651,33 +7621,31 @@ VulkanReplayConsumerBase::OverrideCreateImage(PFN_vkCreateImage                 
         }
     }
 
-    // The original image might be external and it might be an unknown format, so perform any
-    // work necessary to handle these scenarios.
-    auto* external_memory = graphics::vulkan_struct_get_pnext<VkExternalMemoryImageCreateInfo>(&modified_create_info);
-    auto* external_format = graphics::vulkan_struct_get_pnext<VkExternalFormatANDROID>(&modified_create_info);
-    bool  has_external_format = external_format != nullptr && external_format->externalFormat != 0;
-    if (external_memory != nullptr)
-    {
-        if (modified_create_info.format == VK_FORMAT_UNDEFINED && has_external_format)
-        {
-            // In this case, the image has been sampled at capture time and format is now RGBA8_UNORM.
-            modified_create_info.format     = VK_FORMAT_R8G8B8A8_UNORM;
-            external_format->externalFormat = 0;
-            has_external_format             = false;
-        }
+    // VK_EXT_descriptor_heap: opaque data goes into VkOpaqueCaptureDataCreateInfoEXT, same blob map as above
+    VkHostAddressRangeConstEXT       opaque_heap_range = {};
+    VkOpaqueCaptureDataCreateInfoEXT opaque_heap_info  = { VK_STRUCTURE_TYPE_OPAQUE_CAPTURE_DATA_CREATE_INFO_EXT };
+    std::vector<uint8_t>             heap_create_info;
 
-        if (!CanPreserveExternalMemory(device_info) &&
-            (external_memory->handleTypes & VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT))
+    if (device_info->property_feature_info.feature_descriptorHeapCaptureReplay && !UseAddressReplacement(device_info))
+    {
+        // kept for RecreateImageWithLateOpaqueData, without the opaque data added below.
+        heap_create_info.resize(graphics::vulkan_struct_deep_copy(&modified_create_info, 1, nullptr));
+        graphics::vulkan_struct_deep_copy(&modified_create_info, 1, heap_create_info.data());
+
+        // Capture sets the flag on every image, with or without opaque data.
+        modified_create_info.flags |= VK_IMAGE_CREATE_DESCRIPTOR_HEAP_CAPTURE_REPLAY_BIT_EXT;
+
+        if (const auto it = device_info->opaque_descriptor_data.find(capture_id);
+            it != device_info->opaque_descriptor_data.end())
         {
-            if (external_memory->handleTypes == VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT)
-            {
-                graphics::vulkan_struct_remove_pnext<VkExternalMemoryImageCreateInfo>(&modified_create_info);
-                external_memory = nullptr;
-            }
-            else
-            {
-                external_memory->handleTypes &= ~VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT;
-            }
+            opaque_heap_range      = { it->second.data(), it->second.size() };
+            opaque_heap_info.pData = &opaque_heap_range;
+            graphics::vulkan_struct_add_pnext(&modified_create_info, &opaque_heap_info);
+        }
+        else
+        {
+            GFXRECON_LOG_DEBUG("Descriptor-heap opaque data is not available for VkImage object (ID = %" PRIu64 ")",
+                               capture_id);
         }
     }
 
@@ -7718,7 +7686,13 @@ VulkanReplayConsumerBase::OverrideCreateImage(PFN_vkCreateImage                 
             image_info->queue_family_index = 0;
         }
 
-        image_info->external_format = has_external_format;
+        image_info->queue_family_indices =
+            graphics::GetConcurrentQueueFamilyIndices(modified_create_info.sharingMode,
+                                                      modified_create_info.queueFamilyIndexCount,
+                                                      modified_create_info.pQueueFamilyIndices);
+
+        image_info->external_format  = has_external_format;
+        image_info->heap_create_info = std::move(heap_create_info);
 
         image_info->external_memory_android =
             (external_memory != nullptr &&
@@ -9209,7 +9183,8 @@ VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
         bool                      colorspace_extension_used_unsupported = false;
         VulkanPhysicalDeviceInfo* physical_device_info =
             object_info_table_->GetVkPhysicalDeviceInfo(device_info->parent_id);
-        VulkanInstanceInfo* instance_info = object_info_table_->GetVkInstanceInfo(physical_device_info->parent_id);
+        VulkanInstanceInfo* instance_info  = object_info_table_->GetVkInstanceInfo(physical_device_info->parent_id);
+        const auto          instance_table = GetInstanceTable(instance_info->handle);
 
         auto colorspace_extension_map_iterator = kColorSpaceExtensionMap.find(replay_create_info->imageColorSpace);
         if (colorspace_extension_map_iterator != kColorSpaceExtensionMap.end())
@@ -9224,7 +9199,6 @@ VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
         // If supported surface formats were not queried before, query them now
         if (!physical_device_info->surface_formats && options_.swapchain_option != util::SwapchainOption::kOffscreen)
         {
-            const auto                       instance_table = GetInstanceTable(physical_device_info->handle);
             util::MarkInjectedCommandsHelper mark_injected_commands_helper;
             uint32_t                         surface_format_count = 0;
             auto                             result               = instance_table->GetPhysicalDeviceSurfaceFormatsKHR(
@@ -9338,10 +9312,12 @@ VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
             }
         }
 
-        if (options_.present_mode_option != util::PresentModeOption::kCapture)
+        // If replaying with `--swapchain offscreen`, present mode cannot be queried because
+        // modified_create_info.surface is a placeholder, but we can just "comment the option out" because the present
+        // mode doesn't matter when using the offscreen swapchain anyway
+        if (options_.swapchain_option != util::SwapchainOption::kOffscreen)
         {
             VkPresentModeKHR present_mode = modified_create_info.presentMode;
-
             switch (options_.present_mode_option)
             {
                 case util::PresentModeOption::kImmediate:
@@ -9361,9 +9337,9 @@ VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
                     break;
             }
 
-            auto instance_table = GetInstanceTable(physical_device_info->parent);
+            util::MarkInjectedCommandsHelper mark_injected_commands_helper;
 
-            uint32_t present_mode_count;
+            uint32_t present_mode_count = 0;
             instance_table->GetPhysicalDeviceSurfacePresentModesKHR(
                 physical_device_info->handle, modified_create_info.surface, &present_mode_count, nullptr);
 
@@ -9383,8 +9359,13 @@ VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
             }
             else
             {
-                GFXRECON_LOG_ERROR("Swapchain present mode '%s' is requested but not supported",
-                                   util::ToString<VkPresentModeKHR>(present_mode).c_str())
+                GFXRECON_LOG_WARNING("Swapchain (ID = %" PRIu64
+                                     ") present mode `%s` is not supported by the replay device. Replay will "
+                                     "continue using `VK_PRESENT_MODE_FIFO_KHR`.",
+                                     *pSwapchain->GetPointer(),
+                                     util::ToString<VkPresentModeKHR>(present_mode).c_str());
+
+                modified_create_info.presentMode = VK_PRESENT_MODE_FIFO_KHR;
             }
         }
 
@@ -9613,6 +9594,9 @@ VkResult VulkanReplayConsumerBase::OverrideGetSwapchainImagesKHR(PFN_vkGetSwapch
         // It means the application only ran GetSwapchainImage once. It didn't get image count first.
         if (swapchain_info->replay_image_count == 0 && replay_images != nullptr)
         {
+            // The count query is not a call of the application.
+            util::MarkInjectedCommandsHelper mark_injected_commands_helper;
+
             swapchain_->GetSwapchainImagesKHR(
                 original_result, func, device_info, swapchain_info, capture_image_count, replay_image_count, nullptr);
         }
@@ -10351,20 +10335,15 @@ VulkanReplayConsumerBase::OverrideQueuePresentKHR(PFN_vkQueuePresentKHR         
         else
         {
             std::vector<VkSemaphore> semaphore_memory;
-            auto                     semaphore_iter = removed_semaphores_.begin();
 
             for (uint32_t i = 0; i < modified_present_info.waitSemaphoreCount; ++i)
             {
                 VkSemaphore semaphore = modified_present_info.pWaitSemaphores[i];
 
-                if ((semaphore_iter == removed_semaphores_.end()) || ((*semaphore_iter)->handle != semaphore))
+                // Omit the removed semaphore from the current submission.
+                if (!removed_semaphores_.contains(semaphore))
                 {
                     semaphore_memory.push_back(semaphore);
-                }
-                else
-                {
-                    // Omit the imported semaphore from the current submission.
-                    ++semaphore_iter;
                 }
             }
 
@@ -10381,7 +10360,7 @@ VulkanReplayConsumerBase::OverrideQueuePresentKHR(PFN_vkQueuePresentKHR         
     {
         if (dispatched_command)
         {
-            TrackSemaphoreForwardProgress(present_info_data->pWaitSemaphores, &removed_semaphores_);
+            TrackSemaphoreForwardProgress(present_info_data->pWaitSemaphores, removed_semaphores_);
         }
         else
         {
@@ -11049,7 +11028,7 @@ void VulkanReplayConsumerBase::OverrideCmdCopyAccelerationStructureKHR(
         const auto* info_meta = pInfo->GetMetaStructPointer();
         const auto* src       = object_info_table_->GetVkAccelerationStructureKHRInfo(info_meta->src);
         const auto* dst       = object_info_table_->GetVkAccelerationStructureKHRInfo(info_meta->dst);
-        resource_dumper_->HandleCmdCopyAccelerationStructureKHR(
+        resource_dumper_->OverrideCmdCopyAccelerationStructureKHR(
             GetInjectedDeviceCalls(device_info->handle), command_buffer_info, src, dst);
     }
 
@@ -11123,6 +11102,35 @@ VkResult VulkanReplayConsumerBase::OverrideCreateRayTracingPipelinesKHR(
     VkDeferredOperationKHR       in_deferredOperation =
         (deferred_operation_info != nullptr) ? deferred_operation_info->handle : VK_NULL_HANDLE;
     VkPipelineCache in_pipelineCache = (pipeline_cache_info != nullptr) ? pipeline_cache_info->handle : VK_NULL_HANDLE;
+
+    // The driver may defer the operation at replay even though it was not deferred at capture (e.g. because the
+    // pipeline cache is cold at replay). The capture file then has no vkDeferredOperationJoinKHR for the operation,
+    // so the pipelines would never be registered. Complete the operation here instead.
+    auto complete_if_deferred_only_at_replay = [&](VkResult replay_result) {
+        if ((replay_result != VK_OPERATION_DEFERRED_KHR) || (original_result == VK_OPERATION_DEFERRED_KHR))
+        {
+            return replay_result;
+        }
+
+        auto device_table = GetInjectedDeviceCalls(device);
+        auto injected     = device_table.Open();
+
+        // Join until the operation is complete. Stop on errors (e.g. VK_ERROR_OUT_OF_HOST_MEMORY).
+        VkResult join_result = VK_THREAD_IDLE_KHR;
+        while ((join_result == VK_THREAD_IDLE_KHR) || (join_result == VK_THREAD_DONE_KHR))
+        {
+            join_result = injected->DeferredOperationJoinKHR(device, in_deferredOperation);
+        }
+        if (join_result != VK_SUCCESS)
+        {
+            return join_result;
+        }
+        replay_result = injected->GetDeferredOperationResultKHR(device, in_deferredOperation);
+
+        // The operation is complete, so report it as not deferred, like capture did.
+        return (replay_result == VK_SUCCESS) ? VK_OPERATION_NOT_DEFERRED_KHR : replay_result;
+    };
+
     VkPipelineCache overridePipelineCache = in_pipelineCache;
 
     // If there is no pipeline cache and we want to create a new one
@@ -11159,24 +11167,11 @@ VkResult VulkanReplayConsumerBase::OverrideCreateRayTracingPipelinesKHR(
 
             // Enable capture replay flag.
             modified_create_infos.push_back(in_pCreateInfos[create_info_i]);
-            modified_create_infos[create_info_i].flags |=
-                VK_PIPELINE_CREATE_RAY_TRACING_SHADER_GROUP_HANDLE_CAPTURE_REPLAY_BIT_KHR;
+            graphics::SetShaderGroupHandleCaptureReplayFlag(modified_create_infos[create_info_i]);
 
-            uint32_t group_info_count = in_pCreateInfos[create_info_i].groupCount;
-            bool     has_data         = (device_info->shader_group_handles.find(pipeline_capture_id) !=
-                             device_info->shader_group_handles.end());
-
-            if (has_data)
-            {
-                GFXRECON_ASSERT(device_info->shader_group_handles.at(pipeline_capture_id).size() ==
-                                (device_info->property_feature_info.property_shaderGroupHandleCaptureReplaySize *
-                                 group_info_count));
-            }
-            else
-            {
-                GFXRECON_LOG_WARNING("Missing shader group handle data in for ray tracing pipeline (ID = %" PRIu64 ").",
-                                     pipeline_capture_id);
-            }
+            uint32_t       group_info_count = in_pCreateInfos[create_info_i].groupCount;
+            const uint8_t* handle_data =
+                GetShaderGroupCaptureReplayHandles(device_info, pipeline_capture_id, group_info_count);
 
             // Set pShaderGroupCaptureReplayHandle in shader group create infos.
             std::vector<VkRayTracingShaderGroupCreateInfoKHR>& modified_group_infos = modified_pgroups[create_info_i];
@@ -11186,17 +11181,10 @@ VkResult VulkanReplayConsumerBase::OverrideCreateRayTracingPipelinesKHR(
             {
                 modified_group_infos.push_back(in_pCreateInfos[create_info_i].pGroups[group_info_i]);
 
-                if (has_data)
-                {
-                    uint32_t byte_offset =
-                        device_info->property_feature_info.property_shaderGroupHandleCaptureReplaySize * group_info_i;
-                    modified_group_infos[group_info_i].pShaderGroupCaptureReplayHandle =
-                        device_info->shader_group_handles.at(pipeline_capture_id).data() + byte_offset;
-                }
-                else
-                {
-                    modified_group_infos[group_info_i].pShaderGroupCaptureReplayHandle = nullptr;
-                }
+                uint32_t byte_offset =
+                    device_info->property_feature_info.property_shaderGroupHandleCaptureReplaySize * group_info_i;
+                modified_group_infos[group_info_i].pShaderGroupCaptureReplayHandle =
+                    (handle_data != nullptr) ? handle_data + byte_offset : nullptr;
             }
 
             // Use modified shader group infos.
@@ -11226,6 +11214,7 @@ VkResult VulkanReplayConsumerBase::OverrideCreateRayTracingPipelinesKHR(
                       modified_create_infos.data(),
                       in_pAllocator,
                       created_pipelines);
+        result = complete_if_deferred_only_at_replay(result);
 
         if ((result == VK_SUCCESS) || (result == VK_OPERATION_NOT_DEFERRED_KHR) ||
             (result == VK_PIPELINE_COMPILE_REQUIRED_EXT))
@@ -11285,6 +11274,7 @@ VkResult VulkanReplayConsumerBase::OverrideCreateRayTracingPipelinesKHR(
                       in_pCreateInfos,
                       in_pAllocator,
                       created_pipelines);
+        result = complete_if_deferred_only_at_replay(result);
 
         if ((result == VK_SUCCESS) || (result == VK_OPERATION_NOT_DEFERRED_KHR) ||
             (result == VK_PIPELINE_COMPILE_REQUIRED_EXT))
@@ -11829,11 +11819,10 @@ void VulkanReplayConsumerBase::OverrideDestroyCommandPool(
             {
                 resource_dumper_->ResetCommandBuffer(cb_info->handle);
             }
-
-            if (options_.isolate_render_passes)
-            {
-                GetDeviceCommandBufferUtil(device_info).ResetCommandBuffer(cb_info);
-            }
+        }
+        if (options_.isolate_render_passes)
+        {
+            GetDeviceCommandBufferUtil(device_info).DestroyCommandPool(pool_info);
         }
     }
 
@@ -12664,6 +12653,30 @@ VulkanReplayConsumerBase::OverrideCreateSampler(PFN_vkCreateSampler             
     return result;
 }
 
+VkResult VulkanReplayConsumerBase::OverrideRegisterCustomBorderColorEXT(
+    PFN_vkRegisterCustomBorderColorEXT                                     func,
+    VkResult                                                               original_result,
+    const VulkanDeviceInfo*                                                device_info,
+    StructPointerDecoder<Decoded_VkSamplerCustomBorderColorCreateInfoEXT>* border_color_decoder,
+    VkBool32                                                               request_index,
+    PointerDecoder<uint32_t>*                                              index_decoder)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(request_index);
+    GFXRECON_ASSERT((device_info != nullptr) && (index_decoder != nullptr) && !index_decoder->IsNull());
+
+    // A failed registration has no effect, and the captured index was not written.
+    if (original_result != VK_SUCCESS)
+    {
+        return original_result;
+    }
+
+    // Captured samplers and heap descriptors hold the capture-time index, so request that index.
+    uint32_t* index = index_decoder->GetOutputPointer();
+    *index          = *index_decoder->GetPointer();
+
+    return func(device_info->handle, border_color_decoder->GetPointer(), VK_TRUE, index);
+}
+
 VkResult VulkanReplayConsumerBase::OverrideCreateFramebuffer(
     PFN_vkCreateFramebuffer                                func,
     VkResult                                               original_result,
@@ -12737,13 +12750,13 @@ void VulkanReplayConsumerBase::OverrideFrameBoundaryANDROID(PFN_vkFrameBoundaryA
                     image_info->subresource_layouts.GetSubresourceLayout(VK_IMAGE_ASPECT_COLOR_BIT, 0, 0);
 
                 VulkanScreenshotSource::Image source_image;
-                source_image.handle             = image_info->handle;
-                source_image.format             = image_info->format;
-                source_image.type               = image_info->type;
-                source_image.tiling             = image_info->tiling;
-                source_image.sample_count       = image_info->sample_count;
-                source_image.layer_layouts      = { image_layout };
-                source_image.queue_family_index = image_info->queue_family_index;
+                source_image.handle               = image_info->handle;
+                source_image.format               = image_info->format;
+                source_image.type                 = image_info->type;
+                source_image.tiling               = image_info->tiling;
+                source_image.sample_count         = image_info->sample_count;
+                source_image.queue_family_indices = image_info->queue_family_indices;
+                source_image.layer_layouts        = { image_layout };
 
                 VulkanScreenshotSource source(device_info,
                                               GetInjectedDeviceCalls(device_info->handle),
@@ -12999,7 +13012,7 @@ void VulkanReplayConsumerBase::MapDescriptorUpdateTemplateHandles(
 }
 
 void VulkanReplayConsumerBase::GetImportedSemaphores(const HandlePointerDecoder<VkSemaphore>& semaphore_data,
-                                                     std::vector<const VulkanSemaphoreInfo*>* imported_semaphores)
+                                                     std::unordered_set<VkSemaphore>*         imported_semaphores)
 {
     assert(imported_semaphores != nullptr);
 
@@ -13013,7 +13026,7 @@ void VulkanReplayConsumerBase::GetImportedSemaphores(const HandlePointerDecoder<
             const VulkanSemaphoreInfo* semaphore_info = object_info_table_->GetVkSemaphoreInfo(semaphore_ids[i]);
             if ((semaphore_info != nullptr) && semaphore_info->is_external)
             {
-                imported_semaphores->push_back(semaphore_info);
+                imported_semaphores->insert(semaphore_info->handle);
             }
         }
     }
@@ -13021,7 +13034,7 @@ void VulkanReplayConsumerBase::GetImportedSemaphores(const HandlePointerDecoder<
 
 void VulkanReplayConsumerBase::GetImportedSemaphores(
     const StructPointerDecoder<Decoded_VkSemaphoreSubmitInfo>* semaphore_info_data,
-    std::vector<const VulkanSemaphoreInfo*>*                   imported_semaphores)
+    std::unordered_set<VkSemaphore>*                           imported_semaphores)
 {
     assert(imported_semaphores != nullptr);
 
@@ -13036,19 +13049,19 @@ void VulkanReplayConsumerBase::GetImportedSemaphores(
                 object_info_table_->GetVkSemaphoreInfo(semaphore_infos[i].semaphore);
             if ((semaphore_info != nullptr) && semaphore_info->is_external)
             {
-                imported_semaphores->push_back(semaphore_info);
+                imported_semaphores->insert(semaphore_info->handle);
             }
         }
     }
 }
 
-void VulkanReplayConsumerBase::SignalShadowSemaphore(VulkanSemaphoreInfo*                     semaphore_info,
-                                                     std::vector<const VulkanSemaphoreInfo*>* shadow_semaphores)
+void VulkanReplayConsumerBase::SignalShadowSemaphore(VulkanSemaphoreInfo*             semaphore_info,
+                                                     std::unordered_set<VkSemaphore>* shadow_semaphores)
 {
     if (semaphore_info->shadow_signaled)
     {
         // If found, unsignal the semaphore to represent it being used.
-        shadow_semaphores->push_back(semaphore_info);
+        shadow_semaphores->insert(semaphore_info->handle);
         semaphore_info->shadow_signaled = false;
         shadow_semaphores_.erase(semaphore_info->handle);
     }
@@ -13061,7 +13074,7 @@ void VulkanReplayConsumerBase::SignalShadowSemaphore(VulkanSemaphoreInfo*       
 }
 
 void VulkanReplayConsumerBase::GetShadowSemaphores(const HandlePointerDecoder<VkSemaphore>& semaphore_data,
-                                                   std::vector<const VulkanSemaphoreInfo*>* shadow_semaphores)
+                                                   std::unordered_set<VkSemaphore>*         shadow_semaphores)
 {
     assert(shadow_semaphores != nullptr);
 
@@ -13083,7 +13096,7 @@ void VulkanReplayConsumerBase::GetShadowSemaphores(const HandlePointerDecoder<Vk
 
 void VulkanReplayConsumerBase::GetShadowSemaphores(
     const StructPointerDecoder<Decoded_VkSemaphoreSubmitInfo>* semaphore_info_data,
-    std::vector<const VulkanSemaphoreInfo*>*                   shadow_semaphores)
+    std::unordered_set<VkSemaphore>*                           shadow_semaphores)
 {
     assert(shadow_semaphores != nullptr);
 
@@ -13103,12 +13116,9 @@ void VulkanReplayConsumerBase::GetShadowSemaphores(
     }
 }
 
-void VulkanReplayConsumerBase::TrackSemaphoreForwardProgress(
-    const HandlePointerDecoder<VkSemaphore>& semaphore_data,
-    std::vector<const VulkanSemaphoreInfo*>* removed_semaphores)
+void VulkanReplayConsumerBase::TrackSemaphoreForwardProgress(const HandlePointerDecoder<VkSemaphore>& semaphore_data,
+                                                             const std::unordered_set<VkSemaphore>& removed_semaphores)
 {
-    assert(removed_semaphores != nullptr);
-
     const format::HandleId* semaphore_ids = semaphore_data.GetPointer();
     if (semaphore_ids != nullptr)
     {
@@ -13119,24 +13129,8 @@ void VulkanReplayConsumerBase::TrackSemaphoreForwardProgress(
             VulkanSemaphoreInfo* semaphore_info = object_info_table_->GetVkSemaphoreInfo(semaphore_ids[i]);
             if (semaphore_info != nullptr)
             {
-                VkSemaphore semaphore = semaphore_info->handle;
-                // Need to ignore if removed.
-                bool removed = false;
-                for (const VulkanSemaphoreInfo* remove_semaphore : *removed_semaphores)
-                {
-                    if (semaphore == remove_semaphore->handle)
-                    {
-                        removed                          = true;
-                        semaphore_info->forward_progress = false;
-                        break;
-                    }
-                }
-
-                // If not removed, mark as forward progress.
-                if (!removed)
-                {
-                    semaphore_info->forward_progress = true;
-                }
+                // A removed wait makes no forward progress.
+                semaphore_info->forward_progress = !removed_semaphores.contains(semaphore_info->handle);
             }
         }
     }
@@ -13144,10 +13138,8 @@ void VulkanReplayConsumerBase::TrackSemaphoreForwardProgress(
 
 void VulkanReplayConsumerBase::TrackSemaphoreForwardProgress(
     const StructPointerDecoder<Decoded_VkSemaphoreSubmitInfo>* semaphore_info_data,
-    std::vector<const VulkanSemaphoreInfo*>*                   removed_semaphores)
+    const std::unordered_set<VkSemaphore>&                     removed_semaphores)
 {
-    assert(removed_semaphores != nullptr);
-
     const Decoded_VkSemaphoreSubmitInfo* semaphore_infos = semaphore_info_data->GetMetaStructPointer();
     if (semaphore_infos != nullptr)
     {
@@ -13158,32 +13150,15 @@ void VulkanReplayConsumerBase::TrackSemaphoreForwardProgress(
             VulkanSemaphoreInfo* semaphore_info = object_info_table_->GetVkSemaphoreInfo(semaphore_infos[i].semaphore);
             if (semaphore_info != nullptr)
             {
-                VkSemaphore semaphore = semaphore_info->handle;
-                // Need to ignore if removed.
-                bool removed = false;
-                for (const VulkanSemaphoreInfo* remove_semaphore : *removed_semaphores)
-                {
-                    if (semaphore == remove_semaphore->handle)
-                    {
-                        removed                          = true;
-                        semaphore_info->forward_progress = false;
-                        break;
-                    }
-                }
-
-                // If not removed, mark as forward progress.
-                if (!removed)
-                {
-                    semaphore_info->forward_progress = true;
-                }
+                // A removed wait makes no forward progress.
+                semaphore_info->forward_progress = !removed_semaphores.contains(semaphore_info->handle);
             }
         }
     }
 }
 
-void VulkanReplayConsumerBase::GetNonForwardProgress(
-    const HandlePointerDecoder<VkSemaphore>& semaphore_data,
-    std::vector<const VulkanSemaphoreInfo*>* non_forward_progress_semaphores)
+void VulkanReplayConsumerBase::GetNonForwardProgress(const HandlePointerDecoder<VkSemaphore>& semaphore_data,
+                                                     std::unordered_set<VkSemaphore>* non_forward_progress_semaphores)
 {
     assert(non_forward_progress_semaphores != nullptr);
 
@@ -13203,7 +13178,7 @@ void VulkanReplayConsumerBase::GetNonForwardProgress(
                 }
                 else
                 {
-                    non_forward_progress_semaphores->push_back(semaphore_info);
+                    non_forward_progress_semaphores->insert(semaphore_info->handle);
                 }
             }
         }
@@ -13212,7 +13187,7 @@ void VulkanReplayConsumerBase::GetNonForwardProgress(
 
 void VulkanReplayConsumerBase::GetNonForwardProgress(
     const StructPointerDecoder<Decoded_VkSemaphoreSubmitInfo>* semaphore_info_data,
-    std::vector<const VulkanSemaphoreInfo*>*                   non_forward_progress_semaphores)
+    std::unordered_set<VkSemaphore>*                           non_forward_progress_semaphores)
 {
     assert(non_forward_progress_semaphores != nullptr);
 
@@ -13232,7 +13207,7 @@ void VulkanReplayConsumerBase::GetNonForwardProgress(
                 }
                 else
                 {
-                    non_forward_progress_semaphores->push_back(semaphore_info);
+                    non_forward_progress_semaphores->insert(semaphore_info->handle);
                 }
             }
         }
@@ -13419,10 +13394,11 @@ void VulkanReplayConsumerBase::UpdateDescriptorSetInfoWithTemplate(
                     for (uint32_t i = 0; i < count; ++i)
                     {
                         const uint32_t array_index = dst_array_element + i;
-                        const auto*    as_info     = object_info_table_->GetVkAccelerationStructureKHRInfo(as_ids[i]);
+                        const auto*    as_info =
+                            object_info_table_->GetVkAccelerationStructureKHRInfo(as_ids[accel_struct_count]);
                         desc_set_info->descriptors[binding_index].acceleration_structs_khr_info[array_index] = as_info;
+                        ++accel_struct_count;
                     }
-                    accel_struct_count += count;
                 }
                 break;
 
@@ -13445,58 +13421,48 @@ void VulkanReplayConsumerBase::UpdateDescriptorSetInfoWithTemplate(
 VulkanDeviceAddressTracker&
 VulkanReplayConsumerBase::GetDeviceAddressTracker(const decode::VulkanDeviceInfo* device_info)
 {
-    if (auto it = device_address_trackers_.find(device_info); it != device_address_trackers_.end())
+    auto& address_tracker = device_contexts_[device_info].address_tracker;
+    if (!address_tracker)
     {
-        return it->second;
+        address_tracker.emplace(*object_info_table_);
     }
-
-    auto [new_it, success] =
-        device_address_trackers_.insert({ device_info, VulkanDeviceAddressTracker(*object_info_table_) });
-    GFXRECON_ASSERT(success);
-    return new_it->second;
+    return *address_tracker;
 }
 
 VulkanAddressReplacer& VulkanReplayConsumerBase::GetDeviceAddressReplacer(const decode::VulkanDeviceInfo* device_info)
 {
-    if (auto it = device_address_replacers_.find(device_info); it != device_address_replacers_.end())
+    auto& address_replacer = device_contexts_[device_info].address_replacer;
+    if (!address_replacer)
     {
-        return it->second;
+        address_replacer.emplace(device_info,
+                                 GetInjectedDeviceCalls(device_info->handle),
+                                 GetInstanceTable(device_info->parent),
+                                 *object_info_table_);
     }
-
-    auto [new_it, success] =
-        device_address_replacers_.insert({ device_info,
-                                           VulkanAddressReplacer(device_info,
-                                                                 GetInjectedDeviceCalls(device_info->handle),
-                                                                 GetInstanceTable(device_info->parent),
-                                                                 *object_info_table_) });
-    GFXRECON_ASSERT(success);
-    return new_it->second;
+    return *address_replacer;
 }
 
 VulkanFrameWarmUp& VulkanReplayConsumerBase::GetDeviceFrameWarmUp(const VulkanDeviceInfo* device_info)
 {
-    if (auto it = device_frame_warmups_.find(device_info); it != device_frame_warmups_.end())
+    auto& frame_warm_up = device_contexts_[device_info].frame_warm_up;
+    if (!frame_warm_up)
     {
-        return it->second;
+        frame_warm_up.emplace(device_info,
+                              GetInjectedDeviceCalls(device_info->handle),
+                              GetInstanceTable(device_info->parent),
+                              *object_info_table_,
+                              options_.frame_warm_up_spirv_path,
+                              options_.frame_warm_up_load);
     }
-
-    auto [new_it, success] =
-        device_frame_warmups_.insert({ device_info,
-                                       VulkanFrameWarmUp(device_info,
-                                                         GetInjectedDeviceCalls(device_info->handle),
-                                                         GetInstanceTable(device_info->parent),
-                                                         *object_info_table_,
-                                                         options_.frame_warm_up_spirv_path,
-                                                         options_.frame_warm_up_load) });
-    GFXRECON_ASSERT(success);
-    return new_it->second;
+    return *frame_warm_up;
 }
 
 VulkanCommandBufferUtil& VulkanReplayConsumerBase::GetDeviceCommandBufferUtil(const VulkanDeviceInfo* device_info)
 {
-    if (auto it = device_command_buffer_utils_.find(device_info); it != device_command_buffer_utils_.end())
+    auto& command_buffer_util = device_contexts_[device_info].command_buffer_util;
+    if (command_buffer_util)
     {
-        return it->second;
+        return *command_buffer_util;
     }
 
     auto* decoder = dynamic_cast<VulkanStateRecordingDecoder*>(GetDecoder());
@@ -13507,25 +13473,27 @@ VulkanCommandBufferUtil& VulkanReplayConsumerBase::GetDeviceCommandBufferUtil(co
         std::abort();
     }
 
-    auto [new_it, success] = device_command_buffer_utils_.insert(
-        { device_info,
-          VulkanCommandBufferUtil(
-              device_info, GetInjectedDeviceCalls(device_info->handle), object_info_table_, decoder) });
-    GFXRECON_ASSERT(success);
-    return new_it->second;
+    command_buffer_util.emplace(device_info, GetInjectedDeviceCalls(device_info->handle), object_info_table_, decoder);
+    return *command_buffer_util;
 }
 
 VulkanSubmitJobExecutor& VulkanReplayConsumerBase::GetDeviceSubmitJobExecutor(const VulkanDeviceInfo* device_info)
 {
-    if (auto it = device_submit_job_executors_.find(device_info); it != device_submit_job_executors_.end())
+    auto& submit_job_executor = device_contexts_[device_info].submit_job_executor;
+    if (!submit_job_executor)
     {
-        return it->second;
+        submit_job_executor.emplace(device_info, GetInjectedDeviceCalls(device_info->handle));
     }
+    return *submit_job_executor;
+}
 
-    auto [new_it, success] = device_submit_job_executors_.insert(
-        { device_info, VulkanSubmitJobExecutor(device_info, GetInjectedDeviceCalls(device_info->handle)) });
-    GFXRECON_ASSERT(success);
-    return new_it->second;
+VulkanResourceInitializer* VulkanReplayConsumerBase::GetDeviceResourceInitializer(const VulkanDeviceInfo* device_info)
+{
+    if (auto it = device_contexts_.find(device_info); it != device_contexts_.end() && it->second.resource_initializer)
+    {
+        return &*it->second.resource_initializer;
+    }
+    return nullptr;
 }
 
 bool VulkanReplayConsumerBase::UseExtraDescriptorInfo(const VulkanDeviceInfo* device_info) const
@@ -13546,13 +13514,315 @@ bool VulkanReplayConsumerBase::UseAddressReplacement(const VulkanDeviceInfo* dev
 
 bool VulkanReplayConsumerBase::CanPreserveExternalMemory(const VulkanDeviceInfo* device_info) const
 {
-    // -m rebind manages memory via VMA and does not preserve external memory
-    if (device_info == nullptr || UseAddressReplacement(device_info))
+    if (device_info == nullptr)
     {
         return false;
     }
     // Check replay device enabled VK_KHR_external_memory_fd
     return GetDeviceTable(device_info->handle)->GetMemoryFdKHR != graphics::noop::vkGetMemoryFdKHR;
+}
+
+void VulkanReplayConsumerBase::ApplyReplayCreateInfoModifications(const VulkanDeviceInfo* device_info,
+                                                                  VkBufferCreateInfo&     create_info) const
+{
+    auto* external_memory = graphics::vulkan_struct_get_pnext<VkExternalMemoryBufferCreateInfo>(&create_info);
+    if (external_memory != nullptr && !CanPreserveExternalMemory(device_info) &&
+        (external_memory->handleTypes & VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT))
+    {
+        if (external_memory->handleTypes == VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT)
+        {
+            graphics::vulkan_struct_remove_pnext<VkExternalMemoryBufferCreateInfo>(&create_info);
+        }
+        else
+        {
+            external_memory->handleTypes &= ~VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT;
+        }
+    }
+
+    // replaying a trimmed capture or dump-resources will require us to copy from buffers
+    if (replaying_trimmed_capture_ || options_.dumping_resources)
+    {
+        if (loading_trim_state_)
+        {
+            // ensure buffer-initialization can copy
+            create_info.usage |= VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+        }
+
+        // The GFXR trimmed capture process sets VK_BUFFER_USAGE_TRANSFER_SRC_BIT flag for buffer VkBufferCreateInfo.
+        // Since buffer memory requirements can differ when VK_BUFFER_USAGE_TRANSFER_SRC_BIT is set, we sometimes hit
+        // vkBindBufferMemory failures due to memory requirement mismatch during replay. So here we add
+        // VK_BUFFER_USAGE_TRANSFER_SRC_BIT to keep things consistent with capture.
+        create_info.usage |= VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
+    }
+
+    // when using opaque addresses (-m rebind), force support for VkBufferDeviceAddress to allow sanitizing
+    if (UseAddressReplacement(device_info) &&
+        (create_info.usage & (VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT)))
+    {
+        create_info.usage |= VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
+    }
+}
+
+void VulkanReplayConsumerBase::ApplyReplayCreateInfoModifications(const VulkanDeviceInfo* device_info,
+                                                                  VkImageCreateInfo&      create_info) const
+{
+    // replaying a trimmed capture, dump-resources or present-override might require us to copy from images
+    // NOTE: we skip TRANSFER_SRC_BIT flag when other incompatible flags are present
+    if ((replaying_trimmed_capture_ || options_.dumping_resources || !options_.present_override_image_name.empty()) &&
+        (create_info.usage & VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT) == 0)
+    {
+        // The GFXR trimmed capture process sets VK_IMAGE_USAGE_TRANSFER_SRC_BIT flag for image VkImageCreateInfo.
+        // Since image memory requirements can differ when VK_IMAGE_USAGE_TRANSFER_SRC_BIT is set, we sometimes hit
+        // vkBindImageMemory failures due to memory requirement mismatch during replay. So here we add
+        // VK_IMAGE_USAGE_TRANSFER_SRC_BIT to keep things consistent with capture.
+
+        // In the case of dump resources we also want the TRANSFER_SRC_BIT in order to be able to dump all images.
+        // --present-override blits from an arbitrary image, which is only legal with the same flag.
+        create_info.usage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+
+        if (loading_trim_state_)
+        {
+            // ensure image-initialization can copy
+            create_info.usage |= VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+        }
+    }
+
+    // The original image might be external and it might be an unknown format, so perform any
+    // work necessary to handle these scenarios.
+    auto* external_memory = graphics::vulkan_struct_get_pnext<VkExternalMemoryImageCreateInfo>(&create_info);
+    auto* external_format = graphics::vulkan_struct_get_pnext<VkExternalFormatANDROID>(&create_info);
+    if (external_memory != nullptr)
+    {
+        if (create_info.format == VK_FORMAT_UNDEFINED && external_format != nullptr &&
+            external_format->externalFormat != 0)
+        {
+            // In this case, the image has been sampled at capture time and format is now RGBA8_UNORM.
+            create_info.format              = VK_FORMAT_R8G8B8A8_UNORM;
+            external_format->externalFormat = 0;
+        }
+
+        if (!CanPreserveExternalMemory(device_info) &&
+            (external_memory->handleTypes & VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT))
+        {
+            if (external_memory->handleTypes == VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT)
+            {
+                graphics::vulkan_struct_remove_pnext<VkExternalMemoryImageCreateInfo>(&create_info);
+            }
+            else
+            {
+                external_memory->handleTypes &= ~VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT;
+            }
+        }
+    }
+}
+
+void VulkanReplayConsumerBase::ApplyReplayCreateInfoModifications(const VulkanDeviceInfo* device_info,
+                                                                  VkTensorCreateInfoARM&  create_info,
+                                                                  VkTensorDescriptionARM& description_storage) const
+{
+    GFXRECON_UNREFERENCED_PARAMETER(device_info);
+
+    // inject TRANSFER-usage bits when replaying a trimmed capture. needed for initialization
+    if (replaying_trimmed_capture_ && create_info.pDescription != nullptr)
+    {
+        description_storage = *create_info.pDescription;
+        description_storage.usage |= VK_TENSOR_USAGE_TRANSFER_SRC_BIT_ARM;
+        description_storage.usage |= VK_TENSOR_USAGE_TRANSFER_DST_BIT_ARM;
+        create_info.pDescription = &description_storage;
+    }
+}
+
+bool VulkanReplayConsumerBase::ResolveAliasingGroupMember(const VulkanDeviceInfo*                       device_info,
+                                                          const ResourceAliasingMember&                 member,
+                                                          VulkanResourceAllocator::AliasingGroupMember& resolved) const
+{
+    const auto* device_table = GetDeviceTable(device_info->handle);
+
+    VkMemoryDedicatedRequirements dedicated_requirements{ VK_STRUCTURE_TYPE_MEMORY_DEDICATED_REQUIREMENTS };
+    VkMemoryRequirements2         requirements{ VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2, &dedicated_requirements };
+
+    if (const auto* decoder = std::get_if<StructPointerDecoder<Decoded_VkBufferCreateInfo>>(&member.create_info))
+    {
+        const VkBufferCreateInfo* create_info = decoder->GetPointer();
+        if (create_info == nullptr)
+        {
+            GFXRECON_LOG_WARNING("Resource aliasing groups: buffer %" PRIu64 " carries no create-info.",
+                                 member.resource_id);
+            return false;
+        }
+
+        VkBufferCreateInfo modified_create_info = *create_info;
+        ApplyReplayCreateInfoModifications(device_info, modified_create_info);
+
+        const auto get_requirements =
+            device_info->version_extension_info.SelectApiCallFlavor(VK_API_VERSION_1_3,
+                                                                    device_table->GetDeviceBufferMemoryRequirements,
+                                                                    VK_KHR_MAINTENANCE_4_EXTENSION_NAME,
+                                                                    device_table->GetDeviceBufferMemoryRequirementsKHR);
+
+        if (get_requirements != nullptr)
+        {
+            VkDeviceBufferMemoryRequirements info{ VK_STRUCTURE_TYPE_DEVICE_BUFFER_MEMORY_REQUIREMENTS };
+            info.pCreateInfo = &modified_create_info;
+            get_requirements(device_info->handle, &info, &requirements);
+        }
+        else
+        {
+            GFXRECON_LOG_WARNING(
+                "Resource aliasing groups: the replay device has no vkGetDeviceBufferMemoryRequirements "
+                "(%s).",
+                VK_KHR_MAINTENANCE_4_EXTENSION_NAME);
+            return false;
+        }
+    }
+    else if (const auto* decoder = std::get_if<StructPointerDecoder<Decoded_VkImageCreateInfo>>(&member.create_info))
+    {
+        const VkImageCreateInfo* create_info = decoder->GetPointer();
+        if (create_info == nullptr)
+        {
+            GFXRECON_LOG_WARNING("Resource aliasing groups: image %" PRIu64 " carries no create-info.",
+                                 member.resource_id);
+            return false;
+        }
+
+        // A disjoint image has one requirement per plane, which a group cannot be sized from.
+        if ((create_info->flags & VK_IMAGE_CREATE_DISJOINT_BIT) != 0)
+        {
+            GFXRECON_LOG_WARNING("Resource aliasing groups: image %" PRIu64 " is disjoint.", member.resource_id);
+            return false;
+        }
+
+        VkImageCreateInfo modified_create_info = *create_info;
+        ApplyReplayCreateInfoModifications(device_info, modified_create_info);
+
+        const auto get_requirements =
+            device_info->version_extension_info.SelectApiCallFlavor(VK_API_VERSION_1_3,
+                                                                    device_table->GetDeviceImageMemoryRequirements,
+                                                                    VK_KHR_MAINTENANCE_4_EXTENSION_NAME,
+                                                                    device_table->GetDeviceImageMemoryRequirementsKHR);
+
+        if (get_requirements != nullptr)
+        {
+            VkDeviceImageMemoryRequirements info{ VK_STRUCTURE_TYPE_DEVICE_IMAGE_MEMORY_REQUIREMENTS };
+            info.pCreateInfo = &modified_create_info;
+            get_requirements(device_info->handle, &info, &requirements);
+        }
+        else
+        {
+            GFXRECON_LOG_WARNING(
+                "Resource aliasing groups: the replay device has no vkGetDeviceImageMemoryRequirements "
+                "(%s).",
+                VK_KHR_MAINTENANCE_4_EXTENSION_NAME);
+            return false;
+        }
+    }
+    else if (const auto* decoder =
+                 std::get_if<StructPointerDecoder<Decoded_VkTensorCreateInfoARM>>(&member.create_info))
+    {
+        const VkTensorCreateInfoARM* create_info = decoder->GetPointer();
+        if (create_info == nullptr || create_info->pDescription == nullptr)
+        {
+            GFXRECON_LOG_WARNING("Resource aliasing groups: tensor %" PRIu64 " carries no create-info.",
+                                 member.resource_id);
+            return false;
+        }
+
+        const auto get_requirements = device_table->GetDeviceTensorMemoryRequirementsARM;
+        if (!graphics::feature_util::IsSupportedExtension(device_info->version_extension_info.enabled_extensions,
+                                                          VK_ARM_TENSORS_EXTENSION_NAME))
+        {
+            GFXRECON_LOG_WARNING("Resource aliasing groups: the replay device did not enable %s.",
+                                 VK_ARM_TENSORS_EXTENSION_NAME);
+            return false;
+        }
+
+        VkTensorCreateInfoARM  modified_create_info = *create_info;
+        VkTensorDescriptionARM modified_description{};
+        ApplyReplayCreateInfoModifications(device_info, modified_create_info, modified_description);
+
+        VkDeviceTensorMemoryRequirementsARM info{ VK_STRUCTURE_TYPE_DEVICE_TENSOR_MEMORY_REQUIREMENTS_ARM };
+        info.pCreateInfo = &modified_create_info;
+        get_requirements(device_info->handle, &info, &requirements);
+    }
+    else
+    {
+        GFXRECON_LOG_WARNING("Resource aliasing groups: resource %" PRIu64 " has an unhandled resource type.",
+                             member.resource_id);
+        return false;
+    }
+
+    if (requirements.memoryRequirements.size == 0)
+    {
+        GFXRECON_LOG_WARNING("Resource aliasing groups: resource %" PRIu64 " needs no memory at replay.",
+                             member.resource_id);
+        return false;
+    }
+
+    resolved.resource_id                   = member.resource_id;
+    resolved.bind_offset                   = member.bind_offset;
+    resolved.requirements                  = requirements.memoryRequirements;
+    resolved.requires_dedicated_allocation = dedicated_requirements.requiresDedicatedAllocation == VK_TRUE;
+    resolved.prefers_dedicated_allocation  = dedicated_requirements.prefersDedicatedAllocation == VK_TRUE;
+    return true;
+}
+
+void VulkanReplayConsumerBase::ProcessResourceAliasingGroupsCommand(format::HandleId                          device_id,
+                                                                    const std::vector<ResourceAliasingGroup>& groups)
+{
+    VulkanDeviceInfo* device_info = GetObjectInfoTable().GetVkDeviceInfo(device_id);
+    if (device_info == nullptr || device_info->allocator == nullptr)
+    {
+        GFXRECON_LOG_WARNING("Resource aliasing groups: device %" PRIu64 " is unknown; ignoring the block.", device_id);
+        return;
+    }
+
+    // Only an allocator that moves resources can honour a group; the others place as captured.
+    if (!UseAddressReplacement(device_info))
+    {
+        return;
+    }
+
+    if (!resource_aliasing_group_devices_.insert(device_id).second)
+    {
+        GFXRECON_LOG_WARNING(
+            "Resource aliasing groups: device %" PRIu64 " already has groups; ignoring the second block.", device_id);
+        return;
+    }
+
+    std::vector<VulkanResourceAllocator::AliasingGroup> resolved_groups;
+    resolved_groups.reserve(groups.size());
+
+    for (const auto& group : groups)
+    {
+        VulkanResourceAllocator::AliasingGroup resolved_group;
+        resolved_group.memory_id = group.memory_id;
+        resolved_group.group_id  = group.group_id;
+        resolved_group.members.reserve(group.members.size());
+
+        for (const auto& member : group.members)
+        {
+            VulkanResourceAllocator::AliasingGroupMember resolved_member;
+            if (!ResolveAliasingGroupMember(device_info, member, resolved_member))
+            {
+                resolved_group.members.clear();
+                break;
+            }
+            resolved_group.members.push_back(resolved_member);
+        }
+
+        if (resolved_group.members.empty())
+        {
+            GFXRECON_LOG_WARNING("Resource aliasing groups: group %u of memory %" PRIu64
+                                 " cannot be resolved on this device; its resources take the per-resource path.",
+                                 group.group_id,
+                                 group.memory_id);
+            continue;
+        }
+
+        resolved_groups.push_back(std::move(resolved_group));
+    }
+
+    device_info->allocator->SetResourceAliasingGroups(resolved_groups);
 }
 
 void VulkanReplayConsumerBase::Process_vkUpdateDescriptorSetWithTemplate(const ApiCallInfo& call_info,
@@ -13571,7 +13841,7 @@ void VulkanReplayConsumerBase::Process_vkUpdateDescriptorSetWithTemplate(const A
         in_descriptorUpdateTemplate = update_template_info->handle;
     }
 
-    if (options_.dumping_resources)
+    if (UseExtraDescriptorInfo(object_info_table_->GetVkDeviceInfo(args.device)))
     {
         VulkanDescriptorSetInfo* desc_set_info = object_info_table_->GetVkDescriptorSetInfo(args.descriptorSet);
         UpdateDescriptorSetInfoWithTemplate(desc_set_info, update_template_info, &args.pData);
@@ -13581,50 +13851,92 @@ void VulkanReplayConsumerBase::Process_vkUpdateDescriptorSetWithTemplate(const A
         in_device, in_descriptorSet, in_descriptorUpdateTemplate, args.pData.GetPointer());
 }
 
-void VulkanReplayConsumerBase::Process_vkCmdPushDescriptorSetWithTemplateKHR(
-    const ApiCallInfo& call_info, args::CmdPushDescriptorSetWithTemplateKHR& args)
+void VulkanReplayConsumerBase::ReplayCmdPushDescriptorSetWithTemplate(const ApiCallInfo& call_info,
+                                                                      format::HandleId   command_buffer,
+                                                                      format::HandleId   descriptor_update_template,
+                                                                      format::HandleId   layout,
+                                                                      uint32_t           set,
+                                                                      DescriptorUpdateTemplateDecoder* data,
+                                                                      bool                             khr)
 {
     VkCommandBuffer in_commandBuffer =
-        MapHandle<VulkanCommandBufferInfo>(args.commandBuffer, &CommonObjectInfoTable::GetVkCommandBufferInfo);
+        MapHandle<VulkanCommandBufferInfo>(command_buffer, &CommonObjectInfoTable::GetVkCommandBufferInfo);
     VkDescriptorUpdateTemplate in_descriptorUpdateTemplate = VK_NULL_HANDLE;
     VkPipelineLayout           in_layout =
-        MapHandle<VulkanPipelineLayoutInfo>(args.layout, &CommonObjectInfoTable::GetVkPipelineLayoutInfo);
-    auto update_template_info = object_info_table_->GetVkDescriptorUpdateTemplateInfo(args.descriptorUpdateTemplate);
+        MapHandle<VulkanPipelineLayoutInfo>(layout, &CommonObjectInfoTable::GetVkPipelineLayoutInfo);
+    auto update_template_info = object_info_table_->GetVkDescriptorUpdateTemplateInfo(descriptor_update_template);
 
-    MapDescriptorUpdateTemplateHandles(update_template_info, &args.pData);
+    MapDescriptorUpdateTemplateHandles(update_template_info, data);
 
     if (update_template_info != nullptr)
     {
         in_descriptorUpdateTemplate = update_template_info->handle;
     }
 
-    GetDeviceTable(in_commandBuffer)
-        ->CmdPushDescriptorSetWithTemplateKHR(
-            in_commandBuffer, in_descriptorUpdateTemplate, in_layout, args.set, args.pData.GetPointer());
+    if (khr)
+    {
+        GetDeviceTable(in_commandBuffer)
+            ->CmdPushDescriptorSetWithTemplateKHR(
+                in_commandBuffer, in_descriptorUpdateTemplate, in_layout, set, data->GetPointer());
+    }
+    else
+    {
+        GetDeviceTable(in_commandBuffer)
+            ->CmdPushDescriptorSetWithTemplate(
+                in_commandBuffer, in_descriptorUpdateTemplate, in_layout, set, data->GetPointer());
+    }
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdPushDescriptorSetWithTemplateKHR(call_info,
-                                                                        GetInjectedDeviceCalls(in_commandBuffer),
-                                                                        in_commandBuffer,
-                                                                        in_descriptorUpdateTemplate,
-                                                                        in_layout,
-                                                                        args.set,
-                                                                        args.pData.GetPointer());
+        if (khr)
+        {
+            resource_dumper_->Process_vkCmdPushDescriptorSetWithTemplateKHR(call_info,
+                                                                            GetInjectedDeviceCalls(in_commandBuffer),
+                                                                            in_commandBuffer,
+                                                                            in_descriptorUpdateTemplate,
+                                                                            in_layout,
+                                                                            set,
+                                                                            data->GetPointer());
+        }
+        else
+        {
+            resource_dumper_->Process_vkCmdPushDescriptorSetWithTemplate(call_info,
+                                                                         GetInjectedDeviceCalls(in_commandBuffer),
+                                                                         in_commandBuffer,
+                                                                         in_descriptorUpdateTemplate,
+                                                                         in_layout,
+                                                                         set,
+                                                                         data->GetPointer());
+        }
     }
 }
 
-void VulkanReplayConsumerBase::Process_vkCmdPushDescriptorSetWithTemplate2KHR(
-    const ApiCallInfo& call_info, args::CmdPushDescriptorSetWithTemplate2KHR& args)
+void VulkanReplayConsumerBase::Process_vkCmdPushDescriptorSetWithTemplate(const ApiCallInfo& call_info,
+                                                                          args::CmdPushDescriptorSetWithTemplate& args)
 {
-    Decoded_VkPushDescriptorSetWithTemplateInfo* in_info =
-        args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer();
-    VkPushDescriptorSetWithTemplateInfoKHR* value = in_info->decoded_value;
-    VulkanDescriptorUpdateTemplateInfo*     update_template_info =
+    ReplayCmdPushDescriptorSetWithTemplate(
+        call_info, args.commandBuffer, args.descriptorUpdateTemplate, args.layout, args.set, &args.pData, false);
+}
+
+void VulkanReplayConsumerBase::Process_vkCmdPushDescriptorSetWithTemplateKHR(
+    const ApiCallInfo& call_info, args::CmdPushDescriptorSetWithTemplateKHR& args)
+{
+    ReplayCmdPushDescriptorSetWithTemplate(
+        call_info, args.commandBuffer, args.descriptorUpdateTemplate, args.layout, args.set, &args.pData, true);
+}
+
+void VulkanReplayConsumerBase::ReplayCmdPushDescriptorSetWithTemplate2(
+    const ApiCallInfo&                           call_info,
+    format::HandleId                             command_buffer,
+    Decoded_VkPushDescriptorSetWithTemplateInfo* in_info,
+    bool                                         khr)
+{
+    VkPushDescriptorSetWithTemplateInfo* value = in_info->decoded_value;
+    VulkanDescriptorUpdateTemplateInfo*  update_template_info =
         object_info_table_->GetVkDescriptorUpdateTemplateInfo(in_info->descriptorUpdateTemplate);
 
     VkCommandBuffer in_commandBuffer =
-        MapHandle<VulkanCommandBufferInfo>(args.commandBuffer, &CommonObjectInfoTable::GetVkCommandBufferInfo);
+        MapHandle<VulkanCommandBufferInfo>(command_buffer, &CommonObjectInfoTable::GetVkCommandBufferInfo);
     value->layout =
         MapHandle<VulkanPipelineLayoutInfo>(in_info->layout, &CommonObjectInfoTable::GetVkPipelineLayoutInfo);
 
@@ -13636,13 +13948,42 @@ void VulkanReplayConsumerBase::Process_vkCmdPushDescriptorSetWithTemplate2KHR(
         value->descriptorUpdateTemplate = update_template_info->handle;
     }
 
-    GetDeviceTable(in_commandBuffer)->CmdPushDescriptorSetWithTemplate2KHR(in_commandBuffer, value);
+    if (khr)
+    {
+        GetDeviceTable(in_commandBuffer)->CmdPushDescriptorSetWithTemplate2KHR(in_commandBuffer, value);
+    }
+    else
+    {
+        GetDeviceTable(in_commandBuffer)->CmdPushDescriptorSetWithTemplate2(in_commandBuffer, value);
+    }
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdPushDescriptorSetWithTemplate2KHR(
-            call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, value);
+        if (khr)
+        {
+            resource_dumper_->Process_vkCmdPushDescriptorSetWithTemplate2KHR(
+                call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, value);
+        }
+        else
+        {
+            resource_dumper_->Process_vkCmdPushDescriptorSetWithTemplate2(
+                call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, value);
+        }
     }
+}
+
+void VulkanReplayConsumerBase::Process_vkCmdPushDescriptorSetWithTemplate2(
+    const ApiCallInfo& call_info, args::CmdPushDescriptorSetWithTemplate2& args)
+{
+    ReplayCmdPushDescriptorSetWithTemplate2(
+        call_info, args.commandBuffer, args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer(), false);
+}
+
+void VulkanReplayConsumerBase::Process_vkCmdPushDescriptorSetWithTemplate2KHR(
+    const ApiCallInfo& call_info, args::CmdPushDescriptorSetWithTemplate2KHR& args)
+{
+    ReplayCmdPushDescriptorSetWithTemplate2(
+        call_info, args.commandBuffer, args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer(), true);
 }
 
 void VulkanReplayConsumerBase::Process_vkUpdateDescriptorSetWithTemplateKHR(
@@ -13661,7 +14002,7 @@ void VulkanReplayConsumerBase::Process_vkUpdateDescriptorSetWithTemplateKHR(
         in_descriptorUpdateTemplate = update_template_info->handle;
     }
 
-    if (options_.dumping_resources)
+    if (UseExtraDescriptorInfo(object_info_table_->GetVkDeviceInfo(args.device)))
     {
         VulkanDescriptorSetInfo* desc_set_info = object_info_table_->GetVkDescriptorSetInfo(args.descriptorSet);
         UpdateDescriptorSetInfoWithTemplate(desc_set_info, update_template_info, &args.pData);
@@ -13692,6 +14033,31 @@ void VulkanReplayConsumerBase::Process_vkCreateRayTracingPipelinesKHR(const ApiC
         args.pPipelines.SetConsumerData(i, &handle_info[i]);
     }
 
+    if (UseAsyncOperations())
+    {
+        auto task = AsyncCreateRayTracingPipelinesKHR(GetDeviceTable(in_device->handle)->CreateRayTracingPipelinesKHR,
+                                                      args.result,
+                                                      call_info,
+                                                      in_device,
+                                                      in_deferredOperation,
+                                                      in_pipelineCache,
+                                                      args.createInfoCount,
+                                                      &args.pCreateInfos,
+                                                      &args.pAllocator,
+                                                      &args.pPipelines);
+        if (task)
+        {
+            AddHandlesAsync<VulkanPipelineInfo>(args.device,
+                                                args.pPipelines.GetPointer(),
+                                                args.pPipelines.GetLength(),
+                                                std::move(handle_info),
+                                                &CommonObjectInfoTable::AddVkPipelineInfo,
+                                                std::move(task));
+            return;
+        }
+    }
+
+    PushRecaptureHandleIds(args.pPipelines.GetPointer(), args.pPipelines.GetLength());
     VkResult replay_result =
         OverrideCreateRayTracingPipelinesKHR(GetDeviceTable(in_device->handle)->CreateRayTracingPipelinesKHR,
                                              args.result,
@@ -13703,6 +14069,7 @@ void VulkanReplayConsumerBase::Process_vkCreateRayTracingPipelinesKHR(const ApiC
                                              &args.pAllocator,
                                              &args.pPipelines);
     CheckResult("vkCreateRayTracingPipelinesKHR", args.result, replay_result, call_info);
+    ClearRecaptureHandleIds();
 
     if ((replay_result == VK_SUCCESS) || (replay_result == VK_OPERATION_NOT_DEFERRED_KHR) ||
         (replay_result == VK_PIPELINE_COMPILE_REQUIRED_EXT))
@@ -13734,7 +14101,7 @@ void VulkanReplayConsumerBase::ProcessVulkanCopyAccelerationStructuresCommand(
             {
                 const auto* src = object_info_table_->GetVkAccelerationStructureKHRInfo(info_meta->src);
                 const auto* dst = object_info_table_->GetVkAccelerationStructureKHRInfo(info_meta->dst);
-                resource_dumper_->HandleCmdCopyAccelerationStructureKHR(
+                resource_dumper_->OverrideCmdCopyAccelerationStructureKHR(
                     GetInjectedDeviceCalls(device_info->handle), nullptr, src, dst);
             }
         }
@@ -13788,8 +14155,7 @@ void VulkanReplayConsumerBase::ProcessVulkanBuildAccelerationStructuresCommand(
                                                                           VK_NULL_HANDLE,
                                                                           info_count,
                                                                           pInfos,
-                                                                          ppRangeInfos,
-                                                                          false);
+                                                                          ppRangeInfos);
         }
     }
 }
@@ -13866,6 +14232,22 @@ bool VulkanReplayConsumerBase::SkipPipelineCreationForCompileRequired(VkResult  
         return true;
     }
     return false;
+}
+
+const uint8_t* VulkanReplayConsumerBase::GetShaderGroupCaptureReplayHandles(const VulkanDeviceInfo* device_info,
+                                                                            format::HandleId        pipeline_id,
+                                                                            uint32_t                group_count)
+{
+    auto entry = device_info->shader_group_handles.find(pipeline_id);
+    if (entry == device_info->shader_group_handles.end())
+    {
+        GFXRECON_LOG_WARNING("Missing shader group handle data in for ray tracing pipeline (ID = %" PRIu64 ").",
+                             pipeline_id);
+        return nullptr;
+    }
+    GFXRECON_ASSERT(entry->second.size() ==
+                    device_info->property_feature_info.property_shaderGroupHandleCaptureReplaySize * group_count);
+    return entry->second.data();
 }
 
 template <typename T>
@@ -14348,6 +14730,11 @@ void VulkanReplayConsumerBase::OverrideGetDescriptorEXT(
     VkDescriptorGetInfoEXT* in_pDescriptorInfo = pDescriptorInfo->GetPointer();
     void*                   out_pDescriptor    = pDescriptor->GetOutputPointer();
 
+    // An application might pass a dataSize larger than the descriptor size, leaving trailing bytes unwritten by the
+    // driver; seed with captured bytes so they match in the check below.
+    util::platform::MemoryCopy(
+        out_pDescriptor, pDescriptor->GetOutputLength(), pDescriptor->GetPointer(), pDescriptor->GetLength());
+
     func(device, in_pDescriptorInfo, dataSize, out_pDescriptor);
 
     if (UseAddressReplacement(device_info))
@@ -14361,7 +14748,6 @@ void VulkanReplayConsumerBase::OverrideGetDescriptorEXT(
     else
     {
         // relying on 'descriptorBufferCaptureReplay' we assume this data to match
-        GFXRECON_ASSERT(pDescriptor->GetLength() == pDescriptor->GetOutputLength());
         GFXRECON_ASSERT(memcmp(pDescriptor->GetPointer(), pDescriptor->GetOutputPointer(), pDescriptor->GetLength()) ==
                         0);
     }
@@ -14635,6 +15021,134 @@ std::function<handle_create_result_t<VkPipeline>()> VulkanReplayConsumerBase::As
         return { replay_result, std::move(out_pipelines) };
     };
     return task;
+}
+
+std::function<handle_create_result_t<VkPipeline>()> VulkanReplayConsumerBase::AsyncCreateRayTracingPipelinesKHR(
+    PFN_vkCreateRayTracingPipelinesKHR                                     func,
+    VkResult                                                               returnValue,
+    const ApiCallInfo&                                                     call_info,
+    const VulkanDeviceInfo*                                                device_info,
+    const VulkanDeferredOperationKHRInfo*                                  deferred_operation_info,
+    const VulkanPipelineCacheInfo*                                         pipeline_cache_info,
+    uint32_t                                                               createInfoCount,
+    const StructPointerDecoder<Decoded_VkRayTracingPipelineCreateInfoKHR>* pCreateInfos,
+    StructPointerDecoder<Decoded_VkAllocationCallbacks>*                   pAllocator,
+    HandlePointerDecoder<VkPipeline>*                                      pPipelines)
+{
+    bool avoid_async_op = pipeline_cache_info != nullptr && pipeline_cache_info->handle != VK_NULL_HANDLE &&
+                          pipeline_cache_info->requires_external_synchronization;
+    avoid_async_op = avoid_async_op || deferred_operation_info != nullptr;
+    avoid_async_op = avoid_async_op || SkipPipelineCreationForCompileRequired(returnValue, pPipelines);
+
+    if (avoid_async_op || createInfoCount == 0)
+    {
+        return {};
+    }
+
+    auto* in_pCreateInfos = const_cast<VkRayTracingPipelineCreateInfoKHR*>(pCreateInfos->GetPointer());
+    const VkAllocationCallbacks* in_pAllocator = GetAllocationCallbacks(pAllocator);
+    VkPipelineCache pipeline_cache = (pipeline_cache_info != nullptr) ? pipeline_cache_info->handle : VK_NULL_HANDLE;
+
+    RemoveFailOnCompileRequiredFlags(in_pCreateInfos, createInfoCount);
+    if (omitted_pipeline_cache_data_)
+    {
+        AllowCompileDuringPipelineCreation(createInfoCount, in_pCreateInfos);
+    }
+
+    format::HandleId cache_pipeline_id = format::kNullHandleId;
+    if (pipeline_cache == VK_NULL_HANDLE && options_.add_new_pipeline_caches)
+    {
+        cache_pipeline_id = *pPipelines->GetPointer();
+        pipeline_cache    = CreateNewPipelineCache(device_info, cache_pipeline_id);
+    }
+
+    if (returnValue == VK_SUCCESS && options_.dumping_resources)
+    {
+        resource_dumper_->DumpRayTracingPipelineInfos(pCreateInfos, createInfoCount, pPipelines);
+    }
+
+    if (UseAddressReplacement(device_info))
+    {
+        graphics::populate_shader_stages(pCreateInfos, pPipelines, GetObjectInfoTable());
+    }
+
+    const size_t         num_bytes = graphics::vulkan_struct_deep_copy(in_pCreateInfos, createInfoCount, nullptr);
+    std::vector<uint8_t> create_info_data(num_bytes);
+    graphics::vulkan_struct_deep_copy(in_pCreateInfos, createInfoCount, create_info_data.data());
+    auto* create_infos = reinterpret_cast<VkRayTracingPipelineCreateInfoKHR*>(create_info_data.data());
+
+    std::vector<format::HandleId> pipeline_ids(pPipelines->GetPointer(), pPipelines->GetPointer() + createInfoCount);
+
+    // The capture/replay shader group handles of OverrideCreateRayTracingPipelinesKHR, set on the deep copy.
+    if (device_info->property_feature_info.feature_rayTracingPipelineShaderGroupHandleCaptureReplay &&
+        !UseAddressReplacement(device_info))
+    {
+        const uint32_t handle_size = device_info->property_feature_info.property_shaderGroupHandleCaptureReplaySize;
+        for (uint32_t i = 0; i < createInfoCount; ++i)
+        {
+            graphics::SetShaderGroupHandleCaptureReplayFlag(create_infos[i]);
+
+            const uint8_t* handle_data =
+                GetShaderGroupCaptureReplayHandles(device_info, pipeline_ids[i], create_infos[i].groupCount);
+            auto* groups = const_cast<VkRayTracingShaderGroupCreateInfoKHR*>(create_infos[i].pGroups);
+            for (uint32_t group = 0; group < create_infos[i].groupCount; ++group)
+            {
+                groups[group].pShaderGroupCaptureReplayHandle =
+                    (handle_data != nullptr) ? handle_data + handle_size * group : nullptr;
+            }
+        }
+    }
+
+    auto handle_deps = graphics::vulkan_struct_extract_handle_ids(pCreateInfos);
+    handle_deps.insert(pipeline_ids.begin(), pipeline_ids.end());
+    std::function<void()> sync_fn = [this, parent_id = pipeline_ids[0]]() {
+        MapHandle<VulkanPipelineInfo>(parent_id, &VulkanObjectInfoTable::GetVkPipelineInfo);
+    };
+    uint64_t async_task_id = TrackAsyncHandles(handle_deps, sync_fn);
+
+    return [this,
+            device_info,
+            pipeline_cache,
+            cache_pipeline_id,
+            func,
+            returnValue,
+            call_info,
+            in_pAllocator,
+            createInfoCount,
+            async_task_id,
+            create_info_data = std::move(create_info_data),
+            handle_deps      = std::move(handle_deps),
+            pipeline_ids     = std::move(pipeline_ids)]() mutable -> handle_create_result_t<VkPipeline> {
+        std::vector<VkPipeline> out_pipelines(createInfoCount);
+        auto create_infos = reinterpret_cast<const VkRayTracingPipelineCreateInfoKHR*>(create_info_data.data());
+        PushRecaptureHandleIds(pipeline_ids.data(), pipeline_ids.size());
+        VkResult replay_result = func(device_info->handle,
+                                      VK_NULL_HANDLE,
+                                      pipeline_cache,
+                                      createInfoCount,
+                                      create_infos,
+                                      in_pAllocator,
+                                      out_pipelines.data());
+        CheckResult("vkCreateRayTracingPipelinesKHR", returnValue, replay_result, call_info);
+        ClearRecaptureHandleIds();
+
+        MainThreadQueue().post([this,
+                                device_info,
+                                pipeline_cache,
+                                cache_pipeline_id,
+                                replay_result,
+                                pipeline_handles = out_pipelines,
+                                async_task_id,
+                                handle_deps = std::move(handle_deps)]() mutable {
+            ClearAsyncHandles(async_task_id, handle_deps);
+            if (cache_pipeline_id != format::kNullHandleId && replay_result == VK_SUCCESS)
+            {
+                TrackNewPipelineCache(
+                    device_info, cache_pipeline_id, pipeline_cache, pipeline_handles.data(), pipeline_handles.size());
+            }
+        });
+        return { replay_result, std::move(out_pipelines) };
+    };
 }
 
 std::function<handle_create_result_t<VkShaderEXT>()>
@@ -15449,20 +15963,6 @@ VkResult VulkanReplayConsumerBase::OverrideCreateIndirectExecutionSetEXT(
     GFXRECON_ASSERT(func != nullptr && device_info != nullptr && pCreateInfo != nullptr &&
                     pIndirectExecutionSet != nullptr);
 
-    Decoded_VkIndirectExecutionSetCreateInfoEXT* meta_create_info = pCreateInfo->GetMetaStructPointer();
-
-    switch (meta_create_info->decoded_value->type)
-    {
-        case VK_INDIRECT_EXECUTION_SET_INFO_TYPE_PIPELINES_EXT:
-            MapStructHandles(meta_create_info->info->pPipelineInfo->GetMetaStructPointer(), GetObjectInfoTable());
-            break;
-        case VK_INDIRECT_EXECUTION_SET_INFO_TYPE_SHADER_OBJECTS_EXT:
-            MapStructHandles(meta_create_info->info->pShaderInfo->GetMetaStructPointer(), GetObjectInfoTable());
-            break;
-        default:
-            break;
-    }
-
     return func(device_info->handle,
                 pCreateInfo->GetPointer(),
                 GetAllocationCallbacks(pAllocator),
@@ -15865,15 +16365,8 @@ VulkanReplayConsumerBase::OverrideCreateTensorARM(PFN_vkCreateTensorARM         
     auto* tensor_info = static_cast<VulkanTensorARMInfo*>(tensor->GetConsumerData(0));
     GFXRECON_ASSERT(tensor_info != nullptr);
 
-    // inject TRANSFER-usage bits when replaying a trimmed capture. needed for initialization
-    VkTensorDescriptionARM modified_description_storage;
-    if (replaying_trimmed_capture_)
-    {
-        modified_description_storage = *modified_create_info.pDescription;
-        modified_description_storage.usage |= VK_TENSOR_USAGE_TRANSFER_SRC_BIT_ARM;
-        modified_description_storage.usage |= VK_TENSOR_USAGE_TRANSFER_DST_BIT_ARM;
-        modified_create_info.pDescription = &modified_description_storage;
-    }
+    VkTensorDescriptionARM modified_description_storage{};
+    ApplyReplayCreateInfoModifications(device_info, modified_create_info, modified_description_storage);
 
     result = allocator->CreateTensor(
         &modified_create_info, GetAllocationCallbacks(pAllocator), capture_id, replay_tensor, &allocator_data);

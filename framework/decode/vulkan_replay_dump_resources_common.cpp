@@ -34,6 +34,7 @@
 #include "graphics/vulkan_util.h"
 #include "util/logging.h"
 #include "util/platform.h"
+#include "util/remote_channel.h"
 #include "Vulkan-Utility-Libraries/vk_format_utils.h"
 
 #include <algorithm>
@@ -47,11 +48,38 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
+uint64_t DumpResourcesProgress::total_     = 0;
+uint64_t DumpResourcesProgress::completed_ = 0;
+bool     DumpResourcesProgress::announced_ = false;
+
+void DumpResourcesProgress::Begin(uint64_t total)
+{
+    total_     = total;
+    completed_ = 0;
+    announced_ = false;
+}
+
+void DumpResourcesProgress::Announce()
+{
+    if (!announced_)
+    {
+        announced_ = true;
+        util::RemoteChannel::SendActiveProgress("dump_resources", completed_, total_);
+    }
+}
+
+void DumpResourcesProgress::Advance()
+{
+    ++completed_;
+    util::RemoteChannel::SendActiveProgress("dump_resources", completed_, total_);
+}
+
 ImageDumpResult CanDumpImage(const graphics::VulkanInstanceTable*              instance_table,
                              VkPhysicalDevice                                  phys_dev,
                              const VulkanImageInfo*                            image_info,
                              const graphics::VulkanDevicePropertyFeatureInfo&  physical_device_features_info,
-                             const graphics::VulkanDeviceVersionExtensionInfo& device_version_extension_info)
+                             const graphics::VulkanDeviceVersionExtensionInfo& device_version_extension_info,
+                             const graphics::VulkanQueueFamilyFlags&           queue_family_flags)
 {
     GFXRECON_ASSERT(instance_table != nullptr);
     GFXRECON_ASSERT(phys_dev != VK_NULL_HANDLE);
@@ -69,6 +97,23 @@ ImageDumpResult CanDumpImage(const graphics::VulkanInstanceTable*              i
         GFXRECON_LOG_WARNING("Format %s is not supported by the implementation",
                              util::ToString<VkFormat>(image_info->format).c_str());
         return ImageDumpResult::kFormatNotSupported;
+    }
+
+    // VulkanResourcesUtil can resolve an image and copy a depth or stencil aspect only on a graphics queue family.
+    // An image with concurrent sharing mode is read on one of its own queue families.
+    const uint32_t queue_family_index =
+        graphics::FindResourceQueueFamilyIndex(queue_family_flags,
+                                               image_info->queue_family_indices,
+                                               graphics::FindGraphicsQueueFamilyIndex(queue_family_flags));
+
+    if ((image_info->sample_count != VK_SAMPLE_COUNT_1_BIT || vkuFormatIsDepthOrStencil(image_info->format)) &&
+        !graphics::QueueFamilySupportsGraphics(queue_family_flags, queue_family_index))
+    {
+        GFXRECON_LOG_WARNING("Image with format %s and %s cannot be dumped: no graphics queue family that can access "
+                             "the image is enabled on the device.",
+                             util::ToString<VkFormat>(image_info->format).c_str(),
+                             util::ToString<VkSampleCountFlagBits>(image_info->sample_count).c_str());
+        return ImageDumpResult::kNoGraphicsQueue;
     }
 
     // Check for multisampled images that cannot be resolved
@@ -363,6 +408,7 @@ VkResult DumpImage(DumpedImage&                               dumped_image,
                                                 *instance_table,
                                                 device_info->property_feature_info,
                                                 device_info->version_extension_info,
+                                                device_info->enabled_queue_family_flags,
                                                 *phys_dev_info->replay_device_info->memory_properties);
 
     // Choose the format in which the image will be dumped from the gpu into the host memory
@@ -376,8 +422,8 @@ VkResult DumpImage(DumpedImage&                               dumped_image,
         if (target_format != image_info->format)
         {
             // Check if we can convert the image into the desired format
-            const bool is_blit_supported =
-                resource_util.IsBlitSupported(image_info->format, image_info->tiling, target_format);
+            const bool is_blit_supported = resource_util.IsBlitSupported(
+                image_info->format, image_info->tiling, target_format, nullptr, image_info->queue_family_indices);
 
             // If we cannot convert then we will dump the image verbatim into a binary finaly
             dst_format = is_blit_supported ? target_format : image_info->format;
@@ -391,8 +437,13 @@ VkResult DumpImage(DumpedImage&                               dumped_image,
     // Scale can be greater than one so we need to check if we can scale that much
     const std::array<float, 2> scale_xy = { scale, scale };
 
-    const bool scaling_supported = resource_util.IsScalingSupported(
-        image_info->format, image_info->tiling, dst_format, image_info->type, image_info->extent, scale_xy);
+    const bool scaling_supported = resource_util.IsScalingSupported(image_info->format,
+                                                                    image_info->tiling,
+                                                                    dst_format,
+                                                                    image_info->type,
+                                                                    image_info->extent,
+                                                                    scale_xy,
+                                                                    image_info->queue_family_indices);
 
     dumped_image.scaling_failed = (scale != 1.0f && !scaling_supported);
     dumped_image.dumped_format  = dst_format;
@@ -447,14 +498,14 @@ VkResult DumpImage(DumpedImage&                               dumped_image,
         image_resource.tiling                                       = image_info->tiling;
         image_resource.sample_count                                 = image_info->sample_count;
         image_resource.layout = (layout == VK_IMAGE_LAYOUT_MAX_ENUM) ? image_info->intermediate_layout : layout;
-        image_resource.queue_family_index = image_info->queue_family_index;
-        image_resource.external_format    = image_info->external_format;
-        image_resource.size               = image_info->size;
-        image_resource.level_sizes        = &subresource_sizes;
-        image_resource.aspect             = aspect;
-        image_resource.scale              = scale_xy;
-        image_resource.dst_format         = dst_format;
-        image_resource.dump_resources     = true;
+        image_resource.queue_family_indices = image_info->queue_family_indices;
+        image_resource.external_format      = image_info->external_format;
+        image_resource.size                 = image_info->size;
+        image_resource.level_sizes          = &subresource_sizes;
+        image_resource.aspect               = aspect;
+        image_resource.scale                = scale_xy;
+        image_resource.dst_format           = dst_format;
+        image_resource.dump_resources       = true;
 
         image_resource.resource_size = resource_util.GetImageSubresourceSizesDumpResources(dst_format,
                                                                                            image_info->type,
@@ -559,22 +610,26 @@ VkResult DumpBuffer(const DumpedBuffer&                        dumped_buffer,
                                                 *instance_table,
                                                 device_info->property_feature_info,
                                                 device_info->version_extension_info,
+                                                device_info->enabled_queue_family_flags,
                                                 *phys_dev_info->replay_device_info->memory_properties);
 
     GFXRECON_ASSERT(dumped_buffer.size);
     GFXRECON_ASSERT(dumped_buffer.size != VK_WHOLE_SIZE);
     GFXRECON_ASSERT(dumped_buffer.offset != VK_WHOLE_SIZE);
 
-    const uint32_t transfer_queue_index = FindTransferQueueFamilyIndex(device_info->enabled_queue_family_flags);
-    if (transfer_queue_index == VK_QUEUE_FAMILY_IGNORED)
+    GFXRECON_ASSERT(dumped_buffer.buffer_info.handle != VK_NULL_HANDLE);
+
+    // A buffer with concurrent sharing mode is read on one of its own queue families. The handle can also be a
+    // buffer that dump resources created for the captured one, which has no such restriction.
+    std::span<const uint32_t> queue_family_indices;
+    const VulkanBufferInfo*   buffer_info = object_info_table.GetVkBufferInfo(dumped_buffer.buffer_info.capture_id);
+    if ((buffer_info != nullptr) && (buffer_info->handle == dumped_buffer.buffer_info.handle))
     {
-        GFXRECON_LOG_ERROR("Failed to find a transfer queue")
-        return VK_ERROR_UNKNOWN;
+        queue_family_indices = buffer_info->queue_family_indices;
     }
 
-    GFXRECON_ASSERT(dumped_buffer.buffer_info.handle != VK_NULL_HANDLE);
     VkResult res = resource_util.ReadFromBufferResource(
-        dumped_buffer.buffer_info.handle, dumped_buffer.size, dumped_buffer.offset, transfer_queue_index, data);
+        dumped_buffer.buffer_info.handle, dumped_buffer.size, dumped_buffer.offset, data, queue_family_indices);
     if (res != VK_SUCCESS)
     {
         GFXRECON_LOG_WARNING("Failed reading from buffer (%s)", util::ToString<VkResult>(res).c_str());
@@ -1586,7 +1641,7 @@ static VkResult DumpBLAS(DumpedAccelerationStructure&                      dumpe
                          const graphics::VulkanInjectedDeviceCalls&        device_table,
                          const CommonObjectInfoTable&                      object_info_table,
                          const graphics::VulkanInstanceTable&              instance_table,
-                         const VulkanPerDeviceAddressTrackers&             address_trackers)
+                         const VulkanPerDeviceContexts&                    device_contexts)
 {
     for (const auto& build_data : as_context->as_build_objects)
     {
@@ -1723,7 +1778,7 @@ static VkResult DumpTLAS(DumpedAccelerationStructure&                      dumpe
                          const graphics::VulkanInjectedDeviceCalls&        device_table,
                          const CommonObjectInfoTable&                      object_info_table,
                          const graphics::VulkanInstanceTable&              instance_table,
-                         const VulkanPerDeviceAddressTrackers&             address_trackers,
+                         const VulkanPerDeviceContexts&                    device_contexts,
                          bool                                              use_capture_addresses)
 {
     const VulkanAccelerationStructureKHRInfo* as_info = dumped_as.as_info;
@@ -1731,13 +1786,13 @@ static VkResult DumpTLAS(DumpedAccelerationStructure&                      dumpe
     GFXRECON_ASSERT(as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR);
 
     std::unordered_set<AccelerationStructureDumpResourcesContext*> referenced_BLASes;
-    const auto address_tracker_entry = address_trackers.find(device_info);
-    if (address_tracker_entry == address_trackers.end())
+    const auto device_context_entry = device_contexts.find(device_info);
+    if (device_context_entry == device_contexts.end() || !device_context_entry->second.address_tracker)
     {
         GFXRECON_LOG_WARNING("Could not detect address tracker for device %" PRIu64, device_info->capture_id);
         return VK_SUCCESS;
     }
-    const VulkanDeviceAddressTracker& device_address_tracker = address_tracker_entry->second;
+    const VulkanDeviceAddressTracker& device_address_tracker = *device_context_entry->second.address_tracker;
 
     for (const auto& tlas_build_object : as_context->as_build_objects)
     {
@@ -1824,7 +1879,7 @@ static VkResult DumpTLAS(DumpedAccelerationStructure&                      dumpe
                                 device_table,
                                 object_info_table,
                                 instance_table,
-                                address_trackers);
+                                device_contexts);
         if (res != VK_SUCCESS)
         {
             return res;
@@ -1872,7 +1927,7 @@ VkResult DumpAccelerationStructure(DumpedAccelerationStructure&                 
                                    const graphics::VulkanInjectedDeviceCalls&        device_table,
                                    const CommonObjectInfoTable&                      object_info_table,
                                    const graphics::VulkanInstanceTable&              instance_table,
-                                   const VulkanPerDeviceAddressTrackers&             address_trackers,
+                                   const VulkanPerDeviceContexts&                    device_contexts,
                                    bool                                              use_capture_addresses)
 {
     const VulkanAccelerationStructureKHRInfo* as_info = dumped_as.as_info;
@@ -1889,7 +1944,7 @@ VkResult DumpAccelerationStructure(DumpedAccelerationStructure&                 
                        device_table,
                        object_info_table,
                        instance_table,
-                       address_trackers,
+                       device_contexts,
                        use_capture_addresses);
     }
     else
@@ -1902,7 +1957,7 @@ VkResult DumpAccelerationStructure(DumpedAccelerationStructure&                 
                        device_table,
                        object_info_table,
                        instance_table,
-                       address_trackers);
+                       device_contexts);
     }
 
     return res;
@@ -1968,6 +2023,54 @@ VkResult SubmitInfo2OnQueue(const graphics::VulkanInjectedDeviceCalls&        de
     // serialized with host fence waits.
     graphics::SubmitInfoTranslator translator(std::span<const VkSubmitInfo2>(&submit_info_2, 1));
     return injected->QueueSubmit(queue, 1, translator.GetSubmitInfos().data(), fence);
+}
+
+DumpingContextBase::DumpingContextBase(
+    std::shared_ptr<DumpingContextWindows>            windows,
+    Index                                             bcb_index,
+    Index                                             qs_index,
+    CommonObjectInfoTable&                            object_info_table,
+    const VulkanReplayOptions&                        options,
+    VulkanDumpResourcesDelegate&                      delegate,
+    const util::Compressor*                           compressor,
+    const DumpResourcesAccelerationStructuresContext& acceleration_structures_context,
+    const VulkanPerDeviceContexts&                    device_contexts) :
+    windows_(std::move(windows)),
+    original_command_buffer_info_(nullptr), bcb_index_(bcb_index), qs_index_(qs_index), delegate_(delegate),
+    options_(options), compressor_(compressor), instance_table_(nullptr), object_info_table_(object_info_table),
+    replay_device_phys_mem_props_(nullptr), acceleration_structures_context_(acceleration_structures_context),
+    device_contexts_(device_contexts)
+{
+    GFXRECON_ASSERT(windows_ != nullptr);
+}
+
+VkResult DumpingContextBase::BeginCommandBuffer(const VulkanCommandBufferInfo*             orig_cmd_buf_info,
+                                                const graphics::VulkanInjectedDeviceCalls& dev_table,
+                                                const graphics::VulkanInstanceTable*       inst_table)
+{
+    GFXRECON_ASSERT(orig_cmd_buf_info != nullptr);
+    GFXRECON_ASSERT(dev_table.IsValid());
+    GFXRECON_ASSERT(inst_table != nullptr);
+
+    GFXRECON_ASSERT(original_command_buffer_info_ == nullptr);
+    original_command_buffer_info_ = orig_cmd_buf_info;
+
+    GFXRECON_ASSERT(!device_table_.IsValid());
+    device_table_ = dev_table;
+    GFXRECON_ASSERT(instance_table_ == nullptr);
+    instance_table_ = inst_table;
+
+    const VulkanDeviceInfo* device_info = object_info_table_.GetVkDeviceInfo(original_command_buffer_info_->parent_id);
+    GFXRECON_ASSERT(device_info != nullptr);
+    GFXRECON_ASSERT(device_info->parent_id != format::kNullHandleId);
+    const VulkanPhysicalDeviceInfo* phys_dev_info = object_info_table_.GetVkPhysicalDeviceInfo(device_info->parent_id);
+    GFXRECON_ASSERT(phys_dev_info != nullptr);
+
+    GFXRECON_ASSERT(phys_dev_info->replay_device_info);
+    GFXRECON_ASSERT(phys_dev_info->replay_device_info->memory_properties);
+    replay_device_phys_mem_props_ = &phys_dev_info->replay_device_info->memory_properties.value();
+
+    return VK_SUCCESS;
 }
 
 GFXRECON_END_NAMESPACE(gfxrecon)

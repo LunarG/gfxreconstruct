@@ -83,7 +83,6 @@ class VulkanReplayDumpResourcesHeaderGenerator(VulkanBaseGenerator):
     Generate C++ class declarations for Vulkan parameter processing.
     """
     DUMP_RESOURCES_OVERRIDES = {}
-    DUMP_RESOURCES_TRANSFER_API_CALLS = {}
 
     def __init__(
         self, err_file=sys.stderr, warn_file=sys.stderr, diag_file=sys.stdout
@@ -157,8 +156,7 @@ class VulkanReplayDumpResourcesHeaderGenerator(VulkanBaseGenerator):
                 continue
 
             decl = self.make_dump_resources_func_decl(
-                return_type, 'Process_' + cmd, values, cmd in self.DUMP_RESOURCES_OVERRIDES,
-                cmd in self.DUMP_RESOURCES_TRANSFER_API_CALLS
+                return_type, 'Process_' + cmd, values, cmd in self.DUMP_RESOURCES_OVERRIDES
             )
 
             cmddef = decl + ';\n'

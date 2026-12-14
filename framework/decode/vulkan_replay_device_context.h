@@ -20,41 +20,39 @@
 ** DEALINGS IN THE SOFTWARE.
 */
 
-#include "decode/vulkan_replay_options.h"
+#ifndef GFXRECON_DECODE_VULKAN_REPLAY_DEVICE_CONTEXT_H
+#define GFXRECON_DECODE_VULKAN_REPLAY_DEVICE_CONTEXT_H
 
-#include <mutex>
+#include "decode/vulkan_address_replacer.h"
+#include "decode/vulkan_command_buffer_util.h"
+#include "decode/vulkan_device_address_tracker.h"
+#include "decode/vulkan_frame_warm_up.h"
+#include "decode/vulkan_object_info.h"
+#include "decode/vulkan_resource_initializer.h"
+#include "decode/vulkan_submit_job.h"
+#include "util/defines.h"
+
+#include <optional>
+#include <unordered_map>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
-void VulkanReplayOptions::MaybeWaitBeforeFirstSubmit() const
+//! Per-device state that replay builds. Each member is created on first use.
+//! Members are destroyed in reverse order, so the address replacer goes first.
+struct VulkanReplayDeviceContext
 {
-    static std::once_flag flag;
-    std::call_once(flag, [this]() {
-        if (wait_before_first_submit > 0)
-        {
-            auto current_time    = std::chrono::high_resolution_clock::now();
-            auto time_elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(current_time - start_time);
-            auto wait_before_first_submit_ms = std::chrono::milliseconds(wait_before_first_submit);
-            if (time_elapsed_ms < wait_before_first_submit_ms)
-            {
-                auto time_to_wait = wait_before_first_submit_ms - time_elapsed_ms;
-                GFXRECON_LOG_INFO("Waiting %lld ms before first queue submit.",
-                                  static_cast<long long>(time_to_wait.count()));
-                std::this_thread::sleep_for(time_to_wait);
-            }
-        }
-    });
-}
+    std::optional<VulkanResourceInitializer>  resource_initializer;
+    std::optional<VulkanDeviceAddressTracker> address_tracker;
+    std::optional<VulkanSubmitJobExecutor>    submit_job_executor;
+    std::optional<VulkanFrameWarmUp>          frame_warm_up;
+    std::optional<VulkanCommandBufferUtil>    command_buffer_util;
+    std::optional<VulkanAddressReplacer>      address_replacer;
+};
 
-void VulkanReplayOptions::MaybeWaitBeforeFrame() const
-{
-    if (wait_before_frame > 0)
-    {
-        GFXRECON_LOG_INFO("Waiting %u ms before starting to replay the frame.", wait_before_frame);
-        std::this_thread::sleep_for(std::chrono::milliseconds(wait_before_frame));
-    }
-}
+using VulkanPerDeviceContexts = std::unordered_map<const VulkanDeviceInfo*, VulkanReplayDeviceContext>;
 
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)
+
+#endif // GFXRECON_DECODE_VULKAN_REPLAY_DEVICE_CONTEXT_H

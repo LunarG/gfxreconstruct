@@ -131,6 +131,19 @@ Direct3D 12.  To omit Direct3D 12 components, specify
 python scripts/build.py --skip-d3d12-support
 ```
 
+A `profile` configuration (CMake `RelWithDebInfo`, built under `pbuild/`) is
+available alongside `release` and `debug`:
+
+```bash
+python scripts/build.py -c profile
+```
+
+To build only specific targets, pass `-t`; the install step is then skipped:
+
+```bash
+python scripts/build.py -t gfxrecon-replay -t gfxrecon-convert
+```
+
 Run the script with the `-h` option for additional usage information.
 
 ## Building for Windows
@@ -187,7 +200,7 @@ Visual Studio configuration will include support for capturing and replaying Dir
 At this point, you can build the solution from the command line or open the
 generated solution with Visual Studio.
 
-**Note: The D3D12 build uses Windows 10 SDK 10.0.26100.0. Other Windows SDK versions may not be compatible. If you need to specify a Windows SDK, please use `-DCMAKE_SYSTEM_VERSION=10.0.26100.0`. If Python code generation is required, the shell used to run it should set the environment variable `WindowsSDKVersion=10.0.26100.0`.**
+**Note: The D3D12 build uses Windows 10 SDK 10.0.26100.0. Other Windows SDK versions may not be compatible. If you need to specify a Windows SDK, please use `-DCMAKE_SYSTEM_VERSION=10.0.26100.0`. If Python code generation is required, the shell used to run it should set the environment variable `WindowsSDKVersion=10.0.26100.0`. CI generates the D3D12 code from Windows SDK build 10.0.26100.8249 (NuGet package `Microsoft.Windows.SDK.CPP`). Other 10.0.26100 builds can produce different generated code.**
 
 When generating a native build on an ARM64 Windows host the Visual Studio
 Installer can be used to install the required Windows SDK version, `10.0.26100.0`.
@@ -408,7 +421,7 @@ environment variables used to enable OpenXR code in files that are included.
 - The latest version of [Android Studio](https://developer.android.com/studio/) with additional items:
   - The [Android Platform tools](https://developer.android.com/studio/releases/platform-tools) for your specific platform
   - [Android SDK 33 (13 Tiramisu) or newer](https://guides.codepath.com/android/installing-android-sdk-tools)
-  - [Android NDK 21.3.6528147 (r21d)](https://developer.android.com/ndk/guides/)
+  - [Android NDK 30.0.16248370 (r30)](https://developer.android.com/ndk/guides/)
 - [Java JDK 17](https://jdk.java.net/17/)
 
 #### Additional Linux Command-Linux Prerequisites

@@ -28,7 +28,9 @@
 
 #include "application/application.h"
 #include "decode/file_processor.h"
+#include "util/input_file_store.h"
 #include "util/logging.h"
+#include "util/remote_channel.h"
 #include "parse_dump_resources_cli.h"
 
 #include <exception>
@@ -83,15 +85,27 @@ int main(int argc, const char** argv)
     std::vector<std::unique_ptr<gfxrecon::replay::ReplayFeatureBase>> features;
     gfxrecon::replay::LoadFeatures(features);
 
-    // Each Feature adds its own command-line entries to the shared name lists, so an entry
-    // exists only when the build contains the Feature that reads it. The ArgumentParser keeps
-    // its own copy of the names, so the two lists go out of scope as soon as it is built.
-    gfxrecon::util::ArgumentParser arg_parser = [&features, argc, argv]() {
-        std::string options   = kOptions;
-        std::string arguments = kArguments;
-        AppendFeatureOptions(features, options, arguments);
-        return gfxrecon::util::ArgumentParser(argc, argv, options, arguments);
-    }();
+    // Each Feature adds its own command-line entries to the shared name lists, so an entry exists only
+    // when the build contains the Feature that reads it. The lists outlive the parser because remote
+    // settings are parsed against the same names.
+    std::string options   = kOptions;
+    std::string arguments = kArguments;
+    AppendFeatureOptions(features, options, arguments);
+
+    gfxrecon::util::ArgumentParser arg_parser(argc, argv, options, arguments);
+
+    // If --remote-connect or --remote-listen is specified, the controller supplies the replay settings. Because the
+    // user explicitly requested remote control, treat any failure to establish it as fatal rather than silently
+    // falling back to the command-line arguments.
+    gfxrecon::util::InputFileStore            input_files;
+    gfxrecon::util::RemoteChannel             remote_channel;
+    const gfxrecon::replay::RemoteSetupResult remote_setup =
+        gfxrecon::replay::SetupRemoteChannel(remote_channel, input_files, arg_parser, options, arguments);
+    if (remote_setup == gfxrecon::replay::RemoteSetupResult::kFailed)
+    {
+        gfxrecon::util::Log::Release();
+        exit(-1);
+    }
 
     if (CheckOptionPrintFeatureVersions<gfxrecon::replay::ReplayFeatureBase>(argv[0], arg_parser))
     {
@@ -117,6 +131,11 @@ int main(int argc, const char** argv)
     gfxrecon::util::Log::Settings log_settings;
     GetLogSettings(arg_parser, log_settings);
     gfxrecon::util::Log::UpdateWithSettings(log_settings);
+    if (log_settings.flush_after_write)
+    {
+        // Flush startup messages emitted before the command-line log settings were applied.
+        gfxrecon::util::platform::FileFlush(stdout);
+    }
 
     // An entry that received a value outside its accepted set gets a warning. The Feature that
     // owns the entry then uses its default value. The log settings apply before this call, so
@@ -134,7 +153,10 @@ int main(int argc, const char** argv)
             return std::make_shared<gfxrecon::application::Application>(kApplicationName, fp, wsi_extension, nullptr);
         };
 
-        if (!gfxrecon::replay::RunReplay(file_processor, features, arg_parser, filename, make_application))
+        gfxrecon::util::RemoteChannel* const controller =
+            (remote_setup == gfxrecon::replay::RemoteSetupResult::kConnected) ? &remote_channel : nullptr;
+
+        if (!gfxrecon::replay::RunReplay(file_processor, features, arg_parser, filename, make_application, controller))
         {
             return_code = -1;
         }
@@ -154,6 +176,9 @@ int main(int argc, const char** argv)
         GFXRECON_WRITE_CONSOLE("Replay failed due to an unhandled exception");
         return_code = -1;
     }
+
+    // Notify the controller that replay is complete. A no-op when no remote controller is connected.
+    gfxrecon::replay::ShutdownRemoteChannel(remote_channel, input_files, return_code == 0);
 
     WaitForExit();
 

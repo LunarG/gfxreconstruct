@@ -26,6 +26,8 @@
 // The expr_ parameter can be in the form of 'condition && "error string"'.
 // The error string will be printed if condition is false.
 #include "util/logging.h"
+
+#include <ranges>
 #ifdef NDEBUG
 #define VMA_ASSERT(expr_)
 #else
@@ -53,6 +55,7 @@
 #include "vk_mem_alloc.h"
 
 #include "decode/vulkan_object_info.h"
+#include "decode/vulkan_aliasing_group_layout.h"
 #include "decode/vulkan_rebind_allocator.h"
 #include "decode/resource_util.h"
 #include "decode/vulkan_enum_util.h"
@@ -297,7 +300,6 @@ VkResult VulkanRebindAllocator::CreateBuffer(const VkBufferCreateInfo*    create
                                              ResourceData*                allocator_data)
 {
     GFXRECON_UNREFERENCED_PARAMETER(allocation_callbacks);
-    GFXRECON_UNREFERENCED_PARAMETER(capture_id);
 
     VkResult result = VK_ERROR_INITIALIZATION_FAILED;
 
@@ -311,6 +313,7 @@ VkResult VulkanRebindAllocator::CreateBuffer(const VkBufferCreateInfo*    create
         if (result >= 0)
         {
             auto resource_alloc_info         = new ResourceAllocInfo;
+            resource_alloc_info->capture_id  = capture_id;
             resource_alloc_info->usage       = create_info->usage;
             resource_alloc_info->object_type = VK_OBJECT_TYPE_BUFFER;
             resource_alloc_info->create_size = create_info->size;
@@ -355,7 +358,6 @@ VkResult VulkanRebindAllocator::CreateImage(const VkImageCreateInfo*     create_
                                             ResourceData*                allocator_data)
 {
     GFXRECON_UNREFERENCED_PARAMETER(allocation_callbacks);
-    GFXRECON_UNREFERENCED_PARAMETER(capture_id);
 
     VkResult result = VK_ERROR_INITIALIZATION_FAILED;
 
@@ -366,6 +368,7 @@ VkResult VulkanRebindAllocator::CreateImage(const VkImageCreateInfo*     create_
         if (result >= 0)
         {
             auto resource_alloc_info         = new ResourceAllocInfo;
+            resource_alloc_info->capture_id  = capture_id;
             resource_alloc_info->usage       = create_info->usage;
             resource_alloc_info->tiling      = create_info->tiling;
             resource_alloc_info->height      = create_info->extent.height;
@@ -609,6 +612,17 @@ VkResult VulkanRebindAllocator::AllocateMemory(const VkMemoryAllocateInfo*  allo
         {
             memory_alloc_info->ahb = import_ahb_info->buffer;
         }
+
+        if (auto import_fd_info = graphics::vulkan_struct_get_pnext<VkImportMemoryFdInfoKHR>(allocate_info))
+        {
+            memory_alloc_info->import_fd_handle_type = import_fd_info->handleType;
+
+            if (auto dedicated_info = graphics::vulkan_struct_get_pnext<VkMemoryDedicatedAllocateInfo>(allocate_info))
+            {
+                memory_alloc_info->import_dedicated_buffer = dedicated_info->buffer;
+                memory_alloc_info->import_dedicated_image  = dedicated_info->image;
+            }
+        }
     }
 
     return result;
@@ -639,13 +653,37 @@ void VulkanRebindAllocator::FreeMemory(VkDeviceMemory               memory,
     }
 }
 
+// Images and tensors have a driver-defined layout; a buffer's bytes are addressed by the application.
+static bool HasOpaqueMemoryLayout(VkObjectType object_type)
+{
+    return object_type == VK_OBJECT_TYPE_IMAGE || object_type == VK_OBJECT_TYPE_TENSOR_ARM;
+}
+
+// True if the bytes an opaque resource gains at replay overlap [bytes_local, bytes_local + bytes_size).
+static bool GrowsOntoBytes(VkDeviceSize opaque_local,
+                           VkDeviceSize opaque_footprint,
+                           VkDeviceSize opaque_replay_size,
+                           VkDeviceSize bytes_local,
+                           VkDeviceSize bytes_size)
+{
+    if (opaque_replay_size <= opaque_footprint)
+    {
+        return false;
+    }
+
+    const VkDeviceSize growth_begin = opaque_local + opaque_footprint;
+    const VkDeviceSize growth_end   = opaque_local + opaque_replay_size;
+    return growth_begin < bytes_local + bytes_size && bytes_local < growth_end;
+}
+
 VulkanRebindAllocator::VmaMemoryInfo*
 VulkanRebindAllocator::FindAliasedMemoryInfo(const MemoryAllocInfo&      memory_alloc_info,
                                              VkDeviceSize                memory_offset,
                                              VkDeviceSize                footprint,
                                              const VkMemoryRequirements& replay_req,
                                              bool                        requires_dedicated_allocation,
-                                             bool                        prefers_dedicated_allocation)
+                                             bool                        prefers_dedicated_allocation,
+                                             VkObjectType                object_type)
 {
     // Without a captured byte-extent we cannot test overlap (e.g. a size-0 image with no
     // create_size proxy); fall back to the per-resource path.
@@ -742,7 +780,8 @@ VulkanRebindAllocator::FindAliasedMemoryInfo(const MemoryAllocInfo&      memory_
         }
 
         // avoid unintended aliasing
-        if (OverlapsUnaliasedResource(memory_alloc_info, existing, memory_offset, footprint, local, replay_req.size))
+        if (OverlapsUnaliasedResource(
+                memory_alloc_info, existing, memory_offset, footprint, local, replay_req.size, object_type, true))
         {
             return nullptr;
         }
@@ -753,13 +792,17 @@ VulkanRebindAllocator::FindAliasedMemoryInfo(const MemoryAllocInfo&      memory_
 }
 
 // True if placing a resource at [local, local + replay_size) inside `allocation` would overlap a
-// resource already bound there whose *captured* range is disjoint from [memory_offset, +footprint).
+// resource already bound there whose *captured* range is disjoint from [memory_offset, +footprint), or
+// would let an opaque resource that grew at replay cover bytes of an aliased buffer it did not cover in
+// the capture.
 bool VulkanRebindAllocator::OverlapsUnaliasedResource(const MemoryAllocInfo& memory_alloc_info,
                                                       const VmaMemoryInfo*   allocation,
                                                       VkDeviceSize           memory_offset,
                                                       VkDeviceSize           footprint,
                                                       VkDeviceSize           local,
-                                                      VkDeviceSize           replay_size) const
+                                                      VkDeviceSize           replay_size,
+                                                      VkObjectType           object_type,
+                                                      bool                   warn) const
 {
     const VkDeviceSize base = allocation->offset_from_original_device_memory;
 
@@ -768,37 +811,288 @@ bool VulkanRebindAllocator::OverlapsUnaliasedResource(const MemoryAllocInfo& mem
         // Only resources sharing this allocation can collide, and only if their extents are known.
         if (other.vma_mem_info != allocation || other.replay_size == 0 || other.offset < base)
         {
-            continue;
+            continue; // Other allocation: cannot collide. No size or before base: cannot test.
         }
 
         const VkDeviceSize other_local = other.offset - base;
         if (local >= other_local + other.replay_size || other_local >= local + replay_size)
         {
-            continue; // disjoint at replay
+            continue; // Disjoint at replay: no collision.
         }
 
         if (memory_offset < other.offset + other.footprint && other.offset < memory_offset + footprint)
         {
-            continue; // they aliased in the capture too: this is the share being reproduced
+            // Aliased in the capture too: the share is intended. But an opaque resource must not grow at replay
+            // onto buffer bytes it did not cover in the capture; they may hold live data (e.g. DXVK sub-allocations).
+            const auto other_object = memory_alloc_info.original_objects.find(other.object_handle);
+            const bool opaque       = HasOpaqueMemoryLayout(object_type);
+            const bool other_opaque = (other_object != memory_alloc_info.original_objects.end()) &&
+                                      HasOpaqueMemoryLayout(other_object->second->object_type);
+            if (opaque == other_opaque)
+            {
+                continue; // Two buffers: growth is unused padding. Two opaques: they already invalidate each other.
+            }
+
+            const bool grows_onto_buffer =
+                opaque ? GrowsOntoBytes(local, footprint, replay_size, other_local, other.footprint)
+                       : GrowsOntoBytes(other_local, other.footprint, other.replay_size, local, footprint);
+            if (!grows_onto_buffer)
+            {
+                continue; // The opaque growth misses the buffer's captured bytes: no new hazard.
+            }
+
+            if (warn)
+            {
+                GFXRECON_LOG_WARNING(
+                    "Rebind aliasing: an image or tensor needs %" PRIu64 " bytes at replay instead of the "
+                    "captured %" PRIu64 " and would cover bytes of the buffer it aliases that it did not "
+                    "cover in the capture. cannot reproduce the share.",
+                    opaque ? replay_size : other.replay_size,
+                    opaque ? footprint : other.footprint);
+            }
+            return true; // Reject: the opaque growth would overwrite buffer bytes the capture kept apart.
         }
 
-        GFXRECON_LOG_WARNING("Rebind aliasing: replay extent [%" PRIu64 ", %" PRIu64 ") would overlap resource %" PRIu64
-                             " at [%" PRIu64 ", %" PRIu64 "), which it does not alias in the capture. cannot "
-                             "reproduce the share.",
-                             local,
-                             local + replay_size,
-                             other.object_handle,
-                             other_local,
-                             other_local + other.replay_size);
-        return true;
+        if (warn)
+        {
+            GFXRECON_LOG_WARNING("Rebind aliasing: replay extent [%" PRIu64 ", %" PRIu64
+                                 ") would overlap resource %" PRIu64 " at [%" PRIu64 ", %" PRIu64
+                                 "), which it does not alias in the capture. cannot "
+                                 "reproduce the share.",
+                                 local,
+                                 local + replay_size,
+                                 other.object_handle,
+                                 other_local,
+                                 other_local + other.replay_size);
+        }
+        return true; // Reject: overlap at replay that the capture did not have.
     }
-    return false;
+    return false; // No conflict with any bound resource: safe to share.
 }
 
 void VulkanRebindAllocator::RemoveBoundRange(MemoryAllocInfo& memory_alloc_info, uint64_t object_handle)
 {
     std::erase_if(memory_alloc_info.bound_ranges,
                   [object_handle](const BoundResourceRange& r) { return r.object_handle == object_handle; });
+}
+
+void VulkanRebindAllocator::SetResourceAliasingGroups(const std::vector<AliasingGroup>& groups)
+{
+    for (const auto& [memory_id, group_id, members] : groups)
+    {
+        // A group of one places exactly like an ungrouped resource.
+        if (members.size() < 2)
+        {
+            continue;
+        }
+
+        auto& memory_groups = aliasing_groups_[memory_id];
+        if (memory_groups.contains(group_id))
+        {
+            GFXRECON_LOG_WARNING("Rebind aliasing: group %u of memory %" PRIu64
+                                 " was already described; ignoring the repeat.",
+                                 group_id,
+                                 memory_id);
+            continue;
+        }
+
+        // Buffers get their alignment raised at bind time, so the shared block has to satisfy that too.
+        const AliasingGroupLayout layout = ComputeAliasingGroupLayout(members, min_buffer_alignment_);
+        if (!layout.valid)
+        {
+            GFXRECON_LOG_WARNING("Rebind aliasing: no single allocation can hold group %u of memory %" PRIu64
+                                 "; every member takes the per-resource path.",
+                                 group_id,
+                                 memory_id);
+            continue;
+        }
+
+        AliasingGroupInfo info;
+        info.memory_id        = memory_id;
+        info.group_id         = group_id;
+        info.base_offset      = layout.base_offset;
+        info.union_size       = layout.union_size;
+        info.alignment        = layout.alignment;
+        info.memory_type_bits = layout.memory_type_bits;
+
+        for (const auto& member : members)
+        {
+            info.members[member.resource_id] = member;
+        }
+
+        auto& entry = memory_groups[group_id] = std::move(info);
+        for (const auto& handle_id : entry.members | std::views::keys)
+        {
+            resource_aliasing_groups_[handle_id] = &entry;
+        }
+    }
+}
+
+VulkanRebindAllocator::AliasingGroupInfo*
+VulkanRebindAllocator::FindAliasingGroup(const ResourceAllocInfo& resource_alloc_info,
+                                         const MemoryAllocInfo&   memory_alloc_info)
+{
+    const auto entry = resource_aliasing_groups_.find(resource_alloc_info.capture_id);
+    if (entry == resource_aliasing_groups_.end())
+    {
+        return nullptr;
+    }
+
+    // A group belongs to one memory object; a bind into any other is not the one it describes.
+    if (entry->second->memory_id != memory_alloc_info.capture_id)
+    {
+        return nullptr;
+    }
+    return entry->second;
+}
+
+VulkanRebindAllocator::VmaMemoryInfo*
+VulkanRebindAllocator::FindAliasingGroupMemoryInfo(const ResourceAllocInfo&    resource_alloc_info,
+                                                   MemoryAllocInfo&            memory_alloc_info,
+                                                   VkDeviceSize                memory_offset,
+                                                   VkDeviceSize                footprint,
+                                                   const VkMemoryRequirements& replay_req,
+                                                   bool                        requires_dedicated_allocation,
+                                                   bool                        prefers_dedicated_allocation,
+                                                   VmaMemoryUsage              usage)
+{
+    AliasingGroupInfo* group = FindAliasingGroup(resource_alloc_info, memory_alloc_info);
+    if (group == nullptr || group->abandoned)
+    {
+        return nullptr;
+    }
+
+    const auto member = group->members.find(resource_alloc_info.capture_id);
+    GFXRECON_ASSERT(member != group->members.end());
+
+    if (memory_offset != member->second.bind_offset)
+    {
+        GFXRECON_LOG_WARNING("Rebind aliasing: resource %" PRIu64 " binds at offset %" PRIu64
+                             ", the metadata says %" PRIu64 ". taking the per-resource path for it.",
+                             resource_alloc_info.capture_id,
+                             memory_offset,
+                             member->second.bind_offset);
+        return nullptr;
+    }
+
+    // A resource that needs its own memory at replay cannot share the group's block.
+    if (requires_dedicated_allocation || prefers_dedicated_allocation)
+    {
+        GFXRECON_LOG_WARNING("Rebind aliasing: resource %" PRIu64 " requires a dedicated allocation at replay. "
+                             "taking the per-resource path for it.",
+                             resource_alloc_info.capture_id);
+        return nullptr;
+    }
+
+    const VkDeviceSize local = memory_offset - group->base_offset;
+
+    if (local + replay_req.size > group->union_size)
+    {
+        GFXRECON_LOG_WARNING("Rebind aliasing: resource %" PRIu64 " at relative offset %" PRIu64 " (size %" PRIu64
+                             ") exceeds the %" PRIu64 " byte group block. taking the per-resource path for it.",
+                             resource_alloc_info.capture_id,
+                             local,
+                             replay_req.size,
+                             group->union_size);
+        return nullptr;
+    }
+
+    // The shared block is created at the first bind of any member, sized for all of them.
+    const bool created_block = group->allocation == nullptr;
+    if (created_block)
+    {
+        VkMemoryRequirements group_req{};
+        group_req.size           = group->union_size;
+        group_req.alignment      = group->alignment;
+        group_req.memoryTypeBits = group->memory_type_bits;
+
+        // A zero captured size keeps FindVmaMemoryInfo from handing this block to an ungrouped
+        // resource: the group owns it.
+        constexpr VkMemoryRequirements no_capture_req{};
+
+        VmaMemoryInfo* group_allocation = nullptr;
+        const VkResult result           = VmaAllocateMemory(memory_alloc_info,
+                                                  group->base_offset,
+                                                  no_capture_req,
+                                                  group_req,
+                                                  false,
+                                                  false,
+                                                  VK_NULL_HANDLE,
+                                                  VK_NULL_HANDLE,
+                                                  usage,
+                                                  resource_alloc_info,
+                                                  &group_allocation);
+        if (result < 0 || group_allocation == nullptr)
+        {
+            GFXRECON_LOG_WARNING("Rebind aliasing: allocating %" PRIu64 " bytes for group %u of memory %" PRIu64
+                                 " failed: %s. every member takes the per-resource path.",
+                                 group->union_size,
+                                 group->group_id,
+                                 group->memory_id,
+                                 util::ToString<VkResult>(result).c_str());
+            group->abandoned = true;
+            return nullptr;
+        }
+
+        group->allocation = group_allocation;
+        GFXRECON_LOG_DEBUG("Rebind aliasing: group %u of memory %" PRIu64 " holds %zu resources in %" PRIu64
+                           " bytes at base offset %" PRIu64 ".",
+                           group->group_id,
+                           group->memory_id,
+                           group->members.size(),
+                           group->union_size,
+                           group->base_offset);
+    }
+
+    // Per-member guards against the block that now exists. A member that fails one of them falls back
+    // on its own; the members already placed stay where they are.
+    // Nothing frees a block no member took, so give back one created here.
+    auto reject = [&]() -> VmaMemoryInfo* {
+        if (created_block)
+        {
+            VmaMemoryInfo* block = group->allocation;
+            vmaFreeMemory(allocator_, block->allocation);
+            std::erase_if(memory_alloc_info.vma_mem_infos,
+                          [block](const std::unique_ptr<VmaMemoryInfo>& info) { return info.get() == block; });
+            group->allocation = nullptr;
+        }
+        return nullptr;
+    };
+
+    if ((replay_req.memoryTypeBits & (1u << group->allocation->allocation_info.memoryType)) == 0)
+    {
+        GFXRECON_LOG_WARNING("Rebind aliasing: memory type %u of the group block is not supported by resource %" PRIu64
+                             " at replay. taking the per-resource path for it.",
+                             group->allocation->allocation_info.memoryType,
+                             resource_alloc_info.capture_id);
+        return reject();
+    }
+
+    const VkDeviceSize device_offset = group->allocation->allocation_info.offset + local;
+    if (replay_req.alignment != 0 && device_offset % replay_req.alignment != 0)
+    {
+        GFXRECON_LOG_WARNING("Rebind aliasing: device offset %" PRIu64 " does not satisfy the replay alignment %" PRIu64
+                             " of resource %" PRIu64 ". taking the per-resource path for it.",
+                             device_offset,
+                             replay_req.alignment,
+                             resource_alloc_info.capture_id);
+        return reject();
+    }
+
+    // avoid unintended overlap due to larger memory-sizes during replay
+    if (footprint != 0 && OverlapsUnaliasedResource(memory_alloc_info,
+                                                    group->allocation,
+                                                    memory_offset,
+                                                    footprint,
+                                                    local,
+                                                    replay_req.size,
+                                                    resource_alloc_info.object_type,
+                                                    true))
+    {
+        return reject();
+    }
+
+    return group->allocation;
 }
 
 VkResult
@@ -842,12 +1136,45 @@ VulkanRebindAllocator::AllocateMemoryForBuffer(VkBuffer                         
                                        ? std::min(capture_req.size, resource_alloc_info.create_size)
                                        : std::max(capture_req.size, resource_alloc_info.create_size);
 
+    if (memory_alloc_info.import_fd_handle_type != 0)
+    {
+        if (AllocateImportedMemory(memory_alloc_info,
+                                   memory_offset,
+                                   capture_req,
+                                   replay_req,
+                                   create_info,
+                                   resource_alloc_info,
+                                   vma_mem_info) == VK_SUCCESS)
+        {
+            memory_alloc_info.bound_ranges.push_back(
+                { VK_HANDLE_TO_UINT64(buffer), memory_offset, footprint, *vma_mem_info, replay_req.size });
+            return VK_SUCCESS;
+        }
+    }
+
+    // A resource the capture's metadata grouped is placed by the group, and #3100 leaves it alone.
+    if (VmaMemoryInfo* grouped = FindAliasingGroupMemoryInfo(resource_alloc_info,
+                                                             memory_alloc_info,
+                                                             memory_offset,
+                                                             footprint,
+                                                             replay_req,
+                                                             requires_dedicated_allocation,
+                                                             prefers_dedicated_allocation,
+                                                             create_info.usage))
+    {
+        memory_alloc_info.bound_ranges.push_back(
+            { VK_HANDLE_TO_UINT64(buffer), memory_offset, footprint, grouped, replay_req.size });
+        *vma_mem_info = grouped;
+        return VK_SUCCESS;
+    }
+
     if (VmaMemoryInfo* aliased = FindAliasedMemoryInfo(memory_alloc_info,
                                                        memory_offset,
                                                        footprint,
                                                        replay_req,
                                                        requires_dedicated_allocation,
-                                                       prefers_dedicated_allocation))
+                                                       prefers_dedicated_allocation,
+                                                       resource_alloc_info.object_type))
     {
         memory_alloc_info.bound_ranges.push_back(
             { VK_HANDLE_TO_UINT64(buffer), memory_offset, footprint, aliased, replay_req.size });
@@ -862,6 +1189,8 @@ VulkanRebindAllocator::AllocateMemoryForBuffer(VkBuffer                         
                           requires_dedicated_allocation,
                           prefers_dedicated_allocation,
                           create_info,
+                          footprint,
+                          resource_alloc_info.object_type,
                           vma_mem_info))
     {
         memory_alloc_info.bound_ranges.push_back(
@@ -902,6 +1231,8 @@ void VulkanRebindAllocator::UpdateAllocInfo(ResourceAllocInfo&     resource_allo
 {
     resource_alloc_info.memory_info_type = memory_info_type;
 
+    bool first_reference = false;
+
     switch (memory_info_type)
     {
         case MemoryInfoType::kBasic:
@@ -912,6 +1243,7 @@ void VulkanRebindAllocator::UpdateAllocInfo(ResourceAllocInfo&     resource_allo
             }
             resource_alloc_info.bound_memory_infos[0] = &vma_mem_info;
             ++vma_mem_info.reference_count;
+            first_reference = (vma_mem_info.reference_count == 1);
             break;
         }
         case MemoryInfoType::kSparse:
@@ -932,6 +1264,7 @@ void VulkanRebindAllocator::UpdateAllocInfo(ResourceAllocInfo&     resource_allo
             {
                 resource_alloc_info.bound_memory_infos.push_back(&vma_mem_info);
                 ++vma_mem_info.reference_count;
+                first_reference = (vma_mem_info.reference_count == 1);
             }
             break;
         }
@@ -949,7 +1282,7 @@ void VulkanRebindAllocator::UpdateAllocInfo(ResourceAllocInfo&     resource_allo
 
     memory_alloc_info.original_objects.insert(std::make_pair(object_handle, &resource_alloc_info));
 
-    if (memory_alloc_info.original_content != nullptr)
+    if (first_reference && (memory_alloc_info.original_content != nullptr))
     {
         // Memory has been mapped and written prior to bind.  Copy the original content to the new
         // allocation to ensure it contains the correct data.
@@ -1176,12 +1509,48 @@ VkResult VulkanRebindAllocator::AllocateMemoryForImage(VkImage                  
     // requirement size was recorded; otherwise overlap is untestable and we use the per-resource path.
     const VkDeviceSize footprint = capture_req.size;
 
+    if (memory_alloc_info.import_fd_handle_type != 0)
+    {
+        if (AllocateImportedMemory(memory_alloc_info,
+                                   memory_offset,
+                                   capture_req,
+                                   replay_req,
+                                   create_info,
+                                   resource_alloc_info,
+                                   vma_mem_info) == VK_SUCCESS)
+        {
+            memory_alloc_info.bound_ranges.push_back(
+                { VK_HANDLE_TO_UINT64(image), memory_offset, footprint, *vma_mem_info, replay_req.size });
+            return VK_SUCCESS;
+        }
+    }
+
+    // A resource the capture's metadata grouped is placed by the group, and #3100 leaves it alone.
+    if (VmaMemoryInfo* grouped = FindAliasingGroupMemoryInfo(resource_alloc_info,
+                                                             memory_alloc_info,
+                                                             memory_offset,
+                                                             footprint,
+                                                             replay_req,
+                                                             requires_dedicated_allocation,
+                                                             prefers_dedicated_allocation,
+                                                             create_info.usage))
+    {
+        memory_alloc_info.bound_ranges.push_back({ .object_handle = VK_HANDLE_TO_UINT64(image),
+                                                   .offset        = memory_offset,
+                                                   .footprint     = footprint,
+                                                   .vma_mem_info  = grouped,
+                                                   .replay_size   = replay_req.size });
+        *vma_mem_info = grouped;
+        return VK_SUCCESS;
+    }
+
     if (VmaMemoryInfo* aliased = FindAliasedMemoryInfo(memory_alloc_info,
                                                        memory_offset,
                                                        footprint,
                                                        replay_req,
                                                        requires_dedicated_allocation,
-                                                       prefers_dedicated_allocation))
+                                                       prefers_dedicated_allocation,
+                                                       resource_alloc_info.object_type))
     {
         memory_alloc_info.bound_ranges.push_back(
             { VK_HANDLE_TO_UINT64(image), memory_offset, footprint, aliased, replay_req.size });
@@ -1196,6 +1565,8 @@ VkResult VulkanRebindAllocator::AllocateMemoryForImage(VkImage                  
                           requires_dedicated_allocation,
                           prefers_dedicated_allocation,
                           create_info,
+                          footprint,
+                          resource_alloc_info.object_type,
                           vma_mem_info))
     {
         memory_alloc_info.bound_ranges.push_back(
@@ -1456,6 +1827,7 @@ VkResult VulkanRebindAllocator::BindVideoSessionMemory(VkVideoSessionKHR        
                                             VK_NULL_HANDLE,
                                             VK_NULL_HANDLE,
                                             usage,
+                                            *resource_alloc_info,
                                             &vma_mem_info);
             if (result >= 0)
             {
@@ -2224,6 +2596,23 @@ void VulkanRebindAllocator::WriteBoundResource(ResourceAllocInfo* resource_alloc
         {
             WriteBoundResourceDirect(
                 resource_alloc_info, bound_memory_info, copy_src_offset, copy_dst_offset, copy_size, data);
+
+            // Make the write visible to the device
+            util::MarkInjectedCommandsHelper injected;
+            VkDeviceSize                     flush_offset = copy_dst_offset;
+            VkDeviceSize                     flush_size   = copy_size;
+            if (resource_alloc_info->object_type == VK_OBJECT_TYPE_IMAGE)
+            {
+                flush_offset = 0;
+                flush_size   = VK_WHOLE_SIZE;
+            }
+
+            result = vmaFlushAllocation(allocator_, bound_memory_info->allocation, flush_offset, flush_size);
+            if (result != VK_SUCCESS)
+            {
+                GFXRECON_LOG_ERROR("Failed to flush mapped memory write: vmaFlushAllocation returned %s",
+                                   util::ToString<VkResult>(result).c_str());
+            }
         }
         else
         {
@@ -2756,6 +3145,7 @@ VkResult VulkanRebindAllocator::VmaAllocateMemory(MemoryAllocInfo&            me
                                                   VkBuffer                    dedicated_buffer,
                                                   VkImage                     dedicated_image,
                                                   VmaMemoryUsage              usage,
+                                                  const ResourceAllocInfo&    resource_alloc_info,
                                                   VmaMemoryInfo**             vma_mem_info)
 {
     VmaAllocationCreateInfo create_info{};
@@ -2767,6 +3157,20 @@ VkResult VulkanRebindAllocator::VmaAllocateMemory(MemoryAllocInfo&            me
     create_info.pool           = VK_NULL_HANDLE;
     create_info.pUserData      = nullptr;
 
+    if (memory_alloc_info.import_fd_handle_type != 0)
+    {
+        if (AllocateImportedMemory(memory_alloc_info,
+                                   original_offset,
+                                   capture_mem_req,
+                                   replay_mem_req,
+                                   create_info,
+                                   resource_alloc_info,
+                                   vma_mem_info) == VK_SUCCESS)
+        {
+            return VK_SUCCESS;
+        }
+    }
+
     if (FindVmaMemoryInfo(memory_alloc_info,
                           original_offset,
                           capture_mem_req,
@@ -2774,6 +3178,8 @@ VkResult VulkanRebindAllocator::VmaAllocateMemory(MemoryAllocInfo&            me
                           requires_dedicated_allocation,
                           prefers_dedicated_allocation,
                           create_info,
+                          0,
+                          resource_alloc_info.object_type,
                           vma_mem_info))
     {
         return VK_SUCCESS;
@@ -3049,6 +3455,181 @@ VulkanRebindAllocator::GetMemoryFd(const VkMemoryGetFdInfoKHR* get_fd_info, int*
     return result;
 }
 
+VkResult VulkanRebindAllocator::AllocateImportedMemory(MemoryAllocInfo&               memory_alloc_info,
+                                                       VkDeviceSize                   memory_offset,
+                                                       const VkMemoryRequirements&    capture_req,
+                                                       const VkMemoryRequirements&    replay_req,
+                                                       const VmaAllocationCreateInfo& create_info,
+                                                       const ResourceAllocInfo&       resource_alloc_info,
+                                                       VmaMemoryInfo**                vma_mem_info)
+{
+    const VmaMemoryInfo* imported_mem_info = memory_alloc_info.imported_mem_info;
+    const bool           is_dedicated      = (memory_alloc_info.import_dedicated_buffer != VK_NULL_HANDLE) ||
+                              (memory_alloc_info.import_dedicated_image != VK_NULL_HANDLE);
+
+    VkDeviceSize import_size = memory_alloc_info.allocation_size;
+    if (imported_mem_info != nullptr)
+    {
+        import_size = imported_mem_info->replay_mem_req.size;
+    }
+    else if (is_dedicated && (replay_req.size > import_size))
+    {
+        GFXRECON_LOG_DEBUG("Rebind: increasing imported dedicated allocation size from %" PRIu64 " to %" PRIu64
+                           " to match replay memory requirements.",
+                           import_size,
+                           replay_req.size);
+        import_size = replay_req.size;
+    }
+
+    if (((memory_offset + replay_req.size) > import_size) ||
+        ((replay_req.alignment != 0) && ((memory_offset % replay_req.alignment) != 0)))
+    {
+        GFXRECON_LOG_WARNING("Rebind: resource at offset %" PRIu64 " with size %" PRIu64
+                             " does not fit imported external memory of size %" PRIu64
+                             ". Using non-external memory instead.",
+                             memory_offset,
+                             replay_req.size,
+                             import_size);
+        return VK_ERROR_INITIALIZATION_FAILED;
+    }
+
+    if (imported_mem_info != nullptr)
+    {
+        if ((replay_req.memoryTypeBits & imported_mem_info->replay_mem_req.memoryTypeBits) == 0)
+        {
+            GFXRECON_LOG_WARNING("Rebind: memory type of imported external memory is not supported by the resource. "
+                                 "Using non-external memory instead.");
+            return VK_ERROR_INITIALIZATION_FAILED;
+        }
+
+        *vma_mem_info = memory_alloc_info.imported_mem_info;
+        return VK_SUCCESS;
+    }
+
+    uint32_t memory_type_index = 0;
+    VkResult result = vmaFindMemoryTypeIndex(allocator_, replay_req.memoryTypeBits, &create_info, &memory_type_index);
+    if (result != VK_SUCCESS)
+    {
+        GFXRECON_LOG_WARNING("Rebind: no memory type for imported external memory is supported by the resource (%s). "
+                             "Using non-external memory instead.",
+                             util::ToString<VkResult>(result).c_str());
+        return result;
+    }
+
+    // Mark the api calls as synthesized
+    util::MarkInjectedCommandsHelper injected;
+
+    VkExportMemoryAllocateInfo export_info = { VK_STRUCTURE_TYPE_EXPORT_MEMORY_ALLOCATE_INFO };
+    export_info.handleTypes                = memory_alloc_info.import_fd_handle_type;
+
+    VkMemoryAllocateInfo export_allocate_info = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
+    export_allocate_info.pNext                = &export_info;
+    export_allocate_info.allocationSize       = import_size;
+    export_allocate_info.memoryTypeIndex      = memory_type_index;
+
+    VkMemoryDedicatedAllocateInfo dedicated_info = { VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO };
+    if (is_dedicated)
+    {
+        dedicated_info.pNext       = &export_info;
+        dedicated_info.buffer      = memory_alloc_info.import_dedicated_buffer;
+        dedicated_info.image       = memory_alloc_info.import_dedicated_image;
+        export_allocate_info.pNext = &dedicated_info;
+    }
+
+    VkDeviceMemory export_memory = VK_NULL_HANDLE;
+    int            import_fd     = -1;
+
+    result = functions_.allocate_memory(device_, &export_allocate_info, nullptr, &export_memory);
+    if (result == VK_SUCCESS)
+    {
+        VkMemoryGetFdInfoKHR get_fd_info = { VK_STRUCTURE_TYPE_MEMORY_GET_FD_INFO_KHR };
+        get_fd_info.memory               = export_memory;
+        get_fd_info.handleType           = memory_alloc_info.import_fd_handle_type;
+
+        result = functions_.get_memory_fd(device_, &get_fd_info, &import_fd);
+        if (result != VK_SUCCESS)
+        {
+            import_fd = -1;
+        }
+    }
+
+    VkMemoryRequirements import_req = replay_req;
+    import_req.size                 = import_size;
+    import_req.memoryTypeBits       = 1u << memory_type_index;
+
+    VmaAllocationCreateInfo import_create_info{};
+    import_create_info.memoryTypeBits = import_req.memoryTypeBits;
+
+    VmaMemoryInfo mem_info                      = {};
+    mem_info.memory_info                        = &memory_alloc_info;
+    mem_info.capture_mem_req                    = capture_req;
+    mem_info.replay_mem_req                     = import_req;
+    mem_info.requires_dedicated_allocation      = true;
+    mem_info.alc_create_info                    = import_create_info;
+    mem_info.offset_from_original_device_memory = 0;
+
+    if (result == VK_SUCCESS)
+    {
+        VkImportMemoryFdInfoKHR import_info = { VK_STRUCTURE_TYPE_IMPORT_MEMORY_FD_INFO_KHR };
+        import_info.handleType              = memory_alloc_info.import_fd_handle_type;
+        import_info.fd                      = import_fd;
+
+        VmaBufferImageUsage vma_usage = VmaBufferImageUsage::UNKNOWN;
+        switch (resource_alloc_info.object_type)
+        {
+            case VK_OBJECT_TYPE_BUFFER:
+            case VK_OBJECT_TYPE_IMAGE:
+                vma_usage = VmaBufferImageUsage(resource_alloc_info.usage);
+                break;
+            default:
+                break;
+        }
+
+        result = allocator_->AllocateMemory(import_req,
+                                            true,  // requiresDedicatedAllocation
+                                            false, // prefersDedicatedAllocation
+                                            memory_alloc_info.import_dedicated_buffer,
+                                            memory_alloc_info.import_dedicated_image,
+                                            vma_usage,
+                                            &import_info,
+                                            import_create_info,
+                                            VMA_SUBALLOCATION_TYPE_UNKNOWN,
+                                            1,
+                                            &mem_info.allocation);
+
+        if (result == VK_SUCCESS)
+        {
+            import_fd = -1;
+        }
+    }
+
+    if (export_memory != VK_NULL_HANDLE)
+    {
+        functions_.free_memory(device_, export_memory, nullptr);
+    }
+
+    if (import_fd >= 0)
+    {
+        util::platform::FileClose(import_fd);
+    }
+
+    if (result != VK_SUCCESS)
+    {
+        GFXRECON_LOG_WARNING("Rebind: importing external memory failed (%s). Using non-external memory instead.",
+                             util::ToString<VkResult>(result).c_str());
+
+        memory_alloc_info.import_fd_handle_type = {};
+        return result;
+    }
+
+    allocator_->GetAllocationInfo(mem_info.allocation, &mem_info.allocation_info);
+
+    memory_alloc_info.vma_mem_infos.emplace_back(std::make_unique<VmaMemoryInfo>(mem_info));
+    memory_alloc_info.imported_mem_info = memory_alloc_info.vma_mem_infos.back().get();
+    *vma_mem_info                       = memory_alloc_info.imported_mem_info;
+    return VK_SUCCESS;
+}
+
 bool VulkanRebindAllocator::FindVmaMemoryInfo(MemoryAllocInfo&               memory_alloc_info,
                                               VkDeviceSize                   original_offset,
                                               const VkMemoryRequirements&    capture_mem_req,
@@ -3056,7 +3637,9 @@ bool VulkanRebindAllocator::FindVmaMemoryInfo(MemoryAllocInfo&               mem
                                               bool                           requires_dedicated_allocation,
                                               bool                           prefers_dedicated_allocation,
                                               const VmaAllocationCreateInfo& alc_create_info,
-                                              VmaMemoryInfo**                vma_mem_info)
+                                              VkDeviceSize                   footprint,
+                                              VkObjectType                   object_type,
+                                              VmaMemoryInfo**                vma_mem_info) const
 {
     if (requires_dedicated_allocation || prefers_dedicated_allocation)
     {
@@ -3065,11 +3648,39 @@ bool VulkanRebindAllocator::FindVmaMemoryInfo(MemoryAllocInfo&               mem
 
     for (auto& mem_info : memory_alloc_info.vma_mem_infos)
     {
-        if (mem_info->is_compatible(original_offset, capture_mem_req, replay_mem_req, alc_create_info))
+        if (!mem_info->is_compatible(original_offset, capture_mem_req, replay_mem_req, alc_create_info))
         {
-            *vma_mem_info = mem_info.get();
-            return true;
+            continue;
         }
+
+        // VMA can make a block dedicated on its own, so the memory may hold only the resource it was made for.
+        if (mem_info->allocation != VK_NULL_HANDLE)
+        {
+            VmaAllocationInfo2 allocation_info{};
+            vmaGetAllocationInfo2(allocator_, mem_info->allocation, &allocation_info);
+            if (allocation_info.dedicatedMemory == VK_TRUE)
+            {
+                continue;
+            }
+        }
+
+        // The resources still bound to the block may not be the ones it was created for. No warning: a reject in
+        // FindAliasedMemoryInfo already warned, and a resource that aliases nothing loses no share.
+        const VkDeviceSize local = original_offset - mem_info->offset_from_original_device_memory;
+        if (footprint != 0 && OverlapsUnaliasedResource(memory_alloc_info,
+                                                        mem_info.get(),
+                                                        original_offset,
+                                                        footprint,
+                                                        local,
+                                                        replay_mem_req.size,
+                                                        object_type,
+                                                        false))
+        {
+            continue;
+        }
+
+        *vma_mem_info = mem_info.get();
+        return true;
     }
     return false;
 }
@@ -3096,17 +3707,31 @@ void VulkanRebindAllocator::RemoveVmaMemoryInfo(ResourceAllocInfo& resource_allo
                 vmaFreeMemory(allocator_, mem_info->allocation);
             }
 
+            // An aliasing group holding this block loses it, so a later member allocates a new one.
+            if (auto memory_groups = aliasing_groups_.find(mem_alc_info->capture_id);
+                memory_groups != aliasing_groups_.end())
+            {
+                for (auto& group_info : memory_groups->second | std::views::values)
+                {
+                    if (group_info.allocation == mem_info)
+                    {
+                        group_info.allocation = nullptr;
+                    }
+                }
+            }
+
             for (auto entry = mem_alc_info->vma_mem_infos.begin(); entry != mem_alc_info->vma_mem_infos.end();)
             {
                 if (entry->get() == mem_info)
                 {
+                    if (mem_alc_info->imported_mem_info == mem_info)
+                    {
+                        mem_alc_info->imported_mem_info = nullptr;
+                    }
                     mem_alc_info->vma_mem_infos.erase(entry);
                     break;
                 }
-                else
-                {
-                    ++entry;
-                }
+                ++entry;
             }
         }
 
@@ -3210,6 +3835,7 @@ void VulkanRebindAllocator::RebindSparseMemory(const T&                     orig
                                             buffer,
                                             image,
                                             usage,
+                                            *res_alloc_info,
                                             &vma_mem_info);
         if (result < 0)
         {
@@ -3636,7 +4262,6 @@ VkResult VulkanRebindAllocator::CreateTensor(const VkTensorCreateInfoARM* create
                                              ResourceData*                allocator_data)
 {
     GFXRECON_UNREFERENCED_PARAMETER(allocation_callbacks);
-    GFXRECON_UNREFERENCED_PARAMETER(capture_id);
 
     VkResult result = VK_ERROR_INITIALIZATION_FAILED;
 
@@ -3647,6 +4272,7 @@ VkResult VulkanRebindAllocator::CreateTensor(const VkTensorCreateInfoARM* create
         if (result >= 0)
         {
             auto resource_alloc_info         = new ResourceAllocInfo;
+            resource_alloc_info->capture_id  = capture_id;
             resource_alloc_info->usage       = create_info->pDescription->usage;
             resource_alloc_info->object_type = VK_OBJECT_TYPE_TENSOR_ARM;
             (*allocator_data)                = reinterpret_cast<uintptr_t>(resource_alloc_info);
@@ -3789,12 +4415,48 @@ VulkanRebindAllocator::AllocateMemoryForTensor(VkTensorARM                      
 
     const VkDeviceSize footprint = capture_req.size;
 
+    if (memory_alloc_info.import_fd_handle_type != 0)
+    {
+        if (AllocateImportedMemory(memory_alloc_info,
+                                   memory_offset,
+                                   capture_req,
+                                   replay_req,
+                                   create_info,
+                                   resource_alloc_info,
+                                   vma_mem_info) == VK_SUCCESS)
+        {
+            memory_alloc_info.bound_ranges.push_back(
+                { VK_HANDLE_TO_UINT64(tensor), memory_offset, footprint, *vma_mem_info, replay_req.size });
+            return VK_SUCCESS;
+        }
+    }
+
+    // A resource the capture's metadata grouped is placed by the group, and #3100 leaves it alone.
+    if (VmaMemoryInfo* grouped = FindAliasingGroupMemoryInfo(resource_alloc_info,
+                                                             memory_alloc_info,
+                                                             memory_offset,
+                                                             footprint,
+                                                             replay_req,
+                                                             requires_dedicated_allocation,
+                                                             prefers_dedicated_allocation,
+                                                             create_info.usage))
+    {
+        memory_alloc_info.bound_ranges.push_back({ .object_handle = VK_HANDLE_TO_UINT64(tensor),
+                                                   .offset        = memory_offset,
+                                                   .footprint     = footprint,
+                                                   .vma_mem_info  = grouped,
+                                                   .replay_size   = replay_req.size });
+        *vma_mem_info = grouped;
+        return VK_SUCCESS;
+    }
+
     if (VmaMemoryInfo* aliased = FindAliasedMemoryInfo(memory_alloc_info,
                                                        memory_offset,
                                                        footprint,
                                                        replay_req,
                                                        requires_dedicated_allocation,
-                                                       prefers_dedicated_allocation))
+                                                       prefers_dedicated_allocation,
+                                                       resource_alloc_info.object_type))
     {
         memory_alloc_info.bound_ranges.push_back(
             { VK_HANDLE_TO_UINT64(tensor), memory_offset, footprint, aliased, replay_req.size });
@@ -3809,6 +4471,8 @@ VulkanRebindAllocator::AllocateMemoryForTensor(VkTensorARM                      
                           requires_dedicated_allocation,
                           prefers_dedicated_allocation,
                           create_info,
+                          footprint,
+                          resource_alloc_info.object_type,
                           vma_mem_info))
     {
         memory_alloc_info.bound_ranges.push_back(
