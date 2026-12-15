@@ -151,6 +151,7 @@ class BlockProcessor
     }
     bool HasPendingBlocksToSkip() const noexcept { return !pending_blocks_to_skip_.empty(); }
 
+    // Taken by value and moved: SetRanges needs its own modifiable copy to sort in place.
     void SetSkipBlockIndices(std::vector<util::UintRange> ranges) { skip_block_ranges_.SetRanges(std::move(ranges)); }
 
   private:
@@ -218,6 +219,7 @@ class BlockProcessor
     bool ReadBlockBuffer(BlockParser& parser, BlockBuffer& buffer);
     bool ReadBytes(void* buffer, size_t buffer_size);
     void DecrementRemainingCommands();
+    bool SkipBlockByIndex(const BlockBuffer& block_buffer) const;
 
     file_processor::ProcessBlockState HandleBlockEof(const char* operation, bool report_frame_and_block);
     void                              UpdateEndFrameState();
