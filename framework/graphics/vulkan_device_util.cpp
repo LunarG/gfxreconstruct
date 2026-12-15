@@ -442,6 +442,7 @@ VulkanDeviceUtil::EnableRequiredPhysicalDeviceFeatures(const VulkanInstanceUtilI
             case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES:
             {
                 auto* vulkan_1_3_features        = reinterpret_cast<VkPhysicalDeviceVulkan13Features*>(current_struct);
+                result.feature_synchronization2  = vulkan_1_3_features->synchronization2;
                 result.feature_dynamic_rendering = vulkan_1_3_features->dynamicRendering;
                 if (result.feature_dynamic_rendering == VK_FALSE &&
                     graphics::feature_util::IsSupportedExtension(create_info->ppEnabledExtensionNames,
@@ -452,6 +453,13 @@ VulkanDeviceUtil::EnableRequiredPhysicalDeviceFeatures(const VulkanInstanceUtilI
                         instance_info, instance_table, physical_device, vulkan_1_3_features);
                 }
                 vulkan_1_3_features_found = true;
+            }
+            break;
+
+            case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES:
+            {
+                auto* features = reinterpret_cast<VkPhysicalDeviceSynchronization2Features*>(current_struct);
+                result.feature_synchronization2 = features->synchronization2;
             }
             break;
 

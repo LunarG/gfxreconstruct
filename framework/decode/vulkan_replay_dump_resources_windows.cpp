@@ -325,8 +325,7 @@ VkResult DumpingContextWindows::SubmitAndDump(VkQueue              queue,
         si.signalSemaphoreInfoCount = last ? submit_info.signalSemaphoreInfoCount : 0;
         si.pSignalSemaphoreInfos    = last ? submit_info.pSignalSemaphoreInfos : nullptr;
 
-        VkResult res =
-            SubmitInfo2OnQueue(device_table_, device_info->version_extension_info, queue, si, submission_fence.handle);
+        VkResult res = SubmitInfo2OnQueue(device_table_, *device_info, queue, si, submission_fence.handle);
         if (res != VK_SUCCESS)
         {
             GFXRECON_LOG_ERROR(
