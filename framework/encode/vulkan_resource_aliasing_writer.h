@@ -85,11 +85,12 @@ struct ResourceAliasingGroupInfo
 /**
  * @brief   Write a resource aliasing groups meta-data block.
  *
- * The block belongs after the vkCreateDevice of the device it describes, because its consumer queries
- * the replay memory requirements of every member on that device.  It is written uncompressed.
+ * gfxrecon-optimize stores the block in the capture's operation annotation. The consumer applies it once the device it
+ * describes exists, because it queries the replay memory requirements of every member on that device. It is written
+ * uncompressed.
  *
  * @param   output_stream  the stream the complete block is written to.
- * @param   thread_id      the thread the block is attributed to, matching the vkCreateDevice it follows.
+ * @param   thread_id      the thread the block is attributed to, the one that created the device.
  * @param   device_id      the capture handle id of the device the groups belong to.
  * @param   groups         the groups to write, each with at least two members.
  */

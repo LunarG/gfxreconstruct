@@ -87,10 +87,12 @@ constexpr char kAnnotationLabelRemovedFunctionCall[] = "removed-function-call";
 constexpr char kAnnotationLabelTransformer[]         = "transformer";
 constexpr char kAnnotationPipelineCreationAttempt[]  = "pipelinecreationattempt";
 
-constexpr char kOperationAnnotationGfxreconstructVersion[] = "gfxrecon-version";
-constexpr char kOperationAnnotationVulkanVersion[]         = "vulkan-version";
-constexpr char kOperationAnnotationTimestamp[]             = "timestamp";
-constexpr char kOperationAnnotationCaptureParameters[]     = "capture-parameters";
+constexpr char kOperationAnnotationGfxreconstructVersion[]  = "gfxrecon-version";
+constexpr char kOperationAnnotationVulkanVersion[]          = "vulkan-version";
+constexpr char kOperationAnnotationTimestamp[]              = "timestamp";
+constexpr char kOperationAnnotationCaptureParameters[]      = "capture-parameters";
+constexpr char kOperationAnnotationTransformations[]        = "transformations";
+constexpr char kOperationAnnotationResourceAliasingGroups[] = "resource-aliasing-groups";
 
 constexpr uint32_t MakeCompressedBlockType(uint32_t block_type)
 {
@@ -841,9 +843,9 @@ struct InitializeMetaCommand
     // parameters data
 };
 
-// Groups of resources that alias one another inside a single device memory object, written by
-// gfxrecon-optimize after the vkCreateDevice of the device the groups belong to.  In the capture file the
-// block is written in the following order:
+// Groups of resources that alias one another inside a single device memory object, one block per device.
+// gfxrecon-optimize stores the blocks in the operation annotation, under
+// kOperationAnnotationResourceAliasingGroups. The block is written in the following order:
 //   ResourceAliasingGroupsCommandHeader
 //   group_count x
 //       ResourceAliasingGroupHeader

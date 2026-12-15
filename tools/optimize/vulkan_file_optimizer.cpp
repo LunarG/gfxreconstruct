@@ -27,6 +27,8 @@
 #include "decode/file_processor_visitors.h"
 #include "format/format.h"
 
+#include <nlohmann/json.hpp>
+
 #include <cstring>
 #include <string>
 #include <tuple>
@@ -168,6 +170,17 @@ bool VulkanFileOptimizer::ProcessStateBeginMarker(decode::ParsedBlock& parsed_bl
 bool VulkanFileOptimizer::ProcessStateEndMarker(decode::ParsedBlock& parsed_block)
 {
     return ProcessMarker<decode::StateEndMarkerArgs>(parsed_block);
+}
+
+bool VulkanFileOptimizer::EditOperationAnnotation(nlohmann::ordered_json& operation)
+{
+    bool edited = false;
+    for (auto& modifier : modifiers_)
+    {
+        // Every modifier is offered the annotation, whatever the ones before it did.
+        edited = modifier->EditOperationAnnotation(operation) || edited;
+    }
+    return edited;
 }
 
 template <typename Args>

@@ -1246,15 +1246,18 @@ were not used by any submitted command buffer, and generate a new capture
 file that omits the data for these unused buffer and image objects.
 
 The tool also detects resources that alias the same device memory and records
-them in a `ResourceAliasingGroupsCommand` meta-data block. Under `-m rebind`,
-where replay places resources itself, replay reads the block and reserves one
-shared allocation per group before the first member of that group binds. Every
-member is then placed correctly whatever order the members bind in. A replay
-tool that does not recognize the block skips it.
+them as resource aliasing groups, one encoded `ResourceAliasingGroupsCommand`
+meta-data block per device. The blocks are stored in the `operation` annotation
+that the capture already has, under the `resource-aliasing-groups` key.
 
-The pass runs by default. Pass `--no-aliasing-metadata` to leave the block out.
-A block already in the input is always removed, so re-optimizing a file never
-keeps more than one per device.
+Under `-m rebind`, where replay places resources itself, replay reads the
+groups and reserves one shared allocation per group before the first member of
+that group binds. Every member is then placed correctly whatever order the
+members bind in. A replay tool that does not recognize the groups ignores them.
+
+The pass runs by default. Pass `--no-aliasing-metadata` to leave the groups out.
+Groups already in the input are always removed, so re-optimizing a file never
+keeps a stale set.
 
 The tool also drops descriptor sets that no recorded command buffer binds: their
 allocation, updates, freeing and debug names. A trimmed capture allocates and
@@ -1278,11 +1281,11 @@ Optional arguments:
   -h                    Print usage information and exit (same as --help).
   --version             Print version information and exit.
   --no-aliasing-metadata
-                        Do not detect aliased resources and do not write the
-                        resource aliasing groups meta-data block, and remove
-                        one the input already has. Replay then places aliased
-                        resources one bind at a time, as it does for a capture
-                        this tool has not seen.
+                        Do not detect aliased resources and do not record the
+                        resource aliasing groups in the capture, and remove
+                        the ones the input already has. Replay then places
+                        aliased resources one bind at a time, as it does for a
+                        capture this tool has not seen.
 ```
 
 ### JSON Lines Conversion

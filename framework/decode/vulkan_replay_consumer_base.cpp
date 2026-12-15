@@ -4256,7 +4256,10 @@ VulkanReplayConsumerBase::OverrideCreateDevice(VkResult                  origina
         if (extant_device_info)
         {
             // We have seen this device before
-            return SetDuplicateDeviceInfo(pDevice->GetHandlePointer(), device_info, extant_device_info);
+            const VkResult duplicate_result =
+                SetDuplicateDeviceInfo(pDevice->GetHandlePointer(), device_info, extant_device_info);
+            ApplyPendingResourceAliasingGroups(*pDevice->GetPointer(), *pDevice->GetHandlePointer(), device_info);
+            return duplicate_result;
         }
     }
 
@@ -4291,6 +4294,12 @@ VulkanReplayConsumerBase::OverrideCreateDevice(VkResult                  origina
         return result;
     }
     result = PostCreateDeviceUpdateState(physical_device_info, *replay_device, create_state, device_info);
+
+    if (result == VK_SUCCESS)
+    {
+        // An optimized capture carries the resource aliasing groups of its devices in the operation annotation.
+        ApplyPendingResourceAliasingGroups(*pDevice->GetPointer(), *replay_device, device_info);
+    }
 
     if (options_.do_device_deduplication)
     {
@@ -13778,10 +13787,59 @@ bool VulkanReplayConsumerBase::ResolveAliasingGroupMember(const VulkanDeviceInfo
 void VulkanReplayConsumerBase::ProcessResourceAliasingGroupsCommand(format::HandleId                          device_id,
                                                                     const std::vector<ResourceAliasingGroup>& groups)
 {
-    VulkanDeviceInfo* device_info = GetObjectInfoTable().GetVkDeviceInfo(device_id);
+    SetResourceAliasingGroups(device_id, GetObjectInfoTable().GetVkDeviceInfo(device_id), groups);
+}
+
+void VulkanReplayConsumerBase::ProcessAnnotation(uint64_t               block_index,
+                                                 format::AnnotationType type,
+                                                 const std::string&     label,
+                                                 const std::string&     data)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(block_index);
+
+    if ((type != format::AnnotationType::kJson) || (label != format::kAnnotationLabelOperation))
+    {
+        return;
+    }
+
+    for (auto& [device_id, payload] : ReadResourceAliasingGroupsAnnotation(data))
+    {
+        pending_resource_aliasing_groups_.try_emplace(device_id, std::move(payload));
+    }
+}
+
+void VulkanReplayConsumerBase::ApplyPendingResourceAliasingGroups(format::HandleId  device_id,
+                                                                  VkDevice          replay_device,
+                                                                  VulkanDeviceInfo* device_info)
+{
+    const auto pending = pending_resource_aliasing_groups_.find(device_id);
+    if (pending == pending_resource_aliasing_groups_.end())
+    {
+        return;
+    }
+
+    // The device info only receives its handle once the vkCreateDevice override has returned, and
+    // resolving the members of a group needs it.
+    device_info->handle = replay_device;
+
+    format::HandleId                   block_device_id = format::kNullHandleId;
+    std::vector<ResourceAliasingGroup> groups;
+    if (DecodeResourceAliasingGroups(pending->second.data(), pending->second.size(), &block_device_id, &groups))
+    {
+        SetResourceAliasingGroups(device_id, device_info, groups);
+    }
+
+    pending_resource_aliasing_groups_.erase(pending);
+}
+
+void VulkanReplayConsumerBase::SetResourceAliasingGroups(format::HandleId                          device_id,
+                                                         const VulkanDeviceInfo*                   device_info,
+                                                         const std::vector<ResourceAliasingGroup>& groups)
+{
     if (device_info == nullptr || device_info->allocator == nullptr)
     {
-        GFXRECON_LOG_WARNING("Resource aliasing groups: device %" PRIu64 " is unknown; ignoring the block.", device_id);
+        GFXRECON_LOG_WARNING("Resource aliasing groups: device %" PRIu64 " is unknown; ignoring its groups.",
+                             device_id);
         return;
     }
 
@@ -13794,7 +13852,7 @@ void VulkanReplayConsumerBase::ProcessResourceAliasingGroupsCommand(format::Hand
     if (!resource_aliasing_group_devices_.insert(device_id).second)
     {
         GFXRECON_LOG_WARNING(
-            "Resource aliasing groups: device %" PRIu64 " already has groups; ignoring the second block.", device_id);
+            "Resource aliasing groups: device %" PRIu64 " already has groups; ignoring the second set.", device_id);
         return;
     }
 

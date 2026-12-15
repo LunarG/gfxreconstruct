@@ -26,6 +26,7 @@
 #ifndef GFXRECON_DECODE_VULKAN_REPLAY_CONSUMER_BASE_H
 #define GFXRECON_DECODE_VULKAN_REPLAY_CONSUMER_BASE_H
 
+#include "decode/annotation_handler.h"
 #include "decode/handle_pointer_decoder.h"
 #include "decode/pointer_decoder.h"
 #include "decode/vulkan_screenshot_handler.h"
@@ -79,7 +80,7 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
-class VulkanReplayConsumerBase : public VulkanConsumer
+class VulkanReplayConsumerBase : public VulkanConsumer, public AnnotationHandler
 {
   public:
     VulkanReplayConsumerBase(std::shared_ptr<application::Application> application, const VulkanReplayOptions& options);
@@ -225,6 +226,18 @@ class VulkanReplayConsumerBase : public VulkanConsumer
 
     void ProcessResourceAliasingGroupsCommand(format::HandleId                          device_id,
                                               const std::vector<ResourceAliasingGroup>& groups) override;
+
+    /**
+     * @brief   ProcessAnnotation picks up the resource aliasing groups that an optimized capture carries
+     *          in its operation annotation.
+     *
+     * The groups are resolved against their device, which does not exist yet, so each set is kept until
+     * the vkCreateDevice of its device.
+     */
+    void ProcessAnnotation(uint64_t               block_index,
+                           format::AnnotationType type,
+                           const std::string&     label,
+                           const std::string&     data) override;
 
     template <typename T>
     void AllowCompileDuringPipelineCreation(uint32_t create_info_count, const T* create_infos)
@@ -2270,6 +2283,32 @@ class VulkanReplayConsumerBase : public VulkanConsumer
                                     const ResourceAliasingMember&                 member,
                                     VulkanResourceAllocator::AliasingGroupMember& resolved) const;
 
+    /**
+     * @brief   SetResourceAliasingGroups resolves the aliasing groups of a device and hands them to its
+     *          allocator.
+     *
+     * @param   device_id   the capture handle id of the device
+     * @param   device_info the device, with its replay handle and allocator set, or null if it is unknown
+     * @param   groups      the groups as decoded from the capture
+     */
+    void SetResourceAliasingGroups(format::HandleId                          device_id,
+                                   const VulkanDeviceInfo*                   device_info,
+                                   const std::vector<ResourceAliasingGroup>& groups);
+
+    /**
+     * @brief   ApplyPendingResourceAliasingGroups hands a device that was just created the groups the
+     *          operation annotation carried for it, if any.
+     *
+     * Must run inside the DecodeAllocator scope of the vkCreateDevice call, which the decoded groups use.
+     *
+     * @param   device_id     the capture handle id of the device
+     * @param   replay_device the replay handle of the device
+     * @param   device_info   the device, with its allocator set
+     */
+    void ApplyPendingResourceAliasingGroups(format::HandleId  device_id,
+                                            VkDevice          replay_device,
+                                            VulkanDeviceInfo* device_info);
+
     [[nodiscard]] std::vector<std::unique_ptr<char[]>> ReplaceShaders(uint32_t                      create_info_count,
                                                                       VkGraphicsPipelineCreateInfo* create_infos,
                                                                       const format::HandleId*       pipelines) const;
@@ -2489,8 +2528,12 @@ class VulkanReplayConsumerBase : public VulkanConsumer
     // required for reverse lookup of handle-ids
     std::unordered_map<VkImage, format::HandleId> image_handle_id_map_;
 
-    // Devices that already received a resource aliasing groups block; a second one is ignored.
+    // Devices that already received their resource aliasing groups; a second set is ignored.
     std::unordered_set<format::HandleId> resource_aliasing_group_devices_;
+
+    // Resource aliasing groups read from the operation annotation, still encoded, by capture device id.
+    // A set stays here until its device is created.
+    ResourceAliasingGroupsPayloads pending_resource_aliasing_groups_;
 
   protected:
     // Used by pipeline cache handling, there are the following two cases for the flag to be set:

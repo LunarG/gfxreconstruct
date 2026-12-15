@@ -814,6 +814,9 @@ void ReplayVulkanFeature::RegisterDecodeComponents(graphics::FpsInfo* fps_info)
             RegisterConsumerAndDecoder(fps_info);
         }
 
+        // The operation annotation of an optimized capture carries its resource aliasing groups.
+        file_processor_->SetAnnotationProcessor(replay_consumer_.get());
+
         application_->SetPrintBlockInfoFlag(
             replay_options_.enable_print_block_info, replay_options_.block_index_from, replay_options_.block_index_to);
     }

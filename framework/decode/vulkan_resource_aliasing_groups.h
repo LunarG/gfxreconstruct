@@ -28,7 +28,13 @@
 #include "generated/generated_vulkan_struct_decoders.h"
 #include "util/defines.h"
 
+#include "nlohmann/json_fwd.hpp"
+
+#include <cstddef>
+#include <cstdint>
 #include <iterator>
+#include <string>
+#include <unordered_map>
 #include <variant>
 #include <vector>
 
@@ -99,6 +105,44 @@ struct ResourceAliasingGroup
     uint32_t                            group_id{ 0 };
     std::vector<ResourceAliasingMember> members;
 };
+
+/**
+ * @brief   Decode the payload of a resource aliasing groups meta-data block.
+ *
+ * @param   parameter_buffer  the block, starting after its meta-data id.
+ * @param   buffer_size       the number of bytes in parameter_buffer.
+ * @param   device_id         receives the capture handle id of the device the groups belong to.
+ * @param   groups            receives the groups.
+ * @return  false if the payload cannot be read, in which case the outputs hold nothing usable.
+ */
+bool DecodeResourceAliasingGroups(const uint8_t*                      parameter_buffer,
+                                  size_t                              buffer_size,
+                                  format::HandleId*                   device_id,
+                                  std::vector<ResourceAliasingGroup>* groups);
+
+/// Resource aliasing groups payloads, as DecodeResourceAliasingGroups takes them, by capture device id.
+using ResourceAliasingGroupsPayloads = std::unordered_map<format::HandleId, std::vector<uint8_t>>;
+
+/**
+ * @brief   Store resource aliasing groups blocks in a capture's operation annotation.
+ *
+ * Replaces whatever the annotation holds under format::kOperationAnnotationResourceAliasingGroups.
+ *
+ * @param   operation  the annotation, a JSON object.
+ * @param   blocks     complete meta-data blocks, one per device. An empty list removes the entry.
+ */
+void WriteResourceAliasingGroupsAnnotation(nlohmann::ordered_json&                  operation,
+                                           const std::vector<std::vector<uint8_t>>& blocks);
+
+/**
+ * @brief   Read the resource aliasing groups blocks a capture's operation annotation carries.
+ *
+ * An entry that is not a well-formed block is skipped with a warning.
+ *
+ * @param   annotation  the text of the annotation.
+ * @return  the payload of each block, by the capture handle id of its device. Empty if there are none.
+ */
+ResourceAliasingGroupsPayloads ReadResourceAliasingGroupsAnnotation(const std::string& annotation);
 
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)
