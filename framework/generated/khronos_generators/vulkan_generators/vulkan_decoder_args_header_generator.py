@@ -120,6 +120,13 @@ class VulkanDecoderArgsHeaderGenerator(
 
             for param in params:
                 decoded_type = self.make_decoded_param_type(param)
+                if (param.platform_base_type and decoded_type == param.base_type
+                        and not (param.is_pointer or param.is_array)):
+                    # A scalar parameter of a platform typedef, VisualID, RROutput, xcb_visualid_t, zx_handle_t:
+                    # the member holds the typedef, not the wire-width type the base generator substituted for it.
+                    # NOTE: MUST NOT change a pointer or array parameter: a HANDLE by value is void* after
+                    # substitution and is held as uint64_t.
+                    decoded_type = param.platform_base_type
                 body += f"    {decoded_type} {param.name};\n"
 
             body += "\n    auto GetTuple() const { return std::tie("

@@ -2768,7 +2768,7 @@ struct GetPhysicalDeviceXlibPresentationSupportKHR
     format::HandleId physicalDevice;
     uint32_t queueFamilyIndex;
     uint64_t dpy;
-    size_t visualID;
+    VisualID visualID;
 
     auto GetTuple() const { return std::tie(result, physicalDevice, queueFamilyIndex, dpy, visualID); }
 };
@@ -2792,7 +2792,7 @@ struct GetPhysicalDeviceXcbPresentationSupportKHR
     format::HandleId physicalDevice;
     uint32_t queueFamilyIndex;
     uint64_t connection;
-    uint32_t visual_id;
+    xcb_visualid_t visual_id;
 
     auto GetTuple() const { return std::tie(result, physicalDevice, queueFamilyIndex, connection, visual_id); }
 };
@@ -4844,7 +4844,7 @@ struct GetRandROutputDisplayEXT
     VkResult result;
     format::HandleId physicalDevice;
     uint64_t dpy;
-    size_t rrOutput;
+    RROutput rrOutput;
     HandlePointerDecoder<VkDisplayKHR> pDisplay;
 
     auto GetTuple() const { return std::tie(result, physicalDevice, dpy, rrOutput, pDisplay); }
@@ -6565,7 +6565,7 @@ struct GetMemoryZirconHandlePropertiesFUCHSIA
     VkResult result;
     format::HandleId device;
     VkExternalMemoryHandleTypeFlagBits handleType;
-    uint32_t zirconHandle;
+    zx_handle_t zirconHandle;
     StructPointerDecoder<Decoded_VkMemoryZirconHandlePropertiesFUCHSIA> pMemoryZirconHandleProperties;
 
     auto GetTuple() const { return std::tie(result, device, handleType, zirconHandle, pMemoryZirconHandleProperties); }
