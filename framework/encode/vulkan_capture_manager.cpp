@@ -2907,7 +2907,8 @@ void VulkanCaptureManager::PostProcess_vkQueuePresentKHR(
         }
     }
 
-    if (IsCaptureModeTrack())
+    // Only presents not written to the capture file.
+    if (IsCaptureModeTrack() && !IsCaptureModeWrite())
     {
         auto record_present_ids = [pPresentInfo](const uint64_t* present_ids) {
             if (present_ids == nullptr)
@@ -2921,7 +2922,12 @@ void VulkanCaptureManager::PostProcess_vkQueuePresentKHR(
                     vulkan_wrappers::GetWrapper<vulkan_wrappers::SwapchainKHRWrapper>(pPresentInfo->pSwapchains[i]);
                 GFXRECON_ASSERT(wrapper);
 
-                wrapper->record_queue_present_ids_not_written.insert(present_ids[i]);
+                // Keep the highest ID.
+                const graphics::PresentId present_id = present_ids[i];
+                graphics::PresentId       current    = wrapper->last_present_id_not_written.load();
+                while ((present_id > current) &&
+                       !wrapper->last_present_id_not_written.compare_exchange_weak(current, present_id))
+                {}
             }
         };
 

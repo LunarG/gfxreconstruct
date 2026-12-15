@@ -42,6 +42,7 @@
 #include "vulkan/vulkan.h"
 #include "vulkan/vulkan_core.h"
 
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -673,9 +674,8 @@ struct SwapchainKHRWrapper : public HandleWrapper<VkSwapchainKHR>
     bool                                              using_local_dimming_AMD{ false };
     VkBool32                                          local_dimming_enable_AMD{ false };
 
-    // This's for checking if WaitForPresent should or shouldn't be written. Its QueuePresent could be not written since
-    // it's before trim frame range. In this case, skip writing the WaitForPresent.
-    std::unordered_set<graphics::PresentId> record_queue_present_ids_not_written;
+    // Highest present ID not written. Skip writing WaitForPresent for IDs up to it.
+    std::atomic<graphics::PresentId> last_present_id_not_written{ 0 };
 };
 
 struct AccelerationStructureKHRWrapper : public HandleWrapper<VkAccelerationStructureKHR>
