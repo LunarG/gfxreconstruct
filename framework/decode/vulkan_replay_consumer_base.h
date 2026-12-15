@@ -1961,10 +1961,6 @@ class VulkanReplayConsumerBase : public VulkanConsumer
     std::unique_ptr<VulkanReplayDumpResources> resource_dumper_;
 
     //// Begin recapture members
-  private:
-    // UINT64_MAX =                                      18446744073709551615ULL
-    static constexpr uint64_t kRecaptureHandleIdOffset = 10000000000000000000ULL;
-
   public:
     // Provide a custom implementation of vkGetInstanceProcAddr for the replay consumer to use to find Vulkan functions.
     // For example, this is used during recapture to return the capture layer's Vulkan functions.
