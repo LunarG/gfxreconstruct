@@ -37,7 +37,6 @@
 #include "util/api_version_info.h"
 #include "util/callbacks.h"
 #include "util/feature_module_registry.h"
-#include "decode/vulkan_state_recording_decoder.h"
 
 // Headers for the Vulkan-only option parsing that this file owns.
 #include "decode/vulkan_default_allocator.h"
@@ -45,6 +44,8 @@
 #include "decode/vulkan_rebind_allocator.h"
 #include "decode/vulkan_remap_allocator.h"
 #include "decode/vulkan_resource_tracking_consumer.h"
+#include "decode/vulkan_stage_isolate_command_buffer.h"
+#include "decode/vulkan_stage_isolate_render_pass.h"
 #include "generated/generated_vulkan_decoder.h"
 #include "util/platform.h"
 #include "util/strings.h"
@@ -714,7 +715,8 @@ std::vector<util::FeatureOptionDesc> ReplayVulkanFeature::GetOptionDescs() const
                true,
                kReplayEventPluginParams },
              { "",
-               { "Isolate the render passes. Replay splits the command buffer into more", "than one submit." },
+               { "Put each render pass in its own command buffer and its own queue submit.",
+                 "Add --idle-before-submit to run each submit after the previous one finishes." },
                false,
                kIsolateRenderPasses },
              { "<level>",
@@ -803,16 +805,23 @@ void ReplayVulkanFeature::RegisterDecodeComponents(graphics::FpsInfo* fps_info)
     {
         if (replay_options_.isolate_render_passes)
         {
-            auto  decoder  = std::make_unique<decode::VulkanStateRecordingDecoder>();
-            auto* consumer = dynamic_cast<decode::VulkanReplayConsumerBase*>(replay_consumer_.get());
-            GFXRECON_ASSERT(consumer != nullptr);
-            consumer->SetDecoder(decoder.get());
-            RegisterConsumerAndDecoder(fps_info, std::move(decoder));
+            // The first stage gives each render pass a command buffer of its own. The second stage gives each
+            // command buffer a queue submit of its own. Both work on capture ids, so they come before replay.
+            stages_.push_back(std::make_unique<decode::VulkanStageIsolateRenderPass>());
+            stages_.push_back(std::make_unique<decode::VulkanStageIsolateCommandBuffer>());
         }
-        else
+
+        // Link from the back, so each stage passes its calls to the one after it and the last one to replay.
+        decode::VulkanConsumer* head = replay_consumer_.get();
+        for (auto stage = stages_.rbegin(); stage != stages_.rend(); ++stage)
         {
-            RegisterConsumerAndDecoder(fps_info);
+            (*stage)->AddNext(head);
+            head = stage->get();
         }
+
+        replay_consumer_->SetFpsInfo(fps_info);
+        decoder_->AddConsumer(head);
+        file_processor_->AddDecoder(decoder_.get());
 
         application_->SetPrintBlockInfoFlag(
             replay_options_.enable_print_block_info, replay_options_.block_index_from, replay_options_.block_index_to);
@@ -866,6 +875,8 @@ void ReplayVulkanFeature::CompletePreProcessingPass()
 
 void ReplayVulkanFeature::Destroy()
 {
+    // Each stage holds a raw pointer to the next one.
+    stages_.clear();
     replay_consumer_.reset();
 
 #if defined(GFXRECON_ENABLE_VULKAN)
