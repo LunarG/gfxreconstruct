@@ -443,6 +443,14 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
     void GenerateResourcesHeader(const ResourcesSnapshotParams& snapshot_params,
                                  nlohmann::ordered_json&        snapshot_entry);
 
+    // The chain from a snapshot's entry down to the file
+    void InsertSnapshotFile(nlohmann::ordered_json& snapshot_entry, const DumpedFileInfo& file_info);
+
+    // A snapshot's image, without the files
+    void GenerateSnapshotImageJson(const DumpedSnapshotResource& resource,
+                                   const DumpedImage&            image,
+                                   nlohmann::ordered_json&       image_entry);
+
     // One for each transfer command. Everything about the command is in its parameters: what it was called with and
     // the files that were dumped for it.
     void GenerateOutputJsonInitBufferCommand(const TransferParams::InitBufferMetaCommand& init_buffer,

@@ -223,8 +223,9 @@ nlohmann::ordered_json DefaultVulkanDumpResourcesDelegate::GenerateFileMeta(cons
     }
     else if (const auto* snapshot_params = std::get_if<const ResourcesSnapshotParams*>(&file_info.command_parameters))
     {
-        // Only the snapshot's header: the chain down to the file is not described yet
-        GenerateResourcesHeader(**snapshot_params, meta["resourceSnapshots"]);
+        auto& entry = meta["resourceSnapshots"];
+        GenerateResourcesHeader(**snapshot_params, entry);
+        InsertSnapshotFile(entry, file_info);
     }
     else
     {
@@ -3011,6 +3012,65 @@ void DefaultVulkanDumpResourcesDelegate::GenerateResourcesHeader(const Resources
     }
 }
 
+void DefaultVulkanDumpResourcesDelegate::GenerateSnapshotImageJson(const DumpedSnapshotResource& resource,
+                                                                   const DumpedImage&            image,
+                                                                   nlohmann::ordered_json&       image_entry)
+{
+    GFXRECON_ASSERT(image.image_info != nullptr);
+    dump_json_.InsertImageInfo(image_entry, *image.image_info);
+    image_entry["layout"] = util::ToString<VkImageLayout>(resource.layout);
+
+    if (image.scaling_failed)
+    {
+        image_entry["scaleFailed"] = true;
+    }
+}
+
+// A snapshot's acceleration structure, without the files
+static void GenerateSnapshotAccelerationStructureJson(const DumpedSnapshotResource&      resource,
+                                                      const DumpedAccelerationStructure& dumped_as,
+                                                      nlohmann::ordered_json&            as_entry)
+{
+    GFXRECON_ASSERT(dumped_as.as_info != nullptr);
+    as_entry["accelerationStructureId"] = resource.capture_id;
+    as_entry["type"]                    = util::ToString<VkAccelerationStructureTypeKHR>(dumped_as.as_info->type);
+}
+
+void DefaultVulkanDumpResourcesDelegate::InsertSnapshotFile(nlohmann::ordered_json& snapshot_entry,
+                                                            const DumpedFileInfo&   file_info)
+{
+    if (file_info.resource->type != DumpResourceType::kSnapshotBuffer &&
+        file_info.resource->type != DumpResourceType::kSnapshotImage &&
+        file_info.resource->type != DumpResourceType::kSnapshotAccelerationStructure)
+    {
+        GFXRECON_LOG_ERROR("%s(): Unexpected resource type (%d)", __func__, static_cast<int>(file_info.resource->type));
+        GFXRECON_ASSERT(0);
+        return;
+    }
+
+    // A snapshot is taken after its block. There is no "before".
+    GFXRECON_ASSERT(!file_info.before_command);
+
+    const auto& resource = static_cast<const DumpedSnapshotResource&>(*file_info.resource);
+    if (const auto* buffer = std::get_if<DumpedBuffer>(&resource.dumped_resource))
+    {
+        InsertBufferFile(snapshot_entry["buffers"][0], *buffer, false);
+    }
+    else if (const auto* image = std::get_if<DumpedImage>(&resource.dumped_resource))
+    {
+        auto& image_entry = snapshot_entry["images"][0];
+        GenerateSnapshotImageJson(resource, *image, image_entry);
+        InsertImageSubresourceFile(image_entry["subresources"][0], *image, file_info.index, false);
+    }
+    else if (const auto* dumped_as = std::get_if<DumpedAccelerationStructure>(&resource.dumped_resource))
+    {
+        GFXRECON_ASSERT(file_info.as_file.has_value());
+        auto& as_entry = snapshot_entry["accelerationStructures"][0];
+        GenerateSnapshotAccelerationStructureJson(resource, *dumped_as, as_entry);
+        InsertAccelerationStructureFile(as_entry, *dumped_as, *file_info.as_file);
+    }
+}
+
 void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonResourcesInfo(
     const VulkanDelegateDumpDrawCallContext& draw_call_info)
 {
@@ -3055,38 +3115,23 @@ void DefaultVulkanDumpResourcesDelegate::GenerateOutputJsonResourcesInfo(
     {
         if (const auto* dumped_buffer = std::get_if<DumpedBuffer>(&resource.dumped_resource))
         {
-            dump_json_.InsertBufferInfo(snapshot_entry["buffers"][buffer_count++], *dumped_buffer);
+            InsertBufferFile(snapshot_entry["buffers"][buffer_count++], *dumped_buffer, false);
         }
         else if (const auto* dumped_image = std::get_if<DumpedImage>(&resource.dumped_resource))
         {
-            GFXRECON_ASSERT(dumped_image->image_info != nullptr);
-
             auto& image_entry = snapshot_entry["images"][image_count++];
-            dump_json_.InsertImageInfo(image_entry, *dumped_image->image_info);
-            image_entry["layout"] = util::ToString<VkImageLayout>(resource.layout);
-
-            if (dumped_image->scaling_failed)
-            {
-                image_entry["scaleFailed"] = true;
-            }
+            GenerateSnapshotImageJson(resource, *dumped_image, image_entry);
 
             auto& subresource_entries = image_entry["subresources"];
-            for (size_t sr = 0; sr < dumped_image->dumped_subresources.size(); ++sr)
+            for (uint32_t sr = 0; sr < dumped_image->dumped_subresources.size(); ++sr)
             {
-                dump_json_.InsertImageSubresourceInfo(subresource_entries[sr],
-                                                      dumped_image->dumped_subresources[sr],
-                                                      dumped_image->image_info->format,
-                                                      options_.dump_resources_dump_separate_alpha,
-                                                      dumped_image->dumped_raw);
+                InsertImageSubresourceFile(subresource_entries[sr], *dumped_image, sr, false);
             }
         }
         else if (const auto* dumped_as = std::get_if<DumpedAccelerationStructure>(&resource.dumped_resource))
         {
-            GFXRECON_ASSERT(dumped_as->as_info != nullptr);
-
-            auto& as_entry                      = snapshot_entry["accelerationStructures"][as_count++];
-            as_entry["accelerationStructureId"] = resource.capture_id;
-            as_entry["type"] = util::ToString<VkAccelerationStructureTypeKHR>(dumped_as->as_info->type);
+            auto& as_entry = snapshot_entry["accelerationStructures"][as_count++];
+            GenerateSnapshotAccelerationStructureJson(resource, *dumped_as, as_entry);
             GenerateAccelerationStructureJsonInfo(as_entry, *dumped_as);
         }
     }
