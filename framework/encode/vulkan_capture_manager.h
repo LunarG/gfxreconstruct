@@ -275,8 +275,8 @@ class VulkanCaptureManager : public ApiCaptureManager
             // In this case, skip writing the WaitForPresent.
             auto wrapper = vulkan_wrappers::GetWrapper<vulkan_wrappers::SwapchainKHRWrapper>(swapchain);
             GFXRECON_ASSERT(wrapper != nullptr);
-            auto entry = wrapper->record_queue_present_ids_not_written.find(present_id);
-            if (entry != wrapper->record_queue_present_ids_not_written.end())
+            const graphics::PresentId last_not_written = wrapper->last_present_id_not_written.load();
+            if ((last_not_written != 0) && (present_id <= last_not_written))
             {
                 GFXRECON_LOG_WARNING(
                     "Skip writing WaitForPresent(Swapchain: %" PRIu64 ", Present Id: %" PRIu64
@@ -287,6 +287,16 @@ class VulkanCaptureManager : public ApiCaptureManager
             }
         }
         return true;
+    }
+
+    bool CheckWriteWaitForPresent2KHR(VkResult                     result,
+                                      VkDevice                     device,
+                                      VkSwapchainKHR               swapchain,
+                                      const VkPresentWait2InfoKHR* pPresentWait2Info)
+    {
+        GFXRECON_ASSERT(pPresentWait2Info != nullptr);
+        return CheckWriteWaitForPresentKHR(
+            result, device, swapchain, pPresentWait2Info->presentId, pPresentWait2Info->timeout);
     }
 
     static VkResult OverrideCreateInstance(const VkInstanceCreateInfo*  pCreateInfo,

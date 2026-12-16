@@ -16252,7 +16252,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkWaitForPresent2KHR(
     VkResult result = vulkan_wrappers::GetDeviceTable(device)->WaitForPresent2KHR(device, swapchain, pPresentWait2Info_unwrapped);
 
     auto encoder = manager->BeginApiCallCapture(format::ApiCallId::ApiCall_vkWaitForPresent2KHR);
-    if (encoder)
+    if (encoder && manager->CheckWriteWaitForPresent2KHR(result, device, swapchain, pPresentWait2Info))
     {
         encoder->EncodeVulkanHandleValue<vulkan_wrappers::DeviceWrapper>(device);
         encoder->EncodeVulkanHandleValue<vulkan_wrappers::SwapchainKHRWrapper>(swapchain);
