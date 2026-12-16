@@ -134,17 +134,14 @@ class ThreadPool
     }
 
     /**
-     * @brief   Stop execution and join all threads.
+     * @brief   Drain queued tasks, stop execution, and join all threads.
+     *          Any remaining queued tasks are cleared after joining.
      */
     void join_all()
     {
         {
             std::unique_lock<std::mutex> lock(mutex_);
             running_ = false;
-            for (auto& queue : queues_)
-            {
-                queue.clear();
-            }
         }
         condition_.notify_all();
 
@@ -156,6 +153,14 @@ class ThreadPool
             }
         }
         threads_.clear();
+
+        {
+            std::unique_lock<std::mutex> lock(mutex_);
+            for (auto& queue : queues_)
+            {
+                queue.clear();
+            }
+        }
     }
 
     friend void swap(ThreadPool& lhs, ThreadPool& rhs) noexcept
