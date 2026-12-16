@@ -2087,10 +2087,11 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
         else
         {
             const uint32_t index_count = dc_params.dc_params_union.draw_indexed.indexCount;
-            if (index_count && dc_params.dc_params_union.draw_indexed.instanceCount)
+            empty_draw_call            = !index_count || !dc_params.dc_params_union.draw_indexed.instanceCount;
+
+            if (!empty_draw_call)
             {
                 const uint32_t first_index = dc_params.dc_params_union.draw_indexed.firstIndex;
-                empty_draw_call            = !index_count;
                 abs_index_count            = index_count + first_index;
 
                 indexed_params.emplace_back(
@@ -2164,16 +2165,40 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
     // Dump vertex buffer
     if (!empty_draw_call && !dc_params.referenced_vertex_buffers.bound_vertex_buffer_per_binding.empty())
     {
-        uint32_t vertex_count   = 0;
-        uint32_t instance_count = 0;
-        uint32_t first_vertex   = 0;
-        uint32_t first_instance = 0;
+        // Range of vertices or instances read by a draw call. In case of indirect draw calls it covers all commands
+        struct DrawElementRange
+        {
+            void Add(uint32_t new_first, uint32_t new_count)
+            {
+                if (!new_count)
+                {
+                    return;
+                }
+
+                if (!count)
+                {
+                    first = new_first;
+                    count = new_count;
+                    return;
+                }
+
+                const uint32_t end = std::max(first + count, new_first + new_count);
+                first              = std::min(first, new_first);
+                count              = end - first;
+            }
+
+            uint32_t first = 0;
+            uint32_t count = 0;
+        };
+
+        DrawElementRange vertices;
+        DrawElementRange instances;
 
         if (IsDrawCallIndexed(dc_params.type))
         {
             // For indexed draw calls the greatest vertex index will be used as the max vertex count
             GFXRECON_ASSERT(min_max_vertex_indices.max >= min_max_vertex_indices.min);
-            vertex_count = (min_max_vertex_indices.max - min_max_vertex_indices.min) + 1;
+            vertices.Add(min_max_vertex_indices.min, (min_max_vertex_indices.max - min_max_vertex_indices.min) + 1);
 
             if (IsDrawCallIndirect(dc_params.type))
             {
@@ -2188,8 +2213,11 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
                         assert(ic_params.draw_params == nullptr);
                         for (uint32_t d = 0; d < ic_params.actual_draw_count; ++d)
                         {
-                            instance_count = std::max(instance_count, ic_params.draw_indexed_params[d].instanceCount);
-                            first_instance = std::min(first_instance, ic_params.draw_indexed_params[d].firstInstance);
+                            const VkDrawIndexedIndirectCommand& params = ic_params.draw_indexed_params[d];
+                            if (params.indexCount && params.instanceCount)
+                            {
+                                instances.Add(params.firstInstance, params.instanceCount);
+                            }
                         }
                     }
                 }
@@ -2204,16 +2232,19 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
                         assert(i_params.draw_params == nullptr);
                         for (uint32_t d = 0; d < i_params.draw_count; ++d)
                         {
-                            instance_count = std::max(instance_count, i_params.draw_indexed_params[d].instanceCount);
-                            first_instance = std::min(first_instance, i_params.draw_indexed_params[d].firstInstance);
+                            const VkDrawIndexedIndirectCommand& params = i_params.draw_indexed_params[d];
+                            if (params.indexCount && params.instanceCount)
+                            {
+                                instances.Add(params.firstInstance, params.instanceCount);
+                            }
                         }
                     }
                 }
             }
             else
             {
-                instance_count = dc_params.dc_params_union.draw_indexed.instanceCount;
-                first_instance = dc_params.dc_params_union.draw_indexed.firstInstance;
+                instances.Add(dc_params.dc_params_union.draw_indexed.firstInstance,
+                              dc_params.dc_params_union.draw_indexed.instanceCount);
             }
         }
         else
@@ -2226,15 +2257,12 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
                 // The effective firstVertex of these draw calls is zero
                 if (bc_params.instance_count)
                 {
-                    vertex_count   = bc_params.vertex_count;
-                    instance_count = bc_params.instance_count;
-                    first_instance = bc_params.first_instance;
+                    vertices.Add(0, bc_params.vertex_count);
+                    instances.Add(bc_params.first_instance, bc_params.instance_count);
                 }
             }
             else if (IsDrawCallIndirect(dc_params.type))
             {
-                first_vertex = std::numeric_limits<uint32_t>::max();
-
                 if (IsDrawCallIndirectCount(dc_params.type))
                 {
                     const DrawCallParams::DrawCallParamsUnion::DrawIndirectCountParams& ic_params =
@@ -2246,12 +2274,11 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
                         assert(ic_params.draw_indexed_params == nullptr);
                         for (uint32_t d = 0; d < ic_params.actual_draw_count; ++d)
                         {
-                            if (ic_params.draw_params[d].vertexCount && ic_params.draw_params[d].instanceCount)
+                            const VkDrawIndirectCommand& params = ic_params.draw_params[d];
+                            if (params.vertexCount && params.instanceCount)
                             {
-                                vertex_count   = std::max(vertex_count, ic_params.draw_params[d].vertexCount);
-                                instance_count = std::max(instance_count, ic_params.draw_params[d].instanceCount);
-                                first_vertex   = std::min(first_vertex, ic_params.draw_params[d].firstVertex);
-                                first_instance = std::min(first_instance, ic_params.draw_params[d].firstInstance);
+                                vertices.Add(params.firstVertex, params.vertexCount);
+                                instances.Add(params.firstInstance, params.instanceCount);
                             }
                         }
                     }
@@ -2267,32 +2294,25 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
                         assert(i_params.draw_indexed_params == nullptr);
                         for (uint32_t d = 0; d < i_params.draw_count; ++d)
                         {
-                            if (i_params.draw_params[d].vertexCount && i_params.draw_params[d].instanceCount)
+                            const VkDrawIndirectCommand& params = i_params.draw_params[d];
+                            if (params.vertexCount && params.instanceCount)
                             {
-                                vertex_count   = std::max(vertex_count, i_params.draw_params[d].vertexCount);
-                                instance_count = std::max(instance_count, i_params.draw_params[d].instanceCount);
-                                first_vertex   = std::min(first_vertex, i_params.draw_params[d].firstVertex);
-                                first_instance = std::min(first_instance, i_params.draw_params[d].firstInstance);
+                                vertices.Add(params.firstVertex, params.vertexCount);
+                                instances.Add(params.firstInstance, params.instanceCount);
                             }
                         }
                     }
                 }
-
-                if (first_vertex == std::numeric_limits<uint32_t>::max())
-                {
-                    first_vertex = 0;
-                }
             }
             else
             {
-                vertex_count   = dc_params.dc_params_union.draw.vertexCount;
-                instance_count = dc_params.dc_params_union.draw.instanceCount;
-                first_vertex   = dc_params.dc_params_union.draw.firstVertex;
-                first_instance = dc_params.dc_params_union.draw.firstInstance;
+                vertices.Add(dc_params.dc_params_union.draw.firstVertex, dc_params.dc_params_union.draw.vertexCount);
+                instances.Add(dc_params.dc_params_union.draw.firstInstance,
+                              dc_params.dc_params_union.draw.instanceCount);
             }
         }
 
-        if (vertex_count)
+        if (vertices.count)
         {
             for (const auto& [binding_index, binding_desc] : dc_params.vertex_input_state.vertex_input_binding_map)
             {
@@ -2322,23 +2342,30 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
                     continue;
                 }
 
-                const uint32_t count =
-                    binding_desc.inputRate == VK_VERTEX_INPUT_RATE_VERTEX ? vertex_count : instance_count;
+                const DrawElementRange& elements =
+                    binding_desc.inputRate == VK_VERTEX_INPUT_RATE_VERTEX ? vertices : instances;
                 VkDeviceSize total_size = 0;
                 VkDeviceSize binding_stride;
 
                 if (vb_entry.size)
                 {
                     // Exact size was provided by vkCmdBindVertexBuffers2
-                    total_size     = vb_entry.size;
                     binding_stride = vb_entry.stride;
+
+                    // The size starts from the bound offset. Leave out the elements before the first one
+                    const VkDeviceSize skipped_size = elements.first * binding_stride;
+                    if (skipped_size >= vb_entry.size)
+                    {
+                        continue;
+                    }
+                    total_size = vb_entry.size - skipped_size;
                 }
                 else
                 {
                     binding_stride = binding_desc.stride;
                     if (binding_stride)
                     {
-                        total_size = count * binding_stride;
+                        total_size = elements.count * binding_stride;
                     }
                     else
                     {
@@ -2368,11 +2395,7 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
                 }
 
                 // Calculate offset including vertexOffset
-                VkDeviceSize offset = vb_entry.offset;
-                offset +=
-                    (binding_desc.inputRate == VK_VERTEX_INPUT_RATE_VERTEX ? min_max_vertex_indices.min + first_vertex
-                                                                           : first_instance) *
-                    binding_stride;
+                const VkDeviceSize offset = vb_entry.offset + elements.first * binding_stride;
 
                 GFXRECON_ASSERT(total_size <= vb_entry.buffer_info->size - offset);
                 // There is something wrong with the calculations if this is true
