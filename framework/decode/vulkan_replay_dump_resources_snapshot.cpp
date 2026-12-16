@@ -340,6 +340,12 @@ VkResult ResourcesDumpingContext::DumpBufferResource(const DumpedResourceBase&  
         return skip(buffer_info->sparse_memory_property_flags.empty() ? "no memory bound" : "sparse binding");
     }
 
+    // The snapshot also reads resources that the application does not use anymore. Their memory might be gone
+    if (IsMemoryFreed(object_info_table_, buffer_info->memory_id))
+    {
+        return skip("memory was freed");
+    }
+
     DumpedSnapshotResource& dumped = dumped_resources.dumped_snapshot_resources.emplace_back(
         location, DumpResourceType::kSnapshotBuffer, buffer_info->handle, buffer_info->capture_id, buffer_info->size);
     const DumpedBuffer& dumped_buffer = std::get<DumpedBuffer>(dumped.dumped_resource);
@@ -405,6 +411,10 @@ VkResult ResourcesDumpingContext::DumpImageResource(const DumpedResourceBase&   
     {
         // A non zero value implies a successful vkBindImageMemory
         return skip(image_info->sparse_memory_property_flags.empty() ? "no memory bound" : "sparse binding");
+    }
+    else if (IsMemoryFreed(object_info_table_, image_info->memory_id))
+    {
+        return skip("memory was freed");
     }
 
     // The replay adds VK_IMAGE_USAGE_TRANSFER_SRC_BIT to every image when resources are dumped, but for these
@@ -526,6 +536,11 @@ VkResult ResourcesDumpingContext::DumpAccelerationStructureResource(const Dumped
     if (as_info->handle == VK_NULL_HANDLE)
     {
         return skip("no acceleration structure");
+    }
+
+    if (IsMemoryFreed(object_info_table_, *as_info))
+    {
+        return skip("buffer was destroyed or its memory was freed");
     }
 
     // What the acceleration structure was last built from, when the build was replayed with dump resources

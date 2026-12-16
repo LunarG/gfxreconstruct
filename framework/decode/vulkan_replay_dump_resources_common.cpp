@@ -381,6 +381,23 @@ MinMaxVertexIndex FindMinMaxVertexIndices(const std::vector<uint8_t>& index_data
     }
 }
 
+bool IsMemoryFreed(const CommonObjectInfoTable& object_info_table, format::HandleId memory_id)
+{
+    // The info of a VkDeviceMemory is removed from the table when the memory is freed
+    return memory_id != format::kNullHandleId && object_info_table.GetVkDeviceMemoryInfo(memory_id) == nullptr;
+}
+
+bool IsMemoryFreed(const CommonObjectInfoTable& object_info_table, const VulkanAccelerationStructureKHRInfo& as_info)
+{
+    if (as_info.buffer_id == format::kNullHandleId)
+    {
+        return false;
+    }
+
+    const VulkanBufferInfo* buffer_info = object_info_table.GetVkBufferInfo(as_info.buffer_id);
+    return buffer_info == nullptr || IsMemoryFreed(object_info_table, buffer_info->memory_id);
+}
+
 VkResult DumpImage(DumpedImage&                               dumped_image,
                    VkImageLayout                              layout,
                    float                                      scale,
@@ -1846,6 +1863,13 @@ static VkResult DumpTLAS(DumpedAccelerationStructure&                      dumpe
             for (auto blas_it = blases_infos.begin(); blas_it != blases_infos.end(); ++blas_it)
             {
                 if (*blas_it == nullptr)
+                {
+                    continue;
+                }
+
+                // A BLAS that is not used anymore can still exist without its memory. Another one can be in the same
+                // address by now
+                if (IsMemoryFreed(object_info_table, **blas_it))
                 {
                     continue;
                 }

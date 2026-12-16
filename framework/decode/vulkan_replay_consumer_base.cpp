@@ -7079,7 +7079,11 @@ VkResult VulkanReplayConsumerBase::OverrideBindBufferMemory(PFN_vkBindBufferMemo
                                                   memory_info->allocator_data,
                                                   &buffer_info->memory_property_flags);
 
-    if ((result != VK_SUCCESS) && (original_result == VK_SUCCESS))
+    if (result == VK_SUCCESS)
+    {
+        buffer_info->memory_id = memory_info->capture_id;
+    }
+    else if (original_result == VK_SUCCESS)
     {
         // When bind fails at replay, but succeeded at capture, check for memory incompatibilities and recommend
         // enabling memory translation.
@@ -7148,6 +7152,7 @@ VkResult VulkanReplayConsumerBase::OverrideBindBufferMemory2(
             if (buffer_info != nullptr)
             {
                 buffer_info->memory_property_flags = memory_property_flags[i];
+                buffer_info->memory_id             = replay_bind_meta_infos[i].memory;
             }
         }
     }
@@ -7186,7 +7191,11 @@ VkResult VulkanReplayConsumerBase::OverrideBindImageMemory(PFN_vkBindImageMemory
                                                  memory_info->allocator_data,
                                                  &image_info->memory_property_flags);
 
-    if ((result != VK_SUCCESS) && (original_result == VK_SUCCESS))
+    if (result == VK_SUCCESS)
+    {
+        image_info->memory_id = memory_info->capture_id;
+    }
+    else if (original_result == VK_SUCCESS)
     {
         // When bind fails at replay, but succeeded at capture, check for memory incompatibilities and recommend
         // enabling memory translation.
@@ -7269,6 +7278,7 @@ VkResult VulkanReplayConsumerBase::OverrideBindImageMemory2(
             if (image_info != nullptr)
             {
                 image_info->memory_property_flags = memory_property_flags[i];
+                image_info->memory_id             = replay_bind_meta_infos[i].memory;
             }
         }
     }
@@ -11063,6 +11073,7 @@ VkResult VulkanReplayConsumerBase::OverrideCreateAccelerationStructureKHR(
     acceleration_structure_info->capture_id = capture_id;
     acceleration_structure_info->type       = replay_create_info->type;
     acceleration_structure_info->buffer     = replay_create_info->buffer;
+    acceleration_structure_info->buffer_id  = pCreateInfo->GetMetaStructPointer()->buffer;
     acceleration_structure_info->offset     = replay_create_info->offset;
     acceleration_structure_info->size       = replay_create_info->size;
 
@@ -11131,6 +11142,61 @@ VkResult VulkanReplayConsumerBase::OverrideCreateAccelerationStructureKHR(
     // track newly created acceleration-structure
     acceleration_structure_info->handle = replay_accel_struct ? *replay_accel_struct : VK_NULL_HANDLE;
     GetDeviceAddressTracker(device_info).TrackAccelerationStructure(acceleration_structure_info);
+    return result;
+}
+
+VkResult VulkanReplayConsumerBase::OverrideCreateAccelerationStructure2KHR(
+    PFN_vkCreateAccelerationStructure2KHR                                      func,
+    VkResult                                                                   original_result,
+    const VulkanDeviceInfo*                                                    device_info,
+    const StructPointerDecoder<Decoded_VkAccelerationStructureCreateInfo2KHR>* pCreateInfo,
+    const StructPointerDecoder<Decoded_VkAllocationCallbacks>*                 pAllocator,
+    HandlePointerDecoder<VkAccelerationStructureKHR>*                          pAccelerationStructureKHR)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(original_result);
+
+    GFXRECON_ASSERT(device_info != nullptr && pCreateInfo != nullptr && pAccelerationStructureKHR != nullptr &&
+                    !pAccelerationStructureKHR->IsNull() && pAccelerationStructureKHR->GetHandlePointer() != nullptr);
+
+    const VkAccelerationStructureCreateInfo2KHR* replay_create_info = pCreateInfo->GetPointer();
+
+    auto* acceleration_structure_info =
+        reinterpret_cast<VulkanAccelerationStructureKHRInfo*>(pAccelerationStructureKHR->GetConsumerData(0));
+    GFXRECON_ASSERT(acceleration_structure_info != nullptr);
+    acceleration_structure_info->capture_id = *pAccelerationStructureKHR->GetPointer();
+    acceleration_structure_info->type       = replay_create_info->type;
+    acceleration_structure_info->size       = replay_create_info->addressRange.size;
+
+    VkAccelerationStructureCreateInfo2KHR modified_create_info = *replay_create_info;
+
+    // Keep track of the associated buffer. The create info only has a device address, so find the buffer from that
+    auto&                   address_tracker = GetDeviceAddressTracker(device_info);
+    size_t                  buffer_offset   = 0;
+    const VulkanBufferInfo* buffer_info =
+        address_tracker.GetBufferByCaptureDeviceAddress(replay_create_info->addressRange.address, &buffer_offset);
+    if (buffer_info != nullptr)
+    {
+        acceleration_structure_info->buffer    = buffer_info->handle;
+        acceleration_structure_info->buffer_id = buffer_info->capture_id;
+        acceleration_structure_info->offset    = buffer_offset;
+
+        // The buffer can have a different address in replay, for example with -m rebind
+        if (buffer_info->replay_address != 0)
+        {
+            acceleration_structure_info->capture_address = replay_create_info->addressRange.address;
+            acceleration_structure_info->replay_address  = buffer_info->replay_address + buffer_offset;
+            modified_create_info.addressRange.address    = acceleration_structure_info->replay_address;
+        }
+    }
+
+    VkAccelerationStructureKHR* replay_accel_struct = pAccelerationStructureKHR->GetHandlePointer();
+    const VkResult              result =
+        func(device_info->handle, &modified_create_info, GetAllocationCallbacks(pAllocator), replay_accel_struct);
+
+    // The address replacer needs to find the acceleration structure when it is built
+    acceleration_structure_info->handle = *replay_accel_struct;
+    address_tracker.TrackAccelerationStructure(acceleration_structure_info);
+
     return result;
 }
 

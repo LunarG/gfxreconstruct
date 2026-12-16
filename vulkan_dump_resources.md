@@ -293,6 +293,8 @@ with the reason:
 | `mixed subresource layouts` | An image whose mip levels, array layers or aspects are in different layouts at that point |
 | `undefined layout`, `preinitialized layout` | An image that has not been given a layout it can be read in |
 | `no memory bound`, `sparse binding` | A buffer or image without memory, or with sparse memory bindings |
+| `memory was freed` | A buffer or image that still exists, but the memory it was bound to has been freed |
+| `buffer was destroyed or its memory was freed` | An acceleration structure that still exists, but the buffer it is stored in, or the memory of that buffer, does not |
 | `transient attachment` | An image created with `VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT` |
 | `swapchain image` | A swapchain image, when the replay does not use the virtual swapchain |
 | `format not supported`, `multisampled image cannot be resolved`, ... | An image the replay device cannot read |

@@ -477,6 +477,9 @@ struct VulkanBufferInfo : public VulkanObjectInfo<VkBuffer>
     // Non-zero implies a sucessful vkBindBufferMemory
     VkMemoryPropertyFlags memory_property_flags{ 0 };
 
+    // Capture ID of the memory the buffer is bound to. It is not cleared when the memory is freed
+    format::HandleId memory_id{ format::kNullHandleId };
+
     std::vector<VkMemoryPropertyFlags> sparse_memory_property_flags;
 
     VkBufferUsageFlags usage{ 0 };
@@ -515,6 +518,9 @@ struct VulkanImageInfo : public VulkanObjectInfo<VkImage>
 
     // This is only used when loading the initial state for trimmed files.
     VkMemoryPropertyFlags memory_property_flags{ 0 };
+
+    // Capture ID of the memory the image is bound to. It is not cleared when the memory is freed
+    format::HandleId memory_id{ format::kNullHandleId };
 
     std::vector<VkMemoryPropertyFlags> sparse_memory_property_flags;
 
@@ -892,6 +898,9 @@ struct VulkanAccelerationStructureKHRInfo : public VulkanObjectInfo<VkAccelerati
     VkBuffer     buffer = VK_NULL_HANDLE;
     VkDeviceSize offset = 0;
     VkDeviceSize size   = 0;
+
+    // Capture ID of the associated buffer
+    format::HandleId buffer_id = format::kNullHandleId;
 };
 
 struct VulkanAccelerationStructureNVInfo : public VulkanObjectInfo<VkAccelerationStructureNV>
