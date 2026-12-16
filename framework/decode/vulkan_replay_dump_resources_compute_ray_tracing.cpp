@@ -692,9 +692,6 @@ VkResult DispatchTraceRaysDumpingContext::DumpMutableResources(const DumpedResou
     const VulkanDeviceInfo* device_info = object_info_table_.GetVkDeviceInfo(original_command_buffer_info_->parent_id);
     assert(device_info);
 
-    const DumpResourcesPipelineStage ppl_stage =
-        is_dispatch ? DumpResourcesPipelineStage::kCompute : DumpResourcesPipelineStage::kRayTracing;
-
     VulkanDelegateDumpResourceContext res_info_base(instance_table_, device_table_, compressor_, before_command);
     if (is_dispatch)
     {
@@ -774,8 +771,7 @@ VkResult DispatchTraceRaysDumpingContext::DumpMutableResources(const DumpedResou
                                                                           desc_binding.desc_type,
                                                                           desc_tuple,
                                                                           img_info,
-                                                                          can_dump_image,
-                                                                          ppl_stage);
+                                                                          can_dump_image);
                     if (before_command)
                     {
                         dumped_desc->has_before             = true;
@@ -895,8 +891,7 @@ VkResult DispatchTraceRaysDumpingContext::DumpMutableResources(const DumpedResou
                                                                           buffer_info->handle,
                                                                           buffer_info->capture_id,
                                                                           offset,
-                                                                          size,
-                                                                          ppl_stage);
+                                                                          size);
                     if (before_command)
                     {
                         dumped_desc->has_before = true;
@@ -1339,9 +1334,6 @@ VkResult DispatchTraceRaysDumpingContext::DumpDescriptors(const DumpedResourceBa
     DumpedResourcesInfo& dumped_resources =
         is_dispatch ? dispatch_params_[cmd_index]->dumped_resources : trace_rays_params_[cmd_index]->dumped_resources;
 
-    const DumpResourcesPipelineStage ppl_stage =
-        is_dispatch ? DumpResourcesPipelineStage::kCompute : DumpResourcesPipelineStage::kRayTracing;
-
     const CommandImageSubresource& command_subresources = is_dispatch ? disp_subresources_ : tr_subresources_;
 
     const decode::CommandLocation command_location(bcb_index_, qs_index_, cmd_index);
@@ -1424,8 +1416,7 @@ VkResult DispatchTraceRaysDumpingContext::DumpDescriptors(const DumpedResourceBa
                         desc_binding.desc_type,
                         desc_tuple,
                         img_info,
-                        can_dump_image,
-                        ppl_stage);
+                        can_dump_image);
 
                     if (can_dump_image != ImageDumpResult::kCanDump)
                     {
@@ -1500,8 +1491,7 @@ VkResult DispatchTraceRaysDumpingContext::DumpDescriptors(const DumpedResourceBa
                     buffer_info->handle,
                     buffer_info->capture_id,
                     offset,
-                    size,
-                    ppl_stage);
+                    size);
 
                 const auto& dumped_desc_entry = dumped_descriptors.buffer_descriptors.find(desc_tuple);
                 if (dumped_desc_entry == dumped_descriptors.buffer_descriptors.end() ||
@@ -1568,8 +1558,7 @@ VkResult DispatchTraceRaysDumpingContext::DumpDescriptors(const DumpedResourceBa
                     buffer_info->handle,
                     buffer_info->capture_id,
                     offset,
-                    size,
-                    ppl_stage);
+                    size);
 
                 const auto dumped_desc_entry = dumped_descriptors.buffer_descriptors.find(desc_tuple);
                 if (dumped_desc_entry == dumped_descriptors.buffer_descriptors.end() ||
@@ -1618,8 +1607,7 @@ VkResult DispatchTraceRaysDumpingContext::DumpDescriptors(const DumpedResourceBa
                     DumpResourceType::kDispatchTraceRaysInlineUniformBufferDescriptor,
                     desc_binding.stage_flags,
                     desc_binding.desc_type,
-                    desc_tuple,
-                    ppl_stage);
+                    desc_tuple);
 
                 VulkanDelegateDumpResourceContext res_info = res_info_base;
                 res_info.dumped_resource                   = &new_dumped_desc;
@@ -1649,8 +1637,7 @@ VkResult DispatchTraceRaysDumpingContext::DumpDescriptors(const DumpedResourceBa
                     desc_binding.desc_type,
                     desc_tuple,
                     as_info,
-                    options_.dump_resources_dump_build_AS_input_buffers,
-                    ppl_stage);
+                    options_.dump_resources_dump_build_AS_input_buffers);
 
                 auto&       new_dumped_as     = std::get<DumpedAccelerationStructure>(new_dumped_desc.dumped_resource);
                 const auto& dumped_desc_entry = dumped_descriptors.acceleration_structures.find(desc_tuple);

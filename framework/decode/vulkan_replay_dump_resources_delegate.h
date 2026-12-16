@@ -165,6 +165,11 @@ struct VulkanDelegateDumpResourceContext
     // The command the resource belongs to, which its file meta describes. Unset holds a null pointer.
     VulkanDelegateCommandParameters command_parameters;
 
+    // Used only by transfer commands, for which dumped_resource does no more than identify the command: the
+    // parameters of the command, which is also where the delegate notes the files it dumps. The same object
+    // command_parameters refers to, which is const there.
+    TransferDumpingContext::TransferParams* transfer_params{ nullptr };
+
     std::variant<std::monostate,
                  VulkanDelegateBufferDumpedData,
                  VulkanDelegateImageDumpedData,
@@ -220,6 +225,8 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
     virtual void Close() override { dump_json_.Close(); }
 
   private:
+    using TransferParams = TransferDumpingContext::TransferParams;
+
     // Images
     bool DumpImageToFile(const VulkanDelegateDumpResourceContext& delegate_context);
 
@@ -236,7 +243,8 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
 
     std::string GenerateBufferFilename(const DumpedResourceBase& dumped_resource,
                                        bool                      before_command,
-                                       uint32_t                  region_index = NO_INDEX) const;
+                                       uint32_t                  region_index    = NO_INDEX,
+                                       const TransferParams*     transfer_params = nullptr) const;
 
     std::string GenerateImageFilename(const DumpedResourceBase& dumped_resource,
                                       DumpedImageFormat         output_image_format,
@@ -244,7 +252,8 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
                                       uint32_t                  mip_level,
                                       uint32_t                  layer,
                                       uint32_t                  depth,
-                                      bool                      before_command) const;
+                                      bool                      before_command,
+                                      const TransferParams*     transfer_params = nullptr) const;
 
     enum class AccelerationStructureDumpedBufferType
     {
@@ -389,53 +398,64 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
 
     void GenerateOutputJsonTransferInfo(const VulkanDelegateDumpDrawCallContext& draw_call_info);
 
-    void GenerateTransferEntry(const TransferDumpingContext::TransferParams& transfer_cmd_params,
-                               nlohmann::ordered_json&                       transfer_entry);
+    void GenerateTransferEntry(const TransferParams& transfer_cmd_params, nlohmann::ordered_json& transfer_entry);
 
     // The chain from a transfer command's parameters down to the file
     void InsertTransferFile(nlohmann::ordered_json& params_entry, const DumpedFileInfo& file_info);
 
-    void GenerateTransferHeader(const TransferDumpingContext::TransferParams& transfer_cmd_params,
-                                nlohmann::ordered_json&                       transfer_entry);
+    void GenerateTransferHeader(const TransferParams& transfer_cmd_params, nlohmann::ordered_json& transfer_entry);
 
     // A transfer command's parameters, without the files. Regions are included where they name no file.
-    void GenerateCopyBufferJson(const DumpedCopyBuffer& copy_buffer, nlohmann::ordered_json& json_entry);
+    void GenerateCopyBufferJson(const TransferParams::CopyBuffer& copy_buffer, nlohmann::ordered_json& json_entry);
 
-    void GenerateCopyBufferToImageJson(const DumpedCopyBufferToImage& copy_buffer_to_image,
-                                       nlohmann::ordered_json&        json_entry);
+    void GenerateCopyBufferToImageJson(const TransferParams::CopyBufferToImage& copy_buffer_to_image,
+                                       nlohmann::ordered_json&                  json_entry);
 
-    void GenerateCopyImageJson(const DumpedCopyImage& copy_image, nlohmann::ordered_json& json_entry);
+    void GenerateCopyImageJson(const TransferParams::CopyImage& copy_image, nlohmann::ordered_json& json_entry);
 
-    void GenerateCopyImageToBufferJson(const DumpedCopyImageToBuffer& copy_image_to_buffer,
-                                       nlohmann::ordered_json&        json_entry);
+    void GenerateCopyImageToBufferJson(const TransferParams::CopyImageToBuffer& copy_image_to_buffer,
+                                       nlohmann::ordered_json&                  json_entry);
 
-    void GenerateBlitImageJson(const DumpedBlitImage& blit_image, nlohmann::ordered_json& json_entry);
+    void GenerateBlitImageJson(const TransferParams::BlitImage& blit_image, nlohmann::ordered_json& json_entry);
 
     void InsertTransferImageSubresourcesJson(nlohmann::ordered_json& subresources_entry,
                                              const DumpedImage&      image,
                                              const DumpedImage*      image_before);
 
-    void GenerateOutputJsonInitBufferCommand(const DumpedTransferCommand& cmd, nlohmann::ordered_json& json_entry);
+    // One for each transfer command. Everything about the command is in its parameters: what it was called with and
+    // the files that were dumped for it.
+    void GenerateOutputJsonInitBufferCommand(const TransferParams::InitBufferMetaCommand& init_buffer,
+                                             nlohmann::ordered_json&                      json_entry);
 
-    void GenerateOutputJsonInitImageCommand(const DumpedTransferCommand& cmd, nlohmann::ordered_json& json_entry);
+    void GenerateOutputJsonInitImageCommand(const TransferParams::InitImageMetaCommand& init_image,
+                                            nlohmann::ordered_json&                     json_entry);
 
-    void GenerateOutputJsonCopyBufferCommand(const DumpedTransferCommand& cmd, nlohmann::ordered_json& json_entry);
+    void GenerateOutputJsonCopyBufferCommand(const TransferParams::CopyBuffer& copy_buffer,
+                                             nlohmann::ordered_json&           json_entry);
 
-    void GenerateOutputJsonCopyBufferToImageCommand(const DumpedTransferCommand& cmd,
-                                                    nlohmann::ordered_json&      json_entry);
+    void GenerateOutputJsonCopyBufferToImageCommand(const TransferParams::CopyBufferToImage& copy_buffer_to_image,
+                                                    nlohmann::ordered_json&                  json_entry);
 
-    void GenerateOutputJsonCopyImageCommand(const DumpedTransferCommand& cmd, nlohmann::ordered_json& json_entry);
+    void GenerateOutputJsonCopyImageCommand(const TransferParams::CopyImage& copy_image,
+                                            nlohmann::ordered_json&          json_entry);
 
-    void GenerateOutputJsonCopyImageToBufferCommand(const DumpedTransferCommand& cmd,
-                                                    nlohmann::ordered_json&      json_entry);
+    void GenerateOutputJsonCopyImageToBufferCommand(const TransferParams::CopyImageToBuffer& copy_image_to_buffer,
+                                                    nlohmann::ordered_json&                  json_entry);
 
-    void GenerateOutputJsonBlitImageCommand(const DumpedTransferCommand& cmd, nlohmann::ordered_json& json_entry);
+    void GenerateOutputJsonBlitImageCommand(const TransferParams::BlitImage& blit_image,
+                                            nlohmann::ordered_json&          json_entry);
 
-    void GenerateOutputJsonBuildAccelerationStructuresCommand(const DumpedTransferCommand& cmd,
-                                                              nlohmann::ordered_json&      json_entry);
+    // The acceleration structure commands have a second set of parameters with --dump-resources-before, for what
+    // their destinations held before the command. Null without it.
+    void GenerateOutputJsonBuildAccelerationStructuresCommand(
+        const TransferParams::BuildAccelerationStructure& build_as,
+        const TransferParams::BuildAccelerationStructure* build_as_before,
+        nlohmann::ordered_json&                           json_entry);
 
-    void GenerateOutputJsonCopyAccelerationStructureCommand(const DumpedTransferCommand& cmd,
-                                                            nlohmann::ordered_json&      json_entry);
+    void
+    GenerateOutputJsonCopyAccelerationStructureCommand(const TransferParams::CopyAccelerationStructure& copy_as,
+                                                       const TransferParams::CopyAccelerationStructure* copy_as_before,
+                                                       nlohmann::ordered_json&                          json_entry);
 
     void GenerateDescriptorsJsonInfo(nlohmann::ordered_json&    dispatch_json_entry,
                                      const DumpedResourcesInfo& dumped_resources);
