@@ -183,12 +183,15 @@ class VulkanSwapchain
                                    application::Application*                  application,
                                    const std::optional<std::array<float, 2>>& scale) = 0;
 
+    // The device calls are passed in, and not taken from injected_calls_, because the swapchain may be one whose
+    // creation was skipped (--surface-index), in which case CreateSwapchainKHR was never called for it.
     virtual void ProcessSetSwapchainImageStateCommand(const VulkanDeviceInfo* device_info,
                                                       VulkanSwapchainKHRInfo* swapchain_info,
                                                       uint32_t                last_presented_image,
                                                       const std::vector<format::SwapchainImageStateInfo>& image_info,
                                                       const CommonObjectInfoTable& object_info_table,
-                                                      SwapchainImageTracker&       swapchain_image_tracker) = 0;
+                                                      SwapchainImageTracker&       swapchain_image_tracker,
+                                                      const graphics::VulkanInjectedDeviceCalls& injected_calls) = 0;
 
   protected:
     typedef std::unordered_set<Window*> ActiveWindows;
@@ -197,7 +200,8 @@ class VulkanSwapchain
 
     // Access point for the device calls the swapchain classes make on their
     // own, i.e. calls with no corresponding block in the capture file. Set
-    // from the device table passed to CreateSwapchainKHR.
+    // from the device table passed to CreateSwapchainKHR, so it is only valid
+    // once a swapchain has actually been created.
     std::optional<graphics::VulkanInjectedDeviceCalls> injected_calls_;
 
     application::Application* application_{ nullptr };

@@ -134,7 +134,8 @@ class VulkanVirtualSwapchain : public VulkanSwapchain
                                               uint32_t                                            last_presented_image,
                                               const std::vector<format::SwapchainImageStateInfo>& image_infos,
                                               const CommonObjectInfoTable&                        object_info_table,
-                                              SwapchainImageTracker& swapchain_image_tracker) override;
+                                              SwapchainImageTracker&                     swapchain_image_tracker,
+                                              const graphics::VulkanInjectedDeviceCalls& injected_calls) override;
 
   protected:
     // Structure necessary to track the necessary information related to the virtual swapchain images

@@ -118,12 +118,14 @@ class VulkanCapturedSwapchain : public VulkanSwapchain
                                    application::Application*                  application,
                                    const std::optional<std::array<float, 2>>& scale) override;
 
-    virtual void ProcessSetSwapchainImageStateCommand(const VulkanDeviceInfo* device_info,
-                                                      VulkanSwapchainKHRInfo* swapchain_info,
-                                                      uint32_t                last_presented_image,
-                                                      const std::vector<format::SwapchainImageStateInfo>& image_info,
-                                                      const CommonObjectInfoTable& object_info_table,
-                                                      SwapchainImageTracker&       swapchain_image_tracker) override;
+    virtual void
+    ProcessSetSwapchainImageStateCommand(const VulkanDeviceInfo*                             device_info,
+                                         VulkanSwapchainKHRInfo*                             swapchain_info,
+                                         uint32_t                                            last_presented_image,
+                                         const std::vector<format::SwapchainImageStateInfo>& image_info,
+                                         const CommonObjectInfoTable&                        object_info_table,
+                                         SwapchainImageTracker&                              swapchain_image_tracker,
+                                         const graphics::VulkanInjectedDeviceCalls&          injected_calls) override;
 
   private:
     // When processing swapchain image state for the trimming state setup, acquire all swapchain images to transition to
@@ -132,7 +134,8 @@ class VulkanCapturedSwapchain : public VulkanSwapchain
                                                  VulkanSwapchainKHRInfo*                             swapchain_info,
                                                  const std::vector<format::SwapchainImageStateInfo>& image_info,
                                                  const CommonObjectInfoTable&                        object_info_table,
-                                                 SwapchainImageTracker& swapchain_image_tracker);
+                                                 SwapchainImageTracker&                     swapchain_image_tracker,
+                                                 const graphics::VulkanInjectedDeviceCalls& injected_calls);
 
     // When processing swapchain image state for the trimming state setup, acquire an image, transition it to
     // the expected layout, and then call queue present if the image is not expected to be in the acquired state so that
@@ -141,7 +144,8 @@ class VulkanCapturedSwapchain : public VulkanSwapchain
                                                   VulkanSwapchainKHRInfo* swapchain_info,
                                                   uint32_t                last_presented_image,
                                                   const std::vector<format::SwapchainImageStateInfo>& image_info,
-                                                  const CommonObjectInfoTable& object_info_table);
+                                                  const CommonObjectInfoTable&                        object_info_table,
+                                                  const graphics::VulkanInjectedDeviceCalls&          injected_calls);
 };
 
 GFXRECON_END_NAMESPACE(decode)

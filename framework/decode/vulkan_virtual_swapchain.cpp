@@ -1154,19 +1154,22 @@ void VulkanVirtualSwapchain::ProcessSetSwapchainImageStateCommand(
     uint32_t                                            last_presented_image,
     const std::vector<format::SwapchainImageStateInfo>& image_infos,
     const CommonObjectInfoTable&                        object_info_table,
-    SwapchainImageTracker&                              swapchain_image_tracker)
+    SwapchainImageTracker&                              swapchain_image_tracker,
+    const graphics::VulkanInjectedDeviceCalls&          injected_calls)
 {
     GFXRECON_UNREFERENCED_PARAMETER(last_presented_image);
     GFXRECON_UNREFERENCED_PARAMETER(swapchain_image_tracker);
 
-    GFXRECON_ASSERT(injected_calls_.has_value());
+    // injected_calls_ is not used here: it is only set by CreateSwapchainKHR, which is never called for a swapchain
+    // backed by a disabled surface (--surface-index). The images of such a swapchain still need their layouts restored.
+    GFXRECON_ASSERT(injected_calls.IsValid());
 
     uint32_t queue_family_index = swapchain_info->queue_family_indices[0];
 
     // trim-state setup has already run, so mark as injected from here
-    auto injected = injected_calls_->Open();
+    auto injected = injected_calls.Open();
 
-    TemporaryCommandBuffer transition_command_buffer(*device_info, *injected_calls_);
+    TemporaryCommandBuffer transition_command_buffer(*device_info, injected_calls);
 
     VkResult result = transition_command_buffer.CreateAndBegin(queue_family_index);
 
