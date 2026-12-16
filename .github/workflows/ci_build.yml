@@ -249,9 +249,12 @@ jobs:
     - name: Run test app test cases
       id: test_apps
       run: |
-        curl.exe -o vulkan-sdk.zip https://sdk.lunarg.com/sdk/download/1.3.296.0/windows/VulkanRT-1.3.296.0-Components.zip
+        $sdk_version = (Invoke-RestMethod https://vulkan.lunarg.com/sdk/latest.json).windows
+        $vulkan_rt = "VulkanRT-X64-$sdk_version-Components"
+        Write-Output "Using Vulkan runtime $sdk_version"
+        Invoke-WebRequest -Uri "https://sdk.lunarg.com/sdk/download/$sdk_version/windows/$vulkan_rt.zip" -OutFile vulkan-sdk.zip
         Expand-Archive vulkan-sdk.zip -DestinationPath $pwd\vulkan-sdk
-        $env:Path += ";$pwd\vulkan-sdk\VulkanRT-1.3.296.0-Components\x64"
+        $env:Path += ";$pwd\vulkan-sdk\$vulkan_rt\x64"
         cd ${{matrix.config.build_dir}}\windows\x64\output\test
         ./run-tests.ps1
     - name: Upload test failure artifacts
