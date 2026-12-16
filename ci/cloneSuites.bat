@@ -60,6 +60,6 @@ git checkout FETCH_HEAD || exit /b
 git describe --tags --always
 
 @REM Make a symlink at each virtual path (a stub without ".blob") to its object in the blob store.
-"%WORKSPACE%\python-venv\Scripts\python" tools\blobstore.py expand || exit /b
+"%WORKSPACE%\python-venv\Scripts\python" tools\blobstore.py expand . || exit /b
 dir
 cd ..
