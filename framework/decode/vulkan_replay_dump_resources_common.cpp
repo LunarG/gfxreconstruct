@@ -2000,21 +2000,25 @@ void CopyBufferAndBarrier(VkCommandBuffer                            command_buf
                                  nullptr);
 }
 
-VkResult SubmitInfo2OnQueue(const graphics::VulkanInjectedDeviceCalls&        device_table,
-                            const graphics::VulkanDeviceVersionExtensionInfo& device_version_extension_info,
-                            VkQueue                                           queue,
-                            const VkSubmitInfo2&                              submit_info_2,
-                            VkFence                                           fence)
+VkResult SubmitInfo2OnQueue(const graphics::VulkanInjectedDeviceCalls& device_table,
+                            const VulkanDeviceInfo&                    device_info,
+                            VkQueue                                    queue,
+                            const VkSubmitInfo2&                       submit_info_2,
+                            VkFence                                    fence)
 {
     auto injected = device_table.Open();
 
-    // Check if the implementation supports either vkQueueSubmit2 (Vulkan 1.3) or vkQueueSubmit2KHR
-    // (VK_KHR_synchronization2). In either case submit directly without converting
-    const PFN_vkQueueSubmit2 queue_submit2 = device_version_extension_info.SelectApiCallFlavor(
-        VK_API_VERSION_1_3, injected->QueueSubmit2, VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME, injected->QueueSubmit2KHR);
-    if (queue_submit2 != nullptr)
+    if (device_info.property_feature_info.feature_synchronization2)
     {
-        return queue_submit2(queue, 1, &submit_info_2, fence);
+        const PFN_vkQueueSubmit2 queue_submit2 =
+            device_info.version_extension_info.SelectApiCallFlavor(VK_API_VERSION_1_3,
+                                                                   injected->QueueSubmit2,
+                                                                   VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME,
+                                                                   injected->QueueSubmit2KHR);
+        if (queue_submit2 != nullptr)
+        {
+            return queue_submit2(queue, 1, &submit_info_2, fence);
+        }
     }
 
     // Otherwise fall back to vkQueueSubmit. SubmitInfoTranslator narrows the VkSubmitInfo2 back into a VkSubmitInfo,

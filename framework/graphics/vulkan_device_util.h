@@ -103,6 +103,7 @@ struct VulkanDevicePropertyFeatureInfo
     VkBool32 feature_maintenance10{ VK_FALSE };
 
     VkBool32 feature_dynamic_rendering{ VK_FALSE };
+    VkBool32 feature_synchronization2{ VK_FALSE };
 
     // This aggregates the support of the two required extensions (VK_KHR_dynamic_rendering and
     // VK_KHR_depth_stencil_resolve) that are used in order to handle resolve of multisampled depth-stencil images

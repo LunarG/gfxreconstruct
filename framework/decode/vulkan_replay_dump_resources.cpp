@@ -2078,11 +2078,8 @@ VkResult VulkanReplayDumpResourcesBase::QueueSubmit2(std::span<const VkSubmitInf
 
             modified_submit_info.commandBufferInfoCount = static_cast<uint32_t>(submit_cbs.size());
             modified_submit_info.pCommandBufferInfos    = submit_cbs.data();
-            VkResult flush_res                          = SubmitInfo2OnQueue(device_table,
-                                                    device_info->version_extension_info,
-                                                    queue_info->handle,
-                                                    modified_submit_info,
-                                                    submission_fence.handle);
+            VkResult flush_res                          = SubmitInfo2OnQueue(
+                device_table, *device_info, queue_info->handle, modified_submit_info, submission_fence.handle);
             if (flush_res != VK_SUCCESS)
             {
                 GFXRECON_LOG_ERROR("QueueSubmit failed with %s", util::ToString(flush_res).c_str());
@@ -2168,11 +2165,8 @@ VkResult VulkanReplayDumpResourcesBase::QueueSubmit2(std::span<const VkSubmitInf
         {
             modified_submit_info.commandBufferInfoCount = static_cast<uint32_t>(submit_cbs.size());
             modified_submit_info.pCommandBufferInfos    = submit_cbs.data();
-            res                                         = SubmitInfo2OnQueue(device_table,
-                                     device_info->version_extension_info,
-                                     queue_info->handle,
-                                     modified_submit_info,
-                                     submission_fence.handle);
+            res                                         = SubmitInfo2OnQueue(
+                device_table, *device_info, queue_info->handle, modified_submit_info, submission_fence.handle);
             CHECK_VK_ERROR(res, "QueueSubmit")
 
             res = submission_fence.Wait();
