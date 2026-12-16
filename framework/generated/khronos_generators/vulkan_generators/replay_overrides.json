@@ -212,6 +212,8 @@
     "vkCmdBeginRenderingKHR": "OverrideCmdBeginRendering",
     "vkCmdEndRendering": "OverrideCmdEndRendering",
     "vkCmdEndRenderingKHR": "OverrideCmdEndRendering",
+    "vkCmdEndRendering2KHR": "OverrideCmdEndRendering2",
+    "vkCmdEndRendering2EXT": "OverrideCmdEndRendering2",
     "vkCreateIndirectExecutionSetEXT": "OverrideCreateIndirectExecutionSetEXT",
     "vkCmdPreprocessGeneratedCommandsEXT": "OverrideCmdPreprocessGeneratedCommandsEXT",
     "vkCmdExecuteGeneratedCommandsEXT": "OverrideCmdExecuteGeneratedCommandsEXT",

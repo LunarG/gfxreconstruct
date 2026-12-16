@@ -12656,6 +12656,22 @@ void VulkanReplayConsumerBase::OverrideCmdEndRendering(PFN_vkCmdEndRendering    
     }
 }
 
+void VulkanReplayConsumerBase::OverrideCmdEndRendering2(
+    PFN_vkCmdEndRendering2KHR                            func,
+    VulkanCommandBufferInfo*                             command_buffer_info,
+    StructPointerDecoder<Decoded_VkRenderingEndInfoKHR>* pRenderingEndInfo)
+{
+    GFXRECON_ASSERT(command_buffer_info != nullptr);
+    command_buffer_info->in_rendering_scope = false;
+    func(command_buffer_info->handle, pRenderingEndInfo->GetPointer());
+
+    if (options_.isolate_render_passes)
+    {
+        VulkanDeviceInfo* device_info = GetObjectInfoTable().GetVkDeviceInfo(command_buffer_info->parent_id);
+        GetDeviceCommandBufferUtil(device_info).SplitCommandBuffer(command_buffer_info);
+    }
+}
+
 void VulkanReplayConsumerBase::OverrideCmdTraceRaysKHR(
     PFN_vkCmdTraceRaysKHR                                          func,
     VulkanCommandBufferInfo*                                       command_buffer_info,

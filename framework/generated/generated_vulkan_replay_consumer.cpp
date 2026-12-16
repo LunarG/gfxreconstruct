@@ -6071,15 +6071,15 @@ void VulkanReplayConsumer::Process_vkCmdEndRendering2KHR(
     const ApiCallInfo&                          call_info,
     args::CmdEndRendering2KHR&                  args)
 {
-    VkCommandBuffer in_commandBuffer = MapHandle<VulkanCommandBufferInfo>(args.commandBuffer, &CommonObjectInfoTable::GetVkCommandBufferInfo);
-    const VkRenderingEndInfoKHR* in_pRenderingEndInfo = args.pRenderingEndInfo.GetPointer();
+    auto in_commandBuffer = GetObjectInfoTable().GetVkCommandBufferInfo(args.commandBuffer);
+
     MapStructHandles(args.pRenderingEndInfo.GetMetaStructPointer(), GetObjectInfoTable());
 
-    GetDeviceTable(in_commandBuffer)->CmdEndRendering2KHR(in_commandBuffer, in_pRenderingEndInfo);
+    OverrideCmdEndRendering2(GetDeviceTable(in_commandBuffer->handle)->CmdEndRendering2KHR, in_commandBuffer, &args.pRenderingEndInfo);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdEndRendering2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pRenderingEndInfo);
+        resource_dumper_->Process_vkCmdEndRendering2KHR(call_info, GetInjectedDeviceCalls(in_commandBuffer->handle), in_commandBuffer->handle, &args.pRenderingEndInfo);
     }
 }
 
@@ -10817,15 +10817,15 @@ void VulkanReplayConsumer::Process_vkCmdEndRendering2EXT(
     const ApiCallInfo&                          call_info,
     args::CmdEndRendering2EXT&                  args)
 {
-    VkCommandBuffer in_commandBuffer = MapHandle<VulkanCommandBufferInfo>(args.commandBuffer, &CommonObjectInfoTable::GetVkCommandBufferInfo);
-    const VkRenderingEndInfoKHR* in_pRenderingEndInfo = args.pRenderingEndInfo.GetPointer();
+    auto in_commandBuffer = GetObjectInfoTable().GetVkCommandBufferInfo(args.commandBuffer);
+
     MapStructHandles(args.pRenderingEndInfo.GetMetaStructPointer(), GetObjectInfoTable());
 
-    GetDeviceTable(in_commandBuffer)->CmdEndRendering2EXT(in_commandBuffer, in_pRenderingEndInfo);
+    OverrideCmdEndRendering2(GetDeviceTable(in_commandBuffer->handle)->CmdEndRendering2EXT, in_commandBuffer, &args.pRenderingEndInfo);
 
     if (options_.dumping_resources)
     {
-        resource_dumper_->Process_vkCmdEndRendering2EXT(call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, &args.pRenderingEndInfo);
+        resource_dumper_->Process_vkCmdEndRendering2EXT(call_info, GetInjectedDeviceCalls(in_commandBuffer->handle), in_commandBuffer->handle, &args.pRenderingEndInfo);
     }
 }
 

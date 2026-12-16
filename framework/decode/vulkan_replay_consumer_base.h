@@ -1605,6 +1605,11 @@ class VulkanReplayConsumerBase : public VulkanConsumer, public AnnotationHandler
 
     void OverrideCmdEndRendering(PFN_vkCmdEndRendering func, VulkanCommandBufferInfo* command_buffer_info);
 
+    // Used for both vkCmdEndRendering2KHR and vkCmdEndRendering2EXT
+    void OverrideCmdEndRendering2(PFN_vkCmdEndRendering2KHR                            func,
+                                  VulkanCommandBufferInfo*                             command_buffer_info,
+                                  StructPointerDecoder<Decoded_VkRenderingEndInfoKHR>* pRenderingEndInfo);
+
     void
     OverrideCmdTraceRaysKHR(PFN_vkCmdTraceRaysKHR                                          func,
                             VulkanCommandBufferInfo*                                       command_buffer_info,
