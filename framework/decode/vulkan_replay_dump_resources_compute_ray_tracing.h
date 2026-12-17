@@ -126,6 +126,10 @@ class DispatchTraceRaysDumpingContext : public DumpingContextBase
                            uint32_t                                                  descriptor_write_count,
                            const StructPointerDecoder<Decoded_VkWriteDescriptorSet>* p_descriptor_writes);
 
+    void PushDescriptorSetWithTemplate(const VulkanDescriptorUpdateTemplateInfo* template_info,
+                                       uint32_t                                  set,
+                                       const DescriptorUpdateTemplateDecoder*    data);
+
     // DumpingContextBase
     VkResult DumpSlot(const WindowSlot& slot,
                       size_t            window_index,

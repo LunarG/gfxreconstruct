@@ -2083,10 +2083,11 @@ class VulkanReplayConsumerBase : public VulkanConsumer, public AnnotationHandler
                                                 DescriptorUpdateTemplateDecoder* data,
                                                 bool                             khr);
 
-    void ReplayCmdPushDescriptorSetWithTemplate2(const ApiCallInfo&                           call_info,
-                                                 format::HandleId                             command_buffer,
-                                                 Decoded_VkPushDescriptorSetWithTemplateInfo* info,
-                                                 bool                                         khr);
+    void
+    ReplayCmdPushDescriptorSetWithTemplate2(const ApiCallInfo& call_info,
+                                            format::HandleId   command_buffer,
+                                            StructPointerDecoder<Decoded_VkPushDescriptorSetWithTemplateInfo>* info,
+                                            bool                                                               khr);
 
     void MapDescriptorUpdateTemplateHandles(const VulkanDescriptorUpdateTemplateInfo* update_template_info,
                                             DescriptorUpdateTemplateDecoder*          decoder);
@@ -2200,10 +2201,6 @@ class VulkanReplayConsumerBase : public VulkanConsumer, public AnnotationHandler
                                          const VulkanQueueInfo*  queue_info,
                                          VkResult                original_result,
                                          VkResult                replay_result);
-
-    void UpdateDescriptorSetInfoWithTemplate(VulkanDescriptorSetInfo*                  desc_set_info,
-                                             const VulkanDescriptorUpdateTemplateInfo* template_info,
-                                             const DescriptorUpdateTemplateDecoder*    decoder) const;
 
     decode::VulkanDeviceAddressTracker& GetDeviceAddressTracker(const decode::VulkanDeviceInfo* device_info);
     decode::VulkanAddressReplacer&      GetDeviceAddressReplacer(const decode::VulkanDeviceInfo* device_info);
