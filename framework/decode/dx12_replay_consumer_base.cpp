@@ -456,9 +456,11 @@ void Dx12ReplayConsumerBase::ApplyBatchedResourceInitInfo(
         for (auto& resource_info : resource_infos)
         {
             auto object_info = GetObjectInfo(resource_info.second.resource_id);
-            if (object_info->extra_info != nullptr)
+            GFXRECON_ASSERT(object_info != nullptr);
+            if (object_info != nullptr && object_info->extra_info != nullptr)
             {
                 auto extra_info = GetExtraInfo<D3D12ResourceInfo>(object_info);
+                GFXRECON_ASSERT(extra_info != nullptr);
                 if (extra_info->swap_chain_id != format::kNullHandleId)
                 {
                     swapchain_resource_infos.insert(std::pair(resource_info.first, &resource_info.second));
@@ -486,6 +488,9 @@ void Dx12ReplayConsumerBase::ApplyBatchedResourceInitInfo(
             auto extra_info            = GetExtraInfo<D3D12ResourceInfo>(object_info);
             auto swapchain_info        = GetObjectInfo(extra_info->swap_chain_id);
             auto swapchain_extra_info  = GetExtraInfo<DxgiSwapchainInfo>(swapchain_info);
+            GFXRECON_ASSERT(extra_info != nullptr);
+            GFXRECON_ASSERT(swapchain_info != nullptr);
+            GFXRECON_ASSERT(swapchain_extra_info != nullptr);
             auto swapchain             = reinterpret_cast<IDXGISwapChain3*>(swapchain_info->object);
             swapchain_infos[swapchain] = swapchain_extra_info;
 
