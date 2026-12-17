@@ -8451,6 +8451,7 @@ VkResult VulkanReplayConsumerBase::OverrideCreateDescriptorUpdateTemplate(
 
             update_template_info->descriptor_image_types = std::move(image_types);
             update_template_info->entries                = std::move(entries);
+            update_template_info->pipeline_bind_point    = override_create_info.pipelineBindPoint;
         }
 
         return result;
@@ -13641,132 +13642,6 @@ VkResult VulkanReplayConsumerBase::CreateSwapchainImage(const VulkanDeviceInfo* 
     return result;
 }
 
-void VulkanReplayConsumerBase::UpdateDescriptorSetInfoWithTemplate(
-    VulkanDescriptorSetInfo*                  desc_set_info,
-    const VulkanDescriptorUpdateTemplateInfo* template_info,
-    const DescriptorUpdateTemplateDecoder*    decoder) const
-{
-    if (desc_set_info != nullptr)
-    {
-        size_t image_info_count        = 0;
-        size_t buffer_info_count       = 0;
-        size_t texel_buffer_view_count = 0;
-        size_t accel_struct_count      = 0;
-
-        for (const auto& entry : template_info->entries)
-        {
-            const VkDescriptorType type              = entry.descriptorType;
-            const uint32_t         binding_index     = entry.dstBinding;
-            const uint32_t         count             = entry.descriptorCount;
-            const uint32_t         dst_array_element = entry.dstArrayElement;
-
-            desc_set_info->descriptors[binding_index].desc_type = type;
-
-            switch (type)
-            {
-                case VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE:
-                case VK_DESCRIPTOR_TYPE_STORAGE_IMAGE:
-                case VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT:
-                case VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER:
-                {
-                    const Decoded_VkDescriptorImageInfo* img_desc_info = decoder->GetImageInfoMetaStructPointer();
-                    assert(img_desc_info != nullptr);
-
-                    for (uint32_t i = 0; i < count; ++i)
-                    {
-                        const uint32_t             array_index = dst_array_element + i;
-                        const VulkanImageViewInfo* img_view_info =
-                            object_info_table_->GetVkImageViewInfo(img_desc_info[image_info_count].imageView);
-                        desc_set_info->descriptors[binding_index].image_info[array_index] = {
-                            img_view_info, img_desc_info[image_info_count].decoded_value->imageLayout
-                        };
-                        ++image_info_count;
-                    }
-                }
-                break;
-
-                case VK_DESCRIPTOR_TYPE_SAMPLER:
-                {
-                    image_info_count += count;
-                }
-                break;
-
-                case VK_DESCRIPTOR_TYPE_STORAGE_BUFFER:
-                case VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC:
-                case VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER:
-                case VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC:
-                {
-                    const Decoded_VkDescriptorBufferInfo* buf_desc_info = decoder->GetBufferInfoMetaStructPointer();
-                    assert(buf_desc_info != nullptr);
-
-                    for (uint32_t i = 0; i < count; ++i)
-                    {
-                        const uint32_t          array_index = dst_array_element + i;
-                        const VulkanBufferInfo* buf_info =
-                            object_info_table_->GetVkBufferInfo(buf_desc_info[buffer_info_count].buffer);
-                        assert(buf_info != nullptr);
-
-                        desc_set_info->descriptors[binding_index].buffer_info[array_index] = {
-                            buf_info,
-                            buf_desc_info[buffer_info_count].decoded_value->offset,
-                            buf_desc_info[buffer_info_count].decoded_value->range
-                        };
-
-                        ++buffer_info_count;
-                    }
-                }
-                break;
-
-                case VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER:
-                case VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER:
-                {
-                    const format::HandleId* buffer_view_ids = decoder->GetTexelBufferViewHandleIdsPointer();
-                    assert(buffer_view_ids != nullptr);
-
-                    for (uint32_t i = 0; i < count; ++i)
-                    {
-                        const uint32_t              array_index = dst_array_element + i;
-                        const VulkanBufferViewInfo* buf_view_info =
-                            object_info_table_->GetVkBufferViewInfo(buffer_view_ids[texel_buffer_view_count]);
-                        assert(buf_view_info != nullptr);
-
-                        desc_set_info->descriptors[binding_index].texel_buffer_view_info[array_index] = buf_view_info;
-
-                        ++texel_buffer_view_count;
-                    }
-                }
-                break;
-
-                case VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR:
-                {
-                    const format::HandleId* as_ids = decoder->GetAccelerationStructureKHRHandleIdsPointer();
-                    for (uint32_t i = 0; i < count; ++i)
-                    {
-                        const uint32_t array_index = dst_array_element + i;
-                        const auto*    as_info =
-                            object_info_table_->GetVkAccelerationStructureKHRInfo(as_ids[accel_struct_count]);
-                        desc_set_info->descriptors[binding_index].acceleration_structs_khr_info[array_index] = as_info;
-                        ++accel_struct_count;
-                    }
-                }
-                break;
-
-                default:
-                    GFXRECON_LOG_WARNING("%s() Unrecognized/Unhandled descriptor type (%s)",
-                                         __func__,
-                                         util::ToString<VkDescriptorType>(type).c_str());
-                    break;
-            }
-        }
-
-        // Sanity checks. These should match else we missed something from the template
-        assert(image_info_count == decoder->GetImageInfoCount());
-        assert(buffer_info_count == decoder->GetBufferInfoCount());
-        assert(texel_buffer_view_count == decoder->GetTexelBufferViewCount());
-        assert(accel_struct_count == decoder->GetAccelerationStructureKHRCount());
-    }
-}
-
 VulkanDeviceAddressTracker&
 VulkanReplayConsumerBase::GetDeviceAddressTracker(const decode::VulkanDeviceInfo* device_info)
 {
@@ -14242,7 +14117,11 @@ void VulkanReplayConsumerBase::Process_vkUpdateDescriptorSetWithTemplate(const A
     if (UseExtraDescriptorInfo(object_info_table_->GetVkDeviceInfo(args.device)))
     {
         VulkanDescriptorSetInfo* desc_set_info = object_info_table_->GetVkDescriptorSetInfo(args.descriptorSet);
-        UpdateDescriptorSetInfoWithTemplate(desc_set_info, update_template_info, &args.pData);
+        if (desc_set_info != nullptr)
+        {
+            HandleDescriptorUpdateWithTemplate(
+                *object_info_table_, update_template_info, &args.pData, &desc_set_info->descriptors);
+        }
     }
 
     GetDeviceTable(in_device)->UpdateDescriptorSetWithTemplate(
@@ -14286,25 +14165,27 @@ void VulkanReplayConsumerBase::ReplayCmdPushDescriptorSetWithTemplate(const ApiC
 
     if (options_.dumping_resources)
     {
+        const VulkanPipelineLayoutInfo* layout_info = object_info_table_->GetVkPipelineLayoutInfo(layout);
+
         if (khr)
         {
             resource_dumper_->Process_vkCmdPushDescriptorSetWithTemplateKHR(call_info,
                                                                             GetInjectedDeviceCalls(in_commandBuffer),
                                                                             in_commandBuffer,
-                                                                            in_descriptorUpdateTemplate,
-                                                                            in_layout,
+                                                                            update_template_info,
+                                                                            layout_info,
                                                                             set,
-                                                                            data->GetPointer());
+                                                                            data);
         }
         else
         {
             resource_dumper_->Process_vkCmdPushDescriptorSetWithTemplate(call_info,
                                                                          GetInjectedDeviceCalls(in_commandBuffer),
                                                                          in_commandBuffer,
-                                                                         in_descriptorUpdateTemplate,
-                                                                         in_layout,
+                                                                         update_template_info,
+                                                                         layout_info,
                                                                          set,
-                                                                         data->GetPointer());
+                                                                         data);
         }
     }
 }
@@ -14324,11 +14205,13 @@ void VulkanReplayConsumerBase::Process_vkCmdPushDescriptorSetWithTemplateKHR(
 }
 
 void VulkanReplayConsumerBase::ReplayCmdPushDescriptorSetWithTemplate2(
-    const ApiCallInfo&                           call_info,
-    format::HandleId                             command_buffer,
-    Decoded_VkPushDescriptorSetWithTemplateInfo* in_info,
-    bool                                         khr)
+    const ApiCallInfo&                                                 call_info,
+    format::HandleId                                                   command_buffer,
+    StructPointerDecoder<Decoded_VkPushDescriptorSetWithTemplateInfo>* info,
+    bool                                                               khr)
 {
+    Decoded_VkPushDescriptorSetWithTemplateInfo* in_info = info->GetMetaStructPointer();
+
     VkPushDescriptorSetWithTemplateInfo* value = in_info->decoded_value;
     VulkanDescriptorUpdateTemplateInfo*  update_template_info =
         object_info_table_->GetVkDescriptorUpdateTemplateInfo(in_info->descriptorUpdateTemplate);
@@ -14360,12 +14243,12 @@ void VulkanReplayConsumerBase::ReplayCmdPushDescriptorSetWithTemplate2(
         if (khr)
         {
             resource_dumper_->Process_vkCmdPushDescriptorSetWithTemplate2KHR(
-                call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, value);
+                call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, info);
         }
         else
         {
             resource_dumper_->Process_vkCmdPushDescriptorSetWithTemplate2(
-                call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, value);
+                call_info, GetInjectedDeviceCalls(in_commandBuffer), in_commandBuffer, info);
         }
     }
 }
@@ -14374,14 +14257,14 @@ void VulkanReplayConsumerBase::Process_vkCmdPushDescriptorSetWithTemplate2(
     const ApiCallInfo& call_info, args::CmdPushDescriptorSetWithTemplate2& args)
 {
     ReplayCmdPushDescriptorSetWithTemplate2(
-        call_info, args.commandBuffer, args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer(), false);
+        call_info, args.commandBuffer, &args.pPushDescriptorSetWithTemplateInfo, false);
 }
 
 void VulkanReplayConsumerBase::Process_vkCmdPushDescriptorSetWithTemplate2KHR(
     const ApiCallInfo& call_info, args::CmdPushDescriptorSetWithTemplate2KHR& args)
 {
     ReplayCmdPushDescriptorSetWithTemplate2(
-        call_info, args.commandBuffer, args.pPushDescriptorSetWithTemplateInfo.GetMetaStructPointer(), true);
+        call_info, args.commandBuffer, &args.pPushDescriptorSetWithTemplateInfo, true);
 }
 
 void VulkanReplayConsumerBase::Process_vkUpdateDescriptorSetWithTemplateKHR(
@@ -14403,7 +14286,11 @@ void VulkanReplayConsumerBase::Process_vkUpdateDescriptorSetWithTemplateKHR(
     if (UseExtraDescriptorInfo(object_info_table_->GetVkDeviceInfo(args.device)))
     {
         VulkanDescriptorSetInfo* desc_set_info = object_info_table_->GetVkDescriptorSetInfo(args.descriptorSet);
-        UpdateDescriptorSetInfoWithTemplate(desc_set_info, update_template_info, &args.pData);
+        if (desc_set_info != nullptr)
+        {
+            HandleDescriptorUpdateWithTemplate(
+                *object_info_table_, update_template_info, &args.pData, &desc_set_info->descriptors);
+        }
     }
 
     GetDeviceTable(in_device)->UpdateDescriptorSetWithTemplateKHR(
