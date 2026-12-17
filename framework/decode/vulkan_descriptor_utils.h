@@ -23,6 +23,7 @@
 
 #include "decode/common_object_info_table.h"
 #include "decode/custom_vulkan_struct_decoders.h"
+#include "decode/descriptor_update_template_decoder.h"
 #include "decode/struct_pointer_decoder.h"
 #include "util/defines.h"
 #include "vulkan_object_info.h"
@@ -37,6 +38,13 @@ void HandleDescriptorUpdate(CommonObjectInfoTable&                              
                             const StructPointerDecoder<Decoded_VkWriteDescriptorSet>* p_descriptor_writes,
                             VulkanDescriptorSetInfo::VulkanDescriptorBindingsInfo*    descriptor_bindings = nullptr,
                             VkShaderStageFlags stage_flags = VK_SHADER_STAGE_FLAG_BITS_MAX_ENUM);
+
+// Same as HandleDescriptorUpdate but for updates done with a VkDescriptorUpdateTemplate
+void HandleDescriptorUpdateWithTemplate(const CommonObjectInfoTable&                           object_info_table,
+                                        const VulkanDescriptorUpdateTemplateInfo*              template_info,
+                                        const DescriptorUpdateTemplateDecoder*                 decoder,
+                                        VulkanDescriptorSetInfo::VulkanDescriptorBindingsInfo* descriptor_bindings,
+                                        VkShaderStageFlags stage_flags = VK_SHADER_STAGE_FLAG_BITS_MAX_ENUM);
 
 VkShaderStageFlags PipelineBindPointToShaderStageFlags(VkPipelineBindPoint bind_point);
 

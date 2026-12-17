@@ -1587,8 +1587,13 @@ VkResult DrawCallsDumpingContext::DumpDescriptors(const WindowSlot&         slot
             {
                 const auto buf_desc_info_entry = desc_binding.texel_buffer_view_info.find(desc_tuple.array_index);
                 GFXRECON_ASSERT(buf_desc_info_entry != desc_binding.texel_buffer_view_info.end());
-                const auto              buf_desc_info = buf_desc_info_entry->second;
-                const VulkanBufferInfo* buffer_info   = object_info_table_.GetVkBufferInfo(buf_desc_info->buffer_id);
+                const auto buf_desc_info = buf_desc_info_entry->second;
+                if (buf_desc_info == nullptr)
+                {
+                    continue;
+                }
+
+                const VulkanBufferInfo* buffer_info = object_info_table_.GetVkBufferInfo(buf_desc_info->buffer_id);
                 if (buffer_info == nullptr)
                 {
                     continue;
@@ -2478,6 +2483,22 @@ void DrawCallsDumpingContext::PushDescriptorSet(
     auto& bound_desc_set = bound_descriptor_sets_gr_[set];
     HandleDescriptorUpdate(
         object_info_table_, descriptor_write_count, p_descriptor_writes, &bound_desc_set, stage_flags);
+}
+
+void DrawCallsDumpingContext::PushDescriptorSetWithTemplate(const VulkanDescriptorUpdateTemplateInfo* template_info,
+                                                            uint32_t                                  set,
+                                                            const DescriptorUpdateTemplateDecoder*    data)
+{
+    if (template_info->pipeline_bind_point != VK_PIPELINE_BIND_POINT_GRAPHICS)
+    {
+        return;
+    }
+
+    HandleDescriptorUpdateWithTemplate(object_info_table_,
+                                       template_info,
+                                       data,
+                                       &bound_descriptor_sets_gr_[set],
+                                       PipelineBindPointToShaderStageFlags(template_info->pipeline_bind_point));
 }
 
 void DrawCallsDumpingContext::BindDescriptorSets(

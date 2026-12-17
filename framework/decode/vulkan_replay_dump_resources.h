@@ -362,6 +362,20 @@ class VulkanReplayDumpResourcesBase
                                      VkCommandBuffer                                        original_command_buffer,
                                      StructPointerDecoder<Decoded_VkPushDescriptorSetInfo>* pPushDescriptorSetInfo);
 
+    void OverrideCmdPushDescriptorSetWithTemplate(const ApiCallInfo&                        call_info,
+                                                  PFN_vkCmdPushDescriptorSetWithTemplate    func,
+                                                  VkCommandBuffer                           original_command_buffer,
+                                                  const VulkanDescriptorUpdateTemplateInfo* template_info,
+                                                  const VulkanPipelineLayoutInfo*           layout_info,
+                                                  uint32_t                                  set,
+                                                  const DescriptorUpdateTemplateDecoder*    data);
+
+    void OverrideCmdPushDescriptorSetWithTemplate2(
+        const ApiCallInfo&                                                 call_info,
+        PFN_vkCmdPushDescriptorSetWithTemplate2                            func,
+        VkCommandBuffer                                                    original_command_buffer,
+        StructPointerDecoder<Decoded_VkPushDescriptorSetWithTemplateInfo>* pPushDescriptorSetWithTemplateInfo);
+
     void
     OverrideCmdBindDescriptorSets2(const ApiCallInfo&                                      call_info,
                                    PFN_vkCmdBindDescriptorSets2                            func,
@@ -863,6 +877,12 @@ class VulkanReplayDumpResourcesBase
         const auto entry = contexts.find(std::make_pair(bcb_index, qs_index));
         return (entry != contexts.end()) ? entry->second : nullptr;
     }
+
+    // Tell the dumping contexts about the descriptors pushed with an update template
+    void UpdatePushDescriptorsWithTemplate(VkCommandBuffer                           original_command_buffer,
+                                           const VulkanDescriptorUpdateTemplateInfo* template_info,
+                                           uint32_t                                  set,
+                                           const DescriptorUpdateTemplateDecoder*    data);
 
     // the clone currently taking work, for each windows of this command buffer. a command not routed here does not
     // run at all: the windows are the only execution of a dumped command buffer.

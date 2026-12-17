@@ -705,10 +705,10 @@ void Process_vkCmdPushDescriptorSetWithTemplate(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    VkDescriptorUpdateTemplate                  descriptorUpdateTemplate,
-    VkPipelineLayout                            layout,
+    const VulkanDescriptorUpdateTemplateInfo*   descriptorUpdateTemplate,
+    const VulkanPipelineLayoutInfo*             layout,
     uint32_t                                    set,
-    const void*                                 pData);
+    const DescriptorUpdateTemplateDecoder*      pData);
 
 void Process_vkCmdBindDescriptorSets2(
     const ApiCallInfo&                          call_info,
@@ -732,7 +732,7 @@ void Process_vkCmdPushDescriptorSetWithTemplate2(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    const VkPushDescriptorSetWithTemplateInfo*  pPushDescriptorSetWithTemplateInfo);
+    StructPointerDecoder<Decoded_VkPushDescriptorSetWithTemplateInfo>* pPushDescriptorSetWithTemplateInfo);
 
 void Process_vkCmdSetLineStipple(
     const ApiCallInfo&                          call_info,
@@ -828,10 +828,10 @@ void Process_vkCmdPushDescriptorSetWithTemplateKHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    VkDescriptorUpdateTemplate                  descriptorUpdateTemplate,
-    VkPipelineLayout                            layout,
+    const VulkanDescriptorUpdateTemplateInfo*   descriptorUpdateTemplate,
+    const VulkanPipelineLayoutInfo*             layout,
     uint32_t                                    set,
-    const void*                                 pData);
+    const DescriptorUpdateTemplateDecoder*      pData);
 
 void Process_vkCmdBeginRenderPass2KHR(
     const ApiCallInfo&                          call_info,
@@ -1164,7 +1164,7 @@ void Process_vkCmdPushDescriptorSetWithTemplate2KHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    const VkPushDescriptorSetWithTemplateInfo*  pPushDescriptorSetWithTemplateInfo);
+    StructPointerDecoder<Decoded_VkPushDescriptorSetWithTemplateInfo>* pPushDescriptorSetWithTemplateInfo);
 
 void Process_vkCmdSetDescriptorBufferOffsets2EXT(
     const ApiCallInfo&                          call_info,

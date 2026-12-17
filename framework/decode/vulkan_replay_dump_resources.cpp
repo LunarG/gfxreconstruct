@@ -1375,6 +1375,86 @@ void VulkanReplayDumpResourcesBase::OverrideCmdPushDescriptorSet2KHR(
     OverrideCmdPushDescriptorSet2(call_info, func, original_command_buffer, pPushDescriptorSetInfo);
 }
 
+void VulkanReplayDumpResourcesBase::OverrideCmdPushDescriptorSetWithTemplate(
+    const ApiCallInfo&                        call_info,
+    PFN_vkCmdPushDescriptorSetWithTemplate    func,
+    VkCommandBuffer                           original_command_buffer,
+    const VulkanDescriptorUpdateTemplateInfo* template_info,
+    const VulkanPipelineLayoutInfo*           layout_info,
+    uint32_t                                  set,
+    const DescriptorUpdateTemplateDecoder*    data)
+{
+    GFXRECON_ASSERT(template_info != nullptr);
+    GFXRECON_ASSERT(layout_info != nullptr);
+    GFXRECON_ASSERT(data != nullptr);
+
+    const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
+        FindDumpingContextWindows(original_command_buffer);
+    for (const auto& windows : windows_contexts)
+    {
+        CommandBufferIterator first, last;
+        windows->GetActiveCommandBuffers(first, last);
+        for (CommandBufferIterator it = first; it < last; ++it)
+        {
+            func(*it, template_info->handle, layout_info->handle, set, data->GetPointer());
+        }
+    }
+
+    UpdatePushDescriptorsWithTemplate(original_command_buffer, template_info, set, data);
+}
+
+void VulkanReplayDumpResourcesBase::OverrideCmdPushDescriptorSetWithTemplate2(
+    const ApiCallInfo&                                                 call_info,
+    PFN_vkCmdPushDescriptorSetWithTemplate2                            func,
+    VkCommandBuffer                                                    original_command_buffer,
+    StructPointerDecoder<Decoded_VkPushDescriptorSetWithTemplateInfo>* pPushDescriptorSetWithTemplateInfo)
+{
+    const auto* set_info_meta = pPushDescriptorSetWithTemplateInfo->GetMetaStructPointer();
+    GFXRECON_ASSERT(set_info_meta != nullptr);
+
+    const auto* set_info = pPushDescriptorSetWithTemplateInfo->GetPointer();
+    GFXRECON_ASSERT(set_info != nullptr);
+
+    const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts =
+        FindDumpingContextWindows(original_command_buffer);
+    for (const auto& windows : windows_contexts)
+    {
+        CommandBufferIterator first, last;
+        windows->GetActiveCommandBuffers(first, last);
+        for (CommandBufferIterator it = first; it < last; ++it)
+        {
+            func(*it, set_info);
+        }
+    }
+
+    const VulkanDescriptorUpdateTemplateInfo* template_info =
+        object_info_table_->GetVkDescriptorUpdateTemplateInfo(set_info_meta->descriptorUpdateTemplate);
+    GFXRECON_ASSERT(template_info != nullptr);
+
+    UpdatePushDescriptorsWithTemplate(original_command_buffer, template_info, set_info->set, &set_info_meta->pData);
+}
+
+void VulkanReplayDumpResourcesBase::UpdatePushDescriptorsWithTemplate(
+    VkCommandBuffer                           original_command_buffer,
+    const VulkanDescriptorUpdateTemplateInfo* template_info,
+    uint32_t                                  set,
+    const DescriptorUpdateTemplateDecoder*    data)
+{
+    const std::vector<std::shared_ptr<DrawCallsDumpingContext>> dc_contexts =
+        FindDrawCallDumpingContexts(original_command_buffer);
+    for (auto dc_context : dc_contexts)
+    {
+        dc_context->PushDescriptorSetWithTemplate(template_info, set, data);
+    }
+
+    const std::vector<std::shared_ptr<DispatchTraceRaysDumpingContext>> dr_contexts =
+        FindDispatchTraceRaysContexts(original_command_buffer);
+    for (auto dr_context : dr_contexts)
+    {
+        dr_context->PushDescriptorSetWithTemplate(template_info, set, data);
+    }
+}
+
 void VulkanReplayDumpResourcesBase::OverrideCmdBindDescriptorSets2(
     const ApiCallInfo&                                      call_info,
     PFN_vkCmdBindDescriptorSets2                            func,

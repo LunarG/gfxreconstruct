@@ -1740,28 +1740,16 @@ void VulkanReplayDumpResources::Process_vkCmdPushDescriptorSetWithTemplate(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    VkDescriptorUpdateTemplate                  descriptorUpdateTemplate,
-    VkPipelineLayout                            layout,
+    const VulkanDescriptorUpdateTemplateInfo*   descriptorUpdateTemplate,
+    const VulkanPipelineLayoutInfo*             layout,
     uint32_t                                    set,
-    const void*                                 pData)
+    const DescriptorUpdateTemplateDecoder*      pData)
 {
     if (IsRecording())
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts = FindDumpingContextWindows(commandBuffer);
-        if (!windows_contexts.empty())
-        {
-            auto injected = device_table.Open();
-            const auto func = injected->CmdPushDescriptorSetWithTemplate;
-            for (auto windows : windows_contexts)
-            {
-                CommandBufferIterator first, last;
-                windows->GetActiveCommandBuffers(first, last);
-                for (CommandBufferIterator it = first; it < last; ++it)
-                {
-                    func(*it, descriptorUpdateTemplate, layout, set, pData);
-                }
-            }
-        }
+        auto injected = device_table.Open();
+        const auto func = injected->CmdPushDescriptorSetWithTemplate;
+        OverrideCmdPushDescriptorSetWithTemplate(call_info, func, commandBuffer, descriptorUpdateTemplate, layout, set, pData);
     }
 }
 
@@ -1823,25 +1811,13 @@ void VulkanReplayDumpResources::Process_vkCmdPushDescriptorSetWithTemplate2(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    const VkPushDescriptorSetWithTemplateInfo*  pPushDescriptorSetWithTemplateInfo)
+    StructPointerDecoder<Decoded_VkPushDescriptorSetWithTemplateInfo>* pPushDescriptorSetWithTemplateInfo)
 {
     if (IsRecording())
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts = FindDumpingContextWindows(commandBuffer);
-        if (!windows_contexts.empty())
-        {
-            auto injected = device_table.Open();
-            const auto func = injected->CmdPushDescriptorSetWithTemplate2;
-            for (auto windows : windows_contexts)
-            {
-                CommandBufferIterator first, last;
-                windows->GetActiveCommandBuffers(first, last);
-                for (CommandBufferIterator it = first; it < last; ++it)
-                {
-                    func(*it, pPushDescriptorSetWithTemplateInfo);
-                }
-            }
-        }
+        auto injected = device_table.Open();
+        const auto func = injected->CmdPushDescriptorSetWithTemplate2;
+        OverrideCmdPushDescriptorSetWithTemplate2(call_info, func, commandBuffer, pPushDescriptorSetWithTemplateInfo);
     }
 }
 
@@ -2114,28 +2090,16 @@ void VulkanReplayDumpResources::Process_vkCmdPushDescriptorSetWithTemplateKHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    VkDescriptorUpdateTemplate                  descriptorUpdateTemplate,
-    VkPipelineLayout                            layout,
+    const VulkanDescriptorUpdateTemplateInfo*   descriptorUpdateTemplate,
+    const VulkanPipelineLayoutInfo*             layout,
     uint32_t                                    set,
-    const void*                                 pData)
+    const DescriptorUpdateTemplateDecoder*      pData)
 {
     if (IsRecording())
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts = FindDumpingContextWindows(commandBuffer);
-        if (!windows_contexts.empty())
-        {
-            auto injected = device_table.Open();
-            const auto func = injected->CmdPushDescriptorSetWithTemplateKHR;
-            for (auto windows : windows_contexts)
-            {
-                CommandBufferIterator first, last;
-                windows->GetActiveCommandBuffers(first, last);
-                for (CommandBufferIterator it = first; it < last; ++it)
-                {
-                    func(*it, descriptorUpdateTemplate, layout, set, pData);
-                }
-            }
-        }
+        auto injected = device_table.Open();
+        const auto func = injected->CmdPushDescriptorSetWithTemplateKHR;
+        OverrideCmdPushDescriptorSetWithTemplate(call_info, func, commandBuffer, descriptorUpdateTemplate, layout, set, pData);
     }
 }
 
@@ -3084,25 +3048,13 @@ void VulkanReplayDumpResources::Process_vkCmdPushDescriptorSetWithTemplate2KHR(
     const ApiCallInfo&                          call_info,
     const graphics::VulkanInjectedDeviceCalls&  device_table,
     VkCommandBuffer                             commandBuffer,
-    const VkPushDescriptorSetWithTemplateInfo*  pPushDescriptorSetWithTemplateInfo)
+    StructPointerDecoder<Decoded_VkPushDescriptorSetWithTemplateInfo>* pPushDescriptorSetWithTemplateInfo)
 {
     if (IsRecording())
     {
-        const std::vector<std::shared_ptr<DumpingContextWindows>> windows_contexts = FindDumpingContextWindows(commandBuffer);
-        if (!windows_contexts.empty())
-        {
-            auto injected = device_table.Open();
-            const auto func = injected->CmdPushDescriptorSetWithTemplate2KHR;
-            for (auto windows : windows_contexts)
-            {
-                CommandBufferIterator first, last;
-                windows->GetActiveCommandBuffers(first, last);
-                for (CommandBufferIterator it = first; it < last; ++it)
-                {
-                    func(*it, pPushDescriptorSetWithTemplateInfo);
-                }
-            }
-        }
+        auto injected = device_table.Open();
+        const auto func = injected->CmdPushDescriptorSetWithTemplate2KHR;
+        OverrideCmdPushDescriptorSetWithTemplate2(call_info, func, commandBuffer, pPushDescriptorSetWithTemplateInfo);
     }
 }
 

@@ -1,0 +1,23 @@
+#version 450
+
+// Adds the offset, which comes from a descriptor set, to the input and writes the result to the three outputs. The
+// input and the outputs are push descriptors.
+
+layout(local_size_x = 64) in;
+
+layout(set = 0, binding = 0) uniform Offset { uint offset; };
+
+layout(set = 1, binding = 0) readonly buffer Input { uint in_values[]; };
+layout(set = 1, binding = 1) writeonly buffer Output { uint out_values[]; };
+layout(set = 1, binding = 2, rgba8) writeonly uniform image2D u_image;
+layout(set = 1, binding = 3, r32ui) writeonly uniform uimageBuffer u_texels;
+
+void main()
+{
+    uint i     = gl_GlobalInvocationID.x;
+    uint value = in_values[i] + offset;
+
+    out_values[i] = value;
+    imageStore(u_image, ivec2(i % 8, i / 8), vec4(float(value) / 255.0, 0.0, 0.0, 1.0));
+    imageStore(u_texels, int(i), uvec4(value + 1));
+}

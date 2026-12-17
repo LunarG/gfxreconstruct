@@ -451,6 +451,9 @@ class VulkanBaseGenerator(KhronosBaseGenerator):
 
                     elif self.is_handle(type_name) and type_name != 'VkCommandBuffer':
                         param_type = 'HandlePointerDecoder<{}>*'.format(type_name)
+                    elif type_name == 'void' and 'WithTemplate' in name:
+                        # The override needs the handle ids of the template data and only the decoder has them
+                        param_type = 'const DescriptorUpdateTemplateDecoder*'
                     else:
                         param_type = 'const ' + type_name + '*'
                 else:
