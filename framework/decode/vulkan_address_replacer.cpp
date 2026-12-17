@@ -2597,7 +2597,7 @@ void VulkanAddressReplacer::run_compute_replace(const VulkanCommandBufferInfo*  
         }
 
         // synchronize host-reads
-        barrier(command_buffer_info->handle,
+        barrier(command_buffer,
                 hashmap_control_block_bda_binary_.temp_buffer.handle,
                 VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
                 VK_ACCESS_SHADER_WRITE_BIT,
