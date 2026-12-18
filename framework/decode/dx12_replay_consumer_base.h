@@ -1395,6 +1395,10 @@ class Dx12ReplayConsumerBase : public Dx12Consumer
 
     void ApplyBatchedResourceInitInfo(std::unordered_map<ID3D12Resource*, ResourceInitInfo>& resource_infos);
 
+    HRESULT InitializeLargeBuffer(const ResourceInitInfo&                     resource_info,
+                                  const format::InitSubresourceCommandHeader& command_header,
+                                  const uint8_t*                              data);
+
     void SetResourceInitInfoState(ResourceInitInfo&                           resource_info,
                                   const format::InitSubresourceCommandHeader& command_header,
                                   const uint8_t*                              data);
@@ -1440,6 +1444,7 @@ class Dx12ReplayConsumerBase : public Dx12Consumer
     std::unique_ptr<ScreenshotHandlerBase>                screenshot_handler_;
     uint64_t                                              unique_proxy_window_id_counter_;
     std::unordered_map<ID3D12Resource*, ResourceInitInfo> resource_init_infos_;
+    uint64_t                                              resource_init_batch_size_{ 0 };
     uint64_t                                              frame_end_marker_count_;
     std::unordered_map<ID3D12MetaCommand*, GUID>          meta_command_guids_;
     std::unordered_set<ID3D12CommandQueue*>               trim_state_tile_update_queues_;
