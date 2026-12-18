@@ -21,7 +21,6 @@
 */
 
 #include "decode/custom_vulkan_struct_handle_mappers.h"
-#include "decode/decoder_util.h"
 #include "decode/vulkan_temporary_objects.h"
 #include "graphics/vulkan_device_util.h"
 #include "graphics/vulkan_resources_util.h"
@@ -67,7 +66,7 @@ static VkQueue GetFixupQueue(const graphics::VulkanDeviceTable& device_table, co
         return VK_NULL_HANDLE;
     }
 
-    return GetDeviceQueue(&device_table, &device_info, family_index, 0);
+    return graphics::VulkanResourcesUtil::GetQueue(&device_table, device_info.handle, families, family_index, 0);
 }
 
 bool VulkanReplayFrameLoopConsumer::SemaphoreTracking::IsBinary(format::HandleId semaphore) const

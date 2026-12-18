@@ -22,7 +22,8 @@
 
 #include "decode/vulkan_temporary_objects.h"
 
-#include "decode/decoder_util.h"
+#include "decode/vulkan_object_info.h"
+#include "graphics/vulkan_resources_util.h"
 
 #include <vulkan/vulkan_core.h>
 
@@ -56,8 +57,13 @@ VkResult TemporaryCommandBuffer::CreateAndBegin(uint32_t queue_family_index, uin
 {
     auto injected = device_table.Open();
 
-    return CreateAndBegin(queue_family_index,
-                          GetDeviceQueue(injected.GetTable(), &device_info, queue_family_index, queue_index));
+    const VkQueue queue = graphics::VulkanResourcesUtil::GetQueue(injected.GetTable(),
+                                                                  device_info.handle,
+                                                                  device_info.enabled_queue_family_flags,
+                                                                  queue_family_index,
+                                                                  queue_index);
+
+    return CreateAndBegin(queue_family_index, queue);
 }
 
 VkResult TemporaryCommandBuffer::CreateAndBegin(uint32_t queue_family_index, VkQueue submit_queue)

@@ -23,7 +23,6 @@
 #include "decode/vulkan_virtual_swapchain.h"
 #include "Vulkan-Utility-Libraries/vk_format_utils.h"
 #include "decode/vulkan_resource_allocator.h"
-#include "decode/decoder_util.h"
 #include "graphics/vulkan_resources_util.h"
 #include "decode/vulkan_swapchain_format.h"
 #include "decode/vulkan_temporary_objects.h"
@@ -301,7 +300,8 @@ VkResult VulkanVirtualSwapchain::CreateSwapchainResourceData(const VulkanDeviceI
     }
     copy_queue_family_index_[device] = copy_queue_family_index;
 
-    VkQueue initial_copy_queue = GetDeviceQueue(injected.GetTable(), device_info, copy_queue_family_index, 0);
+    VkQueue initial_copy_queue = graphics::VulkanResourcesUtil::GetQueue(
+        injected.GetTable(), device_info->handle, device_info->enabled_queue_family_flags, copy_queue_family_index, 0);
     if (initial_copy_queue == VK_NULL_HANDLE)
     {
         GFXRECON_LOG_ERROR("Virtual swapchain failed getting device queue %d to create initial virtual swapchain "
