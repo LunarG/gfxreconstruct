@@ -1,7 +1,7 @@
 
 /*
-** Copyright (c) 2021 LunarG, Inc.
-** Copyright (c) 2023 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2021-2026 LunarG, Inc.
+** Copyright (c) 2023-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -43,6 +43,20 @@ void Dx12GpuVaMap::Add(format::HandleId resource_id,
         auto& resource_info             = aliased_resource_list[resource_id];
         resource_info.old_end_address   = old_start_address + old_size;
         resource_info.new_start_address = new_start_address;
+        ++version_;
+    }
+}
+
+void Dx12GpuVaMap::GetRanges(std::vector<GpuVaRange>& ranges) const
+{
+    ranges.clear();
+    // The map is ordered by descending start; walk it backwards for ascending output.
+    for (auto it = gpu_va_map_.rbegin(); it != gpu_va_map_.rend(); ++it)
+    {
+        for (const auto& resource : it->second)
+        {
+            ranges.push_back({ it->first, resource.second.old_end_address, resource.second.new_start_address });
+        }
     }
 }
 
@@ -53,7 +67,10 @@ void Dx12GpuVaMap::Remove(format::HandleId resource_id, uint64_t old_start_addre
         auto entry = gpu_va_map_.find(old_start_address);
         if (entry != gpu_va_map_.end())
         {
-            entry->second.erase(resource_id);
+            if (entry->second.erase(resource_id) > 0)
+            {
+                ++version_;
+            }
             if (entry->second.empty())
             {
                 gpu_va_map_.erase(entry);

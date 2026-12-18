@@ -1,6 +1,6 @@
 
 /*
-** Copyright (c) 2021 LunarG, Inc.
+** Copyright (c) 2021-2026 LunarG, Inc.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -29,6 +29,8 @@
 
 #include <map>
 #include <array>
+#include <utility>
+#include <vector>
 #include <d3d12.h>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
@@ -50,12 +52,19 @@ class Dx12ShaderIdMap
 
     bool Map(uint8_t* dst_translated_shader_id, const uint8_t* src_translated_shader_id) const;
 
+    // Every (capture, replay) pair, for consumers that keep their own copy of the map.
+    void GetEntries(std::vector<std::pair<Dx12ShaderIdentifier, Dx12ShaderIdentifier>>& entries) const;
+
+    // Changes whenever the map's content does.
+    uint64_t Version() const { return version_; }
+
   private:
     // Key is old shader id. Value is new.
     typedef std::map<Dx12ShaderIdentifier, Dx12ShaderIdentifier> ShaderIdMap;
 
   private:
     ShaderIdMap shader_id_map_;
+    uint64_t    version_{ 0 };
 };
 
 GFXRECON_END_NAMESPACE(graphics)
