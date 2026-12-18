@@ -21,7 +21,6 @@
 */
 
 #include "decode/vulkan_captured_swapchain.h"
-#include "decode/decoder_util.h"
 
 #include "util/logging.h"
 #include "graphics/vulkan_resources_util.h"
@@ -399,7 +398,8 @@ void VulkanCapturedSwapchain::ProcessSetSwapchainImageStatePreAcquire(
     uint32_t        queue_family_index = swapchain_info->queue_family_indices[0];
 
     // TODO: Improved queue selection?
-    transition_queue = GetDeviceQueue(injected.GetTable(), device_info, queue_family_index, 0);
+    transition_queue = graphics::VulkanResourcesUtil::GetQueue(
+        injected.GetTable(), device_info->handle, device_info->enabled_queue_family_flags, queue_family_index, 0);
 
     VkCommandPoolCreateInfo pool_create_info = { VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO };
     pool_create_info.pNext                   = nullptr;
@@ -606,7 +606,8 @@ void VulkanCapturedSwapchain::ProcessSetSwapchainImageStateQueueSubmit(
     pool_create_info.flags                   = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
     pool_create_info.queueFamilyIndex        = queue_family_index;
 
-    queue = GetDeviceQueue(injected.GetTable(), device_info, queue_family_index, 0);
+    queue = graphics::VulkanResourcesUtil::GetQueue(
+        injected.GetTable(), device_info->handle, device_info->enabled_queue_family_flags, queue_family_index, 0);
 
     result = injected->CreateCommandPool(device, &pool_create_info, nullptr, &pool);
 

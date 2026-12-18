@@ -22,9 +22,9 @@
 
 #include "decode/vulkan_offscreen_swapchain.h"
 #include "encode/vulkan_handle_wrapper_util.h"
-#include "decode/decoder_util.h"
 #include "generated/generated_vulkan_enum_to_string.h"
 #include "graphics/vulkan_struct_get_pnext.h"
+#include "graphics/vulkan_resources_util.h"
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
@@ -114,7 +114,11 @@ VkResult VulkanOffscreenSwapchain::CreateSwapchainKHR(VkResult                  
 
     // The device-queue query has no corresponding block in the capture file.
     auto injected  = injected_calls_->Open();
-    default_queue_ = GetDeviceQueue(injected.GetTable(), device_info, default_queue_family_index_, 0);
+    default_queue_ = graphics::VulkanResourcesUtil::GetQueue(injected.GetTable(),
+                                                             device_info->handle,
+                                                             device_info->enabled_queue_family_flags,
+                                                             default_queue_family_index_,
+                                                             0);
 
     // If this option is set, a command buffer submission with a `VkFrameBoundaryEXT` must be called each time
     // `vkQueuePresentKHR` should have been called by the offscreen swapchain. So a maximum of work must be done at
