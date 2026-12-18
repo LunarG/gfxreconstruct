@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2022-2023 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -61,6 +61,8 @@ static void LoadAgsCaptureProcs(HMODULE system_dll, encode::AgsDispatchTable* di
             reinterpret_cast<decltype(agsGetVersionNumber)*>(GetProcAddress(system_dll, "agsGetVersionNumber"));
         dispatch_table->agsSetDisplayMode =
             reinterpret_cast<decltype(agsSetDisplayMode)*>(GetProcAddress(system_dll, "agsSetDisplayMode"));
+        dispatch_table->agsGetGPUInfo =
+            reinterpret_cast<decltype(agsGetGPUInfo)*>(GetProcAddress(system_dll, "agsGetGPUInfo"));
         dispatch_table->agsDriverExtensionsDX12_PushMarker =
             reinterpret_cast<decltype(agsDriverExtensionsDX12_PushMarker)*>(
                 GetProcAddress(system_dll, "agsDriverExtensionsDX12_PushMarker"));
@@ -202,6 +204,17 @@ EXTERN_C AGSReturnCode AMD_AGS_API gfxrecon_agsSetDisplayMode(AGSContext*       
     if (gfxrecon::Initialize())
     {
         return GetDispatchTable().agsSetDisplayMode(context, deviceIndex, displayIndex, settings);
+    }
+
+    return AGS_FAILURE;
+}
+
+EXTERN_C AGSReturnCode AMD_AGS_API gfxrecon_agsGetGPUInfo(AGSContext* context, AGSGPUInfo* gpuInfo)
+{
+    // agsGetGPUInfo was added in AGS 6.3.0, so it is not exported by older AGS runtimes.
+    if (gfxrecon::Initialize() && (GetDispatchTable().agsGetGPUInfo != nullptr))
+    {
+        return GetDispatchTable().agsGetGPUInfo(context, gpuInfo);
     }
 
     return AGS_FAILURE;

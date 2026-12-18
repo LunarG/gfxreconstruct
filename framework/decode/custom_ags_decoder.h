@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2022-2023 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -79,6 +79,7 @@ class AgsDecoder : public ApiDecoder
     size_t
     Decode_agsGetVersionNumber(const ApiCallInfo& call_info, const uint8_t* parameter_buffer, size_t buffer_size);
     size_t Decode_agsSetDisplayMode(const ApiCallInfo& call_info, const uint8_t* parameter_buffer, size_t buffer_size);
+    size_t Decode_agsGetGPUInfo(const ApiCallInfo& call_info, const uint8_t* parameter_buffer, size_t buffer_size);
     size_t Decode_agsDriverExtensionsDX12_PushMarker(const ApiCallInfo& call_info,
                                                      const uint8_t*     parameter_buffer,
                                                      size_t             buffer_size);
