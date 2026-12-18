@@ -44,15 +44,6 @@
 #include "vk_video/vulkan_video_codec_h265std_encode.h"
 #include "vk_video/vulkan_video_codecs_common.h"
 
-#ifdef WIN32
-#ifdef CreateEvent
-#undef CreateEvent
-#endif
-#ifdef CreateSemaphore
-#undef CreateSemaphore
-#endif
-#endif
-
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 // Enumerant tables: one per enumerated type, in vk.xml order, with the name the API spells. A flag-bits
 // table holds single bits, combined masks and zero alike: lookups go from value to name, so they are not

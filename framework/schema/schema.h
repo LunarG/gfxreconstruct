@@ -41,8 +41,8 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(schema)
 
-// Schema<ApiElement> is specialized in generated/generated_<api>_schema.h: Fields for a structure or command,
-// Alternatives for a union. A command keys on its command API element, a structure on its API element.
+// Schema<ApiElement> is specialized in generated/generated_<api>_schema.h: Fields for a structure, Alternatives for a
+// union, Parameters and Return for a command.
 template <typename ApiElement>
 struct Schema;
 
@@ -69,30 +69,17 @@ concept HasSchemaFields = requires
     requires util::IsTypeList_v<typename Schema<ApiElement>::Fields>;
 };
 
-// kIsReturnField treats an absent is_return member as false, so only a command's return Field states it.
-inline constexpr auto kIsReturnField = []<typename Field>(Field) {
-    return requires
-    {
-        requires Field::is_return;
-    };
-};
-
-template <HasSchemaFields ApiElement>
-using ReturnFields_t = decltype(util::TypeListKeep(typename Schema<ApiElement>::Fields{}, kIsReturnField));
-
-// HasCommandSchema is true when the Schema has exactly one is_return Field, which makes it a command Schema; a
-// structure Schema has none.
+// HasCommandSchema is true when Schema<ApiElement> lists Parameters, the Fields of the command's parameters, and
+// declares Return, the type description of the value the command returns: Void for a command that returns none.
+// Return is not a Field: the API gives the returned value no name.
 template <typename ApiElement>
-concept HasCommandSchema = HasSchemaFields<ApiElement> && requires
+concept HasCommandSchema = requires
 {
-    typename util::TypeListSole_t<ReturnFields_t<ApiElement>>;
+    typename Schema<ApiElement>::Parameters;
+    typename Schema<ApiElement>::Return;
+    requires util::IsTypeList_v<typename Schema<ApiElement>::Parameters>;
+    requires IsTypeDescription_v<typename Schema<ApiElement>::Return>;
 };
-
-template <HasCommandSchema ApiElement>
-using ReturnField_t = util::TypeListSole_t<ReturnFields_t<ApiElement>>;
-
-template <HasCommandSchema ApiElement>
-using ParameterFields_t = decltype(util::TypeListDrop(typename Schema<ApiElement>::Fields{}, kIsReturnField));
 
 template <typename Action, typename Storage, typename Field>
 concept FieldActionFor = requires(Action& action, Storage& storage, Field field)
@@ -149,6 +136,14 @@ void WalkSelectedAlternative(Action& action, Storage& storage, const Selector& s
     });
 }
 
+// Calls action.Apply(storage, Parameter{}) for each parameter of a command in Schema order, as WalkFields does for
+// the Fields of a structure. The command's returned value is not a Field and is not visited.
+template <HasCommandSchema ApiElement, typename Action, typename Storage>
+void WalkParameters(Action& action, Storage& storage)
+{
+    detail::WalkFieldsImpl(action, storage, typename Schema<ApiElement>::Parameters{});
+}
+
 GFXRECON_BEGIN_NAMESPACE(detail)
 
 template <typename ApiElement, typename Function, typename Storage, typename... Fields>
@@ -158,7 +153,7 @@ constexpr bool InvocableFromFieldsImpl(util::TypeList<Fields...>)
     {
         {
             std::forward<Function>(function)(Fields::GetRef(storage)...)
-            } -> std::same_as<ApiTypeOf_t<typename ReturnField_t<ApiElement>::api_element>>;
+            } -> std::same_as<ApiTypeOf_t<typename Schema<ApiElement>::Return>>;
     };
 }
 
@@ -166,15 +161,15 @@ GFXRECON_END_NAMESPACE(detail)
 
 template <typename ApiElement, typename Function, typename Storage>
 concept InvocableFromFields = HasCommandSchema<ApiElement> &&
-    detail::InvocableFromFieldsImpl<ApiElement, Function, Storage>(ParameterFields_t<ApiElement>{});
+    detail::InvocableFromFieldsImpl<ApiElement, Function, Storage>(typename Schema<ApiElement>::Parameters{});
 
 // Calls function(Parameter::GetRef(storage)...) with the command's parameters in Schema order and returns its result.
-// InvocableFromFields requires the result to be the return Field's C type.
+// InvocableFromFields requires the result to be the C type of the command's Return.
 template <HasCommandSchema ApiElement, typename Function, typename Storage>
 requires InvocableFromFields<ApiElement, Function, Storage>
 decltype(auto) InvokeFromFields(Function&& function, Storage& storage)
 {
-    return util::ApplyFields<ParameterFields_t<ApiElement>>(
+    return util::ApplyFields<typename Schema<ApiElement>::Parameters>(
         [&]<typename Field>(Field) -> decltype(auto) { return Field::GetRef(storage); },
         std::forward<Function>(function));
 }

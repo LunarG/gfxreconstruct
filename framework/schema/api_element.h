@@ -21,8 +21,8 @@
 */
 
 // An API element is the C++ type for one type of the API. It holds the name in the API description, the C type
-// (element_type) and the category. Each derives from the base below for its category. A command's API element is an
-// empty tag and does not satisfy ApiElement.
+// (element_type) and the category. Each derives from the base below for its category. A command's API element also
+// holds Arguments, the structure of its parameters.
 
 #ifndef GFXRECON_SCHEMA_API_ELEMENT_H
 #define GFXRECON_SCHEMA_API_ELEMENT_H
@@ -37,12 +37,14 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(schema)
 
-// Category is the category the API description gives the type (Vulkan: the registry's category attribute), with two
+// Category is the category the API description gives the type (Vulkan: the registry's category attribute), with three
 // exceptions:
 //   - Scalar: the types the API description declares over a C type (Vulkan: the registry's basetype types), plus the
 //     C types it does not mark (uint32_t, float, char).
 //   - Void: void, plus the platform types curation gives no C definition (ANativeWindow, and deref_HWND for the type
 //     HWND points at).
+//   - Command: a command, which the API description declares apart from its types (Vulkan: the registry's command
+//     element).
 struct Category
 {};
 
@@ -63,6 +65,8 @@ struct Funcpointer : Category
 struct Scalar : Category
 {};
 struct Void : Category
+{};
+struct Command : Category
 {};
 
 GFXRECON_END_NAMESPACE(category)
@@ -123,6 +127,15 @@ struct ApiElementFuncpointer : ApiElementBase<Name, ElementType, category::Funcp
 
 template <util::FixedString Name, typename ElementType>
 struct ApiElementVoid : ApiElementBase<Name, ElementType, category::Void>
+{};
+
+// ApiElementCommand is the base for a command. element_type is the API's function pointer type for the command
+// (Vulkan: PFN_vkCreateBuffer). The API element that derives from it declares Arguments: one member for each
+// parameter, in parameter order.
+// NOTE: element_type MUST NOT key a binding from C type to API element: commands with one signature have one function
+// pointer type.
+template <util::FixedString Name, typename ElementType>
+struct ApiElementCommand : ApiElementBase<Name, ElementType, category::Command>
 {};
 
 // ApiElementTypedStruct is the base for a structure with a structure type member (Vulkan: sType). structure_type is

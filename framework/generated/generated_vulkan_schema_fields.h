@@ -49,21 +49,12 @@
 #include <string_view>
 #include <type_traits>
 
-#ifdef WIN32
-#ifdef CreateEvent
-#undef CreateEvent
-#endif
-#ifdef CreateSemaphore
-#undef CreateSemaphore
-#endif
-#endif
-
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(schema)
 
 // Fields: one namespace per structure, union and command, holding one Field per member or
-// parameter, and a command's Return Field. A Field holds its type description: its API element and
-// the declarators over it, and the accessor that reads its member from a storage type.
+// parameter. A Field holds its type description: its API element and the declarators over it, and the
+// accessor that reads its member from a storage type.
 GFXRECON_BEGIN_NAMESPACE(vulkan)
 GFXRECON_BEGIN_NAMESPACE(fields)
 
@@ -35666,7 +35657,7 @@ struct instances : Field<"instances", api_elements::VkAccelerationStructureGeome
 };
 GFXRECON_END_NAMESPACE(VkAccelerationStructureGeometryDataKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateInstance)
+GFXRECON_BEGIN_NAMESPACE(vkCreateInstance)
 struct pCreateInfo : Field<"pCreateInfo", Pointer<Const<api_elements::VkInstanceCreateInfo>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCreateInfo)) { return (storage.pCreateInfo); }
@@ -35679,14 +35670,9 @@ struct pInstance : Field<"pInstance", Pointer<api_elements::VkInstance>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInstance)) { return (storage.pInstance); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateInstance)
+GFXRECON_END_NAMESPACE(vkCreateInstance)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyInstance)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyInstance)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -35695,13 +35681,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyInstance)
+GFXRECON_END_NAMESPACE(vkDestroyInstance)
 
-GFXRECON_BEGIN_NAMESPACE(EnumeratePhysicalDevices)
+GFXRECON_BEGIN_NAMESPACE(vkEnumeratePhysicalDevices)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -35714,14 +35696,9 @@ struct pPhysicalDevices : Field<"pPhysicalDevices", Array<api_elements::VkPhysic
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPhysicalDevices)) { return (storage.pPhysicalDevices); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(EnumeratePhysicalDevices)
+GFXRECON_END_NAMESPACE(vkEnumeratePhysicalDevices)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceFeatures)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceFeatures)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -35730,13 +35707,9 @@ struct pFeatures : Field<"pFeatures", Pointer<api_elements::VkPhysicalDeviceFeat
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFeatures)) { return (storage.pFeatures); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceFeatures)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceFeatures)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceFormatProperties)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceFormatProperties)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -35749,13 +35722,9 @@ struct pFormatProperties : Field<"pFormatProperties", Pointer<api_elements::VkFo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFormatProperties)) { return (storage.pFormatProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceFormatProperties)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceFormatProperties)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceImageFormatProperties)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceImageFormatProperties)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -35784,14 +35753,9 @@ struct pImageFormatProperties : Field<"pImageFormatProperties", Pointer<api_elem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImageFormatProperties)) { return (storage.pImageFormatProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceImageFormatProperties)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceImageFormatProperties)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceProperties)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceProperties)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -35800,13 +35764,9 @@ struct pProperties : Field<"pProperties", Pointer<api_elements::VkPhysicalDevice
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceProperties)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceProperties)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceQueueFamilyProperties)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceQueueFamilyProperties)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -35819,13 +35779,9 @@ struct pQueueFamilyProperties : Field<"pQueueFamilyProperties", Array<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pQueueFamilyProperties)) { return (storage.pQueueFamilyProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceQueueFamilyProperties)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceQueueFamilyProperties)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceMemoryProperties)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceMemoryProperties)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -35834,13 +35790,9 @@ struct pMemoryProperties : Field<"pMemoryProperties", Pointer<api_elements::VkPh
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryProperties)) { return (storage.pMemoryProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceMemoryProperties)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceMemoryProperties)
 
-GFXRECON_BEGIN_NAMESPACE(CreateDevice)
+GFXRECON_BEGIN_NAMESPACE(vkCreateDevice)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -35857,14 +35809,9 @@ struct pDevice : Field<"pDevice", Pointer<api_elements::VkDevice>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDevice)) { return (storage.pDevice); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateDevice)
+GFXRECON_END_NAMESPACE(vkCreateDevice)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyDevice)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyDevice)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -35873,13 +35820,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyDevice)
+GFXRECON_END_NAMESPACE(vkDestroyDevice)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceQueue)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceQueue)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -35896,13 +35839,9 @@ struct pQueue : Field<"pQueue", Pointer<api_elements::VkQueue>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pQueue)) { return (storage.pQueue); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceQueue)
+GFXRECON_END_NAMESPACE(vkGetDeviceQueue)
 
-GFXRECON_BEGIN_NAMESPACE(QueueSubmit)
+GFXRECON_BEGIN_NAMESPACE(vkQueueSubmit)
 struct queue : Field<"queue", api_elements::VkQueue>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queue)) { return (storage.queue); }
@@ -35919,38 +35858,23 @@ struct fence : Field<"fence", api_elements::VkFence>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.fence)) { return (storage.fence); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(QueueSubmit)
+GFXRECON_END_NAMESPACE(vkQueueSubmit)
 
-GFXRECON_BEGIN_NAMESPACE(QueueWaitIdle)
+GFXRECON_BEGIN_NAMESPACE(vkQueueWaitIdle)
 struct queue : Field<"queue", api_elements::VkQueue>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queue)) { return (storage.queue); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(QueueWaitIdle)
+GFXRECON_END_NAMESPACE(vkQueueWaitIdle)
 
-GFXRECON_BEGIN_NAMESPACE(DeviceWaitIdle)
+GFXRECON_BEGIN_NAMESPACE(vkDeviceWaitIdle)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(DeviceWaitIdle)
+GFXRECON_END_NAMESPACE(vkDeviceWaitIdle)
 
-GFXRECON_BEGIN_NAMESPACE(AllocateMemory)
+GFXRECON_BEGIN_NAMESPACE(vkAllocateMemory)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -35967,14 +35891,9 @@ struct pMemory : Field<"pMemory", Pointer<api_elements::VkDeviceMemory>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemory)) { return (storage.pMemory); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(AllocateMemory)
+GFXRECON_END_NAMESPACE(vkAllocateMemory)
 
-GFXRECON_BEGIN_NAMESPACE(FreeMemory)
+GFXRECON_BEGIN_NAMESPACE(vkFreeMemory)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -35987,13 +35906,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(FreeMemory)
+GFXRECON_END_NAMESPACE(vkFreeMemory)
 
-GFXRECON_BEGIN_NAMESPACE(MapMemory)
+GFXRECON_BEGIN_NAMESPACE(vkMapMemory)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36018,14 +35933,9 @@ struct ppData : Field<"ppData", Pointer<Pointer<api_elements::Void>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.ppData)) { return (storage.ppData); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(MapMemory)
+GFXRECON_END_NAMESPACE(vkMapMemory)
 
-GFXRECON_BEGIN_NAMESPACE(UnmapMemory)
+GFXRECON_BEGIN_NAMESPACE(vkUnmapMemory)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36034,13 +35944,9 @@ struct memory : Field<"memory", api_elements::VkDeviceMemory>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.memory)) { return (storage.memory); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(UnmapMemory)
+GFXRECON_END_NAMESPACE(vkUnmapMemory)
 
-GFXRECON_BEGIN_NAMESPACE(FlushMappedMemoryRanges)
+GFXRECON_BEGIN_NAMESPACE(vkFlushMappedMemoryRanges)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36053,14 +35959,9 @@ struct pMemoryRanges : Field<"pMemoryRanges", Array<Const<api_elements::VkMapped
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRanges)) { return (storage.pMemoryRanges); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(FlushMappedMemoryRanges)
+GFXRECON_END_NAMESPACE(vkFlushMappedMemoryRanges)
 
-GFXRECON_BEGIN_NAMESPACE(InvalidateMappedMemoryRanges)
+GFXRECON_BEGIN_NAMESPACE(vkInvalidateMappedMemoryRanges)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36073,14 +35974,9 @@ struct pMemoryRanges : Field<"pMemoryRanges", Array<Const<api_elements::VkMapped
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRanges)) { return (storage.pMemoryRanges); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(InvalidateMappedMemoryRanges)
+GFXRECON_END_NAMESPACE(vkInvalidateMappedMemoryRanges)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceMemoryCommitment)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceMemoryCommitment)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36093,13 +35989,9 @@ struct pCommittedMemoryInBytes : Field<"pCommittedMemoryInBytes", Pointer<api_el
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCommittedMemoryInBytes)) { return (storage.pCommittedMemoryInBytes); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceMemoryCommitment)
+GFXRECON_END_NAMESPACE(vkGetDeviceMemoryCommitment)
 
-GFXRECON_BEGIN_NAMESPACE(BindBufferMemory)
+GFXRECON_BEGIN_NAMESPACE(vkBindBufferMemory)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36116,14 +36008,9 @@ struct memoryOffset : Field<"memoryOffset", api_elements::VkDeviceSize>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.memoryOffset)) { return (storage.memoryOffset); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(BindBufferMemory)
+GFXRECON_END_NAMESPACE(vkBindBufferMemory)
 
-GFXRECON_BEGIN_NAMESPACE(BindImageMemory)
+GFXRECON_BEGIN_NAMESPACE(vkBindImageMemory)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36140,14 +36027,9 @@ struct memoryOffset : Field<"memoryOffset", api_elements::VkDeviceSize>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.memoryOffset)) { return (storage.memoryOffset); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(BindImageMemory)
+GFXRECON_END_NAMESPACE(vkBindImageMemory)
 
-GFXRECON_BEGIN_NAMESPACE(GetBufferMemoryRequirements)
+GFXRECON_BEGIN_NAMESPACE(vkGetBufferMemoryRequirements)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36160,13 +36042,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetBufferMemoryRequirements)
+GFXRECON_END_NAMESPACE(vkGetBufferMemoryRequirements)
 
-GFXRECON_BEGIN_NAMESPACE(GetImageMemoryRequirements)
+GFXRECON_BEGIN_NAMESPACE(vkGetImageMemoryRequirements)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36179,13 +36057,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetImageMemoryRequirements)
+GFXRECON_END_NAMESPACE(vkGetImageMemoryRequirements)
 
-GFXRECON_BEGIN_NAMESPACE(GetImageSparseMemoryRequirements)
+GFXRECON_BEGIN_NAMESPACE(vkGetImageSparseMemoryRequirements)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36202,13 +36076,9 @@ struct pSparseMemoryRequirements : Field<"pSparseMemoryRequirements", Array<api_
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSparseMemoryRequirements)) { return (storage.pSparseMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetImageSparseMemoryRequirements)
+GFXRECON_END_NAMESPACE(vkGetImageSparseMemoryRequirements)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceSparseImageFormatProperties)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceSparseImageFormatProperties)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -36241,13 +36111,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkSparseImageForma
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceSparseImageFormatProperties)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceSparseImageFormatProperties)
 
-GFXRECON_BEGIN_NAMESPACE(QueueBindSparse)
+GFXRECON_BEGIN_NAMESPACE(vkQueueBindSparse)
 struct queue : Field<"queue", api_elements::VkQueue>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queue)) { return (storage.queue); }
@@ -36264,14 +36130,9 @@ struct fence : Field<"fence", api_elements::VkFence>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.fence)) { return (storage.fence); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(QueueBindSparse)
+GFXRECON_END_NAMESPACE(vkQueueBindSparse)
 
-GFXRECON_BEGIN_NAMESPACE(CreateFence)
+GFXRECON_BEGIN_NAMESPACE(vkCreateFence)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36288,14 +36149,9 @@ struct pFence : Field<"pFence", Pointer<api_elements::VkFence>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFence)) { return (storage.pFence); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateFence)
+GFXRECON_END_NAMESPACE(vkCreateFence)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyFence)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyFence)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36308,13 +36164,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyFence)
+GFXRECON_END_NAMESPACE(vkDestroyFence)
 
-GFXRECON_BEGIN_NAMESPACE(ResetFences)
+GFXRECON_BEGIN_NAMESPACE(vkResetFences)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36327,14 +36179,9 @@ struct pFences : Field<"pFences", Array<Const<api_elements::VkFence>, FieldValue
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFences)) { return (storage.pFences); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ResetFences)
+GFXRECON_END_NAMESPACE(vkResetFences)
 
-GFXRECON_BEGIN_NAMESPACE(GetFenceStatus)
+GFXRECON_BEGIN_NAMESPACE(vkGetFenceStatus)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36343,14 +36190,9 @@ struct fence : Field<"fence", api_elements::VkFence>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.fence)) { return (storage.fence); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetFenceStatus)
+GFXRECON_END_NAMESPACE(vkGetFenceStatus)
 
-GFXRECON_BEGIN_NAMESPACE(WaitForFences)
+GFXRECON_BEGIN_NAMESPACE(vkWaitForFences)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36371,14 +36213,9 @@ struct timeout : Field<"timeout", api_elements::UInt64>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.timeout)) { return (storage.timeout); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(WaitForFences)
+GFXRECON_END_NAMESPACE(vkWaitForFences)
 
-GFXRECON_BEGIN_NAMESPACE(CreateSemaphore)
+GFXRECON_BEGIN_NAMESPACE(vkCreateSemaphore)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36395,14 +36232,9 @@ struct pSemaphore : Field<"pSemaphore", Pointer<api_elements::VkSemaphore>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSemaphore)) { return (storage.pSemaphore); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateSemaphore)
+GFXRECON_END_NAMESPACE(vkCreateSemaphore)
 
-GFXRECON_BEGIN_NAMESPACE(DestroySemaphore)
+GFXRECON_BEGIN_NAMESPACE(vkDestroySemaphore)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36415,13 +36247,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroySemaphore)
+GFXRECON_END_NAMESPACE(vkDestroySemaphore)
 
-GFXRECON_BEGIN_NAMESPACE(CreateQueryPool)
+GFXRECON_BEGIN_NAMESPACE(vkCreateQueryPool)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36438,14 +36266,9 @@ struct pQueryPool : Field<"pQueryPool", Pointer<api_elements::VkQueryPool>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pQueryPool)) { return (storage.pQueryPool); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateQueryPool)
+GFXRECON_END_NAMESPACE(vkCreateQueryPool)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyQueryPool)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyQueryPool)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36458,13 +36281,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyQueryPool)
+GFXRECON_END_NAMESPACE(vkDestroyQueryPool)
 
-GFXRECON_BEGIN_NAMESPACE(GetQueryPoolResults)
+GFXRECON_BEGIN_NAMESPACE(vkGetQueryPoolResults)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36497,14 +36316,9 @@ struct flags : Field<"flags", api_elements::VkQueryResultFlags>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.flags)) { return (storage.flags); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetQueryPoolResults)
+GFXRECON_END_NAMESPACE(vkGetQueryPoolResults)
 
-GFXRECON_BEGIN_NAMESPACE(CreateBuffer)
+GFXRECON_BEGIN_NAMESPACE(vkCreateBuffer)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36521,14 +36335,9 @@ struct pBuffer : Field<"pBuffer", Pointer<api_elements::VkBuffer>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBuffer)) { return (storage.pBuffer); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateBuffer)
+GFXRECON_END_NAMESPACE(vkCreateBuffer)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyBuffer)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyBuffer)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36541,13 +36350,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyBuffer)
+GFXRECON_END_NAMESPACE(vkDestroyBuffer)
 
-GFXRECON_BEGIN_NAMESPACE(CreateImage)
+GFXRECON_BEGIN_NAMESPACE(vkCreateImage)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36564,14 +36369,9 @@ struct pImage : Field<"pImage", Pointer<api_elements::VkImage>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImage)) { return (storage.pImage); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateImage)
+GFXRECON_END_NAMESPACE(vkCreateImage)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyImage)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyImage)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36584,13 +36384,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyImage)
+GFXRECON_END_NAMESPACE(vkDestroyImage)
 
-GFXRECON_BEGIN_NAMESPACE(GetImageSubresourceLayout)
+GFXRECON_BEGIN_NAMESPACE(vkGetImageSubresourceLayout)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36607,13 +36403,9 @@ struct pLayout : Field<"pLayout", Pointer<api_elements::VkSubresourceLayout>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLayout)) { return (storage.pLayout); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetImageSubresourceLayout)
+GFXRECON_END_NAMESPACE(vkGetImageSubresourceLayout)
 
-GFXRECON_BEGIN_NAMESPACE(CreateImageView)
+GFXRECON_BEGIN_NAMESPACE(vkCreateImageView)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36630,14 +36422,9 @@ struct pView : Field<"pView", Pointer<api_elements::VkImageView>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pView)) { return (storage.pView); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateImageView)
+GFXRECON_END_NAMESPACE(vkCreateImageView)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyImageView)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyImageView)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36650,13 +36437,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyImageView)
+GFXRECON_END_NAMESPACE(vkDestroyImageView)
 
-GFXRECON_BEGIN_NAMESPACE(CreateCommandPool)
+GFXRECON_BEGIN_NAMESPACE(vkCreateCommandPool)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36673,14 +36456,9 @@ struct pCommandPool : Field<"pCommandPool", Pointer<api_elements::VkCommandPool>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCommandPool)) { return (storage.pCommandPool); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateCommandPool)
+GFXRECON_END_NAMESPACE(vkCreateCommandPool)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyCommandPool)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyCommandPool)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36693,13 +36471,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyCommandPool)
+GFXRECON_END_NAMESPACE(vkDestroyCommandPool)
 
-GFXRECON_BEGIN_NAMESPACE(ResetCommandPool)
+GFXRECON_BEGIN_NAMESPACE(vkResetCommandPool)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36712,14 +36486,9 @@ struct flags : Field<"flags", api_elements::VkCommandPoolResetFlags>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.flags)) { return (storage.flags); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ResetCommandPool)
+GFXRECON_END_NAMESPACE(vkResetCommandPool)
 
-GFXRECON_BEGIN_NAMESPACE(AllocateCommandBuffers)
+GFXRECON_BEGIN_NAMESPACE(vkAllocateCommandBuffers)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36732,14 +36501,9 @@ struct pCommandBuffers : Field<"pCommandBuffers", Array<api_elements::VkCommandB
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCommandBuffers)) { return (storage.pCommandBuffers); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(AllocateCommandBuffers)
+GFXRECON_END_NAMESPACE(vkAllocateCommandBuffers)
 
-GFXRECON_BEGIN_NAMESPACE(FreeCommandBuffers)
+GFXRECON_BEGIN_NAMESPACE(vkFreeCommandBuffers)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -36756,13 +36520,9 @@ struct pCommandBuffers : Field<"pCommandBuffers", Array<Const<api_elements::VkCo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCommandBuffers)) { return (storage.pCommandBuffers); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(FreeCommandBuffers)
+GFXRECON_END_NAMESPACE(vkFreeCommandBuffers)
 
-GFXRECON_BEGIN_NAMESPACE(BeginCommandBuffer)
+GFXRECON_BEGIN_NAMESPACE(vkBeginCommandBuffer)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -36771,26 +36531,16 @@ struct pBeginInfo : Field<"pBeginInfo", Pointer<Const<api_elements::VkCommandBuf
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBeginInfo)) { return (storage.pBeginInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(BeginCommandBuffer)
+GFXRECON_END_NAMESPACE(vkBeginCommandBuffer)
 
-GFXRECON_BEGIN_NAMESPACE(EndCommandBuffer)
+GFXRECON_BEGIN_NAMESPACE(vkEndCommandBuffer)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(EndCommandBuffer)
+GFXRECON_END_NAMESPACE(vkEndCommandBuffer)
 
-GFXRECON_BEGIN_NAMESPACE(ResetCommandBuffer)
+GFXRECON_BEGIN_NAMESPACE(vkResetCommandBuffer)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -36799,14 +36549,9 @@ struct flags : Field<"flags", api_elements::VkCommandBufferResetFlags>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.flags)) { return (storage.flags); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ResetCommandBuffer)
+GFXRECON_END_NAMESPACE(vkResetCommandBuffer)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyBuffer)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyBuffer)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -36827,13 +36572,9 @@ struct pRegions : Field<"pRegions", Array<Const<api_elements::VkBufferCopy>, Fie
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRegions)) { return (storage.pRegions); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyBuffer)
+GFXRECON_END_NAMESPACE(vkCmdCopyBuffer)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyImage)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyImage)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -36862,13 +36603,9 @@ struct pRegions : Field<"pRegions", Array<Const<api_elements::VkImageCopy>, Fiel
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRegions)) { return (storage.pRegions); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyImage)
+GFXRECON_END_NAMESPACE(vkCmdCopyImage)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyBufferToImage)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyBufferToImage)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -36893,13 +36630,9 @@ struct pRegions : Field<"pRegions", Array<Const<api_elements::VkBufferImageCopy>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRegions)) { return (storage.pRegions); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyBufferToImage)
+GFXRECON_END_NAMESPACE(vkCmdCopyBufferToImage)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyImageToBuffer)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyImageToBuffer)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -36924,13 +36657,9 @@ struct pRegions : Field<"pRegions", Array<Const<api_elements::VkBufferImageCopy>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRegions)) { return (storage.pRegions); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyImageToBuffer)
+GFXRECON_END_NAMESPACE(vkCmdCopyImageToBuffer)
 
-GFXRECON_BEGIN_NAMESPACE(CmdUpdateBuffer)
+GFXRECON_BEGIN_NAMESPACE(vkCmdUpdateBuffer)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -36951,13 +36680,9 @@ struct pData : Field<"pData", Array<Const<api_elements::Void>, FieldValue<dataSi
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pData)) { return (storage.pData); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdUpdateBuffer)
+GFXRECON_END_NAMESPACE(vkCmdUpdateBuffer)
 
-GFXRECON_BEGIN_NAMESPACE(CmdFillBuffer)
+GFXRECON_BEGIN_NAMESPACE(vkCmdFillBuffer)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -36978,13 +36703,9 @@ struct data : Field<"data", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.data)) { return (storage.data); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdFillBuffer)
+GFXRECON_END_NAMESPACE(vkCmdFillBuffer)
 
-GFXRECON_BEGIN_NAMESPACE(CmdPipelineBarrier)
+GFXRECON_BEGIN_NAMESPACE(vkCmdPipelineBarrier)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37025,13 +36746,9 @@ struct pImageMemoryBarriers : Field<"pImageMemoryBarriers", Array<Const<api_elem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImageMemoryBarriers)) { return (storage.pImageMemoryBarriers); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdPipelineBarrier)
+GFXRECON_END_NAMESPACE(vkCmdPipelineBarrier)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginQuery)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginQuery)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37048,13 +36765,9 @@ struct flags : Field<"flags", api_elements::VkQueryControlFlags>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.flags)) { return (storage.flags); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginQuery)
+GFXRECON_END_NAMESPACE(vkCmdBeginQuery)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndQuery)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndQuery)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37067,13 +36780,9 @@ struct query : Field<"query", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.query)) { return (storage.query); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndQuery)
+GFXRECON_END_NAMESPACE(vkCmdEndQuery)
 
-GFXRECON_BEGIN_NAMESPACE(CmdResetQueryPool)
+GFXRECON_BEGIN_NAMESPACE(vkCmdResetQueryPool)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37090,13 +36799,9 @@ struct queryCount : Field<"queryCount", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queryCount)) { return (storage.queryCount); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdResetQueryPool)
+GFXRECON_END_NAMESPACE(vkCmdResetQueryPool)
 
-GFXRECON_BEGIN_NAMESPACE(CmdWriteTimestamp)
+GFXRECON_BEGIN_NAMESPACE(vkCmdWriteTimestamp)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37113,13 +36818,9 @@ struct query : Field<"query", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.query)) { return (storage.query); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdWriteTimestamp)
+GFXRECON_END_NAMESPACE(vkCmdWriteTimestamp)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyQueryPoolResults)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyQueryPoolResults)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37152,13 +36853,9 @@ struct flags : Field<"flags", api_elements::VkQueryResultFlags>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.flags)) { return (storage.flags); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyQueryPoolResults)
+GFXRECON_END_NAMESPACE(vkCmdCopyQueryPoolResults)
 
-GFXRECON_BEGIN_NAMESPACE(CmdExecuteCommands)
+GFXRECON_BEGIN_NAMESPACE(vkCmdExecuteCommands)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37171,13 +36868,9 @@ struct pCommandBuffers : Field<"pCommandBuffers", Array<Const<api_elements::VkCo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCommandBuffers)) { return (storage.pCommandBuffers); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdExecuteCommands)
+GFXRECON_END_NAMESPACE(vkCmdExecuteCommands)
 
-GFXRECON_BEGIN_NAMESPACE(CreateEvent)
+GFXRECON_BEGIN_NAMESPACE(vkCreateEvent)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37194,14 +36887,9 @@ struct pEvent : Field<"pEvent", Pointer<api_elements::VkEvent>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pEvent)) { return (storage.pEvent); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateEvent)
+GFXRECON_END_NAMESPACE(vkCreateEvent)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyEvent)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyEvent)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37214,13 +36902,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyEvent)
+GFXRECON_END_NAMESPACE(vkDestroyEvent)
 
-GFXRECON_BEGIN_NAMESPACE(GetEventStatus)
+GFXRECON_BEGIN_NAMESPACE(vkGetEventStatus)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37229,14 +36913,9 @@ struct event : Field<"event", api_elements::VkEvent>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.event)) { return (storage.event); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetEventStatus)
+GFXRECON_END_NAMESPACE(vkGetEventStatus)
 
-GFXRECON_BEGIN_NAMESPACE(SetEvent)
+GFXRECON_BEGIN_NAMESPACE(vkSetEvent)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37245,14 +36924,9 @@ struct event : Field<"event", api_elements::VkEvent>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.event)) { return (storage.event); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(SetEvent)
+GFXRECON_END_NAMESPACE(vkSetEvent)
 
-GFXRECON_BEGIN_NAMESPACE(ResetEvent)
+GFXRECON_BEGIN_NAMESPACE(vkResetEvent)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37261,14 +36935,9 @@ struct event : Field<"event", api_elements::VkEvent>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.event)) { return (storage.event); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ResetEvent)
+GFXRECON_END_NAMESPACE(vkResetEvent)
 
-GFXRECON_BEGIN_NAMESPACE(CreateBufferView)
+GFXRECON_BEGIN_NAMESPACE(vkCreateBufferView)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37285,14 +36954,9 @@ struct pView : Field<"pView", Pointer<api_elements::VkBufferView>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pView)) { return (storage.pView); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateBufferView)
+GFXRECON_END_NAMESPACE(vkCreateBufferView)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyBufferView)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyBufferView)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37305,13 +36969,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyBufferView)
+GFXRECON_END_NAMESPACE(vkDestroyBufferView)
 
-GFXRECON_BEGIN_NAMESPACE(CreateShaderModule)
+GFXRECON_BEGIN_NAMESPACE(vkCreateShaderModule)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37328,14 +36988,9 @@ struct pShaderModule : Field<"pShaderModule", Pointer<api_elements::VkShaderModu
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pShaderModule)) { return (storage.pShaderModule); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateShaderModule)
+GFXRECON_END_NAMESPACE(vkCreateShaderModule)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyShaderModule)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyShaderModule)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37348,13 +37003,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyShaderModule)
+GFXRECON_END_NAMESPACE(vkDestroyShaderModule)
 
-GFXRECON_BEGIN_NAMESPACE(CreatePipelineCache)
+GFXRECON_BEGIN_NAMESPACE(vkCreatePipelineCache)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37371,14 +37022,9 @@ struct pPipelineCache : Field<"pPipelineCache", Pointer<api_elements::VkPipeline
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPipelineCache)) { return (storage.pPipelineCache); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreatePipelineCache)
+GFXRECON_END_NAMESPACE(vkCreatePipelineCache)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyPipelineCache)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyPipelineCache)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37391,13 +37037,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyPipelineCache)
+GFXRECON_END_NAMESPACE(vkDestroyPipelineCache)
 
-GFXRECON_BEGIN_NAMESPACE(GetPipelineCacheData)
+GFXRECON_BEGIN_NAMESPACE(vkGetPipelineCacheData)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37414,14 +37056,9 @@ struct pData : Field<"pData", Array<api_elements::Void, FieldValue<pDataSize>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pData)) { return (storage.pData); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPipelineCacheData)
+GFXRECON_END_NAMESPACE(vkGetPipelineCacheData)
 
-GFXRECON_BEGIN_NAMESPACE(MergePipelineCaches)
+GFXRECON_BEGIN_NAMESPACE(vkMergePipelineCaches)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37438,14 +37075,9 @@ struct pSrcCaches : Field<"pSrcCaches", Array<Const<api_elements::VkPipelineCach
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSrcCaches)) { return (storage.pSrcCaches); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(MergePipelineCaches)
+GFXRECON_END_NAMESPACE(vkMergePipelineCaches)
 
-GFXRECON_BEGIN_NAMESPACE(CreateComputePipelines)
+GFXRECON_BEGIN_NAMESPACE(vkCreateComputePipelines)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37470,14 +37102,9 @@ struct pPipelines : Field<"pPipelines", Array<api_elements::VkPipeline, FieldVal
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPipelines)) { return (storage.pPipelines); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateComputePipelines)
+GFXRECON_END_NAMESPACE(vkCreateComputePipelines)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyPipeline)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyPipeline)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37490,13 +37117,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyPipeline)
+GFXRECON_END_NAMESPACE(vkDestroyPipeline)
 
-GFXRECON_BEGIN_NAMESPACE(CreatePipelineLayout)
+GFXRECON_BEGIN_NAMESPACE(vkCreatePipelineLayout)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37513,14 +37136,9 @@ struct pPipelineLayout : Field<"pPipelineLayout", Pointer<api_elements::VkPipeli
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPipelineLayout)) { return (storage.pPipelineLayout); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreatePipelineLayout)
+GFXRECON_END_NAMESPACE(vkCreatePipelineLayout)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyPipelineLayout)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyPipelineLayout)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37533,13 +37151,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyPipelineLayout)
+GFXRECON_END_NAMESPACE(vkDestroyPipelineLayout)
 
-GFXRECON_BEGIN_NAMESPACE(CreateSampler)
+GFXRECON_BEGIN_NAMESPACE(vkCreateSampler)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37556,14 +37170,9 @@ struct pSampler : Field<"pSampler", Pointer<api_elements::VkSampler>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSampler)) { return (storage.pSampler); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateSampler)
+GFXRECON_END_NAMESPACE(vkCreateSampler)
 
-GFXRECON_BEGIN_NAMESPACE(DestroySampler)
+GFXRECON_BEGIN_NAMESPACE(vkDestroySampler)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37576,13 +37185,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroySampler)
+GFXRECON_END_NAMESPACE(vkDestroySampler)
 
-GFXRECON_BEGIN_NAMESPACE(CreateDescriptorSetLayout)
+GFXRECON_BEGIN_NAMESPACE(vkCreateDescriptorSetLayout)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37599,14 +37204,9 @@ struct pSetLayout : Field<"pSetLayout", Pointer<api_elements::VkDescriptorSetLay
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSetLayout)) { return (storage.pSetLayout); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateDescriptorSetLayout)
+GFXRECON_END_NAMESPACE(vkCreateDescriptorSetLayout)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyDescriptorSetLayout)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyDescriptorSetLayout)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37619,13 +37219,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyDescriptorSetLayout)
+GFXRECON_END_NAMESPACE(vkDestroyDescriptorSetLayout)
 
-GFXRECON_BEGIN_NAMESPACE(CreateDescriptorPool)
+GFXRECON_BEGIN_NAMESPACE(vkCreateDescriptorPool)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37642,14 +37238,9 @@ struct pDescriptorPool : Field<"pDescriptorPool", Pointer<api_elements::VkDescri
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDescriptorPool)) { return (storage.pDescriptorPool); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateDescriptorPool)
+GFXRECON_END_NAMESPACE(vkCreateDescriptorPool)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyDescriptorPool)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyDescriptorPool)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37662,13 +37253,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyDescriptorPool)
+GFXRECON_END_NAMESPACE(vkDestroyDescriptorPool)
 
-GFXRECON_BEGIN_NAMESPACE(ResetDescriptorPool)
+GFXRECON_BEGIN_NAMESPACE(vkResetDescriptorPool)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37681,14 +37268,9 @@ struct flags : Field<"flags", api_elements::VkDescriptorPoolResetFlags>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.flags)) { return (storage.flags); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ResetDescriptorPool)
+GFXRECON_END_NAMESPACE(vkResetDescriptorPool)
 
-GFXRECON_BEGIN_NAMESPACE(AllocateDescriptorSets)
+GFXRECON_BEGIN_NAMESPACE(vkAllocateDescriptorSets)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37701,14 +37283,9 @@ struct pDescriptorSets : Field<"pDescriptorSets", Array<api_elements::VkDescript
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDescriptorSets)) { return (storage.pDescriptorSets); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(AllocateDescriptorSets)
+GFXRECON_END_NAMESPACE(vkAllocateDescriptorSets)
 
-GFXRECON_BEGIN_NAMESPACE(FreeDescriptorSets)
+GFXRECON_BEGIN_NAMESPACE(vkFreeDescriptorSets)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37725,14 +37302,9 @@ struct pDescriptorSets : Field<"pDescriptorSets", Array<Const<api_elements::VkDe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDescriptorSets)) { return (storage.pDescriptorSets); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(FreeDescriptorSets)
+GFXRECON_END_NAMESPACE(vkFreeDescriptorSets)
 
-GFXRECON_BEGIN_NAMESPACE(UpdateDescriptorSets)
+GFXRECON_BEGIN_NAMESPACE(vkUpdateDescriptorSets)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -37753,13 +37325,9 @@ struct pDescriptorCopies : Field<"pDescriptorCopies", Array<Const<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDescriptorCopies)) { return (storage.pDescriptorCopies); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(UpdateDescriptorSets)
+GFXRECON_END_NAMESPACE(vkUpdateDescriptorSets)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindPipeline)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindPipeline)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37772,13 +37340,9 @@ struct pipeline : Field<"pipeline", api_elements::VkPipeline>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pipeline)) { return (storage.pipeline); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindPipeline)
+GFXRECON_END_NAMESPACE(vkCmdBindPipeline)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindDescriptorSets)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindDescriptorSets)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37811,13 +37375,9 @@ struct pDynamicOffsets : Field<"pDynamicOffsets", Array<Const<api_elements::UInt
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDynamicOffsets)) { return (storage.pDynamicOffsets); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindDescriptorSets)
+GFXRECON_END_NAMESPACE(vkCmdBindDescriptorSets)
 
-GFXRECON_BEGIN_NAMESPACE(CmdClearColorImage)
+GFXRECON_BEGIN_NAMESPACE(vkCmdClearColorImage)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37842,13 +37402,9 @@ struct pRanges : Field<"pRanges", Array<Const<api_elements::VkImageSubresourceRa
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRanges)) { return (storage.pRanges); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdClearColorImage)
+GFXRECON_END_NAMESPACE(vkCmdClearColorImage)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDispatch)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDispatch)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37865,13 +37421,9 @@ struct groupCountZ : Field<"groupCountZ", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.groupCountZ)) { return (storage.groupCountZ); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDispatch)
+GFXRECON_END_NAMESPACE(vkCmdDispatch)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDispatchIndirect)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDispatchIndirect)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37884,13 +37436,9 @@ struct offset : Field<"offset", api_elements::VkDeviceSize>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.offset)) { return (storage.offset); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDispatchIndirect)
+GFXRECON_END_NAMESPACE(vkCmdDispatchIndirect)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetEvent)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetEvent)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37903,13 +37451,9 @@ struct stageMask : Field<"stageMask", api_elements::VkPipelineStageFlags>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stageMask)) { return (storage.stageMask); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetEvent)
+GFXRECON_END_NAMESPACE(vkCmdSetEvent)
 
-GFXRECON_BEGIN_NAMESPACE(CmdResetEvent)
+GFXRECON_BEGIN_NAMESPACE(vkCmdResetEvent)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37922,13 +37466,9 @@ struct stageMask : Field<"stageMask", api_elements::VkPipelineStageFlags>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stageMask)) { return (storage.stageMask); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdResetEvent)
+GFXRECON_END_NAMESPACE(vkCmdResetEvent)
 
-GFXRECON_BEGIN_NAMESPACE(CmdWaitEvents)
+GFXRECON_BEGIN_NAMESPACE(vkCmdWaitEvents)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -37973,13 +37513,9 @@ struct pImageMemoryBarriers : Field<"pImageMemoryBarriers", Array<Const<api_elem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImageMemoryBarriers)) { return (storage.pImageMemoryBarriers); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdWaitEvents)
+GFXRECON_END_NAMESPACE(vkCmdWaitEvents)
 
-GFXRECON_BEGIN_NAMESPACE(CmdPushConstants)
+GFXRECON_BEGIN_NAMESPACE(vkCmdPushConstants)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38004,13 +37540,9 @@ struct pValues : Field<"pValues", Array<Const<api_elements::Void>, FieldValue<si
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pValues)) { return (storage.pValues); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdPushConstants)
+GFXRECON_END_NAMESPACE(vkCmdPushConstants)
 
-GFXRECON_BEGIN_NAMESPACE(CreateGraphicsPipelines)
+GFXRECON_BEGIN_NAMESPACE(vkCreateGraphicsPipelines)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -38035,14 +37567,9 @@ struct pPipelines : Field<"pPipelines", Array<api_elements::VkPipeline, FieldVal
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPipelines)) { return (storage.pPipelines); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateGraphicsPipelines)
+GFXRECON_END_NAMESPACE(vkCreateGraphicsPipelines)
 
-GFXRECON_BEGIN_NAMESPACE(CreateFramebuffer)
+GFXRECON_BEGIN_NAMESPACE(vkCreateFramebuffer)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -38059,14 +37586,9 @@ struct pFramebuffer : Field<"pFramebuffer", Pointer<api_elements::VkFramebuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFramebuffer)) { return (storage.pFramebuffer); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateFramebuffer)
+GFXRECON_END_NAMESPACE(vkCreateFramebuffer)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyFramebuffer)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyFramebuffer)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -38079,13 +37601,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyFramebuffer)
+GFXRECON_END_NAMESPACE(vkDestroyFramebuffer)
 
-GFXRECON_BEGIN_NAMESPACE(CreateRenderPass)
+GFXRECON_BEGIN_NAMESPACE(vkCreateRenderPass)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -38102,14 +37620,9 @@ struct pRenderPass : Field<"pRenderPass", Pointer<api_elements::VkRenderPass>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRenderPass)) { return (storage.pRenderPass); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateRenderPass)
+GFXRECON_END_NAMESPACE(vkCreateRenderPass)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyRenderPass)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyRenderPass)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -38122,13 +37635,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyRenderPass)
+GFXRECON_END_NAMESPACE(vkDestroyRenderPass)
 
-GFXRECON_BEGIN_NAMESPACE(GetRenderAreaGranularity)
+GFXRECON_BEGIN_NAMESPACE(vkGetRenderAreaGranularity)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -38141,13 +37650,9 @@ struct pGranularity : Field<"pGranularity", Pointer<api_elements::VkExtent2D>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pGranularity)) { return (storage.pGranularity); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetRenderAreaGranularity)
+GFXRECON_END_NAMESPACE(vkGetRenderAreaGranularity)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetViewport)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetViewport)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38164,13 +37669,9 @@ struct pViewports : Field<"pViewports", Array<Const<api_elements::VkViewport>, F
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pViewports)) { return (storage.pViewports); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetViewport)
+GFXRECON_END_NAMESPACE(vkCmdSetViewport)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetScissor)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetScissor)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38187,13 +37688,9 @@ struct pScissors : Field<"pScissors", Array<Const<api_elements::VkRect2D>, Field
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pScissors)) { return (storage.pScissors); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetScissor)
+GFXRECON_END_NAMESPACE(vkCmdSetScissor)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetLineWidth)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetLineWidth)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38202,13 +37699,9 @@ struct lineWidth : Field<"lineWidth", api_elements::Float>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.lineWidth)) { return (storage.lineWidth); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetLineWidth)
+GFXRECON_END_NAMESPACE(vkCmdSetLineWidth)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthBias)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthBias)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38225,13 +37718,9 @@ struct depthBiasSlopeFactor : Field<"depthBiasSlopeFactor", api_elements::Float>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depthBiasSlopeFactor)) { return (storage.depthBiasSlopeFactor); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthBias)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthBias)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetBlendConstants)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetBlendConstants)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38240,13 +37729,9 @@ struct blendConstants : Field<"blendConstants", FixedArray<Const<api_elements::F
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.blendConstants)) { return (storage.blendConstants); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetBlendConstants)
+GFXRECON_END_NAMESPACE(vkCmdSetBlendConstants)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthBounds)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthBounds)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38259,13 +37744,9 @@ struct maxDepthBounds : Field<"maxDepthBounds", api_elements::Float>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.maxDepthBounds)) { return (storage.maxDepthBounds); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthBounds)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthBounds)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetStencilCompareMask)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetStencilCompareMask)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38278,13 +37759,9 @@ struct compareMask : Field<"compareMask", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.compareMask)) { return (storage.compareMask); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetStencilCompareMask)
+GFXRECON_END_NAMESPACE(vkCmdSetStencilCompareMask)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetStencilWriteMask)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetStencilWriteMask)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38297,13 +37774,9 @@ struct writeMask : Field<"writeMask", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.writeMask)) { return (storage.writeMask); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetStencilWriteMask)
+GFXRECON_END_NAMESPACE(vkCmdSetStencilWriteMask)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetStencilReference)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetStencilReference)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38316,13 +37789,9 @@ struct reference : Field<"reference", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.reference)) { return (storage.reference); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetStencilReference)
+GFXRECON_END_NAMESPACE(vkCmdSetStencilReference)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindIndexBuffer)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindIndexBuffer)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38339,13 +37808,9 @@ struct indexType : Field<"indexType", api_elements::VkIndexType>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.indexType)) { return (storage.indexType); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindIndexBuffer)
+GFXRECON_END_NAMESPACE(vkCmdBindIndexBuffer)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindVertexBuffers)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindVertexBuffers)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38366,13 +37831,9 @@ struct pOffsets : Field<"pOffsets", Array<Const<api_elements::VkDeviceSize>, Fie
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pOffsets)) { return (storage.pOffsets); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindVertexBuffers)
+GFXRECON_END_NAMESPACE(vkCmdBindVertexBuffers)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDraw)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDraw)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38393,13 +37854,9 @@ struct firstInstance : Field<"firstInstance", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.firstInstance)) { return (storage.firstInstance); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDraw)
+GFXRECON_END_NAMESPACE(vkCmdDraw)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndexed)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndexed)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38424,13 +37881,9 @@ struct firstInstance : Field<"firstInstance", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.firstInstance)) { return (storage.firstInstance); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndexed)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndexed)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndirect)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndirect)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38451,13 +37904,9 @@ struct stride : Field<"stride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndirect)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndirect)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndexedIndirect)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndexedIndirect)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38478,13 +37927,9 @@ struct stride : Field<"stride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndexedIndirect)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndexedIndirect)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBlitImage)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBlitImage)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38517,13 +37962,9 @@ struct filter : Field<"filter", api_elements::VkFilter>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.filter)) { return (storage.filter); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBlitImage)
+GFXRECON_END_NAMESPACE(vkCmdBlitImage)
 
-GFXRECON_BEGIN_NAMESPACE(CmdClearDepthStencilImage)
+GFXRECON_BEGIN_NAMESPACE(vkCmdClearDepthStencilImage)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38548,13 +37989,9 @@ struct pRanges : Field<"pRanges", Array<Const<api_elements::VkImageSubresourceRa
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRanges)) { return (storage.pRanges); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdClearDepthStencilImage)
+GFXRECON_END_NAMESPACE(vkCmdClearDepthStencilImage)
 
-GFXRECON_BEGIN_NAMESPACE(CmdClearAttachments)
+GFXRECON_BEGIN_NAMESPACE(vkCmdClearAttachments)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38575,13 +38012,9 @@ struct pRects : Field<"pRects", Array<Const<api_elements::VkClearRect>, FieldVal
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRects)) { return (storage.pRects); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdClearAttachments)
+GFXRECON_END_NAMESPACE(vkCmdClearAttachments)
 
-GFXRECON_BEGIN_NAMESPACE(CmdResolveImage)
+GFXRECON_BEGIN_NAMESPACE(vkCmdResolveImage)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38610,13 +38043,9 @@ struct pRegions : Field<"pRegions", Array<Const<api_elements::VkImageResolve>, F
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRegions)) { return (storage.pRegions); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdResolveImage)
+GFXRECON_END_NAMESPACE(vkCmdResolveImage)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginRenderPass)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginRenderPass)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38629,13 +38058,9 @@ struct contents : Field<"contents", api_elements::VkSubpassContents>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.contents)) { return (storage.contents); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginRenderPass)
+GFXRECON_END_NAMESPACE(vkCmdBeginRenderPass)
 
-GFXRECON_BEGIN_NAMESPACE(CmdNextSubpass)
+GFXRECON_BEGIN_NAMESPACE(vkCmdNextSubpass)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38644,24 +38069,16 @@ struct contents : Field<"contents", api_elements::VkSubpassContents>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.contents)) { return (storage.contents); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdNextSubpass)
+GFXRECON_END_NAMESPACE(vkCmdNextSubpass)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndRenderPass)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndRenderPass)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndRenderPass)
+GFXRECON_END_NAMESPACE(vkCmdEndRenderPass)
 
-GFXRECON_BEGIN_NAMESPACE(BindBufferMemory2)
+GFXRECON_BEGIN_NAMESPACE(vkBindBufferMemory2)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -38674,14 +38091,9 @@ struct pBindInfos : Field<"pBindInfos", Array<Const<api_elements::VkBindBufferMe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindInfos)) { return (storage.pBindInfos); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(BindBufferMemory2)
+GFXRECON_END_NAMESPACE(vkBindBufferMemory2)
 
-GFXRECON_BEGIN_NAMESPACE(BindImageMemory2)
+GFXRECON_BEGIN_NAMESPACE(vkBindImageMemory2)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -38694,14 +38106,9 @@ struct pBindInfos : Field<"pBindInfos", Array<Const<api_elements::VkBindImageMem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindInfos)) { return (storage.pBindInfos); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(BindImageMemory2)
+GFXRECON_END_NAMESPACE(vkBindImageMemory2)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceGroupPeerMemoryFeatures)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceGroupPeerMemoryFeatures)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -38722,13 +38129,9 @@ struct pPeerMemoryFeatures : Field<"pPeerMemoryFeatures", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPeerMemoryFeatures)) { return (storage.pPeerMemoryFeatures); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceGroupPeerMemoryFeatures)
+GFXRECON_END_NAMESPACE(vkGetDeviceGroupPeerMemoryFeatures)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDeviceMask)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDeviceMask)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -38737,13 +38140,9 @@ struct deviceMask : Field<"deviceMask", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.deviceMask)) { return (storage.deviceMask); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDeviceMask)
+GFXRECON_END_NAMESPACE(vkCmdSetDeviceMask)
 
-GFXRECON_BEGIN_NAMESPACE(EnumeratePhysicalDeviceGroups)
+GFXRECON_BEGIN_NAMESPACE(vkEnumeratePhysicalDeviceGroups)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -38756,14 +38155,9 @@ struct pPhysicalDeviceGroupProperties : Field<"pPhysicalDeviceGroupProperties", 
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPhysicalDeviceGroupProperties)) { return (storage.pPhysicalDeviceGroupProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(EnumeratePhysicalDeviceGroups)
+GFXRECON_END_NAMESPACE(vkEnumeratePhysicalDeviceGroups)
 
-GFXRECON_BEGIN_NAMESPACE(GetImageMemoryRequirements2)
+GFXRECON_BEGIN_NAMESPACE(vkGetImageMemoryRequirements2)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -38776,13 +38170,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetImageMemoryRequirements2)
+GFXRECON_END_NAMESPACE(vkGetImageMemoryRequirements2)
 
-GFXRECON_BEGIN_NAMESPACE(GetBufferMemoryRequirements2)
+GFXRECON_BEGIN_NAMESPACE(vkGetBufferMemoryRequirements2)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -38795,13 +38185,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetBufferMemoryRequirements2)
+GFXRECON_END_NAMESPACE(vkGetBufferMemoryRequirements2)
 
-GFXRECON_BEGIN_NAMESPACE(GetImageSparseMemoryRequirements2)
+GFXRECON_BEGIN_NAMESPACE(vkGetImageSparseMemoryRequirements2)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -38818,13 +38204,9 @@ struct pSparseMemoryRequirements : Field<"pSparseMemoryRequirements", Array<api_
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSparseMemoryRequirements)) { return (storage.pSparseMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetImageSparseMemoryRequirements2)
+GFXRECON_END_NAMESPACE(vkGetImageSparseMemoryRequirements2)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceFeatures2)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceFeatures2)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -38833,13 +38215,9 @@ struct pFeatures : Field<"pFeatures", Pointer<api_elements::VkPhysicalDeviceFeat
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFeatures)) { return (storage.pFeatures); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceFeatures2)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceFeatures2)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceProperties2)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceProperties2)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -38848,13 +38226,9 @@ struct pProperties : Field<"pProperties", Pointer<api_elements::VkPhysicalDevice
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceProperties2)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceProperties2)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceFormatProperties2)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceFormatProperties2)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -38867,13 +38241,9 @@ struct pFormatProperties : Field<"pFormatProperties", Pointer<api_elements::VkFo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFormatProperties)) { return (storage.pFormatProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceFormatProperties2)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceFormatProperties2)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceImageFormatProperties2)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceImageFormatProperties2)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -38886,14 +38256,9 @@ struct pImageFormatProperties : Field<"pImageFormatProperties", Pointer<api_elem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImageFormatProperties)) { return (storage.pImageFormatProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceImageFormatProperties2)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceImageFormatProperties2)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceQueueFamilyProperties2)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceQueueFamilyProperties2)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -38906,13 +38271,9 @@ struct pQueueFamilyProperties : Field<"pQueueFamilyProperties", Array<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pQueueFamilyProperties)) { return (storage.pQueueFamilyProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceQueueFamilyProperties2)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceQueueFamilyProperties2)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceMemoryProperties2)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceMemoryProperties2)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -38921,13 +38282,9 @@ struct pMemoryProperties : Field<"pMemoryProperties", Pointer<api_elements::VkPh
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryProperties)) { return (storage.pMemoryProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceMemoryProperties2)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceMemoryProperties2)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceSparseImageFormatProperties2)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceSparseImageFormatProperties2)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -38944,13 +38301,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkSparseImageForma
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceSparseImageFormatProperties2)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceSparseImageFormatProperties2)
 
-GFXRECON_BEGIN_NAMESPACE(TrimCommandPool)
+GFXRECON_BEGIN_NAMESPACE(vkTrimCommandPool)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -38963,13 +38316,9 @@ struct flags : Field<"flags", api_elements::VkCommandPoolTrimFlags>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.flags)) { return (storage.flags); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(TrimCommandPool)
+GFXRECON_END_NAMESPACE(vkTrimCommandPool)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceQueue2)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceQueue2)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -38982,13 +38331,9 @@ struct pQueue : Field<"pQueue", Pointer<api_elements::VkQueue>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pQueue)) { return (storage.pQueue); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceQueue2)
+GFXRECON_END_NAMESPACE(vkGetDeviceQueue2)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceExternalBufferProperties)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceExternalBufferProperties)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -39001,13 +38346,9 @@ struct pExternalBufferProperties : Field<"pExternalBufferProperties", Pointer<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pExternalBufferProperties)) { return (storage.pExternalBufferProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceExternalBufferProperties)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceExternalBufferProperties)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceExternalFenceProperties)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceExternalFenceProperties)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -39020,13 +38361,9 @@ struct pExternalFenceProperties : Field<"pExternalFenceProperties", Pointer<api_
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pExternalFenceProperties)) { return (storage.pExternalFenceProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceExternalFenceProperties)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceExternalFenceProperties)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceExternalSemaphoreProperties)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceExternalSemaphoreProperties)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -39039,13 +38376,9 @@ struct pExternalSemaphoreProperties : Field<"pExternalSemaphoreProperties", Poin
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pExternalSemaphoreProperties)) { return (storage.pExternalSemaphoreProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceExternalSemaphoreProperties)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceExternalSemaphoreProperties)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDispatchBase)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDispatchBase)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39074,13 +38407,9 @@ struct groupCountZ : Field<"groupCountZ", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.groupCountZ)) { return (storage.groupCountZ); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDispatchBase)
+GFXRECON_END_NAMESPACE(vkCmdDispatchBase)
 
-GFXRECON_BEGIN_NAMESPACE(CreateDescriptorUpdateTemplate)
+GFXRECON_BEGIN_NAMESPACE(vkCreateDescriptorUpdateTemplate)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39097,14 +38426,9 @@ struct pDescriptorUpdateTemplate : Field<"pDescriptorUpdateTemplate", Pointer<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDescriptorUpdateTemplate)) { return (storage.pDescriptorUpdateTemplate); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateDescriptorUpdateTemplate)
+GFXRECON_END_NAMESPACE(vkCreateDescriptorUpdateTemplate)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyDescriptorUpdateTemplate)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyDescriptorUpdateTemplate)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39117,13 +38441,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyDescriptorUpdateTemplate)
+GFXRECON_END_NAMESPACE(vkDestroyDescriptorUpdateTemplate)
 
-GFXRECON_BEGIN_NAMESPACE(GetDescriptorSetLayoutSupport)
+GFXRECON_BEGIN_NAMESPACE(vkGetDescriptorSetLayoutSupport)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39136,13 +38456,9 @@ struct pSupport : Field<"pSupport", Pointer<api_elements::VkDescriptorSetLayoutS
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSupport)) { return (storage.pSupport); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDescriptorSetLayoutSupport)
+GFXRECON_END_NAMESPACE(vkGetDescriptorSetLayoutSupport)
 
-GFXRECON_BEGIN_NAMESPACE(CreateSamplerYcbcrConversion)
+GFXRECON_BEGIN_NAMESPACE(vkCreateSamplerYcbcrConversion)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39159,14 +38475,9 @@ struct pYcbcrConversion : Field<"pYcbcrConversion", Pointer<api_elements::VkSamp
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pYcbcrConversion)) { return (storage.pYcbcrConversion); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateSamplerYcbcrConversion)
+GFXRECON_END_NAMESPACE(vkCreateSamplerYcbcrConversion)
 
-GFXRECON_BEGIN_NAMESPACE(DestroySamplerYcbcrConversion)
+GFXRECON_BEGIN_NAMESPACE(vkDestroySamplerYcbcrConversion)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39179,13 +38490,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroySamplerYcbcrConversion)
+GFXRECON_END_NAMESPACE(vkDestroySamplerYcbcrConversion)
 
-GFXRECON_BEGIN_NAMESPACE(ResetQueryPool)
+GFXRECON_BEGIN_NAMESPACE(vkResetQueryPool)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39202,13 +38509,9 @@ struct queryCount : Field<"queryCount", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queryCount)) { return (storage.queryCount); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(ResetQueryPool)
+GFXRECON_END_NAMESPACE(vkResetQueryPool)
 
-GFXRECON_BEGIN_NAMESPACE(GetSemaphoreCounterValue)
+GFXRECON_BEGIN_NAMESPACE(vkGetSemaphoreCounterValue)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39221,14 +38524,9 @@ struct pValue : Field<"pValue", Pointer<api_elements::UInt64>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pValue)) { return (storage.pValue); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetSemaphoreCounterValue)
+GFXRECON_END_NAMESPACE(vkGetSemaphoreCounterValue)
 
-GFXRECON_BEGIN_NAMESPACE(WaitSemaphores)
+GFXRECON_BEGIN_NAMESPACE(vkWaitSemaphores)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39241,14 +38539,9 @@ struct timeout : Field<"timeout", api_elements::UInt64>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.timeout)) { return (storage.timeout); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(WaitSemaphores)
+GFXRECON_END_NAMESPACE(vkWaitSemaphores)
 
-GFXRECON_BEGIN_NAMESPACE(SignalSemaphore)
+GFXRECON_BEGIN_NAMESPACE(vkSignalSemaphore)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39257,14 +38550,9 @@ struct pSignalInfo : Field<"pSignalInfo", Pointer<Const<api_elements::VkSemaphor
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSignalInfo)) { return (storage.pSignalInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(SignalSemaphore)
+GFXRECON_END_NAMESPACE(vkSignalSemaphore)
 
-GFXRECON_BEGIN_NAMESPACE(GetBufferDeviceAddress)
+GFXRECON_BEGIN_NAMESPACE(vkGetBufferDeviceAddress)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39273,14 +38561,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkBufferDeviceAddressI
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkDeviceAddress>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetBufferDeviceAddress)
+GFXRECON_END_NAMESPACE(vkGetBufferDeviceAddress)
 
-GFXRECON_BEGIN_NAMESPACE(GetBufferOpaqueCaptureAddress)
+GFXRECON_BEGIN_NAMESPACE(vkGetBufferOpaqueCaptureAddress)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39289,14 +38572,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkBufferDeviceAddressI
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::UInt64>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetBufferOpaqueCaptureAddress)
+GFXRECON_END_NAMESPACE(vkGetBufferOpaqueCaptureAddress)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceMemoryOpaqueCaptureAddress)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceMemoryOpaqueCaptureAddress)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39305,14 +38583,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkDeviceMemoryOpaqueCa
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::UInt64>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDeviceMemoryOpaqueCaptureAddress)
+GFXRECON_END_NAMESPACE(vkGetDeviceMemoryOpaqueCaptureAddress)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndirectCount)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndirectCount)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39341,13 +38614,9 @@ struct stride : Field<"stride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndirectCount)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndirectCount)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndexedIndirectCount)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndexedIndirectCount)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39376,13 +38645,9 @@ struct stride : Field<"stride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndexedIndirectCount)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndexedIndirectCount)
 
-GFXRECON_BEGIN_NAMESPACE(CreateRenderPass2)
+GFXRECON_BEGIN_NAMESPACE(vkCreateRenderPass2)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39399,14 +38664,9 @@ struct pRenderPass : Field<"pRenderPass", Pointer<api_elements::VkRenderPass>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRenderPass)) { return (storage.pRenderPass); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateRenderPass2)
+GFXRECON_END_NAMESPACE(vkCreateRenderPass2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginRenderPass2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginRenderPass2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39419,13 +38679,9 @@ struct pSubpassBeginInfo : Field<"pSubpassBeginInfo", Pointer<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSubpassBeginInfo)) { return (storage.pSubpassBeginInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginRenderPass2)
+GFXRECON_END_NAMESPACE(vkCmdBeginRenderPass2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdNextSubpass2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdNextSubpass2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39438,13 +38694,9 @@ struct pSubpassEndInfo : Field<"pSubpassEndInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSubpassEndInfo)) { return (storage.pSubpassEndInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdNextSubpass2)
+GFXRECON_END_NAMESPACE(vkCmdNextSubpass2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndRenderPass2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndRenderPass2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39453,13 +38705,9 @@ struct pSubpassEndInfo : Field<"pSubpassEndInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSubpassEndInfo)) { return (storage.pSubpassEndInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndRenderPass2)
+GFXRECON_END_NAMESPACE(vkCmdEndRenderPass2)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceToolProperties)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceToolProperties)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -39472,14 +38720,9 @@ struct pToolProperties : Field<"pToolProperties", Array<api_elements::VkPhysical
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pToolProperties)) { return (storage.pToolProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceToolProperties)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceToolProperties)
 
-GFXRECON_BEGIN_NAMESPACE(CreatePrivateDataSlot)
+GFXRECON_BEGIN_NAMESPACE(vkCreatePrivateDataSlot)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39496,14 +38739,9 @@ struct pPrivateDataSlot : Field<"pPrivateDataSlot", Pointer<api_elements::VkPriv
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPrivateDataSlot)) { return (storage.pPrivateDataSlot); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreatePrivateDataSlot)
+GFXRECON_END_NAMESPACE(vkCreatePrivateDataSlot)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyPrivateDataSlot)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyPrivateDataSlot)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39516,13 +38754,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyPrivateDataSlot)
+GFXRECON_END_NAMESPACE(vkDestroyPrivateDataSlot)
 
-GFXRECON_BEGIN_NAMESPACE(SetPrivateData)
+GFXRECON_BEGIN_NAMESPACE(vkSetPrivateData)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39544,14 +38778,9 @@ struct data : Field<"data", api_elements::UInt64>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.data)) { return (storage.data); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(SetPrivateData)
+GFXRECON_END_NAMESPACE(vkSetPrivateData)
 
-GFXRECON_BEGIN_NAMESPACE(GetPrivateData)
+GFXRECON_BEGIN_NAMESPACE(vkGetPrivateData)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39573,13 +38802,9 @@ struct pData : Field<"pData", Pointer<api_elements::UInt64>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pData)) { return (storage.pData); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPrivateData)
+GFXRECON_END_NAMESPACE(vkGetPrivateData)
 
-GFXRECON_BEGIN_NAMESPACE(CmdPipelineBarrier2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdPipelineBarrier2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39588,13 +38813,9 @@ struct pDependencyInfo : Field<"pDependencyInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDependencyInfo)) { return (storage.pDependencyInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdPipelineBarrier2)
+GFXRECON_END_NAMESPACE(vkCmdPipelineBarrier2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdWriteTimestamp2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdWriteTimestamp2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39611,13 +38832,9 @@ struct query : Field<"query", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.query)) { return (storage.query); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdWriteTimestamp2)
+GFXRECON_END_NAMESPACE(vkCmdWriteTimestamp2)
 
-GFXRECON_BEGIN_NAMESPACE(QueueSubmit2)
+GFXRECON_BEGIN_NAMESPACE(vkQueueSubmit2)
 struct queue : Field<"queue", api_elements::VkQueue>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queue)) { return (storage.queue); }
@@ -39634,14 +38851,9 @@ struct fence : Field<"fence", api_elements::VkFence>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.fence)) { return (storage.fence); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(QueueSubmit2)
+GFXRECON_END_NAMESPACE(vkQueueSubmit2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyBuffer2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyBuffer2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39650,13 +38862,9 @@ struct pCopyBufferInfo : Field<"pCopyBufferInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyBufferInfo)) { return (storage.pCopyBufferInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyBuffer2)
+GFXRECON_END_NAMESPACE(vkCmdCopyBuffer2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyImage2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyImage2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39665,13 +38873,9 @@ struct pCopyImageInfo : Field<"pCopyImageInfo", Pointer<Const<api_elements::VkCo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyImageInfo)) { return (storage.pCopyImageInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyImage2)
+GFXRECON_END_NAMESPACE(vkCmdCopyImage2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyBufferToImage2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyBufferToImage2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39680,13 +38884,9 @@ struct pCopyBufferToImageInfo : Field<"pCopyBufferToImageInfo", Pointer<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyBufferToImageInfo)) { return (storage.pCopyBufferToImageInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyBufferToImage2)
+GFXRECON_END_NAMESPACE(vkCmdCopyBufferToImage2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyImageToBuffer2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyImageToBuffer2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39695,13 +38895,9 @@ struct pCopyImageToBufferInfo : Field<"pCopyImageToBufferInfo", Pointer<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyImageToBufferInfo)) { return (storage.pCopyImageToBufferInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyImageToBuffer2)
+GFXRECON_END_NAMESPACE(vkCmdCopyImageToBuffer2)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceBufferMemoryRequirements)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceBufferMemoryRequirements)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39714,13 +38910,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceBufferMemoryRequirements)
+GFXRECON_END_NAMESPACE(vkGetDeviceBufferMemoryRequirements)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceImageMemoryRequirements)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceImageMemoryRequirements)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39733,13 +38925,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceImageMemoryRequirements)
+GFXRECON_END_NAMESPACE(vkGetDeviceImageMemoryRequirements)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceImageSparseMemoryRequirements)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceImageSparseMemoryRequirements)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -39756,13 +38944,9 @@ struct pSparseMemoryRequirements : Field<"pSparseMemoryRequirements", Array<api_
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSparseMemoryRequirements)) { return (storage.pSparseMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceImageSparseMemoryRequirements)
+GFXRECON_END_NAMESPACE(vkGetDeviceImageSparseMemoryRequirements)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetEvent2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetEvent2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39775,13 +38959,9 @@ struct pDependencyInfo : Field<"pDependencyInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDependencyInfo)) { return (storage.pDependencyInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetEvent2)
+GFXRECON_END_NAMESPACE(vkCmdSetEvent2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdResetEvent2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdResetEvent2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39794,13 +38974,9 @@ struct stageMask : Field<"stageMask", api_elements::VkPipelineStageFlags2>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stageMask)) { return (storage.stageMask); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdResetEvent2)
+GFXRECON_END_NAMESPACE(vkCmdResetEvent2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdWaitEvents2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdWaitEvents2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39817,13 +38993,9 @@ struct pDependencyInfos : Field<"pDependencyInfos", Array<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDependencyInfos)) { return (storage.pDependencyInfos); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdWaitEvents2)
+GFXRECON_END_NAMESPACE(vkCmdWaitEvents2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBlitImage2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBlitImage2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39832,13 +39004,9 @@ struct pBlitImageInfo : Field<"pBlitImageInfo", Pointer<Const<api_elements::VkBl
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBlitImageInfo)) { return (storage.pBlitImageInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBlitImage2)
+GFXRECON_END_NAMESPACE(vkCmdBlitImage2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdResolveImage2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdResolveImage2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39847,13 +39015,9 @@ struct pResolveImageInfo : Field<"pResolveImageInfo", Pointer<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pResolveImageInfo)) { return (storage.pResolveImageInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdResolveImage2)
+GFXRECON_END_NAMESPACE(vkCmdResolveImage2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginRendering)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginRendering)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39862,24 +39026,16 @@ struct pRenderingInfo : Field<"pRenderingInfo", Pointer<Const<api_elements::VkRe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRenderingInfo)) { return (storage.pRenderingInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginRendering)
+GFXRECON_END_NAMESPACE(vkCmdBeginRendering)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndRendering)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndRendering)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndRendering)
+GFXRECON_END_NAMESPACE(vkCmdEndRendering)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetCullMode)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetCullMode)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39888,13 +39044,9 @@ struct cullMode : Field<"cullMode", api_elements::VkCullModeFlags>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.cullMode)) { return (storage.cullMode); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetCullMode)
+GFXRECON_END_NAMESPACE(vkCmdSetCullMode)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetFrontFace)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetFrontFace)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39903,13 +39055,9 @@ struct frontFace : Field<"frontFace", api_elements::VkFrontFace>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.frontFace)) { return (storage.frontFace); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetFrontFace)
+GFXRECON_END_NAMESPACE(vkCmdSetFrontFace)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetPrimitiveTopology)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetPrimitiveTopology)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39918,13 +39066,9 @@ struct primitiveTopology : Field<"primitiveTopology", api_elements::VkPrimitiveT
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.primitiveTopology)) { return (storage.primitiveTopology); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetPrimitiveTopology)
+GFXRECON_END_NAMESPACE(vkCmdSetPrimitiveTopology)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetViewportWithCount)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetViewportWithCount)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39937,13 +39081,9 @@ struct pViewports : Field<"pViewports", Array<Const<api_elements::VkViewport>, F
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pViewports)) { return (storage.pViewports); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetViewportWithCount)
+GFXRECON_END_NAMESPACE(vkCmdSetViewportWithCount)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetScissorWithCount)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetScissorWithCount)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39956,13 +39096,9 @@ struct pScissors : Field<"pScissors", Array<Const<api_elements::VkRect2D>, Field
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pScissors)) { return (storage.pScissors); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetScissorWithCount)
+GFXRECON_END_NAMESPACE(vkCmdSetScissorWithCount)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindVertexBuffers2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindVertexBuffers2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -39991,13 +39127,9 @@ struct pStrides : Field<"pStrides", Array<Const<api_elements::VkDeviceSize>, Fie
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pStrides)) { return (storage.pStrides); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindVertexBuffers2)
+GFXRECON_END_NAMESPACE(vkCmdBindVertexBuffers2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthTestEnable)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthTestEnable)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40006,13 +39138,9 @@ struct depthTestEnable : Field<"depthTestEnable", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depthTestEnable)) { return (storage.depthTestEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthTestEnable)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthTestEnable)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthWriteEnable)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthWriteEnable)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40021,13 +39149,9 @@ struct depthWriteEnable : Field<"depthWriteEnable", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depthWriteEnable)) { return (storage.depthWriteEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthWriteEnable)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthWriteEnable)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthCompareOp)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthCompareOp)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40036,13 +39160,9 @@ struct depthCompareOp : Field<"depthCompareOp", api_elements::VkCompareOp>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depthCompareOp)) { return (storage.depthCompareOp); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthCompareOp)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthCompareOp)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthBoundsTestEnable)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthBoundsTestEnable)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40051,13 +39171,9 @@ struct depthBoundsTestEnable : Field<"depthBoundsTestEnable", api_elements::VkBo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depthBoundsTestEnable)) { return (storage.depthBoundsTestEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthBoundsTestEnable)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthBoundsTestEnable)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetStencilTestEnable)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetStencilTestEnable)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40066,13 +39182,9 @@ struct stencilTestEnable : Field<"stencilTestEnable", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stencilTestEnable)) { return (storage.stencilTestEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetStencilTestEnable)
+GFXRECON_END_NAMESPACE(vkCmdSetStencilTestEnable)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetStencilOp)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetStencilOp)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40097,13 +39209,9 @@ struct compareOp : Field<"compareOp", api_elements::VkCompareOp>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.compareOp)) { return (storage.compareOp); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetStencilOp)
+GFXRECON_END_NAMESPACE(vkCmdSetStencilOp)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetRasterizerDiscardEnable)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetRasterizerDiscardEnable)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40112,13 +39220,9 @@ struct rasterizerDiscardEnable : Field<"rasterizerDiscardEnable", api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.rasterizerDiscardEnable)) { return (storage.rasterizerDiscardEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetRasterizerDiscardEnable)
+GFXRECON_END_NAMESPACE(vkCmdSetRasterizerDiscardEnable)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthBiasEnable)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthBiasEnable)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40127,13 +39231,9 @@ struct depthBiasEnable : Field<"depthBiasEnable", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depthBiasEnable)) { return (storage.depthBiasEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthBiasEnable)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthBiasEnable)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetPrimitiveRestartEnable)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetPrimitiveRestartEnable)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40142,13 +39242,9 @@ struct primitiveRestartEnable : Field<"primitiveRestartEnable", api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.primitiveRestartEnable)) { return (storage.primitiveRestartEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetPrimitiveRestartEnable)
+GFXRECON_END_NAMESPACE(vkCmdSetPrimitiveRestartEnable)
 
-GFXRECON_BEGIN_NAMESPACE(MapMemory2)
+GFXRECON_BEGIN_NAMESPACE(vkMapMemory2)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40161,14 +39257,9 @@ struct ppData : Field<"ppData", Pointer<Pointer<api_elements::Void>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.ppData)) { return (storage.ppData); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(MapMemory2)
+GFXRECON_END_NAMESPACE(vkMapMemory2)
 
-GFXRECON_BEGIN_NAMESPACE(UnmapMemory2)
+GFXRECON_BEGIN_NAMESPACE(vkUnmapMemory2)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40177,14 +39268,9 @@ struct pMemoryUnmapInfo : Field<"pMemoryUnmapInfo", Pointer<Const<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryUnmapInfo)) { return (storage.pMemoryUnmapInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(UnmapMemory2)
+GFXRECON_END_NAMESPACE(vkUnmapMemory2)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceImageSubresourceLayout)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceImageSubresourceLayout)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40197,13 +39283,9 @@ struct pLayout : Field<"pLayout", Pointer<api_elements::VkSubresourceLayout2>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLayout)) { return (storage.pLayout); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceImageSubresourceLayout)
+GFXRECON_END_NAMESPACE(vkGetDeviceImageSubresourceLayout)
 
-GFXRECON_BEGIN_NAMESPACE(GetImageSubresourceLayout2)
+GFXRECON_BEGIN_NAMESPACE(vkGetImageSubresourceLayout2)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40220,13 +39302,9 @@ struct pLayout : Field<"pLayout", Pointer<api_elements::VkSubresourceLayout2>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLayout)) { return (storage.pLayout); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetImageSubresourceLayout2)
+GFXRECON_END_NAMESPACE(vkGetImageSubresourceLayout2)
 
-GFXRECON_BEGIN_NAMESPACE(CopyMemoryToImage)
+GFXRECON_BEGIN_NAMESPACE(vkCopyMemoryToImage)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40235,14 +39313,9 @@ struct pCopyMemoryToImageInfo : Field<"pCopyMemoryToImageInfo", Pointer<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyMemoryToImageInfo)) { return (storage.pCopyMemoryToImageInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CopyMemoryToImage)
+GFXRECON_END_NAMESPACE(vkCopyMemoryToImage)
 
-GFXRECON_BEGIN_NAMESPACE(CopyImageToMemory)
+GFXRECON_BEGIN_NAMESPACE(vkCopyImageToMemory)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40251,14 +39324,9 @@ struct pCopyImageToMemoryInfo : Field<"pCopyImageToMemoryInfo", Pointer<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyImageToMemoryInfo)) { return (storage.pCopyImageToMemoryInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CopyImageToMemory)
+GFXRECON_END_NAMESPACE(vkCopyImageToMemory)
 
-GFXRECON_BEGIN_NAMESPACE(CopyImageToImage)
+GFXRECON_BEGIN_NAMESPACE(vkCopyImageToImage)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40267,14 +39335,9 @@ struct pCopyImageToImageInfo : Field<"pCopyImageToImageInfo", Pointer<Const<api_
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyImageToImageInfo)) { return (storage.pCopyImageToImageInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CopyImageToImage)
+GFXRECON_END_NAMESPACE(vkCopyImageToImage)
 
-GFXRECON_BEGIN_NAMESPACE(TransitionImageLayout)
+GFXRECON_BEGIN_NAMESPACE(vkTransitionImageLayout)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40287,14 +39350,9 @@ struct pTransitions : Field<"pTransitions", Array<Const<api_elements::VkHostImag
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pTransitions)) { return (storage.pTransitions); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(TransitionImageLayout)
+GFXRECON_END_NAMESPACE(vkTransitionImageLayout)
 
-GFXRECON_BEGIN_NAMESPACE(CmdPushDescriptorSet)
+GFXRECON_BEGIN_NAMESPACE(vkCmdPushDescriptorSet)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40319,13 +39377,9 @@ struct pDescriptorWrites : Field<"pDescriptorWrites", Array<Const<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDescriptorWrites)) { return (storage.pDescriptorWrites); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdPushDescriptorSet)
+GFXRECON_END_NAMESPACE(vkCmdPushDescriptorSet)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindDescriptorSets2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindDescriptorSets2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40334,13 +39388,9 @@ struct pBindDescriptorSetsInfo : Field<"pBindDescriptorSetsInfo", Pointer<Const<
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindDescriptorSetsInfo)) { return (storage.pBindDescriptorSetsInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindDescriptorSets2)
+GFXRECON_END_NAMESPACE(vkCmdBindDescriptorSets2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdPushConstants2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdPushConstants2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40349,13 +39399,9 @@ struct pPushConstantsInfo : Field<"pPushConstantsInfo", Pointer<Const<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPushConstantsInfo)) { return (storage.pPushConstantsInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdPushConstants2)
+GFXRECON_END_NAMESPACE(vkCmdPushConstants2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdPushDescriptorSet2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdPushDescriptorSet2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40364,13 +39410,9 @@ struct pPushDescriptorSetInfo : Field<"pPushDescriptorSetInfo", Pointer<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPushDescriptorSetInfo)) { return (storage.pPushDescriptorSetInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdPushDescriptorSet2)
+GFXRECON_END_NAMESPACE(vkCmdPushDescriptorSet2)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetLineStipple)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetLineStipple)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40383,13 +39425,9 @@ struct lineStipplePattern : Field<"lineStipplePattern", api_elements::UInt16>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.lineStipplePattern)) { return (storage.lineStipplePattern); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetLineStipple)
+GFXRECON_END_NAMESPACE(vkCmdSetLineStipple)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindIndexBuffer2)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindIndexBuffer2)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40410,13 +39448,9 @@ struct indexType : Field<"indexType", api_elements::VkIndexType>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.indexType)) { return (storage.indexType); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindIndexBuffer2)
+GFXRECON_END_NAMESPACE(vkCmdBindIndexBuffer2)
 
-GFXRECON_BEGIN_NAMESPACE(GetRenderingAreaGranularity)
+GFXRECON_BEGIN_NAMESPACE(vkGetRenderingAreaGranularity)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40429,13 +39463,9 @@ struct pGranularity : Field<"pGranularity", Pointer<api_elements::VkExtent2D>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pGranularity)) { return (storage.pGranularity); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetRenderingAreaGranularity)
+GFXRECON_END_NAMESPACE(vkGetRenderingAreaGranularity)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetRenderingAttachmentLocations)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetRenderingAttachmentLocations)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40444,13 +39474,9 @@ struct pLocationInfo : Field<"pLocationInfo", Pointer<Const<api_elements::VkRend
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLocationInfo)) { return (storage.pLocationInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetRenderingAttachmentLocations)
+GFXRECON_END_NAMESPACE(vkCmdSetRenderingAttachmentLocations)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetRenderingInputAttachmentIndices)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetRenderingInputAttachmentIndices)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -40459,13 +39485,9 @@ struct pInputAttachmentIndexInfo : Field<"pInputAttachmentIndexInfo", Pointer<Co
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInputAttachmentIndexInfo)) { return (storage.pInputAttachmentIndexInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetRenderingInputAttachmentIndices)
+GFXRECON_END_NAMESPACE(vkCmdSetRenderingInputAttachmentIndices)
 
-GFXRECON_BEGIN_NAMESPACE(DestroySurfaceKHR)
+GFXRECON_BEGIN_NAMESPACE(vkDestroySurfaceKHR)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -40478,13 +39500,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroySurfaceKHR)
+GFXRECON_END_NAMESPACE(vkDestroySurfaceKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceSurfaceSupportKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceSurfaceSupportKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -40501,14 +39519,9 @@ struct pSupported : Field<"pSupported", Pointer<api_elements::VkBool32>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSupported)) { return (storage.pSupported); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceSurfaceSupportKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceSurfaceSupportKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceSurfaceCapabilitiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceSurfaceCapabilitiesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -40521,14 +39534,9 @@ struct pSurfaceCapabilities : Field<"pSurfaceCapabilities", Pointer<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurfaceCapabilities)) { return (storage.pSurfaceCapabilities); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceSurfaceCapabilitiesKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceSurfaceCapabilitiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceSurfaceFormatsKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceSurfaceFormatsKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -40545,14 +39553,9 @@ struct pSurfaceFormats : Field<"pSurfaceFormats", Array<api_elements::VkSurfaceF
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurfaceFormats)) { return (storage.pSurfaceFormats); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceSurfaceFormatsKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceSurfaceFormatsKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceSurfacePresentModesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceSurfacePresentModesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -40569,14 +39572,9 @@ struct pPresentModes : Field<"pPresentModes", Array<api_elements::VkPresentModeK
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPresentModes)) { return (storage.pPresentModes); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceSurfacePresentModesKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceSurfacePresentModesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateSwapchainKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateSwapchainKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40593,14 +39591,9 @@ struct pSwapchain : Field<"pSwapchain", Pointer<api_elements::VkSwapchainKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSwapchain)) { return (storage.pSwapchain); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateSwapchainKHR)
+GFXRECON_END_NAMESPACE(vkCreateSwapchainKHR)
 
-GFXRECON_BEGIN_NAMESPACE(DestroySwapchainKHR)
+GFXRECON_BEGIN_NAMESPACE(vkDestroySwapchainKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40613,13 +39606,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroySwapchainKHR)
+GFXRECON_END_NAMESPACE(vkDestroySwapchainKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetSwapchainImagesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetSwapchainImagesKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40636,14 +39625,9 @@ struct pSwapchainImages : Field<"pSwapchainImages", Array<api_elements::VkImage,
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSwapchainImages)) { return (storage.pSwapchainImages); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetSwapchainImagesKHR)
+GFXRECON_END_NAMESPACE(vkGetSwapchainImagesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(AcquireNextImageKHR)
+GFXRECON_BEGIN_NAMESPACE(vkAcquireNextImageKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40668,14 +39652,9 @@ struct pImageIndex : Field<"pImageIndex", Pointer<api_elements::UInt32>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImageIndex)) { return (storage.pImageIndex); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(AcquireNextImageKHR)
+GFXRECON_END_NAMESPACE(vkAcquireNextImageKHR)
 
-GFXRECON_BEGIN_NAMESPACE(QueuePresentKHR)
+GFXRECON_BEGIN_NAMESPACE(vkQueuePresentKHR)
 struct queue : Field<"queue", api_elements::VkQueue>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queue)) { return (storage.queue); }
@@ -40684,14 +39663,9 @@ struct pPresentInfo : Field<"pPresentInfo", Pointer<Const<api_elements::VkPresen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPresentInfo)) { return (storage.pPresentInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(QueuePresentKHR)
+GFXRECON_END_NAMESPACE(vkQueuePresentKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceGroupPresentCapabilitiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceGroupPresentCapabilitiesKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40700,14 +39674,9 @@ struct pDeviceGroupPresentCapabilities : Field<"pDeviceGroupPresentCapabilities"
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDeviceGroupPresentCapabilities)) { return (storage.pDeviceGroupPresentCapabilities); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDeviceGroupPresentCapabilitiesKHR)
+GFXRECON_END_NAMESPACE(vkGetDeviceGroupPresentCapabilitiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceGroupSurfacePresentModesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceGroupSurfacePresentModesKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40720,14 +39689,9 @@ struct pModes : Field<"pModes", Pointer<api_elements::VkDeviceGroupPresentModeFl
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pModes)) { return (storage.pModes); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDeviceGroupSurfacePresentModesKHR)
+GFXRECON_END_NAMESPACE(vkGetDeviceGroupSurfacePresentModesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDevicePresentRectanglesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDevicePresentRectanglesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -40744,14 +39708,9 @@ struct pRects : Field<"pRects", Array<api_elements::VkRect2D, FieldValue<pRectCo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRects)) { return (storage.pRects); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDevicePresentRectanglesKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDevicePresentRectanglesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(AcquireNextImage2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkAcquireNextImage2KHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40764,14 +39723,9 @@ struct pImageIndex : Field<"pImageIndex", Pointer<api_elements::UInt32>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImageIndex)) { return (storage.pImageIndex); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(AcquireNextImage2KHR)
+GFXRECON_END_NAMESPACE(vkAcquireNextImage2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceDisplayPropertiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceDisplayPropertiesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -40784,14 +39738,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkDisplayPropertie
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceDisplayPropertiesKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceDisplayPropertiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceDisplayPlanePropertiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceDisplayPlanePropertiesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -40804,14 +39753,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkDisplayPlaneProp
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceDisplayPlanePropertiesKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceDisplayPlanePropertiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDisplayPlaneSupportedDisplaysKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDisplayPlaneSupportedDisplaysKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -40828,14 +39772,9 @@ struct pDisplays : Field<"pDisplays", Array<api_elements::VkDisplayKHR, FieldVal
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDisplays)) { return (storage.pDisplays); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDisplayPlaneSupportedDisplaysKHR)
+GFXRECON_END_NAMESPACE(vkGetDisplayPlaneSupportedDisplaysKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDisplayModePropertiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDisplayModePropertiesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -40852,14 +39791,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkDisplayModePrope
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDisplayModePropertiesKHR)
+GFXRECON_END_NAMESPACE(vkGetDisplayModePropertiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateDisplayModeKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateDisplayModeKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -40880,14 +39814,9 @@ struct pMode : Field<"pMode", Pointer<api_elements::VkDisplayModeKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMode)) { return (storage.pMode); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateDisplayModeKHR)
+GFXRECON_END_NAMESPACE(vkCreateDisplayModeKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDisplayPlaneCapabilitiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDisplayPlaneCapabilitiesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -40904,14 +39833,9 @@ struct pCapabilities : Field<"pCapabilities", Pointer<api_elements::VkDisplayPla
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCapabilities)) { return (storage.pCapabilities); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDisplayPlaneCapabilitiesKHR)
+GFXRECON_END_NAMESPACE(vkGetDisplayPlaneCapabilitiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateDisplayPlaneSurfaceKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateDisplayPlaneSurfaceKHR)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -40928,14 +39852,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateDisplayPlaneSurfaceKHR)
+GFXRECON_END_NAMESPACE(vkCreateDisplayPlaneSurfaceKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateSharedSwapchainsKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateSharedSwapchainsKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -40956,14 +39875,9 @@ struct pSwapchains : Field<"pSwapchains", Array<api_elements::VkSwapchainKHR, Fi
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSwapchains)) { return (storage.pSwapchains); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateSharedSwapchainsKHR)
+GFXRECON_END_NAMESPACE(vkCreateSharedSwapchainsKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateXlibSurfaceKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateXlibSurfaceKHR)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -40980,14 +39894,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateXlibSurfaceKHR)
+GFXRECON_END_NAMESPACE(vkCreateXlibSurfaceKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceXlibPresentationSupportKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceXlibPresentationSupportKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41004,14 +39913,9 @@ struct visualID : Field<"visualID", api_elements::VisualID>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.visualID)) { return (storage.visualID); }
 };
-struct result : Field<"result", api_elements::VkBool32>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceXlibPresentationSupportKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceXlibPresentationSupportKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateXcbSurfaceKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateXcbSurfaceKHR)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -41028,14 +39932,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateXcbSurfaceKHR)
+GFXRECON_END_NAMESPACE(vkCreateXcbSurfaceKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceXcbPresentationSupportKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceXcbPresentationSupportKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41052,14 +39951,9 @@ struct visual_id : Field<"visual_id", api_elements::xcb_visualid_t>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.visual_id)) { return (storage.visual_id); }
 };
-struct result : Field<"result", api_elements::VkBool32>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceXcbPresentationSupportKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceXcbPresentationSupportKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateWaylandSurfaceKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateWaylandSurfaceKHR)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -41076,14 +39970,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateWaylandSurfaceKHR)
+GFXRECON_END_NAMESPACE(vkCreateWaylandSurfaceKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceWaylandPresentationSupportKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceWaylandPresentationSupportKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41096,14 +39985,9 @@ struct display : Field<"display", Pointer<api_elements::wl_display>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.display)) { return (storage.display); }
 };
-struct result : Field<"result", api_elements::VkBool32>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceWaylandPresentationSupportKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceWaylandPresentationSupportKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateAndroidSurfaceKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateAndroidSurfaceKHR)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -41120,14 +40004,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateAndroidSurfaceKHR)
+GFXRECON_END_NAMESPACE(vkCreateAndroidSurfaceKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateWin32SurfaceKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateWin32SurfaceKHR)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -41144,14 +40023,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateWin32SurfaceKHR)
+GFXRECON_END_NAMESPACE(vkCreateWin32SurfaceKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceWin32PresentationSupportKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceWin32PresentationSupportKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41160,14 +40034,9 @@ struct queueFamilyIndex : Field<"queueFamilyIndex", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queueFamilyIndex)) { return (storage.queueFamilyIndex); }
 };
-struct result : Field<"result", api_elements::VkBool32>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceWin32PresentationSupportKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceWin32PresentationSupportKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceVideoCapabilitiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceVideoCapabilitiesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41180,14 +40049,9 @@ struct pCapabilities : Field<"pCapabilities", Pointer<api_elements::VkVideoCapab
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCapabilities)) { return (storage.pCapabilities); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceVideoCapabilitiesKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceVideoCapabilitiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceVideoFormatPropertiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceVideoFormatPropertiesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41204,14 +40068,9 @@ struct pVideoFormatProperties : Field<"pVideoFormatProperties", Array<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pVideoFormatProperties)) { return (storage.pVideoFormatProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceVideoFormatPropertiesKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceVideoFormatPropertiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateVideoSessionKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateVideoSessionKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41228,14 +40087,9 @@ struct pVideoSession : Field<"pVideoSession", Pointer<api_elements::VkVideoSessi
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pVideoSession)) { return (storage.pVideoSession); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateVideoSessionKHR)
+GFXRECON_END_NAMESPACE(vkCreateVideoSessionKHR)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyVideoSessionKHR)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyVideoSessionKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41248,13 +40102,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyVideoSessionKHR)
+GFXRECON_END_NAMESPACE(vkDestroyVideoSessionKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetVideoSessionMemoryRequirementsKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetVideoSessionMemoryRequirementsKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41271,14 +40121,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Array<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetVideoSessionMemoryRequirementsKHR)
+GFXRECON_END_NAMESPACE(vkGetVideoSessionMemoryRequirementsKHR)
 
-GFXRECON_BEGIN_NAMESPACE(BindVideoSessionMemoryKHR)
+GFXRECON_BEGIN_NAMESPACE(vkBindVideoSessionMemoryKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41295,14 +40140,9 @@ struct pBindSessionMemoryInfos : Field<"pBindSessionMemoryInfos", Array<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindSessionMemoryInfos)) { return (storage.pBindSessionMemoryInfos); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(BindVideoSessionMemoryKHR)
+GFXRECON_END_NAMESPACE(vkBindVideoSessionMemoryKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateVideoSessionParametersKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateVideoSessionParametersKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41319,14 +40159,9 @@ struct pVideoSessionParameters : Field<"pVideoSessionParameters", Pointer<api_el
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pVideoSessionParameters)) { return (storage.pVideoSessionParameters); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateVideoSessionParametersKHR)
+GFXRECON_END_NAMESPACE(vkCreateVideoSessionParametersKHR)
 
-GFXRECON_BEGIN_NAMESPACE(UpdateVideoSessionParametersKHR)
+GFXRECON_BEGIN_NAMESPACE(vkUpdateVideoSessionParametersKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41339,14 +40174,9 @@ struct pUpdateInfo : Field<"pUpdateInfo", Pointer<Const<api_elements::VkVideoSes
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pUpdateInfo)) { return (storage.pUpdateInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(UpdateVideoSessionParametersKHR)
+GFXRECON_END_NAMESPACE(vkUpdateVideoSessionParametersKHR)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyVideoSessionParametersKHR)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyVideoSessionParametersKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41359,13 +40189,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyVideoSessionParametersKHR)
+GFXRECON_END_NAMESPACE(vkDestroyVideoSessionParametersKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginVideoCodingKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginVideoCodingKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -41374,13 +40200,9 @@ struct pBeginInfo : Field<"pBeginInfo", Pointer<Const<api_elements::VkVideoBegin
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBeginInfo)) { return (storage.pBeginInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginVideoCodingKHR)
+GFXRECON_END_NAMESPACE(vkCmdBeginVideoCodingKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndVideoCodingKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndVideoCodingKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -41389,13 +40211,9 @@ struct pEndCodingInfo : Field<"pEndCodingInfo", Pointer<Const<api_elements::VkVi
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pEndCodingInfo)) { return (storage.pEndCodingInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndVideoCodingKHR)
+GFXRECON_END_NAMESPACE(vkCmdEndVideoCodingKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdControlVideoCodingKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdControlVideoCodingKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -41404,13 +40222,9 @@ struct pCodingControlInfo : Field<"pCodingControlInfo", Pointer<Const<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCodingControlInfo)) { return (storage.pCodingControlInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdControlVideoCodingKHR)
+GFXRECON_END_NAMESPACE(vkCmdControlVideoCodingKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDecodeVideoKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDecodeVideoKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -41419,13 +40233,9 @@ struct pDecodeInfo : Field<"pDecodeInfo", Pointer<Const<api_elements::VkVideoDec
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDecodeInfo)) { return (storage.pDecodeInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDecodeVideoKHR)
+GFXRECON_END_NAMESPACE(vkCmdDecodeVideoKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginRenderingKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginRenderingKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -41434,24 +40244,16 @@ struct pRenderingInfo : Field<"pRenderingInfo", Pointer<Const<api_elements::VkRe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRenderingInfo)) { return (storage.pRenderingInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginRenderingKHR)
+GFXRECON_END_NAMESPACE(vkCmdBeginRenderingKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndRenderingKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndRenderingKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndRenderingKHR)
+GFXRECON_END_NAMESPACE(vkCmdEndRenderingKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceFeatures2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceFeatures2KHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41460,13 +40262,9 @@ struct pFeatures : Field<"pFeatures", Pointer<api_elements::VkPhysicalDeviceFeat
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFeatures)) { return (storage.pFeatures); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceFeatures2KHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceFeatures2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceProperties2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceProperties2KHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41475,13 +40273,9 @@ struct pProperties : Field<"pProperties", Pointer<api_elements::VkPhysicalDevice
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceProperties2KHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceProperties2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceFormatProperties2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceFormatProperties2KHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41494,13 +40288,9 @@ struct pFormatProperties : Field<"pFormatProperties", Pointer<api_elements::VkFo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFormatProperties)) { return (storage.pFormatProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceFormatProperties2KHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceFormatProperties2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceImageFormatProperties2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceImageFormatProperties2KHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41513,14 +40303,9 @@ struct pImageFormatProperties : Field<"pImageFormatProperties", Pointer<api_elem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImageFormatProperties)) { return (storage.pImageFormatProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceImageFormatProperties2KHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceImageFormatProperties2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceQueueFamilyProperties2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceQueueFamilyProperties2KHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41533,13 +40318,9 @@ struct pQueueFamilyProperties : Field<"pQueueFamilyProperties", Array<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pQueueFamilyProperties)) { return (storage.pQueueFamilyProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceQueueFamilyProperties2KHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceQueueFamilyProperties2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceMemoryProperties2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceMemoryProperties2KHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41548,13 +40329,9 @@ struct pMemoryProperties : Field<"pMemoryProperties", Pointer<api_elements::VkPh
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryProperties)) { return (storage.pMemoryProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceMemoryProperties2KHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceMemoryProperties2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceSparseImageFormatProperties2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceSparseImageFormatProperties2KHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41571,13 +40348,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkSparseImageForma
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceSparseImageFormatProperties2KHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceSparseImageFormatProperties2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceGroupPeerMemoryFeaturesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceGroupPeerMemoryFeaturesKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41598,13 +40371,9 @@ struct pPeerMemoryFeatures : Field<"pPeerMemoryFeatures", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPeerMemoryFeatures)) { return (storage.pPeerMemoryFeatures); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceGroupPeerMemoryFeaturesKHR)
+GFXRECON_END_NAMESPACE(vkGetDeviceGroupPeerMemoryFeaturesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDeviceMaskKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDeviceMaskKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -41613,13 +40382,9 @@ struct deviceMask : Field<"deviceMask", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.deviceMask)) { return (storage.deviceMask); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDeviceMaskKHR)
+GFXRECON_END_NAMESPACE(vkCmdSetDeviceMaskKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDispatchBaseKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDispatchBaseKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -41648,13 +40413,9 @@ struct groupCountZ : Field<"groupCountZ", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.groupCountZ)) { return (storage.groupCountZ); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDispatchBaseKHR)
+GFXRECON_END_NAMESPACE(vkCmdDispatchBaseKHR)
 
-GFXRECON_BEGIN_NAMESPACE(TrimCommandPoolKHR)
+GFXRECON_BEGIN_NAMESPACE(vkTrimCommandPoolKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41667,13 +40428,9 @@ struct flags : Field<"flags", api_elements::VkCommandPoolTrimFlags>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.flags)) { return (storage.flags); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(TrimCommandPoolKHR)
+GFXRECON_END_NAMESPACE(vkTrimCommandPoolKHR)
 
-GFXRECON_BEGIN_NAMESPACE(EnumeratePhysicalDeviceGroupsKHR)
+GFXRECON_BEGIN_NAMESPACE(vkEnumeratePhysicalDeviceGroupsKHR)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -41686,14 +40443,9 @@ struct pPhysicalDeviceGroupProperties : Field<"pPhysicalDeviceGroupProperties", 
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPhysicalDeviceGroupProperties)) { return (storage.pPhysicalDeviceGroupProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(EnumeratePhysicalDeviceGroupsKHR)
+GFXRECON_END_NAMESPACE(vkEnumeratePhysicalDeviceGroupsKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceExternalBufferPropertiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceExternalBufferPropertiesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41706,13 +40458,9 @@ struct pExternalBufferProperties : Field<"pExternalBufferProperties", Pointer<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pExternalBufferProperties)) { return (storage.pExternalBufferProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceExternalBufferPropertiesKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceExternalBufferPropertiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetMemoryWin32HandleKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetMemoryWin32HandleKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41725,14 +40473,9 @@ struct pHandle : Field<"pHandle", Pointer<Pointer<api_elements::deref_HANDLE>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pHandle)) { return (storage.pHandle); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetMemoryWin32HandleKHR)
+GFXRECON_END_NAMESPACE(vkGetMemoryWin32HandleKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetMemoryWin32HandlePropertiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetMemoryWin32HandlePropertiesKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41749,14 +40492,9 @@ struct pMemoryWin32HandleProperties : Field<"pMemoryWin32HandleProperties", Poin
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryWin32HandleProperties)) { return (storage.pMemoryWin32HandleProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetMemoryWin32HandlePropertiesKHR)
+GFXRECON_END_NAMESPACE(vkGetMemoryWin32HandlePropertiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetMemoryFdKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetMemoryFdKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41769,14 +40507,9 @@ struct pFd : Field<"pFd", Pointer<api_elements::Int>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFd)) { return (storage.pFd); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetMemoryFdKHR)
+GFXRECON_END_NAMESPACE(vkGetMemoryFdKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetMemoryFdPropertiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetMemoryFdPropertiesKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41793,14 +40526,9 @@ struct pMemoryFdProperties : Field<"pMemoryFdProperties", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryFdProperties)) { return (storage.pMemoryFdProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetMemoryFdPropertiesKHR)
+GFXRECON_END_NAMESPACE(vkGetMemoryFdPropertiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceExternalSemaphorePropertiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceExternalSemaphorePropertiesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -41813,13 +40541,9 @@ struct pExternalSemaphoreProperties : Field<"pExternalSemaphoreProperties", Poin
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pExternalSemaphoreProperties)) { return (storage.pExternalSemaphoreProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceExternalSemaphorePropertiesKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceExternalSemaphorePropertiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(ImportSemaphoreWin32HandleKHR)
+GFXRECON_BEGIN_NAMESPACE(vkImportSemaphoreWin32HandleKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41828,14 +40552,9 @@ struct pImportSemaphoreWin32HandleInfo : Field<"pImportSemaphoreWin32HandleInfo"
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImportSemaphoreWin32HandleInfo)) { return (storage.pImportSemaphoreWin32HandleInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ImportSemaphoreWin32HandleKHR)
+GFXRECON_END_NAMESPACE(vkImportSemaphoreWin32HandleKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetSemaphoreWin32HandleKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetSemaphoreWin32HandleKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41848,14 +40567,9 @@ struct pHandle : Field<"pHandle", Pointer<Pointer<api_elements::deref_HANDLE>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pHandle)) { return (storage.pHandle); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetSemaphoreWin32HandleKHR)
+GFXRECON_END_NAMESPACE(vkGetSemaphoreWin32HandleKHR)
 
-GFXRECON_BEGIN_NAMESPACE(ImportSemaphoreFdKHR)
+GFXRECON_BEGIN_NAMESPACE(vkImportSemaphoreFdKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41864,14 +40578,9 @@ struct pImportSemaphoreFdInfo : Field<"pImportSemaphoreFdInfo", Pointer<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImportSemaphoreFdInfo)) { return (storage.pImportSemaphoreFdInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ImportSemaphoreFdKHR)
+GFXRECON_END_NAMESPACE(vkImportSemaphoreFdKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetSemaphoreFdKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetSemaphoreFdKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41884,14 +40593,9 @@ struct pFd : Field<"pFd", Pointer<api_elements::Int>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFd)) { return (storage.pFd); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetSemaphoreFdKHR)
+GFXRECON_END_NAMESPACE(vkGetSemaphoreFdKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdPushDescriptorSetKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdPushDescriptorSetKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -41916,13 +40620,9 @@ struct pDescriptorWrites : Field<"pDescriptorWrites", Array<Const<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDescriptorWrites)) { return (storage.pDescriptorWrites); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdPushDescriptorSetKHR)
+GFXRECON_END_NAMESPACE(vkCmdPushDescriptorSetKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateDescriptorUpdateTemplateKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateDescriptorUpdateTemplateKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41939,14 +40639,9 @@ struct pDescriptorUpdateTemplate : Field<"pDescriptorUpdateTemplate", Pointer<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDescriptorUpdateTemplate)) { return (storage.pDescriptorUpdateTemplate); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateDescriptorUpdateTemplateKHR)
+GFXRECON_END_NAMESPACE(vkCreateDescriptorUpdateTemplateKHR)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyDescriptorUpdateTemplateKHR)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyDescriptorUpdateTemplateKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41959,13 +40654,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyDescriptorUpdateTemplateKHR)
+GFXRECON_END_NAMESPACE(vkDestroyDescriptorUpdateTemplateKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateRenderPass2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateRenderPass2KHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -41982,14 +40673,9 @@ struct pRenderPass : Field<"pRenderPass", Pointer<api_elements::VkRenderPass>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRenderPass)) { return (storage.pRenderPass); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateRenderPass2KHR)
+GFXRECON_END_NAMESPACE(vkCreateRenderPass2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginRenderPass2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginRenderPass2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -42002,13 +40688,9 @@ struct pSubpassBeginInfo : Field<"pSubpassBeginInfo", Pointer<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSubpassBeginInfo)) { return (storage.pSubpassBeginInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginRenderPass2KHR)
+GFXRECON_END_NAMESPACE(vkCmdBeginRenderPass2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdNextSubpass2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdNextSubpass2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -42021,13 +40703,9 @@ struct pSubpassEndInfo : Field<"pSubpassEndInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSubpassEndInfo)) { return (storage.pSubpassEndInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdNextSubpass2KHR)
+GFXRECON_END_NAMESPACE(vkCmdNextSubpass2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndRenderPass2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndRenderPass2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -42036,13 +40714,9 @@ struct pSubpassEndInfo : Field<"pSubpassEndInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSubpassEndInfo)) { return (storage.pSubpassEndInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndRenderPass2KHR)
+GFXRECON_END_NAMESPACE(vkCmdEndRenderPass2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetSwapchainStatusKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetSwapchainStatusKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42051,14 +40725,9 @@ struct swapchain : Field<"swapchain", api_elements::VkSwapchainKHR>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.swapchain)) { return (storage.swapchain); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetSwapchainStatusKHR)
+GFXRECON_END_NAMESPACE(vkGetSwapchainStatusKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceExternalFencePropertiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceExternalFencePropertiesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -42071,13 +40740,9 @@ struct pExternalFenceProperties : Field<"pExternalFenceProperties", Pointer<api_
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pExternalFenceProperties)) { return (storage.pExternalFenceProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceExternalFencePropertiesKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceExternalFencePropertiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(ImportFenceWin32HandleKHR)
+GFXRECON_BEGIN_NAMESPACE(vkImportFenceWin32HandleKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42086,14 +40751,9 @@ struct pImportFenceWin32HandleInfo : Field<"pImportFenceWin32HandleInfo", Pointe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImportFenceWin32HandleInfo)) { return (storage.pImportFenceWin32HandleInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ImportFenceWin32HandleKHR)
+GFXRECON_END_NAMESPACE(vkImportFenceWin32HandleKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetFenceWin32HandleKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetFenceWin32HandleKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42106,14 +40766,9 @@ struct pHandle : Field<"pHandle", Pointer<Pointer<api_elements::deref_HANDLE>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pHandle)) { return (storage.pHandle); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetFenceWin32HandleKHR)
+GFXRECON_END_NAMESPACE(vkGetFenceWin32HandleKHR)
 
-GFXRECON_BEGIN_NAMESPACE(ImportFenceFdKHR)
+GFXRECON_BEGIN_NAMESPACE(vkImportFenceFdKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42122,14 +40777,9 @@ struct pImportFenceFdInfo : Field<"pImportFenceFdInfo", Pointer<Const<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImportFenceFdInfo)) { return (storage.pImportFenceFdInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ImportFenceFdKHR)
+GFXRECON_END_NAMESPACE(vkImportFenceFdKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetFenceFdKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetFenceFdKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42142,14 +40792,9 @@ struct pFd : Field<"pFd", Pointer<api_elements::Int>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFd)) { return (storage.pFd); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetFenceFdKHR)
+GFXRECON_END_NAMESPACE(vkGetFenceFdKHR)
 
-GFXRECON_BEGIN_NAMESPACE(EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR)
+GFXRECON_BEGIN_NAMESPACE(vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -42170,14 +40815,9 @@ struct pCounterDescriptions : Field<"pCounterDescriptions", Array<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCounterDescriptions)) { return (storage.pCounterDescriptions); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR)
+GFXRECON_END_NAMESPACE(vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -42190,13 +40830,9 @@ struct pNumPasses : Field<"pNumPasses", Pointer<api_elements::UInt32>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pNumPasses)) { return (storage.pNumPasses); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(AcquireProfilingLockKHR)
+GFXRECON_BEGIN_NAMESPACE(vkAcquireProfilingLockKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42205,25 +40841,16 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkAcquireProfilingLock
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(AcquireProfilingLockKHR)
+GFXRECON_END_NAMESPACE(vkAcquireProfilingLockKHR)
 
-GFXRECON_BEGIN_NAMESPACE(ReleaseProfilingLockKHR)
+GFXRECON_BEGIN_NAMESPACE(vkReleaseProfilingLockKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(ReleaseProfilingLockKHR)
+GFXRECON_END_NAMESPACE(vkReleaseProfilingLockKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceSurfaceCapabilities2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceSurfaceCapabilities2KHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -42236,14 +40863,9 @@ struct pSurfaceCapabilities : Field<"pSurfaceCapabilities", Pointer<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurfaceCapabilities)) { return (storage.pSurfaceCapabilities); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceSurfaceCapabilities2KHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceSurfaceCapabilities2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceSurfaceFormats2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceSurfaceFormats2KHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -42260,14 +40882,9 @@ struct pSurfaceFormats : Field<"pSurfaceFormats", Array<api_elements::VkSurfaceF
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurfaceFormats)) { return (storage.pSurfaceFormats); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceSurfaceFormats2KHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceSurfaceFormats2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceDisplayProperties2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceDisplayProperties2KHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -42280,14 +40897,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkDisplayPropertie
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceDisplayProperties2KHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceDisplayProperties2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceDisplayPlaneProperties2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceDisplayPlaneProperties2KHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -42300,14 +40912,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkDisplayPlaneProp
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceDisplayPlaneProperties2KHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceDisplayPlaneProperties2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDisplayModeProperties2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDisplayModeProperties2KHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -42324,14 +40931,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkDisplayModePrope
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDisplayModeProperties2KHR)
+GFXRECON_END_NAMESPACE(vkGetDisplayModeProperties2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDisplayPlaneCapabilities2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDisplayPlaneCapabilities2KHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -42344,14 +40946,9 @@ struct pCapabilities : Field<"pCapabilities", Pointer<api_elements::VkDisplayPla
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCapabilities)) { return (storage.pCapabilities); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDisplayPlaneCapabilities2KHR)
+GFXRECON_END_NAMESPACE(vkGetDisplayPlaneCapabilities2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetImageMemoryRequirements2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetImageMemoryRequirements2KHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42364,13 +40961,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetImageMemoryRequirements2KHR)
+GFXRECON_END_NAMESPACE(vkGetImageMemoryRequirements2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetBufferMemoryRequirements2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetBufferMemoryRequirements2KHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42383,13 +40976,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetBufferMemoryRequirements2KHR)
+GFXRECON_END_NAMESPACE(vkGetBufferMemoryRequirements2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetImageSparseMemoryRequirements2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetImageSparseMemoryRequirements2KHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42406,13 +40995,9 @@ struct pSparseMemoryRequirements : Field<"pSparseMemoryRequirements", Array<api_
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSparseMemoryRequirements)) { return (storage.pSparseMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetImageSparseMemoryRequirements2KHR)
+GFXRECON_END_NAMESPACE(vkGetImageSparseMemoryRequirements2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateSamplerYcbcrConversionKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateSamplerYcbcrConversionKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42429,14 +41014,9 @@ struct pYcbcrConversion : Field<"pYcbcrConversion", Pointer<api_elements::VkSamp
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pYcbcrConversion)) { return (storage.pYcbcrConversion); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateSamplerYcbcrConversionKHR)
+GFXRECON_END_NAMESPACE(vkCreateSamplerYcbcrConversionKHR)
 
-GFXRECON_BEGIN_NAMESPACE(DestroySamplerYcbcrConversionKHR)
+GFXRECON_BEGIN_NAMESPACE(vkDestroySamplerYcbcrConversionKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42449,13 +41029,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroySamplerYcbcrConversionKHR)
+GFXRECON_END_NAMESPACE(vkDestroySamplerYcbcrConversionKHR)
 
-GFXRECON_BEGIN_NAMESPACE(BindBufferMemory2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkBindBufferMemory2KHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42468,14 +41044,9 @@ struct pBindInfos : Field<"pBindInfos", Array<Const<api_elements::VkBindBufferMe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindInfos)) { return (storage.pBindInfos); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(BindBufferMemory2KHR)
+GFXRECON_END_NAMESPACE(vkBindBufferMemory2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(BindImageMemory2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkBindImageMemory2KHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42488,14 +41059,9 @@ struct pBindInfos : Field<"pBindInfos", Array<Const<api_elements::VkBindImageMem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindInfos)) { return (storage.pBindInfos); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(BindImageMemory2KHR)
+GFXRECON_END_NAMESPACE(vkBindImageMemory2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDescriptorSetLayoutSupportKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDescriptorSetLayoutSupportKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42508,13 +41074,9 @@ struct pSupport : Field<"pSupport", Pointer<api_elements::VkDescriptorSetLayoutS
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSupport)) { return (storage.pSupport); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDescriptorSetLayoutSupportKHR)
+GFXRECON_END_NAMESPACE(vkGetDescriptorSetLayoutSupportKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndirectCountKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndirectCountKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -42543,13 +41105,9 @@ struct stride : Field<"stride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndirectCountKHR)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndirectCountKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndexedIndirectCountKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndexedIndirectCountKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -42578,13 +41136,9 @@ struct stride : Field<"stride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndexedIndirectCountKHR)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndexedIndirectCountKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetSemaphoreCounterValueKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetSemaphoreCounterValueKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42597,14 +41151,9 @@ struct pValue : Field<"pValue", Pointer<api_elements::UInt64>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pValue)) { return (storage.pValue); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetSemaphoreCounterValueKHR)
+GFXRECON_END_NAMESPACE(vkGetSemaphoreCounterValueKHR)
 
-GFXRECON_BEGIN_NAMESPACE(WaitSemaphoresKHR)
+GFXRECON_BEGIN_NAMESPACE(vkWaitSemaphoresKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42617,14 +41166,9 @@ struct timeout : Field<"timeout", api_elements::UInt64>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.timeout)) { return (storage.timeout); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(WaitSemaphoresKHR)
+GFXRECON_END_NAMESPACE(vkWaitSemaphoresKHR)
 
-GFXRECON_BEGIN_NAMESPACE(SignalSemaphoreKHR)
+GFXRECON_BEGIN_NAMESPACE(vkSignalSemaphoreKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42633,14 +41177,9 @@ struct pSignalInfo : Field<"pSignalInfo", Pointer<Const<api_elements::VkSemaphor
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSignalInfo)) { return (storage.pSignalInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(SignalSemaphoreKHR)
+GFXRECON_END_NAMESPACE(vkSignalSemaphoreKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceFragmentShadingRatesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceFragmentShadingRatesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -42653,14 +41192,9 @@ struct pFragmentShadingRates : Field<"pFragmentShadingRates", Array<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFragmentShadingRates)) { return (storage.pFragmentShadingRates); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceFragmentShadingRatesKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceFragmentShadingRatesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetFragmentShadingRateKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetFragmentShadingRateKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -42673,13 +41207,9 @@ struct combinerOps : Field<"combinerOps", FixedArray<Const<api_elements::VkFragm
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.combinerOps)) { return (storage.combinerOps); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetFragmentShadingRateKHR)
+GFXRECON_END_NAMESPACE(vkCmdSetFragmentShadingRateKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetRenderingAttachmentLocationsKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetRenderingAttachmentLocationsKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -42688,13 +41218,9 @@ struct pLocationInfo : Field<"pLocationInfo", Pointer<Const<api_elements::VkRend
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLocationInfo)) { return (storage.pLocationInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetRenderingAttachmentLocationsKHR)
+GFXRECON_END_NAMESPACE(vkCmdSetRenderingAttachmentLocationsKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetRenderingInputAttachmentIndicesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetRenderingInputAttachmentIndicesKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -42703,13 +41229,9 @@ struct pInputAttachmentIndexInfo : Field<"pInputAttachmentIndexInfo", Pointer<Co
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInputAttachmentIndexInfo)) { return (storage.pInputAttachmentIndexInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetRenderingInputAttachmentIndicesKHR)
+GFXRECON_END_NAMESPACE(vkCmdSetRenderingInputAttachmentIndicesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(WaitForPresentKHR)
+GFXRECON_BEGIN_NAMESPACE(vkWaitForPresentKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42726,14 +41248,9 @@ struct timeout : Field<"timeout", api_elements::UInt64>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.timeout)) { return (storage.timeout); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(WaitForPresentKHR)
+GFXRECON_END_NAMESPACE(vkWaitForPresentKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetBufferDeviceAddressKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetBufferDeviceAddressKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42742,14 +41259,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkBufferDeviceAddressI
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkDeviceAddress>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetBufferDeviceAddressKHR)
+GFXRECON_END_NAMESPACE(vkGetBufferDeviceAddressKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetBufferOpaqueCaptureAddressKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetBufferOpaqueCaptureAddressKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42758,14 +41270,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkBufferDeviceAddressI
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::UInt64>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetBufferOpaqueCaptureAddressKHR)
+GFXRECON_END_NAMESPACE(vkGetBufferOpaqueCaptureAddressKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceMemoryOpaqueCaptureAddressKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceMemoryOpaqueCaptureAddressKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42774,14 +41281,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkDeviceMemoryOpaqueCa
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::UInt64>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDeviceMemoryOpaqueCaptureAddressKHR)
+GFXRECON_END_NAMESPACE(vkGetDeviceMemoryOpaqueCaptureAddressKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreateDeferredOperationKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateDeferredOperationKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42794,14 +41296,9 @@ struct pDeferredOperation : Field<"pDeferredOperation", Pointer<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDeferredOperation)) { return (storage.pDeferredOperation); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateDeferredOperationKHR)
+GFXRECON_END_NAMESPACE(vkCreateDeferredOperationKHR)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyDeferredOperationKHR)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyDeferredOperationKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42814,13 +41311,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyDeferredOperationKHR)
+GFXRECON_END_NAMESPACE(vkDestroyDeferredOperationKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeferredOperationMaxConcurrencyKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeferredOperationMaxConcurrencyKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42829,14 +41322,9 @@ struct operation : Field<"operation", api_elements::VkDeferredOperationKHR>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.operation)) { return (storage.operation); }
 };
-struct result : Field<"result", api_elements::UInt32>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDeferredOperationMaxConcurrencyKHR)
+GFXRECON_END_NAMESPACE(vkGetDeferredOperationMaxConcurrencyKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeferredOperationResultKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeferredOperationResultKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42845,14 +41333,9 @@ struct operation : Field<"operation", api_elements::VkDeferredOperationKHR>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.operation)) { return (storage.operation); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDeferredOperationResultKHR)
+GFXRECON_END_NAMESPACE(vkGetDeferredOperationResultKHR)
 
-GFXRECON_BEGIN_NAMESPACE(DeferredOperationJoinKHR)
+GFXRECON_BEGIN_NAMESPACE(vkDeferredOperationJoinKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42861,14 +41344,9 @@ struct operation : Field<"operation", api_elements::VkDeferredOperationKHR>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.operation)) { return (storage.operation); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(DeferredOperationJoinKHR)
+GFXRECON_END_NAMESPACE(vkDeferredOperationJoinKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPipelineExecutablePropertiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPipelineExecutablePropertiesKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42885,14 +41363,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkPipelineExecutab
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPipelineExecutablePropertiesKHR)
+GFXRECON_END_NAMESPACE(vkGetPipelineExecutablePropertiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPipelineExecutableStatisticsKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPipelineExecutableStatisticsKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42909,14 +41382,9 @@ struct pStatistics : Field<"pStatistics", Array<api_elements::VkPipelineExecutab
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pStatistics)) { return (storage.pStatistics); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPipelineExecutableStatisticsKHR)
+GFXRECON_END_NAMESPACE(vkGetPipelineExecutableStatisticsKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPipelineExecutableInternalRepresentationsKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPipelineExecutableInternalRepresentationsKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42933,14 +41401,9 @@ struct pInternalRepresentations : Field<"pInternalRepresentations", Array<api_el
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInternalRepresentations)) { return (storage.pInternalRepresentations); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPipelineExecutableInternalRepresentationsKHR)
+GFXRECON_END_NAMESPACE(vkGetPipelineExecutableInternalRepresentationsKHR)
 
-GFXRECON_BEGIN_NAMESPACE(MapMemory2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkMapMemory2KHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42953,14 +41416,9 @@ struct ppData : Field<"ppData", Pointer<Pointer<api_elements::Void>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.ppData)) { return (storage.ppData); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(MapMemory2KHR)
+GFXRECON_END_NAMESPACE(vkMapMemory2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(UnmapMemory2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkUnmapMemory2KHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -42969,14 +41427,9 @@ struct pMemoryUnmapInfo : Field<"pMemoryUnmapInfo", Pointer<Const<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryUnmapInfo)) { return (storage.pMemoryUnmapInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(UnmapMemory2KHR)
+GFXRECON_END_NAMESPACE(vkUnmapMemory2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -42989,14 +41442,9 @@ struct pQualityLevelProperties : Field<"pQualityLevelProperties", Pointer<api_el
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pQualityLevelProperties)) { return (storage.pQualityLevelProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetEncodedVideoSessionParametersKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetEncodedVideoSessionParametersKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43017,14 +41465,9 @@ struct pData : Field<"pData", Array<api_elements::Void, FieldValue<pDataSize>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pData)) { return (storage.pData); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetEncodedVideoSessionParametersKHR)
+GFXRECON_END_NAMESPACE(vkGetEncodedVideoSessionParametersKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEncodeVideoKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEncodeVideoKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43033,13 +41476,9 @@ struct pEncodeInfo : Field<"pEncodeInfo", Pointer<Const<api_elements::VkVideoEnc
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pEncodeInfo)) { return (storage.pEncodeInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEncodeVideoKHR)
+GFXRECON_END_NAMESPACE(vkCmdEncodeVideoKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetEvent2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetEvent2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43052,13 +41491,9 @@ struct pDependencyInfo : Field<"pDependencyInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDependencyInfo)) { return (storage.pDependencyInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetEvent2KHR)
+GFXRECON_END_NAMESPACE(vkCmdSetEvent2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdResetEvent2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdResetEvent2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43071,13 +41506,9 @@ struct stageMask : Field<"stageMask", api_elements::VkPipelineStageFlags2>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stageMask)) { return (storage.stageMask); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdResetEvent2KHR)
+GFXRECON_END_NAMESPACE(vkCmdResetEvent2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdWaitEvents2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdWaitEvents2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43094,13 +41525,9 @@ struct pDependencyInfos : Field<"pDependencyInfos", Array<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDependencyInfos)) { return (storage.pDependencyInfos); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdWaitEvents2KHR)
+GFXRECON_END_NAMESPACE(vkCmdWaitEvents2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdPipelineBarrier2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdPipelineBarrier2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43109,13 +41536,9 @@ struct pDependencyInfo : Field<"pDependencyInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDependencyInfo)) { return (storage.pDependencyInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdPipelineBarrier2KHR)
+GFXRECON_END_NAMESPACE(vkCmdPipelineBarrier2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdWriteTimestamp2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdWriteTimestamp2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43132,13 +41555,9 @@ struct query : Field<"query", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.query)) { return (storage.query); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdWriteTimestamp2KHR)
+GFXRECON_END_NAMESPACE(vkCmdWriteTimestamp2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(QueueSubmit2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkQueueSubmit2KHR)
 struct queue : Field<"queue", api_elements::VkQueue>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queue)) { return (storage.queue); }
@@ -43155,14 +41574,9 @@ struct fence : Field<"fence", api_elements::VkFence>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.fence)) { return (storage.fence); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(QueueSubmit2KHR)
+GFXRECON_END_NAMESPACE(vkQueueSubmit2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindIndexBuffer3KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindIndexBuffer3KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43171,13 +41585,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkBindIndexBuffer3Info
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindIndexBuffer3KHR)
+GFXRECON_END_NAMESPACE(vkCmdBindIndexBuffer3KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindVertexBuffers3KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindVertexBuffers3KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43194,13 +41604,9 @@ struct pBindingInfos : Field<"pBindingInfos", Array<Const<api_elements::VkBindVe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindingInfos)) { return (storage.pBindingInfos); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindVertexBuffers3KHR)
+GFXRECON_END_NAMESPACE(vkCmdBindVertexBuffers3KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndirect2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndirect2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43209,13 +41615,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkDrawIndirect2InfoKHR
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndirect2KHR)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndirect2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndexedIndirect2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndexedIndirect2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43224,13 +41626,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkDrawIndirect2InfoKHR
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndexedIndirect2KHR)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndexedIndirect2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDispatchIndirect2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDispatchIndirect2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43239,13 +41637,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkDispatchIndirect2Inf
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDispatchIndirect2KHR)
+GFXRECON_END_NAMESPACE(vkCmdDispatchIndirect2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyMemoryKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyMemoryKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43254,13 +41648,9 @@ struct pCopyMemoryInfo : Field<"pCopyMemoryInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyMemoryInfo)) { return (storage.pCopyMemoryInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyMemoryKHR)
+GFXRECON_END_NAMESPACE(vkCmdCopyMemoryKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyMemoryToImageKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyMemoryToImageKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43269,13 +41659,9 @@ struct pCopyMemoryInfo : Field<"pCopyMemoryInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyMemoryInfo)) { return (storage.pCopyMemoryInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyMemoryToImageKHR)
+GFXRECON_END_NAMESPACE(vkCmdCopyMemoryToImageKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyImageToMemoryKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyImageToMemoryKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43284,13 +41670,9 @@ struct pCopyMemoryInfo : Field<"pCopyMemoryInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyMemoryInfo)) { return (storage.pCopyMemoryInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyImageToMemoryKHR)
+GFXRECON_END_NAMESPACE(vkCmdCopyImageToMemoryKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdUpdateMemoryKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdUpdateMemoryKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43311,13 +41693,9 @@ struct pData : Field<"pData", Array<Const<api_elements::Void>, FieldValue<dataSi
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pData)) { return (storage.pData); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdUpdateMemoryKHR)
+GFXRECON_END_NAMESPACE(vkCmdUpdateMemoryKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdFillMemoryKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdFillMemoryKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43334,13 +41712,9 @@ struct data : Field<"data", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.data)) { return (storage.data); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdFillMemoryKHR)
+GFXRECON_END_NAMESPACE(vkCmdFillMemoryKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyQueryPoolResultsToMemoryKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyQueryPoolResultsToMemoryKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43369,13 +41743,9 @@ struct queryResultFlags : Field<"queryResultFlags", api_elements::VkQueryResultF
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queryResultFlags)) { return (storage.queryResultFlags); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyQueryPoolResultsToMemoryKHR)
+GFXRECON_END_NAMESPACE(vkCmdCopyQueryPoolResultsToMemoryKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndirectCount2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndirectCount2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43384,13 +41754,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkDrawIndirectCount2In
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndirectCount2KHR)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndirectCount2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndexedIndirectCount2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndexedIndirectCount2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43399,13 +41765,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkDrawIndirectCount2In
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndexedIndirectCount2KHR)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndexedIndirectCount2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginConditionalRendering2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginConditionalRendering2EXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43414,13 +41776,9 @@ struct pConditionalRenderingBegin : Field<"pConditionalRenderingBegin", Pointer<
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pConditionalRenderingBegin)) { return (storage.pConditionalRenderingBegin); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginConditionalRendering2EXT)
+GFXRECON_END_NAMESPACE(vkCmdBeginConditionalRendering2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindTransformFeedbackBuffers2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindTransformFeedbackBuffers2EXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43437,13 +41795,9 @@ struct pBindingInfos : Field<"pBindingInfos", Array<Const<api_elements::VkBindTr
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindingInfos)) { return (storage.pBindingInfos); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindTransformFeedbackBuffers2EXT)
+GFXRECON_END_NAMESPACE(vkCmdBindTransformFeedbackBuffers2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginTransformFeedback2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginTransformFeedback2EXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43460,13 +41814,9 @@ struct pCounterInfos : Field<"pCounterInfos", Array<Const<api_elements::VkBindTr
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCounterInfos)) { return (storage.pCounterInfos); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginTransformFeedback2EXT)
+GFXRECON_END_NAMESPACE(vkCmdBeginTransformFeedback2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndTransformFeedback2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndTransformFeedback2EXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43483,13 +41833,9 @@ struct pCounterInfos : Field<"pCounterInfos", Array<Const<api_elements::VkBindTr
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCounterInfos)) { return (storage.pCounterInfos); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndTransformFeedback2EXT)
+GFXRECON_END_NAMESPACE(vkCmdEndTransformFeedback2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndirectByteCount2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndirectByteCount2EXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43514,13 +41860,9 @@ struct vertexStride : Field<"vertexStride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.vertexStride)) { return (storage.vertexStride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndirectByteCount2EXT)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndirectByteCount2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawMeshTasksIndirect2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawMeshTasksIndirect2EXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43529,13 +41871,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkDrawIndirect2InfoKHR
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawMeshTasksIndirect2EXT)
+GFXRECON_END_NAMESPACE(vkCmdDrawMeshTasksIndirect2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawMeshTasksIndirectCount2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawMeshTasksIndirectCount2EXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43544,13 +41882,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkDrawIndirectCount2In
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawMeshTasksIndirectCount2EXT)
+GFXRECON_END_NAMESPACE(vkCmdDrawMeshTasksIndirectCount2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdWriteMarkerToMemoryAMD)
+GFXRECON_BEGIN_NAMESPACE(vkCmdWriteMarkerToMemoryAMD)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43559,13 +41893,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkMemoryMarkerInfoAMD>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdWriteMarkerToMemoryAMD)
+GFXRECON_END_NAMESPACE(vkCmdWriteMarkerToMemoryAMD)
 
-GFXRECON_BEGIN_NAMESPACE(CreateAccelerationStructure2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateAccelerationStructure2KHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43582,14 +41912,9 @@ struct pAccelerationStructure : Field<"pAccelerationStructure", Pointer<api_elem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAccelerationStructure)) { return (storage.pAccelerationStructure); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateAccelerationStructure2KHR)
+GFXRECON_END_NAMESPACE(vkCreateAccelerationStructure2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyBuffer2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyBuffer2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43598,13 +41923,9 @@ struct pCopyBufferInfo : Field<"pCopyBufferInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyBufferInfo)) { return (storage.pCopyBufferInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyBuffer2KHR)
+GFXRECON_END_NAMESPACE(vkCmdCopyBuffer2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyImage2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyImage2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43613,13 +41934,9 @@ struct pCopyImageInfo : Field<"pCopyImageInfo", Pointer<Const<api_elements::VkCo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyImageInfo)) { return (storage.pCopyImageInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyImage2KHR)
+GFXRECON_END_NAMESPACE(vkCmdCopyImage2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyBufferToImage2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyBufferToImage2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43628,13 +41945,9 @@ struct pCopyBufferToImageInfo : Field<"pCopyBufferToImageInfo", Pointer<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyBufferToImageInfo)) { return (storage.pCopyBufferToImageInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyBufferToImage2KHR)
+GFXRECON_END_NAMESPACE(vkCmdCopyBufferToImage2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyImageToBuffer2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyImageToBuffer2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43643,13 +41956,9 @@ struct pCopyImageToBufferInfo : Field<"pCopyImageToBufferInfo", Pointer<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyImageToBufferInfo)) { return (storage.pCopyImageToBufferInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyImageToBuffer2KHR)
+GFXRECON_END_NAMESPACE(vkCmdCopyImageToBuffer2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBlitImage2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBlitImage2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43658,13 +41967,9 @@ struct pBlitImageInfo : Field<"pBlitImageInfo", Pointer<Const<api_elements::VkBl
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBlitImageInfo)) { return (storage.pBlitImageInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBlitImage2KHR)
+GFXRECON_END_NAMESPACE(vkCmdBlitImage2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdResolveImage2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdResolveImage2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43673,13 +41978,9 @@ struct pResolveImageInfo : Field<"pResolveImageInfo", Pointer<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pResolveImageInfo)) { return (storage.pResolveImageInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdResolveImage2KHR)
+GFXRECON_END_NAMESPACE(vkCmdResolveImage2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdTraceRaysIndirect2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdTraceRaysIndirect2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43688,13 +41989,9 @@ struct indirectDeviceAddress : Field<"indirectDeviceAddress", api_elements::VkDe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.indirectDeviceAddress)) { return (storage.indirectDeviceAddress); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdTraceRaysIndirect2KHR)
+GFXRECON_END_NAMESPACE(vkCmdTraceRaysIndirect2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceBufferMemoryRequirementsKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceBufferMemoryRequirementsKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43707,13 +42004,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceBufferMemoryRequirementsKHR)
+GFXRECON_END_NAMESPACE(vkGetDeviceBufferMemoryRequirementsKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceImageMemoryRequirementsKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceImageMemoryRequirementsKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43726,13 +42019,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceImageMemoryRequirementsKHR)
+GFXRECON_END_NAMESPACE(vkGetDeviceImageMemoryRequirementsKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceImageSparseMemoryRequirementsKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceImageSparseMemoryRequirementsKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43749,13 +42038,9 @@ struct pSparseMemoryRequirements : Field<"pSparseMemoryRequirements", Array<api_
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSparseMemoryRequirements)) { return (storage.pSparseMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceImageSparseMemoryRequirementsKHR)
+GFXRECON_END_NAMESPACE(vkGetDeviceImageSparseMemoryRequirementsKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindIndexBuffer2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindIndexBuffer2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -43776,13 +42061,9 @@ struct indexType : Field<"indexType", api_elements::VkIndexType>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.indexType)) { return (storage.indexType); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindIndexBuffer2KHR)
+GFXRECON_END_NAMESPACE(vkCmdBindIndexBuffer2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetRenderingAreaGranularityKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetRenderingAreaGranularityKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43795,13 +42076,9 @@ struct pGranularity : Field<"pGranularity", Pointer<api_elements::VkExtent2D>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pGranularity)) { return (storage.pGranularity); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetRenderingAreaGranularityKHR)
+GFXRECON_END_NAMESPACE(vkGetRenderingAreaGranularityKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceImageSubresourceLayoutKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceImageSubresourceLayoutKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43814,13 +42091,9 @@ struct pLayout : Field<"pLayout", Pointer<api_elements::VkSubresourceLayout2>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLayout)) { return (storage.pLayout); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceImageSubresourceLayoutKHR)
+GFXRECON_END_NAMESPACE(vkGetDeviceImageSubresourceLayoutKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetImageSubresourceLayout2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetImageSubresourceLayout2KHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43837,13 +42110,9 @@ struct pLayout : Field<"pLayout", Pointer<api_elements::VkSubresourceLayout2>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLayout)) { return (storage.pLayout); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetImageSubresourceLayout2KHR)
+GFXRECON_END_NAMESPACE(vkGetImageSubresourceLayout2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(WaitForPresent2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkWaitForPresent2KHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43856,14 +42125,9 @@ struct pPresentWait2Info : Field<"pPresentWait2Info", Pointer<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPresentWait2Info)) { return (storage.pPresentWait2Info); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(WaitForPresent2KHR)
+GFXRECON_END_NAMESPACE(vkWaitForPresent2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CreatePipelineBinariesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreatePipelineBinariesKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43880,14 +42144,9 @@ struct pBinaries : Field<"pBinaries", Pointer<api_elements::VkPipelineBinaryHand
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBinaries)) { return (storage.pBinaries); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreatePipelineBinariesKHR)
+GFXRECON_END_NAMESPACE(vkCreatePipelineBinariesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyPipelineBinaryKHR)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyPipelineBinaryKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43900,13 +42159,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyPipelineBinaryKHR)
+GFXRECON_END_NAMESPACE(vkDestroyPipelineBinaryKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPipelineKeyKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPipelineKeyKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43919,14 +42174,9 @@ struct pPipelineKey : Field<"pPipelineKey", Pointer<api_elements::VkPipelineBina
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPipelineKey)) { return (storage.pPipelineKey); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPipelineKeyKHR)
+GFXRECON_END_NAMESPACE(vkGetPipelineKeyKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPipelineBinaryDataKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPipelineBinaryDataKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43947,14 +42197,9 @@ struct pPipelineBinaryData : Field<"pPipelineBinaryData", Array<api_elements::Vo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPipelineBinaryData)) { return (storage.pPipelineBinaryData); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPipelineBinaryDataKHR)
+GFXRECON_END_NAMESPACE(vkGetPipelineBinaryDataKHR)
 
-GFXRECON_BEGIN_NAMESPACE(ReleaseCapturedPipelineDataKHR)
+GFXRECON_BEGIN_NAMESPACE(vkReleaseCapturedPipelineDataKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43967,14 +42212,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ReleaseCapturedPipelineDataKHR)
+GFXRECON_END_NAMESPACE(vkReleaseCapturedPipelineDataKHR)
 
-GFXRECON_BEGIN_NAMESPACE(ReleaseSwapchainImagesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkReleaseSwapchainImagesKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -43983,14 +42223,9 @@ struct pReleaseInfo : Field<"pReleaseInfo", Pointer<Const<api_elements::VkReleas
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pReleaseInfo)) { return (storage.pReleaseInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ReleaseSwapchainImagesKHR)
+GFXRECON_END_NAMESPACE(vkReleaseSwapchainImagesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceCooperativeMatrixPropertiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -44003,14 +42238,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkCooperativeMatri
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceCooperativeMatrixPropertiesKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetLineStippleKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetLineStippleKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44023,13 +42253,9 @@ struct lineStipplePattern : Field<"lineStipplePattern", api_elements::UInt16>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.lineStipplePattern)) { return (storage.lineStipplePattern); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetLineStippleKHR)
+GFXRECON_END_NAMESPACE(vkCmdSetLineStippleKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceCalibrateableTimeDomainsKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceCalibrateableTimeDomainsKHR)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -44042,14 +42268,9 @@ struct pTimeDomains : Field<"pTimeDomains", Array<api_elements::VkTimeDomainKHR,
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pTimeDomains)) { return (storage.pTimeDomains); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceCalibrateableTimeDomainsKHR)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceCalibrateableTimeDomainsKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetCalibratedTimestampsKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetCalibratedTimestampsKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -44070,14 +42291,9 @@ struct pMaxDeviation : Field<"pMaxDeviation", Pointer<api_elements::UInt64>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMaxDeviation)) { return (storage.pMaxDeviation); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetCalibratedTimestampsKHR)
+GFXRECON_END_NAMESPACE(vkGetCalibratedTimestampsKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindDescriptorSets2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindDescriptorSets2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44086,13 +42302,9 @@ struct pBindDescriptorSetsInfo : Field<"pBindDescriptorSetsInfo", Pointer<Const<
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindDescriptorSetsInfo)) { return (storage.pBindDescriptorSetsInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindDescriptorSets2KHR)
+GFXRECON_END_NAMESPACE(vkCmdBindDescriptorSets2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdPushConstants2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdPushConstants2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44101,13 +42313,9 @@ struct pPushConstantsInfo : Field<"pPushConstantsInfo", Pointer<Const<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPushConstantsInfo)) { return (storage.pPushConstantsInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdPushConstants2KHR)
+GFXRECON_END_NAMESPACE(vkCmdPushConstants2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdPushDescriptorSet2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdPushDescriptorSet2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44116,13 +42324,9 @@ struct pPushDescriptorSetInfo : Field<"pPushDescriptorSetInfo", Pointer<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPushDescriptorSetInfo)) { return (storage.pPushDescriptorSetInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdPushDescriptorSet2KHR)
+GFXRECON_END_NAMESPACE(vkCmdPushDescriptorSet2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDescriptorBufferOffsets2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDescriptorBufferOffsets2EXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44131,13 +42335,9 @@ struct pSetDescriptorBufferOffsetsInfo : Field<"pSetDescriptorBufferOffsetsInfo"
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSetDescriptorBufferOffsetsInfo)) { return (storage.pSetDescriptorBufferOffsetsInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDescriptorBufferOffsets2EXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDescriptorBufferOffsets2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindDescriptorBufferEmbeddedSamplers2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindDescriptorBufferEmbeddedSamplers2EXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44146,13 +42346,9 @@ struct pBindDescriptorBufferEmbeddedSamplersInfo : Field<"pBindDescriptorBufferE
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindDescriptorBufferEmbeddedSamplersInfo)) { return (storage.pBindDescriptorBufferEmbeddedSamplersInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindDescriptorBufferEmbeddedSamplers2EXT)
+GFXRECON_END_NAMESPACE(vkCmdBindDescriptorBufferEmbeddedSamplers2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyMemoryIndirectKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyMemoryIndirectKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44161,13 +42357,9 @@ struct pCopyMemoryIndirectInfo : Field<"pCopyMemoryIndirectInfo", Pointer<Const<
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyMemoryIndirectInfo)) { return (storage.pCopyMemoryIndirectInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyMemoryIndirectKHR)
+GFXRECON_END_NAMESPACE(vkCmdCopyMemoryIndirectKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyMemoryToImageIndirectKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyMemoryToImageIndirectKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44176,13 +42368,9 @@ struct pCopyMemoryToImageIndirectInfo : Field<"pCopyMemoryToImageIndirectInfo", 
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyMemoryToImageIndirectInfo)) { return (storage.pCopyMemoryToImageIndirectInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyMemoryToImageIndirectKHR)
+GFXRECON_END_NAMESPACE(vkCmdCopyMemoryToImageIndirectKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceFaultReportsKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceFaultReportsKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -44199,14 +42387,9 @@ struct pFaultInfo : Field<"pFaultInfo", Array<api_elements::VkDeviceFaultInfoKHR
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFaultInfo)) { return (storage.pFaultInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDeviceFaultReportsKHR)
+GFXRECON_END_NAMESPACE(vkGetDeviceFaultReportsKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceFaultDebugInfoKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceFaultDebugInfoKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -44215,14 +42398,9 @@ struct pDebugInfo : Field<"pDebugInfo", Pointer<api_elements::VkDeviceFaultDebug
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDebugInfo)) { return (storage.pDebugInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDeviceFaultDebugInfoKHR)
+GFXRECON_END_NAMESPACE(vkGetDeviceFaultDebugInfoKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndRendering2KHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndRendering2KHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44231,13 +42409,9 @@ struct pRenderingEndInfo : Field<"pRenderingEndInfo", Pointer<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRenderingEndInfo)) { return (storage.pRenderingEndInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndRendering2KHR)
+GFXRECON_END_NAMESPACE(vkCmdEndRendering2KHR)
 
-GFXRECON_BEGIN_NAMESPACE(FrameBoundaryANDROID)
+GFXRECON_BEGIN_NAMESPACE(vkFrameBoundaryANDROID)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -44250,13 +42424,9 @@ struct image : Field<"image", api_elements::VkImage>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.image)) { return (storage.image); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(FrameBoundaryANDROID)
+GFXRECON_END_NAMESPACE(vkFrameBoundaryANDROID)
 
-GFXRECON_BEGIN_NAMESPACE(CreateDebugReportCallbackEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCreateDebugReportCallbackEXT)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -44273,14 +42443,9 @@ struct pCallback : Field<"pCallback", Pointer<api_elements::VkDebugReportCallbac
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCallback)) { return (storage.pCallback); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateDebugReportCallbackEXT)
+GFXRECON_END_NAMESPACE(vkCreateDebugReportCallbackEXT)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyDebugReportCallbackEXT)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyDebugReportCallbackEXT)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -44293,13 +42458,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyDebugReportCallbackEXT)
+GFXRECON_END_NAMESPACE(vkDestroyDebugReportCallbackEXT)
 
-GFXRECON_BEGIN_NAMESPACE(DebugReportMessageEXT)
+GFXRECON_BEGIN_NAMESPACE(vkDebugReportMessageEXT)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -44333,13 +42494,9 @@ struct pMessage : Field<"pMessage", Array<Const<api_elements::Char>, NullTermina
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMessage)) { return (storage.pMessage); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DebugReportMessageEXT)
+GFXRECON_END_NAMESPACE(vkDebugReportMessageEXT)
 
-GFXRECON_BEGIN_NAMESPACE(DebugMarkerSetObjectTagEXT)
+GFXRECON_BEGIN_NAMESPACE(vkDebugMarkerSetObjectTagEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -44348,14 +42505,9 @@ struct pTagInfo : Field<"pTagInfo", Pointer<Const<api_elements::VkDebugMarkerObj
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pTagInfo)) { return (storage.pTagInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(DebugMarkerSetObjectTagEXT)
+GFXRECON_END_NAMESPACE(vkDebugMarkerSetObjectTagEXT)
 
-GFXRECON_BEGIN_NAMESPACE(DebugMarkerSetObjectNameEXT)
+GFXRECON_BEGIN_NAMESPACE(vkDebugMarkerSetObjectNameEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -44364,14 +42516,9 @@ struct pNameInfo : Field<"pNameInfo", Pointer<Const<api_elements::VkDebugMarkerO
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pNameInfo)) { return (storage.pNameInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(DebugMarkerSetObjectNameEXT)
+GFXRECON_END_NAMESPACE(vkDebugMarkerSetObjectNameEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDebugMarkerBeginEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDebugMarkerBeginEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44380,24 +42527,16 @@ struct pMarkerInfo : Field<"pMarkerInfo", Pointer<Const<api_elements::VkDebugMar
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMarkerInfo)) { return (storage.pMarkerInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDebugMarkerBeginEXT)
+GFXRECON_END_NAMESPACE(vkCmdDebugMarkerBeginEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDebugMarkerEndEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDebugMarkerEndEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDebugMarkerEndEXT)
+GFXRECON_END_NAMESPACE(vkCmdDebugMarkerEndEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDebugMarkerInsertEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDebugMarkerInsertEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44406,13 +42545,9 @@ struct pMarkerInfo : Field<"pMarkerInfo", Pointer<Const<api_elements::VkDebugMar
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMarkerInfo)) { return (storage.pMarkerInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDebugMarkerInsertEXT)
+GFXRECON_END_NAMESPACE(vkCmdDebugMarkerInsertEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindTransformFeedbackBuffersEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindTransformFeedbackBuffersEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44437,13 +42572,9 @@ struct pSizes : Field<"pSizes", Array<Const<api_elements::VkDeviceSize>, FieldVa
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSizes)) { return (storage.pSizes); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindTransformFeedbackBuffersEXT)
+GFXRECON_END_NAMESPACE(vkCmdBindTransformFeedbackBuffersEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginTransformFeedbackEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginTransformFeedbackEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44464,13 +42595,9 @@ struct pCounterBufferOffsets : Field<"pCounterBufferOffsets", Array<Const<api_el
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCounterBufferOffsets)) { return (storage.pCounterBufferOffsets); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginTransformFeedbackEXT)
+GFXRECON_END_NAMESPACE(vkCmdBeginTransformFeedbackEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndTransformFeedbackEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndTransformFeedbackEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44491,13 +42618,9 @@ struct pCounterBufferOffsets : Field<"pCounterBufferOffsets", Array<Const<api_el
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCounterBufferOffsets)) { return (storage.pCounterBufferOffsets); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndTransformFeedbackEXT)
+GFXRECON_END_NAMESPACE(vkCmdEndTransformFeedbackEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginQueryIndexedEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginQueryIndexedEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44518,13 +42641,9 @@ struct index : Field<"index", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.index)) { return (storage.index); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginQueryIndexedEXT)
+GFXRECON_END_NAMESPACE(vkCmdBeginQueryIndexedEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndQueryIndexedEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndQueryIndexedEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44541,13 +42660,9 @@ struct index : Field<"index", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.index)) { return (storage.index); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndQueryIndexedEXT)
+GFXRECON_END_NAMESPACE(vkCmdEndQueryIndexedEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndirectByteCountEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndirectByteCountEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44576,13 +42691,9 @@ struct vertexStride : Field<"vertexStride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.vertexStride)) { return (storage.vertexStride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndirectByteCountEXT)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndirectByteCountEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetImageViewHandleNVX)
+GFXRECON_BEGIN_NAMESPACE(vkGetImageViewHandleNVX)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -44591,14 +42702,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkImageViewHandleInfoN
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::UInt32>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetImageViewHandleNVX)
+GFXRECON_END_NAMESPACE(vkGetImageViewHandleNVX)
 
-GFXRECON_BEGIN_NAMESPACE(GetImageViewHandle64NVX)
+GFXRECON_BEGIN_NAMESPACE(vkGetImageViewHandle64NVX)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -44607,14 +42713,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkImageViewHandleInfoN
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::UInt64>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetImageViewHandle64NVX)
+GFXRECON_END_NAMESPACE(vkGetImageViewHandle64NVX)
 
-GFXRECON_BEGIN_NAMESPACE(GetImageViewAddressNVX)
+GFXRECON_BEGIN_NAMESPACE(vkGetImageViewAddressNVX)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -44627,14 +42728,9 @@ struct pProperties : Field<"pProperties", Pointer<api_elements::VkImageViewAddre
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetImageViewAddressNVX)
+GFXRECON_END_NAMESPACE(vkGetImageViewAddressNVX)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceCombinedImageSamplerIndexNVX)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceCombinedImageSamplerIndexNVX)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -44647,14 +42743,9 @@ struct samplerIndex : Field<"samplerIndex", api_elements::UInt64>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.samplerIndex)) { return (storage.samplerIndex); }
 };
-struct result : Field<"result", api_elements::UInt64>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDeviceCombinedImageSamplerIndexNVX)
+GFXRECON_END_NAMESPACE(vkGetDeviceCombinedImageSamplerIndexNVX)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndirectCountAMD)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndirectCountAMD)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44683,13 +42774,9 @@ struct stride : Field<"stride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndirectCountAMD)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndirectCountAMD)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawIndexedIndirectCountAMD)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawIndexedIndirectCountAMD)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44718,13 +42805,9 @@ struct stride : Field<"stride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawIndexedIndirectCountAMD)
+GFXRECON_END_NAMESPACE(vkCmdDrawIndexedIndirectCountAMD)
 
-GFXRECON_BEGIN_NAMESPACE(GetShaderInfoAMD)
+GFXRECON_BEGIN_NAMESPACE(vkGetShaderInfoAMD)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -44749,14 +42832,9 @@ struct pInfo : Field<"pInfo", Array<api_elements::Void, FieldValue<pInfoSize>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetShaderInfoAMD)
+GFXRECON_END_NAMESPACE(vkGetShaderInfoAMD)
 
-GFXRECON_BEGIN_NAMESPACE(CreateStreamDescriptorSurfaceGGP)
+GFXRECON_BEGIN_NAMESPACE(vkCreateStreamDescriptorSurfaceGGP)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -44773,14 +42851,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateStreamDescriptorSurfaceGGP)
+GFXRECON_END_NAMESPACE(vkCreateStreamDescriptorSurfaceGGP)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceExternalImageFormatPropertiesNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceExternalImageFormatPropertiesNV)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -44813,14 +42886,9 @@ struct pExternalImageFormatProperties : Field<"pExternalImageFormatProperties", 
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pExternalImageFormatProperties)) { return (storage.pExternalImageFormatProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceExternalImageFormatPropertiesNV)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceExternalImageFormatPropertiesNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetMemoryWin32HandleNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetMemoryWin32HandleNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -44837,14 +42905,9 @@ struct pHandle : Field<"pHandle", Pointer<Pointer<api_elements::deref_HANDLE>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pHandle)) { return (storage.pHandle); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetMemoryWin32HandleNV)
+GFXRECON_END_NAMESPACE(vkGetMemoryWin32HandleNV)
 
-GFXRECON_BEGIN_NAMESPACE(CreateViSurfaceNN)
+GFXRECON_BEGIN_NAMESPACE(vkCreateViSurfaceNN)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -44861,14 +42924,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateViSurfaceNN)
+GFXRECON_END_NAMESPACE(vkCreateViSurfaceNN)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginConditionalRenderingEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginConditionalRenderingEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44877,24 +42935,16 @@ struct pConditionalRenderingBegin : Field<"pConditionalRenderingBegin", Pointer<
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pConditionalRenderingBegin)) { return (storage.pConditionalRenderingBegin); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginConditionalRenderingEXT)
+GFXRECON_END_NAMESPACE(vkCmdBeginConditionalRenderingEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndConditionalRenderingEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndConditionalRenderingEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndConditionalRenderingEXT)
+GFXRECON_END_NAMESPACE(vkCmdEndConditionalRenderingEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetViewportWScalingNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetViewportWScalingNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -44911,13 +42961,9 @@ struct pViewportWScalings : Field<"pViewportWScalings", Array<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pViewportWScalings)) { return (storage.pViewportWScalings); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetViewportWScalingNV)
+GFXRECON_END_NAMESPACE(vkCmdSetViewportWScalingNV)
 
-GFXRECON_BEGIN_NAMESPACE(ReleaseDisplayEXT)
+GFXRECON_BEGIN_NAMESPACE(vkReleaseDisplayEXT)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -44926,14 +42972,9 @@ struct display : Field<"display", api_elements::VkDisplayKHR>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.display)) { return (storage.display); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ReleaseDisplayEXT)
+GFXRECON_END_NAMESPACE(vkReleaseDisplayEXT)
 
-GFXRECON_BEGIN_NAMESPACE(AcquireXlibDisplayEXT)
+GFXRECON_BEGIN_NAMESPACE(vkAcquireXlibDisplayEXT)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -44946,14 +42987,9 @@ struct display : Field<"display", api_elements::VkDisplayKHR>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.display)) { return (storage.display); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(AcquireXlibDisplayEXT)
+GFXRECON_END_NAMESPACE(vkAcquireXlibDisplayEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetRandROutputDisplayEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetRandROutputDisplayEXT)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -44970,14 +43006,9 @@ struct pDisplay : Field<"pDisplay", Pointer<api_elements::VkDisplayKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDisplay)) { return (storage.pDisplay); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetRandROutputDisplayEXT)
+GFXRECON_END_NAMESPACE(vkGetRandROutputDisplayEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceSurfaceCapabilities2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceSurfaceCapabilities2EXT)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -44990,14 +43021,9 @@ struct pSurfaceCapabilities : Field<"pSurfaceCapabilities", Pointer<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurfaceCapabilities)) { return (storage.pSurfaceCapabilities); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceSurfaceCapabilities2EXT)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceSurfaceCapabilities2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(DisplayPowerControlEXT)
+GFXRECON_BEGIN_NAMESPACE(vkDisplayPowerControlEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45010,14 +43036,9 @@ struct pDisplayPowerInfo : Field<"pDisplayPowerInfo", Pointer<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDisplayPowerInfo)) { return (storage.pDisplayPowerInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(DisplayPowerControlEXT)
+GFXRECON_END_NAMESPACE(vkDisplayPowerControlEXT)
 
-GFXRECON_BEGIN_NAMESPACE(RegisterDeviceEventEXT)
+GFXRECON_BEGIN_NAMESPACE(vkRegisterDeviceEventEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45034,14 +43055,9 @@ struct pFence : Field<"pFence", Pointer<api_elements::VkFence>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFence)) { return (storage.pFence); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(RegisterDeviceEventEXT)
+GFXRECON_END_NAMESPACE(vkRegisterDeviceEventEXT)
 
-GFXRECON_BEGIN_NAMESPACE(RegisterDisplayEventEXT)
+GFXRECON_BEGIN_NAMESPACE(vkRegisterDisplayEventEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45062,14 +43078,9 @@ struct pFence : Field<"pFence", Pointer<api_elements::VkFence>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFence)) { return (storage.pFence); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(RegisterDisplayEventEXT)
+GFXRECON_END_NAMESPACE(vkRegisterDisplayEventEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetSwapchainCounterEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetSwapchainCounterEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45086,14 +43097,9 @@ struct pCounterValue : Field<"pCounterValue", Pointer<api_elements::UInt64>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCounterValue)) { return (storage.pCounterValue); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetSwapchainCounterEXT)
+GFXRECON_END_NAMESPACE(vkGetSwapchainCounterEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetRefreshCycleDurationGOOGLE)
+GFXRECON_BEGIN_NAMESPACE(vkGetRefreshCycleDurationGOOGLE)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45106,14 +43112,9 @@ struct pDisplayTimingProperties : Field<"pDisplayTimingProperties", Pointer<api_
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDisplayTimingProperties)) { return (storage.pDisplayTimingProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetRefreshCycleDurationGOOGLE)
+GFXRECON_END_NAMESPACE(vkGetRefreshCycleDurationGOOGLE)
 
-GFXRECON_BEGIN_NAMESPACE(GetPastPresentationTimingGOOGLE)
+GFXRECON_BEGIN_NAMESPACE(vkGetPastPresentationTimingGOOGLE)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45130,14 +43131,9 @@ struct pPresentationTimings : Field<"pPresentationTimings", Array<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPresentationTimings)) { return (storage.pPresentationTimings); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPastPresentationTimingGOOGLE)
+GFXRECON_END_NAMESPACE(vkGetPastPresentationTimingGOOGLE)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDiscardRectangleEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDiscardRectangleEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -45154,13 +43150,9 @@ struct pDiscardRectangles : Field<"pDiscardRectangles", Array<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDiscardRectangles)) { return (storage.pDiscardRectangles); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDiscardRectangleEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDiscardRectangleEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDiscardRectangleEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDiscardRectangleEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -45169,13 +43161,9 @@ struct discardRectangleEnable : Field<"discardRectangleEnable", api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.discardRectangleEnable)) { return (storage.discardRectangleEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDiscardRectangleEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDiscardRectangleEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDiscardRectangleModeEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDiscardRectangleModeEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -45184,13 +43172,9 @@ struct discardRectangleMode : Field<"discardRectangleMode", api_elements::VkDisc
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.discardRectangleMode)) { return (storage.discardRectangleMode); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDiscardRectangleModeEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDiscardRectangleModeEXT)
 
-GFXRECON_BEGIN_NAMESPACE(SetHdrMetadataEXT)
+GFXRECON_BEGIN_NAMESPACE(vkSetHdrMetadataEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45207,13 +43191,9 @@ struct pMetadata : Field<"pMetadata", Array<Const<api_elements::VkHdrMetadataEXT
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMetadata)) { return (storage.pMetadata); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(SetHdrMetadataEXT)
+GFXRECON_END_NAMESPACE(vkSetHdrMetadataEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CreateIOSSurfaceMVK)
+GFXRECON_BEGIN_NAMESPACE(vkCreateIOSSurfaceMVK)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -45230,14 +43210,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateIOSSurfaceMVK)
+GFXRECON_END_NAMESPACE(vkCreateIOSSurfaceMVK)
 
-GFXRECON_BEGIN_NAMESPACE(CreateMacOSSurfaceMVK)
+GFXRECON_BEGIN_NAMESPACE(vkCreateMacOSSurfaceMVK)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -45254,14 +43229,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateMacOSSurfaceMVK)
+GFXRECON_END_NAMESPACE(vkCreateMacOSSurfaceMVK)
 
-GFXRECON_BEGIN_NAMESPACE(SetDebugUtilsObjectNameEXT)
+GFXRECON_BEGIN_NAMESPACE(vkSetDebugUtilsObjectNameEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45270,14 +43240,9 @@ struct pNameInfo : Field<"pNameInfo", Pointer<Const<api_elements::VkDebugUtilsOb
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pNameInfo)) { return (storage.pNameInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(SetDebugUtilsObjectNameEXT)
+GFXRECON_END_NAMESPACE(vkSetDebugUtilsObjectNameEXT)
 
-GFXRECON_BEGIN_NAMESPACE(SetDebugUtilsObjectTagEXT)
+GFXRECON_BEGIN_NAMESPACE(vkSetDebugUtilsObjectTagEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45286,14 +43251,9 @@ struct pTagInfo : Field<"pTagInfo", Pointer<Const<api_elements::VkDebugUtilsObje
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pTagInfo)) { return (storage.pTagInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(SetDebugUtilsObjectTagEXT)
+GFXRECON_END_NAMESPACE(vkSetDebugUtilsObjectTagEXT)
 
-GFXRECON_BEGIN_NAMESPACE(QueueBeginDebugUtilsLabelEXT)
+GFXRECON_BEGIN_NAMESPACE(vkQueueBeginDebugUtilsLabelEXT)
 struct queue : Field<"queue", api_elements::VkQueue>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queue)) { return (storage.queue); }
@@ -45302,24 +43262,16 @@ struct pLabelInfo : Field<"pLabelInfo", Pointer<Const<api_elements::VkDebugUtils
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLabelInfo)) { return (storage.pLabelInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(QueueBeginDebugUtilsLabelEXT)
+GFXRECON_END_NAMESPACE(vkQueueBeginDebugUtilsLabelEXT)
 
-GFXRECON_BEGIN_NAMESPACE(QueueEndDebugUtilsLabelEXT)
+GFXRECON_BEGIN_NAMESPACE(vkQueueEndDebugUtilsLabelEXT)
 struct queue : Field<"queue", api_elements::VkQueue>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queue)) { return (storage.queue); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(QueueEndDebugUtilsLabelEXT)
+GFXRECON_END_NAMESPACE(vkQueueEndDebugUtilsLabelEXT)
 
-GFXRECON_BEGIN_NAMESPACE(QueueInsertDebugUtilsLabelEXT)
+GFXRECON_BEGIN_NAMESPACE(vkQueueInsertDebugUtilsLabelEXT)
 struct queue : Field<"queue", api_elements::VkQueue>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queue)) { return (storage.queue); }
@@ -45328,13 +43280,9 @@ struct pLabelInfo : Field<"pLabelInfo", Pointer<Const<api_elements::VkDebugUtils
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLabelInfo)) { return (storage.pLabelInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(QueueInsertDebugUtilsLabelEXT)
+GFXRECON_END_NAMESPACE(vkQueueInsertDebugUtilsLabelEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginDebugUtilsLabelEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginDebugUtilsLabelEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -45343,24 +43291,16 @@ struct pLabelInfo : Field<"pLabelInfo", Pointer<Const<api_elements::VkDebugUtils
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLabelInfo)) { return (storage.pLabelInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginDebugUtilsLabelEXT)
+GFXRECON_END_NAMESPACE(vkCmdBeginDebugUtilsLabelEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndDebugUtilsLabelEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndDebugUtilsLabelEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndDebugUtilsLabelEXT)
+GFXRECON_END_NAMESPACE(vkCmdEndDebugUtilsLabelEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdInsertDebugUtilsLabelEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdInsertDebugUtilsLabelEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -45369,13 +43309,9 @@ struct pLabelInfo : Field<"pLabelInfo", Pointer<Const<api_elements::VkDebugUtils
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLabelInfo)) { return (storage.pLabelInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdInsertDebugUtilsLabelEXT)
+GFXRECON_END_NAMESPACE(vkCmdInsertDebugUtilsLabelEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CreateDebugUtilsMessengerEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCreateDebugUtilsMessengerEXT)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -45392,14 +43328,9 @@ struct pMessenger : Field<"pMessenger", Pointer<api_elements::VkDebugUtilsMessen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMessenger)) { return (storage.pMessenger); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateDebugUtilsMessengerEXT)
+GFXRECON_END_NAMESPACE(vkCreateDebugUtilsMessengerEXT)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyDebugUtilsMessengerEXT)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyDebugUtilsMessengerEXT)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -45412,13 +43343,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyDebugUtilsMessengerEXT)
+GFXRECON_END_NAMESPACE(vkDestroyDebugUtilsMessengerEXT)
 
-GFXRECON_BEGIN_NAMESPACE(SubmitDebugUtilsMessageEXT)
+GFXRECON_BEGIN_NAMESPACE(vkSubmitDebugUtilsMessageEXT)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -45435,13 +43362,9 @@ struct pCallbackData : Field<"pCallbackData", Pointer<Const<api_elements::VkDebu
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCallbackData)) { return (storage.pCallbackData); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(SubmitDebugUtilsMessageEXT)
+GFXRECON_END_NAMESPACE(vkSubmitDebugUtilsMessageEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetAndroidHardwareBufferPropertiesANDROID)
+GFXRECON_BEGIN_NAMESPACE(vkGetAndroidHardwareBufferPropertiesANDROID)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45454,14 +43377,9 @@ struct pProperties : Field<"pProperties", Pointer<api_elements::VkAndroidHardwar
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetAndroidHardwareBufferPropertiesANDROID)
+GFXRECON_END_NAMESPACE(vkGetAndroidHardwareBufferPropertiesANDROID)
 
-GFXRECON_BEGIN_NAMESPACE(GetMemoryAndroidHardwareBufferANDROID)
+GFXRECON_BEGIN_NAMESPACE(vkGetMemoryAndroidHardwareBufferANDROID)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45474,14 +43392,9 @@ struct pBuffer : Field<"pBuffer", Pointer<Pointer<api_elements::AHardwareBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBuffer)) { return (storage.pBuffer); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetMemoryAndroidHardwareBufferANDROID)
+GFXRECON_END_NAMESPACE(vkGetMemoryAndroidHardwareBufferANDROID)
 
-GFXRECON_BEGIN_NAMESPACE(CreateGpaSessionAMD)
+GFXRECON_BEGIN_NAMESPACE(vkCreateGpaSessionAMD)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45498,14 +43411,9 @@ struct pGpaSession : Field<"pGpaSession", Pointer<api_elements::VkGpaSessionAMD>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pGpaSession)) { return (storage.pGpaSession); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateGpaSessionAMD)
+GFXRECON_END_NAMESPACE(vkCreateGpaSessionAMD)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyGpaSessionAMD)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyGpaSessionAMD)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45518,13 +43426,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyGpaSessionAMD)
+GFXRECON_END_NAMESPACE(vkDestroyGpaSessionAMD)
 
-GFXRECON_BEGIN_NAMESPACE(SetGpaDeviceClockModeAMD)
+GFXRECON_BEGIN_NAMESPACE(vkSetGpaDeviceClockModeAMD)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45533,14 +43437,9 @@ struct pInfo : Field<"pInfo", Pointer<api_elements::VkGpaDeviceClockModeInfoAMD>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(SetGpaDeviceClockModeAMD)
+GFXRECON_END_NAMESPACE(vkSetGpaDeviceClockModeAMD)
 
-GFXRECON_BEGIN_NAMESPACE(GetGpaDeviceClockInfoAMD)
+GFXRECON_BEGIN_NAMESPACE(vkGetGpaDeviceClockInfoAMD)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45549,14 +43448,9 @@ struct pInfo : Field<"pInfo", Pointer<api_elements::VkGpaDeviceGetClockInfoAMD>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetGpaDeviceClockInfoAMD)
+GFXRECON_END_NAMESPACE(vkGetGpaDeviceClockInfoAMD)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginGpaSessionAMD)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginGpaSessionAMD)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -45565,14 +43459,9 @@ struct gpaSession : Field<"gpaSession", api_elements::VkGpaSessionAMD>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.gpaSession)) { return (storage.gpaSession); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CmdBeginGpaSessionAMD)
+GFXRECON_END_NAMESPACE(vkCmdBeginGpaSessionAMD)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndGpaSessionAMD)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndGpaSessionAMD)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -45581,14 +43470,9 @@ struct gpaSession : Field<"gpaSession", api_elements::VkGpaSessionAMD>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.gpaSession)) { return (storage.gpaSession); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CmdEndGpaSessionAMD)
+GFXRECON_END_NAMESPACE(vkCmdEndGpaSessionAMD)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginGpaSampleAMD)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginGpaSampleAMD)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -45605,14 +43489,9 @@ struct pSampleID : Field<"pSampleID", Pointer<api_elements::UInt32>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSampleID)) { return (storage.pSampleID); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CmdBeginGpaSampleAMD)
+GFXRECON_END_NAMESPACE(vkCmdBeginGpaSampleAMD)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndGpaSampleAMD)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndGpaSampleAMD)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -45625,13 +43504,9 @@ struct sampleID : Field<"sampleID", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.sampleID)) { return (storage.sampleID); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndGpaSampleAMD)
+GFXRECON_END_NAMESPACE(vkCmdEndGpaSampleAMD)
 
-GFXRECON_BEGIN_NAMESPACE(GetGpaSessionStatusAMD)
+GFXRECON_BEGIN_NAMESPACE(vkGetGpaSessionStatusAMD)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45640,14 +43515,9 @@ struct gpaSession : Field<"gpaSession", api_elements::VkGpaSessionAMD>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.gpaSession)) { return (storage.gpaSession); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetGpaSessionStatusAMD)
+GFXRECON_END_NAMESPACE(vkGetGpaSessionStatusAMD)
 
-GFXRECON_BEGIN_NAMESPACE(GetGpaSessionResultsAMD)
+GFXRECON_BEGIN_NAMESPACE(vkGetGpaSessionResultsAMD)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45668,14 +43538,9 @@ struct pData : Field<"pData", Array<api_elements::Void, FieldValue<pSizeInBytes>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pData)) { return (storage.pData); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetGpaSessionResultsAMD)
+GFXRECON_END_NAMESPACE(vkGetGpaSessionResultsAMD)
 
-GFXRECON_BEGIN_NAMESPACE(ResetGpaSessionAMD)
+GFXRECON_BEGIN_NAMESPACE(vkResetGpaSessionAMD)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45684,14 +43549,9 @@ struct gpaSession : Field<"gpaSession", api_elements::VkGpaSessionAMD>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.gpaSession)) { return (storage.gpaSession); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ResetGpaSessionAMD)
+GFXRECON_END_NAMESPACE(vkResetGpaSessionAMD)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyGpaSessionResultsAMD)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyGpaSessionResultsAMD)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -45700,13 +43560,9 @@ struct gpaSession : Field<"gpaSession", api_elements::VkGpaSessionAMD>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.gpaSession)) { return (storage.gpaSession); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyGpaSessionResultsAMD)
+GFXRECON_END_NAMESPACE(vkCmdCopyGpaSessionResultsAMD)
 
-GFXRECON_BEGIN_NAMESPACE(WriteSamplerDescriptorsEXT)
+GFXRECON_BEGIN_NAMESPACE(vkWriteSamplerDescriptorsEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45723,14 +43579,9 @@ struct pDescriptors : Field<"pDescriptors", Array<Const<api_elements::VkHostAddr
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDescriptors)) { return (storage.pDescriptors); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(WriteSamplerDescriptorsEXT)
+GFXRECON_END_NAMESPACE(vkWriteSamplerDescriptorsEXT)
 
-GFXRECON_BEGIN_NAMESPACE(WriteResourceDescriptorsEXT)
+GFXRECON_BEGIN_NAMESPACE(vkWriteResourceDescriptorsEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45747,14 +43598,9 @@ struct pDescriptors : Field<"pDescriptors", Array<Const<api_elements::VkHostAddr
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDescriptors)) { return (storage.pDescriptors); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(WriteResourceDescriptorsEXT)
+GFXRECON_END_NAMESPACE(vkWriteResourceDescriptorsEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindSamplerHeapEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindSamplerHeapEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -45763,13 +43609,9 @@ struct pBindInfo : Field<"pBindInfo", Pointer<Const<api_elements::VkBindHeapInfo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindInfo)) { return (storage.pBindInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindSamplerHeapEXT)
+GFXRECON_END_NAMESPACE(vkCmdBindSamplerHeapEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindResourceHeapEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindResourceHeapEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -45778,13 +43620,9 @@ struct pBindInfo : Field<"pBindInfo", Pointer<Const<api_elements::VkBindHeapInfo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindInfo)) { return (storage.pBindInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindResourceHeapEXT)
+GFXRECON_END_NAMESPACE(vkCmdBindResourceHeapEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdPushDataEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdPushDataEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -45793,13 +43631,9 @@ struct pPushDataInfo : Field<"pPushDataInfo", Pointer<Const<api_elements::VkPush
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPushDataInfo)) { return (storage.pPushDataInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdPushDataEXT)
+GFXRECON_END_NAMESPACE(vkCmdPushDataEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceDescriptorSizeEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceDescriptorSizeEXT)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -45808,14 +43642,9 @@ struct descriptorType : Field<"descriptorType", api_elements::VkDescriptorType>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.descriptorType)) { return (storage.descriptorType); }
 };
-struct result : Field<"result", api_elements::VkDeviceSize>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceDescriptorSizeEXT)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceDescriptorSizeEXT)
 
-GFXRECON_BEGIN_NAMESPACE(RegisterCustomBorderColorEXT)
+GFXRECON_BEGIN_NAMESPACE(vkRegisterCustomBorderColorEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45832,14 +43661,9 @@ struct pIndex : Field<"pIndex", Pointer<api_elements::UInt32>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pIndex)) { return (storage.pIndex); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(RegisterCustomBorderColorEXT)
+GFXRECON_END_NAMESPACE(vkRegisterCustomBorderColorEXT)
 
-GFXRECON_BEGIN_NAMESPACE(UnregisterCustomBorderColorEXT)
+GFXRECON_BEGIN_NAMESPACE(vkUnregisterCustomBorderColorEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45848,13 +43672,9 @@ struct index : Field<"index", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.index)) { return (storage.index); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(UnregisterCustomBorderColorEXT)
+GFXRECON_END_NAMESPACE(vkUnregisterCustomBorderColorEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetSampleLocationsEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetSampleLocationsEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -45863,13 +43683,9 @@ struct pSampleLocationsInfo : Field<"pSampleLocationsInfo", Pointer<Const<api_el
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSampleLocationsInfo)) { return (storage.pSampleLocationsInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetSampleLocationsEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetSampleLocationsEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceMultisamplePropertiesEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceMultisamplePropertiesEXT)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -45882,13 +43698,9 @@ struct pMultisampleProperties : Field<"pMultisampleProperties", Pointer<api_elem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMultisampleProperties)) { return (storage.pMultisampleProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceMultisamplePropertiesEXT)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceMultisamplePropertiesEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetImageDrmFormatModifierPropertiesEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetImageDrmFormatModifierPropertiesEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45901,14 +43713,9 @@ struct pProperties : Field<"pProperties", Pointer<api_elements::VkImageDrmFormat
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetImageDrmFormatModifierPropertiesEXT)
+GFXRECON_END_NAMESPACE(vkGetImageDrmFormatModifierPropertiesEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CreateValidationCacheEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCreateValidationCacheEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45925,14 +43732,9 @@ struct pValidationCache : Field<"pValidationCache", Pointer<api_elements::VkVali
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pValidationCache)) { return (storage.pValidationCache); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateValidationCacheEXT)
+GFXRECON_END_NAMESPACE(vkCreateValidationCacheEXT)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyValidationCacheEXT)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyValidationCacheEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45945,13 +43747,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyValidationCacheEXT)
+GFXRECON_END_NAMESPACE(vkDestroyValidationCacheEXT)
 
-GFXRECON_BEGIN_NAMESPACE(MergeValidationCachesEXT)
+GFXRECON_BEGIN_NAMESPACE(vkMergeValidationCachesEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45968,14 +43766,9 @@ struct pSrcCaches : Field<"pSrcCaches", Array<Const<api_elements::VkValidationCa
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSrcCaches)) { return (storage.pSrcCaches); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(MergeValidationCachesEXT)
+GFXRECON_END_NAMESPACE(vkMergeValidationCachesEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetValidationCacheDataEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetValidationCacheDataEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -45992,14 +43785,9 @@ struct pData : Field<"pData", Array<api_elements::Void, FieldValue<pDataSize>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pData)) { return (storage.pData); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetValidationCacheDataEXT)
+GFXRECON_END_NAMESPACE(vkGetValidationCacheDataEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindShadingRateImageNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindShadingRateImageNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46012,13 +43800,9 @@ struct imageLayout : Field<"imageLayout", api_elements::VkImageLayout>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.imageLayout)) { return (storage.imageLayout); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindShadingRateImageNV)
+GFXRECON_END_NAMESPACE(vkCmdBindShadingRateImageNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetViewportShadingRatePaletteNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetViewportShadingRatePaletteNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46035,13 +43819,9 @@ struct pShadingRatePalettes : Field<"pShadingRatePalettes", Array<Const<api_elem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pShadingRatePalettes)) { return (storage.pShadingRatePalettes); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetViewportShadingRatePaletteNV)
+GFXRECON_END_NAMESPACE(vkCmdSetViewportShadingRatePaletteNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetCoarseSampleOrderNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetCoarseSampleOrderNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46058,13 +43838,9 @@ struct pCustomSampleOrders : Field<"pCustomSampleOrders", Array<Const<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCustomSampleOrders)) { return (storage.pCustomSampleOrders); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetCoarseSampleOrderNV)
+GFXRECON_END_NAMESPACE(vkCmdSetCoarseSampleOrderNV)
 
-GFXRECON_BEGIN_NAMESPACE(CreateAccelerationStructureNV)
+GFXRECON_BEGIN_NAMESPACE(vkCreateAccelerationStructureNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46081,14 +43857,9 @@ struct pAccelerationStructure : Field<"pAccelerationStructure", Pointer<api_elem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAccelerationStructure)) { return (storage.pAccelerationStructure); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateAccelerationStructureNV)
+GFXRECON_END_NAMESPACE(vkCreateAccelerationStructureNV)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyAccelerationStructureNV)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyAccelerationStructureNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46101,13 +43872,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyAccelerationStructureNV)
+GFXRECON_END_NAMESPACE(vkDestroyAccelerationStructureNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetAccelerationStructureMemoryRequirementsNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetAccelerationStructureMemoryRequirementsNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46120,13 +43887,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetAccelerationStructureMemoryRequirementsNV)
+GFXRECON_END_NAMESPACE(vkGetAccelerationStructureMemoryRequirementsNV)
 
-GFXRECON_BEGIN_NAMESPACE(BindAccelerationStructureMemoryNV)
+GFXRECON_BEGIN_NAMESPACE(vkBindAccelerationStructureMemoryNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46139,14 +43902,9 @@ struct pBindInfos : Field<"pBindInfos", Array<Const<api_elements::VkBindAccelera
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindInfos)) { return (storage.pBindInfos); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(BindAccelerationStructureMemoryNV)
+GFXRECON_END_NAMESPACE(vkBindAccelerationStructureMemoryNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBuildAccelerationStructureNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBuildAccelerationStructureNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46183,13 +43941,9 @@ struct scratchOffset : Field<"scratchOffset", api_elements::VkDeviceSize>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.scratchOffset)) { return (storage.scratchOffset); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBuildAccelerationStructureNV)
+GFXRECON_END_NAMESPACE(vkCmdBuildAccelerationStructureNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyAccelerationStructureNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyAccelerationStructureNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46206,13 +43960,9 @@ struct mode : Field<"mode", api_elements::VkCopyAccelerationStructureModeKHR>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.mode)) { return (storage.mode); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyAccelerationStructureNV)
+GFXRECON_END_NAMESPACE(vkCmdCopyAccelerationStructureNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdTraceRaysNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdTraceRaysNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46273,13 +44023,9 @@ struct depth : Field<"depth", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depth)) { return (storage.depth); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdTraceRaysNV)
+GFXRECON_END_NAMESPACE(vkCmdTraceRaysNV)
 
-GFXRECON_BEGIN_NAMESPACE(CreateRayTracingPipelinesNV)
+GFXRECON_BEGIN_NAMESPACE(vkCreateRayTracingPipelinesNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46304,14 +44050,9 @@ struct pPipelines : Field<"pPipelines", Array<api_elements::VkPipeline, FieldVal
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPipelines)) { return (storage.pPipelines); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateRayTracingPipelinesNV)
+GFXRECON_END_NAMESPACE(vkCreateRayTracingPipelinesNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetRayTracingShaderGroupHandlesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetRayTracingShaderGroupHandlesKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46336,14 +44077,9 @@ struct pData : Field<"pData", Array<api_elements::Void, FieldValue<dataSize>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pData)) { return (storage.pData); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetRayTracingShaderGroupHandlesKHR)
+GFXRECON_END_NAMESPACE(vkGetRayTracingShaderGroupHandlesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetRayTracingShaderGroupHandlesNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetRayTracingShaderGroupHandlesNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46368,14 +44104,9 @@ struct pData : Field<"pData", Array<api_elements::Void, FieldValue<dataSize>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pData)) { return (storage.pData); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetRayTracingShaderGroupHandlesNV)
+GFXRECON_END_NAMESPACE(vkGetRayTracingShaderGroupHandlesNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetAccelerationStructureHandleNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetAccelerationStructureHandleNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46392,14 +44123,9 @@ struct pData : Field<"pData", Array<api_elements::Void, FieldValue<dataSize>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pData)) { return (storage.pData); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetAccelerationStructureHandleNV)
+GFXRECON_END_NAMESPACE(vkGetAccelerationStructureHandleNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdWriteAccelerationStructuresPropertiesNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdWriteAccelerationStructuresPropertiesNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46424,13 +44150,9 @@ struct firstQuery : Field<"firstQuery", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.firstQuery)) { return (storage.firstQuery); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdWriteAccelerationStructuresPropertiesNV)
+GFXRECON_END_NAMESPACE(vkCmdWriteAccelerationStructuresPropertiesNV)
 
-GFXRECON_BEGIN_NAMESPACE(CompileDeferredNV)
+GFXRECON_BEGIN_NAMESPACE(vkCompileDeferredNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46443,14 +44165,9 @@ struct shader : Field<"shader", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.shader)) { return (storage.shader); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CompileDeferredNV)
+GFXRECON_END_NAMESPACE(vkCompileDeferredNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetMemoryHostPointerPropertiesEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetMemoryHostPointerPropertiesEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46467,14 +44184,9 @@ struct pMemoryHostPointerProperties : Field<"pMemoryHostPointerProperties", Poin
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryHostPointerProperties)) { return (storage.pMemoryHostPointerProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetMemoryHostPointerPropertiesEXT)
+GFXRECON_END_NAMESPACE(vkGetMemoryHostPointerPropertiesEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdWriteBufferMarkerAMD)
+GFXRECON_BEGIN_NAMESPACE(vkCmdWriteBufferMarkerAMD)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46495,13 +44207,9 @@ struct marker : Field<"marker", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.marker)) { return (storage.marker); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdWriteBufferMarkerAMD)
+GFXRECON_END_NAMESPACE(vkCmdWriteBufferMarkerAMD)
 
-GFXRECON_BEGIN_NAMESPACE(CmdWriteBufferMarker2AMD)
+GFXRECON_BEGIN_NAMESPACE(vkCmdWriteBufferMarker2AMD)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46522,13 +44230,9 @@ struct marker : Field<"marker", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.marker)) { return (storage.marker); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdWriteBufferMarker2AMD)
+GFXRECON_END_NAMESPACE(vkCmdWriteBufferMarker2AMD)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceCalibrateableTimeDomainsEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceCalibrateableTimeDomainsEXT)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -46541,14 +44245,9 @@ struct pTimeDomains : Field<"pTimeDomains", Array<api_elements::VkTimeDomainKHR,
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pTimeDomains)) { return (storage.pTimeDomains); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceCalibrateableTimeDomainsEXT)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceCalibrateableTimeDomainsEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetCalibratedTimestampsEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetCalibratedTimestampsEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46569,14 +44268,9 @@ struct pMaxDeviation : Field<"pMaxDeviation", Pointer<api_elements::UInt64>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMaxDeviation)) { return (storage.pMaxDeviation); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetCalibratedTimestampsEXT)
+GFXRECON_END_NAMESPACE(vkGetCalibratedTimestampsEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawMeshTasksNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawMeshTasksNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46589,13 +44283,9 @@ struct firstTask : Field<"firstTask", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.firstTask)) { return (storage.firstTask); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawMeshTasksNV)
+GFXRECON_END_NAMESPACE(vkCmdDrawMeshTasksNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawMeshTasksIndirectNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawMeshTasksIndirectNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46616,13 +44306,9 @@ struct stride : Field<"stride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawMeshTasksIndirectNV)
+GFXRECON_END_NAMESPACE(vkCmdDrawMeshTasksIndirectNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawMeshTasksIndirectCountNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawMeshTasksIndirectCountNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46651,13 +44337,9 @@ struct stride : Field<"stride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawMeshTasksIndirectCountNV)
+GFXRECON_END_NAMESPACE(vkCmdDrawMeshTasksIndirectCountNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetExclusiveScissorEnableNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetExclusiveScissorEnableNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46674,13 +44356,9 @@ struct pExclusiveScissorEnables : Field<"pExclusiveScissorEnables", Array<Const<
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pExclusiveScissorEnables)) { return (storage.pExclusiveScissorEnables); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetExclusiveScissorEnableNV)
+GFXRECON_END_NAMESPACE(vkCmdSetExclusiveScissorEnableNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetExclusiveScissorNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetExclusiveScissorNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46697,13 +44375,9 @@ struct pExclusiveScissors : Field<"pExclusiveScissors", Array<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pExclusiveScissors)) { return (storage.pExclusiveScissors); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetExclusiveScissorNV)
+GFXRECON_END_NAMESPACE(vkCmdSetExclusiveScissorNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetCheckpointNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetCheckpointNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46712,13 +44386,9 @@ struct pCheckpointMarker : Field<"pCheckpointMarker", Pointer<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCheckpointMarker)) { return (storage.pCheckpointMarker); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetCheckpointNV)
+GFXRECON_END_NAMESPACE(vkCmdSetCheckpointNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetQueueCheckpointDataNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetQueueCheckpointDataNV)
 struct queue : Field<"queue", api_elements::VkQueue>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queue)) { return (storage.queue); }
@@ -46731,13 +44401,9 @@ struct pCheckpointData : Field<"pCheckpointData", Array<api_elements::VkCheckpoi
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCheckpointData)) { return (storage.pCheckpointData); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetQueueCheckpointDataNV)
+GFXRECON_END_NAMESPACE(vkGetQueueCheckpointDataNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetQueueCheckpointData2NV)
+GFXRECON_BEGIN_NAMESPACE(vkGetQueueCheckpointData2NV)
 struct queue : Field<"queue", api_elements::VkQueue>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queue)) { return (storage.queue); }
@@ -46750,13 +44416,9 @@ struct pCheckpointData : Field<"pCheckpointData", Array<api_elements::VkCheckpoi
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCheckpointData)) { return (storage.pCheckpointData); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetQueueCheckpointData2NV)
+GFXRECON_END_NAMESPACE(vkGetQueueCheckpointData2NV)
 
-GFXRECON_BEGIN_NAMESPACE(SetSwapchainPresentTimingQueueSizeEXT)
+GFXRECON_BEGIN_NAMESPACE(vkSetSwapchainPresentTimingQueueSizeEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46769,14 +44431,9 @@ struct size : Field<"size", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.size)) { return (storage.size); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(SetSwapchainPresentTimingQueueSizeEXT)
+GFXRECON_END_NAMESPACE(vkSetSwapchainPresentTimingQueueSizeEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetSwapchainTimingPropertiesEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetSwapchainTimingPropertiesEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46793,14 +44450,9 @@ struct pSwapchainTimingPropertiesCounter : Field<"pSwapchainTimingPropertiesCoun
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSwapchainTimingPropertiesCounter)) { return (storage.pSwapchainTimingPropertiesCounter); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetSwapchainTimingPropertiesEXT)
+GFXRECON_END_NAMESPACE(vkGetSwapchainTimingPropertiesEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetSwapchainTimeDomainPropertiesEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetSwapchainTimeDomainPropertiesEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46817,14 +44469,9 @@ struct pTimeDomainsCounter : Field<"pTimeDomainsCounter", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pTimeDomainsCounter)) { return (storage.pTimeDomainsCounter); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetSwapchainTimeDomainPropertiesEXT)
+GFXRECON_END_NAMESPACE(vkGetSwapchainTimeDomainPropertiesEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetPastPresentationTimingEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetPastPresentationTimingEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46837,14 +44484,9 @@ struct pPastPresentationTimingProperties : Field<"pPastPresentationTimingPropert
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPastPresentationTimingProperties)) { return (storage.pPastPresentationTimingProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPastPresentationTimingEXT)
+GFXRECON_END_NAMESPACE(vkGetPastPresentationTimingEXT)
 
-GFXRECON_BEGIN_NAMESPACE(InitializePerformanceApiINTEL)
+GFXRECON_BEGIN_NAMESPACE(vkInitializePerformanceApiINTEL)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46853,25 +44495,16 @@ struct pInitializeInfo : Field<"pInitializeInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInitializeInfo)) { return (storage.pInitializeInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(InitializePerformanceApiINTEL)
+GFXRECON_END_NAMESPACE(vkInitializePerformanceApiINTEL)
 
-GFXRECON_BEGIN_NAMESPACE(UninitializePerformanceApiINTEL)
+GFXRECON_BEGIN_NAMESPACE(vkUninitializePerformanceApiINTEL)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(UninitializePerformanceApiINTEL)
+GFXRECON_END_NAMESPACE(vkUninitializePerformanceApiINTEL)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetPerformanceMarkerINTEL)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetPerformanceMarkerINTEL)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46880,14 +44513,9 @@ struct pMarkerInfo : Field<"pMarkerInfo", Pointer<Const<api_elements::VkPerforma
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMarkerInfo)) { return (storage.pMarkerInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CmdSetPerformanceMarkerINTEL)
+GFXRECON_END_NAMESPACE(vkCmdSetPerformanceMarkerINTEL)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetPerformanceStreamMarkerINTEL)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetPerformanceStreamMarkerINTEL)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46896,14 +44524,9 @@ struct pMarkerInfo : Field<"pMarkerInfo", Pointer<Const<api_elements::VkPerforma
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMarkerInfo)) { return (storage.pMarkerInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CmdSetPerformanceStreamMarkerINTEL)
+GFXRECON_END_NAMESPACE(vkCmdSetPerformanceStreamMarkerINTEL)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetPerformanceOverrideINTEL)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetPerformanceOverrideINTEL)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -46912,14 +44535,9 @@ struct pOverrideInfo : Field<"pOverrideInfo", Pointer<Const<api_elements::VkPerf
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pOverrideInfo)) { return (storage.pOverrideInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CmdSetPerformanceOverrideINTEL)
+GFXRECON_END_NAMESPACE(vkCmdSetPerformanceOverrideINTEL)
 
-GFXRECON_BEGIN_NAMESPACE(AcquirePerformanceConfigurationINTEL)
+GFXRECON_BEGIN_NAMESPACE(vkAcquirePerformanceConfigurationINTEL)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46932,14 +44550,9 @@ struct pConfiguration : Field<"pConfiguration", Pointer<api_elements::VkPerforma
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pConfiguration)) { return (storage.pConfiguration); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(AcquirePerformanceConfigurationINTEL)
+GFXRECON_END_NAMESPACE(vkAcquirePerformanceConfigurationINTEL)
 
-GFXRECON_BEGIN_NAMESPACE(ReleasePerformanceConfigurationINTEL)
+GFXRECON_BEGIN_NAMESPACE(vkReleasePerformanceConfigurationINTEL)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46948,14 +44561,9 @@ struct configuration : Field<"configuration", api_elements::VkPerformanceConfigu
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.configuration)) { return (storage.configuration); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ReleasePerformanceConfigurationINTEL)
+GFXRECON_END_NAMESPACE(vkReleasePerformanceConfigurationINTEL)
 
-GFXRECON_BEGIN_NAMESPACE(QueueSetPerformanceConfigurationINTEL)
+GFXRECON_BEGIN_NAMESPACE(vkQueueSetPerformanceConfigurationINTEL)
 struct queue : Field<"queue", api_elements::VkQueue>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queue)) { return (storage.queue); }
@@ -46964,14 +44572,9 @@ struct configuration : Field<"configuration", api_elements::VkPerformanceConfigu
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.configuration)) { return (storage.configuration); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(QueueSetPerformanceConfigurationINTEL)
+GFXRECON_END_NAMESPACE(vkQueueSetPerformanceConfigurationINTEL)
 
-GFXRECON_BEGIN_NAMESPACE(GetPerformanceParameterINTEL)
+GFXRECON_BEGIN_NAMESPACE(vkGetPerformanceParameterINTEL)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -46984,14 +44587,9 @@ struct pValue : Field<"pValue", Pointer<api_elements::VkPerformanceValueINTEL>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pValue)) { return (storage.pValue); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPerformanceParameterINTEL)
+GFXRECON_END_NAMESPACE(vkGetPerformanceParameterINTEL)
 
-GFXRECON_BEGIN_NAMESPACE(SetLocalDimmingAMD)
+GFXRECON_BEGIN_NAMESPACE(vkSetLocalDimmingAMD)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47004,13 +44602,9 @@ struct localDimmingEnable : Field<"localDimmingEnable", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.localDimmingEnable)) { return (storage.localDimmingEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(SetLocalDimmingAMD)
+GFXRECON_END_NAMESPACE(vkSetLocalDimmingAMD)
 
-GFXRECON_BEGIN_NAMESPACE(CreateImagePipeSurfaceFUCHSIA)
+GFXRECON_BEGIN_NAMESPACE(vkCreateImagePipeSurfaceFUCHSIA)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -47027,14 +44621,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateImagePipeSurfaceFUCHSIA)
+GFXRECON_END_NAMESPACE(vkCreateImagePipeSurfaceFUCHSIA)
 
-GFXRECON_BEGIN_NAMESPACE(CreateMetalSurfaceEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCreateMetalSurfaceEXT)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -47051,14 +44640,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateMetalSurfaceEXT)
+GFXRECON_END_NAMESPACE(vkCreateMetalSurfaceEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetBufferDeviceAddressEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetBufferDeviceAddressEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47067,14 +44651,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkBufferDeviceAddressI
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkDeviceAddress>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetBufferDeviceAddressEXT)
+GFXRECON_END_NAMESPACE(vkGetBufferDeviceAddressEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceToolPropertiesEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceToolPropertiesEXT)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -47087,14 +44666,9 @@ struct pToolProperties : Field<"pToolProperties", Array<api_elements::VkPhysical
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pToolProperties)) { return (storage.pToolProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceToolPropertiesEXT)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceToolPropertiesEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceCooperativeMatrixPropertiesNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceCooperativeMatrixPropertiesNV)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -47107,14 +44681,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkCooperativeMatri
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceCooperativeMatrixPropertiesNV)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceCooperativeMatrixPropertiesNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -47127,14 +44696,9 @@ struct pCombinations : Field<"pCombinations", Array<api_elements::VkFramebufferM
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCombinations)) { return (storage.pCombinations); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceSurfacePresentModes2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceSurfacePresentModes2EXT)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -47151,14 +44715,9 @@ struct pPresentModes : Field<"pPresentModes", Array<api_elements::VkPresentModeK
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPresentModes)) { return (storage.pPresentModes); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceSurfacePresentModes2EXT)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceSurfacePresentModes2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(AcquireFullScreenExclusiveModeEXT)
+GFXRECON_BEGIN_NAMESPACE(vkAcquireFullScreenExclusiveModeEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47167,14 +44726,9 @@ struct swapchain : Field<"swapchain", api_elements::VkSwapchainKHR>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.swapchain)) { return (storage.swapchain); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(AcquireFullScreenExclusiveModeEXT)
+GFXRECON_END_NAMESPACE(vkAcquireFullScreenExclusiveModeEXT)
 
-GFXRECON_BEGIN_NAMESPACE(ReleaseFullScreenExclusiveModeEXT)
+GFXRECON_BEGIN_NAMESPACE(vkReleaseFullScreenExclusiveModeEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47183,14 +44737,9 @@ struct swapchain : Field<"swapchain", api_elements::VkSwapchainKHR>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.swapchain)) { return (storage.swapchain); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ReleaseFullScreenExclusiveModeEXT)
+GFXRECON_END_NAMESPACE(vkReleaseFullScreenExclusiveModeEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceGroupSurfacePresentModes2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceGroupSurfacePresentModes2EXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47203,14 +44752,9 @@ struct pModes : Field<"pModes", Pointer<api_elements::VkDeviceGroupPresentModeFl
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pModes)) { return (storage.pModes); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDeviceGroupSurfacePresentModes2EXT)
+GFXRECON_END_NAMESPACE(vkGetDeviceGroupSurfacePresentModes2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(CreateHeadlessSurfaceEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCreateHeadlessSurfaceEXT)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -47227,14 +44771,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateHeadlessSurfaceEXT)
+GFXRECON_END_NAMESPACE(vkCreateHeadlessSurfaceEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetLineStippleEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetLineStippleEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47247,13 +44786,9 @@ struct lineStipplePattern : Field<"lineStipplePattern", api_elements::UInt16>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.lineStipplePattern)) { return (storage.lineStipplePattern); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetLineStippleEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetLineStippleEXT)
 
-GFXRECON_BEGIN_NAMESPACE(ResetQueryPoolEXT)
+GFXRECON_BEGIN_NAMESPACE(vkResetQueryPoolEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47270,13 +44805,9 @@ struct queryCount : Field<"queryCount", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queryCount)) { return (storage.queryCount); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(ResetQueryPoolEXT)
+GFXRECON_END_NAMESPACE(vkResetQueryPoolEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetCullModeEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetCullModeEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47285,13 +44816,9 @@ struct cullMode : Field<"cullMode", api_elements::VkCullModeFlags>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.cullMode)) { return (storage.cullMode); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetCullModeEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetCullModeEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetFrontFaceEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetFrontFaceEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47300,13 +44827,9 @@ struct frontFace : Field<"frontFace", api_elements::VkFrontFace>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.frontFace)) { return (storage.frontFace); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetFrontFaceEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetFrontFaceEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetPrimitiveTopologyEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetPrimitiveTopologyEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47315,13 +44838,9 @@ struct primitiveTopology : Field<"primitiveTopology", api_elements::VkPrimitiveT
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.primitiveTopology)) { return (storage.primitiveTopology); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetPrimitiveTopologyEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetPrimitiveTopologyEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetViewportWithCountEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetViewportWithCountEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47334,13 +44853,9 @@ struct pViewports : Field<"pViewports", Array<Const<api_elements::VkViewport>, F
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pViewports)) { return (storage.pViewports); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetViewportWithCountEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetViewportWithCountEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetScissorWithCountEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetScissorWithCountEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47353,13 +44868,9 @@ struct pScissors : Field<"pScissors", Array<Const<api_elements::VkRect2D>, Field
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pScissors)) { return (storage.pScissors); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetScissorWithCountEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetScissorWithCountEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindVertexBuffers2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindVertexBuffers2EXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47388,13 +44899,9 @@ struct pStrides : Field<"pStrides", Array<Const<api_elements::VkDeviceSize>, Fie
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pStrides)) { return (storage.pStrides); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindVertexBuffers2EXT)
+GFXRECON_END_NAMESPACE(vkCmdBindVertexBuffers2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthTestEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthTestEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47403,13 +44910,9 @@ struct depthTestEnable : Field<"depthTestEnable", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depthTestEnable)) { return (storage.depthTestEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthTestEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthTestEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthWriteEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthWriteEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47418,13 +44921,9 @@ struct depthWriteEnable : Field<"depthWriteEnable", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depthWriteEnable)) { return (storage.depthWriteEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthWriteEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthWriteEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthCompareOpEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthCompareOpEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47433,13 +44932,9 @@ struct depthCompareOp : Field<"depthCompareOp", api_elements::VkCompareOp>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depthCompareOp)) { return (storage.depthCompareOp); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthCompareOpEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthCompareOpEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthBoundsTestEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthBoundsTestEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47448,13 +44943,9 @@ struct depthBoundsTestEnable : Field<"depthBoundsTestEnable", api_elements::VkBo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depthBoundsTestEnable)) { return (storage.depthBoundsTestEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthBoundsTestEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthBoundsTestEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetStencilTestEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetStencilTestEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47463,13 +44954,9 @@ struct stencilTestEnable : Field<"stencilTestEnable", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stencilTestEnable)) { return (storage.stencilTestEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetStencilTestEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetStencilTestEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetStencilOpEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetStencilOpEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47494,13 +44981,9 @@ struct compareOp : Field<"compareOp", api_elements::VkCompareOp>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.compareOp)) { return (storage.compareOp); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetStencilOpEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetStencilOpEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CopyMemoryToImageEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCopyMemoryToImageEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47509,14 +44992,9 @@ struct pCopyMemoryToImageInfo : Field<"pCopyMemoryToImageInfo", Pointer<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyMemoryToImageInfo)) { return (storage.pCopyMemoryToImageInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CopyMemoryToImageEXT)
+GFXRECON_END_NAMESPACE(vkCopyMemoryToImageEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CopyImageToMemoryEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCopyImageToMemoryEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47525,14 +45003,9 @@ struct pCopyImageToMemoryInfo : Field<"pCopyImageToMemoryInfo", Pointer<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyImageToMemoryInfo)) { return (storage.pCopyImageToMemoryInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CopyImageToMemoryEXT)
+GFXRECON_END_NAMESPACE(vkCopyImageToMemoryEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CopyImageToImageEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCopyImageToImageEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47541,14 +45014,9 @@ struct pCopyImageToImageInfo : Field<"pCopyImageToImageInfo", Pointer<Const<api_
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyImageToImageInfo)) { return (storage.pCopyImageToImageInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CopyImageToImageEXT)
+GFXRECON_END_NAMESPACE(vkCopyImageToImageEXT)
 
-GFXRECON_BEGIN_NAMESPACE(TransitionImageLayoutEXT)
+GFXRECON_BEGIN_NAMESPACE(vkTransitionImageLayoutEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47561,14 +45029,9 @@ struct pTransitions : Field<"pTransitions", Array<Const<api_elements::VkHostImag
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pTransitions)) { return (storage.pTransitions); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(TransitionImageLayoutEXT)
+GFXRECON_END_NAMESPACE(vkTransitionImageLayoutEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetImageSubresourceLayout2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetImageSubresourceLayout2EXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47585,13 +45048,9 @@ struct pLayout : Field<"pLayout", Pointer<api_elements::VkSubresourceLayout2>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLayout)) { return (storage.pLayout); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetImageSubresourceLayout2EXT)
+GFXRECON_END_NAMESPACE(vkGetImageSubresourceLayout2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(ReleaseSwapchainImagesEXT)
+GFXRECON_BEGIN_NAMESPACE(vkReleaseSwapchainImagesEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47600,14 +45059,9 @@ struct pReleaseInfo : Field<"pReleaseInfo", Pointer<Const<api_elements::VkReleas
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pReleaseInfo)) { return (storage.pReleaseInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ReleaseSwapchainImagesEXT)
+GFXRECON_END_NAMESPACE(vkReleaseSwapchainImagesEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetGeneratedCommandsMemoryRequirementsNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetGeneratedCommandsMemoryRequirementsNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47620,13 +45074,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetGeneratedCommandsMemoryRequirementsNV)
+GFXRECON_END_NAMESPACE(vkGetGeneratedCommandsMemoryRequirementsNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdPreprocessGeneratedCommandsNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdPreprocessGeneratedCommandsNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47635,13 +45085,9 @@ struct pGeneratedCommandsInfo : Field<"pGeneratedCommandsInfo", Pointer<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pGeneratedCommandsInfo)) { return (storage.pGeneratedCommandsInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdPreprocessGeneratedCommandsNV)
+GFXRECON_END_NAMESPACE(vkCmdPreprocessGeneratedCommandsNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdExecuteGeneratedCommandsNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdExecuteGeneratedCommandsNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47654,13 +45100,9 @@ struct pGeneratedCommandsInfo : Field<"pGeneratedCommandsInfo", Pointer<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pGeneratedCommandsInfo)) { return (storage.pGeneratedCommandsInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdExecuteGeneratedCommandsNV)
+GFXRECON_END_NAMESPACE(vkCmdExecuteGeneratedCommandsNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindPipelineShaderGroupNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindPipelineShaderGroupNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47677,13 +45119,9 @@ struct groupIndex : Field<"groupIndex", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.groupIndex)) { return (storage.groupIndex); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindPipelineShaderGroupNV)
+GFXRECON_END_NAMESPACE(vkCmdBindPipelineShaderGroupNV)
 
-GFXRECON_BEGIN_NAMESPACE(CreateIndirectCommandsLayoutNV)
+GFXRECON_BEGIN_NAMESPACE(vkCreateIndirectCommandsLayoutNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47700,14 +45138,9 @@ struct pIndirectCommandsLayout : Field<"pIndirectCommandsLayout", Pointer<api_el
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pIndirectCommandsLayout)) { return (storage.pIndirectCommandsLayout); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateIndirectCommandsLayoutNV)
+GFXRECON_END_NAMESPACE(vkCreateIndirectCommandsLayoutNV)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyIndirectCommandsLayoutNV)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyIndirectCommandsLayoutNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47720,13 +45153,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyIndirectCommandsLayoutNV)
+GFXRECON_END_NAMESPACE(vkDestroyIndirectCommandsLayoutNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthBias2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthBias2EXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47735,13 +45164,9 @@ struct pDepthBiasInfo : Field<"pDepthBiasInfo", Pointer<Const<api_elements::VkDe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDepthBiasInfo)) { return (storage.pDepthBiasInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthBias2EXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthBias2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(AcquireDrmDisplayEXT)
+GFXRECON_BEGIN_NAMESPACE(vkAcquireDrmDisplayEXT)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -47754,14 +45179,9 @@ struct display : Field<"display", api_elements::VkDisplayKHR>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.display)) { return (storage.display); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(AcquireDrmDisplayEXT)
+GFXRECON_END_NAMESPACE(vkAcquireDrmDisplayEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetDrmDisplayEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetDrmDisplayEXT)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -47778,14 +45198,9 @@ struct display : Field<"display", Pointer<api_elements::VkDisplayKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.display)) { return (storage.display); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDrmDisplayEXT)
+GFXRECON_END_NAMESPACE(vkGetDrmDisplayEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CreatePrivateDataSlotEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCreatePrivateDataSlotEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47802,14 +45217,9 @@ struct pPrivateDataSlot : Field<"pPrivateDataSlot", Pointer<api_elements::VkPriv
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPrivateDataSlot)) { return (storage.pPrivateDataSlot); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreatePrivateDataSlotEXT)
+GFXRECON_END_NAMESPACE(vkCreatePrivateDataSlotEXT)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyPrivateDataSlotEXT)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyPrivateDataSlotEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47822,13 +45232,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyPrivateDataSlotEXT)
+GFXRECON_END_NAMESPACE(vkDestroyPrivateDataSlotEXT)
 
-GFXRECON_BEGIN_NAMESPACE(SetPrivateDataEXT)
+GFXRECON_BEGIN_NAMESPACE(vkSetPrivateDataEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47850,14 +45256,9 @@ struct data : Field<"data", api_elements::UInt64>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.data)) { return (storage.data); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(SetPrivateDataEXT)
+GFXRECON_END_NAMESPACE(vkSetPrivateDataEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetPrivateDataEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetPrivateDataEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47879,13 +45280,9 @@ struct pData : Field<"pData", Pointer<api_elements::UInt64>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pData)) { return (storage.pData); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPrivateDataEXT)
+GFXRECON_END_NAMESPACE(vkGetPrivateDataEXT)
 
-GFXRECON_BEGIN_NAMESPACE(QueueSetPerfHintQCOM)
+GFXRECON_BEGIN_NAMESPACE(vkQueueSetPerfHintQCOM)
 struct queue : Field<"queue", api_elements::VkQueue>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queue)) { return (storage.queue); }
@@ -47894,14 +45291,9 @@ struct pPerfHintInfo : Field<"pPerfHintInfo", Pointer<Const<api_elements::VkPerf
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPerfHintInfo)) { return (storage.pPerfHintInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(QueueSetPerfHintQCOM)
+GFXRECON_END_NAMESPACE(vkQueueSetPerfHintQCOM)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDispatchTileQCOM)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDispatchTileQCOM)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47910,13 +45302,9 @@ struct pDispatchTileInfo : Field<"pDispatchTileInfo", Pointer<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDispatchTileInfo)) { return (storage.pDispatchTileInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDispatchTileQCOM)
+GFXRECON_END_NAMESPACE(vkCmdDispatchTileQCOM)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginPerTileExecutionQCOM)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginPerTileExecutionQCOM)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47925,13 +45313,9 @@ struct pPerTileBeginInfo : Field<"pPerTileBeginInfo", Pointer<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPerTileBeginInfo)) { return (storage.pPerTileBeginInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginPerTileExecutionQCOM)
+GFXRECON_END_NAMESPACE(vkCmdBeginPerTileExecutionQCOM)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndPerTileExecutionQCOM)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndPerTileExecutionQCOM)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -47940,13 +45324,9 @@ struct pPerTileEndInfo : Field<"pPerTileEndInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPerTileEndInfo)) { return (storage.pPerTileEndInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndPerTileExecutionQCOM)
+GFXRECON_END_NAMESPACE(vkCmdEndPerTileExecutionQCOM)
 
-GFXRECON_BEGIN_NAMESPACE(GetDescriptorSetLayoutSizeEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetDescriptorSetLayoutSizeEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47959,13 +45339,9 @@ struct pLayoutSizeInBytes : Field<"pLayoutSizeInBytes", Pointer<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLayoutSizeInBytes)) { return (storage.pLayoutSizeInBytes); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDescriptorSetLayoutSizeEXT)
+GFXRECON_END_NAMESPACE(vkGetDescriptorSetLayoutSizeEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetDescriptorSetLayoutBindingOffsetEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetDescriptorSetLayoutBindingOffsetEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -47982,13 +45358,9 @@ struct pOffset : Field<"pOffset", Pointer<api_elements::VkDeviceSize>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pOffset)) { return (storage.pOffset); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDescriptorSetLayoutBindingOffsetEXT)
+GFXRECON_END_NAMESPACE(vkGetDescriptorSetLayoutBindingOffsetEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetDescriptorEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetDescriptorEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48005,13 +45377,9 @@ struct pDescriptor : Field<"pDescriptor", Array<api_elements::Void, FieldValue<d
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDescriptor)) { return (storage.pDescriptor); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDescriptorEXT)
+GFXRECON_END_NAMESPACE(vkGetDescriptorEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindDescriptorBuffersEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindDescriptorBuffersEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48024,13 +45392,9 @@ struct pBindingInfos : Field<"pBindingInfos", Array<Const<api_elements::VkDescri
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindingInfos)) { return (storage.pBindingInfos); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindDescriptorBuffersEXT)
+GFXRECON_END_NAMESPACE(vkCmdBindDescriptorBuffersEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDescriptorBufferOffsetsEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDescriptorBufferOffsetsEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48059,13 +45423,9 @@ struct pOffsets : Field<"pOffsets", Array<Const<api_elements::VkDeviceSize>, Fie
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pOffsets)) { return (storage.pOffsets); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDescriptorBufferOffsetsEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDescriptorBufferOffsetsEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindDescriptorBufferEmbeddedSamplersEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindDescriptorBufferEmbeddedSamplersEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48082,13 +45442,9 @@ struct set : Field<"set", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.set)) { return (storage.set); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindDescriptorBufferEmbeddedSamplersEXT)
+GFXRECON_END_NAMESPACE(vkCmdBindDescriptorBufferEmbeddedSamplersEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetFragmentShadingRateEnumNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetFragmentShadingRateEnumNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48101,13 +45457,9 @@ struct combinerOps : Field<"combinerOps", FixedArray<Const<api_elements::VkFragm
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.combinerOps)) { return (storage.combinerOps); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetFragmentShadingRateEnumNV)
+GFXRECON_END_NAMESPACE(vkCmdSetFragmentShadingRateEnumNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceFaultInfoEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceFaultInfoEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48120,14 +45472,9 @@ struct pFaultInfo : Field<"pFaultInfo", Pointer<api_elements::VkDeviceFaultInfoE
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pFaultInfo)) { return (storage.pFaultInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDeviceFaultInfoEXT)
+GFXRECON_END_NAMESPACE(vkGetDeviceFaultInfoEXT)
 
-GFXRECON_BEGIN_NAMESPACE(AcquireWinrtDisplayNV)
+GFXRECON_BEGIN_NAMESPACE(vkAcquireWinrtDisplayNV)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -48136,14 +45483,9 @@ struct display : Field<"display", api_elements::VkDisplayKHR>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.display)) { return (storage.display); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(AcquireWinrtDisplayNV)
+GFXRECON_END_NAMESPACE(vkAcquireWinrtDisplayNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetWinrtDisplayNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetWinrtDisplayNV)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -48156,14 +45498,9 @@ struct pDisplay : Field<"pDisplay", Pointer<api_elements::VkDisplayKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDisplay)) { return (storage.pDisplay); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetWinrtDisplayNV)
+GFXRECON_END_NAMESPACE(vkGetWinrtDisplayNV)
 
-GFXRECON_BEGIN_NAMESPACE(CreateDirectFBSurfaceEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCreateDirectFBSurfaceEXT)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -48180,14 +45517,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateDirectFBSurfaceEXT)
+GFXRECON_END_NAMESPACE(vkCreateDirectFBSurfaceEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceDirectFBPresentationSupportEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceDirectFBPresentationSupportEXT)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -48200,14 +45532,9 @@ struct dfb : Field<"dfb", Pointer<api_elements::IDirectFB>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.dfb)) { return (storage.dfb); }
 };
-struct result : Field<"result", api_elements::VkBool32>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceDirectFBPresentationSupportEXT)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceDirectFBPresentationSupportEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetVertexInputEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetVertexInputEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48228,13 +45555,9 @@ struct pVertexAttributeDescriptions : Field<"pVertexAttributeDescriptions", Arra
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pVertexAttributeDescriptions)) { return (storage.pVertexAttributeDescriptions); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetVertexInputEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetVertexInputEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetMemoryZirconHandleFUCHSIA)
+GFXRECON_BEGIN_NAMESPACE(vkGetMemoryZirconHandleFUCHSIA)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48247,14 +45570,9 @@ struct pZirconHandle : Field<"pZirconHandle", Pointer<api_elements::zx_handle_t>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pZirconHandle)) { return (storage.pZirconHandle); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetMemoryZirconHandleFUCHSIA)
+GFXRECON_END_NAMESPACE(vkGetMemoryZirconHandleFUCHSIA)
 
-GFXRECON_BEGIN_NAMESPACE(GetMemoryZirconHandlePropertiesFUCHSIA)
+GFXRECON_BEGIN_NAMESPACE(vkGetMemoryZirconHandlePropertiesFUCHSIA)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48271,14 +45589,9 @@ struct pMemoryZirconHandleProperties : Field<"pMemoryZirconHandleProperties", Po
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryZirconHandleProperties)) { return (storage.pMemoryZirconHandleProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetMemoryZirconHandlePropertiesFUCHSIA)
+GFXRECON_END_NAMESPACE(vkGetMemoryZirconHandlePropertiesFUCHSIA)
 
-GFXRECON_BEGIN_NAMESPACE(ImportSemaphoreZirconHandleFUCHSIA)
+GFXRECON_BEGIN_NAMESPACE(vkImportSemaphoreZirconHandleFUCHSIA)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48287,14 +45600,9 @@ struct pImportSemaphoreZirconHandleInfo : Field<"pImportSemaphoreZirconHandleInf
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImportSemaphoreZirconHandleInfo)) { return (storage.pImportSemaphoreZirconHandleInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ImportSemaphoreZirconHandleFUCHSIA)
+GFXRECON_END_NAMESPACE(vkImportSemaphoreZirconHandleFUCHSIA)
 
-GFXRECON_BEGIN_NAMESPACE(GetSemaphoreZirconHandleFUCHSIA)
+GFXRECON_BEGIN_NAMESPACE(vkGetSemaphoreZirconHandleFUCHSIA)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48307,14 +45615,9 @@ struct pZirconHandle : Field<"pZirconHandle", Pointer<api_elements::zx_handle_t>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pZirconHandle)) { return (storage.pZirconHandle); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetSemaphoreZirconHandleFUCHSIA)
+GFXRECON_END_NAMESPACE(vkGetSemaphoreZirconHandleFUCHSIA)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindInvocationMaskHUAWEI)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindInvocationMaskHUAWEI)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48327,13 +45630,9 @@ struct imageLayout : Field<"imageLayout", api_elements::VkImageLayout>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.imageLayout)) { return (storage.imageLayout); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindInvocationMaskHUAWEI)
+GFXRECON_END_NAMESPACE(vkCmdBindInvocationMaskHUAWEI)
 
-GFXRECON_BEGIN_NAMESPACE(GetMemoryRemoteAddressNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetMemoryRemoteAddressNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48346,14 +45645,9 @@ struct pAddress : Field<"pAddress", Pointer<Pointer<api_elements::deref_VkRemote
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAddress)) { return (storage.pAddress); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetMemoryRemoteAddressNV)
+GFXRECON_END_NAMESPACE(vkGetMemoryRemoteAddressNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetPatchControlPointsEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetPatchControlPointsEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48362,13 +45656,9 @@ struct patchControlPoints : Field<"patchControlPoints", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.patchControlPoints)) { return (storage.patchControlPoints); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetPatchControlPointsEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetPatchControlPointsEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetRasterizerDiscardEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetRasterizerDiscardEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48377,13 +45667,9 @@ struct rasterizerDiscardEnable : Field<"rasterizerDiscardEnable", api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.rasterizerDiscardEnable)) { return (storage.rasterizerDiscardEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetRasterizerDiscardEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetRasterizerDiscardEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthBiasEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthBiasEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48392,13 +45678,9 @@ struct depthBiasEnable : Field<"depthBiasEnable", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depthBiasEnable)) { return (storage.depthBiasEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthBiasEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthBiasEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetLogicOpEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetLogicOpEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48407,13 +45689,9 @@ struct logicOp : Field<"logicOp", api_elements::VkLogicOp>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.logicOp)) { return (storage.logicOp); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetLogicOpEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetLogicOpEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetPrimitiveRestartEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetPrimitiveRestartEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48422,13 +45700,9 @@ struct primitiveRestartEnable : Field<"primitiveRestartEnable", api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.primitiveRestartEnable)) { return (storage.primitiveRestartEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetPrimitiveRestartEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetPrimitiveRestartEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CreateScreenSurfaceQNX)
+GFXRECON_BEGIN_NAMESPACE(vkCreateScreenSurfaceQNX)
 struct instance : Field<"instance", api_elements::VkInstance>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.instance)) { return (storage.instance); }
@@ -48445,14 +45719,9 @@ struct pSurface : Field<"pSurface", Pointer<api_elements::VkSurfaceKHR>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSurface)) { return (storage.pSurface); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateScreenSurfaceQNX)
+GFXRECON_END_NAMESPACE(vkCreateScreenSurfaceQNX)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceScreenPresentationSupportQNX)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceScreenPresentationSupportQNX)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -48465,14 +45734,9 @@ struct window : Field<"window", Pointer<api_elements::_screen_window>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.window)) { return (storage.window); }
 };
-struct result : Field<"result", api_elements::VkBool32>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceScreenPresentationSupportQNX)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceScreenPresentationSupportQNX)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetColorWriteEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetColorWriteEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48485,13 +45749,9 @@ struct pColorWriteEnables : Field<"pColorWriteEnables", Array<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pColorWriteEnables)) { return (storage.pColorWriteEnables); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetColorWriteEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetColorWriteEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawMultiEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawMultiEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48516,13 +45776,9 @@ struct stride : Field<"stride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawMultiEXT)
+GFXRECON_END_NAMESPACE(vkCmdDrawMultiEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawMultiIndexedEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawMultiIndexedEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48551,13 +45807,9 @@ struct pVertexOffset : Field<"pVertexOffset", Pointer<Const<api_elements::Int32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pVertexOffset)) { return (storage.pVertexOffset); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawMultiIndexedEXT)
+GFXRECON_END_NAMESPACE(vkCmdDrawMultiIndexedEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CreateMicromapEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCreateMicromapEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48574,14 +45826,9 @@ struct pMicromap : Field<"pMicromap", Pointer<api_elements::VkMicromapEXT>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMicromap)) { return (storage.pMicromap); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateMicromapEXT)
+GFXRECON_END_NAMESPACE(vkCreateMicromapEXT)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyMicromapEXT)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyMicromapEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48594,13 +45841,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyMicromapEXT)
+GFXRECON_END_NAMESPACE(vkDestroyMicromapEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBuildMicromapsEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBuildMicromapsEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48613,13 +45856,9 @@ struct pInfos : Field<"pInfos", Array<Const<api_elements::VkMicromapBuildInfoEXT
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfos)) { return (storage.pInfos); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBuildMicromapsEXT)
+GFXRECON_END_NAMESPACE(vkCmdBuildMicromapsEXT)
 
-GFXRECON_BEGIN_NAMESPACE(BuildMicromapsEXT)
+GFXRECON_BEGIN_NAMESPACE(vkBuildMicromapsEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48636,14 +45875,9 @@ struct pInfos : Field<"pInfos", Array<Const<api_elements::VkMicromapBuildInfoEXT
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfos)) { return (storage.pInfos); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(BuildMicromapsEXT)
+GFXRECON_END_NAMESPACE(vkBuildMicromapsEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CopyMicromapEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCopyMicromapEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48656,14 +45890,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkCopyMicromapInfoEXT>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CopyMicromapEXT)
+GFXRECON_END_NAMESPACE(vkCopyMicromapEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CopyMicromapToMemoryEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCopyMicromapToMemoryEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48676,14 +45905,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkCopyMicromapToMemory
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CopyMicromapToMemoryEXT)
+GFXRECON_END_NAMESPACE(vkCopyMicromapToMemoryEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CopyMemoryToMicromapEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCopyMemoryToMicromapEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48696,14 +45920,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkCopyMemoryToMicromap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CopyMemoryToMicromapEXT)
+GFXRECON_END_NAMESPACE(vkCopyMemoryToMicromapEXT)
 
-GFXRECON_BEGIN_NAMESPACE(WriteMicromapsPropertiesEXT)
+GFXRECON_BEGIN_NAMESPACE(vkWriteMicromapsPropertiesEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48732,14 +45951,9 @@ struct stride : Field<"stride", api_elements::SizeT>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(WriteMicromapsPropertiesEXT)
+GFXRECON_END_NAMESPACE(vkWriteMicromapsPropertiesEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyMicromapEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyMicromapEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48748,13 +45962,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkCopyMicromapInfoEXT>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyMicromapEXT)
+GFXRECON_END_NAMESPACE(vkCmdCopyMicromapEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyMicromapToMemoryEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyMicromapToMemoryEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48763,13 +45973,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkCopyMicromapToMemory
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyMicromapToMemoryEXT)
+GFXRECON_END_NAMESPACE(vkCmdCopyMicromapToMemoryEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyMemoryToMicromapEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyMemoryToMicromapEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48778,13 +45984,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkCopyMemoryToMicromap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyMemoryToMicromapEXT)
+GFXRECON_END_NAMESPACE(vkCmdCopyMemoryToMicromapEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdWriteMicromapsPropertiesEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdWriteMicromapsPropertiesEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48809,13 +46011,9 @@ struct firstQuery : Field<"firstQuery", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.firstQuery)) { return (storage.firstQuery); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdWriteMicromapsPropertiesEXT)
+GFXRECON_END_NAMESPACE(vkCmdWriteMicromapsPropertiesEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceMicromapCompatibilityEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceMicromapCompatibilityEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48828,13 +46026,9 @@ struct pCompatibility : Field<"pCompatibility", Pointer<api_elements::VkAccelera
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCompatibility)) { return (storage.pCompatibility); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceMicromapCompatibilityEXT)
+GFXRECON_END_NAMESPACE(vkGetDeviceMicromapCompatibilityEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetMicromapBuildSizesEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetMicromapBuildSizesEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48851,13 +46045,9 @@ struct pSizeInfo : Field<"pSizeInfo", Pointer<api_elements::VkMicromapBuildSizes
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSizeInfo)) { return (storage.pSizeInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetMicromapBuildSizesEXT)
+GFXRECON_END_NAMESPACE(vkGetMicromapBuildSizesEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawClusterHUAWEI)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawClusterHUAWEI)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48874,13 +46064,9 @@ struct groupCountZ : Field<"groupCountZ", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.groupCountZ)) { return (storage.groupCountZ); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawClusterHUAWEI)
+GFXRECON_END_NAMESPACE(vkCmdDrawClusterHUAWEI)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawClusterIndirectHUAWEI)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawClusterIndirectHUAWEI)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48893,13 +46079,9 @@ struct offset : Field<"offset", api_elements::VkDeviceSize>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.offset)) { return (storage.offset); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawClusterIndirectHUAWEI)
+GFXRECON_END_NAMESPACE(vkCmdDrawClusterIndirectHUAWEI)
 
-GFXRECON_BEGIN_NAMESPACE(SetDeviceMemoryPriorityEXT)
+GFXRECON_BEGIN_NAMESPACE(vkSetDeviceMemoryPriorityEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48912,13 +46094,9 @@ struct priority : Field<"priority", api_elements::Float>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.priority)) { return (storage.priority); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(SetDeviceMemoryPriorityEXT)
+GFXRECON_END_NAMESPACE(vkSetDeviceMemoryPriorityEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDispatchParametersARM)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDispatchParametersARM)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -48927,13 +46105,9 @@ struct pDispatchParameters : Field<"pDispatchParameters", Pointer<Const<api_elem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDispatchParameters)) { return (storage.pDispatchParameters); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDispatchParametersARM)
+GFXRECON_END_NAMESPACE(vkCmdSetDispatchParametersARM)
 
-GFXRECON_BEGIN_NAMESPACE(GetDescriptorSetLayoutHostMappingInfoVALVE)
+GFXRECON_BEGIN_NAMESPACE(vkGetDescriptorSetLayoutHostMappingInfoVALVE)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48946,13 +46120,9 @@ struct pHostMapping : Field<"pHostMapping", Pointer<api_elements::VkDescriptorSe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pHostMapping)) { return (storage.pHostMapping); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDescriptorSetLayoutHostMappingInfoVALVE)
+GFXRECON_END_NAMESPACE(vkGetDescriptorSetLayoutHostMappingInfoVALVE)
 
-GFXRECON_BEGIN_NAMESPACE(GetDescriptorSetHostMappingVALVE)
+GFXRECON_BEGIN_NAMESPACE(vkGetDescriptorSetHostMappingVALVE)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48965,13 +46135,9 @@ struct ppData : Field<"ppData", Pointer<Pointer<api_elements::Void>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.ppData)) { return (storage.ppData); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDescriptorSetHostMappingVALVE)
+GFXRECON_END_NAMESPACE(vkGetDescriptorSetHostMappingVALVE)
 
-GFXRECON_BEGIN_NAMESPACE(GetPipelineIndirectMemoryRequirementsNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetPipelineIndirectMemoryRequirementsNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -48984,13 +46150,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPipelineIndirectMemoryRequirementsNV)
+GFXRECON_END_NAMESPACE(vkGetPipelineIndirectMemoryRequirementsNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdUpdatePipelineIndirectBufferNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdUpdatePipelineIndirectBufferNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49003,13 +46165,9 @@ struct pipeline : Field<"pipeline", api_elements::VkPipeline>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pipeline)) { return (storage.pipeline); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdUpdatePipelineIndirectBufferNV)
+GFXRECON_END_NAMESPACE(vkCmdUpdatePipelineIndirectBufferNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetPipelineIndirectDeviceAddressNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetPipelineIndirectDeviceAddressNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49018,14 +46176,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkPipelineIndirectDevi
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkDeviceAddress>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPipelineIndirectDeviceAddressNV)
+GFXRECON_END_NAMESPACE(vkGetPipelineIndirectDeviceAddressNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthClampEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthClampEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49034,13 +46187,9 @@ struct depthClampEnable : Field<"depthClampEnable", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depthClampEnable)) { return (storage.depthClampEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthClampEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthClampEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetPolygonModeEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetPolygonModeEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49049,13 +46198,9 @@ struct polygonMode : Field<"polygonMode", api_elements::VkPolygonMode>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.polygonMode)) { return (storage.polygonMode); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetPolygonModeEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetPolygonModeEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetRasterizationSamplesEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetRasterizationSamplesEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49064,13 +46209,9 @@ struct rasterizationSamples : Field<"rasterizationSamples", api_elements::VkSamp
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.rasterizationSamples)) { return (storage.rasterizationSamples); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetRasterizationSamplesEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetRasterizationSamplesEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetSampleMaskEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetSampleMaskEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49084,13 +46225,9 @@ struct pSampleMask : Field<"pSampleMask", Array<Const<api_elements::VkSampleMask
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSampleMask)) { return (storage.pSampleMask); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetSampleMaskEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetSampleMaskEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetAlphaToCoverageEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetAlphaToCoverageEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49099,13 +46236,9 @@ struct alphaToCoverageEnable : Field<"alphaToCoverageEnable", api_elements::VkBo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.alphaToCoverageEnable)) { return (storage.alphaToCoverageEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetAlphaToCoverageEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetAlphaToCoverageEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetAlphaToOneEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetAlphaToOneEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49114,13 +46247,9 @@ struct alphaToOneEnable : Field<"alphaToOneEnable", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.alphaToOneEnable)) { return (storage.alphaToOneEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetAlphaToOneEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetAlphaToOneEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetLogicOpEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetLogicOpEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49129,13 +46258,9 @@ struct logicOpEnable : Field<"logicOpEnable", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.logicOpEnable)) { return (storage.logicOpEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetLogicOpEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetLogicOpEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetColorBlendEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetColorBlendEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49152,13 +46277,9 @@ struct pColorBlendEnables : Field<"pColorBlendEnables", Array<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pColorBlendEnables)) { return (storage.pColorBlendEnables); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetColorBlendEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetColorBlendEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetColorBlendEquationEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetColorBlendEquationEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49175,13 +46296,9 @@ struct pColorBlendEquations : Field<"pColorBlendEquations", Array<Const<api_elem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pColorBlendEquations)) { return (storage.pColorBlendEquations); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetColorBlendEquationEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetColorBlendEquationEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetColorWriteMaskEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetColorWriteMaskEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49198,13 +46315,9 @@ struct pColorWriteMasks : Field<"pColorWriteMasks", Array<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pColorWriteMasks)) { return (storage.pColorWriteMasks); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetColorWriteMaskEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetColorWriteMaskEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetTessellationDomainOriginEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetTessellationDomainOriginEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49213,13 +46326,9 @@ struct domainOrigin : Field<"domainOrigin", api_elements::VkTessellationDomainOr
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.domainOrigin)) { return (storage.domainOrigin); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetTessellationDomainOriginEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetTessellationDomainOriginEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetRasterizationStreamEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetRasterizationStreamEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49228,13 +46337,9 @@ struct rasterizationStream : Field<"rasterizationStream", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.rasterizationStream)) { return (storage.rasterizationStream); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetRasterizationStreamEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetRasterizationStreamEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetConservativeRasterizationModeEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetConservativeRasterizationModeEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49243,13 +46348,9 @@ struct conservativeRasterizationMode : Field<"conservativeRasterizationMode", ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.conservativeRasterizationMode)) { return (storage.conservativeRasterizationMode); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetConservativeRasterizationModeEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetConservativeRasterizationModeEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetExtraPrimitiveOverestimationSizeEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetExtraPrimitiveOverestimationSizeEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49258,13 +46359,9 @@ struct extraPrimitiveOverestimationSize : Field<"extraPrimitiveOverestimationSiz
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.extraPrimitiveOverestimationSize)) { return (storage.extraPrimitiveOverestimationSize); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetExtraPrimitiveOverestimationSizeEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetExtraPrimitiveOverestimationSizeEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthClipEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthClipEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49273,13 +46370,9 @@ struct depthClipEnable : Field<"depthClipEnable", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depthClipEnable)) { return (storage.depthClipEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthClipEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthClipEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetSampleLocationsEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetSampleLocationsEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49288,13 +46381,9 @@ struct sampleLocationsEnable : Field<"sampleLocationsEnable", api_elements::VkBo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.sampleLocationsEnable)) { return (storage.sampleLocationsEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetSampleLocationsEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetSampleLocationsEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetColorBlendAdvancedEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetColorBlendAdvancedEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49311,13 +46400,9 @@ struct pColorBlendAdvanced : Field<"pColorBlendAdvanced", Array<Const<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pColorBlendAdvanced)) { return (storage.pColorBlendAdvanced); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetColorBlendAdvancedEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetColorBlendAdvancedEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetProvokingVertexModeEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetProvokingVertexModeEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49326,13 +46411,9 @@ struct provokingVertexMode : Field<"provokingVertexMode", api_elements::VkProvok
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.provokingVertexMode)) { return (storage.provokingVertexMode); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetProvokingVertexModeEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetProvokingVertexModeEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetLineRasterizationModeEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetLineRasterizationModeEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49341,13 +46422,9 @@ struct lineRasterizationMode : Field<"lineRasterizationMode", api_elements::VkLi
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.lineRasterizationMode)) { return (storage.lineRasterizationMode); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetLineRasterizationModeEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetLineRasterizationModeEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetLineStippleEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetLineStippleEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49356,13 +46433,9 @@ struct stippledLineEnable : Field<"stippledLineEnable", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stippledLineEnable)) { return (storage.stippledLineEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetLineStippleEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetLineStippleEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthClipNegativeOneToOneEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthClipNegativeOneToOneEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49371,13 +46444,9 @@ struct negativeOneToOne : Field<"negativeOneToOne", api_elements::VkBool32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.negativeOneToOne)) { return (storage.negativeOneToOne); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthClipNegativeOneToOneEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthClipNegativeOneToOneEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetViewportWScalingEnableNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetViewportWScalingEnableNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49386,13 +46455,9 @@ struct viewportWScalingEnable : Field<"viewportWScalingEnable", api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.viewportWScalingEnable)) { return (storage.viewportWScalingEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetViewportWScalingEnableNV)
+GFXRECON_END_NAMESPACE(vkCmdSetViewportWScalingEnableNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetViewportSwizzleNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetViewportSwizzleNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49409,13 +46474,9 @@ struct pViewportSwizzles : Field<"pViewportSwizzles", Array<Const<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pViewportSwizzles)) { return (storage.pViewportSwizzles); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetViewportSwizzleNV)
+GFXRECON_END_NAMESPACE(vkCmdSetViewportSwizzleNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetCoverageToColorEnableNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetCoverageToColorEnableNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49424,13 +46485,9 @@ struct coverageToColorEnable : Field<"coverageToColorEnable", api_elements::VkBo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.coverageToColorEnable)) { return (storage.coverageToColorEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetCoverageToColorEnableNV)
+GFXRECON_END_NAMESPACE(vkCmdSetCoverageToColorEnableNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetCoverageToColorLocationNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetCoverageToColorLocationNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49439,13 +46496,9 @@ struct coverageToColorLocation : Field<"coverageToColorLocation", api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.coverageToColorLocation)) { return (storage.coverageToColorLocation); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetCoverageToColorLocationNV)
+GFXRECON_END_NAMESPACE(vkCmdSetCoverageToColorLocationNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetCoverageModulationModeNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetCoverageModulationModeNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49454,13 +46507,9 @@ struct coverageModulationMode : Field<"coverageModulationMode", api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.coverageModulationMode)) { return (storage.coverageModulationMode); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetCoverageModulationModeNV)
+GFXRECON_END_NAMESPACE(vkCmdSetCoverageModulationModeNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetCoverageModulationTableEnableNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetCoverageModulationTableEnableNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49469,13 +46518,9 @@ struct coverageModulationTableEnable : Field<"coverageModulationTableEnable", ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.coverageModulationTableEnable)) { return (storage.coverageModulationTableEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetCoverageModulationTableEnableNV)
+GFXRECON_END_NAMESPACE(vkCmdSetCoverageModulationTableEnableNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetCoverageModulationTableNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetCoverageModulationTableNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49488,13 +46533,9 @@ struct pCoverageModulationTable : Field<"pCoverageModulationTable", Array<Const<
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCoverageModulationTable)) { return (storage.pCoverageModulationTable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetCoverageModulationTableNV)
+GFXRECON_END_NAMESPACE(vkCmdSetCoverageModulationTableNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetShadingRateImageEnableNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetShadingRateImageEnableNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49503,13 +46544,9 @@ struct shadingRateImageEnable : Field<"shadingRateImageEnable", api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.shadingRateImageEnable)) { return (storage.shadingRateImageEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetShadingRateImageEnableNV)
+GFXRECON_END_NAMESPACE(vkCmdSetShadingRateImageEnableNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetRepresentativeFragmentTestEnableNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetRepresentativeFragmentTestEnableNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49518,13 +46555,9 @@ struct representativeFragmentTestEnable : Field<"representativeFragmentTestEnabl
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.representativeFragmentTestEnable)) { return (storage.representativeFragmentTestEnable); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetRepresentativeFragmentTestEnableNV)
+GFXRECON_END_NAMESPACE(vkCmdSetRepresentativeFragmentTestEnableNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetCoverageReductionModeNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetCoverageReductionModeNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49533,13 +46566,9 @@ struct coverageReductionMode : Field<"coverageReductionMode", api_elements::VkCo
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.coverageReductionMode)) { return (storage.coverageReductionMode); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetCoverageReductionModeNV)
+GFXRECON_END_NAMESPACE(vkCmdSetCoverageReductionModeNV)
 
-GFXRECON_BEGIN_NAMESPACE(CreateTensorARM)
+GFXRECON_BEGIN_NAMESPACE(vkCreateTensorARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49556,14 +46585,9 @@ struct pTensor : Field<"pTensor", Pointer<api_elements::VkTensorARM>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pTensor)) { return (storage.pTensor); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateTensorARM)
+GFXRECON_END_NAMESPACE(vkCreateTensorARM)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyTensorARM)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyTensorARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49576,13 +46600,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyTensorARM)
+GFXRECON_END_NAMESPACE(vkDestroyTensorARM)
 
-GFXRECON_BEGIN_NAMESPACE(CreateTensorViewARM)
+GFXRECON_BEGIN_NAMESPACE(vkCreateTensorViewARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49599,14 +46619,9 @@ struct pView : Field<"pView", Pointer<api_elements::VkTensorViewARM>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pView)) { return (storage.pView); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateTensorViewARM)
+GFXRECON_END_NAMESPACE(vkCreateTensorViewARM)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyTensorViewARM)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyTensorViewARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49619,13 +46634,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyTensorViewARM)
+GFXRECON_END_NAMESPACE(vkDestroyTensorViewARM)
 
-GFXRECON_BEGIN_NAMESPACE(GetTensorMemoryRequirementsARM)
+GFXRECON_BEGIN_NAMESPACE(vkGetTensorMemoryRequirementsARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49638,13 +46649,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetTensorMemoryRequirementsARM)
+GFXRECON_END_NAMESPACE(vkGetTensorMemoryRequirementsARM)
 
-GFXRECON_BEGIN_NAMESPACE(BindTensorMemoryARM)
+GFXRECON_BEGIN_NAMESPACE(vkBindTensorMemoryARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49657,14 +46664,9 @@ struct pBindInfos : Field<"pBindInfos", Array<Const<api_elements::VkBindTensorMe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindInfos)) { return (storage.pBindInfos); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(BindTensorMemoryARM)
+GFXRECON_END_NAMESPACE(vkBindTensorMemoryARM)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceTensorMemoryRequirementsARM)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceTensorMemoryRequirementsARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49677,13 +46679,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceTensorMemoryRequirementsARM)
+GFXRECON_END_NAMESPACE(vkGetDeviceTensorMemoryRequirementsARM)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyTensorARM)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyTensorARM)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49692,13 +46690,9 @@ struct pCopyTensorInfo : Field<"pCopyTensorInfo", Pointer<Const<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCopyTensorInfo)) { return (storage.pCopyTensorInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyTensorARM)
+GFXRECON_END_NAMESPACE(vkCmdCopyTensorARM)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceExternalTensorPropertiesARM)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceExternalTensorPropertiesARM)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -49711,13 +46705,9 @@ struct pExternalTensorProperties : Field<"pExternalTensorProperties", Pointer<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pExternalTensorProperties)) { return (storage.pExternalTensorProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceExternalTensorPropertiesARM)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceExternalTensorPropertiesARM)
 
-GFXRECON_BEGIN_NAMESPACE(GetShaderModuleIdentifierEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetShaderModuleIdentifierEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49730,13 +46720,9 @@ struct pIdentifier : Field<"pIdentifier", Pointer<api_elements::VkShaderModuleId
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pIdentifier)) { return (storage.pIdentifier); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetShaderModuleIdentifierEXT)
+GFXRECON_END_NAMESPACE(vkGetShaderModuleIdentifierEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetShaderModuleCreateInfoIdentifierEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetShaderModuleCreateInfoIdentifierEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49749,13 +46735,9 @@ struct pIdentifier : Field<"pIdentifier", Pointer<api_elements::VkShaderModuleId
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pIdentifier)) { return (storage.pIdentifier); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetShaderModuleCreateInfoIdentifierEXT)
+GFXRECON_END_NAMESPACE(vkGetShaderModuleCreateInfoIdentifierEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceOpticalFlowImageFormatsNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceOpticalFlowImageFormatsNV)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -49772,14 +46754,9 @@ struct pImageFormatProperties : Field<"pImageFormatProperties", Array<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImageFormatProperties)) { return (storage.pImageFormatProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceOpticalFlowImageFormatsNV)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceOpticalFlowImageFormatsNV)
 
-GFXRECON_BEGIN_NAMESPACE(CreateOpticalFlowSessionNV)
+GFXRECON_BEGIN_NAMESPACE(vkCreateOpticalFlowSessionNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49796,14 +46773,9 @@ struct pSession : Field<"pSession", Pointer<api_elements::VkOpticalFlowSessionNV
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSession)) { return (storage.pSession); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateOpticalFlowSessionNV)
+GFXRECON_END_NAMESPACE(vkCreateOpticalFlowSessionNV)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyOpticalFlowSessionNV)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyOpticalFlowSessionNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49816,13 +46788,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyOpticalFlowSessionNV)
+GFXRECON_END_NAMESPACE(vkDestroyOpticalFlowSessionNV)
 
-GFXRECON_BEGIN_NAMESPACE(BindOpticalFlowSessionImageNV)
+GFXRECON_BEGIN_NAMESPACE(vkBindOpticalFlowSessionImageNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49843,14 +46811,9 @@ struct layout : Field<"layout", api_elements::VkImageLayout>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.layout)) { return (storage.layout); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(BindOpticalFlowSessionImageNV)
+GFXRECON_END_NAMESPACE(vkBindOpticalFlowSessionImageNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdOpticalFlowExecuteNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdOpticalFlowExecuteNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49863,13 +46826,9 @@ struct pExecuteInfo : Field<"pExecuteInfo", Pointer<Const<api_elements::VkOptica
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pExecuteInfo)) { return (storage.pExecuteInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdOpticalFlowExecuteNV)
+GFXRECON_END_NAMESPACE(vkCmdOpticalFlowExecuteNV)
 
-GFXRECON_BEGIN_NAMESPACE(AntiLagUpdateAMD)
+GFXRECON_BEGIN_NAMESPACE(vkAntiLagUpdateAMD)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49878,13 +46837,9 @@ struct pData : Field<"pData", Pointer<Const<api_elements::VkAntiLagDataAMD>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pData)) { return (storage.pData); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(AntiLagUpdateAMD)
+GFXRECON_END_NAMESPACE(vkAntiLagUpdateAMD)
 
-GFXRECON_BEGIN_NAMESPACE(CreateShadersEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCreateShadersEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49905,14 +46860,9 @@ struct pShaders : Field<"pShaders", Array<api_elements::VkShaderEXT, FieldValue<
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pShaders)) { return (storage.pShaders); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateShadersEXT)
+GFXRECON_END_NAMESPACE(vkCreateShadersEXT)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyShaderEXT)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyShaderEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49925,13 +46875,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyShaderEXT)
+GFXRECON_END_NAMESPACE(vkDestroyShaderEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetShaderBinaryDataEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetShaderBinaryDataEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -49948,14 +46894,9 @@ struct pData : Field<"pData", Array<api_elements::Void, FieldValue<pDataSize>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pData)) { return (storage.pData); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetShaderBinaryDataEXT)
+GFXRECON_END_NAMESPACE(vkGetShaderBinaryDataEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindShadersEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindShadersEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49972,13 +46913,9 @@ struct pShaders : Field<"pShaders", Array<Const<api_elements::VkShaderEXT>, Fiel
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pShaders)) { return (storage.pShaders); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindShadersEXT)
+GFXRECON_END_NAMESPACE(vkCmdBindShadersEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetDepthClampRangeEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetDepthClampRangeEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -49991,13 +46928,9 @@ struct pDepthClampRange : Field<"pDepthClampRange", Pointer<Const<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDepthClampRange)) { return (storage.pDepthClampRange); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetDepthClampRangeEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetDepthClampRangeEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetFramebufferTilePropertiesQCOM)
+GFXRECON_BEGIN_NAMESPACE(vkGetFramebufferTilePropertiesQCOM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50014,14 +46947,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkTilePropertiesQC
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetFramebufferTilePropertiesQCOM)
+GFXRECON_END_NAMESPACE(vkGetFramebufferTilePropertiesQCOM)
 
-GFXRECON_BEGIN_NAMESPACE(GetDynamicRenderingTilePropertiesQCOM)
+GFXRECON_BEGIN_NAMESPACE(vkGetDynamicRenderingTilePropertiesQCOM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50034,14 +46962,9 @@ struct pProperties : Field<"pProperties", Pointer<api_elements::VkTileProperties
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDynamicRenderingTilePropertiesQCOM)
+GFXRECON_END_NAMESPACE(vkGetDynamicRenderingTilePropertiesQCOM)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceCooperativeVectorPropertiesEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceCooperativeVectorPropertiesEXT)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -50054,14 +46977,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkCooperativeVecto
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceCooperativeVectorPropertiesEXT)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceCooperativeVectorPropertiesEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceCooperativeVectorPropertiesNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceCooperativeVectorPropertiesNV)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -50074,14 +46992,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkCooperativeVecto
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceCooperativeVectorPropertiesNV)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceCooperativeVectorPropertiesNV)
 
-GFXRECON_BEGIN_NAMESPACE(ConvertCooperativeVectorMatrixEXT)
+GFXRECON_BEGIN_NAMESPACE(vkConvertCooperativeVectorMatrixEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50090,14 +47003,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkConvertCooperativeVe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ConvertCooperativeVectorMatrixEXT)
+GFXRECON_END_NAMESPACE(vkConvertCooperativeVectorMatrixEXT)
 
-GFXRECON_BEGIN_NAMESPACE(ConvertCooperativeVectorMatrixNV)
+GFXRECON_BEGIN_NAMESPACE(vkConvertCooperativeVectorMatrixNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50106,14 +47014,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkConvertCooperativeVe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(ConvertCooperativeVectorMatrixNV)
+GFXRECON_END_NAMESPACE(vkConvertCooperativeVectorMatrixNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdConvertCooperativeVectorMatrixEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdConvertCooperativeVectorMatrixEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -50126,13 +47029,9 @@ struct pInfos : Field<"pInfos", Array<Const<api_elements::VkConvertCooperativeVe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfos)) { return (storage.pInfos); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdConvertCooperativeVectorMatrixEXT)
+GFXRECON_END_NAMESPACE(vkCmdConvertCooperativeVectorMatrixEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdConvertCooperativeVectorMatrixNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdConvertCooperativeVectorMatrixNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -50145,13 +47044,9 @@ struct pInfos : Field<"pInfos", Array<Const<api_elements::VkConvertCooperativeVe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfos)) { return (storage.pInfos); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdConvertCooperativeVectorMatrixNV)
+GFXRECON_END_NAMESPACE(vkCmdConvertCooperativeVectorMatrixNV)
 
-GFXRECON_BEGIN_NAMESPACE(SetLatencySleepModeNV)
+GFXRECON_BEGIN_NAMESPACE(vkSetLatencySleepModeNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50164,14 +47059,9 @@ struct pSleepModeInfo : Field<"pSleepModeInfo", Pointer<Const<api_elements::VkLa
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSleepModeInfo)) { return (storage.pSleepModeInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(SetLatencySleepModeNV)
+GFXRECON_END_NAMESPACE(vkSetLatencySleepModeNV)
 
-GFXRECON_BEGIN_NAMESPACE(LatencySleepNV)
+GFXRECON_BEGIN_NAMESPACE(vkLatencySleepNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50184,14 +47074,9 @@ struct pSleepInfo : Field<"pSleepInfo", Pointer<Const<api_elements::VkLatencySle
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSleepInfo)) { return (storage.pSleepInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(LatencySleepNV)
+GFXRECON_END_NAMESPACE(vkLatencySleepNV)
 
-GFXRECON_BEGIN_NAMESPACE(SetLatencyMarkerNV)
+GFXRECON_BEGIN_NAMESPACE(vkSetLatencyMarkerNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50204,13 +47089,9 @@ struct pLatencyMarkerInfo : Field<"pLatencyMarkerInfo", Pointer<Const<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLatencyMarkerInfo)) { return (storage.pLatencyMarkerInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(SetLatencyMarkerNV)
+GFXRECON_END_NAMESPACE(vkSetLatencyMarkerNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetLatencyTimingsNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetLatencyTimingsNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50223,13 +47104,9 @@ struct pLatencyMarkerInfo : Field<"pLatencyMarkerInfo", Pointer<api_elements::Vk
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pLatencyMarkerInfo)) { return (storage.pLatencyMarkerInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetLatencyTimingsNV)
+GFXRECON_END_NAMESPACE(vkGetLatencyTimingsNV)
 
-GFXRECON_BEGIN_NAMESPACE(QueueNotifyOutOfBandNV)
+GFXRECON_BEGIN_NAMESPACE(vkQueueNotifyOutOfBandNV)
 struct queue : Field<"queue", api_elements::VkQueue>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.queue)) { return (storage.queue); }
@@ -50238,13 +47115,9 @@ struct pQueueTypeInfo : Field<"pQueueTypeInfo", Pointer<Const<api_elements::VkOu
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pQueueTypeInfo)) { return (storage.pQueueTypeInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(QueueNotifyOutOfBandNV)
+GFXRECON_END_NAMESPACE(vkQueueNotifyOutOfBandNV)
 
-GFXRECON_BEGIN_NAMESPACE(CreateDataGraphPipelinesARM)
+GFXRECON_BEGIN_NAMESPACE(vkCreateDataGraphPipelinesARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50273,14 +47146,9 @@ struct pPipelines : Field<"pPipelines", Array<api_elements::VkPipeline, FieldVal
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPipelines)) { return (storage.pPipelines); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateDataGraphPipelinesARM)
+GFXRECON_END_NAMESPACE(vkCreateDataGraphPipelinesARM)
 
-GFXRECON_BEGIN_NAMESPACE(CreateDataGraphPipelineSessionARM)
+GFXRECON_BEGIN_NAMESPACE(vkCreateDataGraphPipelineSessionARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50297,14 +47165,9 @@ struct pSession : Field<"pSession", Pointer<api_elements::VkDataGraphPipelineSes
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSession)) { return (storage.pSession); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateDataGraphPipelineSessionARM)
+GFXRECON_END_NAMESPACE(vkCreateDataGraphPipelineSessionARM)
 
-GFXRECON_BEGIN_NAMESPACE(GetDataGraphPipelineSessionBindPointRequirementsARM)
+GFXRECON_BEGIN_NAMESPACE(vkGetDataGraphPipelineSessionBindPointRequirementsARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50321,14 +47184,9 @@ struct pBindPointRequirements : Field<"pBindPointRequirements", Array<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindPointRequirements)) { return (storage.pBindPointRequirements); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDataGraphPipelineSessionBindPointRequirementsARM)
+GFXRECON_END_NAMESPACE(vkGetDataGraphPipelineSessionBindPointRequirementsARM)
 
-GFXRECON_BEGIN_NAMESPACE(GetDataGraphPipelineSessionMemoryRequirementsARM)
+GFXRECON_BEGIN_NAMESPACE(vkGetDataGraphPipelineSessionMemoryRequirementsARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50341,13 +47199,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDataGraphPipelineSessionMemoryRequirementsARM)
+GFXRECON_END_NAMESPACE(vkGetDataGraphPipelineSessionMemoryRequirementsARM)
 
-GFXRECON_BEGIN_NAMESPACE(BindDataGraphPipelineSessionMemoryARM)
+GFXRECON_BEGIN_NAMESPACE(vkBindDataGraphPipelineSessionMemoryARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50360,14 +47214,9 @@ struct pBindInfos : Field<"pBindInfos", Array<Const<api_elements::VkBindDataGrap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBindInfos)) { return (storage.pBindInfos); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(BindDataGraphPipelineSessionMemoryARM)
+GFXRECON_END_NAMESPACE(vkBindDataGraphPipelineSessionMemoryARM)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyDataGraphPipelineSessionARM)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyDataGraphPipelineSessionARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50380,13 +47229,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyDataGraphPipelineSessionARM)
+GFXRECON_END_NAMESPACE(vkDestroyDataGraphPipelineSessionARM)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDispatchDataGraphARM)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDispatchDataGraphARM)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -50399,13 +47244,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkDataGraphPipelineDis
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDispatchDataGraphARM)
+GFXRECON_END_NAMESPACE(vkCmdDispatchDataGraphARM)
 
-GFXRECON_BEGIN_NAMESPACE(GetDataGraphPipelineAvailablePropertiesARM)
+GFXRECON_BEGIN_NAMESPACE(vkGetDataGraphPipelineAvailablePropertiesARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50422,14 +47263,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkDataGraphPipelin
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDataGraphPipelineAvailablePropertiesARM)
+GFXRECON_END_NAMESPACE(vkGetDataGraphPipelineAvailablePropertiesARM)
 
-GFXRECON_BEGIN_NAMESPACE(GetDataGraphPipelinePropertiesARM)
+GFXRECON_BEGIN_NAMESPACE(vkGetDataGraphPipelinePropertiesARM)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50446,14 +47282,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkDataGraphPipelin
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetDataGraphPipelinePropertiesARM)
+GFXRECON_END_NAMESPACE(vkGetDataGraphPipelinePropertiesARM)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -50470,14 +47301,9 @@ struct pQueueFamilyDataGraphProperties : Field<"pQueueFamilyDataGraphProperties"
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pQueueFamilyDataGraphProperties)) { return (storage.pQueueFamilyDataGraphProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -50490,13 +47316,9 @@ struct pQueueFamilyDataGraphProcessingEngineProperties : Field<"pQueueFamilyData
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pQueueFamilyDataGraphProcessingEngineProperties)) { return (storage.pQueueFamilyDataGraphProcessingEngineProperties); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetAttachmentFeedbackLoopEnableEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetAttachmentFeedbackLoopEnableEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -50505,13 +47327,9 @@ struct aspectMask : Field<"aspectMask", api_elements::VkImageAspectFlags>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.aspectMask)) { return (storage.aspectMask); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetAttachmentFeedbackLoopEnableEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetAttachmentFeedbackLoopEnableEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBindTileMemoryQCOM)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBindTileMemoryQCOM)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -50520,13 +47338,9 @@ struct pTileMemoryBindInfo : Field<"pTileMemoryBindInfo", Pointer<Const<api_elem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pTileMemoryBindInfo)) { return (storage.pTileMemoryBindInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBindTileMemoryQCOM)
+GFXRECON_END_NAMESPACE(vkCmdBindTileMemoryQCOM)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDecompressMemoryEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDecompressMemoryEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -50535,13 +47349,9 @@ struct pDecompressMemoryInfoEXT : Field<"pDecompressMemoryInfoEXT", Pointer<Cons
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pDecompressMemoryInfoEXT)) { return (storage.pDecompressMemoryInfoEXT); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDecompressMemoryEXT)
+GFXRECON_END_NAMESPACE(vkCmdDecompressMemoryEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDecompressMemoryIndirectCountEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDecompressMemoryIndirectCountEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -50566,13 +47376,9 @@ struct stride : Field<"stride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDecompressMemoryIndirectCountEXT)
+GFXRECON_END_NAMESPACE(vkCmdDecompressMemoryIndirectCountEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetPartitionedAccelerationStructuresBuildSizesNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetPartitionedAccelerationStructuresBuildSizesNV)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50585,13 +47391,9 @@ struct pSizeInfo : Field<"pSizeInfo", Pointer<api_elements::VkAccelerationStruct
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSizeInfo)) { return (storage.pSizeInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetPartitionedAccelerationStructuresBuildSizesNV)
+GFXRECON_END_NAMESPACE(vkGetPartitionedAccelerationStructuresBuildSizesNV)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBuildPartitionedAccelerationStructuresNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBuildPartitionedAccelerationStructuresNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -50600,13 +47402,9 @@ struct pBuildInfo : Field<"pBuildInfo", Pointer<Const<api_elements::VkBuildParti
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBuildInfo)) { return (storage.pBuildInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBuildPartitionedAccelerationStructuresNV)
+GFXRECON_END_NAMESPACE(vkCmdBuildPartitionedAccelerationStructuresNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetGeneratedCommandsMemoryRequirementsEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetGeneratedCommandsMemoryRequirementsEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50619,13 +47417,9 @@ struct pMemoryRequirements : Field<"pMemoryRequirements", Pointer<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryRequirements)) { return (storage.pMemoryRequirements); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetGeneratedCommandsMemoryRequirementsEXT)
+GFXRECON_END_NAMESPACE(vkGetGeneratedCommandsMemoryRequirementsEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdPreprocessGeneratedCommandsEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdPreprocessGeneratedCommandsEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -50638,13 +47432,9 @@ struct stateCommandBuffer : Field<"stateCommandBuffer", api_elements::VkCommandB
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stateCommandBuffer)) { return (storage.stateCommandBuffer); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdPreprocessGeneratedCommandsEXT)
+GFXRECON_END_NAMESPACE(vkCmdPreprocessGeneratedCommandsEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdExecuteGeneratedCommandsEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdExecuteGeneratedCommandsEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -50657,13 +47447,9 @@ struct pGeneratedCommandsInfo : Field<"pGeneratedCommandsInfo", Pointer<Const<ap
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pGeneratedCommandsInfo)) { return (storage.pGeneratedCommandsInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdExecuteGeneratedCommandsEXT)
+GFXRECON_END_NAMESPACE(vkCmdExecuteGeneratedCommandsEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CreateIndirectCommandsLayoutEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCreateIndirectCommandsLayoutEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50680,14 +47466,9 @@ struct pIndirectCommandsLayout : Field<"pIndirectCommandsLayout", Pointer<api_el
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pIndirectCommandsLayout)) { return (storage.pIndirectCommandsLayout); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateIndirectCommandsLayoutEXT)
+GFXRECON_END_NAMESPACE(vkCreateIndirectCommandsLayoutEXT)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyIndirectCommandsLayoutEXT)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyIndirectCommandsLayoutEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50700,13 +47481,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyIndirectCommandsLayoutEXT)
+GFXRECON_END_NAMESPACE(vkDestroyIndirectCommandsLayoutEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CreateIndirectExecutionSetEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCreateIndirectExecutionSetEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50723,14 +47500,9 @@ struct pIndirectExecutionSet : Field<"pIndirectExecutionSet", Pointer<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pIndirectExecutionSet)) { return (storage.pIndirectExecutionSet); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateIndirectExecutionSetEXT)
+GFXRECON_END_NAMESPACE(vkCreateIndirectExecutionSetEXT)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyIndirectExecutionSetEXT)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyIndirectExecutionSetEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50743,13 +47515,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyIndirectExecutionSetEXT)
+GFXRECON_END_NAMESPACE(vkDestroyIndirectExecutionSetEXT)
 
-GFXRECON_BEGIN_NAMESPACE(UpdateIndirectExecutionSetPipelineEXT)
+GFXRECON_BEGIN_NAMESPACE(vkUpdateIndirectExecutionSetPipelineEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50766,13 +47534,9 @@ struct pExecutionSetWrites : Field<"pExecutionSetWrites", Array<Const<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pExecutionSetWrites)) { return (storage.pExecutionSetWrites); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(UpdateIndirectExecutionSetPipelineEXT)
+GFXRECON_END_NAMESPACE(vkUpdateIndirectExecutionSetPipelineEXT)
 
-GFXRECON_BEGIN_NAMESPACE(UpdateIndirectExecutionSetShaderEXT)
+GFXRECON_BEGIN_NAMESPACE(vkUpdateIndirectExecutionSetShaderEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50789,13 +47553,9 @@ struct pExecutionSetWrites : Field<"pExecutionSetWrites", Array<Const<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pExecutionSetWrites)) { return (storage.pExecutionSetWrites); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(UpdateIndirectExecutionSetShaderEXT)
+GFXRECON_END_NAMESPACE(vkUpdateIndirectExecutionSetShaderEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -50808,14 +47568,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkCooperativeMatri
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetMemoryMetalHandleEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetMemoryMetalHandleEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50828,14 +47583,9 @@ struct pHandle : Field<"pHandle", Pointer<Pointer<api_elements::Void>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pHandle)) { return (storage.pHandle); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetMemoryMetalHandleEXT)
+GFXRECON_END_NAMESPACE(vkGetMemoryMetalHandleEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetMemoryMetalHandlePropertiesEXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetMemoryMetalHandlePropertiesEXT)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -50852,14 +47602,9 @@ struct pMemoryMetalHandleProperties : Field<"pMemoryMetalHandleProperties", Poin
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pMemoryMetalHandleProperties)) { return (storage.pMemoryMetalHandleProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetMemoryMetalHandlePropertiesEXT)
+GFXRECON_END_NAMESPACE(vkGetMemoryMetalHandlePropertiesEXT)
 
-GFXRECON_BEGIN_NAMESPACE(EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM)
+GFXRECON_BEGIN_NAMESPACE(vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -50880,14 +47625,9 @@ struct pCounterDescriptions : Field<"pCounterDescriptions", Array<api_elements::
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCounterDescriptions)) { return (storage.pCounterDescriptions); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM)
+GFXRECON_END_NAMESPACE(vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM)
 
-GFXRECON_BEGIN_NAMESPACE(CmdEndRendering2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdEndRendering2EXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -50896,13 +47636,9 @@ struct pRenderingEndInfo : Field<"pRenderingEndInfo", Pointer<Const<api_elements
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pRenderingEndInfo)) { return (storage.pRenderingEndInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdEndRendering2EXT)
+GFXRECON_END_NAMESPACE(vkCmdEndRendering2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBeginCustomResolveEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBeginCustomResolveEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -50911,13 +47647,9 @@ struct pBeginCustomResolveInfo : Field<"pBeginCustomResolveInfo", Pointer<Const<
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pBeginCustomResolveInfo)) { return (storage.pBeginCustomResolveInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBeginCustomResolveEXT)
+GFXRECON_END_NAMESPACE(vkCmdBeginCustomResolveEXT)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -50942,14 +47674,9 @@ struct pImageFormatProperties : Field<"pImageFormatProperties", Array<api_elemen
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pImageFormatProperties)) { return (storage.pImageFormatProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -50966,14 +47693,9 @@ struct pProperties : Field<"pProperties", Pointer<api_elements::VkBaseOutStructu
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetComputeOccupancyPriorityNV)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetComputeOccupancyPriorityNV)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -50982,13 +47704,9 @@ struct pParameters : Field<"pParameters", Pointer<Const<api_elements::VkComputeO
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pParameters)) { return (storage.pParameters); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetComputeOccupancyPriorityNV)
+GFXRECON_END_NAMESPACE(vkCmdSetComputeOccupancyPriorityNV)
 
-GFXRECON_BEGIN_NAMESPACE(GetPhysicalDeviceCooperativeMatrixProperties2EXT)
+GFXRECON_BEGIN_NAMESPACE(vkGetPhysicalDeviceCooperativeMatrixProperties2EXT)
 struct physicalDevice : Field<"physicalDevice", api_elements::VkPhysicalDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.physicalDevice)) { return (storage.physicalDevice); }
@@ -51005,14 +47723,9 @@ struct pProperties : Field<"pProperties", Array<api_elements::VkCooperativeMatri
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pProperties)) { return (storage.pProperties); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetPhysicalDeviceCooperativeMatrixProperties2EXT)
+GFXRECON_END_NAMESPACE(vkGetPhysicalDeviceCooperativeMatrixProperties2EXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetPrimitiveRestartIndexEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetPrimitiveRestartIndexEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -51021,13 +47734,9 @@ struct primitiveRestartIndex : Field<"primitiveRestartIndex", api_elements::UInt
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.primitiveRestartIndex)) { return (storage.primitiveRestartIndex); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetPrimitiveRestartIndexEXT)
+GFXRECON_END_NAMESPACE(vkCmdSetPrimitiveRestartIndexEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CreateAccelerationStructureKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateAccelerationStructureKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -51044,14 +47753,9 @@ struct pAccelerationStructure : Field<"pAccelerationStructure", Pointer<api_elem
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAccelerationStructure)) { return (storage.pAccelerationStructure); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CreateAccelerationStructureKHR)
+GFXRECON_END_NAMESPACE(vkCreateAccelerationStructureKHR)
 
-GFXRECON_BEGIN_NAMESPACE(DestroyAccelerationStructureKHR)
+GFXRECON_BEGIN_NAMESPACE(vkDestroyAccelerationStructureKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -51064,13 +47768,9 @@ struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocation
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(DestroyAccelerationStructureKHR)
+GFXRECON_END_NAMESPACE(vkDestroyAccelerationStructureKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBuildAccelerationStructuresKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBuildAccelerationStructuresKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -51087,13 +47787,9 @@ struct ppBuildRangeInfos : Field<"ppBuildRangeInfos", Array<Const<Pointer<Const<
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.ppBuildRangeInfos)) { return (storage.ppBuildRangeInfos); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBuildAccelerationStructuresKHR)
+GFXRECON_END_NAMESPACE(vkCmdBuildAccelerationStructuresKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdBuildAccelerationStructuresIndirectKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdBuildAccelerationStructuresIndirectKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -51118,13 +47814,9 @@ struct ppMaxPrimitiveCounts : Field<"ppMaxPrimitiveCounts", Array<Const<Pointer<
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.ppMaxPrimitiveCounts)) { return (storage.ppMaxPrimitiveCounts); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdBuildAccelerationStructuresIndirectKHR)
+GFXRECON_END_NAMESPACE(vkCmdBuildAccelerationStructuresIndirectKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CopyAccelerationStructureToMemoryKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCopyAccelerationStructureToMemoryKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -51137,14 +47829,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkCopyAccelerationStru
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CopyAccelerationStructureToMemoryKHR)
+GFXRECON_END_NAMESPACE(vkCopyAccelerationStructureToMemoryKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CopyMemoryToAccelerationStructureKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCopyMemoryToAccelerationStructureKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -51157,14 +47844,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkCopyMemoryToAccelera
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(CopyMemoryToAccelerationStructureKHR)
+GFXRECON_END_NAMESPACE(vkCopyMemoryToAccelerationStructureKHR)
 
-GFXRECON_BEGIN_NAMESPACE(WriteAccelerationStructuresPropertiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkWriteAccelerationStructuresPropertiesKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -51193,14 +47875,9 @@ struct stride : Field<"stride", api_elements::SizeT>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(WriteAccelerationStructuresPropertiesKHR)
+GFXRECON_END_NAMESPACE(vkWriteAccelerationStructuresPropertiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyAccelerationStructureKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyAccelerationStructureKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -51209,13 +47886,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkCopyAccelerationStru
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyAccelerationStructureKHR)
+GFXRECON_END_NAMESPACE(vkCmdCopyAccelerationStructureKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyAccelerationStructureToMemoryKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyAccelerationStructureToMemoryKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -51224,13 +47897,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkCopyAccelerationStru
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyAccelerationStructureToMemoryKHR)
+GFXRECON_END_NAMESPACE(vkCmdCopyAccelerationStructureToMemoryKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdCopyMemoryToAccelerationStructureKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdCopyMemoryToAccelerationStructureKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -51239,13 +47908,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkCopyMemoryToAccelera
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdCopyMemoryToAccelerationStructureKHR)
+GFXRECON_END_NAMESPACE(vkCmdCopyMemoryToAccelerationStructureKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetAccelerationStructureDeviceAddressKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetAccelerationStructureDeviceAddressKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -51254,14 +47919,9 @@ struct pInfo : Field<"pInfo", Pointer<Const<api_elements::VkAccelerationStructur
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pInfo)) { return (storage.pInfo); }
 };
-struct result : Field<"result", api_elements::VkDeviceAddress>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetAccelerationStructureDeviceAddressKHR)
+GFXRECON_END_NAMESPACE(vkGetAccelerationStructureDeviceAddressKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdWriteAccelerationStructuresPropertiesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdWriteAccelerationStructuresPropertiesKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -51286,13 +47946,9 @@ struct firstQuery : Field<"firstQuery", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.firstQuery)) { return (storage.firstQuery); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdWriteAccelerationStructuresPropertiesKHR)
+GFXRECON_END_NAMESPACE(vkCmdWriteAccelerationStructuresPropertiesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetDeviceAccelerationStructureCompatibilityKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetDeviceAccelerationStructureCompatibilityKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -51305,13 +47961,9 @@ struct pCompatibility : Field<"pCompatibility", Pointer<api_elements::VkAccelera
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCompatibility)) { return (storage.pCompatibility); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetDeviceAccelerationStructureCompatibilityKHR)
+GFXRECON_END_NAMESPACE(vkGetDeviceAccelerationStructureCompatibilityKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetAccelerationStructureBuildSizesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetAccelerationStructureBuildSizesKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -51332,13 +47984,9 @@ struct pSizeInfo : Field<"pSizeInfo", Pointer<api_elements::VkAccelerationStruct
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pSizeInfo)) { return (storage.pSizeInfo); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(GetAccelerationStructureBuildSizesKHR)
+GFXRECON_END_NAMESPACE(vkGetAccelerationStructureBuildSizesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdTraceRaysKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdTraceRaysKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -51371,13 +48019,40 @@ struct depth : Field<"depth", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.depth)) { return (storage.depth); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdTraceRaysKHR)
+GFXRECON_END_NAMESPACE(vkCmdTraceRaysKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetRayTracingCaptureReplayShaderGroupHandlesKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCreateRayTracingPipelinesKHR)
+struct device : Field<"device", api_elements::VkDevice>
+{
+    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
+};
+struct deferredOperation : Field<"deferredOperation", api_elements::VkDeferredOperationKHR>
+{
+    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.deferredOperation)) { return (storage.deferredOperation); }
+};
+struct pipelineCache : Field<"pipelineCache", api_elements::VkPipelineCache>
+{
+    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pipelineCache)) { return (storage.pipelineCache); }
+};
+struct createInfoCount : Field<"createInfoCount", api_elements::UInt32>
+{
+    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.createInfoCount)) { return (storage.createInfoCount); }
+};
+struct pCreateInfos : Field<"pCreateInfos", Array<Const<api_elements::VkRayTracingPipelineCreateInfoKHR>, FieldValue<createInfoCount>>>
+{
+    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pCreateInfos)) { return (storage.pCreateInfos); }
+};
+struct pAllocator : Field<"pAllocator", Pointer<Const<api_elements::VkAllocationCallbacks>>>
+{
+    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pAllocator)) { return (storage.pAllocator); }
+};
+struct pPipelines : Field<"pPipelines", Array<api_elements::VkPipeline, FieldValue<createInfoCount>>>
+{
+    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pPipelines)) { return (storage.pPipelines); }
+};
+GFXRECON_END_NAMESPACE(vkCreateRayTracingPipelinesKHR)
+
+GFXRECON_BEGIN_NAMESPACE(vkGetRayTracingCaptureReplayShaderGroupHandlesKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -51402,14 +48077,9 @@ struct pData : Field<"pData", Array<api_elements::Void, FieldValue<dataSize>>>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pData)) { return (storage.pData); }
 };
-struct result : Field<"result", api_elements::VkResult>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetRayTracingCaptureReplayShaderGroupHandlesKHR)
+GFXRECON_END_NAMESPACE(vkGetRayTracingCaptureReplayShaderGroupHandlesKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdTraceRaysIndirectKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdTraceRaysIndirectKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -51434,13 +48104,9 @@ struct indirectDeviceAddress : Field<"indirectDeviceAddress", api_elements::VkDe
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.indirectDeviceAddress)) { return (storage.indirectDeviceAddress); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdTraceRaysIndirectKHR)
+GFXRECON_END_NAMESPACE(vkCmdTraceRaysIndirectKHR)
 
-GFXRECON_BEGIN_NAMESPACE(GetRayTracingShaderGroupStackSizeKHR)
+GFXRECON_BEGIN_NAMESPACE(vkGetRayTracingShaderGroupStackSizeKHR)
 struct device : Field<"device", api_elements::VkDevice>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.device)) { return (storage.device); }
@@ -51457,14 +48123,9 @@ struct groupShader : Field<"groupShader", api_elements::VkShaderGroupShaderKHR>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.groupShader)) { return (storage.groupShader); }
 };
-struct result : Field<"result", api_elements::VkDeviceSize>
-{
-    static constexpr bool is_return = true;
-    template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.result)) { return (storage.result); }
-};
-GFXRECON_END_NAMESPACE(GetRayTracingShaderGroupStackSizeKHR)
+GFXRECON_END_NAMESPACE(vkGetRayTracingShaderGroupStackSizeKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdSetRayTracingPipelineStackSizeKHR)
+GFXRECON_BEGIN_NAMESPACE(vkCmdSetRayTracingPipelineStackSizeKHR)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -51473,13 +48134,9 @@ struct pipelineStackSize : Field<"pipelineStackSize", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.pipelineStackSize)) { return (storage.pipelineStackSize); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdSetRayTracingPipelineStackSizeKHR)
+GFXRECON_END_NAMESPACE(vkCmdSetRayTracingPipelineStackSizeKHR)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawMeshTasksEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawMeshTasksEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -51496,13 +48153,9 @@ struct groupCountZ : Field<"groupCountZ", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.groupCountZ)) { return (storage.groupCountZ); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawMeshTasksEXT)
+GFXRECON_END_NAMESPACE(vkCmdDrawMeshTasksEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawMeshTasksIndirectEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawMeshTasksIndirectEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -51523,13 +48176,9 @@ struct stride : Field<"stride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawMeshTasksIndirectEXT)
+GFXRECON_END_NAMESPACE(vkCmdDrawMeshTasksIndirectEXT)
 
-GFXRECON_BEGIN_NAMESPACE(CmdDrawMeshTasksIndirectCountEXT)
+GFXRECON_BEGIN_NAMESPACE(vkCmdDrawMeshTasksIndirectCountEXT)
 struct commandBuffer : Field<"commandBuffer", api_elements::VkCommandBuffer>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.commandBuffer)) { return (storage.commandBuffer); }
@@ -51558,11 +48207,7 @@ struct stride : Field<"stride", api_elements::UInt32>
 {
     template <typename Storage> static auto GetRef(Storage& storage) -> decltype((storage.stride)) { return (storage.stride); }
 };
-struct result : Field<"result", api_elements::Void>
-{
-    static constexpr bool is_return = true;
-};
-GFXRECON_END_NAMESPACE(CmdDrawMeshTasksIndirectCountEXT)
+GFXRECON_END_NAMESPACE(vkCmdDrawMeshTasksIndirectCountEXT)
 
 GFXRECON_END_NAMESPACE(fields)
 GFXRECON_END_NAMESPACE(vulkan)

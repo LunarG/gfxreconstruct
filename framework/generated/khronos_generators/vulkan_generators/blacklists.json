@@ -39,6 +39,17 @@
   "functions-decoder": [
     "vkDeferredOperationJoinKHR"
   ],
+  "functions-all-except-schema": [
+    "vkCreateRayTracingPipelinesKHR"
+  ],
+  "functions-all-except-api-element": [
+    "vkUpdateDescriptorSetWithTemplate",
+    "vkUpdateDescriptorSetWithTemplateKHR",
+    "vkCmdPushDescriptorSetWithTemplate",
+    "vkCmdPushDescriptorSetWithTemplateKHR",
+    "vkCmdPushDescriptorSetWithTemplate2",
+    "vkCmdPushDescriptorSetWithTemplate2KHR"
+  ],
   "structures": [
     "VkBaseOutStructure",
     "VkBaseInStructure",

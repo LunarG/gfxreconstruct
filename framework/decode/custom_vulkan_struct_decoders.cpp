@@ -675,5 +675,11 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkBaseOut
     return bytes_read;
 }
 
+template <>
+size_t StructPointerDecoder<Decoded_VkBaseOutStructure>::Decode(const uint8_t* buffer, size_t buffer_size)
+{
+    return DecodeBaseHeader(buffer, buffer_size);
+}
+
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)

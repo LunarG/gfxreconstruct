@@ -64,26 +64,25 @@ namespace
 {
 using namespace gfxrecon;
 
-using Command = schema::vulkan::api_elements::CmdPipelineBarrier;
+using Command = schema::vulkan::api_elements::vkCmdPipelineBarrier;
 
 using Barrier = schema::vulkan::api_elements::VkBufferMemoryBarrier;
 
-namespace cmd_field     = schema::vulkan::fields::CmdPipelineBarrier;
+namespace cmd_field     = schema::vulkan::fields::vkCmdPipelineBarrier;
 namespace barrier_field = schema::vulkan::fields::VkBufferMemoryBarrier;
 
-// A command schema has exactly one return Field, and a structure schema has none.
-static_assert(schema::HasSchemaFields<Command>);
+// A command Schema lists Parameters and declares Return, and a structure Schema lists Fields.
+static_assert(!schema::HasSchemaFields<Command>);
 static_assert(schema::HasCommandSchema<Command>);
 static_assert(schema::HasSchemaFields<Barrier>);
 static_assert(!schema::HasCommandSchema<Barrier>);
 
-// A void command still has one return Field: VoidReturnField holds, and its API type is void.
-static_assert(std::is_same_v<schema::ReturnField_t<Command>, cmd_field::result>);
-static_assert(std::is_same_v<schema::ApiTypeOf_t<schema::ReturnField_t<Command>::api_element>, void>);
-static_assert(schema::VoidReturnField<cmd_field::result>);
+// A command that returns no value declares Return as Void, whose API type is void.
+static_assert(std::is_same_v<schema::Schema<Command>::Return, schema::vulkan::api_elements::Void>);
+static_assert(std::is_same_v<schema::ApiTypeOf_t<schema::Schema<Command>::Return>, void>);
 
-// The parameter partition keeps registry order and drops only the return Field.
-static_assert(std::is_same_v<schema::ParameterFields_t<Command>,
+// Parameters keeps registry order.
+static_assert(std::is_same_v<schema::Schema<Command>::Parameters,
                              util::TypeList<cmd_field::commandBuffer,
                                             cmd_field::srcStageMask,
                                             cmd_field::dstStageMask,
@@ -95,10 +94,9 @@ static_assert(std::is_same_v<schema::ParameterFields_t<Command>,
                                             cmd_field::imageMemoryBarrierCount,
                                             cmd_field::pImageMemoryBarriers>>);
 
-// A non-void command's API return type comes from the same return Field.
-static_assert(
-    std::is_same_v<schema::ApiTypeOf_t<schema::ReturnField_t<schema::vulkan::api_elements::CreateBuffer>::api_element>,
-                   VkResult>);
+// A command that returns a value declares the value's type description as Return.
+static_assert(std::is_same_v<schema::ApiTypeOf_t<schema::Schema<schema::vulkan::api_elements::vkCreateBuffer>::Return>,
+                             VkResult>);
 
 // category follows vk.xml's category attribute, except that VkSampleMask and VkDeviceSize, basetype in vk.xml, are
 // Scalar. A union is a StructOrUnionApiElement.
@@ -198,7 +196,7 @@ static_assert(!schema::FieldWithBitWidth<barrier_field::buffer>);
 
 // DecodedTypeOf and CallId_v resolve through the bindings, keyed on the API element as the schema is.
 static_assert(std::is_same_v<binding::DecodedTypeOf_t<Barrier>, decode::Decoded_VkBufferMemoryBarrier>);
-static_assert(std::is_same_v<binding::DecodedTypeOf_t<Command>, decode::args::CmdPipelineBarrier>);
+static_assert(std::is_same_v<binding::DecodedTypeOf_t<Command>, decode::Decoded_vkCmdPipelineBarrier>);
 static_assert(binding::CallId_v<Command> == format::ApiCallId::ApiCall_vkCmdPipelineBarrier);
 
 // Counts the Fields WalkFields visits, as HandleValueField, SimpleValueField, or neither.
@@ -250,7 +248,7 @@ struct ApiCallStorage
     const VkImageMemoryBarrier*  pImageMemoryBarriers;
 };
 
-namespace alloc_field = schema::vulkan::fields::AllocateCommandBuffers;
+namespace alloc_field = schema::vulkan::fields::vkAllocateCommandBuffers;
 
 struct AllocateCallStorage
 {
@@ -1964,9 +1962,9 @@ TEST_CASE("A length reads a length through a pointer sibling", "[schema]")
     // dereferences it, and reads member from the structure it points at. That structure's own Fields serve the inner
     // read, so the schema declares the member and emits nothing else for it.
     namespace alloc_info_field = schema::vulkan::fields::VkCommandBufferAllocateInfo;
-    namespace set_field        = schema::vulkan::fields::AllocateDescriptorSets;
+    namespace set_field        = schema::vulkan::fields::vkAllocateDescriptorSets;
     namespace set_info_field   = schema::vulkan::fields::VkDescriptorSetAllocateInfo;
-    namespace sizes_field      = schema::vulkan::fields::GetAccelerationStructureBuildSizesKHR;
+    namespace sizes_field      = schema::vulkan::fields::vkGetAccelerationStructureBuildSizesKHR;
     namespace build_field      = schema::vulkan::fields::VkAccelerationStructureBuildGeometryInfoKHR;
 
     static_assert(schema::PointerField<alloc_field::pAllocateInfo>);

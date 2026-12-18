@@ -22,6 +22,10 @@
 
 // A Field is one structure member or command parameter: its name and its type description, an API element under the
 // declarators Const, Pointer, Array and FixedArray, with a length expression for a run.
+//
+// A Field holds no storage. Field::GetRef(storage) returns a reference to the Field's storage within storage, for
+// any storage type that declares a member of the Field's name: the API structure, its Decoded_ wrapper, a command's
+// args:: structure. One Field serves every store that holds the member; an Action reads and writes through it.
 
 #ifndef GFXRECON_SCHEMA_FIELD_H
 #define GFXRECON_SCHEMA_FIELD_H
@@ -262,14 +266,12 @@ inline constexpr bool IsField_v = std::is_base_of_v<FieldBase, T>;
 //                     diagnostics. Not `name`: an API can declare a member called name (Vulkan does), and a member
 //                     cannot share the name of its class.
 //   semantics         Every Field: the TypeList of its semantic tokens, empty from the Field base.
-//   GetRef            Every Field but a bitfield and a void return: returns a reference to the member of this name
+//   GetRef            Every Field but a bitfield: returns a reference to the member of this name
 //                     in any storage type that has one. A storage type without the member is a substitution failure,
 //                     so StorageFor is false and not a hard error.
 //   bit_width         A bitfield only: std::integral_constant holding the bit count in the API description (Vulkan:
 //                     the registry's `: N`).
 //   Get, Set          A bitfield only, in place of GetRef: a bitfield has no address ([class.bit]/3).
-//   is_return         A command's return Field only, always true. Absent means false: kIsReturnField in schema.h
-//                     reads it that way, so no other Field states it.
 //   source_length_expression
 //                     An Array whose length is UnknownLength: the length text as the API description writes it
 //                     (Vulkan: the registry's len attribute), kept so it is not lost.
@@ -404,17 +406,9 @@ using StoredTypeOf_t =
 
 // The form concepts below each take a Field and test its type description under any outer Const (RemoveConst_t).
 
-// VoidReturnField matches a void command's return Field: Void by value, with no runtime value and no storage member.
-// Every command has exactly one is_return Field, Void for a void command, so ReturnFields_t finds exactly one and
-// ParameterFields_t drops it.
+// ValueField matches a directly held value: the type description is an API element.
 template <typename Field>
-concept VoidReturnField = ApiElement<RemoveConst_t<typename Field::type_description>> &&
-    std::same_as<typename RemoveConst_t<typename Field::type_description>::category, category::Void>;
-
-// ValueField matches a directly held value: the type description is an API element. A void return has no value and
-// is not a ValueField.
-template <typename Field>
-concept ValueField = ApiElement<RemoveConst_t<typename Field::type_description>> && !VoidReturnField<Field>;
+concept ValueField = ApiElement<RemoveConst_t<typename Field::type_description>>;
 
 // PointerField matches a pointer to one item.
 template <typename Field>
@@ -473,6 +467,13 @@ template <typename E>
 concept SimpleApiElement = ApiElement<E> &&
     (std::same_as<CategoryOf_t<E>, category::Scalar> || std::same_as<CategoryOf_t<E>, category::Enum> ||
      std::same_as<CategoryOf_t<E>, category::Bitmask>);
+
+// SimpleValueField matches a simple API element held by value that is not a generic handle, a uint64_t with an
+// objectType sibling. It is the set of Fields the decode walk writes to the decoded value alone: a generic handle
+// is written as a handle is, its capture id to the wrapper member and null to the decoded value's.
+template <typename Field>
+concept SimpleValueField =
+    ValueField<Field> && SimpleApiElement<typename Field::api_element> && !FieldWithObjectType<Field>;
 
 // StructOrUnionApiElement matches structures and unions.
 template <typename E>

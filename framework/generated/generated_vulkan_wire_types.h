@@ -44,15 +44,6 @@
 #include "vk_video/vulkan_video_codec_h265std_encode.h"
 #include "vk_video/vulkan_video_codecs_common.h"
 
-#ifdef WIN32
-#ifdef CreateEvent
-#undef CreateEvent
-#endif
-#ifdef CreateSemaphore
-#undef CreateSemaphore
-#endif
-#endif
-
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 // WireTypeOf for the scalar and enum API elements: the format typedef each is recorded as. Bitmask,
 // handle and funcpointer are partial specializations in binding/wire_type_of.h; struct and void have no

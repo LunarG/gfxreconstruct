@@ -75,6 +75,7 @@ target_sources(gfxrecon_decode
                     ${CMAKE_CURRENT_LIST_DIR}/decode_allocator.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/decode_api_detection.h
                     ${CMAKE_CURRENT_LIST_DIR}/decode_api_detection.cpp
+                    ${CMAKE_CURRENT_LIST_DIR}/decoded_command_base.h
                     ${CMAKE_CURRENT_LIST_DIR}/frame_loop_lifetime_tracker.h
                     ${CMAKE_CURRENT_LIST_DIR}/frame_loop_lifetime_tracker.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/info_consumer.h
@@ -213,8 +214,11 @@ target_sources(gfxrecon_decode
                     $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_dump_resources.h>
                     $<$<BOOL:${D3D12_SUPPORT}>:${CMAKE_CURRENT_LIST_DIR}/dx12_dump_resources.cpp>
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_decode_action.h
+                    ${CMAKE_CURRENT_LIST_DIR}/vulkan_decode_command_impl.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_decode_struct.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_decode_struct_impl.h
+                    ${CMAKE_CURRENT_LIST_DIR}/vulkan_decoder.h
+                    ${CMAKE_CURRENT_LIST_DIR}/vulkan_decoder.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_decoder_base.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_decoder_base.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_default_allocator.h
@@ -337,11 +341,10 @@ target_sources(gfxrecon_decode
                     $<$<BOOL:${GFXRECON_TOCPP_SUPPORT}>:${GFXRECON_SOURCE_DIR}/framework/generated/generated_vulkan_cpp_structs.cpp>
                     $<$<BOOL:${GFXRECON_TOCPP_SUPPORT}>:${GFXRECON_SOURCE_DIR}/framework/generated/generated_vulkan_cpp_consumer_extension.h>
                     $<$<BOOL:${GFXRECON_TOCPP_SUPPORT}>:${GFXRECON_SOURCE_DIR}/framework/generated/generated_vulkan_cpp_consumer_extension.cpp>
+                    ${GFXRECON_SOURCE_DIR}/framework/generated/generated_vulkan_command_decoders.h
                     ${GFXRECON_SOURCE_DIR}/framework/generated/generated_vulkan_consumer.h
                     ${GFXRECON_SOURCE_DIR}/framework/generated/generated_vulkan_consumer_stage.h
                     ${GFXRECON_SOURCE_DIR}/framework/generated/generated_vulkan_decoder_args.h
-                    ${GFXRECON_SOURCE_DIR}/framework/generated/generated_vulkan_decoder.h
-                    ${GFXRECON_SOURCE_DIR}/framework/generated/generated_vulkan_decoder.cpp
                     ${GFXRECON_SOURCE_DIR}/framework/generated/generated_vulkan_enum_to_json.h
                     ${GFXRECON_SOURCE_DIR}/framework/generated/generated_vulkan_enum_to_json.cpp
                     ${GFXRECON_SOURCE_DIR}/framework/generated/generated_vulkan_json_consumer.h

@@ -30,7 +30,7 @@
 #include "encode/vulkan_resource_aliasing_writer.h"
 #include "format/format.h"
 #include "generated/generated_vulkan_consumer.h"
-#include "generated/generated_vulkan_decoder.h"
+#include "decode/vulkan_decoder.h"
 #include "util/memory_output_stream.h"
 
 #include "vulkan/vulkan.h"

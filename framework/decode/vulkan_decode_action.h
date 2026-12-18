@@ -21,14 +21,20 @@
 */
 
 // DecodeStructAction: the schema::WalkFields Action that decodes a Decoded_ wrapper. Callers: DecodeStruct,
-// DecodeUnion.
+// DecodeUnion, and Decode for a command's Parameters. A member a wrapper holds as a pointer is null in a structure's
+// wrapper, and the walk allocates it with DecodeAllocator::AllocateIfNull; in a command's wrapper it is preset to the
+// args member. A member held by value is the object itself in a structure's wrapper and a reference to the args
+// member in a command's wrapper. The walk reads and writes both kinds of wrapper the same way.
+//
+// Each Apply reaches a member through Field::GetRef: Field::GetRef(storage) is the Field's storage in the wrapper,
+// and Field::GetRef(DecodedValueRef(storage)) is its storage in the decoded API value the wrapper points at.
 //
 // One Apply per shape of type description: value, pointer, array, fixed array. Each Apply branches once on the
 // category of the Field's API element. A scalar, enum, bitmask or identifier decodes as binding::WireTypeOf of its API
 // element, so a new width is a WireTypeOf specialization, not a new Decode method.
 //
-// Limitations: a pointer to a pointer, a Pointer or an Array of pointers to handles, and a run of function-pointer
-// API elements fail a static_assert in their Apply.
+// Limitations: a pointer to a pointer to anything but void, an Array of pointers to handles, and a run of
+// function-pointer API elements fail a static_assert in their Apply.
 //
 // Lifetime: one instance walks one structure or one union; it carries the read cursor, and BytesRead() returns the
 // bytes consumed. The decoders and nested wrappers it allocates come from DecodeAllocator, so the walk must run between
@@ -41,10 +47,12 @@
 #include "decode/pointer_decoder.h"
 #include "decode/value_decoder.h"
 #include "decode/vulkan_pnext_node.h"
+#include "binding/decoded_type_of.h"
 #include "binding/vulkan_wire_type.h"
 #include "schema/field.h"
 #include "schema/schema.h"
 #include "util/defines.h"
+#include "util/logging.h"
 
 // The Decoded_ wrappers the Apply set reads members of.
 #include "generated/generated_vulkan_struct_decoders.h"
@@ -73,13 +81,10 @@ class DecodeStructAction
 
         if constexpr (schema::StructOrUnionApiElement<Element>)
         {
-            // An embedded structure or union: allocates the Decoded_ wrapper the member points at and links its
-            // decoded_value to the decoded value's inline member. The wrapper type is the member's declared type, so
-            // no decoded-type binding is read.
-            using DecodeWrapper     = std::remove_pointer_t<schema::StoredTypeOf_t<Storage, Field>>;
-            DecodeWrapper*& wrapper = Field::GetRef(storage);
-
-            wrapper                = DecodeAllocator::Allocate<DecodeWrapper>();
+            // An embedded structure or union. AllocateIfNull writes a new Decoded_ wrapper's address into the Field's
+            // storage, in place, when it is null; then the wrapper's decoded_value is linked to the decoded value's
+            // inline member.
+            auto* wrapper          = DecodeAllocator::AllocateIfNull(Field::GetRef(storage));
             wrapper->decoded_value = &Field::GetRef(DecodedValueRef(storage));
 
             if constexpr (schema::FieldWithSelector<Field>)
@@ -154,24 +159,43 @@ class DecodeStructAction
         }
         else if constexpr (schema::StructOrUnionApiElement<Element>)
         {
-            // Allocates the wrapper's StructPointerDecoder, which decodes the structure with DecodeStruct. The wrapper
-            // declares every StructPointerDecoder member as a pointer and every other decoder member by value; a
-            // wrapper that broke that rule would fail to compile here.
-            using StructDecoder     = std::remove_pointer_t<schema::StoredTypeOf_t<Storage, Field>>;
-            StructDecoder*& decoder = Field::GetRef(storage);
-
-            decoder = DecodeAllocator::Allocate<StructDecoder>();
+            // AllocateIfNull writes a new StructPointerDecoder's address into the Field's storage, in place, when it
+            // is null, as in a structure's wrapper; a command's wrapper presets it to the decoder in args.
+            // The decoder then reads the structure with DecodeStruct.
+            auto* decoder = DecodeAllocator::AllocateIfNull(Field::GetRef(storage));
 
             bytes_read_ += decoder->Decode(Cursor(), Remaining());
 
             value_ref = decoder->GetPointer();
+        }
+        else if constexpr (schema::HandleApiElement<Element>)
+        {
+            // A pointer to one handle, which a command fills (VkBuffer* pBuffer): the HandlePointerDecoder holds the
+            // capture id, as for a run of handles, and the decoded value's pointer is null.
+            static_assert(!schema::PointerToPointerField<Field>, "No decoder call for a pointer to a pointer");
+
+            auto& decoder = Field::GetRef(storage);
+
+            bytes_read_ += decoder.Decode(Cursor(), Remaining());
+
+            value_ref = nullptr;
+        }
+        else if constexpr (schema::VoidApiElement<Element> && schema::PointerToPointerField<Field>)
+        {
+            // A pointer to a pointer to void, which a command fills with an address (void** ppData): the wrapper's
+            // PointerDecoder<uint64_t, void*> reads the address the capture holds, and the decoded value's pointer is
+            // null.
+            auto& decoder = Field::GetRef(storage);
+
+            bytes_read_ += decoder.DecodeVoidPtr(Cursor(), Remaining());
+
+            value_ref = nullptr;
         }
         else if constexpr (schema::VoidApiElement<Element>)
         {
             // A pointer to void, Pointer<Void>, or to a platform type curation leaves undefined,
             // Pointer<ANativeWindow>, Pointer<deref_HWND>: its address goes to the wrapper's uint64_t member, and the
             // decoded value's pointer is null.
-            static_assert(!schema::PointerToPointerField<Field>, "No decoder call for a pointer to a pointer");
 
             uint64_t& address = Field::GetRef(storage);
 
@@ -202,13 +226,10 @@ class DecodeStructAction
 
         if constexpr (schema::StructOrUnionApiElement<Element>)
         {
-            // Allocates the wrapper's StructPointerDecoder, which decodes each element with DecodeStruct. The wrapper
-            // declares every StructPointerDecoder member as a pointer and every other decoder member by value; a
-            // wrapper that broke that rule would fail to compile here.
-            using StructDecoder     = std::remove_pointer_t<schema::StoredTypeOf_t<Storage, Field>>;
-            StructDecoder*& decoder = Field::GetRef(storage);
-
-            decoder = DecodeAllocator::Allocate<StructDecoder>();
+            // AllocateIfNull writes a new StructPointerDecoder's address into the Field's storage, in place, when it
+            // is null, as in a structure's wrapper; a command's wrapper presets it to the decoder in args.
+            // The decoder then reads each element with DecodeStruct.
+            auto* decoder = DecodeAllocator::AllocateIfNull(Field::GetRef(storage));
 
             bytes_read_ += decoder->Decode(Cursor(), Remaining());
 
@@ -282,12 +303,12 @@ class DecodeStructAction
 
         if constexpr (schema::StructOrUnionApiElement<Element>)
         {
-            // Allocates the StructPointerDecoder as for any run of structures.
+            // AllocateIfNull writes a new StructPointerDecoder's address into the Field's storage, in place, when it
+            // is null, as in a structure's wrapper; a command's wrapper presets it to the decoder in args.
+            // The decoder then reads the run as for any run of structures.
             static_assert(std::rank_v<ArrayType> == 1, "A fixed-extent array of structures is one dimensional");
-            using StructDecoder     = std::remove_pointer_t<schema::StoredTypeOf_t<Storage, Field>>;
-            StructDecoder*& decoder = Field::GetRef(storage);
+            auto* decoder = DecodeAllocator::AllocateIfNull(Field::GetRef(storage));
 
-            decoder = DecodeAllocator::Allocate<StructDecoder>();
             decoder->SetExternalMemory(array_ref, std::extent_v<ArrayType, 0>);
             SetExpectedLength<Field>(storage, *decoder);
 

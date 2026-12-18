@@ -20,8 +20,8 @@
 ** DEALINGS IN THE SOFTWARE.
 */
 
-// DecodedTypeOf maps an API element, or a command API element, to the type decode stores it in: a Decoded_ wrapper or
-// an args structure. That type is decode's choice, not the registry's, so it is a binding, not an API element member.
+// DecodedTypeOf maps an API element, or a command API element, to the type decode stores it in: its Decoded_ wrapper.
+// That type is decode's choice, not the registry's, so it is a binding, not an API element member.
 // The other direction needs no binding: a wrapper holds its API element as api_element.
 //
 // This header declares the template and nothing more. An API's specializations are in

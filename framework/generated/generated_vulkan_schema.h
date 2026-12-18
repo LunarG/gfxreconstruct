@@ -44,20 +44,11 @@
 #include "vk_video/vulkan_video_codec_h265std_encode.h"
 #include "vk_video/vulkan_video_codecs_common.h"
 
-#ifdef WIN32
-#ifdef CreateEvent
-#undef CreateEvent
-#endif
-#ifdef CreateSemaphore
-#undef CreateSemaphore
-#endif
-#endif
-
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(schema)
 
-// A structure's Fields are the TypeList in the Schema specialization for its API element, in API order. A command's
-// are the same, ending with its Return Field. A union's Schema lists Alternatives instead.
+// A structure's Fields are the TypeList in the Schema specialization for its API element, in API order. A union's
+// Schema lists Alternatives instead. A command's Schema lists Parameters, and declares Return.
 
 template <>
 struct Schema<vulkan::api_elements::StdVideoH264SpsVuiFlags>
@@ -14466,6985 +14457,7136 @@ struct Schema<vulkan::api_elements::VkAccelerationStructureGeometryDataKHR>
                                         vulkan::fields::VkAccelerationStructureGeometryDataKHR::instances>;
 };
 
+// A command's Schema lists Parameters, the Fields of its parameters in API order, and declares Return, the
+// type description of the value the command returns. Return is not a Field: the API gives that value no name.
+
+template <>
+struct Schema<vulkan::api_elements::vkCreateInstance>
+{
+    using Parameters = util::TypeList<vulkan::fields::vkCreateInstance::pCreateInfo,
+                                      vulkan::fields::vkCreateInstance::pAllocator,
+                                      vulkan::fields::vkCreateInstance::pInstance>;
+    using Return     = vulkan::api_elements::VkResult;
+};
+
 template <>
-struct Schema<vulkan::api_elements::CreateInstance>
+struct Schema<vulkan::api_elements::vkDestroyInstance>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateInstance::pCreateInfo,
-                                  vulkan::fields::CreateInstance::pAllocator, vulkan::fields::CreateInstance::pInstance,
-                                  vulkan::fields::CreateInstance::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyInstance::instance,
+                                      vulkan::fields::vkDestroyInstance::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyInstance>
+struct Schema<vulkan::api_elements::vkEnumeratePhysicalDevices>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyInstance::instance,
-                                  vulkan::fields::DestroyInstance::pAllocator, vulkan::fields::DestroyInstance::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkEnumeratePhysicalDevices::instance,
+                                      vulkan::fields::vkEnumeratePhysicalDevices::pPhysicalDeviceCount,
+                                      vulkan::fields::vkEnumeratePhysicalDevices::pPhysicalDevices>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::EnumeratePhysicalDevices>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceFeatures>
 {
-    using Fields = util::TypeList<vulkan::fields::EnumeratePhysicalDevices::instance,
-                                  vulkan::fields::EnumeratePhysicalDevices::pPhysicalDeviceCount,
-                                  vulkan::fields::EnumeratePhysicalDevices::pPhysicalDevices,
-                                  vulkan::fields::EnumeratePhysicalDevices::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceFeatures::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceFeatures::pFeatures>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceFeatures>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceFormatProperties>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceFeatures::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceFeatures::pFeatures,
-                                  vulkan::fields::GetPhysicalDeviceFeatures::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceFormatProperties::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceFormatProperties::format,
+                                      vulkan::fields::vkGetPhysicalDeviceFormatProperties::pFormatProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceFormatProperties>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceImageFormatProperties>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceFormatProperties::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceFormatProperties::format,
-                                  vulkan::fields::GetPhysicalDeviceFormatProperties::pFormatProperties,
-                                  vulkan::fields::GetPhysicalDeviceFormatProperties::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceImageFormatProperties::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceImageFormatProperties::format,
+                                      vulkan::fields::vkGetPhysicalDeviceImageFormatProperties::type,
+                                      vulkan::fields::vkGetPhysicalDeviceImageFormatProperties::tiling,
+                                      vulkan::fields::vkGetPhysicalDeviceImageFormatProperties::usage,
+                                      vulkan::fields::vkGetPhysicalDeviceImageFormatProperties::flags,
+                                      vulkan::fields::vkGetPhysicalDeviceImageFormatProperties::pImageFormatProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceImageFormatProperties>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceProperties>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceImageFormatProperties::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceImageFormatProperties::format,
-                                  vulkan::fields::GetPhysicalDeviceImageFormatProperties::type,
-                                  vulkan::fields::GetPhysicalDeviceImageFormatProperties::tiling,
-                                  vulkan::fields::GetPhysicalDeviceImageFormatProperties::usage,
-                                  vulkan::fields::GetPhysicalDeviceImageFormatProperties::flags,
-                                  vulkan::fields::GetPhysicalDeviceImageFormatProperties::pImageFormatProperties,
-                                  vulkan::fields::GetPhysicalDeviceImageFormatProperties::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceProperties::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceProperties::pProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceProperties>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyProperties>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceProperties::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceProperties::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceProperties::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceQueueFamilyProperties::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyProperties::pQueueFamilyPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyProperties::pQueueFamilyProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceQueueFamilyProperties>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceMemoryProperties>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceQueueFamilyProperties::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyProperties::pQueueFamilyPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyProperties::pQueueFamilyProperties,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyProperties::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceMemoryProperties::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceMemoryProperties::pMemoryProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceMemoryProperties>
+struct Schema<vulkan::api_elements::vkCreateDevice>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceMemoryProperties::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceMemoryProperties::pMemoryProperties,
-                                  vulkan::fields::GetPhysicalDeviceMemoryProperties::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateDevice::physicalDevice,
+                                      vulkan::fields::vkCreateDevice::pCreateInfo,
+                                      vulkan::fields::vkCreateDevice::pAllocator,
+                                      vulkan::fields::vkCreateDevice::pDevice>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateDevice>
+struct Schema<vulkan::api_elements::vkDestroyDevice>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateDevice::physicalDevice,
-                                  vulkan::fields::CreateDevice::pCreateInfo, vulkan::fields::CreateDevice::pAllocator,
-                                  vulkan::fields::CreateDevice::pDevice, vulkan::fields::CreateDevice::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyDevice::device,
+                                      vulkan::fields::vkDestroyDevice::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyDevice>
+struct Schema<vulkan::api_elements::vkGetDeviceQueue>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyDevice::device, vulkan::fields::DestroyDevice::pAllocator,
-                                  vulkan::fields::DestroyDevice::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceQueue::device,
+                                      vulkan::fields::vkGetDeviceQueue::queueFamilyIndex,
+                                      vulkan::fields::vkGetDeviceQueue::queueIndex,
+                                      vulkan::fields::vkGetDeviceQueue::pQueue>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceQueue>
+struct Schema<vulkan::api_elements::vkQueueSubmit>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceQueue::device,
-                                  vulkan::fields::GetDeviceQueue::queueFamilyIndex,
-                                  vulkan::fields::GetDeviceQueue::queueIndex, vulkan::fields::GetDeviceQueue::pQueue,
-                                  vulkan::fields::GetDeviceQueue::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkQueueSubmit::queue, vulkan::fields::vkQueueSubmit::submitCount,
+                                      vulkan::fields::vkQueueSubmit::pSubmits, vulkan::fields::vkQueueSubmit::fence>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::QueueSubmit>
+struct Schema<vulkan::api_elements::vkQueueWaitIdle>
 {
-    using Fields = util::TypeList<vulkan::fields::QueueSubmit::queue, vulkan::fields::QueueSubmit::submitCount,
-                                  vulkan::fields::QueueSubmit::pSubmits, vulkan::fields::QueueSubmit::fence,
-                                  vulkan::fields::QueueSubmit::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkQueueWaitIdle::queue>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::QueueWaitIdle>
+struct Schema<vulkan::api_elements::vkDeviceWaitIdle>
 {
-    using Fields = util::TypeList<vulkan::fields::QueueWaitIdle::queue, vulkan::fields::QueueWaitIdle::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDeviceWaitIdle::device>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DeviceWaitIdle>
+struct Schema<vulkan::api_elements::vkAllocateMemory>
 {
-    using Fields = util::TypeList<vulkan::fields::DeviceWaitIdle::device, vulkan::fields::DeviceWaitIdle::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkAllocateMemory::device,
+                                      vulkan::fields::vkAllocateMemory::pAllocateInfo,
+                                      vulkan::fields::vkAllocateMemory::pAllocator,
+                                      vulkan::fields::vkAllocateMemory::pMemory>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::AllocateMemory>
+struct Schema<vulkan::api_elements::vkFreeMemory>
 {
-    using Fields = util::TypeList<vulkan::fields::AllocateMemory::device, vulkan::fields::AllocateMemory::pAllocateInfo,
-                                  vulkan::fields::AllocateMemory::pAllocator, vulkan::fields::AllocateMemory::pMemory,
-                                  vulkan::fields::AllocateMemory::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkFreeMemory::device, vulkan::fields::vkFreeMemory::memory,
+                                      vulkan::fields::vkFreeMemory::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::FreeMemory>
+struct Schema<vulkan::api_elements::vkMapMemory>
 {
-    using Fields = util::TypeList<vulkan::fields::FreeMemory::device, vulkan::fields::FreeMemory::memory,
-                                  vulkan::fields::FreeMemory::pAllocator, vulkan::fields::FreeMemory::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkMapMemory::device, vulkan::fields::vkMapMemory::memory,
+                                      vulkan::fields::vkMapMemory::offset, vulkan::fields::vkMapMemory::size,
+                                      vulkan::fields::vkMapMemory::flags, vulkan::fields::vkMapMemory::ppData>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::MapMemory>
+struct Schema<vulkan::api_elements::vkUnmapMemory>
 {
-    using Fields = util::TypeList<vulkan::fields::MapMemory::device, vulkan::fields::MapMemory::memory,
-                                  vulkan::fields::MapMemory::offset, vulkan::fields::MapMemory::size,
-                                  vulkan::fields::MapMemory::flags, vulkan::fields::MapMemory::ppData,
-                                  vulkan::fields::MapMemory::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkUnmapMemory::device, vulkan::fields::vkUnmapMemory::memory>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::UnmapMemory>
+struct Schema<vulkan::api_elements::vkFlushMappedMemoryRanges>
 {
-    using Fields = util::TypeList<vulkan::fields::UnmapMemory::device, vulkan::fields::UnmapMemory::memory,
-                                  vulkan::fields::UnmapMemory::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkFlushMappedMemoryRanges::device,
+                                      vulkan::fields::vkFlushMappedMemoryRanges::memoryRangeCount,
+                                      vulkan::fields::vkFlushMappedMemoryRanges::pMemoryRanges>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::FlushMappedMemoryRanges>
+struct Schema<vulkan::api_elements::vkInvalidateMappedMemoryRanges>
 {
-    using Fields = util::TypeList<vulkan::fields::FlushMappedMemoryRanges::device,
-                                  vulkan::fields::FlushMappedMemoryRanges::memoryRangeCount,
-                                  vulkan::fields::FlushMappedMemoryRanges::pMemoryRanges,
-                                  vulkan::fields::FlushMappedMemoryRanges::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkInvalidateMappedMemoryRanges::device,
+                                      vulkan::fields::vkInvalidateMappedMemoryRanges::memoryRangeCount,
+                                      vulkan::fields::vkInvalidateMappedMemoryRanges::pMemoryRanges>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::InvalidateMappedMemoryRanges>
+struct Schema<vulkan::api_elements::vkGetDeviceMemoryCommitment>
 {
-    using Fields = util::TypeList<vulkan::fields::InvalidateMappedMemoryRanges::device,
-                                  vulkan::fields::InvalidateMappedMemoryRanges::memoryRangeCount,
-                                  vulkan::fields::InvalidateMappedMemoryRanges::pMemoryRanges,
-                                  vulkan::fields::InvalidateMappedMemoryRanges::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceMemoryCommitment::device,
+                                      vulkan::fields::vkGetDeviceMemoryCommitment::memory,
+                                      vulkan::fields::vkGetDeviceMemoryCommitment::pCommittedMemoryInBytes>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceMemoryCommitment>
+struct Schema<vulkan::api_elements::vkBindBufferMemory>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceMemoryCommitment::device,
-                                  vulkan::fields::GetDeviceMemoryCommitment::memory,
-                                  vulkan::fields::GetDeviceMemoryCommitment::pCommittedMemoryInBytes,
-                                  vulkan::fields::GetDeviceMemoryCommitment::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkBindBufferMemory::device,
+                                      vulkan::fields::vkBindBufferMemory::buffer,
+                                      vulkan::fields::vkBindBufferMemory::memory,
+                                      vulkan::fields::vkBindBufferMemory::memoryOffset>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::BindBufferMemory>
+struct Schema<vulkan::api_elements::vkBindImageMemory>
 {
-    using Fields = util::TypeList<vulkan::fields::BindBufferMemory::device, vulkan::fields::BindBufferMemory::buffer,
-                                  vulkan::fields::BindBufferMemory::memory,
-                                  vulkan::fields::BindBufferMemory::memoryOffset,
-                                  vulkan::fields::BindBufferMemory::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkBindImageMemory::device,
+                                      vulkan::fields::vkBindImageMemory::image,
+                                      vulkan::fields::vkBindImageMemory::memory,
+                                      vulkan::fields::vkBindImageMemory::memoryOffset>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::BindImageMemory>
+struct Schema<vulkan::api_elements::vkGetBufferMemoryRequirements>
 {
-    using Fields = util::TypeList<vulkan::fields::BindImageMemory::device, vulkan::fields::BindImageMemory::image,
-                                  vulkan::fields::BindImageMemory::memory,
-                                  vulkan::fields::BindImageMemory::memoryOffset,
-                                  vulkan::fields::BindImageMemory::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetBufferMemoryRequirements::device,
+                                      vulkan::fields::vkGetBufferMemoryRequirements::buffer,
+                                      vulkan::fields::vkGetBufferMemoryRequirements::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetBufferMemoryRequirements>
+struct Schema<vulkan::api_elements::vkGetImageMemoryRequirements>
 {
-    using Fields = util::TypeList<vulkan::fields::GetBufferMemoryRequirements::device,
-                                  vulkan::fields::GetBufferMemoryRequirements::buffer,
-                                  vulkan::fields::GetBufferMemoryRequirements::pMemoryRequirements,
-                                  vulkan::fields::GetBufferMemoryRequirements::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetImageMemoryRequirements::device,
+                                      vulkan::fields::vkGetImageMemoryRequirements::image,
+                                      vulkan::fields::vkGetImageMemoryRequirements::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetImageMemoryRequirements>
+struct Schema<vulkan::api_elements::vkGetImageSparseMemoryRequirements>
 {
-    using Fields = util::TypeList<vulkan::fields::GetImageMemoryRequirements::device,
-                                  vulkan::fields::GetImageMemoryRequirements::image,
-                                  vulkan::fields::GetImageMemoryRequirements::pMemoryRequirements,
-                                  vulkan::fields::GetImageMemoryRequirements::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetImageSparseMemoryRequirements::device,
+                                      vulkan::fields::vkGetImageSparseMemoryRequirements::image,
+                                      vulkan::fields::vkGetImageSparseMemoryRequirements::pSparseMemoryRequirementCount,
+                                      vulkan::fields::vkGetImageSparseMemoryRequirements::pSparseMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetImageSparseMemoryRequirements>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceSparseImageFormatProperties>
 {
-    using Fields = util::TypeList<vulkan::fields::GetImageSparseMemoryRequirements::device,
-                                  vulkan::fields::GetImageSparseMemoryRequirements::image,
-                                  vulkan::fields::GetImageSparseMemoryRequirements::pSparseMemoryRequirementCount,
-                                  vulkan::fields::GetImageSparseMemoryRequirements::pSparseMemoryRequirements,
-                                  vulkan::fields::GetImageSparseMemoryRequirements::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties::format,
+                                      vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties::type,
+                                      vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties::samples,
+                                      vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties::usage,
+                                      vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties::tiling,
+                                      vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties::pPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties::pProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceSparseImageFormatProperties>
+struct Schema<vulkan::api_elements::vkQueueBindSparse>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties::format,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties::type,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties::samples,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties::usage,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties::tiling,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties::pPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkQueueBindSparse::queue,
+                                      vulkan::fields::vkQueueBindSparse::bindInfoCount,
+                                      vulkan::fields::vkQueueBindSparse::pBindInfo,
+                                      vulkan::fields::vkQueueBindSparse::fence>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::QueueBindSparse>
+struct Schema<vulkan::api_elements::vkCreateFence>
 {
-    using Fields = util::TypeList<vulkan::fields::QueueBindSparse::queue,
-                                  vulkan::fields::QueueBindSparse::bindInfoCount,
-                                  vulkan::fields::QueueBindSparse::pBindInfo, vulkan::fields::QueueBindSparse::fence,
-                                  vulkan::fields::QueueBindSparse::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateFence::device, vulkan::fields::vkCreateFence::pCreateInfo,
+                                      vulkan::fields::vkCreateFence::pAllocator, vulkan::fields::vkCreateFence::pFence>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateFence>
+struct Schema<vulkan::api_elements::vkDestroyFence>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateFence::device, vulkan::fields::CreateFence::pCreateInfo,
-                                  vulkan::fields::CreateFence::pAllocator, vulkan::fields::CreateFence::pFence,
-                                  vulkan::fields::CreateFence::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyFence::device, vulkan::fields::vkDestroyFence::fence,
+                                      vulkan::fields::vkDestroyFence::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyFence>
+struct Schema<vulkan::api_elements::vkResetFences>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyFence::device, vulkan::fields::DestroyFence::fence,
-                                  vulkan::fields::DestroyFence::pAllocator, vulkan::fields::DestroyFence::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkResetFences::device, vulkan::fields::vkResetFences::fenceCount,
+                                      vulkan::fields::vkResetFences::pFences>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ResetFences>
+struct Schema<vulkan::api_elements::vkGetFenceStatus>
 {
-    using Fields = util::TypeList<vulkan::fields::ResetFences::device, vulkan::fields::ResetFences::fenceCount,
-                                  vulkan::fields::ResetFences::pFences, vulkan::fields::ResetFences::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetFenceStatus::device,
+                                      vulkan::fields::vkGetFenceStatus::fence>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetFenceStatus>
+struct Schema<vulkan::api_elements::vkWaitForFences>
 {
-    using Fields = util::TypeList<vulkan::fields::GetFenceStatus::device, vulkan::fields::GetFenceStatus::fence,
-                                  vulkan::fields::GetFenceStatus::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkWaitForFences::device,
+                                      vulkan::fields::vkWaitForFences::fenceCount,
+                                      vulkan::fields::vkWaitForFences::pFences,
+                                      vulkan::fields::vkWaitForFences::waitAll,
+                                      vulkan::fields::vkWaitForFences::timeout>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::WaitForFences>
+struct Schema<vulkan::api_elements::vkCreateSemaphore>
 {
-    using Fields = util::TypeList<vulkan::fields::WaitForFences::device, vulkan::fields::WaitForFences::fenceCount,
-                                  vulkan::fields::WaitForFences::pFences, vulkan::fields::WaitForFences::waitAll,
-                                  vulkan::fields::WaitForFences::timeout, vulkan::fields::WaitForFences::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateSemaphore::device,
+                                      vulkan::fields::vkCreateSemaphore::pCreateInfo,
+                                      vulkan::fields::vkCreateSemaphore::pAllocator,
+                                      vulkan::fields::vkCreateSemaphore::pSemaphore>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateSemaphore>
+struct Schema<vulkan::api_elements::vkDestroySemaphore>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateSemaphore::device, vulkan::fields::CreateSemaphore::pCreateInfo,
-                                  vulkan::fields::CreateSemaphore::pAllocator,
-                                  vulkan::fields::CreateSemaphore::pSemaphore, vulkan::fields::CreateSemaphore::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroySemaphore::device,
+                                      vulkan::fields::vkDestroySemaphore::semaphore,
+                                      vulkan::fields::vkDestroySemaphore::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroySemaphore>
+struct Schema<vulkan::api_elements::vkCreateQueryPool>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroySemaphore::device, vulkan::fields::DestroySemaphore::semaphore,
-                                  vulkan::fields::DestroySemaphore::pAllocator,
-                                  vulkan::fields::DestroySemaphore::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateQueryPool::device,
+                                      vulkan::fields::vkCreateQueryPool::pCreateInfo,
+                                      vulkan::fields::vkCreateQueryPool::pAllocator,
+                                      vulkan::fields::vkCreateQueryPool::pQueryPool>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateQueryPool>
+struct Schema<vulkan::api_elements::vkDestroyQueryPool>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateQueryPool::device, vulkan::fields::CreateQueryPool::pCreateInfo,
-                                  vulkan::fields::CreateQueryPool::pAllocator,
-                                  vulkan::fields::CreateQueryPool::pQueryPool, vulkan::fields::CreateQueryPool::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyQueryPool::device,
+                                      vulkan::fields::vkDestroyQueryPool::queryPool,
+                                      vulkan::fields::vkDestroyQueryPool::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyQueryPool>
+struct Schema<vulkan::api_elements::vkGetQueryPoolResults>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyQueryPool::device, vulkan::fields::DestroyQueryPool::queryPool,
-                                  vulkan::fields::DestroyQueryPool::pAllocator,
-                                  vulkan::fields::DestroyQueryPool::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetQueryPoolResults::device,
+                                      vulkan::fields::vkGetQueryPoolResults::queryPool,
+                                      vulkan::fields::vkGetQueryPoolResults::firstQuery,
+                                      vulkan::fields::vkGetQueryPoolResults::queryCount,
+                                      vulkan::fields::vkGetQueryPoolResults::dataSize,
+                                      vulkan::fields::vkGetQueryPoolResults::pData,
+                                      vulkan::fields::vkGetQueryPoolResults::stride,
+                                      vulkan::fields::vkGetQueryPoolResults::flags>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetQueryPoolResults>
+struct Schema<vulkan::api_elements::vkCreateBuffer>
 {
-    using Fields = util::TypeList<vulkan::fields::GetQueryPoolResults::device,
-                                  vulkan::fields::GetQueryPoolResults::queryPool,
-                                  vulkan::fields::GetQueryPoolResults::firstQuery,
-                                  vulkan::fields::GetQueryPoolResults::queryCount,
-                                  vulkan::fields::GetQueryPoolResults::dataSize,
-                                  vulkan::fields::GetQueryPoolResults::pData,
-                                  vulkan::fields::GetQueryPoolResults::stride,
-                                  vulkan::fields::GetQueryPoolResults::flags,
-                                  vulkan::fields::GetQueryPoolResults::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateBuffer::device,
+                                      vulkan::fields::vkCreateBuffer::pCreateInfo,
+                                      vulkan::fields::vkCreateBuffer::pAllocator,
+                                      vulkan::fields::vkCreateBuffer::pBuffer>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateBuffer>
+struct Schema<vulkan::api_elements::vkDestroyBuffer>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateBuffer::device, vulkan::fields::CreateBuffer::pCreateInfo,
-                                  vulkan::fields::CreateBuffer::pAllocator, vulkan::fields::CreateBuffer::pBuffer,
-                                  vulkan::fields::CreateBuffer::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyBuffer::device, vulkan::fields::vkDestroyBuffer::buffer,
+                                      vulkan::fields::vkDestroyBuffer::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyBuffer>
+struct Schema<vulkan::api_elements::vkCreateImage>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyBuffer::device, vulkan::fields::DestroyBuffer::buffer,
-                                  vulkan::fields::DestroyBuffer::pAllocator, vulkan::fields::DestroyBuffer::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateImage::device, vulkan::fields::vkCreateImage::pCreateInfo,
+                                      vulkan::fields::vkCreateImage::pAllocator, vulkan::fields::vkCreateImage::pImage>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateImage>
+struct Schema<vulkan::api_elements::vkDestroyImage>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateImage::device, vulkan::fields::CreateImage::pCreateInfo,
-                                  vulkan::fields::CreateImage::pAllocator, vulkan::fields::CreateImage::pImage,
-                                  vulkan::fields::CreateImage::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyImage::device, vulkan::fields::vkDestroyImage::image,
+                                      vulkan::fields::vkDestroyImage::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyImage>
+struct Schema<vulkan::api_elements::vkGetImageSubresourceLayout>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyImage::device, vulkan::fields::DestroyImage::image,
-                                  vulkan::fields::DestroyImage::pAllocator, vulkan::fields::DestroyImage::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetImageSubresourceLayout::device,
+                                      vulkan::fields::vkGetImageSubresourceLayout::image,
+                                      vulkan::fields::vkGetImageSubresourceLayout::pSubresource,
+                                      vulkan::fields::vkGetImageSubresourceLayout::pLayout>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetImageSubresourceLayout>
+struct Schema<vulkan::api_elements::vkCreateImageView>
 {
-    using Fields = util::TypeList<vulkan::fields::GetImageSubresourceLayout::device,
-                                  vulkan::fields::GetImageSubresourceLayout::image,
-                                  vulkan::fields::GetImageSubresourceLayout::pSubresource,
-                                  vulkan::fields::GetImageSubresourceLayout::pLayout,
-                                  vulkan::fields::GetImageSubresourceLayout::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateImageView::device,
+                                      vulkan::fields::vkCreateImageView::pCreateInfo,
+                                      vulkan::fields::vkCreateImageView::pAllocator,
+                                      vulkan::fields::vkCreateImageView::pView>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateImageView>
+struct Schema<vulkan::api_elements::vkDestroyImageView>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateImageView::device, vulkan::fields::CreateImageView::pCreateInfo,
-                                  vulkan::fields::CreateImageView::pAllocator, vulkan::fields::CreateImageView::pView,
-                                  vulkan::fields::CreateImageView::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyImageView::device,
+                                      vulkan::fields::vkDestroyImageView::imageView,
+                                      vulkan::fields::vkDestroyImageView::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyImageView>
+struct Schema<vulkan::api_elements::vkCreateCommandPool>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyImageView::device, vulkan::fields::DestroyImageView::imageView,
-                                  vulkan::fields::DestroyImageView::pAllocator,
-                                  vulkan::fields::DestroyImageView::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateCommandPool::device,
+                                      vulkan::fields::vkCreateCommandPool::pCreateInfo,
+                                      vulkan::fields::vkCreateCommandPool::pAllocator,
+                                      vulkan::fields::vkCreateCommandPool::pCommandPool>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateCommandPool>
+struct Schema<vulkan::api_elements::vkDestroyCommandPool>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateCommandPool::device,
-                                  vulkan::fields::CreateCommandPool::pCreateInfo,
-                                  vulkan::fields::CreateCommandPool::pAllocator,
-                                  vulkan::fields::CreateCommandPool::pCommandPool,
-                                  vulkan::fields::CreateCommandPool::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyCommandPool::device,
+                                      vulkan::fields::vkDestroyCommandPool::commandPool,
+                                      vulkan::fields::vkDestroyCommandPool::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyCommandPool>
+struct Schema<vulkan::api_elements::vkResetCommandPool>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyCommandPool::device,
-                                  vulkan::fields::DestroyCommandPool::commandPool,
-                                  vulkan::fields::DestroyCommandPool::pAllocator,
-                                  vulkan::fields::DestroyCommandPool::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkResetCommandPool::device,
+                                      vulkan::fields::vkResetCommandPool::commandPool,
+                                      vulkan::fields::vkResetCommandPool::flags>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ResetCommandPool>
+struct Schema<vulkan::api_elements::vkAllocateCommandBuffers>
 {
-    using Fields = util::TypeList<vulkan::fields::ResetCommandPool::device,
-                                  vulkan::fields::ResetCommandPool::commandPool,
-                                  vulkan::fields::ResetCommandPool::flags, vulkan::fields::ResetCommandPool::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkAllocateCommandBuffers::device,
+                                      vulkan::fields::vkAllocateCommandBuffers::pAllocateInfo,
+                                      vulkan::fields::vkAllocateCommandBuffers::pCommandBuffers>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::AllocateCommandBuffers>
+struct Schema<vulkan::api_elements::vkFreeCommandBuffers>
 {
-    using Fields = util::TypeList<vulkan::fields::AllocateCommandBuffers::device,
-                                  vulkan::fields::AllocateCommandBuffers::pAllocateInfo,
-                                  vulkan::fields::AllocateCommandBuffers::pCommandBuffers,
-                                  vulkan::fields::AllocateCommandBuffers::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkFreeCommandBuffers::device,
+                                      vulkan::fields::vkFreeCommandBuffers::commandPool,
+                                      vulkan::fields::vkFreeCommandBuffers::commandBufferCount,
+                                      vulkan::fields::vkFreeCommandBuffers::pCommandBuffers>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::FreeCommandBuffers>
+struct Schema<vulkan::api_elements::vkBeginCommandBuffer>
 {
-    using Fields = util::TypeList<vulkan::fields::FreeCommandBuffers::device,
-                                  vulkan::fields::FreeCommandBuffers::commandPool,
-                                  vulkan::fields::FreeCommandBuffers::commandBufferCount,
-                                  vulkan::fields::FreeCommandBuffers::pCommandBuffers,
-                                  vulkan::fields::FreeCommandBuffers::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkBeginCommandBuffer::commandBuffer,
+                                      vulkan::fields::vkBeginCommandBuffer::pBeginInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::BeginCommandBuffer>
+struct Schema<vulkan::api_elements::vkEndCommandBuffer>
 {
-    using Fields = util::TypeList<vulkan::fields::BeginCommandBuffer::commandBuffer,
-                                  vulkan::fields::BeginCommandBuffer::pBeginInfo,
-                                  vulkan::fields::BeginCommandBuffer::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkEndCommandBuffer::commandBuffer>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::EndCommandBuffer>
+struct Schema<vulkan::api_elements::vkResetCommandBuffer>
 {
-    using Fields = util::TypeList<vulkan::fields::EndCommandBuffer::commandBuffer,
-                                  vulkan::fields::EndCommandBuffer::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkResetCommandBuffer::commandBuffer,
+                                      vulkan::fields::vkResetCommandBuffer::flags>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ResetCommandBuffer>
+struct Schema<vulkan::api_elements::vkCmdCopyBuffer>
 {
-    using Fields = util::TypeList<vulkan::fields::ResetCommandBuffer::commandBuffer,
-                                  vulkan::fields::ResetCommandBuffer::flags,
-                                  vulkan::fields::ResetCommandBuffer::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyBuffer::commandBuffer,
+                                      vulkan::fields::vkCmdCopyBuffer::srcBuffer,
+                                      vulkan::fields::vkCmdCopyBuffer::dstBuffer,
+                                      vulkan::fields::vkCmdCopyBuffer::regionCount,
+                                      vulkan::fields::vkCmdCopyBuffer::pRegions>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyBuffer>
+struct Schema<vulkan::api_elements::vkCmdCopyImage>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyBuffer::commandBuffer,
-                                  vulkan::fields::CmdCopyBuffer::srcBuffer, vulkan::fields::CmdCopyBuffer::dstBuffer,
-                                  vulkan::fields::CmdCopyBuffer::regionCount, vulkan::fields::CmdCopyBuffer::pRegions,
-                                  vulkan::fields::CmdCopyBuffer::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyImage::commandBuffer,
+                                      vulkan::fields::vkCmdCopyImage::srcImage,
+                                      vulkan::fields::vkCmdCopyImage::srcImageLayout,
+                                      vulkan::fields::vkCmdCopyImage::dstImage,
+                                      vulkan::fields::vkCmdCopyImage::dstImageLayout,
+                                      vulkan::fields::vkCmdCopyImage::regionCount,
+                                      vulkan::fields::vkCmdCopyImage::pRegions>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyImage>
+struct Schema<vulkan::api_elements::vkCmdCopyBufferToImage>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyImage::commandBuffer, vulkan::fields::CmdCopyImage::srcImage,
-                                  vulkan::fields::CmdCopyImage::srcImageLayout, vulkan::fields::CmdCopyImage::dstImage,
-                                  vulkan::fields::CmdCopyImage::dstImageLayout,
-                                  vulkan::fields::CmdCopyImage::regionCount, vulkan::fields::CmdCopyImage::pRegions,
-                                  vulkan::fields::CmdCopyImage::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyBufferToImage::commandBuffer,
+                                      vulkan::fields::vkCmdCopyBufferToImage::srcBuffer,
+                                      vulkan::fields::vkCmdCopyBufferToImage::dstImage,
+                                      vulkan::fields::vkCmdCopyBufferToImage::dstImageLayout,
+                                      vulkan::fields::vkCmdCopyBufferToImage::regionCount,
+                                      vulkan::fields::vkCmdCopyBufferToImage::pRegions>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyBufferToImage>
+struct Schema<vulkan::api_elements::vkCmdCopyImageToBuffer>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyBufferToImage::commandBuffer,
-                                  vulkan::fields::CmdCopyBufferToImage::srcBuffer,
-                                  vulkan::fields::CmdCopyBufferToImage::dstImage,
-                                  vulkan::fields::CmdCopyBufferToImage::dstImageLayout,
-                                  vulkan::fields::CmdCopyBufferToImage::regionCount,
-                                  vulkan::fields::CmdCopyBufferToImage::pRegions,
-                                  vulkan::fields::CmdCopyBufferToImage::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyImageToBuffer::commandBuffer,
+                                      vulkan::fields::vkCmdCopyImageToBuffer::srcImage,
+                                      vulkan::fields::vkCmdCopyImageToBuffer::srcImageLayout,
+                                      vulkan::fields::vkCmdCopyImageToBuffer::dstBuffer,
+                                      vulkan::fields::vkCmdCopyImageToBuffer::regionCount,
+                                      vulkan::fields::vkCmdCopyImageToBuffer::pRegions>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyImageToBuffer>
+struct Schema<vulkan::api_elements::vkCmdUpdateBuffer>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyImageToBuffer::commandBuffer,
-                                  vulkan::fields::CmdCopyImageToBuffer::srcImage,
-                                  vulkan::fields::CmdCopyImageToBuffer::srcImageLayout,
-                                  vulkan::fields::CmdCopyImageToBuffer::dstBuffer,
-                                  vulkan::fields::CmdCopyImageToBuffer::regionCount,
-                                  vulkan::fields::CmdCopyImageToBuffer::pRegions,
-                                  vulkan::fields::CmdCopyImageToBuffer::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdUpdateBuffer::commandBuffer,
+                                      vulkan::fields::vkCmdUpdateBuffer::dstBuffer,
+                                      vulkan::fields::vkCmdUpdateBuffer::dstOffset,
+                                      vulkan::fields::vkCmdUpdateBuffer::dataSize,
+                                      vulkan::fields::vkCmdUpdateBuffer::pData>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdUpdateBuffer>
+struct Schema<vulkan::api_elements::vkCmdFillBuffer>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdUpdateBuffer::commandBuffer,
-                                  vulkan::fields::CmdUpdateBuffer::dstBuffer,
-                                  vulkan::fields::CmdUpdateBuffer::dstOffset, vulkan::fields::CmdUpdateBuffer::dataSize,
-                                  vulkan::fields::CmdUpdateBuffer::pData, vulkan::fields::CmdUpdateBuffer::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdFillBuffer::commandBuffer,
+                                      vulkan::fields::vkCmdFillBuffer::dstBuffer,
+                                      vulkan::fields::vkCmdFillBuffer::dstOffset, vulkan::fields::vkCmdFillBuffer::size,
+                                      vulkan::fields::vkCmdFillBuffer::data>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdFillBuffer>
+struct Schema<vulkan::api_elements::vkCmdPipelineBarrier>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdFillBuffer::commandBuffer,
-                                  vulkan::fields::CmdFillBuffer::dstBuffer, vulkan::fields::CmdFillBuffer::dstOffset,
-                                  vulkan::fields::CmdFillBuffer::size, vulkan::fields::CmdFillBuffer::data,
-                                  vulkan::fields::CmdFillBuffer::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdPipelineBarrier::commandBuffer,
+                                      vulkan::fields::vkCmdPipelineBarrier::srcStageMask,
+                                      vulkan::fields::vkCmdPipelineBarrier::dstStageMask,
+                                      vulkan::fields::vkCmdPipelineBarrier::dependencyFlags,
+                                      vulkan::fields::vkCmdPipelineBarrier::memoryBarrierCount,
+                                      vulkan::fields::vkCmdPipelineBarrier::pMemoryBarriers,
+                                      vulkan::fields::vkCmdPipelineBarrier::bufferMemoryBarrierCount,
+                                      vulkan::fields::vkCmdPipelineBarrier::pBufferMemoryBarriers,
+                                      vulkan::fields::vkCmdPipelineBarrier::imageMemoryBarrierCount,
+                                      vulkan::fields::vkCmdPipelineBarrier::pImageMemoryBarriers>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdPipelineBarrier>
+struct Schema<vulkan::api_elements::vkCmdBeginQuery>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdPipelineBarrier::commandBuffer,
-                                  vulkan::fields::CmdPipelineBarrier::srcStageMask,
-                                  vulkan::fields::CmdPipelineBarrier::dstStageMask,
-                                  vulkan::fields::CmdPipelineBarrier::dependencyFlags,
-                                  vulkan::fields::CmdPipelineBarrier::memoryBarrierCount,
-                                  vulkan::fields::CmdPipelineBarrier::pMemoryBarriers,
-                                  vulkan::fields::CmdPipelineBarrier::bufferMemoryBarrierCount,
-                                  vulkan::fields::CmdPipelineBarrier::pBufferMemoryBarriers,
-                                  vulkan::fields::CmdPipelineBarrier::imageMemoryBarrierCount,
-                                  vulkan::fields::CmdPipelineBarrier::pImageMemoryBarriers,
-                                  vulkan::fields::CmdPipelineBarrier::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginQuery::commandBuffer,
+                                      vulkan::fields::vkCmdBeginQuery::queryPool,
+                                      vulkan::fields::vkCmdBeginQuery::query, vulkan::fields::vkCmdBeginQuery::flags>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginQuery>
+struct Schema<vulkan::api_elements::vkCmdEndQuery>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginQuery::commandBuffer,
-                                  vulkan::fields::CmdBeginQuery::queryPool, vulkan::fields::CmdBeginQuery::query,
-                                  vulkan::fields::CmdBeginQuery::flags, vulkan::fields::CmdBeginQuery::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndQuery::commandBuffer,
+                                      vulkan::fields::vkCmdEndQuery::queryPool, vulkan::fields::vkCmdEndQuery::query>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndQuery>
+struct Schema<vulkan::api_elements::vkCmdResetQueryPool>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndQuery::commandBuffer, vulkan::fields::CmdEndQuery::queryPool,
-                                  vulkan::fields::CmdEndQuery::query, vulkan::fields::CmdEndQuery::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdResetQueryPool::commandBuffer,
+                                      vulkan::fields::vkCmdResetQueryPool::queryPool,
+                                      vulkan::fields::vkCmdResetQueryPool::firstQuery,
+                                      vulkan::fields::vkCmdResetQueryPool::queryCount>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdResetQueryPool>
+struct Schema<vulkan::api_elements::vkCmdWriteTimestamp>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdResetQueryPool::commandBuffer,
-                                  vulkan::fields::CmdResetQueryPool::queryPool,
-                                  vulkan::fields::CmdResetQueryPool::firstQuery,
-                                  vulkan::fields::CmdResetQueryPool::queryCount,
-                                  vulkan::fields::CmdResetQueryPool::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdWriteTimestamp::commandBuffer,
+                                      vulkan::fields::vkCmdWriteTimestamp::pipelineStage,
+                                      vulkan::fields::vkCmdWriteTimestamp::queryPool,
+                                      vulkan::fields::vkCmdWriteTimestamp::query>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdWriteTimestamp>
+struct Schema<vulkan::api_elements::vkCmdCopyQueryPoolResults>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdWriteTimestamp::commandBuffer,
-                                  vulkan::fields::CmdWriteTimestamp::pipelineStage,
-                                  vulkan::fields::CmdWriteTimestamp::queryPool,
-                                  vulkan::fields::CmdWriteTimestamp::query, vulkan::fields::CmdWriteTimestamp::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyQueryPoolResults::commandBuffer,
+                                      vulkan::fields::vkCmdCopyQueryPoolResults::queryPool,
+                                      vulkan::fields::vkCmdCopyQueryPoolResults::firstQuery,
+                                      vulkan::fields::vkCmdCopyQueryPoolResults::queryCount,
+                                      vulkan::fields::vkCmdCopyQueryPoolResults::dstBuffer,
+                                      vulkan::fields::vkCmdCopyQueryPoolResults::dstOffset,
+                                      vulkan::fields::vkCmdCopyQueryPoolResults::stride,
+                                      vulkan::fields::vkCmdCopyQueryPoolResults::flags>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyQueryPoolResults>
+struct Schema<vulkan::api_elements::vkCmdExecuteCommands>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyQueryPoolResults::commandBuffer,
-                                  vulkan::fields::CmdCopyQueryPoolResults::queryPool,
-                                  vulkan::fields::CmdCopyQueryPoolResults::firstQuery,
-                                  vulkan::fields::CmdCopyQueryPoolResults::queryCount,
-                                  vulkan::fields::CmdCopyQueryPoolResults::dstBuffer,
-                                  vulkan::fields::CmdCopyQueryPoolResults::dstOffset,
-                                  vulkan::fields::CmdCopyQueryPoolResults::stride,
-                                  vulkan::fields::CmdCopyQueryPoolResults::flags,
-                                  vulkan::fields::CmdCopyQueryPoolResults::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdExecuteCommands::commandBuffer,
+                                      vulkan::fields::vkCmdExecuteCommands::commandBufferCount,
+                                      vulkan::fields::vkCmdExecuteCommands::pCommandBuffers>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdExecuteCommands>
+struct Schema<vulkan::api_elements::vkCreateEvent>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdExecuteCommands::commandBuffer,
-                                  vulkan::fields::CmdExecuteCommands::commandBufferCount,
-                                  vulkan::fields::CmdExecuteCommands::pCommandBuffers,
-                                  vulkan::fields::CmdExecuteCommands::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateEvent::device, vulkan::fields::vkCreateEvent::pCreateInfo,
+                                      vulkan::fields::vkCreateEvent::pAllocator, vulkan::fields::vkCreateEvent::pEvent>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateEvent>
+struct Schema<vulkan::api_elements::vkDestroyEvent>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateEvent::device, vulkan::fields::CreateEvent::pCreateInfo,
-                                  vulkan::fields::CreateEvent::pAllocator, vulkan::fields::CreateEvent::pEvent,
-                                  vulkan::fields::CreateEvent::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyEvent::device, vulkan::fields::vkDestroyEvent::event,
+                                      vulkan::fields::vkDestroyEvent::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyEvent>
+struct Schema<vulkan::api_elements::vkGetEventStatus>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyEvent::device, vulkan::fields::DestroyEvent::event,
-                                  vulkan::fields::DestroyEvent::pAllocator, vulkan::fields::DestroyEvent::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetEventStatus::device,
+                                      vulkan::fields::vkGetEventStatus::event>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetEventStatus>
+struct Schema<vulkan::api_elements::vkSetEvent>
 {
-    using Fields = util::TypeList<vulkan::fields::GetEventStatus::device, vulkan::fields::GetEventStatus::event,
-                                  vulkan::fields::GetEventStatus::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSetEvent::device, vulkan::fields::vkSetEvent::event>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SetEvent>
+struct Schema<vulkan::api_elements::vkResetEvent>
 {
-    using Fields = util::TypeList<vulkan::fields::SetEvent::device, vulkan::fields::SetEvent::event,
-                                  vulkan::fields::SetEvent::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkResetEvent::device, vulkan::fields::vkResetEvent::event>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ResetEvent>
+struct Schema<vulkan::api_elements::vkCreateBufferView>
 {
-    using Fields = util::TypeList<vulkan::fields::ResetEvent::device, vulkan::fields::ResetEvent::event,
-                                  vulkan::fields::ResetEvent::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateBufferView::device,
+                                      vulkan::fields::vkCreateBufferView::pCreateInfo,
+                                      vulkan::fields::vkCreateBufferView::pAllocator,
+                                      vulkan::fields::vkCreateBufferView::pView>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateBufferView>
+struct Schema<vulkan::api_elements::vkDestroyBufferView>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateBufferView::device,
-                                  vulkan::fields::CreateBufferView::pCreateInfo,
-                                  vulkan::fields::CreateBufferView::pAllocator, vulkan::fields::CreateBufferView::pView,
-                                  vulkan::fields::CreateBufferView::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyBufferView::device,
+                                      vulkan::fields::vkDestroyBufferView::bufferView,
+                                      vulkan::fields::vkDestroyBufferView::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyBufferView>
+struct Schema<vulkan::api_elements::vkCreateShaderModule>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyBufferView::device,
-                                  vulkan::fields::DestroyBufferView::bufferView,
-                                  vulkan::fields::DestroyBufferView::pAllocator,
-                                  vulkan::fields::DestroyBufferView::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateShaderModule::device,
+                                      vulkan::fields::vkCreateShaderModule::pCreateInfo,
+                                      vulkan::fields::vkCreateShaderModule::pAllocator,
+                                      vulkan::fields::vkCreateShaderModule::pShaderModule>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateShaderModule>
+struct Schema<vulkan::api_elements::vkDestroyShaderModule>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateShaderModule::device,
-                                  vulkan::fields::CreateShaderModule::pCreateInfo,
-                                  vulkan::fields::CreateShaderModule::pAllocator,
-                                  vulkan::fields::CreateShaderModule::pShaderModule,
-                                  vulkan::fields::CreateShaderModule::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyShaderModule::device,
+                                      vulkan::fields::vkDestroyShaderModule::shaderModule,
+                                      vulkan::fields::vkDestroyShaderModule::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyShaderModule>
+struct Schema<vulkan::api_elements::vkCreatePipelineCache>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyShaderModule::device,
-                                  vulkan::fields::DestroyShaderModule::shaderModule,
-                                  vulkan::fields::DestroyShaderModule::pAllocator,
-                                  vulkan::fields::DestroyShaderModule::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreatePipelineCache::device,
+                                      vulkan::fields::vkCreatePipelineCache::pCreateInfo,
+                                      vulkan::fields::vkCreatePipelineCache::pAllocator,
+                                      vulkan::fields::vkCreatePipelineCache::pPipelineCache>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreatePipelineCache>
+struct Schema<vulkan::api_elements::vkDestroyPipelineCache>
 {
-    using Fields = util::TypeList<vulkan::fields::CreatePipelineCache::device,
-                                  vulkan::fields::CreatePipelineCache::pCreateInfo,
-                                  vulkan::fields::CreatePipelineCache::pAllocator,
-                                  vulkan::fields::CreatePipelineCache::pPipelineCache,
-                                  vulkan::fields::CreatePipelineCache::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyPipelineCache::device,
+                                      vulkan::fields::vkDestroyPipelineCache::pipelineCache,
+                                      vulkan::fields::vkDestroyPipelineCache::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyPipelineCache>
+struct Schema<vulkan::api_elements::vkGetPipelineCacheData>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyPipelineCache::device,
-                                  vulkan::fields::DestroyPipelineCache::pipelineCache,
-                                  vulkan::fields::DestroyPipelineCache::pAllocator,
-                                  vulkan::fields::DestroyPipelineCache::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPipelineCacheData::device,
+                                      vulkan::fields::vkGetPipelineCacheData::pipelineCache,
+                                      vulkan::fields::vkGetPipelineCacheData::pDataSize,
+                                      vulkan::fields::vkGetPipelineCacheData::pData>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPipelineCacheData>
+struct Schema<vulkan::api_elements::vkMergePipelineCaches>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPipelineCacheData::device,
-                                  vulkan::fields::GetPipelineCacheData::pipelineCache,
-                                  vulkan::fields::GetPipelineCacheData::pDataSize,
-                                  vulkan::fields::GetPipelineCacheData::pData,
-                                  vulkan::fields::GetPipelineCacheData::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkMergePipelineCaches::device,
+                                      vulkan::fields::vkMergePipelineCaches::dstCache,
+                                      vulkan::fields::vkMergePipelineCaches::srcCacheCount,
+                                      vulkan::fields::vkMergePipelineCaches::pSrcCaches>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::MergePipelineCaches>
+struct Schema<vulkan::api_elements::vkCreateComputePipelines>
 {
-    using Fields = util::TypeList<vulkan::fields::MergePipelineCaches::device,
-                                  vulkan::fields::MergePipelineCaches::dstCache,
-                                  vulkan::fields::MergePipelineCaches::srcCacheCount,
-                                  vulkan::fields::MergePipelineCaches::pSrcCaches,
-                                  vulkan::fields::MergePipelineCaches::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateComputePipelines::device,
+                                      vulkan::fields::vkCreateComputePipelines::pipelineCache,
+                                      vulkan::fields::vkCreateComputePipelines::createInfoCount,
+                                      vulkan::fields::vkCreateComputePipelines::pCreateInfos,
+                                      vulkan::fields::vkCreateComputePipelines::pAllocator,
+                                      vulkan::fields::vkCreateComputePipelines::pPipelines>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateComputePipelines>
+struct Schema<vulkan::api_elements::vkDestroyPipeline>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateComputePipelines::device,
-                                  vulkan::fields::CreateComputePipelines::pipelineCache,
-                                  vulkan::fields::CreateComputePipelines::createInfoCount,
-                                  vulkan::fields::CreateComputePipelines::pCreateInfos,
-                                  vulkan::fields::CreateComputePipelines::pAllocator,
-                                  vulkan::fields::CreateComputePipelines::pPipelines,
-                                  vulkan::fields::CreateComputePipelines::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyPipeline::device,
+                                      vulkan::fields::vkDestroyPipeline::pipeline,
+                                      vulkan::fields::vkDestroyPipeline::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyPipeline>
+struct Schema<vulkan::api_elements::vkCreatePipelineLayout>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyPipeline::device, vulkan::fields::DestroyPipeline::pipeline,
-                                  vulkan::fields::DestroyPipeline::pAllocator, vulkan::fields::DestroyPipeline::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreatePipelineLayout::device,
+                                      vulkan::fields::vkCreatePipelineLayout::pCreateInfo,
+                                      vulkan::fields::vkCreatePipelineLayout::pAllocator,
+                                      vulkan::fields::vkCreatePipelineLayout::pPipelineLayout>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreatePipelineLayout>
+struct Schema<vulkan::api_elements::vkDestroyPipelineLayout>
 {
-    using Fields = util::TypeList<vulkan::fields::CreatePipelineLayout::device,
-                                  vulkan::fields::CreatePipelineLayout::pCreateInfo,
-                                  vulkan::fields::CreatePipelineLayout::pAllocator,
-                                  vulkan::fields::CreatePipelineLayout::pPipelineLayout,
-                                  vulkan::fields::CreatePipelineLayout::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyPipelineLayout::device,
+                                      vulkan::fields::vkDestroyPipelineLayout::pipelineLayout,
+                                      vulkan::fields::vkDestroyPipelineLayout::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyPipelineLayout>
+struct Schema<vulkan::api_elements::vkCreateSampler>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyPipelineLayout::device,
-                                  vulkan::fields::DestroyPipelineLayout::pipelineLayout,
-                                  vulkan::fields::DestroyPipelineLayout::pAllocator,
-                                  vulkan::fields::DestroyPipelineLayout::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateSampler::device,
+                                      vulkan::fields::vkCreateSampler::pCreateInfo,
+                                      vulkan::fields::vkCreateSampler::pAllocator,
+                                      vulkan::fields::vkCreateSampler::pSampler>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateSampler>
+struct Schema<vulkan::api_elements::vkDestroySampler>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateSampler::device, vulkan::fields::CreateSampler::pCreateInfo,
-                                  vulkan::fields::CreateSampler::pAllocator, vulkan::fields::CreateSampler::pSampler,
-                                  vulkan::fields::CreateSampler::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroySampler::device,
+                                      vulkan::fields::vkDestroySampler::sampler,
+                                      vulkan::fields::vkDestroySampler::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroySampler>
+struct Schema<vulkan::api_elements::vkCreateDescriptorSetLayout>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroySampler::device, vulkan::fields::DestroySampler::sampler,
-                                  vulkan::fields::DestroySampler::pAllocator, vulkan::fields::DestroySampler::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateDescriptorSetLayout::device,
+                                      vulkan::fields::vkCreateDescriptorSetLayout::pCreateInfo,
+                                      vulkan::fields::vkCreateDescriptorSetLayout::pAllocator,
+                                      vulkan::fields::vkCreateDescriptorSetLayout::pSetLayout>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateDescriptorSetLayout>
+struct Schema<vulkan::api_elements::vkDestroyDescriptorSetLayout>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateDescriptorSetLayout::device,
-                                  vulkan::fields::CreateDescriptorSetLayout::pCreateInfo,
-                                  vulkan::fields::CreateDescriptorSetLayout::pAllocator,
-                                  vulkan::fields::CreateDescriptorSetLayout::pSetLayout,
-                                  vulkan::fields::CreateDescriptorSetLayout::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyDescriptorSetLayout::device,
+                                      vulkan::fields::vkDestroyDescriptorSetLayout::descriptorSetLayout,
+                                      vulkan::fields::vkDestroyDescriptorSetLayout::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyDescriptorSetLayout>
+struct Schema<vulkan::api_elements::vkCreateDescriptorPool>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyDescriptorSetLayout::device,
-                                  vulkan::fields::DestroyDescriptorSetLayout::descriptorSetLayout,
-                                  vulkan::fields::DestroyDescriptorSetLayout::pAllocator,
-                                  vulkan::fields::DestroyDescriptorSetLayout::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateDescriptorPool::device,
+                                      vulkan::fields::vkCreateDescriptorPool::pCreateInfo,
+                                      vulkan::fields::vkCreateDescriptorPool::pAllocator,
+                                      vulkan::fields::vkCreateDescriptorPool::pDescriptorPool>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateDescriptorPool>
+struct Schema<vulkan::api_elements::vkDestroyDescriptorPool>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateDescriptorPool::device,
-                                  vulkan::fields::CreateDescriptorPool::pCreateInfo,
-                                  vulkan::fields::CreateDescriptorPool::pAllocator,
-                                  vulkan::fields::CreateDescriptorPool::pDescriptorPool,
-                                  vulkan::fields::CreateDescriptorPool::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyDescriptorPool::device,
+                                      vulkan::fields::vkDestroyDescriptorPool::descriptorPool,
+                                      vulkan::fields::vkDestroyDescriptorPool::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyDescriptorPool>
+struct Schema<vulkan::api_elements::vkResetDescriptorPool>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyDescriptorPool::device,
-                                  vulkan::fields::DestroyDescriptorPool::descriptorPool,
-                                  vulkan::fields::DestroyDescriptorPool::pAllocator,
-                                  vulkan::fields::DestroyDescriptorPool::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkResetDescriptorPool::device,
+                                      vulkan::fields::vkResetDescriptorPool::descriptorPool,
+                                      vulkan::fields::vkResetDescriptorPool::flags>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ResetDescriptorPool>
+struct Schema<vulkan::api_elements::vkAllocateDescriptorSets>
 {
-    using Fields = util::TypeList<vulkan::fields::ResetDescriptorPool::device,
-                                  vulkan::fields::ResetDescriptorPool::descriptorPool,
-                                  vulkan::fields::ResetDescriptorPool::flags,
-                                  vulkan::fields::ResetDescriptorPool::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkAllocateDescriptorSets::device,
+                                      vulkan::fields::vkAllocateDescriptorSets::pAllocateInfo,
+                                      vulkan::fields::vkAllocateDescriptorSets::pDescriptorSets>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::AllocateDescriptorSets>
+struct Schema<vulkan::api_elements::vkFreeDescriptorSets>
 {
-    using Fields = util::TypeList<vulkan::fields::AllocateDescriptorSets::device,
-                                  vulkan::fields::AllocateDescriptorSets::pAllocateInfo,
-                                  vulkan::fields::AllocateDescriptorSets::pDescriptorSets,
-                                  vulkan::fields::AllocateDescriptorSets::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkFreeDescriptorSets::device,
+                                      vulkan::fields::vkFreeDescriptorSets::descriptorPool,
+                                      vulkan::fields::vkFreeDescriptorSets::descriptorSetCount,
+                                      vulkan::fields::vkFreeDescriptorSets::pDescriptorSets>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::FreeDescriptorSets>
+struct Schema<vulkan::api_elements::vkUpdateDescriptorSets>
 {
-    using Fields = util::TypeList<vulkan::fields::FreeDescriptorSets::device,
-                                  vulkan::fields::FreeDescriptorSets::descriptorPool,
-                                  vulkan::fields::FreeDescriptorSets::descriptorSetCount,
-                                  vulkan::fields::FreeDescriptorSets::pDescriptorSets,
-                                  vulkan::fields::FreeDescriptorSets::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkUpdateDescriptorSets::device,
+                                      vulkan::fields::vkUpdateDescriptorSets::descriptorWriteCount,
+                                      vulkan::fields::vkUpdateDescriptorSets::pDescriptorWrites,
+                                      vulkan::fields::vkUpdateDescriptorSets::descriptorCopyCount,
+                                      vulkan::fields::vkUpdateDescriptorSets::pDescriptorCopies>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::UpdateDescriptorSets>
+struct Schema<vulkan::api_elements::vkCmdBindPipeline>
 {
-    using Fields = util::TypeList<vulkan::fields::UpdateDescriptorSets::device,
-                                  vulkan::fields::UpdateDescriptorSets::descriptorWriteCount,
-                                  vulkan::fields::UpdateDescriptorSets::pDescriptorWrites,
-                                  vulkan::fields::UpdateDescriptorSets::descriptorCopyCount,
-                                  vulkan::fields::UpdateDescriptorSets::pDescriptorCopies,
-                                  vulkan::fields::UpdateDescriptorSets::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindPipeline::commandBuffer,
+                                      vulkan::fields::vkCmdBindPipeline::pipelineBindPoint,
+                                      vulkan::fields::vkCmdBindPipeline::pipeline>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindPipeline>
+struct Schema<vulkan::api_elements::vkCmdBindDescriptorSets>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindPipeline::commandBuffer,
-                                  vulkan::fields::CmdBindPipeline::pipelineBindPoint,
-                                  vulkan::fields::CmdBindPipeline::pipeline, vulkan::fields::CmdBindPipeline::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindDescriptorSets::commandBuffer,
+                                      vulkan::fields::vkCmdBindDescriptorSets::pipelineBindPoint,
+                                      vulkan::fields::vkCmdBindDescriptorSets::layout,
+                                      vulkan::fields::vkCmdBindDescriptorSets::firstSet,
+                                      vulkan::fields::vkCmdBindDescriptorSets::descriptorSetCount,
+                                      vulkan::fields::vkCmdBindDescriptorSets::pDescriptorSets,
+                                      vulkan::fields::vkCmdBindDescriptorSets::dynamicOffsetCount,
+                                      vulkan::fields::vkCmdBindDescriptorSets::pDynamicOffsets>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindDescriptorSets>
+struct Schema<vulkan::api_elements::vkCmdClearColorImage>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindDescriptorSets::commandBuffer,
-                                  vulkan::fields::CmdBindDescriptorSets::pipelineBindPoint,
-                                  vulkan::fields::CmdBindDescriptorSets::layout,
-                                  vulkan::fields::CmdBindDescriptorSets::firstSet,
-                                  vulkan::fields::CmdBindDescriptorSets::descriptorSetCount,
-                                  vulkan::fields::CmdBindDescriptorSets::pDescriptorSets,
-                                  vulkan::fields::CmdBindDescriptorSets::dynamicOffsetCount,
-                                  vulkan::fields::CmdBindDescriptorSets::pDynamicOffsets,
-                                  vulkan::fields::CmdBindDescriptorSets::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdClearColorImage::commandBuffer,
+                                      vulkan::fields::vkCmdClearColorImage::image,
+                                      vulkan::fields::vkCmdClearColorImage::imageLayout,
+                                      vulkan::fields::vkCmdClearColorImage::pColor,
+                                      vulkan::fields::vkCmdClearColorImage::rangeCount,
+                                      vulkan::fields::vkCmdClearColorImage::pRanges>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdClearColorImage>
+struct Schema<vulkan::api_elements::vkCmdDispatch>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdClearColorImage::commandBuffer,
-                                  vulkan::fields::CmdClearColorImage::image,
-                                  vulkan::fields::CmdClearColorImage::imageLayout,
-                                  vulkan::fields::CmdClearColorImage::pColor,
-                                  vulkan::fields::CmdClearColorImage::rangeCount,
-                                  vulkan::fields::CmdClearColorImage::pRanges,
-                                  vulkan::fields::CmdClearColorImage::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDispatch::commandBuffer,
+                                      vulkan::fields::vkCmdDispatch::groupCountX,
+                                      vulkan::fields::vkCmdDispatch::groupCountY,
+                                      vulkan::fields::vkCmdDispatch::groupCountZ>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDispatch>
+struct Schema<vulkan::api_elements::vkCmdDispatchIndirect>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDispatch::commandBuffer, vulkan::fields::CmdDispatch::groupCountX,
-                                  vulkan::fields::CmdDispatch::groupCountY, vulkan::fields::CmdDispatch::groupCountZ,
-                                  vulkan::fields::CmdDispatch::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDispatchIndirect::commandBuffer,
+                                      vulkan::fields::vkCmdDispatchIndirect::buffer,
+                                      vulkan::fields::vkCmdDispatchIndirect::offset>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDispatchIndirect>
+struct Schema<vulkan::api_elements::vkCmdSetEvent>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDispatchIndirect::commandBuffer,
-                                  vulkan::fields::CmdDispatchIndirect::buffer,
-                                  vulkan::fields::CmdDispatchIndirect::offset,
-                                  vulkan::fields::CmdDispatchIndirect::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetEvent::commandBuffer,
+                                      vulkan::fields::vkCmdSetEvent::event, vulkan::fields::vkCmdSetEvent::stageMask>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetEvent>
+struct Schema<vulkan::api_elements::vkCmdResetEvent>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetEvent::commandBuffer, vulkan::fields::CmdSetEvent::event,
-                                  vulkan::fields::CmdSetEvent::stageMask, vulkan::fields::CmdSetEvent::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdResetEvent::commandBuffer,
+                                      vulkan::fields::vkCmdResetEvent::event,
+                                      vulkan::fields::vkCmdResetEvent::stageMask>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdResetEvent>
+struct Schema<vulkan::api_elements::vkCmdWaitEvents>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdResetEvent::commandBuffer, vulkan::fields::CmdResetEvent::event,
-                                  vulkan::fields::CmdResetEvent::stageMask, vulkan::fields::CmdResetEvent::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdWaitEvents::commandBuffer,
+                                      vulkan::fields::vkCmdWaitEvents::eventCount,
+                                      vulkan::fields::vkCmdWaitEvents::pEvents,
+                                      vulkan::fields::vkCmdWaitEvents::srcStageMask,
+                                      vulkan::fields::vkCmdWaitEvents::dstStageMask,
+                                      vulkan::fields::vkCmdWaitEvents::memoryBarrierCount,
+                                      vulkan::fields::vkCmdWaitEvents::pMemoryBarriers,
+                                      vulkan::fields::vkCmdWaitEvents::bufferMemoryBarrierCount,
+                                      vulkan::fields::vkCmdWaitEvents::pBufferMemoryBarriers,
+                                      vulkan::fields::vkCmdWaitEvents::imageMemoryBarrierCount,
+                                      vulkan::fields::vkCmdWaitEvents::pImageMemoryBarriers>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdWaitEvents>
+struct Schema<vulkan::api_elements::vkCmdPushConstants>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdWaitEvents::commandBuffer,
-                                  vulkan::fields::CmdWaitEvents::eventCount, vulkan::fields::CmdWaitEvents::pEvents,
-                                  vulkan::fields::CmdWaitEvents::srcStageMask,
-                                  vulkan::fields::CmdWaitEvents::dstStageMask,
-                                  vulkan::fields::CmdWaitEvents::memoryBarrierCount,
-                                  vulkan::fields::CmdWaitEvents::pMemoryBarriers,
-                                  vulkan::fields::CmdWaitEvents::bufferMemoryBarrierCount,
-                                  vulkan::fields::CmdWaitEvents::pBufferMemoryBarriers,
-                                  vulkan::fields::CmdWaitEvents::imageMemoryBarrierCount,
-                                  vulkan::fields::CmdWaitEvents::pImageMemoryBarriers,
-                                  vulkan::fields::CmdWaitEvents::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdPushConstants::commandBuffer,
+                                      vulkan::fields::vkCmdPushConstants::layout,
+                                      vulkan::fields::vkCmdPushConstants::stageFlags,
+                                      vulkan::fields::vkCmdPushConstants::offset,
+                                      vulkan::fields::vkCmdPushConstants::size,
+                                      vulkan::fields::vkCmdPushConstants::pValues>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdPushConstants>
+struct Schema<vulkan::api_elements::vkCreateGraphicsPipelines>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdPushConstants::commandBuffer,
-                                  vulkan::fields::CmdPushConstants::layout,
-                                  vulkan::fields::CmdPushConstants::stageFlags,
-                                  vulkan::fields::CmdPushConstants::offset, vulkan::fields::CmdPushConstants::size,
-                                  vulkan::fields::CmdPushConstants::pValues, vulkan::fields::CmdPushConstants::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateGraphicsPipelines::device,
+                                      vulkan::fields::vkCreateGraphicsPipelines::pipelineCache,
+                                      vulkan::fields::vkCreateGraphicsPipelines::createInfoCount,
+                                      vulkan::fields::vkCreateGraphicsPipelines::pCreateInfos,
+                                      vulkan::fields::vkCreateGraphicsPipelines::pAllocator,
+                                      vulkan::fields::vkCreateGraphicsPipelines::pPipelines>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateGraphicsPipelines>
+struct Schema<vulkan::api_elements::vkCreateFramebuffer>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateGraphicsPipelines::device,
-                                  vulkan::fields::CreateGraphicsPipelines::pipelineCache,
-                                  vulkan::fields::CreateGraphicsPipelines::createInfoCount,
-                                  vulkan::fields::CreateGraphicsPipelines::pCreateInfos,
-                                  vulkan::fields::CreateGraphicsPipelines::pAllocator,
-                                  vulkan::fields::CreateGraphicsPipelines::pPipelines,
-                                  vulkan::fields::CreateGraphicsPipelines::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateFramebuffer::device,
+                                      vulkan::fields::vkCreateFramebuffer::pCreateInfo,
+                                      vulkan::fields::vkCreateFramebuffer::pAllocator,
+                                      vulkan::fields::vkCreateFramebuffer::pFramebuffer>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateFramebuffer>
+struct Schema<vulkan::api_elements::vkDestroyFramebuffer>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateFramebuffer::device,
-                                  vulkan::fields::CreateFramebuffer::pCreateInfo,
-                                  vulkan::fields::CreateFramebuffer::pAllocator,
-                                  vulkan::fields::CreateFramebuffer::pFramebuffer,
-                                  vulkan::fields::CreateFramebuffer::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyFramebuffer::device,
+                                      vulkan::fields::vkDestroyFramebuffer::framebuffer,
+                                      vulkan::fields::vkDestroyFramebuffer::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyFramebuffer>
+struct Schema<vulkan::api_elements::vkCreateRenderPass>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyFramebuffer::device,
-                                  vulkan::fields::DestroyFramebuffer::framebuffer,
-                                  vulkan::fields::DestroyFramebuffer::pAllocator,
-                                  vulkan::fields::DestroyFramebuffer::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateRenderPass::device,
+                                      vulkan::fields::vkCreateRenderPass::pCreateInfo,
+                                      vulkan::fields::vkCreateRenderPass::pAllocator,
+                                      vulkan::fields::vkCreateRenderPass::pRenderPass>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateRenderPass>
+struct Schema<vulkan::api_elements::vkDestroyRenderPass>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateRenderPass::device,
-                                  vulkan::fields::CreateRenderPass::pCreateInfo,
-                                  vulkan::fields::CreateRenderPass::pAllocator,
-                                  vulkan::fields::CreateRenderPass::pRenderPass,
-                                  vulkan::fields::CreateRenderPass::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyRenderPass::device,
+                                      vulkan::fields::vkDestroyRenderPass::renderPass,
+                                      vulkan::fields::vkDestroyRenderPass::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyRenderPass>
+struct Schema<vulkan::api_elements::vkGetRenderAreaGranularity>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyRenderPass::device,
-                                  vulkan::fields::DestroyRenderPass::renderPass,
-                                  vulkan::fields::DestroyRenderPass::pAllocator,
-                                  vulkan::fields::DestroyRenderPass::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetRenderAreaGranularity::device,
+                                      vulkan::fields::vkGetRenderAreaGranularity::renderPass,
+                                      vulkan::fields::vkGetRenderAreaGranularity::pGranularity>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetRenderAreaGranularity>
+struct Schema<vulkan::api_elements::vkCmdSetViewport>
 {
-    using Fields = util::TypeList<vulkan::fields::GetRenderAreaGranularity::device,
-                                  vulkan::fields::GetRenderAreaGranularity::renderPass,
-                                  vulkan::fields::GetRenderAreaGranularity::pGranularity,
-                                  vulkan::fields::GetRenderAreaGranularity::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetViewport::commandBuffer,
+                                      vulkan::fields::vkCmdSetViewport::firstViewport,
+                                      vulkan::fields::vkCmdSetViewport::viewportCount,
+                                      vulkan::fields::vkCmdSetViewport::pViewports>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetViewport>
+struct Schema<vulkan::api_elements::vkCmdSetScissor>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetViewport::commandBuffer,
-                                  vulkan::fields::CmdSetViewport::firstViewport,
-                                  vulkan::fields::CmdSetViewport::viewportCount,
-                                  vulkan::fields::CmdSetViewport::pViewports, vulkan::fields::CmdSetViewport::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetScissor::commandBuffer,
+                                      vulkan::fields::vkCmdSetScissor::firstScissor,
+                                      vulkan::fields::vkCmdSetScissor::scissorCount,
+                                      vulkan::fields::vkCmdSetScissor::pScissors>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetScissor>
+struct Schema<vulkan::api_elements::vkCmdSetLineWidth>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetScissor::commandBuffer,
-                                  vulkan::fields::CmdSetScissor::firstScissor,
-                                  vulkan::fields::CmdSetScissor::scissorCount, vulkan::fields::CmdSetScissor::pScissors,
-                                  vulkan::fields::CmdSetScissor::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetLineWidth::commandBuffer,
+                                      vulkan::fields::vkCmdSetLineWidth::lineWidth>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetLineWidth>
+struct Schema<vulkan::api_elements::vkCmdSetDepthBias>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetLineWidth::commandBuffer,
-                                  vulkan::fields::CmdSetLineWidth::lineWidth, vulkan::fields::CmdSetLineWidth::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthBias::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthBias::depthBiasConstantFactor,
+                                      vulkan::fields::vkCmdSetDepthBias::depthBiasClamp,
+                                      vulkan::fields::vkCmdSetDepthBias::depthBiasSlopeFactor>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthBias>
+struct Schema<vulkan::api_elements::vkCmdSetBlendConstants>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthBias::commandBuffer,
-                                  vulkan::fields::CmdSetDepthBias::depthBiasConstantFactor,
-                                  vulkan::fields::CmdSetDepthBias::depthBiasClamp,
-                                  vulkan::fields::CmdSetDepthBias::depthBiasSlopeFactor,
-                                  vulkan::fields::CmdSetDepthBias::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetBlendConstants::commandBuffer,
+                                      vulkan::fields::vkCmdSetBlendConstants::blendConstants>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetBlendConstants>
+struct Schema<vulkan::api_elements::vkCmdSetDepthBounds>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetBlendConstants::commandBuffer,
-                                  vulkan::fields::CmdSetBlendConstants::blendConstants,
-                                  vulkan::fields::CmdSetBlendConstants::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthBounds::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthBounds::minDepthBounds,
+                                      vulkan::fields::vkCmdSetDepthBounds::maxDepthBounds>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthBounds>
+struct Schema<vulkan::api_elements::vkCmdSetStencilCompareMask>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthBounds::commandBuffer,
-                                  vulkan::fields::CmdSetDepthBounds::minDepthBounds,
-                                  vulkan::fields::CmdSetDepthBounds::maxDepthBounds,
-                                  vulkan::fields::CmdSetDepthBounds::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetStencilCompareMask::commandBuffer,
+                                      vulkan::fields::vkCmdSetStencilCompareMask::faceMask,
+                                      vulkan::fields::vkCmdSetStencilCompareMask::compareMask>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetStencilCompareMask>
+struct Schema<vulkan::api_elements::vkCmdSetStencilWriteMask>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetStencilCompareMask::commandBuffer,
-                                  vulkan::fields::CmdSetStencilCompareMask::faceMask,
-                                  vulkan::fields::CmdSetStencilCompareMask::compareMask,
-                                  vulkan::fields::CmdSetStencilCompareMask::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetStencilWriteMask::commandBuffer,
+                                      vulkan::fields::vkCmdSetStencilWriteMask::faceMask,
+                                      vulkan::fields::vkCmdSetStencilWriteMask::writeMask>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetStencilWriteMask>
+struct Schema<vulkan::api_elements::vkCmdSetStencilReference>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetStencilWriteMask::commandBuffer,
-                                  vulkan::fields::CmdSetStencilWriteMask::faceMask,
-                                  vulkan::fields::CmdSetStencilWriteMask::writeMask,
-                                  vulkan::fields::CmdSetStencilWriteMask::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetStencilReference::commandBuffer,
+                                      vulkan::fields::vkCmdSetStencilReference::faceMask,
+                                      vulkan::fields::vkCmdSetStencilReference::reference>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetStencilReference>
+struct Schema<vulkan::api_elements::vkCmdBindIndexBuffer>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetStencilReference::commandBuffer,
-                                  vulkan::fields::CmdSetStencilReference::faceMask,
-                                  vulkan::fields::CmdSetStencilReference::reference,
-                                  vulkan::fields::CmdSetStencilReference::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindIndexBuffer::commandBuffer,
+                                      vulkan::fields::vkCmdBindIndexBuffer::buffer,
+                                      vulkan::fields::vkCmdBindIndexBuffer::offset,
+                                      vulkan::fields::vkCmdBindIndexBuffer::indexType>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindIndexBuffer>
+struct Schema<vulkan::api_elements::vkCmdBindVertexBuffers>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindIndexBuffer::commandBuffer,
-                                  vulkan::fields::CmdBindIndexBuffer::buffer,
-                                  vulkan::fields::CmdBindIndexBuffer::offset,
-                                  vulkan::fields::CmdBindIndexBuffer::indexType,
-                                  vulkan::fields::CmdBindIndexBuffer::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindVertexBuffers::commandBuffer,
+                                      vulkan::fields::vkCmdBindVertexBuffers::firstBinding,
+                                      vulkan::fields::vkCmdBindVertexBuffers::bindingCount,
+                                      vulkan::fields::vkCmdBindVertexBuffers::pBuffers,
+                                      vulkan::fields::vkCmdBindVertexBuffers::pOffsets>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindVertexBuffers>
+struct Schema<vulkan::api_elements::vkCmdDraw>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindVertexBuffers::commandBuffer,
-                                  vulkan::fields::CmdBindVertexBuffers::firstBinding,
-                                  vulkan::fields::CmdBindVertexBuffers::bindingCount,
-                                  vulkan::fields::CmdBindVertexBuffers::pBuffers,
-                                  vulkan::fields::CmdBindVertexBuffers::pOffsets,
-                                  vulkan::fields::CmdBindVertexBuffers::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDraw::commandBuffer, vulkan::fields::vkCmdDraw::vertexCount,
+                                      vulkan::fields::vkCmdDraw::instanceCount, vulkan::fields::vkCmdDraw::firstVertex,
+                                      vulkan::fields::vkCmdDraw::firstInstance>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDraw>
+struct Schema<vulkan::api_elements::vkCmdDrawIndexed>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDraw::commandBuffer, vulkan::fields::CmdDraw::vertexCount,
-                                  vulkan::fields::CmdDraw::instanceCount, vulkan::fields::CmdDraw::firstVertex,
-                                  vulkan::fields::CmdDraw::firstInstance, vulkan::fields::CmdDraw::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndexed::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndexed::indexCount,
+                                      vulkan::fields::vkCmdDrawIndexed::instanceCount,
+                                      vulkan::fields::vkCmdDrawIndexed::firstIndex,
+                                      vulkan::fields::vkCmdDrawIndexed::vertexOffset,
+                                      vulkan::fields::vkCmdDrawIndexed::firstInstance>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndexed>
+struct Schema<vulkan::api_elements::vkCmdDrawIndirect>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndexed::commandBuffer,
-                                  vulkan::fields::CmdDrawIndexed::indexCount,
-                                  vulkan::fields::CmdDrawIndexed::instanceCount,
-                                  vulkan::fields::CmdDrawIndexed::firstIndex,
-                                  vulkan::fields::CmdDrawIndexed::vertexOffset,
-                                  vulkan::fields::CmdDrawIndexed::firstInstance,
-                                  vulkan::fields::CmdDrawIndexed::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndirect::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndirect::buffer,
+                                      vulkan::fields::vkCmdDrawIndirect::offset,
+                                      vulkan::fields::vkCmdDrawIndirect::drawCount,
+                                      vulkan::fields::vkCmdDrawIndirect::stride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndirect>
+struct Schema<vulkan::api_elements::vkCmdDrawIndexedIndirect>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndirect::commandBuffer,
-                                  vulkan::fields::CmdDrawIndirect::buffer, vulkan::fields::CmdDrawIndirect::offset,
-                                  vulkan::fields::CmdDrawIndirect::drawCount, vulkan::fields::CmdDrawIndirect::stride,
-                                  vulkan::fields::CmdDrawIndirect::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndexedIndirect::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndexedIndirect::buffer,
+                                      vulkan::fields::vkCmdDrawIndexedIndirect::offset,
+                                      vulkan::fields::vkCmdDrawIndexedIndirect::drawCount,
+                                      vulkan::fields::vkCmdDrawIndexedIndirect::stride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndexedIndirect>
+struct Schema<vulkan::api_elements::vkCmdBlitImage>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndexedIndirect::commandBuffer,
-                                  vulkan::fields::CmdDrawIndexedIndirect::buffer,
-                                  vulkan::fields::CmdDrawIndexedIndirect::offset,
-                                  vulkan::fields::CmdDrawIndexedIndirect::drawCount,
-                                  vulkan::fields::CmdDrawIndexedIndirect::stride,
-                                  vulkan::fields::CmdDrawIndexedIndirect::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBlitImage::commandBuffer,
+                                      vulkan::fields::vkCmdBlitImage::srcImage,
+                                      vulkan::fields::vkCmdBlitImage::srcImageLayout,
+                                      vulkan::fields::vkCmdBlitImage::dstImage,
+                                      vulkan::fields::vkCmdBlitImage::dstImageLayout,
+                                      vulkan::fields::vkCmdBlitImage::regionCount,
+                                      vulkan::fields::vkCmdBlitImage::pRegions, vulkan::fields::vkCmdBlitImage::filter>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBlitImage>
+struct Schema<vulkan::api_elements::vkCmdClearDepthStencilImage>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBlitImage::commandBuffer, vulkan::fields::CmdBlitImage::srcImage,
-                                  vulkan::fields::CmdBlitImage::srcImageLayout, vulkan::fields::CmdBlitImage::dstImage,
-                                  vulkan::fields::CmdBlitImage::dstImageLayout,
-                                  vulkan::fields::CmdBlitImage::regionCount, vulkan::fields::CmdBlitImage::pRegions,
-                                  vulkan::fields::CmdBlitImage::filter, vulkan::fields::CmdBlitImage::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdClearDepthStencilImage::commandBuffer,
+                                      vulkan::fields::vkCmdClearDepthStencilImage::image,
+                                      vulkan::fields::vkCmdClearDepthStencilImage::imageLayout,
+                                      vulkan::fields::vkCmdClearDepthStencilImage::pDepthStencil,
+                                      vulkan::fields::vkCmdClearDepthStencilImage::rangeCount,
+                                      vulkan::fields::vkCmdClearDepthStencilImage::pRanges>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdClearDepthStencilImage>
+struct Schema<vulkan::api_elements::vkCmdClearAttachments>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdClearDepthStencilImage::commandBuffer,
-                                  vulkan::fields::CmdClearDepthStencilImage::image,
-                                  vulkan::fields::CmdClearDepthStencilImage::imageLayout,
-                                  vulkan::fields::CmdClearDepthStencilImage::pDepthStencil,
-                                  vulkan::fields::CmdClearDepthStencilImage::rangeCount,
-                                  vulkan::fields::CmdClearDepthStencilImage::pRanges,
-                                  vulkan::fields::CmdClearDepthStencilImage::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdClearAttachments::commandBuffer,
+                                      vulkan::fields::vkCmdClearAttachments::attachmentCount,
+                                      vulkan::fields::vkCmdClearAttachments::pAttachments,
+                                      vulkan::fields::vkCmdClearAttachments::rectCount,
+                                      vulkan::fields::vkCmdClearAttachments::pRects>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdClearAttachments>
+struct Schema<vulkan::api_elements::vkCmdResolveImage>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdClearAttachments::commandBuffer,
-                                  vulkan::fields::CmdClearAttachments::attachmentCount,
-                                  vulkan::fields::CmdClearAttachments::pAttachments,
-                                  vulkan::fields::CmdClearAttachments::rectCount,
-                                  vulkan::fields::CmdClearAttachments::pRects,
-                                  vulkan::fields::CmdClearAttachments::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdResolveImage::commandBuffer,
+                                      vulkan::fields::vkCmdResolveImage::srcImage,
+                                      vulkan::fields::vkCmdResolveImage::srcImageLayout,
+                                      vulkan::fields::vkCmdResolveImage::dstImage,
+                                      vulkan::fields::vkCmdResolveImage::dstImageLayout,
+                                      vulkan::fields::vkCmdResolveImage::regionCount,
+                                      vulkan::fields::vkCmdResolveImage::pRegions>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdResolveImage>
+struct Schema<vulkan::api_elements::vkCmdBeginRenderPass>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdResolveImage::commandBuffer,
-                                  vulkan::fields::CmdResolveImage::srcImage,
-                                  vulkan::fields::CmdResolveImage::srcImageLayout,
-                                  vulkan::fields::CmdResolveImage::dstImage,
-                                  vulkan::fields::CmdResolveImage::dstImageLayout,
-                                  vulkan::fields::CmdResolveImage::regionCount,
-                                  vulkan::fields::CmdResolveImage::pRegions, vulkan::fields::CmdResolveImage::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginRenderPass::commandBuffer,
+                                      vulkan::fields::vkCmdBeginRenderPass::pRenderPassBegin,
+                                      vulkan::fields::vkCmdBeginRenderPass::contents>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginRenderPass>
+struct Schema<vulkan::api_elements::vkCmdNextSubpass>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginRenderPass::commandBuffer,
-                                  vulkan::fields::CmdBeginRenderPass::pRenderPassBegin,
-                                  vulkan::fields::CmdBeginRenderPass::contents,
-                                  vulkan::fields::CmdBeginRenderPass::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdNextSubpass::commandBuffer,
+                                      vulkan::fields::vkCmdNextSubpass::contents>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdNextSubpass>
+struct Schema<vulkan::api_elements::vkCmdEndRenderPass>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdNextSubpass::commandBuffer,
-                                  vulkan::fields::CmdNextSubpass::contents, vulkan::fields::CmdNextSubpass::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndRenderPass::commandBuffer>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndRenderPass>
+struct Schema<vulkan::api_elements::vkBindBufferMemory2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndRenderPass::commandBuffer,
-                                  vulkan::fields::CmdEndRenderPass::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkBindBufferMemory2::device,
+                                      vulkan::fields::vkBindBufferMemory2::bindInfoCount,
+                                      vulkan::fields::vkBindBufferMemory2::pBindInfos>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::BindBufferMemory2>
+struct Schema<vulkan::api_elements::vkBindImageMemory2>
 {
-    using Fields = util::TypeList<vulkan::fields::BindBufferMemory2::device,
-                                  vulkan::fields::BindBufferMemory2::bindInfoCount,
-                                  vulkan::fields::BindBufferMemory2::pBindInfos,
-                                  vulkan::fields::BindBufferMemory2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkBindImageMemory2::device,
+                                      vulkan::fields::vkBindImageMemory2::bindInfoCount,
+                                      vulkan::fields::vkBindImageMemory2::pBindInfos>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::BindImageMemory2>
+struct Schema<vulkan::api_elements::vkGetDeviceGroupPeerMemoryFeatures>
 {
-    using Fields = util::TypeList<vulkan::fields::BindImageMemory2::device,
-                                  vulkan::fields::BindImageMemory2::bindInfoCount,
-                                  vulkan::fields::BindImageMemory2::pBindInfos,
-                                  vulkan::fields::BindImageMemory2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceGroupPeerMemoryFeatures::device,
+                                      vulkan::fields::vkGetDeviceGroupPeerMemoryFeatures::heapIndex,
+                                      vulkan::fields::vkGetDeviceGroupPeerMemoryFeatures::localDeviceIndex,
+                                      vulkan::fields::vkGetDeviceGroupPeerMemoryFeatures::remoteDeviceIndex,
+                                      vulkan::fields::vkGetDeviceGroupPeerMemoryFeatures::pPeerMemoryFeatures>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceGroupPeerMemoryFeatures>
+struct Schema<vulkan::api_elements::vkCmdSetDeviceMask>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceGroupPeerMemoryFeatures::device,
-                                  vulkan::fields::GetDeviceGroupPeerMemoryFeatures::heapIndex,
-                                  vulkan::fields::GetDeviceGroupPeerMemoryFeatures::localDeviceIndex,
-                                  vulkan::fields::GetDeviceGroupPeerMemoryFeatures::remoteDeviceIndex,
-                                  vulkan::fields::GetDeviceGroupPeerMemoryFeatures::pPeerMemoryFeatures,
-                                  vulkan::fields::GetDeviceGroupPeerMemoryFeatures::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDeviceMask::commandBuffer,
+                                      vulkan::fields::vkCmdSetDeviceMask::deviceMask>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDeviceMask>
+struct Schema<vulkan::api_elements::vkEnumeratePhysicalDeviceGroups>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDeviceMask::commandBuffer,
-                                  vulkan::fields::CmdSetDeviceMask::deviceMask,
-                                  vulkan::fields::CmdSetDeviceMask::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkEnumeratePhysicalDeviceGroups::instance,
+                                      vulkan::fields::vkEnumeratePhysicalDeviceGroups::pPhysicalDeviceGroupCount,
+                                      vulkan::fields::vkEnumeratePhysicalDeviceGroups::pPhysicalDeviceGroupProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::EnumeratePhysicalDeviceGroups>
+struct Schema<vulkan::api_elements::vkGetImageMemoryRequirements2>
 {
-    using Fields = util::TypeList<vulkan::fields::EnumeratePhysicalDeviceGroups::instance,
-                                  vulkan::fields::EnumeratePhysicalDeviceGroups::pPhysicalDeviceGroupCount,
-                                  vulkan::fields::EnumeratePhysicalDeviceGroups::pPhysicalDeviceGroupProperties,
-                                  vulkan::fields::EnumeratePhysicalDeviceGroups::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetImageMemoryRequirements2::device,
+                                      vulkan::fields::vkGetImageMemoryRequirements2::pInfo,
+                                      vulkan::fields::vkGetImageMemoryRequirements2::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetImageMemoryRequirements2>
+struct Schema<vulkan::api_elements::vkGetBufferMemoryRequirements2>
 {
-    using Fields = util::TypeList<vulkan::fields::GetImageMemoryRequirements2::device,
-                                  vulkan::fields::GetImageMemoryRequirements2::pInfo,
-                                  vulkan::fields::GetImageMemoryRequirements2::pMemoryRequirements,
-                                  vulkan::fields::GetImageMemoryRequirements2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetBufferMemoryRequirements2::device,
+                                      vulkan::fields::vkGetBufferMemoryRequirements2::pInfo,
+                                      vulkan::fields::vkGetBufferMemoryRequirements2::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetBufferMemoryRequirements2>
+struct Schema<vulkan::api_elements::vkGetImageSparseMemoryRequirements2>
 {
-    using Fields = util::TypeList<vulkan::fields::GetBufferMemoryRequirements2::device,
-                                  vulkan::fields::GetBufferMemoryRequirements2::pInfo,
-                                  vulkan::fields::GetBufferMemoryRequirements2::pMemoryRequirements,
-                                  vulkan::fields::GetBufferMemoryRequirements2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetImageSparseMemoryRequirements2::device,
+                                      vulkan::fields::vkGetImageSparseMemoryRequirements2::pInfo,
+                                      vulkan::fields::vkGetImageSparseMemoryRequirements2::pSparseMemoryRequirementCount,
+                                      vulkan::fields::vkGetImageSparseMemoryRequirements2::pSparseMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetImageSparseMemoryRequirements2>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceFeatures2>
 {
-    using Fields = util::TypeList<vulkan::fields::GetImageSparseMemoryRequirements2::device,
-                                  vulkan::fields::GetImageSparseMemoryRequirements2::pInfo,
-                                  vulkan::fields::GetImageSparseMemoryRequirements2::pSparseMemoryRequirementCount,
-                                  vulkan::fields::GetImageSparseMemoryRequirements2::pSparseMemoryRequirements,
-                                  vulkan::fields::GetImageSparseMemoryRequirements2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceFeatures2::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceFeatures2::pFeatures>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceFeatures2>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceProperties2>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceFeatures2::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceFeatures2::pFeatures,
-                                  vulkan::fields::GetPhysicalDeviceFeatures2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceProperties2::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceProperties2::pProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceProperties2>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceFormatProperties2>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceProperties2::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceProperties2::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceProperties2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceFormatProperties2::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceFormatProperties2::format,
+                                      vulkan::fields::vkGetPhysicalDeviceFormatProperties2::pFormatProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceFormatProperties2>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceImageFormatProperties2>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceFormatProperties2::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceFormatProperties2::format,
-                                  vulkan::fields::GetPhysicalDeviceFormatProperties2::pFormatProperties,
-                                  vulkan::fields::GetPhysicalDeviceFormatProperties2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceImageFormatProperties2::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceImageFormatProperties2::pImageFormatInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceImageFormatProperties2::pImageFormatProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceImageFormatProperties2>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyProperties2>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceImageFormatProperties2::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceImageFormatProperties2::pImageFormatInfo,
-                                  vulkan::fields::GetPhysicalDeviceImageFormatProperties2::pImageFormatProperties,
-                                  vulkan::fields::GetPhysicalDeviceImageFormatProperties2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceQueueFamilyProperties2::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyProperties2::pQueueFamilyPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyProperties2::pQueueFamilyProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceQueueFamilyProperties2>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceMemoryProperties2>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceQueueFamilyProperties2::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyProperties2::pQueueFamilyPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyProperties2::pQueueFamilyProperties,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyProperties2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceMemoryProperties2::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceMemoryProperties2::pMemoryProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceMemoryProperties2>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceSparseImageFormatProperties2>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceMemoryProperties2::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceMemoryProperties2::pMemoryProperties,
-                                  vulkan::fields::GetPhysicalDeviceMemoryProperties2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties2::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties2::pFormatInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties2::pPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties2::pProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceSparseImageFormatProperties2>
+struct Schema<vulkan::api_elements::vkTrimCommandPool>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties2::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties2::pFormatInfo,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties2::pPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties2::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkTrimCommandPool::device,
+                                      vulkan::fields::vkTrimCommandPool::commandPool,
+                                      vulkan::fields::vkTrimCommandPool::flags>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::TrimCommandPool>
+struct Schema<vulkan::api_elements::vkGetDeviceQueue2>
 {
-    using Fields = util::TypeList<vulkan::fields::TrimCommandPool::device, vulkan::fields::TrimCommandPool::commandPool,
-                                  vulkan::fields::TrimCommandPool::flags, vulkan::fields::TrimCommandPool::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceQueue2::device,
+                                      vulkan::fields::vkGetDeviceQueue2::pQueueInfo,
+                                      vulkan::fields::vkGetDeviceQueue2::pQueue>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceQueue2>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceExternalBufferProperties>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceQueue2::device, vulkan::fields::GetDeviceQueue2::pQueueInfo,
-                                  vulkan::fields::GetDeviceQueue2::pQueue, vulkan::fields::GetDeviceQueue2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceExternalBufferProperties::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalBufferProperties::pExternalBufferInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalBufferProperties::pExternalBufferProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceExternalBufferProperties>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceExternalFenceProperties>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceExternalBufferProperties::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceExternalBufferProperties::pExternalBufferInfo,
-                                  vulkan::fields::GetPhysicalDeviceExternalBufferProperties::pExternalBufferProperties,
-                                  vulkan::fields::GetPhysicalDeviceExternalBufferProperties::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceExternalFenceProperties::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalFenceProperties::pExternalFenceInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalFenceProperties::pExternalFenceProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceExternalFenceProperties>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceExternalSemaphoreProperties>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceExternalFenceProperties::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceExternalFenceProperties::pExternalFenceInfo,
-                                  vulkan::fields::GetPhysicalDeviceExternalFenceProperties::pExternalFenceProperties,
-                                  vulkan::fields::GetPhysicalDeviceExternalFenceProperties::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceExternalSemaphoreProperties::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalSemaphoreProperties::pExternalSemaphoreInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalSemaphoreProperties::pExternalSemaphoreProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceExternalSemaphoreProperties>
+struct Schema<vulkan::api_elements::vkCmdDispatchBase>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceExternalSemaphoreProperties::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceExternalSemaphoreProperties::pExternalSemaphoreInfo,
-                                  vulkan::fields::GetPhysicalDeviceExternalSemaphoreProperties::pExternalSemaphoreProperties,
-                                  vulkan::fields::GetPhysicalDeviceExternalSemaphoreProperties::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDispatchBase::commandBuffer,
+                                      vulkan::fields::vkCmdDispatchBase::baseGroupX,
+                                      vulkan::fields::vkCmdDispatchBase::baseGroupY,
+                                      vulkan::fields::vkCmdDispatchBase::baseGroupZ,
+                                      vulkan::fields::vkCmdDispatchBase::groupCountX,
+                                      vulkan::fields::vkCmdDispatchBase::groupCountY,
+                                      vulkan::fields::vkCmdDispatchBase::groupCountZ>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDispatchBase>
+struct Schema<vulkan::api_elements::vkCreateDescriptorUpdateTemplate>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDispatchBase::commandBuffer,
-                                  vulkan::fields::CmdDispatchBase::baseGroupX,
-                                  vulkan::fields::CmdDispatchBase::baseGroupY,
-                                  vulkan::fields::CmdDispatchBase::baseGroupZ,
-                                  vulkan::fields::CmdDispatchBase::groupCountX,
-                                  vulkan::fields::CmdDispatchBase::groupCountY,
-                                  vulkan::fields::CmdDispatchBase::groupCountZ,
-                                  vulkan::fields::CmdDispatchBase::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateDescriptorUpdateTemplate::device,
+                                      vulkan::fields::vkCreateDescriptorUpdateTemplate::pCreateInfo,
+                                      vulkan::fields::vkCreateDescriptorUpdateTemplate::pAllocator,
+                                      vulkan::fields::vkCreateDescriptorUpdateTemplate::pDescriptorUpdateTemplate>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateDescriptorUpdateTemplate>
+struct Schema<vulkan::api_elements::vkDestroyDescriptorUpdateTemplate>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateDescriptorUpdateTemplate::device,
-                                  vulkan::fields::CreateDescriptorUpdateTemplate::pCreateInfo,
-                                  vulkan::fields::CreateDescriptorUpdateTemplate::pAllocator,
-                                  vulkan::fields::CreateDescriptorUpdateTemplate::pDescriptorUpdateTemplate,
-                                  vulkan::fields::CreateDescriptorUpdateTemplate::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyDescriptorUpdateTemplate::device,
+                                      vulkan::fields::vkDestroyDescriptorUpdateTemplate::descriptorUpdateTemplate,
+                                      vulkan::fields::vkDestroyDescriptorUpdateTemplate::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyDescriptorUpdateTemplate>
+struct Schema<vulkan::api_elements::vkGetDescriptorSetLayoutSupport>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyDescriptorUpdateTemplate::device,
-                                  vulkan::fields::DestroyDescriptorUpdateTemplate::descriptorUpdateTemplate,
-                                  vulkan::fields::DestroyDescriptorUpdateTemplate::pAllocator,
-                                  vulkan::fields::DestroyDescriptorUpdateTemplate::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDescriptorSetLayoutSupport::device,
+                                      vulkan::fields::vkGetDescriptorSetLayoutSupport::pCreateInfo,
+                                      vulkan::fields::vkGetDescriptorSetLayoutSupport::pSupport>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDescriptorSetLayoutSupport>
+struct Schema<vulkan::api_elements::vkCreateSamplerYcbcrConversion>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDescriptorSetLayoutSupport::device,
-                                  vulkan::fields::GetDescriptorSetLayoutSupport::pCreateInfo,
-                                  vulkan::fields::GetDescriptorSetLayoutSupport::pSupport,
-                                  vulkan::fields::GetDescriptorSetLayoutSupport::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateSamplerYcbcrConversion::device,
+                                      vulkan::fields::vkCreateSamplerYcbcrConversion::pCreateInfo,
+                                      vulkan::fields::vkCreateSamplerYcbcrConversion::pAllocator,
+                                      vulkan::fields::vkCreateSamplerYcbcrConversion::pYcbcrConversion>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateSamplerYcbcrConversion>
+struct Schema<vulkan::api_elements::vkDestroySamplerYcbcrConversion>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateSamplerYcbcrConversion::device,
-                                  vulkan::fields::CreateSamplerYcbcrConversion::pCreateInfo,
-                                  vulkan::fields::CreateSamplerYcbcrConversion::pAllocator,
-                                  vulkan::fields::CreateSamplerYcbcrConversion::pYcbcrConversion,
-                                  vulkan::fields::CreateSamplerYcbcrConversion::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroySamplerYcbcrConversion::device,
+                                      vulkan::fields::vkDestroySamplerYcbcrConversion::ycbcrConversion,
+                                      vulkan::fields::vkDestroySamplerYcbcrConversion::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroySamplerYcbcrConversion>
+struct Schema<vulkan::api_elements::vkResetQueryPool>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroySamplerYcbcrConversion::device,
-                                  vulkan::fields::DestroySamplerYcbcrConversion::ycbcrConversion,
-                                  vulkan::fields::DestroySamplerYcbcrConversion::pAllocator,
-                                  vulkan::fields::DestroySamplerYcbcrConversion::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkResetQueryPool::device,
+                                      vulkan::fields::vkResetQueryPool::queryPool,
+                                      vulkan::fields::vkResetQueryPool::firstQuery,
+                                      vulkan::fields::vkResetQueryPool::queryCount>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ResetQueryPool>
+struct Schema<vulkan::api_elements::vkGetSemaphoreCounterValue>
 {
-    using Fields = util::TypeList<vulkan::fields::ResetQueryPool::device, vulkan::fields::ResetQueryPool::queryPool,
-                                  vulkan::fields::ResetQueryPool::firstQuery,
-                                  vulkan::fields::ResetQueryPool::queryCount, vulkan::fields::ResetQueryPool::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetSemaphoreCounterValue::device,
+                                      vulkan::fields::vkGetSemaphoreCounterValue::semaphore,
+                                      vulkan::fields::vkGetSemaphoreCounterValue::pValue>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetSemaphoreCounterValue>
+struct Schema<vulkan::api_elements::vkWaitSemaphores>
 {
-    using Fields = util::TypeList<vulkan::fields::GetSemaphoreCounterValue::device,
-                                  vulkan::fields::GetSemaphoreCounterValue::semaphore,
-                                  vulkan::fields::GetSemaphoreCounterValue::pValue,
-                                  vulkan::fields::GetSemaphoreCounterValue::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkWaitSemaphores::device,
+                                      vulkan::fields::vkWaitSemaphores::pWaitInfo,
+                                      vulkan::fields::vkWaitSemaphores::timeout>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::WaitSemaphores>
+struct Schema<vulkan::api_elements::vkSignalSemaphore>
 {
-    using Fields = util::TypeList<vulkan::fields::WaitSemaphores::device, vulkan::fields::WaitSemaphores::pWaitInfo,
-                                  vulkan::fields::WaitSemaphores::timeout, vulkan::fields::WaitSemaphores::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSignalSemaphore::device,
+                                      vulkan::fields::vkSignalSemaphore::pSignalInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SignalSemaphore>
+struct Schema<vulkan::api_elements::vkGetBufferDeviceAddress>
 {
-    using Fields = util::TypeList<vulkan::fields::SignalSemaphore::device, vulkan::fields::SignalSemaphore::pSignalInfo,
-                                  vulkan::fields::SignalSemaphore::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetBufferDeviceAddress::device,
+                                      vulkan::fields::vkGetBufferDeviceAddress::pInfo>;
+    using Return     = vulkan::api_elements::VkDeviceAddress;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetBufferDeviceAddress>
+struct Schema<vulkan::api_elements::vkGetBufferOpaqueCaptureAddress>
 {
-    using Fields = util::TypeList<vulkan::fields::GetBufferDeviceAddress::device,
-                                  vulkan::fields::GetBufferDeviceAddress::pInfo,
-                                  vulkan::fields::GetBufferDeviceAddress::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetBufferOpaqueCaptureAddress::device,
+                                      vulkan::fields::vkGetBufferOpaqueCaptureAddress::pInfo>;
+    using Return     = vulkan::api_elements::UInt64;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetBufferOpaqueCaptureAddress>
+struct Schema<vulkan::api_elements::vkGetDeviceMemoryOpaqueCaptureAddress>
 {
-    using Fields = util::TypeList<vulkan::fields::GetBufferOpaqueCaptureAddress::device,
-                                  vulkan::fields::GetBufferOpaqueCaptureAddress::pInfo,
-                                  vulkan::fields::GetBufferOpaqueCaptureAddress::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceMemoryOpaqueCaptureAddress::device,
+                                      vulkan::fields::vkGetDeviceMemoryOpaqueCaptureAddress::pInfo>;
+    using Return     = vulkan::api_elements::UInt64;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceMemoryOpaqueCaptureAddress>
+struct Schema<vulkan::api_elements::vkCmdDrawIndirectCount>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceMemoryOpaqueCaptureAddress::device,
-                                  vulkan::fields::GetDeviceMemoryOpaqueCaptureAddress::pInfo,
-                                  vulkan::fields::GetDeviceMemoryOpaqueCaptureAddress::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndirectCount::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndirectCount::buffer,
+                                      vulkan::fields::vkCmdDrawIndirectCount::offset,
+                                      vulkan::fields::vkCmdDrawIndirectCount::countBuffer,
+                                      vulkan::fields::vkCmdDrawIndirectCount::countBufferOffset,
+                                      vulkan::fields::vkCmdDrawIndirectCount::maxDrawCount,
+                                      vulkan::fields::vkCmdDrawIndirectCount::stride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndirectCount>
+struct Schema<vulkan::api_elements::vkCmdDrawIndexedIndirectCount>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndirectCount::commandBuffer,
-                                  vulkan::fields::CmdDrawIndirectCount::buffer,
-                                  vulkan::fields::CmdDrawIndirectCount::offset,
-                                  vulkan::fields::CmdDrawIndirectCount::countBuffer,
-                                  vulkan::fields::CmdDrawIndirectCount::countBufferOffset,
-                                  vulkan::fields::CmdDrawIndirectCount::maxDrawCount,
-                                  vulkan::fields::CmdDrawIndirectCount::stride,
-                                  vulkan::fields::CmdDrawIndirectCount::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndexedIndirectCount::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCount::buffer,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCount::offset,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCount::countBuffer,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCount::countBufferOffset,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCount::maxDrawCount,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCount::stride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndexedIndirectCount>
+struct Schema<vulkan::api_elements::vkCreateRenderPass2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndexedIndirectCount::commandBuffer,
-                                  vulkan::fields::CmdDrawIndexedIndirectCount::buffer,
-                                  vulkan::fields::CmdDrawIndexedIndirectCount::offset,
-                                  vulkan::fields::CmdDrawIndexedIndirectCount::countBuffer,
-                                  vulkan::fields::CmdDrawIndexedIndirectCount::countBufferOffset,
-                                  vulkan::fields::CmdDrawIndexedIndirectCount::maxDrawCount,
-                                  vulkan::fields::CmdDrawIndexedIndirectCount::stride,
-                                  vulkan::fields::CmdDrawIndexedIndirectCount::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateRenderPass2::device,
+                                      vulkan::fields::vkCreateRenderPass2::pCreateInfo,
+                                      vulkan::fields::vkCreateRenderPass2::pAllocator,
+                                      vulkan::fields::vkCreateRenderPass2::pRenderPass>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateRenderPass2>
+struct Schema<vulkan::api_elements::vkCmdBeginRenderPass2>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateRenderPass2::device,
-                                  vulkan::fields::CreateRenderPass2::pCreateInfo,
-                                  vulkan::fields::CreateRenderPass2::pAllocator,
-                                  vulkan::fields::CreateRenderPass2::pRenderPass,
-                                  vulkan::fields::CreateRenderPass2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginRenderPass2::commandBuffer,
+                                      vulkan::fields::vkCmdBeginRenderPass2::pRenderPassBegin,
+                                      vulkan::fields::vkCmdBeginRenderPass2::pSubpassBeginInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginRenderPass2>
+struct Schema<vulkan::api_elements::vkCmdNextSubpass2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginRenderPass2::commandBuffer,
-                                  vulkan::fields::CmdBeginRenderPass2::pRenderPassBegin,
-                                  vulkan::fields::CmdBeginRenderPass2::pSubpassBeginInfo,
-                                  vulkan::fields::CmdBeginRenderPass2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdNextSubpass2::commandBuffer,
+                                      vulkan::fields::vkCmdNextSubpass2::pSubpassBeginInfo,
+                                      vulkan::fields::vkCmdNextSubpass2::pSubpassEndInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdNextSubpass2>
+struct Schema<vulkan::api_elements::vkCmdEndRenderPass2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdNextSubpass2::commandBuffer,
-                                  vulkan::fields::CmdNextSubpass2::pSubpassBeginInfo,
-                                  vulkan::fields::CmdNextSubpass2::pSubpassEndInfo,
-                                  vulkan::fields::CmdNextSubpass2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndRenderPass2::commandBuffer,
+                                      vulkan::fields::vkCmdEndRenderPass2::pSubpassEndInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndRenderPass2>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceToolProperties>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndRenderPass2::commandBuffer,
-                                  vulkan::fields::CmdEndRenderPass2::pSubpassEndInfo,
-                                  vulkan::fields::CmdEndRenderPass2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceToolProperties::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceToolProperties::pToolCount,
+                                      vulkan::fields::vkGetPhysicalDeviceToolProperties::pToolProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceToolProperties>
+struct Schema<vulkan::api_elements::vkCreatePrivateDataSlot>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceToolProperties::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceToolProperties::pToolCount,
-                                  vulkan::fields::GetPhysicalDeviceToolProperties::pToolProperties,
-                                  vulkan::fields::GetPhysicalDeviceToolProperties::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreatePrivateDataSlot::device,
+                                      vulkan::fields::vkCreatePrivateDataSlot::pCreateInfo,
+                                      vulkan::fields::vkCreatePrivateDataSlot::pAllocator,
+                                      vulkan::fields::vkCreatePrivateDataSlot::pPrivateDataSlot>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreatePrivateDataSlot>
+struct Schema<vulkan::api_elements::vkDestroyPrivateDataSlot>
 {
-    using Fields = util::TypeList<vulkan::fields::CreatePrivateDataSlot::device,
-                                  vulkan::fields::CreatePrivateDataSlot::pCreateInfo,
-                                  vulkan::fields::CreatePrivateDataSlot::pAllocator,
-                                  vulkan::fields::CreatePrivateDataSlot::pPrivateDataSlot,
-                                  vulkan::fields::CreatePrivateDataSlot::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyPrivateDataSlot::device,
+                                      vulkan::fields::vkDestroyPrivateDataSlot::privateDataSlot,
+                                      vulkan::fields::vkDestroyPrivateDataSlot::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyPrivateDataSlot>
+struct Schema<vulkan::api_elements::vkSetPrivateData>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyPrivateDataSlot::device,
-                                  vulkan::fields::DestroyPrivateDataSlot::privateDataSlot,
-                                  vulkan::fields::DestroyPrivateDataSlot::pAllocator,
-                                  vulkan::fields::DestroyPrivateDataSlot::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSetPrivateData::device,
+                                      vulkan::fields::vkSetPrivateData::objectType,
+                                      vulkan::fields::vkSetPrivateData::objectHandle,
+                                      vulkan::fields::vkSetPrivateData::privateDataSlot,
+                                      vulkan::fields::vkSetPrivateData::data>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SetPrivateData>
+struct Schema<vulkan::api_elements::vkGetPrivateData>
 {
-    using Fields = util::TypeList<vulkan::fields::SetPrivateData::device, vulkan::fields::SetPrivateData::objectType,
-                                  vulkan::fields::SetPrivateData::objectHandle,
-                                  vulkan::fields::SetPrivateData::privateDataSlot, vulkan::fields::SetPrivateData::data,
-                                  vulkan::fields::SetPrivateData::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPrivateData::device,
+                                      vulkan::fields::vkGetPrivateData::objectType,
+                                      vulkan::fields::vkGetPrivateData::objectHandle,
+                                      vulkan::fields::vkGetPrivateData::privateDataSlot,
+                                      vulkan::fields::vkGetPrivateData::pData>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPrivateData>
+struct Schema<vulkan::api_elements::vkCmdPipelineBarrier2>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPrivateData::device, vulkan::fields::GetPrivateData::objectType,
-                                  vulkan::fields::GetPrivateData::objectHandle,
-                                  vulkan::fields::GetPrivateData::privateDataSlot,
-                                  vulkan::fields::GetPrivateData::pData, vulkan::fields::GetPrivateData::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdPipelineBarrier2::commandBuffer,
+                                      vulkan::fields::vkCmdPipelineBarrier2::pDependencyInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdPipelineBarrier2>
+struct Schema<vulkan::api_elements::vkCmdWriteTimestamp2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdPipelineBarrier2::commandBuffer,
-                                  vulkan::fields::CmdPipelineBarrier2::pDependencyInfo,
-                                  vulkan::fields::CmdPipelineBarrier2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdWriteTimestamp2::commandBuffer,
+                                      vulkan::fields::vkCmdWriteTimestamp2::stage,
+                                      vulkan::fields::vkCmdWriteTimestamp2::queryPool,
+                                      vulkan::fields::vkCmdWriteTimestamp2::query>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdWriteTimestamp2>
+struct Schema<vulkan::api_elements::vkQueueSubmit2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdWriteTimestamp2::commandBuffer,
-                                  vulkan::fields::CmdWriteTimestamp2::stage,
-                                  vulkan::fields::CmdWriteTimestamp2::queryPool,
-                                  vulkan::fields::CmdWriteTimestamp2::query,
-                                  vulkan::fields::CmdWriteTimestamp2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkQueueSubmit2::queue,
+                                      vulkan::fields::vkQueueSubmit2::submitCount,
+                                      vulkan::fields::vkQueueSubmit2::pSubmits, vulkan::fields::vkQueueSubmit2::fence>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::QueueSubmit2>
+struct Schema<vulkan::api_elements::vkCmdCopyBuffer2>
 {
-    using Fields = util::TypeList<vulkan::fields::QueueSubmit2::queue, vulkan::fields::QueueSubmit2::submitCount,
-                                  vulkan::fields::QueueSubmit2::pSubmits, vulkan::fields::QueueSubmit2::fence,
-                                  vulkan::fields::QueueSubmit2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyBuffer2::commandBuffer,
+                                      vulkan::fields::vkCmdCopyBuffer2::pCopyBufferInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyBuffer2>
+struct Schema<vulkan::api_elements::vkCmdCopyImage2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyBuffer2::commandBuffer,
-                                  vulkan::fields::CmdCopyBuffer2::pCopyBufferInfo,
-                                  vulkan::fields::CmdCopyBuffer2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyImage2::commandBuffer,
+                                      vulkan::fields::vkCmdCopyImage2::pCopyImageInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyImage2>
+struct Schema<vulkan::api_elements::vkCmdCopyBufferToImage2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyImage2::commandBuffer,
-                                  vulkan::fields::CmdCopyImage2::pCopyImageInfo, vulkan::fields::CmdCopyImage2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyBufferToImage2::commandBuffer,
+                                      vulkan::fields::vkCmdCopyBufferToImage2::pCopyBufferToImageInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyBufferToImage2>
+struct Schema<vulkan::api_elements::vkCmdCopyImageToBuffer2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyBufferToImage2::commandBuffer,
-                                  vulkan::fields::CmdCopyBufferToImage2::pCopyBufferToImageInfo,
-                                  vulkan::fields::CmdCopyBufferToImage2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyImageToBuffer2::commandBuffer,
+                                      vulkan::fields::vkCmdCopyImageToBuffer2::pCopyImageToBufferInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyImageToBuffer2>
+struct Schema<vulkan::api_elements::vkGetDeviceBufferMemoryRequirements>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyImageToBuffer2::commandBuffer,
-                                  vulkan::fields::CmdCopyImageToBuffer2::pCopyImageToBufferInfo,
-                                  vulkan::fields::CmdCopyImageToBuffer2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceBufferMemoryRequirements::device,
+                                      vulkan::fields::vkGetDeviceBufferMemoryRequirements::pInfo,
+                                      vulkan::fields::vkGetDeviceBufferMemoryRequirements::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceBufferMemoryRequirements>
+struct Schema<vulkan::api_elements::vkGetDeviceImageMemoryRequirements>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceBufferMemoryRequirements::device,
-                                  vulkan::fields::GetDeviceBufferMemoryRequirements::pInfo,
-                                  vulkan::fields::GetDeviceBufferMemoryRequirements::pMemoryRequirements,
-                                  vulkan::fields::GetDeviceBufferMemoryRequirements::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceImageMemoryRequirements::device,
+                                      vulkan::fields::vkGetDeviceImageMemoryRequirements::pInfo,
+                                      vulkan::fields::vkGetDeviceImageMemoryRequirements::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceImageMemoryRequirements>
+struct Schema<vulkan::api_elements::vkGetDeviceImageSparseMemoryRequirements>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceImageMemoryRequirements::device,
-                                  vulkan::fields::GetDeviceImageMemoryRequirements::pInfo,
-                                  vulkan::fields::GetDeviceImageMemoryRequirements::pMemoryRequirements,
-                                  vulkan::fields::GetDeviceImageMemoryRequirements::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceImageSparseMemoryRequirements::device,
+                                      vulkan::fields::vkGetDeviceImageSparseMemoryRequirements::pInfo,
+                                      vulkan::fields::vkGetDeviceImageSparseMemoryRequirements::pSparseMemoryRequirementCount,
+                                      vulkan::fields::vkGetDeviceImageSparseMemoryRequirements::pSparseMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceImageSparseMemoryRequirements>
+struct Schema<vulkan::api_elements::vkCmdSetEvent2>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceImageSparseMemoryRequirements::device,
-                                  vulkan::fields::GetDeviceImageSparseMemoryRequirements::pInfo,
-                                  vulkan::fields::GetDeviceImageSparseMemoryRequirements::pSparseMemoryRequirementCount,
-                                  vulkan::fields::GetDeviceImageSparseMemoryRequirements::pSparseMemoryRequirements,
-                                  vulkan::fields::GetDeviceImageSparseMemoryRequirements::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetEvent2::commandBuffer,
+                                      vulkan::fields::vkCmdSetEvent2::event,
+                                      vulkan::fields::vkCmdSetEvent2::pDependencyInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetEvent2>
+struct Schema<vulkan::api_elements::vkCmdResetEvent2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetEvent2::commandBuffer, vulkan::fields::CmdSetEvent2::event,
-                                  vulkan::fields::CmdSetEvent2::pDependencyInfo, vulkan::fields::CmdSetEvent2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdResetEvent2::commandBuffer,
+                                      vulkan::fields::vkCmdResetEvent2::event,
+                                      vulkan::fields::vkCmdResetEvent2::stageMask>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdResetEvent2>
+struct Schema<vulkan::api_elements::vkCmdWaitEvents2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdResetEvent2::commandBuffer, vulkan::fields::CmdResetEvent2::event,
-                                  vulkan::fields::CmdResetEvent2::stageMask, vulkan::fields::CmdResetEvent2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdWaitEvents2::commandBuffer,
+                                      vulkan::fields::vkCmdWaitEvents2::eventCount,
+                                      vulkan::fields::vkCmdWaitEvents2::pEvents,
+                                      vulkan::fields::vkCmdWaitEvents2::pDependencyInfos>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdWaitEvents2>
+struct Schema<vulkan::api_elements::vkCmdBlitImage2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdWaitEvents2::commandBuffer,
-                                  vulkan::fields::CmdWaitEvents2::eventCount, vulkan::fields::CmdWaitEvents2::pEvents,
-                                  vulkan::fields::CmdWaitEvents2::pDependencyInfos,
-                                  vulkan::fields::CmdWaitEvents2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBlitImage2::commandBuffer,
+                                      vulkan::fields::vkCmdBlitImage2::pBlitImageInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBlitImage2>
+struct Schema<vulkan::api_elements::vkCmdResolveImage2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBlitImage2::commandBuffer,
-                                  vulkan::fields::CmdBlitImage2::pBlitImageInfo, vulkan::fields::CmdBlitImage2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdResolveImage2::commandBuffer,
+                                      vulkan::fields::vkCmdResolveImage2::pResolveImageInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdResolveImage2>
+struct Schema<vulkan::api_elements::vkCmdBeginRendering>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdResolveImage2::commandBuffer,
-                                  vulkan::fields::CmdResolveImage2::pResolveImageInfo,
-                                  vulkan::fields::CmdResolveImage2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginRendering::commandBuffer,
+                                      vulkan::fields::vkCmdBeginRendering::pRenderingInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginRendering>
+struct Schema<vulkan::api_elements::vkCmdEndRendering>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginRendering::commandBuffer,
-                                  vulkan::fields::CmdBeginRendering::pRenderingInfo,
-                                  vulkan::fields::CmdBeginRendering::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndRendering::commandBuffer>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndRendering>
+struct Schema<vulkan::api_elements::vkCmdSetCullMode>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndRendering::commandBuffer,
-                                  vulkan::fields::CmdEndRendering::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetCullMode::commandBuffer,
+                                      vulkan::fields::vkCmdSetCullMode::cullMode>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetCullMode>
+struct Schema<vulkan::api_elements::vkCmdSetFrontFace>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetCullMode::commandBuffer,
-                                  vulkan::fields::CmdSetCullMode::cullMode, vulkan::fields::CmdSetCullMode::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetFrontFace::commandBuffer,
+                                      vulkan::fields::vkCmdSetFrontFace::frontFace>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetFrontFace>
+struct Schema<vulkan::api_elements::vkCmdSetPrimitiveTopology>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetFrontFace::commandBuffer,
-                                  vulkan::fields::CmdSetFrontFace::frontFace, vulkan::fields::CmdSetFrontFace::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetPrimitiveTopology::commandBuffer,
+                                      vulkan::fields::vkCmdSetPrimitiveTopology::primitiveTopology>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetPrimitiveTopology>
+struct Schema<vulkan::api_elements::vkCmdSetViewportWithCount>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetPrimitiveTopology::commandBuffer,
-                                  vulkan::fields::CmdSetPrimitiveTopology::primitiveTopology,
-                                  vulkan::fields::CmdSetPrimitiveTopology::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetViewportWithCount::commandBuffer,
+                                      vulkan::fields::vkCmdSetViewportWithCount::viewportCount,
+                                      vulkan::fields::vkCmdSetViewportWithCount::pViewports>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetViewportWithCount>
+struct Schema<vulkan::api_elements::vkCmdSetScissorWithCount>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetViewportWithCount::commandBuffer,
-                                  vulkan::fields::CmdSetViewportWithCount::viewportCount,
-                                  vulkan::fields::CmdSetViewportWithCount::pViewports,
-                                  vulkan::fields::CmdSetViewportWithCount::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetScissorWithCount::commandBuffer,
+                                      vulkan::fields::vkCmdSetScissorWithCount::scissorCount,
+                                      vulkan::fields::vkCmdSetScissorWithCount::pScissors>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetScissorWithCount>
+struct Schema<vulkan::api_elements::vkCmdBindVertexBuffers2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetScissorWithCount::commandBuffer,
-                                  vulkan::fields::CmdSetScissorWithCount::scissorCount,
-                                  vulkan::fields::CmdSetScissorWithCount::pScissors,
-                                  vulkan::fields::CmdSetScissorWithCount::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindVertexBuffers2::commandBuffer,
+                                      vulkan::fields::vkCmdBindVertexBuffers2::firstBinding,
+                                      vulkan::fields::vkCmdBindVertexBuffers2::bindingCount,
+                                      vulkan::fields::vkCmdBindVertexBuffers2::pBuffers,
+                                      vulkan::fields::vkCmdBindVertexBuffers2::pOffsets,
+                                      vulkan::fields::vkCmdBindVertexBuffers2::pSizes,
+                                      vulkan::fields::vkCmdBindVertexBuffers2::pStrides>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindVertexBuffers2>
+struct Schema<vulkan::api_elements::vkCmdSetDepthTestEnable>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindVertexBuffers2::commandBuffer,
-                                  vulkan::fields::CmdBindVertexBuffers2::firstBinding,
-                                  vulkan::fields::CmdBindVertexBuffers2::bindingCount,
-                                  vulkan::fields::CmdBindVertexBuffers2::pBuffers,
-                                  vulkan::fields::CmdBindVertexBuffers2::pOffsets,
-                                  vulkan::fields::CmdBindVertexBuffers2::pSizes,
-                                  vulkan::fields::CmdBindVertexBuffers2::pStrides,
-                                  vulkan::fields::CmdBindVertexBuffers2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthTestEnable::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthTestEnable::depthTestEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthTestEnable>
+struct Schema<vulkan::api_elements::vkCmdSetDepthWriteEnable>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthTestEnable::commandBuffer,
-                                  vulkan::fields::CmdSetDepthTestEnable::depthTestEnable,
-                                  vulkan::fields::CmdSetDepthTestEnable::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthWriteEnable::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthWriteEnable::depthWriteEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthWriteEnable>
+struct Schema<vulkan::api_elements::vkCmdSetDepthCompareOp>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthWriteEnable::commandBuffer,
-                                  vulkan::fields::CmdSetDepthWriteEnable::depthWriteEnable,
-                                  vulkan::fields::CmdSetDepthWriteEnable::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthCompareOp::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthCompareOp::depthCompareOp>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthCompareOp>
+struct Schema<vulkan::api_elements::vkCmdSetDepthBoundsTestEnable>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthCompareOp::commandBuffer,
-                                  vulkan::fields::CmdSetDepthCompareOp::depthCompareOp,
-                                  vulkan::fields::CmdSetDepthCompareOp::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthBoundsTestEnable::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthBoundsTestEnable::depthBoundsTestEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthBoundsTestEnable>
+struct Schema<vulkan::api_elements::vkCmdSetStencilTestEnable>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthBoundsTestEnable::commandBuffer,
-                                  vulkan::fields::CmdSetDepthBoundsTestEnable::depthBoundsTestEnable,
-                                  vulkan::fields::CmdSetDepthBoundsTestEnable::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetStencilTestEnable::commandBuffer,
+                                      vulkan::fields::vkCmdSetStencilTestEnable::stencilTestEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetStencilTestEnable>
+struct Schema<vulkan::api_elements::vkCmdSetStencilOp>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetStencilTestEnable::commandBuffer,
-                                  vulkan::fields::CmdSetStencilTestEnable::stencilTestEnable,
-                                  vulkan::fields::CmdSetStencilTestEnable::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetStencilOp::commandBuffer,
+                                      vulkan::fields::vkCmdSetStencilOp::faceMask,
+                                      vulkan::fields::vkCmdSetStencilOp::failOp,
+                                      vulkan::fields::vkCmdSetStencilOp::passOp,
+                                      vulkan::fields::vkCmdSetStencilOp::depthFailOp,
+                                      vulkan::fields::vkCmdSetStencilOp::compareOp>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetStencilOp>
+struct Schema<vulkan::api_elements::vkCmdSetRasterizerDiscardEnable>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetStencilOp::commandBuffer,
-                                  vulkan::fields::CmdSetStencilOp::faceMask, vulkan::fields::CmdSetStencilOp::failOp,
-                                  vulkan::fields::CmdSetStencilOp::passOp, vulkan::fields::CmdSetStencilOp::depthFailOp,
-                                  vulkan::fields::CmdSetStencilOp::compareOp, vulkan::fields::CmdSetStencilOp::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetRasterizerDiscardEnable::commandBuffer,
+                                      vulkan::fields::vkCmdSetRasterizerDiscardEnable::rasterizerDiscardEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetRasterizerDiscardEnable>
+struct Schema<vulkan::api_elements::vkCmdSetDepthBiasEnable>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetRasterizerDiscardEnable::commandBuffer,
-                                  vulkan::fields::CmdSetRasterizerDiscardEnable::rasterizerDiscardEnable,
-                                  vulkan::fields::CmdSetRasterizerDiscardEnable::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthBiasEnable::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthBiasEnable::depthBiasEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthBiasEnable>
+struct Schema<vulkan::api_elements::vkCmdSetPrimitiveRestartEnable>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthBiasEnable::commandBuffer,
-                                  vulkan::fields::CmdSetDepthBiasEnable::depthBiasEnable,
-                                  vulkan::fields::CmdSetDepthBiasEnable::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetPrimitiveRestartEnable::commandBuffer,
+                                      vulkan::fields::vkCmdSetPrimitiveRestartEnable::primitiveRestartEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetPrimitiveRestartEnable>
+struct Schema<vulkan::api_elements::vkMapMemory2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetPrimitiveRestartEnable::commandBuffer,
-                                  vulkan::fields::CmdSetPrimitiveRestartEnable::primitiveRestartEnable,
-                                  vulkan::fields::CmdSetPrimitiveRestartEnable::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkMapMemory2::device,
+                                      vulkan::fields::vkMapMemory2::pMemoryMapInfo,
+                                      vulkan::fields::vkMapMemory2::ppData>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::MapMemory2>
+struct Schema<vulkan::api_elements::vkUnmapMemory2>
 {
-    using Fields = util::TypeList<vulkan::fields::MapMemory2::device, vulkan::fields::MapMemory2::pMemoryMapInfo,
-                                  vulkan::fields::MapMemory2::ppData, vulkan::fields::MapMemory2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkUnmapMemory2::device,
+                                      vulkan::fields::vkUnmapMemory2::pMemoryUnmapInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::UnmapMemory2>
+struct Schema<vulkan::api_elements::vkGetDeviceImageSubresourceLayout>
 {
-    using Fields = util::TypeList<vulkan::fields::UnmapMemory2::device, vulkan::fields::UnmapMemory2::pMemoryUnmapInfo,
-                                  vulkan::fields::UnmapMemory2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceImageSubresourceLayout::device,
+                                      vulkan::fields::vkGetDeviceImageSubresourceLayout::pInfo,
+                                      vulkan::fields::vkGetDeviceImageSubresourceLayout::pLayout>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceImageSubresourceLayout>
+struct Schema<vulkan::api_elements::vkGetImageSubresourceLayout2>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceImageSubresourceLayout::device,
-                                  vulkan::fields::GetDeviceImageSubresourceLayout::pInfo,
-                                  vulkan::fields::GetDeviceImageSubresourceLayout::pLayout,
-                                  vulkan::fields::GetDeviceImageSubresourceLayout::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetImageSubresourceLayout2::device,
+                                      vulkan::fields::vkGetImageSubresourceLayout2::image,
+                                      vulkan::fields::vkGetImageSubresourceLayout2::pSubresource,
+                                      vulkan::fields::vkGetImageSubresourceLayout2::pLayout>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetImageSubresourceLayout2>
+struct Schema<vulkan::api_elements::vkCopyMemoryToImage>
 {
-    using Fields = util::TypeList<vulkan::fields::GetImageSubresourceLayout2::device,
-                                  vulkan::fields::GetImageSubresourceLayout2::image,
-                                  vulkan::fields::GetImageSubresourceLayout2::pSubresource,
-                                  vulkan::fields::GetImageSubresourceLayout2::pLayout,
-                                  vulkan::fields::GetImageSubresourceLayout2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCopyMemoryToImage::device,
+                                      vulkan::fields::vkCopyMemoryToImage::pCopyMemoryToImageInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CopyMemoryToImage>
+struct Schema<vulkan::api_elements::vkCopyImageToMemory>
 {
-    using Fields = util::TypeList<vulkan::fields::CopyMemoryToImage::device,
-                                  vulkan::fields::CopyMemoryToImage::pCopyMemoryToImageInfo,
-                                  vulkan::fields::CopyMemoryToImage::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCopyImageToMemory::device,
+                                      vulkan::fields::vkCopyImageToMemory::pCopyImageToMemoryInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CopyImageToMemory>
+struct Schema<vulkan::api_elements::vkCopyImageToImage>
 {
-    using Fields = util::TypeList<vulkan::fields::CopyImageToMemory::device,
-                                  vulkan::fields::CopyImageToMemory::pCopyImageToMemoryInfo,
-                                  vulkan::fields::CopyImageToMemory::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCopyImageToImage::device,
+                                      vulkan::fields::vkCopyImageToImage::pCopyImageToImageInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CopyImageToImage>
+struct Schema<vulkan::api_elements::vkTransitionImageLayout>
 {
-    using Fields = util::TypeList<vulkan::fields::CopyImageToImage::device,
-                                  vulkan::fields::CopyImageToImage::pCopyImageToImageInfo,
-                                  vulkan::fields::CopyImageToImage::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkTransitionImageLayout::device,
+                                      vulkan::fields::vkTransitionImageLayout::transitionCount,
+                                      vulkan::fields::vkTransitionImageLayout::pTransitions>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::TransitionImageLayout>
+struct Schema<vulkan::api_elements::vkCmdPushDescriptorSet>
 {
-    using Fields = util::TypeList<vulkan::fields::TransitionImageLayout::device,
-                                  vulkan::fields::TransitionImageLayout::transitionCount,
-                                  vulkan::fields::TransitionImageLayout::pTransitions,
-                                  vulkan::fields::TransitionImageLayout::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdPushDescriptorSet::commandBuffer,
+                                      vulkan::fields::vkCmdPushDescriptorSet::pipelineBindPoint,
+                                      vulkan::fields::vkCmdPushDescriptorSet::layout,
+                                      vulkan::fields::vkCmdPushDescriptorSet::set,
+                                      vulkan::fields::vkCmdPushDescriptorSet::descriptorWriteCount,
+                                      vulkan::fields::vkCmdPushDescriptorSet::pDescriptorWrites>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdPushDescriptorSet>
+struct Schema<vulkan::api_elements::vkCmdBindDescriptorSets2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdPushDescriptorSet::commandBuffer,
-                                  vulkan::fields::CmdPushDescriptorSet::pipelineBindPoint,
-                                  vulkan::fields::CmdPushDescriptorSet::layout,
-                                  vulkan::fields::CmdPushDescriptorSet::set,
-                                  vulkan::fields::CmdPushDescriptorSet::descriptorWriteCount,
-                                  vulkan::fields::CmdPushDescriptorSet::pDescriptorWrites,
-                                  vulkan::fields::CmdPushDescriptorSet::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindDescriptorSets2::commandBuffer,
+                                      vulkan::fields::vkCmdBindDescriptorSets2::pBindDescriptorSetsInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindDescriptorSets2>
+struct Schema<vulkan::api_elements::vkCmdPushConstants2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindDescriptorSets2::commandBuffer,
-                                  vulkan::fields::CmdBindDescriptorSets2::pBindDescriptorSetsInfo,
-                                  vulkan::fields::CmdBindDescriptorSets2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdPushConstants2::commandBuffer,
+                                      vulkan::fields::vkCmdPushConstants2::pPushConstantsInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdPushConstants2>
+struct Schema<vulkan::api_elements::vkCmdPushDescriptorSet2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdPushConstants2::commandBuffer,
-                                  vulkan::fields::CmdPushConstants2::pPushConstantsInfo,
-                                  vulkan::fields::CmdPushConstants2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdPushDescriptorSet2::commandBuffer,
+                                      vulkan::fields::vkCmdPushDescriptorSet2::pPushDescriptorSetInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdPushDescriptorSet2>
+struct Schema<vulkan::api_elements::vkCmdSetLineStipple>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdPushDescriptorSet2::commandBuffer,
-                                  vulkan::fields::CmdPushDescriptorSet2::pPushDescriptorSetInfo,
-                                  vulkan::fields::CmdPushDescriptorSet2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetLineStipple::commandBuffer,
+                                      vulkan::fields::vkCmdSetLineStipple::lineStippleFactor,
+                                      vulkan::fields::vkCmdSetLineStipple::lineStipplePattern>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetLineStipple>
+struct Schema<vulkan::api_elements::vkCmdBindIndexBuffer2>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetLineStipple::commandBuffer,
-                                  vulkan::fields::CmdSetLineStipple::lineStippleFactor,
-                                  vulkan::fields::CmdSetLineStipple::lineStipplePattern,
-                                  vulkan::fields::CmdSetLineStipple::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindIndexBuffer2::commandBuffer,
+                                      vulkan::fields::vkCmdBindIndexBuffer2::buffer,
+                                      vulkan::fields::vkCmdBindIndexBuffer2::offset,
+                                      vulkan::fields::vkCmdBindIndexBuffer2::size,
+                                      vulkan::fields::vkCmdBindIndexBuffer2::indexType>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindIndexBuffer2>
+struct Schema<vulkan::api_elements::vkGetRenderingAreaGranularity>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindIndexBuffer2::commandBuffer,
-                                  vulkan::fields::CmdBindIndexBuffer2::buffer,
-                                  vulkan::fields::CmdBindIndexBuffer2::offset,
-                                  vulkan::fields::CmdBindIndexBuffer2::size,
-                                  vulkan::fields::CmdBindIndexBuffer2::indexType,
-                                  vulkan::fields::CmdBindIndexBuffer2::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetRenderingAreaGranularity::device,
+                                      vulkan::fields::vkGetRenderingAreaGranularity::pRenderingAreaInfo,
+                                      vulkan::fields::vkGetRenderingAreaGranularity::pGranularity>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetRenderingAreaGranularity>
+struct Schema<vulkan::api_elements::vkCmdSetRenderingAttachmentLocations>
 {
-    using Fields = util::TypeList<vulkan::fields::GetRenderingAreaGranularity::device,
-                                  vulkan::fields::GetRenderingAreaGranularity::pRenderingAreaInfo,
-                                  vulkan::fields::GetRenderingAreaGranularity::pGranularity,
-                                  vulkan::fields::GetRenderingAreaGranularity::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetRenderingAttachmentLocations::commandBuffer,
+                                      vulkan::fields::vkCmdSetRenderingAttachmentLocations::pLocationInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetRenderingAttachmentLocations>
+struct Schema<vulkan::api_elements::vkCmdSetRenderingInputAttachmentIndices>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetRenderingAttachmentLocations::commandBuffer,
-                                  vulkan::fields::CmdSetRenderingAttachmentLocations::pLocationInfo,
-                                  vulkan::fields::CmdSetRenderingAttachmentLocations::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetRenderingInputAttachmentIndices::commandBuffer,
+                                      vulkan::fields::vkCmdSetRenderingInputAttachmentIndices::pInputAttachmentIndexInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetRenderingInputAttachmentIndices>
+struct Schema<vulkan::api_elements::vkDestroySurfaceKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetRenderingInputAttachmentIndices::commandBuffer,
-                                  vulkan::fields::CmdSetRenderingInputAttachmentIndices::pInputAttachmentIndexInfo,
-                                  vulkan::fields::CmdSetRenderingInputAttachmentIndices::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroySurfaceKHR::instance,
+                                      vulkan::fields::vkDestroySurfaceKHR::surface,
+                                      vulkan::fields::vkDestroySurfaceKHR::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroySurfaceKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceSurfaceSupportKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroySurfaceKHR::instance,
-                                  vulkan::fields::DestroySurfaceKHR::surface,
-                                  vulkan::fields::DestroySurfaceKHR::pAllocator,
-                                  vulkan::fields::DestroySurfaceKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceSurfaceSupportKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceSupportKHR::queueFamilyIndex,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceSupportKHR::surface,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceSupportKHR::pSupported>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceSurfaceSupportKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceSurfaceCapabilitiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceSurfaceSupportKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceSupportKHR::queueFamilyIndex,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceSupportKHR::surface,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceSupportKHR::pSupported,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceSupportKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceSurfaceCapabilitiesKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceCapabilitiesKHR::surface,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceCapabilitiesKHR::pSurfaceCapabilities>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceSurfaceCapabilitiesKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceSurfaceFormatsKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceSurfaceCapabilitiesKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceCapabilitiesKHR::surface,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceCapabilitiesKHR::pSurfaceCapabilities,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceCapabilitiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceSurfaceFormatsKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceFormatsKHR::surface,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceFormatsKHR::pSurfaceFormatCount,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceFormatsKHR::pSurfaceFormats>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceSurfaceFormatsKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceSurfacePresentModesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceSurfaceFormatsKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceFormatsKHR::surface,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceFormatsKHR::pSurfaceFormatCount,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceFormatsKHR::pSurfaceFormats,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceFormatsKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceSurfacePresentModesKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfacePresentModesKHR::surface,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfacePresentModesKHR::pPresentModeCount,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfacePresentModesKHR::pPresentModes>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceSurfacePresentModesKHR>
+struct Schema<vulkan::api_elements::vkCreateSwapchainKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceSurfacePresentModesKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceSurfacePresentModesKHR::surface,
-                                  vulkan::fields::GetPhysicalDeviceSurfacePresentModesKHR::pPresentModeCount,
-                                  vulkan::fields::GetPhysicalDeviceSurfacePresentModesKHR::pPresentModes,
-                                  vulkan::fields::GetPhysicalDeviceSurfacePresentModesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateSwapchainKHR::device,
+                                      vulkan::fields::vkCreateSwapchainKHR::pCreateInfo,
+                                      vulkan::fields::vkCreateSwapchainKHR::pAllocator,
+                                      vulkan::fields::vkCreateSwapchainKHR::pSwapchain>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateSwapchainKHR>
+struct Schema<vulkan::api_elements::vkDestroySwapchainKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateSwapchainKHR::device,
-                                  vulkan::fields::CreateSwapchainKHR::pCreateInfo,
-                                  vulkan::fields::CreateSwapchainKHR::pAllocator,
-                                  vulkan::fields::CreateSwapchainKHR::pSwapchain,
-                                  vulkan::fields::CreateSwapchainKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroySwapchainKHR::device,
+                                      vulkan::fields::vkDestroySwapchainKHR::swapchain,
+                                      vulkan::fields::vkDestroySwapchainKHR::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroySwapchainKHR>
+struct Schema<vulkan::api_elements::vkGetSwapchainImagesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroySwapchainKHR::device,
-                                  vulkan::fields::DestroySwapchainKHR::swapchain,
-                                  vulkan::fields::DestroySwapchainKHR::pAllocator,
-                                  vulkan::fields::DestroySwapchainKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetSwapchainImagesKHR::device,
+                                      vulkan::fields::vkGetSwapchainImagesKHR::swapchain,
+                                      vulkan::fields::vkGetSwapchainImagesKHR::pSwapchainImageCount,
+                                      vulkan::fields::vkGetSwapchainImagesKHR::pSwapchainImages>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetSwapchainImagesKHR>
+struct Schema<vulkan::api_elements::vkAcquireNextImageKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetSwapchainImagesKHR::device,
-                                  vulkan::fields::GetSwapchainImagesKHR::swapchain,
-                                  vulkan::fields::GetSwapchainImagesKHR::pSwapchainImageCount,
-                                  vulkan::fields::GetSwapchainImagesKHR::pSwapchainImages,
-                                  vulkan::fields::GetSwapchainImagesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkAcquireNextImageKHR::device,
+                                      vulkan::fields::vkAcquireNextImageKHR::swapchain,
+                                      vulkan::fields::vkAcquireNextImageKHR::timeout,
+                                      vulkan::fields::vkAcquireNextImageKHR::semaphore,
+                                      vulkan::fields::vkAcquireNextImageKHR::fence,
+                                      vulkan::fields::vkAcquireNextImageKHR::pImageIndex>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::AcquireNextImageKHR>
+struct Schema<vulkan::api_elements::vkQueuePresentKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::AcquireNextImageKHR::device,
-                                  vulkan::fields::AcquireNextImageKHR::swapchain,
-                                  vulkan::fields::AcquireNextImageKHR::timeout,
-                                  vulkan::fields::AcquireNextImageKHR::semaphore,
-                                  vulkan::fields::AcquireNextImageKHR::fence,
-                                  vulkan::fields::AcquireNextImageKHR::pImageIndex,
-                                  vulkan::fields::AcquireNextImageKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkQueuePresentKHR::queue,
+                                      vulkan::fields::vkQueuePresentKHR::pPresentInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::QueuePresentKHR>
+struct Schema<vulkan::api_elements::vkGetDeviceGroupPresentCapabilitiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::QueuePresentKHR::queue, vulkan::fields::QueuePresentKHR::pPresentInfo,
-                                  vulkan::fields::QueuePresentKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceGroupPresentCapabilitiesKHR::device,
+                                      vulkan::fields::vkGetDeviceGroupPresentCapabilitiesKHR::pDeviceGroupPresentCapabilities>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceGroupPresentCapabilitiesKHR>
+struct Schema<vulkan::api_elements::vkGetDeviceGroupSurfacePresentModesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceGroupPresentCapabilitiesKHR::device,
-                                  vulkan::fields::GetDeviceGroupPresentCapabilitiesKHR::pDeviceGroupPresentCapabilities,
-                                  vulkan::fields::GetDeviceGroupPresentCapabilitiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceGroupSurfacePresentModesKHR::device,
+                                      vulkan::fields::vkGetDeviceGroupSurfacePresentModesKHR::surface,
+                                      vulkan::fields::vkGetDeviceGroupSurfacePresentModesKHR::pModes>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceGroupSurfacePresentModesKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDevicePresentRectanglesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceGroupSurfacePresentModesKHR::device,
-                                  vulkan::fields::GetDeviceGroupSurfacePresentModesKHR::surface,
-                                  vulkan::fields::GetDeviceGroupSurfacePresentModesKHR::pModes,
-                                  vulkan::fields::GetDeviceGroupSurfacePresentModesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDevicePresentRectanglesKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDevicePresentRectanglesKHR::surface,
+                                      vulkan::fields::vkGetPhysicalDevicePresentRectanglesKHR::pRectCount,
+                                      vulkan::fields::vkGetPhysicalDevicePresentRectanglesKHR::pRects>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDevicePresentRectanglesKHR>
+struct Schema<vulkan::api_elements::vkAcquireNextImage2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDevicePresentRectanglesKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDevicePresentRectanglesKHR::surface,
-                                  vulkan::fields::GetPhysicalDevicePresentRectanglesKHR::pRectCount,
-                                  vulkan::fields::GetPhysicalDevicePresentRectanglesKHR::pRects,
-                                  vulkan::fields::GetPhysicalDevicePresentRectanglesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkAcquireNextImage2KHR::device,
+                                      vulkan::fields::vkAcquireNextImage2KHR::pAcquireInfo,
+                                      vulkan::fields::vkAcquireNextImage2KHR::pImageIndex>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::AcquireNextImage2KHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceDisplayPropertiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::AcquireNextImage2KHR::device,
-                                  vulkan::fields::AcquireNextImage2KHR::pAcquireInfo,
-                                  vulkan::fields::AcquireNextImage2KHR::pImageIndex,
-                                  vulkan::fields::AcquireNextImage2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceDisplayPropertiesKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceDisplayPropertiesKHR::pPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceDisplayPropertiesKHR::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceDisplayPropertiesKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceDisplayPlanePropertiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceDisplayPropertiesKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceDisplayPropertiesKHR::pPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceDisplayPropertiesKHR::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceDisplayPropertiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceDisplayPlanePropertiesKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceDisplayPlanePropertiesKHR::pPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceDisplayPlanePropertiesKHR::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceDisplayPlanePropertiesKHR>
+struct Schema<vulkan::api_elements::vkGetDisplayPlaneSupportedDisplaysKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceDisplayPlanePropertiesKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceDisplayPlanePropertiesKHR::pPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceDisplayPlanePropertiesKHR::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceDisplayPlanePropertiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDisplayPlaneSupportedDisplaysKHR::physicalDevice,
+                                      vulkan::fields::vkGetDisplayPlaneSupportedDisplaysKHR::planeIndex,
+                                      vulkan::fields::vkGetDisplayPlaneSupportedDisplaysKHR::pDisplayCount,
+                                      vulkan::fields::vkGetDisplayPlaneSupportedDisplaysKHR::pDisplays>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDisplayPlaneSupportedDisplaysKHR>
+struct Schema<vulkan::api_elements::vkGetDisplayModePropertiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDisplayPlaneSupportedDisplaysKHR::physicalDevice,
-                                  vulkan::fields::GetDisplayPlaneSupportedDisplaysKHR::planeIndex,
-                                  vulkan::fields::GetDisplayPlaneSupportedDisplaysKHR::pDisplayCount,
-                                  vulkan::fields::GetDisplayPlaneSupportedDisplaysKHR::pDisplays,
-                                  vulkan::fields::GetDisplayPlaneSupportedDisplaysKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDisplayModePropertiesKHR::physicalDevice,
+                                      vulkan::fields::vkGetDisplayModePropertiesKHR::display,
+                                      vulkan::fields::vkGetDisplayModePropertiesKHR::pPropertyCount,
+                                      vulkan::fields::vkGetDisplayModePropertiesKHR::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDisplayModePropertiesKHR>
+struct Schema<vulkan::api_elements::vkCreateDisplayModeKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDisplayModePropertiesKHR::physicalDevice,
-                                  vulkan::fields::GetDisplayModePropertiesKHR::display,
-                                  vulkan::fields::GetDisplayModePropertiesKHR::pPropertyCount,
-                                  vulkan::fields::GetDisplayModePropertiesKHR::pProperties,
-                                  vulkan::fields::GetDisplayModePropertiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateDisplayModeKHR::physicalDevice,
+                                      vulkan::fields::vkCreateDisplayModeKHR::display,
+                                      vulkan::fields::vkCreateDisplayModeKHR::pCreateInfo,
+                                      vulkan::fields::vkCreateDisplayModeKHR::pAllocator,
+                                      vulkan::fields::vkCreateDisplayModeKHR::pMode>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateDisplayModeKHR>
+struct Schema<vulkan::api_elements::vkGetDisplayPlaneCapabilitiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateDisplayModeKHR::physicalDevice,
-                                  vulkan::fields::CreateDisplayModeKHR::display,
-                                  vulkan::fields::CreateDisplayModeKHR::pCreateInfo,
-                                  vulkan::fields::CreateDisplayModeKHR::pAllocator,
-                                  vulkan::fields::CreateDisplayModeKHR::pMode,
-                                  vulkan::fields::CreateDisplayModeKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDisplayPlaneCapabilitiesKHR::physicalDevice,
+                                      vulkan::fields::vkGetDisplayPlaneCapabilitiesKHR::mode,
+                                      vulkan::fields::vkGetDisplayPlaneCapabilitiesKHR::planeIndex,
+                                      vulkan::fields::vkGetDisplayPlaneCapabilitiesKHR::pCapabilities>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDisplayPlaneCapabilitiesKHR>
+struct Schema<vulkan::api_elements::vkCreateDisplayPlaneSurfaceKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDisplayPlaneCapabilitiesKHR::physicalDevice,
-                                  vulkan::fields::GetDisplayPlaneCapabilitiesKHR::mode,
-                                  vulkan::fields::GetDisplayPlaneCapabilitiesKHR::planeIndex,
-                                  vulkan::fields::GetDisplayPlaneCapabilitiesKHR::pCapabilities,
-                                  vulkan::fields::GetDisplayPlaneCapabilitiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateDisplayPlaneSurfaceKHR::instance,
+                                      vulkan::fields::vkCreateDisplayPlaneSurfaceKHR::pCreateInfo,
+                                      vulkan::fields::vkCreateDisplayPlaneSurfaceKHR::pAllocator,
+                                      vulkan::fields::vkCreateDisplayPlaneSurfaceKHR::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateDisplayPlaneSurfaceKHR>
+struct Schema<vulkan::api_elements::vkCreateSharedSwapchainsKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateDisplayPlaneSurfaceKHR::instance,
-                                  vulkan::fields::CreateDisplayPlaneSurfaceKHR::pCreateInfo,
-                                  vulkan::fields::CreateDisplayPlaneSurfaceKHR::pAllocator,
-                                  vulkan::fields::CreateDisplayPlaneSurfaceKHR::pSurface,
-                                  vulkan::fields::CreateDisplayPlaneSurfaceKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateSharedSwapchainsKHR::device,
+                                      vulkan::fields::vkCreateSharedSwapchainsKHR::swapchainCount,
+                                      vulkan::fields::vkCreateSharedSwapchainsKHR::pCreateInfos,
+                                      vulkan::fields::vkCreateSharedSwapchainsKHR::pAllocator,
+                                      vulkan::fields::vkCreateSharedSwapchainsKHR::pSwapchains>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateSharedSwapchainsKHR>
+struct Schema<vulkan::api_elements::vkCreateXlibSurfaceKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateSharedSwapchainsKHR::device,
-                                  vulkan::fields::CreateSharedSwapchainsKHR::swapchainCount,
-                                  vulkan::fields::CreateSharedSwapchainsKHR::pCreateInfos,
-                                  vulkan::fields::CreateSharedSwapchainsKHR::pAllocator,
-                                  vulkan::fields::CreateSharedSwapchainsKHR::pSwapchains,
-                                  vulkan::fields::CreateSharedSwapchainsKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateXlibSurfaceKHR::instance,
+                                      vulkan::fields::vkCreateXlibSurfaceKHR::pCreateInfo,
+                                      vulkan::fields::vkCreateXlibSurfaceKHR::pAllocator,
+                                      vulkan::fields::vkCreateXlibSurfaceKHR::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateXlibSurfaceKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceXlibPresentationSupportKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateXlibSurfaceKHR::instance,
-                                  vulkan::fields::CreateXlibSurfaceKHR::pCreateInfo,
-                                  vulkan::fields::CreateXlibSurfaceKHR::pAllocator,
-                                  vulkan::fields::CreateXlibSurfaceKHR::pSurface,
-                                  vulkan::fields::CreateXlibSurfaceKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceXlibPresentationSupportKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceXlibPresentationSupportKHR::queueFamilyIndex,
+                                      vulkan::fields::vkGetPhysicalDeviceXlibPresentationSupportKHR::dpy,
+                                      vulkan::fields::vkGetPhysicalDeviceXlibPresentationSupportKHR::visualID>;
+    using Return     = vulkan::api_elements::VkBool32;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceXlibPresentationSupportKHR>
+struct Schema<vulkan::api_elements::vkCreateXcbSurfaceKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceXlibPresentationSupportKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceXlibPresentationSupportKHR::queueFamilyIndex,
-                                  vulkan::fields::GetPhysicalDeviceXlibPresentationSupportKHR::dpy,
-                                  vulkan::fields::GetPhysicalDeviceXlibPresentationSupportKHR::visualID,
-                                  vulkan::fields::GetPhysicalDeviceXlibPresentationSupportKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateXcbSurfaceKHR::instance,
+                                      vulkan::fields::vkCreateXcbSurfaceKHR::pCreateInfo,
+                                      vulkan::fields::vkCreateXcbSurfaceKHR::pAllocator,
+                                      vulkan::fields::vkCreateXcbSurfaceKHR::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateXcbSurfaceKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceXcbPresentationSupportKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateXcbSurfaceKHR::instance,
-                                  vulkan::fields::CreateXcbSurfaceKHR::pCreateInfo,
-                                  vulkan::fields::CreateXcbSurfaceKHR::pAllocator,
-                                  vulkan::fields::CreateXcbSurfaceKHR::pSurface,
-                                  vulkan::fields::CreateXcbSurfaceKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceXcbPresentationSupportKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceXcbPresentationSupportKHR::queueFamilyIndex,
+                                      vulkan::fields::vkGetPhysicalDeviceXcbPresentationSupportKHR::connection,
+                                      vulkan::fields::vkGetPhysicalDeviceXcbPresentationSupportKHR::visual_id>;
+    using Return     = vulkan::api_elements::VkBool32;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceXcbPresentationSupportKHR>
+struct Schema<vulkan::api_elements::vkCreateWaylandSurfaceKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceXcbPresentationSupportKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceXcbPresentationSupportKHR::queueFamilyIndex,
-                                  vulkan::fields::GetPhysicalDeviceXcbPresentationSupportKHR::connection,
-                                  vulkan::fields::GetPhysicalDeviceXcbPresentationSupportKHR::visual_id,
-                                  vulkan::fields::GetPhysicalDeviceXcbPresentationSupportKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateWaylandSurfaceKHR::instance,
+                                      vulkan::fields::vkCreateWaylandSurfaceKHR::pCreateInfo,
+                                      vulkan::fields::vkCreateWaylandSurfaceKHR::pAllocator,
+                                      vulkan::fields::vkCreateWaylandSurfaceKHR::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateWaylandSurfaceKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceWaylandPresentationSupportKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateWaylandSurfaceKHR::instance,
-                                  vulkan::fields::CreateWaylandSurfaceKHR::pCreateInfo,
-                                  vulkan::fields::CreateWaylandSurfaceKHR::pAllocator,
-                                  vulkan::fields::CreateWaylandSurfaceKHR::pSurface,
-                                  vulkan::fields::CreateWaylandSurfaceKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceWaylandPresentationSupportKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceWaylandPresentationSupportKHR::queueFamilyIndex,
+                                      vulkan::fields::vkGetPhysicalDeviceWaylandPresentationSupportKHR::display>;
+    using Return     = vulkan::api_elements::VkBool32;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceWaylandPresentationSupportKHR>
+struct Schema<vulkan::api_elements::vkCreateAndroidSurfaceKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceWaylandPresentationSupportKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceWaylandPresentationSupportKHR::queueFamilyIndex,
-                                  vulkan::fields::GetPhysicalDeviceWaylandPresentationSupportKHR::display,
-                                  vulkan::fields::GetPhysicalDeviceWaylandPresentationSupportKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateAndroidSurfaceKHR::instance,
+                                      vulkan::fields::vkCreateAndroidSurfaceKHR::pCreateInfo,
+                                      vulkan::fields::vkCreateAndroidSurfaceKHR::pAllocator,
+                                      vulkan::fields::vkCreateAndroidSurfaceKHR::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateAndroidSurfaceKHR>
+struct Schema<vulkan::api_elements::vkCreateWin32SurfaceKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateAndroidSurfaceKHR::instance,
-                                  vulkan::fields::CreateAndroidSurfaceKHR::pCreateInfo,
-                                  vulkan::fields::CreateAndroidSurfaceKHR::pAllocator,
-                                  vulkan::fields::CreateAndroidSurfaceKHR::pSurface,
-                                  vulkan::fields::CreateAndroidSurfaceKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateWin32SurfaceKHR::instance,
+                                      vulkan::fields::vkCreateWin32SurfaceKHR::pCreateInfo,
+                                      vulkan::fields::vkCreateWin32SurfaceKHR::pAllocator,
+                                      vulkan::fields::vkCreateWin32SurfaceKHR::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateWin32SurfaceKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceWin32PresentationSupportKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateWin32SurfaceKHR::instance,
-                                  vulkan::fields::CreateWin32SurfaceKHR::pCreateInfo,
-                                  vulkan::fields::CreateWin32SurfaceKHR::pAllocator,
-                                  vulkan::fields::CreateWin32SurfaceKHR::pSurface,
-                                  vulkan::fields::CreateWin32SurfaceKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceWin32PresentationSupportKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceWin32PresentationSupportKHR::queueFamilyIndex>;
+    using Return     = vulkan::api_elements::VkBool32;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceWin32PresentationSupportKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceVideoCapabilitiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceWin32PresentationSupportKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceWin32PresentationSupportKHR::queueFamilyIndex,
-                                  vulkan::fields::GetPhysicalDeviceWin32PresentationSupportKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceVideoCapabilitiesKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceVideoCapabilitiesKHR::pVideoProfile,
+                                      vulkan::fields::vkGetPhysicalDeviceVideoCapabilitiesKHR::pCapabilities>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceVideoCapabilitiesKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceVideoFormatPropertiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceVideoCapabilitiesKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceVideoCapabilitiesKHR::pVideoProfile,
-                                  vulkan::fields::GetPhysicalDeviceVideoCapabilitiesKHR::pCapabilities,
-                                  vulkan::fields::GetPhysicalDeviceVideoCapabilitiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceVideoFormatPropertiesKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceVideoFormatPropertiesKHR::pVideoFormatInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceVideoFormatPropertiesKHR::pVideoFormatPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceVideoFormatPropertiesKHR::pVideoFormatProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceVideoFormatPropertiesKHR>
+struct Schema<vulkan::api_elements::vkCreateVideoSessionKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceVideoFormatPropertiesKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceVideoFormatPropertiesKHR::pVideoFormatInfo,
-                                  vulkan::fields::GetPhysicalDeviceVideoFormatPropertiesKHR::pVideoFormatPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceVideoFormatPropertiesKHR::pVideoFormatProperties,
-                                  vulkan::fields::GetPhysicalDeviceVideoFormatPropertiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateVideoSessionKHR::device,
+                                      vulkan::fields::vkCreateVideoSessionKHR::pCreateInfo,
+                                      vulkan::fields::vkCreateVideoSessionKHR::pAllocator,
+                                      vulkan::fields::vkCreateVideoSessionKHR::pVideoSession>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateVideoSessionKHR>
+struct Schema<vulkan::api_elements::vkDestroyVideoSessionKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateVideoSessionKHR::device,
-                                  vulkan::fields::CreateVideoSessionKHR::pCreateInfo,
-                                  vulkan::fields::CreateVideoSessionKHR::pAllocator,
-                                  vulkan::fields::CreateVideoSessionKHR::pVideoSession,
-                                  vulkan::fields::CreateVideoSessionKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyVideoSessionKHR::device,
+                                      vulkan::fields::vkDestroyVideoSessionKHR::videoSession,
+                                      vulkan::fields::vkDestroyVideoSessionKHR::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyVideoSessionKHR>
+struct Schema<vulkan::api_elements::vkGetVideoSessionMemoryRequirementsKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyVideoSessionKHR::device,
-                                  vulkan::fields::DestroyVideoSessionKHR::videoSession,
-                                  vulkan::fields::DestroyVideoSessionKHR::pAllocator,
-                                  vulkan::fields::DestroyVideoSessionKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetVideoSessionMemoryRequirementsKHR::device,
+                                      vulkan::fields::vkGetVideoSessionMemoryRequirementsKHR::videoSession,
+                                      vulkan::fields::vkGetVideoSessionMemoryRequirementsKHR::pMemoryRequirementsCount,
+                                      vulkan::fields::vkGetVideoSessionMemoryRequirementsKHR::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetVideoSessionMemoryRequirementsKHR>
+struct Schema<vulkan::api_elements::vkBindVideoSessionMemoryKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetVideoSessionMemoryRequirementsKHR::device,
-                                  vulkan::fields::GetVideoSessionMemoryRequirementsKHR::videoSession,
-                                  vulkan::fields::GetVideoSessionMemoryRequirementsKHR::pMemoryRequirementsCount,
-                                  vulkan::fields::GetVideoSessionMemoryRequirementsKHR::pMemoryRequirements,
-                                  vulkan::fields::GetVideoSessionMemoryRequirementsKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkBindVideoSessionMemoryKHR::device,
+                                      vulkan::fields::vkBindVideoSessionMemoryKHR::videoSession,
+                                      vulkan::fields::vkBindVideoSessionMemoryKHR::bindSessionMemoryInfoCount,
+                                      vulkan::fields::vkBindVideoSessionMemoryKHR::pBindSessionMemoryInfos>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::BindVideoSessionMemoryKHR>
+struct Schema<vulkan::api_elements::vkCreateVideoSessionParametersKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::BindVideoSessionMemoryKHR::device,
-                                  vulkan::fields::BindVideoSessionMemoryKHR::videoSession,
-                                  vulkan::fields::BindVideoSessionMemoryKHR::bindSessionMemoryInfoCount,
-                                  vulkan::fields::BindVideoSessionMemoryKHR::pBindSessionMemoryInfos,
-                                  vulkan::fields::BindVideoSessionMemoryKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateVideoSessionParametersKHR::device,
+                                      vulkan::fields::vkCreateVideoSessionParametersKHR::pCreateInfo,
+                                      vulkan::fields::vkCreateVideoSessionParametersKHR::pAllocator,
+                                      vulkan::fields::vkCreateVideoSessionParametersKHR::pVideoSessionParameters>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateVideoSessionParametersKHR>
+struct Schema<vulkan::api_elements::vkUpdateVideoSessionParametersKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateVideoSessionParametersKHR::device,
-                                  vulkan::fields::CreateVideoSessionParametersKHR::pCreateInfo,
-                                  vulkan::fields::CreateVideoSessionParametersKHR::pAllocator,
-                                  vulkan::fields::CreateVideoSessionParametersKHR::pVideoSessionParameters,
-                                  vulkan::fields::CreateVideoSessionParametersKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkUpdateVideoSessionParametersKHR::device,
+                                      vulkan::fields::vkUpdateVideoSessionParametersKHR::videoSessionParameters,
+                                      vulkan::fields::vkUpdateVideoSessionParametersKHR::pUpdateInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::UpdateVideoSessionParametersKHR>
+struct Schema<vulkan::api_elements::vkDestroyVideoSessionParametersKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::UpdateVideoSessionParametersKHR::device,
-                                  vulkan::fields::UpdateVideoSessionParametersKHR::videoSessionParameters,
-                                  vulkan::fields::UpdateVideoSessionParametersKHR::pUpdateInfo,
-                                  vulkan::fields::UpdateVideoSessionParametersKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyVideoSessionParametersKHR::device,
+                                      vulkan::fields::vkDestroyVideoSessionParametersKHR::videoSessionParameters,
+                                      vulkan::fields::vkDestroyVideoSessionParametersKHR::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyVideoSessionParametersKHR>
+struct Schema<vulkan::api_elements::vkCmdBeginVideoCodingKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyVideoSessionParametersKHR::device,
-                                  vulkan::fields::DestroyVideoSessionParametersKHR::videoSessionParameters,
-                                  vulkan::fields::DestroyVideoSessionParametersKHR::pAllocator,
-                                  vulkan::fields::DestroyVideoSessionParametersKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginVideoCodingKHR::commandBuffer,
+                                      vulkan::fields::vkCmdBeginVideoCodingKHR::pBeginInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginVideoCodingKHR>
+struct Schema<vulkan::api_elements::vkCmdEndVideoCodingKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginVideoCodingKHR::commandBuffer,
-                                  vulkan::fields::CmdBeginVideoCodingKHR::pBeginInfo,
-                                  vulkan::fields::CmdBeginVideoCodingKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndVideoCodingKHR::commandBuffer,
+                                      vulkan::fields::vkCmdEndVideoCodingKHR::pEndCodingInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndVideoCodingKHR>
+struct Schema<vulkan::api_elements::vkCmdControlVideoCodingKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndVideoCodingKHR::commandBuffer,
-                                  vulkan::fields::CmdEndVideoCodingKHR::pEndCodingInfo,
-                                  vulkan::fields::CmdEndVideoCodingKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdControlVideoCodingKHR::commandBuffer,
+                                      vulkan::fields::vkCmdControlVideoCodingKHR::pCodingControlInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdControlVideoCodingKHR>
+struct Schema<vulkan::api_elements::vkCmdDecodeVideoKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdControlVideoCodingKHR::commandBuffer,
-                                  vulkan::fields::CmdControlVideoCodingKHR::pCodingControlInfo,
-                                  vulkan::fields::CmdControlVideoCodingKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDecodeVideoKHR::commandBuffer,
+                                      vulkan::fields::vkCmdDecodeVideoKHR::pDecodeInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDecodeVideoKHR>
+struct Schema<vulkan::api_elements::vkCmdBeginRenderingKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDecodeVideoKHR::commandBuffer,
-                                  vulkan::fields::CmdDecodeVideoKHR::pDecodeInfo,
-                                  vulkan::fields::CmdDecodeVideoKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginRenderingKHR::commandBuffer,
+                                      vulkan::fields::vkCmdBeginRenderingKHR::pRenderingInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginRenderingKHR>
+struct Schema<vulkan::api_elements::vkCmdEndRenderingKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginRenderingKHR::commandBuffer,
-                                  vulkan::fields::CmdBeginRenderingKHR::pRenderingInfo,
-                                  vulkan::fields::CmdBeginRenderingKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndRenderingKHR::commandBuffer>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndRenderingKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceFeatures2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndRenderingKHR::commandBuffer,
-                                  vulkan::fields::CmdEndRenderingKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceFeatures2KHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceFeatures2KHR::pFeatures>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceFeatures2KHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceProperties2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceFeatures2KHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceFeatures2KHR::pFeatures,
-                                  vulkan::fields::GetPhysicalDeviceFeatures2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceProperties2KHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceProperties2KHR::pProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceProperties2KHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceFormatProperties2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceProperties2KHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceProperties2KHR::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceProperties2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceFormatProperties2KHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceFormatProperties2KHR::format,
+                                      vulkan::fields::vkGetPhysicalDeviceFormatProperties2KHR::pFormatProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceFormatProperties2KHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceImageFormatProperties2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceFormatProperties2KHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceFormatProperties2KHR::format,
-                                  vulkan::fields::GetPhysicalDeviceFormatProperties2KHR::pFormatProperties,
-                                  vulkan::fields::GetPhysicalDeviceFormatProperties2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceImageFormatProperties2KHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceImageFormatProperties2KHR::pImageFormatInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceImageFormatProperties2KHR::pImageFormatProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceImageFormatProperties2KHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyProperties2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceImageFormatProperties2KHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceImageFormatProperties2KHR::pImageFormatInfo,
-                                  vulkan::fields::GetPhysicalDeviceImageFormatProperties2KHR::pImageFormatProperties,
-                                  vulkan::fields::GetPhysicalDeviceImageFormatProperties2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceQueueFamilyProperties2KHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyProperties2KHR::pQueueFamilyPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyProperties2KHR::pQueueFamilyProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceQueueFamilyProperties2KHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceMemoryProperties2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceQueueFamilyProperties2KHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyProperties2KHR::pQueueFamilyPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyProperties2KHR::pQueueFamilyProperties,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyProperties2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceMemoryProperties2KHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceMemoryProperties2KHR::pMemoryProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceMemoryProperties2KHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceSparseImageFormatProperties2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceMemoryProperties2KHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceMemoryProperties2KHR::pMemoryProperties,
-                                  vulkan::fields::GetPhysicalDeviceMemoryProperties2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties2KHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties2KHR::pFormatInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties2KHR::pPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceSparseImageFormatProperties2KHR::pProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceSparseImageFormatProperties2KHR>
+struct Schema<vulkan::api_elements::vkGetDeviceGroupPeerMemoryFeaturesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties2KHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties2KHR::pFormatInfo,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties2KHR::pPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties2KHR::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceSparseImageFormatProperties2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceGroupPeerMemoryFeaturesKHR::device,
+                                      vulkan::fields::vkGetDeviceGroupPeerMemoryFeaturesKHR::heapIndex,
+                                      vulkan::fields::vkGetDeviceGroupPeerMemoryFeaturesKHR::localDeviceIndex,
+                                      vulkan::fields::vkGetDeviceGroupPeerMemoryFeaturesKHR::remoteDeviceIndex,
+                                      vulkan::fields::vkGetDeviceGroupPeerMemoryFeaturesKHR::pPeerMemoryFeatures>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceGroupPeerMemoryFeaturesKHR>
+struct Schema<vulkan::api_elements::vkCmdSetDeviceMaskKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceGroupPeerMemoryFeaturesKHR::device,
-                                  vulkan::fields::GetDeviceGroupPeerMemoryFeaturesKHR::heapIndex,
-                                  vulkan::fields::GetDeviceGroupPeerMemoryFeaturesKHR::localDeviceIndex,
-                                  vulkan::fields::GetDeviceGroupPeerMemoryFeaturesKHR::remoteDeviceIndex,
-                                  vulkan::fields::GetDeviceGroupPeerMemoryFeaturesKHR::pPeerMemoryFeatures,
-                                  vulkan::fields::GetDeviceGroupPeerMemoryFeaturesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDeviceMaskKHR::commandBuffer,
+                                      vulkan::fields::vkCmdSetDeviceMaskKHR::deviceMask>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDeviceMaskKHR>
+struct Schema<vulkan::api_elements::vkCmdDispatchBaseKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDeviceMaskKHR::commandBuffer,
-                                  vulkan::fields::CmdSetDeviceMaskKHR::deviceMask,
-                                  vulkan::fields::CmdSetDeviceMaskKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDispatchBaseKHR::commandBuffer,
+                                      vulkan::fields::vkCmdDispatchBaseKHR::baseGroupX,
+                                      vulkan::fields::vkCmdDispatchBaseKHR::baseGroupY,
+                                      vulkan::fields::vkCmdDispatchBaseKHR::baseGroupZ,
+                                      vulkan::fields::vkCmdDispatchBaseKHR::groupCountX,
+                                      vulkan::fields::vkCmdDispatchBaseKHR::groupCountY,
+                                      vulkan::fields::vkCmdDispatchBaseKHR::groupCountZ>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDispatchBaseKHR>
+struct Schema<vulkan::api_elements::vkTrimCommandPoolKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDispatchBaseKHR::commandBuffer,
-                                  vulkan::fields::CmdDispatchBaseKHR::baseGroupX,
-                                  vulkan::fields::CmdDispatchBaseKHR::baseGroupY,
-                                  vulkan::fields::CmdDispatchBaseKHR::baseGroupZ,
-                                  vulkan::fields::CmdDispatchBaseKHR::groupCountX,
-                                  vulkan::fields::CmdDispatchBaseKHR::groupCountY,
-                                  vulkan::fields::CmdDispatchBaseKHR::groupCountZ,
-                                  vulkan::fields::CmdDispatchBaseKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkTrimCommandPoolKHR::device,
+                                      vulkan::fields::vkTrimCommandPoolKHR::commandPool,
+                                      vulkan::fields::vkTrimCommandPoolKHR::flags>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::TrimCommandPoolKHR>
+struct Schema<vulkan::api_elements::vkEnumeratePhysicalDeviceGroupsKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::TrimCommandPoolKHR::device,
-                                  vulkan::fields::TrimCommandPoolKHR::commandPool,
-                                  vulkan::fields::TrimCommandPoolKHR::flags,
-                                  vulkan::fields::TrimCommandPoolKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkEnumeratePhysicalDeviceGroupsKHR::instance,
+                                      vulkan::fields::vkEnumeratePhysicalDeviceGroupsKHR::pPhysicalDeviceGroupCount,
+                                      vulkan::fields::vkEnumeratePhysicalDeviceGroupsKHR::pPhysicalDeviceGroupProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::EnumeratePhysicalDeviceGroupsKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceExternalBufferPropertiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::EnumeratePhysicalDeviceGroupsKHR::instance,
-                                  vulkan::fields::EnumeratePhysicalDeviceGroupsKHR::pPhysicalDeviceGroupCount,
-                                  vulkan::fields::EnumeratePhysicalDeviceGroupsKHR::pPhysicalDeviceGroupProperties,
-                                  vulkan::fields::EnumeratePhysicalDeviceGroupsKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceExternalBufferPropertiesKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalBufferPropertiesKHR::pExternalBufferInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalBufferPropertiesKHR::pExternalBufferProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceExternalBufferPropertiesKHR>
+struct Schema<vulkan::api_elements::vkGetMemoryWin32HandleKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceExternalBufferPropertiesKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceExternalBufferPropertiesKHR::pExternalBufferInfo,
-                                  vulkan::fields::GetPhysicalDeviceExternalBufferPropertiesKHR::pExternalBufferProperties,
-                                  vulkan::fields::GetPhysicalDeviceExternalBufferPropertiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetMemoryWin32HandleKHR::device,
+                                      vulkan::fields::vkGetMemoryWin32HandleKHR::pGetWin32HandleInfo,
+                                      vulkan::fields::vkGetMemoryWin32HandleKHR::pHandle>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetMemoryWin32HandleKHR>
+struct Schema<vulkan::api_elements::vkGetMemoryWin32HandlePropertiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetMemoryWin32HandleKHR::device,
-                                  vulkan::fields::GetMemoryWin32HandleKHR::pGetWin32HandleInfo,
-                                  vulkan::fields::GetMemoryWin32HandleKHR::pHandle,
-                                  vulkan::fields::GetMemoryWin32HandleKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetMemoryWin32HandlePropertiesKHR::device,
+                                      vulkan::fields::vkGetMemoryWin32HandlePropertiesKHR::handleType,
+                                      vulkan::fields::vkGetMemoryWin32HandlePropertiesKHR::handle,
+                                      vulkan::fields::vkGetMemoryWin32HandlePropertiesKHR::pMemoryWin32HandleProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetMemoryWin32HandlePropertiesKHR>
+struct Schema<vulkan::api_elements::vkGetMemoryFdKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetMemoryWin32HandlePropertiesKHR::device,
-                                  vulkan::fields::GetMemoryWin32HandlePropertiesKHR::handleType,
-                                  vulkan::fields::GetMemoryWin32HandlePropertiesKHR::handle,
-                                  vulkan::fields::GetMemoryWin32HandlePropertiesKHR::pMemoryWin32HandleProperties,
-                                  vulkan::fields::GetMemoryWin32HandlePropertiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetMemoryFdKHR::device,
+                                      vulkan::fields::vkGetMemoryFdKHR::pGetFdInfo,
+                                      vulkan::fields::vkGetMemoryFdKHR::pFd>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetMemoryFdKHR>
+struct Schema<vulkan::api_elements::vkGetMemoryFdPropertiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetMemoryFdKHR::device, vulkan::fields::GetMemoryFdKHR::pGetFdInfo,
-                                  vulkan::fields::GetMemoryFdKHR::pFd, vulkan::fields::GetMemoryFdKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetMemoryFdPropertiesKHR::device,
+                                      vulkan::fields::vkGetMemoryFdPropertiesKHR::handleType,
+                                      vulkan::fields::vkGetMemoryFdPropertiesKHR::fd,
+                                      vulkan::fields::vkGetMemoryFdPropertiesKHR::pMemoryFdProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetMemoryFdPropertiesKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceExternalSemaphorePropertiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetMemoryFdPropertiesKHR::device,
-                                  vulkan::fields::GetMemoryFdPropertiesKHR::handleType,
-                                  vulkan::fields::GetMemoryFdPropertiesKHR::fd,
-                                  vulkan::fields::GetMemoryFdPropertiesKHR::pMemoryFdProperties,
-                                  vulkan::fields::GetMemoryFdPropertiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceExternalSemaphorePropertiesKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalSemaphorePropertiesKHR::pExternalSemaphoreInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalSemaphorePropertiesKHR::pExternalSemaphoreProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceExternalSemaphorePropertiesKHR>
+struct Schema<vulkan::api_elements::vkImportSemaphoreWin32HandleKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceExternalSemaphorePropertiesKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceExternalSemaphorePropertiesKHR::pExternalSemaphoreInfo,
-                                  vulkan::fields::GetPhysicalDeviceExternalSemaphorePropertiesKHR::pExternalSemaphoreProperties,
-                                  vulkan::fields::GetPhysicalDeviceExternalSemaphorePropertiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkImportSemaphoreWin32HandleKHR::device,
+                                      vulkan::fields::vkImportSemaphoreWin32HandleKHR::pImportSemaphoreWin32HandleInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ImportSemaphoreWin32HandleKHR>
+struct Schema<vulkan::api_elements::vkGetSemaphoreWin32HandleKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::ImportSemaphoreWin32HandleKHR::device,
-                                  vulkan::fields::ImportSemaphoreWin32HandleKHR::pImportSemaphoreWin32HandleInfo,
-                                  vulkan::fields::ImportSemaphoreWin32HandleKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetSemaphoreWin32HandleKHR::device,
+                                      vulkan::fields::vkGetSemaphoreWin32HandleKHR::pGetWin32HandleInfo,
+                                      vulkan::fields::vkGetSemaphoreWin32HandleKHR::pHandle>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetSemaphoreWin32HandleKHR>
+struct Schema<vulkan::api_elements::vkImportSemaphoreFdKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetSemaphoreWin32HandleKHR::device,
-                                  vulkan::fields::GetSemaphoreWin32HandleKHR::pGetWin32HandleInfo,
-                                  vulkan::fields::GetSemaphoreWin32HandleKHR::pHandle,
-                                  vulkan::fields::GetSemaphoreWin32HandleKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkImportSemaphoreFdKHR::device,
+                                      vulkan::fields::vkImportSemaphoreFdKHR::pImportSemaphoreFdInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ImportSemaphoreFdKHR>
+struct Schema<vulkan::api_elements::vkGetSemaphoreFdKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::ImportSemaphoreFdKHR::device,
-                                  vulkan::fields::ImportSemaphoreFdKHR::pImportSemaphoreFdInfo,
-                                  vulkan::fields::ImportSemaphoreFdKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetSemaphoreFdKHR::device,
+                                      vulkan::fields::vkGetSemaphoreFdKHR::pGetFdInfo,
+                                      vulkan::fields::vkGetSemaphoreFdKHR::pFd>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetSemaphoreFdKHR>
+struct Schema<vulkan::api_elements::vkCmdPushDescriptorSetKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetSemaphoreFdKHR::device,
-                                  vulkan::fields::GetSemaphoreFdKHR::pGetFdInfo, vulkan::fields::GetSemaphoreFdKHR::pFd,
-                                  vulkan::fields::GetSemaphoreFdKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdPushDescriptorSetKHR::commandBuffer,
+                                      vulkan::fields::vkCmdPushDescriptorSetKHR::pipelineBindPoint,
+                                      vulkan::fields::vkCmdPushDescriptorSetKHR::layout,
+                                      vulkan::fields::vkCmdPushDescriptorSetKHR::set,
+                                      vulkan::fields::vkCmdPushDescriptorSetKHR::descriptorWriteCount,
+                                      vulkan::fields::vkCmdPushDescriptorSetKHR::pDescriptorWrites>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdPushDescriptorSetKHR>
+struct Schema<vulkan::api_elements::vkCreateDescriptorUpdateTemplateKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdPushDescriptorSetKHR::commandBuffer,
-                                  vulkan::fields::CmdPushDescriptorSetKHR::pipelineBindPoint,
-                                  vulkan::fields::CmdPushDescriptorSetKHR::layout,
-                                  vulkan::fields::CmdPushDescriptorSetKHR::set,
-                                  vulkan::fields::CmdPushDescriptorSetKHR::descriptorWriteCount,
-                                  vulkan::fields::CmdPushDescriptorSetKHR::pDescriptorWrites,
-                                  vulkan::fields::CmdPushDescriptorSetKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateDescriptorUpdateTemplateKHR::device,
+                                      vulkan::fields::vkCreateDescriptorUpdateTemplateKHR::pCreateInfo,
+                                      vulkan::fields::vkCreateDescriptorUpdateTemplateKHR::pAllocator,
+                                      vulkan::fields::vkCreateDescriptorUpdateTemplateKHR::pDescriptorUpdateTemplate>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateDescriptorUpdateTemplateKHR>
+struct Schema<vulkan::api_elements::vkDestroyDescriptorUpdateTemplateKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateDescriptorUpdateTemplateKHR::device,
-                                  vulkan::fields::CreateDescriptorUpdateTemplateKHR::pCreateInfo,
-                                  vulkan::fields::CreateDescriptorUpdateTemplateKHR::pAllocator,
-                                  vulkan::fields::CreateDescriptorUpdateTemplateKHR::pDescriptorUpdateTemplate,
-                                  vulkan::fields::CreateDescriptorUpdateTemplateKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyDescriptorUpdateTemplateKHR::device,
+                                      vulkan::fields::vkDestroyDescriptorUpdateTemplateKHR::descriptorUpdateTemplate,
+                                      vulkan::fields::vkDestroyDescriptorUpdateTemplateKHR::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyDescriptorUpdateTemplateKHR>
+struct Schema<vulkan::api_elements::vkCreateRenderPass2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyDescriptorUpdateTemplateKHR::device,
-                                  vulkan::fields::DestroyDescriptorUpdateTemplateKHR::descriptorUpdateTemplate,
-                                  vulkan::fields::DestroyDescriptorUpdateTemplateKHR::pAllocator,
-                                  vulkan::fields::DestroyDescriptorUpdateTemplateKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateRenderPass2KHR::device,
+                                      vulkan::fields::vkCreateRenderPass2KHR::pCreateInfo,
+                                      vulkan::fields::vkCreateRenderPass2KHR::pAllocator,
+                                      vulkan::fields::vkCreateRenderPass2KHR::pRenderPass>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateRenderPass2KHR>
+struct Schema<vulkan::api_elements::vkCmdBeginRenderPass2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateRenderPass2KHR::device,
-                                  vulkan::fields::CreateRenderPass2KHR::pCreateInfo,
-                                  vulkan::fields::CreateRenderPass2KHR::pAllocator,
-                                  vulkan::fields::CreateRenderPass2KHR::pRenderPass,
-                                  vulkan::fields::CreateRenderPass2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginRenderPass2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdBeginRenderPass2KHR::pRenderPassBegin,
+                                      vulkan::fields::vkCmdBeginRenderPass2KHR::pSubpassBeginInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginRenderPass2KHR>
+struct Schema<vulkan::api_elements::vkCmdNextSubpass2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginRenderPass2KHR::commandBuffer,
-                                  vulkan::fields::CmdBeginRenderPass2KHR::pRenderPassBegin,
-                                  vulkan::fields::CmdBeginRenderPass2KHR::pSubpassBeginInfo,
-                                  vulkan::fields::CmdBeginRenderPass2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdNextSubpass2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdNextSubpass2KHR::pSubpassBeginInfo,
+                                      vulkan::fields::vkCmdNextSubpass2KHR::pSubpassEndInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdNextSubpass2KHR>
+struct Schema<vulkan::api_elements::vkCmdEndRenderPass2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdNextSubpass2KHR::commandBuffer,
-                                  vulkan::fields::CmdNextSubpass2KHR::pSubpassBeginInfo,
-                                  vulkan::fields::CmdNextSubpass2KHR::pSubpassEndInfo,
-                                  vulkan::fields::CmdNextSubpass2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndRenderPass2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdEndRenderPass2KHR::pSubpassEndInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndRenderPass2KHR>
+struct Schema<vulkan::api_elements::vkGetSwapchainStatusKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndRenderPass2KHR::commandBuffer,
-                                  vulkan::fields::CmdEndRenderPass2KHR::pSubpassEndInfo,
-                                  vulkan::fields::CmdEndRenderPass2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetSwapchainStatusKHR::device,
+                                      vulkan::fields::vkGetSwapchainStatusKHR::swapchain>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetSwapchainStatusKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceExternalFencePropertiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetSwapchainStatusKHR::device,
-                                  vulkan::fields::GetSwapchainStatusKHR::swapchain,
-                                  vulkan::fields::GetSwapchainStatusKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceExternalFencePropertiesKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalFencePropertiesKHR::pExternalFenceInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalFencePropertiesKHR::pExternalFenceProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceExternalFencePropertiesKHR>
+struct Schema<vulkan::api_elements::vkImportFenceWin32HandleKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceExternalFencePropertiesKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceExternalFencePropertiesKHR::pExternalFenceInfo,
-                                  vulkan::fields::GetPhysicalDeviceExternalFencePropertiesKHR::pExternalFenceProperties,
-                                  vulkan::fields::GetPhysicalDeviceExternalFencePropertiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkImportFenceWin32HandleKHR::device,
+                                      vulkan::fields::vkImportFenceWin32HandleKHR::pImportFenceWin32HandleInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ImportFenceWin32HandleKHR>
+struct Schema<vulkan::api_elements::vkGetFenceWin32HandleKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::ImportFenceWin32HandleKHR::device,
-                                  vulkan::fields::ImportFenceWin32HandleKHR::pImportFenceWin32HandleInfo,
-                                  vulkan::fields::ImportFenceWin32HandleKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetFenceWin32HandleKHR::device,
+                                      vulkan::fields::vkGetFenceWin32HandleKHR::pGetWin32HandleInfo,
+                                      vulkan::fields::vkGetFenceWin32HandleKHR::pHandle>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetFenceWin32HandleKHR>
+struct Schema<vulkan::api_elements::vkImportFenceFdKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetFenceWin32HandleKHR::device,
-                                  vulkan::fields::GetFenceWin32HandleKHR::pGetWin32HandleInfo,
-                                  vulkan::fields::GetFenceWin32HandleKHR::pHandle,
-                                  vulkan::fields::GetFenceWin32HandleKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkImportFenceFdKHR::device,
+                                      vulkan::fields::vkImportFenceFdKHR::pImportFenceFdInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ImportFenceFdKHR>
+struct Schema<vulkan::api_elements::vkGetFenceFdKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::ImportFenceFdKHR::device,
-                                  vulkan::fields::ImportFenceFdKHR::pImportFenceFdInfo,
-                                  vulkan::fields::ImportFenceFdKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetFenceFdKHR::device,
+                                      vulkan::fields::vkGetFenceFdKHR::pGetFdInfo,
+                                      vulkan::fields::vkGetFenceFdKHR::pFd>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetFenceFdKHR>
+struct Schema<vulkan::api_elements::vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetFenceFdKHR::device, vulkan::fields::GetFenceFdKHR::pGetFdInfo,
-                                  vulkan::fields::GetFenceFdKHR::pFd, vulkan::fields::GetFenceFdKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR::physicalDevice,
+                                      vulkan::fields::vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR::queueFamilyIndex,
+                                      vulkan::fields::vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR::pCounterCount,
+                                      vulkan::fields::vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR::pCounters,
+                                      vulkan::fields::vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR::pCounterDescriptions>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR::physicalDevice,
-                                  vulkan::fields::EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR::queueFamilyIndex,
-                                  vulkan::fields::EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR::pCounterCount,
-                                  vulkan::fields::EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR::pCounters,
-                                  vulkan::fields::EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR::pCounterDescriptions,
-                                  vulkan::fields::EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR::pPerformanceQueryCreateInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR::pNumPasses>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR>
+struct Schema<vulkan::api_elements::vkAcquireProfilingLockKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR::pPerformanceQueryCreateInfo,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR::pNumPasses,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkAcquireProfilingLockKHR::device,
+                                      vulkan::fields::vkAcquireProfilingLockKHR::pInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::AcquireProfilingLockKHR>
+struct Schema<vulkan::api_elements::vkReleaseProfilingLockKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::AcquireProfilingLockKHR::device,
-                                  vulkan::fields::AcquireProfilingLockKHR::pInfo,
-                                  vulkan::fields::AcquireProfilingLockKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkReleaseProfilingLockKHR::device>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ReleaseProfilingLockKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceSurfaceCapabilities2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::ReleaseProfilingLockKHR::device,
-                                  vulkan::fields::ReleaseProfilingLockKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceSurfaceCapabilities2KHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceCapabilities2KHR::pSurfaceInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceCapabilities2KHR::pSurfaceCapabilities>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceSurfaceCapabilities2KHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceSurfaceFormats2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceSurfaceCapabilities2KHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceCapabilities2KHR::pSurfaceInfo,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceCapabilities2KHR::pSurfaceCapabilities,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceCapabilities2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceSurfaceFormats2KHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceFormats2KHR::pSurfaceInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceFormats2KHR::pSurfaceFormatCount,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceFormats2KHR::pSurfaceFormats>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceSurfaceFormats2KHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceDisplayProperties2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceSurfaceFormats2KHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceFormats2KHR::pSurfaceInfo,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceFormats2KHR::pSurfaceFormatCount,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceFormats2KHR::pSurfaceFormats,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceFormats2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceDisplayProperties2KHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceDisplayProperties2KHR::pPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceDisplayProperties2KHR::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceDisplayProperties2KHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceDisplayPlaneProperties2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceDisplayProperties2KHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceDisplayProperties2KHR::pPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceDisplayProperties2KHR::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceDisplayProperties2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceDisplayPlaneProperties2KHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceDisplayPlaneProperties2KHR::pPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceDisplayPlaneProperties2KHR::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceDisplayPlaneProperties2KHR>
+struct Schema<vulkan::api_elements::vkGetDisplayModeProperties2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceDisplayPlaneProperties2KHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceDisplayPlaneProperties2KHR::pPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceDisplayPlaneProperties2KHR::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceDisplayPlaneProperties2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDisplayModeProperties2KHR::physicalDevice,
+                                      vulkan::fields::vkGetDisplayModeProperties2KHR::display,
+                                      vulkan::fields::vkGetDisplayModeProperties2KHR::pPropertyCount,
+                                      vulkan::fields::vkGetDisplayModeProperties2KHR::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDisplayModeProperties2KHR>
+struct Schema<vulkan::api_elements::vkGetDisplayPlaneCapabilities2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDisplayModeProperties2KHR::physicalDevice,
-                                  vulkan::fields::GetDisplayModeProperties2KHR::display,
-                                  vulkan::fields::GetDisplayModeProperties2KHR::pPropertyCount,
-                                  vulkan::fields::GetDisplayModeProperties2KHR::pProperties,
-                                  vulkan::fields::GetDisplayModeProperties2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDisplayPlaneCapabilities2KHR::physicalDevice,
+                                      vulkan::fields::vkGetDisplayPlaneCapabilities2KHR::pDisplayPlaneInfo,
+                                      vulkan::fields::vkGetDisplayPlaneCapabilities2KHR::pCapabilities>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDisplayPlaneCapabilities2KHR>
+struct Schema<vulkan::api_elements::vkGetImageMemoryRequirements2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDisplayPlaneCapabilities2KHR::physicalDevice,
-                                  vulkan::fields::GetDisplayPlaneCapabilities2KHR::pDisplayPlaneInfo,
-                                  vulkan::fields::GetDisplayPlaneCapabilities2KHR::pCapabilities,
-                                  vulkan::fields::GetDisplayPlaneCapabilities2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetImageMemoryRequirements2KHR::device,
+                                      vulkan::fields::vkGetImageMemoryRequirements2KHR::pInfo,
+                                      vulkan::fields::vkGetImageMemoryRequirements2KHR::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetImageMemoryRequirements2KHR>
+struct Schema<vulkan::api_elements::vkGetBufferMemoryRequirements2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetImageMemoryRequirements2KHR::device,
-                                  vulkan::fields::GetImageMemoryRequirements2KHR::pInfo,
-                                  vulkan::fields::GetImageMemoryRequirements2KHR::pMemoryRequirements,
-                                  vulkan::fields::GetImageMemoryRequirements2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetBufferMemoryRequirements2KHR::device,
+                                      vulkan::fields::vkGetBufferMemoryRequirements2KHR::pInfo,
+                                      vulkan::fields::vkGetBufferMemoryRequirements2KHR::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetBufferMemoryRequirements2KHR>
+struct Schema<vulkan::api_elements::vkGetImageSparseMemoryRequirements2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetBufferMemoryRequirements2KHR::device,
-                                  vulkan::fields::GetBufferMemoryRequirements2KHR::pInfo,
-                                  vulkan::fields::GetBufferMemoryRequirements2KHR::pMemoryRequirements,
-                                  vulkan::fields::GetBufferMemoryRequirements2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetImageSparseMemoryRequirements2KHR::device,
+                                      vulkan::fields::vkGetImageSparseMemoryRequirements2KHR::pInfo,
+                                      vulkan::fields::vkGetImageSparseMemoryRequirements2KHR::pSparseMemoryRequirementCount,
+                                      vulkan::fields::vkGetImageSparseMemoryRequirements2KHR::pSparseMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetImageSparseMemoryRequirements2KHR>
+struct Schema<vulkan::api_elements::vkCreateSamplerYcbcrConversionKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetImageSparseMemoryRequirements2KHR::device,
-                                  vulkan::fields::GetImageSparseMemoryRequirements2KHR::pInfo,
-                                  vulkan::fields::GetImageSparseMemoryRequirements2KHR::pSparseMemoryRequirementCount,
-                                  vulkan::fields::GetImageSparseMemoryRequirements2KHR::pSparseMemoryRequirements,
-                                  vulkan::fields::GetImageSparseMemoryRequirements2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateSamplerYcbcrConversionKHR::device,
+                                      vulkan::fields::vkCreateSamplerYcbcrConversionKHR::pCreateInfo,
+                                      vulkan::fields::vkCreateSamplerYcbcrConversionKHR::pAllocator,
+                                      vulkan::fields::vkCreateSamplerYcbcrConversionKHR::pYcbcrConversion>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateSamplerYcbcrConversionKHR>
+struct Schema<vulkan::api_elements::vkDestroySamplerYcbcrConversionKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateSamplerYcbcrConversionKHR::device,
-                                  vulkan::fields::CreateSamplerYcbcrConversionKHR::pCreateInfo,
-                                  vulkan::fields::CreateSamplerYcbcrConversionKHR::pAllocator,
-                                  vulkan::fields::CreateSamplerYcbcrConversionKHR::pYcbcrConversion,
-                                  vulkan::fields::CreateSamplerYcbcrConversionKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroySamplerYcbcrConversionKHR::device,
+                                      vulkan::fields::vkDestroySamplerYcbcrConversionKHR::ycbcrConversion,
+                                      vulkan::fields::vkDestroySamplerYcbcrConversionKHR::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroySamplerYcbcrConversionKHR>
+struct Schema<vulkan::api_elements::vkBindBufferMemory2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroySamplerYcbcrConversionKHR::device,
-                                  vulkan::fields::DestroySamplerYcbcrConversionKHR::ycbcrConversion,
-                                  vulkan::fields::DestroySamplerYcbcrConversionKHR::pAllocator,
-                                  vulkan::fields::DestroySamplerYcbcrConversionKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkBindBufferMemory2KHR::device,
+                                      vulkan::fields::vkBindBufferMemory2KHR::bindInfoCount,
+                                      vulkan::fields::vkBindBufferMemory2KHR::pBindInfos>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::BindBufferMemory2KHR>
+struct Schema<vulkan::api_elements::vkBindImageMemory2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::BindBufferMemory2KHR::device,
-                                  vulkan::fields::BindBufferMemory2KHR::bindInfoCount,
-                                  vulkan::fields::BindBufferMemory2KHR::pBindInfos,
-                                  vulkan::fields::BindBufferMemory2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkBindImageMemory2KHR::device,
+                                      vulkan::fields::vkBindImageMemory2KHR::bindInfoCount,
+                                      vulkan::fields::vkBindImageMemory2KHR::pBindInfos>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::BindImageMemory2KHR>
+struct Schema<vulkan::api_elements::vkGetDescriptorSetLayoutSupportKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::BindImageMemory2KHR::device,
-                                  vulkan::fields::BindImageMemory2KHR::bindInfoCount,
-                                  vulkan::fields::BindImageMemory2KHR::pBindInfos,
-                                  vulkan::fields::BindImageMemory2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDescriptorSetLayoutSupportKHR::device,
+                                      vulkan::fields::vkGetDescriptorSetLayoutSupportKHR::pCreateInfo,
+                                      vulkan::fields::vkGetDescriptorSetLayoutSupportKHR::pSupport>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDescriptorSetLayoutSupportKHR>
+struct Schema<vulkan::api_elements::vkCmdDrawIndirectCountKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDescriptorSetLayoutSupportKHR::device,
-                                  vulkan::fields::GetDescriptorSetLayoutSupportKHR::pCreateInfo,
-                                  vulkan::fields::GetDescriptorSetLayoutSupportKHR::pSupport,
-                                  vulkan::fields::GetDescriptorSetLayoutSupportKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndirectCountKHR::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndirectCountKHR::buffer,
+                                      vulkan::fields::vkCmdDrawIndirectCountKHR::offset,
+                                      vulkan::fields::vkCmdDrawIndirectCountKHR::countBuffer,
+                                      vulkan::fields::vkCmdDrawIndirectCountKHR::countBufferOffset,
+                                      vulkan::fields::vkCmdDrawIndirectCountKHR::maxDrawCount,
+                                      vulkan::fields::vkCmdDrawIndirectCountKHR::stride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndirectCountKHR>
+struct Schema<vulkan::api_elements::vkCmdDrawIndexedIndirectCountKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndirectCountKHR::commandBuffer,
-                                  vulkan::fields::CmdDrawIndirectCountKHR::buffer,
-                                  vulkan::fields::CmdDrawIndirectCountKHR::offset,
-                                  vulkan::fields::CmdDrawIndirectCountKHR::countBuffer,
-                                  vulkan::fields::CmdDrawIndirectCountKHR::countBufferOffset,
-                                  vulkan::fields::CmdDrawIndirectCountKHR::maxDrawCount,
-                                  vulkan::fields::CmdDrawIndirectCountKHR::stride,
-                                  vulkan::fields::CmdDrawIndirectCountKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndexedIndirectCountKHR::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCountKHR::buffer,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCountKHR::offset,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCountKHR::countBuffer,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCountKHR::countBufferOffset,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCountKHR::maxDrawCount,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCountKHR::stride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndexedIndirectCountKHR>
+struct Schema<vulkan::api_elements::vkGetSemaphoreCounterValueKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndexedIndirectCountKHR::commandBuffer,
-                                  vulkan::fields::CmdDrawIndexedIndirectCountKHR::buffer,
-                                  vulkan::fields::CmdDrawIndexedIndirectCountKHR::offset,
-                                  vulkan::fields::CmdDrawIndexedIndirectCountKHR::countBuffer,
-                                  vulkan::fields::CmdDrawIndexedIndirectCountKHR::countBufferOffset,
-                                  vulkan::fields::CmdDrawIndexedIndirectCountKHR::maxDrawCount,
-                                  vulkan::fields::CmdDrawIndexedIndirectCountKHR::stride,
-                                  vulkan::fields::CmdDrawIndexedIndirectCountKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetSemaphoreCounterValueKHR::device,
+                                      vulkan::fields::vkGetSemaphoreCounterValueKHR::semaphore,
+                                      vulkan::fields::vkGetSemaphoreCounterValueKHR::pValue>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetSemaphoreCounterValueKHR>
+struct Schema<vulkan::api_elements::vkWaitSemaphoresKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetSemaphoreCounterValueKHR::device,
-                                  vulkan::fields::GetSemaphoreCounterValueKHR::semaphore,
-                                  vulkan::fields::GetSemaphoreCounterValueKHR::pValue,
-                                  vulkan::fields::GetSemaphoreCounterValueKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkWaitSemaphoresKHR::device,
+                                      vulkan::fields::vkWaitSemaphoresKHR::pWaitInfo,
+                                      vulkan::fields::vkWaitSemaphoresKHR::timeout>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::WaitSemaphoresKHR>
+struct Schema<vulkan::api_elements::vkSignalSemaphoreKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::WaitSemaphoresKHR::device,
-                                  vulkan::fields::WaitSemaphoresKHR::pWaitInfo,
-                                  vulkan::fields::WaitSemaphoresKHR::timeout,
-                                  vulkan::fields::WaitSemaphoresKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSignalSemaphoreKHR::device,
+                                      vulkan::fields::vkSignalSemaphoreKHR::pSignalInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SignalSemaphoreKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceFragmentShadingRatesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::SignalSemaphoreKHR::device,
-                                  vulkan::fields::SignalSemaphoreKHR::pSignalInfo,
-                                  vulkan::fields::SignalSemaphoreKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceFragmentShadingRatesKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceFragmentShadingRatesKHR::pFragmentShadingRateCount,
+                                      vulkan::fields::vkGetPhysicalDeviceFragmentShadingRatesKHR::pFragmentShadingRates>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceFragmentShadingRatesKHR>
+struct Schema<vulkan::api_elements::vkCmdSetFragmentShadingRateKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceFragmentShadingRatesKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceFragmentShadingRatesKHR::pFragmentShadingRateCount,
-                                  vulkan::fields::GetPhysicalDeviceFragmentShadingRatesKHR::pFragmentShadingRates,
-                                  vulkan::fields::GetPhysicalDeviceFragmentShadingRatesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetFragmentShadingRateKHR::commandBuffer,
+                                      vulkan::fields::vkCmdSetFragmentShadingRateKHR::pFragmentSize,
+                                      vulkan::fields::vkCmdSetFragmentShadingRateKHR::combinerOps>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetFragmentShadingRateKHR>
+struct Schema<vulkan::api_elements::vkCmdSetRenderingAttachmentLocationsKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetFragmentShadingRateKHR::commandBuffer,
-                                  vulkan::fields::CmdSetFragmentShadingRateKHR::pFragmentSize,
-                                  vulkan::fields::CmdSetFragmentShadingRateKHR::combinerOps,
-                                  vulkan::fields::CmdSetFragmentShadingRateKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetRenderingAttachmentLocationsKHR::commandBuffer,
+                                      vulkan::fields::vkCmdSetRenderingAttachmentLocationsKHR::pLocationInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetRenderingAttachmentLocationsKHR>
+struct Schema<vulkan::api_elements::vkCmdSetRenderingInputAttachmentIndicesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetRenderingAttachmentLocationsKHR::commandBuffer,
-                                  vulkan::fields::CmdSetRenderingAttachmentLocationsKHR::pLocationInfo,
-                                  vulkan::fields::CmdSetRenderingAttachmentLocationsKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetRenderingInputAttachmentIndicesKHR::commandBuffer,
+                                      vulkan::fields::vkCmdSetRenderingInputAttachmentIndicesKHR::pInputAttachmentIndexInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetRenderingInputAttachmentIndicesKHR>
+struct Schema<vulkan::api_elements::vkWaitForPresentKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetRenderingInputAttachmentIndicesKHR::commandBuffer,
-                                  vulkan::fields::CmdSetRenderingInputAttachmentIndicesKHR::pInputAttachmentIndexInfo,
-                                  vulkan::fields::CmdSetRenderingInputAttachmentIndicesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkWaitForPresentKHR::device,
+                                      vulkan::fields::vkWaitForPresentKHR::swapchain,
+                                      vulkan::fields::vkWaitForPresentKHR::presentId,
+                                      vulkan::fields::vkWaitForPresentKHR::timeout>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::WaitForPresentKHR>
+struct Schema<vulkan::api_elements::vkGetBufferDeviceAddressKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::WaitForPresentKHR::device,
-                                  vulkan::fields::WaitForPresentKHR::swapchain,
-                                  vulkan::fields::WaitForPresentKHR::presentId,
-                                  vulkan::fields::WaitForPresentKHR::timeout,
-                                  vulkan::fields::WaitForPresentKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetBufferDeviceAddressKHR::device,
+                                      vulkan::fields::vkGetBufferDeviceAddressKHR::pInfo>;
+    using Return     = vulkan::api_elements::VkDeviceAddress;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetBufferDeviceAddressKHR>
+struct Schema<vulkan::api_elements::vkGetBufferOpaqueCaptureAddressKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetBufferDeviceAddressKHR::device,
-                                  vulkan::fields::GetBufferDeviceAddressKHR::pInfo,
-                                  vulkan::fields::GetBufferDeviceAddressKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetBufferOpaqueCaptureAddressKHR::device,
+                                      vulkan::fields::vkGetBufferOpaqueCaptureAddressKHR::pInfo>;
+    using Return     = vulkan::api_elements::UInt64;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetBufferOpaqueCaptureAddressKHR>
+struct Schema<vulkan::api_elements::vkGetDeviceMemoryOpaqueCaptureAddressKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetBufferOpaqueCaptureAddressKHR::device,
-                                  vulkan::fields::GetBufferOpaqueCaptureAddressKHR::pInfo,
-                                  vulkan::fields::GetBufferOpaqueCaptureAddressKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceMemoryOpaqueCaptureAddressKHR::device,
+                                      vulkan::fields::vkGetDeviceMemoryOpaqueCaptureAddressKHR::pInfo>;
+    using Return     = vulkan::api_elements::UInt64;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceMemoryOpaqueCaptureAddressKHR>
+struct Schema<vulkan::api_elements::vkCreateDeferredOperationKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceMemoryOpaqueCaptureAddressKHR::device,
-                                  vulkan::fields::GetDeviceMemoryOpaqueCaptureAddressKHR::pInfo,
-                                  vulkan::fields::GetDeviceMemoryOpaqueCaptureAddressKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateDeferredOperationKHR::device,
+                                      vulkan::fields::vkCreateDeferredOperationKHR::pAllocator,
+                                      vulkan::fields::vkCreateDeferredOperationKHR::pDeferredOperation>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateDeferredOperationKHR>
+struct Schema<vulkan::api_elements::vkDestroyDeferredOperationKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateDeferredOperationKHR::device,
-                                  vulkan::fields::CreateDeferredOperationKHR::pAllocator,
-                                  vulkan::fields::CreateDeferredOperationKHR::pDeferredOperation,
-                                  vulkan::fields::CreateDeferredOperationKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyDeferredOperationKHR::device,
+                                      vulkan::fields::vkDestroyDeferredOperationKHR::operation,
+                                      vulkan::fields::vkDestroyDeferredOperationKHR::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyDeferredOperationKHR>
+struct Schema<vulkan::api_elements::vkGetDeferredOperationMaxConcurrencyKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyDeferredOperationKHR::device,
-                                  vulkan::fields::DestroyDeferredOperationKHR::operation,
-                                  vulkan::fields::DestroyDeferredOperationKHR::pAllocator,
-                                  vulkan::fields::DestroyDeferredOperationKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeferredOperationMaxConcurrencyKHR::device,
+                                      vulkan::fields::vkGetDeferredOperationMaxConcurrencyKHR::operation>;
+    using Return     = vulkan::api_elements::UInt32;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeferredOperationMaxConcurrencyKHR>
+struct Schema<vulkan::api_elements::vkGetDeferredOperationResultKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeferredOperationMaxConcurrencyKHR::device,
-                                  vulkan::fields::GetDeferredOperationMaxConcurrencyKHR::operation,
-                                  vulkan::fields::GetDeferredOperationMaxConcurrencyKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeferredOperationResultKHR::device,
+                                      vulkan::fields::vkGetDeferredOperationResultKHR::operation>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeferredOperationResultKHR>
+struct Schema<vulkan::api_elements::vkDeferredOperationJoinKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeferredOperationResultKHR::device,
-                                  vulkan::fields::GetDeferredOperationResultKHR::operation,
-                                  vulkan::fields::GetDeferredOperationResultKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDeferredOperationJoinKHR::device,
+                                      vulkan::fields::vkDeferredOperationJoinKHR::operation>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DeferredOperationJoinKHR>
+struct Schema<vulkan::api_elements::vkGetPipelineExecutablePropertiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::DeferredOperationJoinKHR::device,
-                                  vulkan::fields::DeferredOperationJoinKHR::operation,
-                                  vulkan::fields::DeferredOperationJoinKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPipelineExecutablePropertiesKHR::device,
+                                      vulkan::fields::vkGetPipelineExecutablePropertiesKHR::pPipelineInfo,
+                                      vulkan::fields::vkGetPipelineExecutablePropertiesKHR::pExecutableCount,
+                                      vulkan::fields::vkGetPipelineExecutablePropertiesKHR::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPipelineExecutablePropertiesKHR>
+struct Schema<vulkan::api_elements::vkGetPipelineExecutableStatisticsKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPipelineExecutablePropertiesKHR::device,
-                                  vulkan::fields::GetPipelineExecutablePropertiesKHR::pPipelineInfo,
-                                  vulkan::fields::GetPipelineExecutablePropertiesKHR::pExecutableCount,
-                                  vulkan::fields::GetPipelineExecutablePropertiesKHR::pProperties,
-                                  vulkan::fields::GetPipelineExecutablePropertiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPipelineExecutableStatisticsKHR::device,
+                                      vulkan::fields::vkGetPipelineExecutableStatisticsKHR::pExecutableInfo,
+                                      vulkan::fields::vkGetPipelineExecutableStatisticsKHR::pStatisticCount,
+                                      vulkan::fields::vkGetPipelineExecutableStatisticsKHR::pStatistics>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPipelineExecutableStatisticsKHR>
+struct Schema<vulkan::api_elements::vkGetPipelineExecutableInternalRepresentationsKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPipelineExecutableStatisticsKHR::device,
-                                  vulkan::fields::GetPipelineExecutableStatisticsKHR::pExecutableInfo,
-                                  vulkan::fields::GetPipelineExecutableStatisticsKHR::pStatisticCount,
-                                  vulkan::fields::GetPipelineExecutableStatisticsKHR::pStatistics,
-                                  vulkan::fields::GetPipelineExecutableStatisticsKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPipelineExecutableInternalRepresentationsKHR::device,
+                                      vulkan::fields::vkGetPipelineExecutableInternalRepresentationsKHR::pExecutableInfo,
+                                      vulkan::fields::vkGetPipelineExecutableInternalRepresentationsKHR::pInternalRepresentationCount,
+                                      vulkan::fields::vkGetPipelineExecutableInternalRepresentationsKHR::pInternalRepresentations>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPipelineExecutableInternalRepresentationsKHR>
+struct Schema<vulkan::api_elements::vkMapMemory2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPipelineExecutableInternalRepresentationsKHR::device,
-                                  vulkan::fields::GetPipelineExecutableInternalRepresentationsKHR::pExecutableInfo,
-                                  vulkan::fields::GetPipelineExecutableInternalRepresentationsKHR::pInternalRepresentationCount,
-                                  vulkan::fields::GetPipelineExecutableInternalRepresentationsKHR::pInternalRepresentations,
-                                  vulkan::fields::GetPipelineExecutableInternalRepresentationsKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkMapMemory2KHR::device,
+                                      vulkan::fields::vkMapMemory2KHR::pMemoryMapInfo,
+                                      vulkan::fields::vkMapMemory2KHR::ppData>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::MapMemory2KHR>
+struct Schema<vulkan::api_elements::vkUnmapMemory2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::MapMemory2KHR::device, vulkan::fields::MapMemory2KHR::pMemoryMapInfo,
-                                  vulkan::fields::MapMemory2KHR::ppData, vulkan::fields::MapMemory2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkUnmapMemory2KHR::device,
+                                      vulkan::fields::vkUnmapMemory2KHR::pMemoryUnmapInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::UnmapMemory2KHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::UnmapMemory2KHR::device,
-                                  vulkan::fields::UnmapMemory2KHR::pMemoryUnmapInfo,
-                                  vulkan::fields::UnmapMemory2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR::pQualityLevelInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR::pQualityLevelProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR>
+struct Schema<vulkan::api_elements::vkGetEncodedVideoSessionParametersKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR::pQualityLevelInfo,
-                                  vulkan::fields::GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR::pQualityLevelProperties,
-                                  vulkan::fields::GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetEncodedVideoSessionParametersKHR::device,
+                                      vulkan::fields::vkGetEncodedVideoSessionParametersKHR::pVideoSessionParametersInfo,
+                                      vulkan::fields::vkGetEncodedVideoSessionParametersKHR::pFeedbackInfo,
+                                      vulkan::fields::vkGetEncodedVideoSessionParametersKHR::pDataSize,
+                                      vulkan::fields::vkGetEncodedVideoSessionParametersKHR::pData>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetEncodedVideoSessionParametersKHR>
+struct Schema<vulkan::api_elements::vkCmdEncodeVideoKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetEncodedVideoSessionParametersKHR::device,
-                                  vulkan::fields::GetEncodedVideoSessionParametersKHR::pVideoSessionParametersInfo,
-                                  vulkan::fields::GetEncodedVideoSessionParametersKHR::pFeedbackInfo,
-                                  vulkan::fields::GetEncodedVideoSessionParametersKHR::pDataSize,
-                                  vulkan::fields::GetEncodedVideoSessionParametersKHR::pData,
-                                  vulkan::fields::GetEncodedVideoSessionParametersKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEncodeVideoKHR::commandBuffer,
+                                      vulkan::fields::vkCmdEncodeVideoKHR::pEncodeInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEncodeVideoKHR>
+struct Schema<vulkan::api_elements::vkCmdSetEvent2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEncodeVideoKHR::commandBuffer,
-                                  vulkan::fields::CmdEncodeVideoKHR::pEncodeInfo,
-                                  vulkan::fields::CmdEncodeVideoKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetEvent2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdSetEvent2KHR::event,
+                                      vulkan::fields::vkCmdSetEvent2KHR::pDependencyInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetEvent2KHR>
+struct Schema<vulkan::api_elements::vkCmdResetEvent2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetEvent2KHR::commandBuffer,
-                                  vulkan::fields::CmdSetEvent2KHR::event,
-                                  vulkan::fields::CmdSetEvent2KHR::pDependencyInfo,
-                                  vulkan::fields::CmdSetEvent2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdResetEvent2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdResetEvent2KHR::event,
+                                      vulkan::fields::vkCmdResetEvent2KHR::stageMask>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdResetEvent2KHR>
+struct Schema<vulkan::api_elements::vkCmdWaitEvents2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdResetEvent2KHR::commandBuffer,
-                                  vulkan::fields::CmdResetEvent2KHR::event,
-                                  vulkan::fields::CmdResetEvent2KHR::stageMask,
-                                  vulkan::fields::CmdResetEvent2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdWaitEvents2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdWaitEvents2KHR::eventCount,
+                                      vulkan::fields::vkCmdWaitEvents2KHR::pEvents,
+                                      vulkan::fields::vkCmdWaitEvents2KHR::pDependencyInfos>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdWaitEvents2KHR>
+struct Schema<vulkan::api_elements::vkCmdPipelineBarrier2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdWaitEvents2KHR::commandBuffer,
-                                  vulkan::fields::CmdWaitEvents2KHR::eventCount,
-                                  vulkan::fields::CmdWaitEvents2KHR::pEvents,
-                                  vulkan::fields::CmdWaitEvents2KHR::pDependencyInfos,
-                                  vulkan::fields::CmdWaitEvents2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdPipelineBarrier2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdPipelineBarrier2KHR::pDependencyInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdPipelineBarrier2KHR>
+struct Schema<vulkan::api_elements::vkCmdWriteTimestamp2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdPipelineBarrier2KHR::commandBuffer,
-                                  vulkan::fields::CmdPipelineBarrier2KHR::pDependencyInfo,
-                                  vulkan::fields::CmdPipelineBarrier2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdWriteTimestamp2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdWriteTimestamp2KHR::stage,
+                                      vulkan::fields::vkCmdWriteTimestamp2KHR::queryPool,
+                                      vulkan::fields::vkCmdWriteTimestamp2KHR::query>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdWriteTimestamp2KHR>
+struct Schema<vulkan::api_elements::vkQueueSubmit2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdWriteTimestamp2KHR::commandBuffer,
-                                  vulkan::fields::CmdWriteTimestamp2KHR::stage,
-                                  vulkan::fields::CmdWriteTimestamp2KHR::queryPool,
-                                  vulkan::fields::CmdWriteTimestamp2KHR::query,
-                                  vulkan::fields::CmdWriteTimestamp2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkQueueSubmit2KHR::queue,
+                                      vulkan::fields::vkQueueSubmit2KHR::submitCount,
+                                      vulkan::fields::vkQueueSubmit2KHR::pSubmits,
+                                      vulkan::fields::vkQueueSubmit2KHR::fence>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::QueueSubmit2KHR>
+struct Schema<vulkan::api_elements::vkCmdBindIndexBuffer3KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::QueueSubmit2KHR::queue, vulkan::fields::QueueSubmit2KHR::submitCount,
-                                  vulkan::fields::QueueSubmit2KHR::pSubmits, vulkan::fields::QueueSubmit2KHR::fence,
-                                  vulkan::fields::QueueSubmit2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindIndexBuffer3KHR::commandBuffer,
+                                      vulkan::fields::vkCmdBindIndexBuffer3KHR::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindIndexBuffer3KHR>
+struct Schema<vulkan::api_elements::vkCmdBindVertexBuffers3KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindIndexBuffer3KHR::commandBuffer,
-                                  vulkan::fields::CmdBindIndexBuffer3KHR::pInfo,
-                                  vulkan::fields::CmdBindIndexBuffer3KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindVertexBuffers3KHR::commandBuffer,
+                                      vulkan::fields::vkCmdBindVertexBuffers3KHR::firstBinding,
+                                      vulkan::fields::vkCmdBindVertexBuffers3KHR::bindingCount,
+                                      vulkan::fields::vkCmdBindVertexBuffers3KHR::pBindingInfos>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindVertexBuffers3KHR>
+struct Schema<vulkan::api_elements::vkCmdDrawIndirect2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindVertexBuffers3KHR::commandBuffer,
-                                  vulkan::fields::CmdBindVertexBuffers3KHR::firstBinding,
-                                  vulkan::fields::CmdBindVertexBuffers3KHR::bindingCount,
-                                  vulkan::fields::CmdBindVertexBuffers3KHR::pBindingInfos,
-                                  vulkan::fields::CmdBindVertexBuffers3KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndirect2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndirect2KHR::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndirect2KHR>
+struct Schema<vulkan::api_elements::vkCmdDrawIndexedIndirect2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndirect2KHR::commandBuffer,
-                                  vulkan::fields::CmdDrawIndirect2KHR::pInfo,
-                                  vulkan::fields::CmdDrawIndirect2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndexedIndirect2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndexedIndirect2KHR::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndexedIndirect2KHR>
+struct Schema<vulkan::api_elements::vkCmdDispatchIndirect2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndexedIndirect2KHR::commandBuffer,
-                                  vulkan::fields::CmdDrawIndexedIndirect2KHR::pInfo,
-                                  vulkan::fields::CmdDrawIndexedIndirect2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDispatchIndirect2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdDispatchIndirect2KHR::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDispatchIndirect2KHR>
+struct Schema<vulkan::api_elements::vkCmdCopyMemoryKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDispatchIndirect2KHR::commandBuffer,
-                                  vulkan::fields::CmdDispatchIndirect2KHR::pInfo,
-                                  vulkan::fields::CmdDispatchIndirect2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyMemoryKHR::commandBuffer,
+                                      vulkan::fields::vkCmdCopyMemoryKHR::pCopyMemoryInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyMemoryKHR>
+struct Schema<vulkan::api_elements::vkCmdCopyMemoryToImageKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyMemoryKHR::commandBuffer,
-                                  vulkan::fields::CmdCopyMemoryKHR::pCopyMemoryInfo,
-                                  vulkan::fields::CmdCopyMemoryKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyMemoryToImageKHR::commandBuffer,
+                                      vulkan::fields::vkCmdCopyMemoryToImageKHR::pCopyMemoryInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyMemoryToImageKHR>
+struct Schema<vulkan::api_elements::vkCmdCopyImageToMemoryKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyMemoryToImageKHR::commandBuffer,
-                                  vulkan::fields::CmdCopyMemoryToImageKHR::pCopyMemoryInfo,
-                                  vulkan::fields::CmdCopyMemoryToImageKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyImageToMemoryKHR::commandBuffer,
+                                      vulkan::fields::vkCmdCopyImageToMemoryKHR::pCopyMemoryInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyImageToMemoryKHR>
+struct Schema<vulkan::api_elements::vkCmdUpdateMemoryKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyImageToMemoryKHR::commandBuffer,
-                                  vulkan::fields::CmdCopyImageToMemoryKHR::pCopyMemoryInfo,
-                                  vulkan::fields::CmdCopyImageToMemoryKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdUpdateMemoryKHR::commandBuffer,
+                                      vulkan::fields::vkCmdUpdateMemoryKHR::pDstRange,
+                                      vulkan::fields::vkCmdUpdateMemoryKHR::dstFlags,
+                                      vulkan::fields::vkCmdUpdateMemoryKHR::dataSize,
+                                      vulkan::fields::vkCmdUpdateMemoryKHR::pData>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdUpdateMemoryKHR>
+struct Schema<vulkan::api_elements::vkCmdFillMemoryKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdUpdateMemoryKHR::commandBuffer,
-                                  vulkan::fields::CmdUpdateMemoryKHR::pDstRange,
-                                  vulkan::fields::CmdUpdateMemoryKHR::dstFlags,
-                                  vulkan::fields::CmdUpdateMemoryKHR::dataSize,
-                                  vulkan::fields::CmdUpdateMemoryKHR::pData,
-                                  vulkan::fields::CmdUpdateMemoryKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdFillMemoryKHR::commandBuffer,
+                                      vulkan::fields::vkCmdFillMemoryKHR::pDstRange,
+                                      vulkan::fields::vkCmdFillMemoryKHR::dstFlags,
+                                      vulkan::fields::vkCmdFillMemoryKHR::data>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdFillMemoryKHR>
+struct Schema<vulkan::api_elements::vkCmdCopyQueryPoolResultsToMemoryKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdFillMemoryKHR::commandBuffer,
-                                  vulkan::fields::CmdFillMemoryKHR::pDstRange,
-                                  vulkan::fields::CmdFillMemoryKHR::dstFlags, vulkan::fields::CmdFillMemoryKHR::data,
-                                  vulkan::fields::CmdFillMemoryKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyQueryPoolResultsToMemoryKHR::commandBuffer,
+                                      vulkan::fields::vkCmdCopyQueryPoolResultsToMemoryKHR::queryPool,
+                                      vulkan::fields::vkCmdCopyQueryPoolResultsToMemoryKHR::firstQuery,
+                                      vulkan::fields::vkCmdCopyQueryPoolResultsToMemoryKHR::queryCount,
+                                      vulkan::fields::vkCmdCopyQueryPoolResultsToMemoryKHR::pDstRange,
+                                      vulkan::fields::vkCmdCopyQueryPoolResultsToMemoryKHR::dstFlags,
+                                      vulkan::fields::vkCmdCopyQueryPoolResultsToMemoryKHR::queryResultFlags>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyQueryPoolResultsToMemoryKHR>
+struct Schema<vulkan::api_elements::vkCmdDrawIndirectCount2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyQueryPoolResultsToMemoryKHR::commandBuffer,
-                                  vulkan::fields::CmdCopyQueryPoolResultsToMemoryKHR::queryPool,
-                                  vulkan::fields::CmdCopyQueryPoolResultsToMemoryKHR::firstQuery,
-                                  vulkan::fields::CmdCopyQueryPoolResultsToMemoryKHR::queryCount,
-                                  vulkan::fields::CmdCopyQueryPoolResultsToMemoryKHR::pDstRange,
-                                  vulkan::fields::CmdCopyQueryPoolResultsToMemoryKHR::dstFlags,
-                                  vulkan::fields::CmdCopyQueryPoolResultsToMemoryKHR::queryResultFlags,
-                                  vulkan::fields::CmdCopyQueryPoolResultsToMemoryKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndirectCount2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndirectCount2KHR::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndirectCount2KHR>
+struct Schema<vulkan::api_elements::vkCmdDrawIndexedIndirectCount2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndirectCount2KHR::commandBuffer,
-                                  vulkan::fields::CmdDrawIndirectCount2KHR::pInfo,
-                                  vulkan::fields::CmdDrawIndirectCount2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndexedIndirectCount2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCount2KHR::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndexedIndirectCount2KHR>
+struct Schema<vulkan::api_elements::vkCmdBeginConditionalRendering2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndexedIndirectCount2KHR::commandBuffer,
-                                  vulkan::fields::CmdDrawIndexedIndirectCount2KHR::pInfo,
-                                  vulkan::fields::CmdDrawIndexedIndirectCount2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginConditionalRendering2EXT::commandBuffer,
+                                      vulkan::fields::vkCmdBeginConditionalRendering2EXT::pConditionalRenderingBegin>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginConditionalRendering2EXT>
+struct Schema<vulkan::api_elements::vkCmdBindTransformFeedbackBuffers2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginConditionalRendering2EXT::commandBuffer,
-                                  vulkan::fields::CmdBeginConditionalRendering2EXT::pConditionalRenderingBegin,
-                                  vulkan::fields::CmdBeginConditionalRendering2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindTransformFeedbackBuffers2EXT::commandBuffer,
+                                      vulkan::fields::vkCmdBindTransformFeedbackBuffers2EXT::firstBinding,
+                                      vulkan::fields::vkCmdBindTransformFeedbackBuffers2EXT::bindingCount,
+                                      vulkan::fields::vkCmdBindTransformFeedbackBuffers2EXT::pBindingInfos>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindTransformFeedbackBuffers2EXT>
+struct Schema<vulkan::api_elements::vkCmdBeginTransformFeedback2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindTransformFeedbackBuffers2EXT::commandBuffer,
-                                  vulkan::fields::CmdBindTransformFeedbackBuffers2EXT::firstBinding,
-                                  vulkan::fields::CmdBindTransformFeedbackBuffers2EXT::bindingCount,
-                                  vulkan::fields::CmdBindTransformFeedbackBuffers2EXT::pBindingInfos,
-                                  vulkan::fields::CmdBindTransformFeedbackBuffers2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginTransformFeedback2EXT::commandBuffer,
+                                      vulkan::fields::vkCmdBeginTransformFeedback2EXT::firstCounterRange,
+                                      vulkan::fields::vkCmdBeginTransformFeedback2EXT::counterRangeCount,
+                                      vulkan::fields::vkCmdBeginTransformFeedback2EXT::pCounterInfos>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginTransformFeedback2EXT>
+struct Schema<vulkan::api_elements::vkCmdEndTransformFeedback2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginTransformFeedback2EXT::commandBuffer,
-                                  vulkan::fields::CmdBeginTransformFeedback2EXT::firstCounterRange,
-                                  vulkan::fields::CmdBeginTransformFeedback2EXT::counterRangeCount,
-                                  vulkan::fields::CmdBeginTransformFeedback2EXT::pCounterInfos,
-                                  vulkan::fields::CmdBeginTransformFeedback2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndTransformFeedback2EXT::commandBuffer,
+                                      vulkan::fields::vkCmdEndTransformFeedback2EXT::firstCounterRange,
+                                      vulkan::fields::vkCmdEndTransformFeedback2EXT::counterRangeCount,
+                                      vulkan::fields::vkCmdEndTransformFeedback2EXT::pCounterInfos>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndTransformFeedback2EXT>
+struct Schema<vulkan::api_elements::vkCmdDrawIndirectByteCount2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndTransformFeedback2EXT::commandBuffer,
-                                  vulkan::fields::CmdEndTransformFeedback2EXT::firstCounterRange,
-                                  vulkan::fields::CmdEndTransformFeedback2EXT::counterRangeCount,
-                                  vulkan::fields::CmdEndTransformFeedback2EXT::pCounterInfos,
-                                  vulkan::fields::CmdEndTransformFeedback2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndirectByteCount2EXT::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndirectByteCount2EXT::instanceCount,
+                                      vulkan::fields::vkCmdDrawIndirectByteCount2EXT::firstInstance,
+                                      vulkan::fields::vkCmdDrawIndirectByteCount2EXT::pCounterInfo,
+                                      vulkan::fields::vkCmdDrawIndirectByteCount2EXT::counterOffset,
+                                      vulkan::fields::vkCmdDrawIndirectByteCount2EXT::vertexStride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndirectByteCount2EXT>
+struct Schema<vulkan::api_elements::vkCmdDrawMeshTasksIndirect2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndirectByteCount2EXT::commandBuffer,
-                                  vulkan::fields::CmdDrawIndirectByteCount2EXT::instanceCount,
-                                  vulkan::fields::CmdDrawIndirectByteCount2EXT::firstInstance,
-                                  vulkan::fields::CmdDrawIndirectByteCount2EXT::pCounterInfo,
-                                  vulkan::fields::CmdDrawIndirectByteCount2EXT::counterOffset,
-                                  vulkan::fields::CmdDrawIndirectByteCount2EXT::vertexStride,
-                                  vulkan::fields::CmdDrawIndirectByteCount2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawMeshTasksIndirect2EXT::commandBuffer,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirect2EXT::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawMeshTasksIndirect2EXT>
+struct Schema<vulkan::api_elements::vkCmdDrawMeshTasksIndirectCount2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawMeshTasksIndirect2EXT::commandBuffer,
-                                  vulkan::fields::CmdDrawMeshTasksIndirect2EXT::pInfo,
-                                  vulkan::fields::CmdDrawMeshTasksIndirect2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawMeshTasksIndirectCount2EXT::commandBuffer,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectCount2EXT::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawMeshTasksIndirectCount2EXT>
+struct Schema<vulkan::api_elements::vkCmdWriteMarkerToMemoryAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawMeshTasksIndirectCount2EXT::commandBuffer,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCount2EXT::pInfo,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCount2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdWriteMarkerToMemoryAMD::commandBuffer,
+                                      vulkan::fields::vkCmdWriteMarkerToMemoryAMD::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdWriteMarkerToMemoryAMD>
+struct Schema<vulkan::api_elements::vkCreateAccelerationStructure2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdWriteMarkerToMemoryAMD::commandBuffer,
-                                  vulkan::fields::CmdWriteMarkerToMemoryAMD::pInfo,
-                                  vulkan::fields::CmdWriteMarkerToMemoryAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateAccelerationStructure2KHR::device,
+                                      vulkan::fields::vkCreateAccelerationStructure2KHR::pCreateInfo,
+                                      vulkan::fields::vkCreateAccelerationStructure2KHR::pAllocator,
+                                      vulkan::fields::vkCreateAccelerationStructure2KHR::pAccelerationStructure>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateAccelerationStructure2KHR>
+struct Schema<vulkan::api_elements::vkCmdCopyBuffer2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateAccelerationStructure2KHR::device,
-                                  vulkan::fields::CreateAccelerationStructure2KHR::pCreateInfo,
-                                  vulkan::fields::CreateAccelerationStructure2KHR::pAllocator,
-                                  vulkan::fields::CreateAccelerationStructure2KHR::pAccelerationStructure,
-                                  vulkan::fields::CreateAccelerationStructure2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyBuffer2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdCopyBuffer2KHR::pCopyBufferInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyBuffer2KHR>
+struct Schema<vulkan::api_elements::vkCmdCopyImage2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyBuffer2KHR::commandBuffer,
-                                  vulkan::fields::CmdCopyBuffer2KHR::pCopyBufferInfo,
-                                  vulkan::fields::CmdCopyBuffer2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyImage2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdCopyImage2KHR::pCopyImageInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyImage2KHR>
+struct Schema<vulkan::api_elements::vkCmdCopyBufferToImage2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyImage2KHR::commandBuffer,
-                                  vulkan::fields::CmdCopyImage2KHR::pCopyImageInfo,
-                                  vulkan::fields::CmdCopyImage2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyBufferToImage2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdCopyBufferToImage2KHR::pCopyBufferToImageInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyBufferToImage2KHR>
+struct Schema<vulkan::api_elements::vkCmdCopyImageToBuffer2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyBufferToImage2KHR::commandBuffer,
-                                  vulkan::fields::CmdCopyBufferToImage2KHR::pCopyBufferToImageInfo,
-                                  vulkan::fields::CmdCopyBufferToImage2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyImageToBuffer2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdCopyImageToBuffer2KHR::pCopyImageToBufferInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyImageToBuffer2KHR>
+struct Schema<vulkan::api_elements::vkCmdBlitImage2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyImageToBuffer2KHR::commandBuffer,
-                                  vulkan::fields::CmdCopyImageToBuffer2KHR::pCopyImageToBufferInfo,
-                                  vulkan::fields::CmdCopyImageToBuffer2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBlitImage2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdBlitImage2KHR::pBlitImageInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBlitImage2KHR>
+struct Schema<vulkan::api_elements::vkCmdResolveImage2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBlitImage2KHR::commandBuffer,
-                                  vulkan::fields::CmdBlitImage2KHR::pBlitImageInfo,
-                                  vulkan::fields::CmdBlitImage2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdResolveImage2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdResolveImage2KHR::pResolveImageInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdResolveImage2KHR>
+struct Schema<vulkan::api_elements::vkCmdTraceRaysIndirect2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdResolveImage2KHR::commandBuffer,
-                                  vulkan::fields::CmdResolveImage2KHR::pResolveImageInfo,
-                                  vulkan::fields::CmdResolveImage2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdTraceRaysIndirect2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdTraceRaysIndirect2KHR::indirectDeviceAddress>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdTraceRaysIndirect2KHR>
+struct Schema<vulkan::api_elements::vkGetDeviceBufferMemoryRequirementsKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdTraceRaysIndirect2KHR::commandBuffer,
-                                  vulkan::fields::CmdTraceRaysIndirect2KHR::indirectDeviceAddress,
-                                  vulkan::fields::CmdTraceRaysIndirect2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceBufferMemoryRequirementsKHR::device,
+                                      vulkan::fields::vkGetDeviceBufferMemoryRequirementsKHR::pInfo,
+                                      vulkan::fields::vkGetDeviceBufferMemoryRequirementsKHR::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceBufferMemoryRequirementsKHR>
+struct Schema<vulkan::api_elements::vkGetDeviceImageMemoryRequirementsKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceBufferMemoryRequirementsKHR::device,
-                                  vulkan::fields::GetDeviceBufferMemoryRequirementsKHR::pInfo,
-                                  vulkan::fields::GetDeviceBufferMemoryRequirementsKHR::pMemoryRequirements,
-                                  vulkan::fields::GetDeviceBufferMemoryRequirementsKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceImageMemoryRequirementsKHR::device,
+                                      vulkan::fields::vkGetDeviceImageMemoryRequirementsKHR::pInfo,
+                                      vulkan::fields::vkGetDeviceImageMemoryRequirementsKHR::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceImageMemoryRequirementsKHR>
+struct Schema<vulkan::api_elements::vkGetDeviceImageSparseMemoryRequirementsKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceImageMemoryRequirementsKHR::device,
-                                  vulkan::fields::GetDeviceImageMemoryRequirementsKHR::pInfo,
-                                  vulkan::fields::GetDeviceImageMemoryRequirementsKHR::pMemoryRequirements,
-                                  vulkan::fields::GetDeviceImageMemoryRequirementsKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceImageSparseMemoryRequirementsKHR::device,
+                                      vulkan::fields::vkGetDeviceImageSparseMemoryRequirementsKHR::pInfo,
+                                      vulkan::fields::vkGetDeviceImageSparseMemoryRequirementsKHR::pSparseMemoryRequirementCount,
+                                      vulkan::fields::vkGetDeviceImageSparseMemoryRequirementsKHR::pSparseMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceImageSparseMemoryRequirementsKHR>
+struct Schema<vulkan::api_elements::vkCmdBindIndexBuffer2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceImageSparseMemoryRequirementsKHR::device,
-                                  vulkan::fields::GetDeviceImageSparseMemoryRequirementsKHR::pInfo,
-                                  vulkan::fields::GetDeviceImageSparseMemoryRequirementsKHR::pSparseMemoryRequirementCount,
-                                  vulkan::fields::GetDeviceImageSparseMemoryRequirementsKHR::pSparseMemoryRequirements,
-                                  vulkan::fields::GetDeviceImageSparseMemoryRequirementsKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindIndexBuffer2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdBindIndexBuffer2KHR::buffer,
+                                      vulkan::fields::vkCmdBindIndexBuffer2KHR::offset,
+                                      vulkan::fields::vkCmdBindIndexBuffer2KHR::size,
+                                      vulkan::fields::vkCmdBindIndexBuffer2KHR::indexType>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindIndexBuffer2KHR>
+struct Schema<vulkan::api_elements::vkGetRenderingAreaGranularityKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindIndexBuffer2KHR::commandBuffer,
-                                  vulkan::fields::CmdBindIndexBuffer2KHR::buffer,
-                                  vulkan::fields::CmdBindIndexBuffer2KHR::offset,
-                                  vulkan::fields::CmdBindIndexBuffer2KHR::size,
-                                  vulkan::fields::CmdBindIndexBuffer2KHR::indexType,
-                                  vulkan::fields::CmdBindIndexBuffer2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetRenderingAreaGranularityKHR::device,
+                                      vulkan::fields::vkGetRenderingAreaGranularityKHR::pRenderingAreaInfo,
+                                      vulkan::fields::vkGetRenderingAreaGranularityKHR::pGranularity>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetRenderingAreaGranularityKHR>
+struct Schema<vulkan::api_elements::vkGetDeviceImageSubresourceLayoutKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetRenderingAreaGranularityKHR::device,
-                                  vulkan::fields::GetRenderingAreaGranularityKHR::pRenderingAreaInfo,
-                                  vulkan::fields::GetRenderingAreaGranularityKHR::pGranularity,
-                                  vulkan::fields::GetRenderingAreaGranularityKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceImageSubresourceLayoutKHR::device,
+                                      vulkan::fields::vkGetDeviceImageSubresourceLayoutKHR::pInfo,
+                                      vulkan::fields::vkGetDeviceImageSubresourceLayoutKHR::pLayout>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceImageSubresourceLayoutKHR>
+struct Schema<vulkan::api_elements::vkGetImageSubresourceLayout2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceImageSubresourceLayoutKHR::device,
-                                  vulkan::fields::GetDeviceImageSubresourceLayoutKHR::pInfo,
-                                  vulkan::fields::GetDeviceImageSubresourceLayoutKHR::pLayout,
-                                  vulkan::fields::GetDeviceImageSubresourceLayoutKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetImageSubresourceLayout2KHR::device,
+                                      vulkan::fields::vkGetImageSubresourceLayout2KHR::image,
+                                      vulkan::fields::vkGetImageSubresourceLayout2KHR::pSubresource,
+                                      vulkan::fields::vkGetImageSubresourceLayout2KHR::pLayout>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetImageSubresourceLayout2KHR>
+struct Schema<vulkan::api_elements::vkWaitForPresent2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetImageSubresourceLayout2KHR::device,
-                                  vulkan::fields::GetImageSubresourceLayout2KHR::image,
-                                  vulkan::fields::GetImageSubresourceLayout2KHR::pSubresource,
-                                  vulkan::fields::GetImageSubresourceLayout2KHR::pLayout,
-                                  vulkan::fields::GetImageSubresourceLayout2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkWaitForPresent2KHR::device,
+                                      vulkan::fields::vkWaitForPresent2KHR::swapchain,
+                                      vulkan::fields::vkWaitForPresent2KHR::pPresentWait2Info>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::WaitForPresent2KHR>
+struct Schema<vulkan::api_elements::vkCreatePipelineBinariesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::WaitForPresent2KHR::device,
-                                  vulkan::fields::WaitForPresent2KHR::swapchain,
-                                  vulkan::fields::WaitForPresent2KHR::pPresentWait2Info,
-                                  vulkan::fields::WaitForPresent2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreatePipelineBinariesKHR::device,
+                                      vulkan::fields::vkCreatePipelineBinariesKHR::pCreateInfo,
+                                      vulkan::fields::vkCreatePipelineBinariesKHR::pAllocator,
+                                      vulkan::fields::vkCreatePipelineBinariesKHR::pBinaries>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreatePipelineBinariesKHR>
+struct Schema<vulkan::api_elements::vkDestroyPipelineBinaryKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreatePipelineBinariesKHR::device,
-                                  vulkan::fields::CreatePipelineBinariesKHR::pCreateInfo,
-                                  vulkan::fields::CreatePipelineBinariesKHR::pAllocator,
-                                  vulkan::fields::CreatePipelineBinariesKHR::pBinaries,
-                                  vulkan::fields::CreatePipelineBinariesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyPipelineBinaryKHR::device,
+                                      vulkan::fields::vkDestroyPipelineBinaryKHR::pipelineBinary,
+                                      vulkan::fields::vkDestroyPipelineBinaryKHR::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyPipelineBinaryKHR>
+struct Schema<vulkan::api_elements::vkGetPipelineKeyKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyPipelineBinaryKHR::device,
-                                  vulkan::fields::DestroyPipelineBinaryKHR::pipelineBinary,
-                                  vulkan::fields::DestroyPipelineBinaryKHR::pAllocator,
-                                  vulkan::fields::DestroyPipelineBinaryKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPipelineKeyKHR::device,
+                                      vulkan::fields::vkGetPipelineKeyKHR::pPipelineCreateInfo,
+                                      vulkan::fields::vkGetPipelineKeyKHR::pPipelineKey>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPipelineKeyKHR>
+struct Schema<vulkan::api_elements::vkGetPipelineBinaryDataKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPipelineKeyKHR::device,
-                                  vulkan::fields::GetPipelineKeyKHR::pPipelineCreateInfo,
-                                  vulkan::fields::GetPipelineKeyKHR::pPipelineKey,
-                                  vulkan::fields::GetPipelineKeyKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPipelineBinaryDataKHR::device,
+                                      vulkan::fields::vkGetPipelineBinaryDataKHR::pInfo,
+                                      vulkan::fields::vkGetPipelineBinaryDataKHR::pPipelineBinaryKey,
+                                      vulkan::fields::vkGetPipelineBinaryDataKHR::pPipelineBinaryDataSize,
+                                      vulkan::fields::vkGetPipelineBinaryDataKHR::pPipelineBinaryData>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPipelineBinaryDataKHR>
+struct Schema<vulkan::api_elements::vkReleaseCapturedPipelineDataKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPipelineBinaryDataKHR::device,
-                                  vulkan::fields::GetPipelineBinaryDataKHR::pInfo,
-                                  vulkan::fields::GetPipelineBinaryDataKHR::pPipelineBinaryKey,
-                                  vulkan::fields::GetPipelineBinaryDataKHR::pPipelineBinaryDataSize,
-                                  vulkan::fields::GetPipelineBinaryDataKHR::pPipelineBinaryData,
-                                  vulkan::fields::GetPipelineBinaryDataKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkReleaseCapturedPipelineDataKHR::device,
+                                      vulkan::fields::vkReleaseCapturedPipelineDataKHR::pInfo,
+                                      vulkan::fields::vkReleaseCapturedPipelineDataKHR::pAllocator>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ReleaseCapturedPipelineDataKHR>
+struct Schema<vulkan::api_elements::vkReleaseSwapchainImagesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::ReleaseCapturedPipelineDataKHR::device,
-                                  vulkan::fields::ReleaseCapturedPipelineDataKHR::pInfo,
-                                  vulkan::fields::ReleaseCapturedPipelineDataKHR::pAllocator,
-                                  vulkan::fields::ReleaseCapturedPipelineDataKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkReleaseSwapchainImagesKHR::device,
+                                      vulkan::fields::vkReleaseSwapchainImagesKHR::pReleaseInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ReleaseSwapchainImagesKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::ReleaseSwapchainImagesKHR::device,
-                                  vulkan::fields::ReleaseSwapchainImagesKHR::pReleaseInfo,
-                                  vulkan::fields::ReleaseSwapchainImagesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR::pPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceCooperativeMatrixPropertiesKHR>
+struct Schema<vulkan::api_elements::vkCmdSetLineStippleKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceCooperativeMatrixPropertiesKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeMatrixPropertiesKHR::pPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeMatrixPropertiesKHR::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeMatrixPropertiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetLineStippleKHR::commandBuffer,
+                                      vulkan::fields::vkCmdSetLineStippleKHR::lineStippleFactor,
+                                      vulkan::fields::vkCmdSetLineStippleKHR::lineStipplePattern>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetLineStippleKHR>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceCalibrateableTimeDomainsKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetLineStippleKHR::commandBuffer,
-                                  vulkan::fields::CmdSetLineStippleKHR::lineStippleFactor,
-                                  vulkan::fields::CmdSetLineStippleKHR::lineStipplePattern,
-                                  vulkan::fields::CmdSetLineStippleKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceCalibrateableTimeDomainsKHR::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceCalibrateableTimeDomainsKHR::pTimeDomainCount,
+                                      vulkan::fields::vkGetPhysicalDeviceCalibrateableTimeDomainsKHR::pTimeDomains>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceCalibrateableTimeDomainsKHR>
+struct Schema<vulkan::api_elements::vkGetCalibratedTimestampsKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceCalibrateableTimeDomainsKHR::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceCalibrateableTimeDomainsKHR::pTimeDomainCount,
-                                  vulkan::fields::GetPhysicalDeviceCalibrateableTimeDomainsKHR::pTimeDomains,
-                                  vulkan::fields::GetPhysicalDeviceCalibrateableTimeDomainsKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetCalibratedTimestampsKHR::device,
+                                      vulkan::fields::vkGetCalibratedTimestampsKHR::timestampCount,
+                                      vulkan::fields::vkGetCalibratedTimestampsKHR::pTimestampInfos,
+                                      vulkan::fields::vkGetCalibratedTimestampsKHR::pTimestamps,
+                                      vulkan::fields::vkGetCalibratedTimestampsKHR::pMaxDeviation>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetCalibratedTimestampsKHR>
+struct Schema<vulkan::api_elements::vkCmdBindDescriptorSets2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetCalibratedTimestampsKHR::device,
-                                  vulkan::fields::GetCalibratedTimestampsKHR::timestampCount,
-                                  vulkan::fields::GetCalibratedTimestampsKHR::pTimestampInfos,
-                                  vulkan::fields::GetCalibratedTimestampsKHR::pTimestamps,
-                                  vulkan::fields::GetCalibratedTimestampsKHR::pMaxDeviation,
-                                  vulkan::fields::GetCalibratedTimestampsKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindDescriptorSets2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdBindDescriptorSets2KHR::pBindDescriptorSetsInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindDescriptorSets2KHR>
+struct Schema<vulkan::api_elements::vkCmdPushConstants2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindDescriptorSets2KHR::commandBuffer,
-                                  vulkan::fields::CmdBindDescriptorSets2KHR::pBindDescriptorSetsInfo,
-                                  vulkan::fields::CmdBindDescriptorSets2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdPushConstants2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdPushConstants2KHR::pPushConstantsInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdPushConstants2KHR>
+struct Schema<vulkan::api_elements::vkCmdPushDescriptorSet2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdPushConstants2KHR::commandBuffer,
-                                  vulkan::fields::CmdPushConstants2KHR::pPushConstantsInfo,
-                                  vulkan::fields::CmdPushConstants2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdPushDescriptorSet2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdPushDescriptorSet2KHR::pPushDescriptorSetInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdPushDescriptorSet2KHR>
+struct Schema<vulkan::api_elements::vkCmdSetDescriptorBufferOffsets2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdPushDescriptorSet2KHR::commandBuffer,
-                                  vulkan::fields::CmdPushDescriptorSet2KHR::pPushDescriptorSetInfo,
-                                  vulkan::fields::CmdPushDescriptorSet2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDescriptorBufferOffsets2EXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDescriptorBufferOffsets2EXT::pSetDescriptorBufferOffsetsInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDescriptorBufferOffsets2EXT>
+struct Schema<vulkan::api_elements::vkCmdBindDescriptorBufferEmbeddedSamplers2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDescriptorBufferOffsets2EXT::commandBuffer,
-                                  vulkan::fields::CmdSetDescriptorBufferOffsets2EXT::pSetDescriptorBufferOffsetsInfo,
-                                  vulkan::fields::CmdSetDescriptorBufferOffsets2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindDescriptorBufferEmbeddedSamplers2EXT::commandBuffer,
+                                      vulkan::fields::vkCmdBindDescriptorBufferEmbeddedSamplers2EXT::pBindDescriptorBufferEmbeddedSamplersInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindDescriptorBufferEmbeddedSamplers2EXT>
+struct Schema<vulkan::api_elements::vkCmdCopyMemoryIndirectKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindDescriptorBufferEmbeddedSamplers2EXT::commandBuffer,
-                                  vulkan::fields::CmdBindDescriptorBufferEmbeddedSamplers2EXT::pBindDescriptorBufferEmbeddedSamplersInfo,
-                                  vulkan::fields::CmdBindDescriptorBufferEmbeddedSamplers2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyMemoryIndirectKHR::commandBuffer,
+                                      vulkan::fields::vkCmdCopyMemoryIndirectKHR::pCopyMemoryIndirectInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyMemoryIndirectKHR>
+struct Schema<vulkan::api_elements::vkCmdCopyMemoryToImageIndirectKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyMemoryIndirectKHR::commandBuffer,
-                                  vulkan::fields::CmdCopyMemoryIndirectKHR::pCopyMemoryIndirectInfo,
-                                  vulkan::fields::CmdCopyMemoryIndirectKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyMemoryToImageIndirectKHR::commandBuffer,
+                                      vulkan::fields::vkCmdCopyMemoryToImageIndirectKHR::pCopyMemoryToImageIndirectInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyMemoryToImageIndirectKHR>
+struct Schema<vulkan::api_elements::vkGetDeviceFaultReportsKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyMemoryToImageIndirectKHR::commandBuffer,
-                                  vulkan::fields::CmdCopyMemoryToImageIndirectKHR::pCopyMemoryToImageIndirectInfo,
-                                  vulkan::fields::CmdCopyMemoryToImageIndirectKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceFaultReportsKHR::device,
+                                      vulkan::fields::vkGetDeviceFaultReportsKHR::timeout,
+                                      vulkan::fields::vkGetDeviceFaultReportsKHR::pFaultCounts,
+                                      vulkan::fields::vkGetDeviceFaultReportsKHR::pFaultInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceFaultReportsKHR>
+struct Schema<vulkan::api_elements::vkGetDeviceFaultDebugInfoKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceFaultReportsKHR::device,
-                                  vulkan::fields::GetDeviceFaultReportsKHR::timeout,
-                                  vulkan::fields::GetDeviceFaultReportsKHR::pFaultCounts,
-                                  vulkan::fields::GetDeviceFaultReportsKHR::pFaultInfo,
-                                  vulkan::fields::GetDeviceFaultReportsKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceFaultDebugInfoKHR::device,
+                                      vulkan::fields::vkGetDeviceFaultDebugInfoKHR::pDebugInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceFaultDebugInfoKHR>
+struct Schema<vulkan::api_elements::vkCmdEndRendering2KHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceFaultDebugInfoKHR::device,
-                                  vulkan::fields::GetDeviceFaultDebugInfoKHR::pDebugInfo,
-                                  vulkan::fields::GetDeviceFaultDebugInfoKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndRendering2KHR::commandBuffer,
+                                      vulkan::fields::vkCmdEndRendering2KHR::pRenderingEndInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndRendering2KHR>
+struct Schema<vulkan::api_elements::vkFrameBoundaryANDROID>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndRendering2KHR::commandBuffer,
-                                  vulkan::fields::CmdEndRendering2KHR::pRenderingEndInfo,
-                                  vulkan::fields::CmdEndRendering2KHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkFrameBoundaryANDROID::device,
+                                      vulkan::fields::vkFrameBoundaryANDROID::semaphore,
+                                      vulkan::fields::vkFrameBoundaryANDROID::image>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::FrameBoundaryANDROID>
+struct Schema<vulkan::api_elements::vkCreateDebugReportCallbackEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::FrameBoundaryANDROID::device,
-                                  vulkan::fields::FrameBoundaryANDROID::semaphore,
-                                  vulkan::fields::FrameBoundaryANDROID::image,
-                                  vulkan::fields::FrameBoundaryANDROID::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateDebugReportCallbackEXT::instance,
+                                      vulkan::fields::vkCreateDebugReportCallbackEXT::pCreateInfo,
+                                      vulkan::fields::vkCreateDebugReportCallbackEXT::pAllocator,
+                                      vulkan::fields::vkCreateDebugReportCallbackEXT::pCallback>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateDebugReportCallbackEXT>
+struct Schema<vulkan::api_elements::vkDestroyDebugReportCallbackEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateDebugReportCallbackEXT::instance,
-                                  vulkan::fields::CreateDebugReportCallbackEXT::pCreateInfo,
-                                  vulkan::fields::CreateDebugReportCallbackEXT::pAllocator,
-                                  vulkan::fields::CreateDebugReportCallbackEXT::pCallback,
-                                  vulkan::fields::CreateDebugReportCallbackEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyDebugReportCallbackEXT::instance,
+                                      vulkan::fields::vkDestroyDebugReportCallbackEXT::callback,
+                                      vulkan::fields::vkDestroyDebugReportCallbackEXT::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyDebugReportCallbackEXT>
+struct Schema<vulkan::api_elements::vkDebugReportMessageEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyDebugReportCallbackEXT::instance,
-                                  vulkan::fields::DestroyDebugReportCallbackEXT::callback,
-                                  vulkan::fields::DestroyDebugReportCallbackEXT::pAllocator,
-                                  vulkan::fields::DestroyDebugReportCallbackEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDebugReportMessageEXT::instance,
+                                      vulkan::fields::vkDebugReportMessageEXT::flags,
+                                      vulkan::fields::vkDebugReportMessageEXT::objectType,
+                                      vulkan::fields::vkDebugReportMessageEXT::object,
+                                      vulkan::fields::vkDebugReportMessageEXT::location,
+                                      vulkan::fields::vkDebugReportMessageEXT::messageCode,
+                                      vulkan::fields::vkDebugReportMessageEXT::pLayerPrefix,
+                                      vulkan::fields::vkDebugReportMessageEXT::pMessage>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DebugReportMessageEXT>
+struct Schema<vulkan::api_elements::vkDebugMarkerSetObjectTagEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::DebugReportMessageEXT::instance,
-                                  vulkan::fields::DebugReportMessageEXT::flags,
-                                  vulkan::fields::DebugReportMessageEXT::objectType,
-                                  vulkan::fields::DebugReportMessageEXT::object,
-                                  vulkan::fields::DebugReportMessageEXT::location,
-                                  vulkan::fields::DebugReportMessageEXT::messageCode,
-                                  vulkan::fields::DebugReportMessageEXT::pLayerPrefix,
-                                  vulkan::fields::DebugReportMessageEXT::pMessage,
-                                  vulkan::fields::DebugReportMessageEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDebugMarkerSetObjectTagEXT::device,
+                                      vulkan::fields::vkDebugMarkerSetObjectTagEXT::pTagInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DebugMarkerSetObjectTagEXT>
+struct Schema<vulkan::api_elements::vkDebugMarkerSetObjectNameEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::DebugMarkerSetObjectTagEXT::device,
-                                  vulkan::fields::DebugMarkerSetObjectTagEXT::pTagInfo,
-                                  vulkan::fields::DebugMarkerSetObjectTagEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDebugMarkerSetObjectNameEXT::device,
+                                      vulkan::fields::vkDebugMarkerSetObjectNameEXT::pNameInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DebugMarkerSetObjectNameEXT>
+struct Schema<vulkan::api_elements::vkCmdDebugMarkerBeginEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::DebugMarkerSetObjectNameEXT::device,
-                                  vulkan::fields::DebugMarkerSetObjectNameEXT::pNameInfo,
-                                  vulkan::fields::DebugMarkerSetObjectNameEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDebugMarkerBeginEXT::commandBuffer,
+                                      vulkan::fields::vkCmdDebugMarkerBeginEXT::pMarkerInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDebugMarkerBeginEXT>
+struct Schema<vulkan::api_elements::vkCmdDebugMarkerEndEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDebugMarkerBeginEXT::commandBuffer,
-                                  vulkan::fields::CmdDebugMarkerBeginEXT::pMarkerInfo,
-                                  vulkan::fields::CmdDebugMarkerBeginEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDebugMarkerEndEXT::commandBuffer>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDebugMarkerEndEXT>
+struct Schema<vulkan::api_elements::vkCmdDebugMarkerInsertEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDebugMarkerEndEXT::commandBuffer,
-                                  vulkan::fields::CmdDebugMarkerEndEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDebugMarkerInsertEXT::commandBuffer,
+                                      vulkan::fields::vkCmdDebugMarkerInsertEXT::pMarkerInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDebugMarkerInsertEXT>
+struct Schema<vulkan::api_elements::vkCmdBindTransformFeedbackBuffersEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDebugMarkerInsertEXT::commandBuffer,
-                                  vulkan::fields::CmdDebugMarkerInsertEXT::pMarkerInfo,
-                                  vulkan::fields::CmdDebugMarkerInsertEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindTransformFeedbackBuffersEXT::commandBuffer,
+                                      vulkan::fields::vkCmdBindTransformFeedbackBuffersEXT::firstBinding,
+                                      vulkan::fields::vkCmdBindTransformFeedbackBuffersEXT::bindingCount,
+                                      vulkan::fields::vkCmdBindTransformFeedbackBuffersEXT::pBuffers,
+                                      vulkan::fields::vkCmdBindTransformFeedbackBuffersEXT::pOffsets,
+                                      vulkan::fields::vkCmdBindTransformFeedbackBuffersEXT::pSizes>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindTransformFeedbackBuffersEXT>
+struct Schema<vulkan::api_elements::vkCmdBeginTransformFeedbackEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindTransformFeedbackBuffersEXT::commandBuffer,
-                                  vulkan::fields::CmdBindTransformFeedbackBuffersEXT::firstBinding,
-                                  vulkan::fields::CmdBindTransformFeedbackBuffersEXT::bindingCount,
-                                  vulkan::fields::CmdBindTransformFeedbackBuffersEXT::pBuffers,
-                                  vulkan::fields::CmdBindTransformFeedbackBuffersEXT::pOffsets,
-                                  vulkan::fields::CmdBindTransformFeedbackBuffersEXT::pSizes,
-                                  vulkan::fields::CmdBindTransformFeedbackBuffersEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginTransformFeedbackEXT::commandBuffer,
+                                      vulkan::fields::vkCmdBeginTransformFeedbackEXT::firstCounterBuffer,
+                                      vulkan::fields::vkCmdBeginTransformFeedbackEXT::counterBufferCount,
+                                      vulkan::fields::vkCmdBeginTransformFeedbackEXT::pCounterBuffers,
+                                      vulkan::fields::vkCmdBeginTransformFeedbackEXT::pCounterBufferOffsets>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginTransformFeedbackEXT>
+struct Schema<vulkan::api_elements::vkCmdEndTransformFeedbackEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginTransformFeedbackEXT::commandBuffer,
-                                  vulkan::fields::CmdBeginTransformFeedbackEXT::firstCounterBuffer,
-                                  vulkan::fields::CmdBeginTransformFeedbackEXT::counterBufferCount,
-                                  vulkan::fields::CmdBeginTransformFeedbackEXT::pCounterBuffers,
-                                  vulkan::fields::CmdBeginTransformFeedbackEXT::pCounterBufferOffsets,
-                                  vulkan::fields::CmdBeginTransformFeedbackEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndTransformFeedbackEXT::commandBuffer,
+                                      vulkan::fields::vkCmdEndTransformFeedbackEXT::firstCounterBuffer,
+                                      vulkan::fields::vkCmdEndTransformFeedbackEXT::counterBufferCount,
+                                      vulkan::fields::vkCmdEndTransformFeedbackEXT::pCounterBuffers,
+                                      vulkan::fields::vkCmdEndTransformFeedbackEXT::pCounterBufferOffsets>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndTransformFeedbackEXT>
+struct Schema<vulkan::api_elements::vkCmdBeginQueryIndexedEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndTransformFeedbackEXT::commandBuffer,
-                                  vulkan::fields::CmdEndTransformFeedbackEXT::firstCounterBuffer,
-                                  vulkan::fields::CmdEndTransformFeedbackEXT::counterBufferCount,
-                                  vulkan::fields::CmdEndTransformFeedbackEXT::pCounterBuffers,
-                                  vulkan::fields::CmdEndTransformFeedbackEXT::pCounterBufferOffsets,
-                                  vulkan::fields::CmdEndTransformFeedbackEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginQueryIndexedEXT::commandBuffer,
+                                      vulkan::fields::vkCmdBeginQueryIndexedEXT::queryPool,
+                                      vulkan::fields::vkCmdBeginQueryIndexedEXT::query,
+                                      vulkan::fields::vkCmdBeginQueryIndexedEXT::flags,
+                                      vulkan::fields::vkCmdBeginQueryIndexedEXT::index>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginQueryIndexedEXT>
+struct Schema<vulkan::api_elements::vkCmdEndQueryIndexedEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginQueryIndexedEXT::commandBuffer,
-                                  vulkan::fields::CmdBeginQueryIndexedEXT::queryPool,
-                                  vulkan::fields::CmdBeginQueryIndexedEXT::query,
-                                  vulkan::fields::CmdBeginQueryIndexedEXT::flags,
-                                  vulkan::fields::CmdBeginQueryIndexedEXT::index,
-                                  vulkan::fields::CmdBeginQueryIndexedEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndQueryIndexedEXT::commandBuffer,
+                                      vulkan::fields::vkCmdEndQueryIndexedEXT::queryPool,
+                                      vulkan::fields::vkCmdEndQueryIndexedEXT::query,
+                                      vulkan::fields::vkCmdEndQueryIndexedEXT::index>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndQueryIndexedEXT>
+struct Schema<vulkan::api_elements::vkCmdDrawIndirectByteCountEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndQueryIndexedEXT::commandBuffer,
-                                  vulkan::fields::CmdEndQueryIndexedEXT::queryPool,
-                                  vulkan::fields::CmdEndQueryIndexedEXT::query,
-                                  vulkan::fields::CmdEndQueryIndexedEXT::index,
-                                  vulkan::fields::CmdEndQueryIndexedEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndirectByteCountEXT::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndirectByteCountEXT::instanceCount,
+                                      vulkan::fields::vkCmdDrawIndirectByteCountEXT::firstInstance,
+                                      vulkan::fields::vkCmdDrawIndirectByteCountEXT::counterBuffer,
+                                      vulkan::fields::vkCmdDrawIndirectByteCountEXT::counterBufferOffset,
+                                      vulkan::fields::vkCmdDrawIndirectByteCountEXT::counterOffset,
+                                      vulkan::fields::vkCmdDrawIndirectByteCountEXT::vertexStride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndirectByteCountEXT>
+struct Schema<vulkan::api_elements::vkGetImageViewHandleNVX>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndirectByteCountEXT::commandBuffer,
-                                  vulkan::fields::CmdDrawIndirectByteCountEXT::instanceCount,
-                                  vulkan::fields::CmdDrawIndirectByteCountEXT::firstInstance,
-                                  vulkan::fields::CmdDrawIndirectByteCountEXT::counterBuffer,
-                                  vulkan::fields::CmdDrawIndirectByteCountEXT::counterBufferOffset,
-                                  vulkan::fields::CmdDrawIndirectByteCountEXT::counterOffset,
-                                  vulkan::fields::CmdDrawIndirectByteCountEXT::vertexStride,
-                                  vulkan::fields::CmdDrawIndirectByteCountEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetImageViewHandleNVX::device,
+                                      vulkan::fields::vkGetImageViewHandleNVX::pInfo>;
+    using Return     = vulkan::api_elements::UInt32;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetImageViewHandleNVX>
+struct Schema<vulkan::api_elements::vkGetImageViewHandle64NVX>
 {
-    using Fields = util::TypeList<vulkan::fields::GetImageViewHandleNVX::device,
-                                  vulkan::fields::GetImageViewHandleNVX::pInfo,
-                                  vulkan::fields::GetImageViewHandleNVX::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetImageViewHandle64NVX::device,
+                                      vulkan::fields::vkGetImageViewHandle64NVX::pInfo>;
+    using Return     = vulkan::api_elements::UInt64;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetImageViewHandle64NVX>
+struct Schema<vulkan::api_elements::vkGetImageViewAddressNVX>
 {
-    using Fields = util::TypeList<vulkan::fields::GetImageViewHandle64NVX::device,
-                                  vulkan::fields::GetImageViewHandle64NVX::pInfo,
-                                  vulkan::fields::GetImageViewHandle64NVX::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetImageViewAddressNVX::device,
+                                      vulkan::fields::vkGetImageViewAddressNVX::imageView,
+                                      vulkan::fields::vkGetImageViewAddressNVX::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetImageViewAddressNVX>
+struct Schema<vulkan::api_elements::vkGetDeviceCombinedImageSamplerIndexNVX>
 {
-    using Fields = util::TypeList<vulkan::fields::GetImageViewAddressNVX::device,
-                                  vulkan::fields::GetImageViewAddressNVX::imageView,
-                                  vulkan::fields::GetImageViewAddressNVX::pProperties,
-                                  vulkan::fields::GetImageViewAddressNVX::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceCombinedImageSamplerIndexNVX::device,
+                                      vulkan::fields::vkGetDeviceCombinedImageSamplerIndexNVX::imageViewIndex,
+                                      vulkan::fields::vkGetDeviceCombinedImageSamplerIndexNVX::samplerIndex>;
+    using Return     = vulkan::api_elements::UInt64;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceCombinedImageSamplerIndexNVX>
+struct Schema<vulkan::api_elements::vkCmdDrawIndirectCountAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceCombinedImageSamplerIndexNVX::device,
-                                  vulkan::fields::GetDeviceCombinedImageSamplerIndexNVX::imageViewIndex,
-                                  vulkan::fields::GetDeviceCombinedImageSamplerIndexNVX::samplerIndex,
-                                  vulkan::fields::GetDeviceCombinedImageSamplerIndexNVX::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndirectCountAMD::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndirectCountAMD::buffer,
+                                      vulkan::fields::vkCmdDrawIndirectCountAMD::offset,
+                                      vulkan::fields::vkCmdDrawIndirectCountAMD::countBuffer,
+                                      vulkan::fields::vkCmdDrawIndirectCountAMD::countBufferOffset,
+                                      vulkan::fields::vkCmdDrawIndirectCountAMD::maxDrawCount,
+                                      vulkan::fields::vkCmdDrawIndirectCountAMD::stride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndirectCountAMD>
+struct Schema<vulkan::api_elements::vkCmdDrawIndexedIndirectCountAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndirectCountAMD::commandBuffer,
-                                  vulkan::fields::CmdDrawIndirectCountAMD::buffer,
-                                  vulkan::fields::CmdDrawIndirectCountAMD::offset,
-                                  vulkan::fields::CmdDrawIndirectCountAMD::countBuffer,
-                                  vulkan::fields::CmdDrawIndirectCountAMD::countBufferOffset,
-                                  vulkan::fields::CmdDrawIndirectCountAMD::maxDrawCount,
-                                  vulkan::fields::CmdDrawIndirectCountAMD::stride,
-                                  vulkan::fields::CmdDrawIndirectCountAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawIndexedIndirectCountAMD::commandBuffer,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCountAMD::buffer,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCountAMD::offset,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCountAMD::countBuffer,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCountAMD::countBufferOffset,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCountAMD::maxDrawCount,
+                                      vulkan::fields::vkCmdDrawIndexedIndirectCountAMD::stride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawIndexedIndirectCountAMD>
+struct Schema<vulkan::api_elements::vkGetShaderInfoAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawIndexedIndirectCountAMD::commandBuffer,
-                                  vulkan::fields::CmdDrawIndexedIndirectCountAMD::buffer,
-                                  vulkan::fields::CmdDrawIndexedIndirectCountAMD::offset,
-                                  vulkan::fields::CmdDrawIndexedIndirectCountAMD::countBuffer,
-                                  vulkan::fields::CmdDrawIndexedIndirectCountAMD::countBufferOffset,
-                                  vulkan::fields::CmdDrawIndexedIndirectCountAMD::maxDrawCount,
-                                  vulkan::fields::CmdDrawIndexedIndirectCountAMD::stride,
-                                  vulkan::fields::CmdDrawIndexedIndirectCountAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetShaderInfoAMD::device,
+                                      vulkan::fields::vkGetShaderInfoAMD::pipeline,
+                                      vulkan::fields::vkGetShaderInfoAMD::shaderStage,
+                                      vulkan::fields::vkGetShaderInfoAMD::infoType,
+                                      vulkan::fields::vkGetShaderInfoAMD::pInfoSize,
+                                      vulkan::fields::vkGetShaderInfoAMD::pInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetShaderInfoAMD>
+struct Schema<vulkan::api_elements::vkCreateStreamDescriptorSurfaceGGP>
 {
-    using Fields = util::TypeList<vulkan::fields::GetShaderInfoAMD::device, vulkan::fields::GetShaderInfoAMD::pipeline,
-                                  vulkan::fields::GetShaderInfoAMD::shaderStage,
-                                  vulkan::fields::GetShaderInfoAMD::infoType,
-                                  vulkan::fields::GetShaderInfoAMD::pInfoSize, vulkan::fields::GetShaderInfoAMD::pInfo,
-                                  vulkan::fields::GetShaderInfoAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateStreamDescriptorSurfaceGGP::instance,
+                                      vulkan::fields::vkCreateStreamDescriptorSurfaceGGP::pCreateInfo,
+                                      vulkan::fields::vkCreateStreamDescriptorSurfaceGGP::pAllocator,
+                                      vulkan::fields::vkCreateStreamDescriptorSurfaceGGP::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateStreamDescriptorSurfaceGGP>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceExternalImageFormatPropertiesNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateStreamDescriptorSurfaceGGP::instance,
-                                  vulkan::fields::CreateStreamDescriptorSurfaceGGP::pCreateInfo,
-                                  vulkan::fields::CreateStreamDescriptorSurfaceGGP::pAllocator,
-                                  vulkan::fields::CreateStreamDescriptorSurfaceGGP::pSurface,
-                                  vulkan::fields::CreateStreamDescriptorSurfaceGGP::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceExternalImageFormatPropertiesNV::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalImageFormatPropertiesNV::format,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalImageFormatPropertiesNV::type,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalImageFormatPropertiesNV::tiling,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalImageFormatPropertiesNV::usage,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalImageFormatPropertiesNV::flags,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalImageFormatPropertiesNV::externalHandleType,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalImageFormatPropertiesNV::pExternalImageFormatProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceExternalImageFormatPropertiesNV>
+struct Schema<vulkan::api_elements::vkGetMemoryWin32HandleNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceExternalImageFormatPropertiesNV::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceExternalImageFormatPropertiesNV::format,
-                                  vulkan::fields::GetPhysicalDeviceExternalImageFormatPropertiesNV::type,
-                                  vulkan::fields::GetPhysicalDeviceExternalImageFormatPropertiesNV::tiling,
-                                  vulkan::fields::GetPhysicalDeviceExternalImageFormatPropertiesNV::usage,
-                                  vulkan::fields::GetPhysicalDeviceExternalImageFormatPropertiesNV::flags,
-                                  vulkan::fields::GetPhysicalDeviceExternalImageFormatPropertiesNV::externalHandleType,
-                                  vulkan::fields::GetPhysicalDeviceExternalImageFormatPropertiesNV::pExternalImageFormatProperties,
-                                  vulkan::fields::GetPhysicalDeviceExternalImageFormatPropertiesNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetMemoryWin32HandleNV::device,
+                                      vulkan::fields::vkGetMemoryWin32HandleNV::memory,
+                                      vulkan::fields::vkGetMemoryWin32HandleNV::handleType,
+                                      vulkan::fields::vkGetMemoryWin32HandleNV::pHandle>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetMemoryWin32HandleNV>
+struct Schema<vulkan::api_elements::vkCreateViSurfaceNN>
 {
-    using Fields = util::TypeList<vulkan::fields::GetMemoryWin32HandleNV::device,
-                                  vulkan::fields::GetMemoryWin32HandleNV::memory,
-                                  vulkan::fields::GetMemoryWin32HandleNV::handleType,
-                                  vulkan::fields::GetMemoryWin32HandleNV::pHandle,
-                                  vulkan::fields::GetMemoryWin32HandleNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateViSurfaceNN::instance,
+                                      vulkan::fields::vkCreateViSurfaceNN::pCreateInfo,
+                                      vulkan::fields::vkCreateViSurfaceNN::pAllocator,
+                                      vulkan::fields::vkCreateViSurfaceNN::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateViSurfaceNN>
+struct Schema<vulkan::api_elements::vkCmdBeginConditionalRenderingEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateViSurfaceNN::instance,
-                                  vulkan::fields::CreateViSurfaceNN::pCreateInfo,
-                                  vulkan::fields::CreateViSurfaceNN::pAllocator,
-                                  vulkan::fields::CreateViSurfaceNN::pSurface,
-                                  vulkan::fields::CreateViSurfaceNN::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginConditionalRenderingEXT::commandBuffer,
+                                      vulkan::fields::vkCmdBeginConditionalRenderingEXT::pConditionalRenderingBegin>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginConditionalRenderingEXT>
+struct Schema<vulkan::api_elements::vkCmdEndConditionalRenderingEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginConditionalRenderingEXT::commandBuffer,
-                                  vulkan::fields::CmdBeginConditionalRenderingEXT::pConditionalRenderingBegin,
-                                  vulkan::fields::CmdBeginConditionalRenderingEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndConditionalRenderingEXT::commandBuffer>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndConditionalRenderingEXT>
+struct Schema<vulkan::api_elements::vkCmdSetViewportWScalingNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndConditionalRenderingEXT::commandBuffer,
-                                  vulkan::fields::CmdEndConditionalRenderingEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetViewportWScalingNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetViewportWScalingNV::firstViewport,
+                                      vulkan::fields::vkCmdSetViewportWScalingNV::viewportCount,
+                                      vulkan::fields::vkCmdSetViewportWScalingNV::pViewportWScalings>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetViewportWScalingNV>
+struct Schema<vulkan::api_elements::vkReleaseDisplayEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetViewportWScalingNV::commandBuffer,
-                                  vulkan::fields::CmdSetViewportWScalingNV::firstViewport,
-                                  vulkan::fields::CmdSetViewportWScalingNV::viewportCount,
-                                  vulkan::fields::CmdSetViewportWScalingNV::pViewportWScalings,
-                                  vulkan::fields::CmdSetViewportWScalingNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkReleaseDisplayEXT::physicalDevice,
+                                      vulkan::fields::vkReleaseDisplayEXT::display>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ReleaseDisplayEXT>
+struct Schema<vulkan::api_elements::vkAcquireXlibDisplayEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::ReleaseDisplayEXT::physicalDevice,
-                                  vulkan::fields::ReleaseDisplayEXT::display,
-                                  vulkan::fields::ReleaseDisplayEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkAcquireXlibDisplayEXT::physicalDevice,
+                                      vulkan::fields::vkAcquireXlibDisplayEXT::dpy,
+                                      vulkan::fields::vkAcquireXlibDisplayEXT::display>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::AcquireXlibDisplayEXT>
+struct Schema<vulkan::api_elements::vkGetRandROutputDisplayEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::AcquireXlibDisplayEXT::physicalDevice,
-                                  vulkan::fields::AcquireXlibDisplayEXT::dpy,
-                                  vulkan::fields::AcquireXlibDisplayEXT::display,
-                                  vulkan::fields::AcquireXlibDisplayEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetRandROutputDisplayEXT::physicalDevice,
+                                      vulkan::fields::vkGetRandROutputDisplayEXT::dpy,
+                                      vulkan::fields::vkGetRandROutputDisplayEXT::rrOutput,
+                                      vulkan::fields::vkGetRandROutputDisplayEXT::pDisplay>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetRandROutputDisplayEXT>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceSurfaceCapabilities2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetRandROutputDisplayEXT::physicalDevice,
-                                  vulkan::fields::GetRandROutputDisplayEXT::dpy,
-                                  vulkan::fields::GetRandROutputDisplayEXT::rrOutput,
-                                  vulkan::fields::GetRandROutputDisplayEXT::pDisplay,
-                                  vulkan::fields::GetRandROutputDisplayEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceSurfaceCapabilities2EXT::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceCapabilities2EXT::surface,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfaceCapabilities2EXT::pSurfaceCapabilities>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceSurfaceCapabilities2EXT>
+struct Schema<vulkan::api_elements::vkDisplayPowerControlEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceSurfaceCapabilities2EXT::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceCapabilities2EXT::surface,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceCapabilities2EXT::pSurfaceCapabilities,
-                                  vulkan::fields::GetPhysicalDeviceSurfaceCapabilities2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDisplayPowerControlEXT::device,
+                                      vulkan::fields::vkDisplayPowerControlEXT::display,
+                                      vulkan::fields::vkDisplayPowerControlEXT::pDisplayPowerInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DisplayPowerControlEXT>
+struct Schema<vulkan::api_elements::vkRegisterDeviceEventEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::DisplayPowerControlEXT::device,
-                                  vulkan::fields::DisplayPowerControlEXT::display,
-                                  vulkan::fields::DisplayPowerControlEXT::pDisplayPowerInfo,
-                                  vulkan::fields::DisplayPowerControlEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkRegisterDeviceEventEXT::device,
+                                      vulkan::fields::vkRegisterDeviceEventEXT::pDeviceEventInfo,
+                                      vulkan::fields::vkRegisterDeviceEventEXT::pAllocator,
+                                      vulkan::fields::vkRegisterDeviceEventEXT::pFence>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::RegisterDeviceEventEXT>
+struct Schema<vulkan::api_elements::vkRegisterDisplayEventEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::RegisterDeviceEventEXT::device,
-                                  vulkan::fields::RegisterDeviceEventEXT::pDeviceEventInfo,
-                                  vulkan::fields::RegisterDeviceEventEXT::pAllocator,
-                                  vulkan::fields::RegisterDeviceEventEXT::pFence,
-                                  vulkan::fields::RegisterDeviceEventEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkRegisterDisplayEventEXT::device,
+                                      vulkan::fields::vkRegisterDisplayEventEXT::display,
+                                      vulkan::fields::vkRegisterDisplayEventEXT::pDisplayEventInfo,
+                                      vulkan::fields::vkRegisterDisplayEventEXT::pAllocator,
+                                      vulkan::fields::vkRegisterDisplayEventEXT::pFence>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::RegisterDisplayEventEXT>
+struct Schema<vulkan::api_elements::vkGetSwapchainCounterEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::RegisterDisplayEventEXT::device,
-                                  vulkan::fields::RegisterDisplayEventEXT::display,
-                                  vulkan::fields::RegisterDisplayEventEXT::pDisplayEventInfo,
-                                  vulkan::fields::RegisterDisplayEventEXT::pAllocator,
-                                  vulkan::fields::RegisterDisplayEventEXT::pFence,
-                                  vulkan::fields::RegisterDisplayEventEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetSwapchainCounterEXT::device,
+                                      vulkan::fields::vkGetSwapchainCounterEXT::swapchain,
+                                      vulkan::fields::vkGetSwapchainCounterEXT::counter,
+                                      vulkan::fields::vkGetSwapchainCounterEXT::pCounterValue>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetSwapchainCounterEXT>
+struct Schema<vulkan::api_elements::vkGetRefreshCycleDurationGOOGLE>
 {
-    using Fields = util::TypeList<vulkan::fields::GetSwapchainCounterEXT::device,
-                                  vulkan::fields::GetSwapchainCounterEXT::swapchain,
-                                  vulkan::fields::GetSwapchainCounterEXT::counter,
-                                  vulkan::fields::GetSwapchainCounterEXT::pCounterValue,
-                                  vulkan::fields::GetSwapchainCounterEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetRefreshCycleDurationGOOGLE::device,
+                                      vulkan::fields::vkGetRefreshCycleDurationGOOGLE::swapchain,
+                                      vulkan::fields::vkGetRefreshCycleDurationGOOGLE::pDisplayTimingProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetRefreshCycleDurationGOOGLE>
+struct Schema<vulkan::api_elements::vkGetPastPresentationTimingGOOGLE>
 {
-    using Fields = util::TypeList<vulkan::fields::GetRefreshCycleDurationGOOGLE::device,
-                                  vulkan::fields::GetRefreshCycleDurationGOOGLE::swapchain,
-                                  vulkan::fields::GetRefreshCycleDurationGOOGLE::pDisplayTimingProperties,
-                                  vulkan::fields::GetRefreshCycleDurationGOOGLE::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPastPresentationTimingGOOGLE::device,
+                                      vulkan::fields::vkGetPastPresentationTimingGOOGLE::swapchain,
+                                      vulkan::fields::vkGetPastPresentationTimingGOOGLE::pPresentationTimingCount,
+                                      vulkan::fields::vkGetPastPresentationTimingGOOGLE::pPresentationTimings>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPastPresentationTimingGOOGLE>
+struct Schema<vulkan::api_elements::vkCmdSetDiscardRectangleEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPastPresentationTimingGOOGLE::device,
-                                  vulkan::fields::GetPastPresentationTimingGOOGLE::swapchain,
-                                  vulkan::fields::GetPastPresentationTimingGOOGLE::pPresentationTimingCount,
-                                  vulkan::fields::GetPastPresentationTimingGOOGLE::pPresentationTimings,
-                                  vulkan::fields::GetPastPresentationTimingGOOGLE::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDiscardRectangleEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDiscardRectangleEXT::firstDiscardRectangle,
+                                      vulkan::fields::vkCmdSetDiscardRectangleEXT::discardRectangleCount,
+                                      vulkan::fields::vkCmdSetDiscardRectangleEXT::pDiscardRectangles>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDiscardRectangleEXT>
+struct Schema<vulkan::api_elements::vkCmdSetDiscardRectangleEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDiscardRectangleEXT::commandBuffer,
-                                  vulkan::fields::CmdSetDiscardRectangleEXT::firstDiscardRectangle,
-                                  vulkan::fields::CmdSetDiscardRectangleEXT::discardRectangleCount,
-                                  vulkan::fields::CmdSetDiscardRectangleEXT::pDiscardRectangles,
-                                  vulkan::fields::CmdSetDiscardRectangleEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDiscardRectangleEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDiscardRectangleEnableEXT::discardRectangleEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDiscardRectangleEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetDiscardRectangleModeEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDiscardRectangleEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetDiscardRectangleEnableEXT::discardRectangleEnable,
-                                  vulkan::fields::CmdSetDiscardRectangleEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDiscardRectangleModeEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDiscardRectangleModeEXT::discardRectangleMode>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDiscardRectangleModeEXT>
+struct Schema<vulkan::api_elements::vkSetHdrMetadataEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDiscardRectangleModeEXT::commandBuffer,
-                                  vulkan::fields::CmdSetDiscardRectangleModeEXT::discardRectangleMode,
-                                  vulkan::fields::CmdSetDiscardRectangleModeEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSetHdrMetadataEXT::device,
+                                      vulkan::fields::vkSetHdrMetadataEXT::swapchainCount,
+                                      vulkan::fields::vkSetHdrMetadataEXT::pSwapchains,
+                                      vulkan::fields::vkSetHdrMetadataEXT::pMetadata>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SetHdrMetadataEXT>
+struct Schema<vulkan::api_elements::vkCreateIOSSurfaceMVK>
 {
-    using Fields = util::TypeList<vulkan::fields::SetHdrMetadataEXT::device,
-                                  vulkan::fields::SetHdrMetadataEXT::swapchainCount,
-                                  vulkan::fields::SetHdrMetadataEXT::pSwapchains,
-                                  vulkan::fields::SetHdrMetadataEXT::pMetadata,
-                                  vulkan::fields::SetHdrMetadataEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateIOSSurfaceMVK::instance,
+                                      vulkan::fields::vkCreateIOSSurfaceMVK::pCreateInfo,
+                                      vulkan::fields::vkCreateIOSSurfaceMVK::pAllocator,
+                                      vulkan::fields::vkCreateIOSSurfaceMVK::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateIOSSurfaceMVK>
+struct Schema<vulkan::api_elements::vkCreateMacOSSurfaceMVK>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateIOSSurfaceMVK::instance,
-                                  vulkan::fields::CreateIOSSurfaceMVK::pCreateInfo,
-                                  vulkan::fields::CreateIOSSurfaceMVK::pAllocator,
-                                  vulkan::fields::CreateIOSSurfaceMVK::pSurface,
-                                  vulkan::fields::CreateIOSSurfaceMVK::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateMacOSSurfaceMVK::instance,
+                                      vulkan::fields::vkCreateMacOSSurfaceMVK::pCreateInfo,
+                                      vulkan::fields::vkCreateMacOSSurfaceMVK::pAllocator,
+                                      vulkan::fields::vkCreateMacOSSurfaceMVK::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateMacOSSurfaceMVK>
+struct Schema<vulkan::api_elements::vkSetDebugUtilsObjectNameEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateMacOSSurfaceMVK::instance,
-                                  vulkan::fields::CreateMacOSSurfaceMVK::pCreateInfo,
-                                  vulkan::fields::CreateMacOSSurfaceMVK::pAllocator,
-                                  vulkan::fields::CreateMacOSSurfaceMVK::pSurface,
-                                  vulkan::fields::CreateMacOSSurfaceMVK::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSetDebugUtilsObjectNameEXT::device,
+                                      vulkan::fields::vkSetDebugUtilsObjectNameEXT::pNameInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SetDebugUtilsObjectNameEXT>
+struct Schema<vulkan::api_elements::vkSetDebugUtilsObjectTagEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::SetDebugUtilsObjectNameEXT::device,
-                                  vulkan::fields::SetDebugUtilsObjectNameEXT::pNameInfo,
-                                  vulkan::fields::SetDebugUtilsObjectNameEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSetDebugUtilsObjectTagEXT::device,
+                                      vulkan::fields::vkSetDebugUtilsObjectTagEXT::pTagInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SetDebugUtilsObjectTagEXT>
+struct Schema<vulkan::api_elements::vkQueueBeginDebugUtilsLabelEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::SetDebugUtilsObjectTagEXT::device,
-                                  vulkan::fields::SetDebugUtilsObjectTagEXT::pTagInfo,
-                                  vulkan::fields::SetDebugUtilsObjectTagEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkQueueBeginDebugUtilsLabelEXT::queue,
+                                      vulkan::fields::vkQueueBeginDebugUtilsLabelEXT::pLabelInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::QueueBeginDebugUtilsLabelEXT>
+struct Schema<vulkan::api_elements::vkQueueEndDebugUtilsLabelEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::QueueBeginDebugUtilsLabelEXT::queue,
-                                  vulkan::fields::QueueBeginDebugUtilsLabelEXT::pLabelInfo,
-                                  vulkan::fields::QueueBeginDebugUtilsLabelEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkQueueEndDebugUtilsLabelEXT::queue>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::QueueEndDebugUtilsLabelEXT>
+struct Schema<vulkan::api_elements::vkQueueInsertDebugUtilsLabelEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::QueueEndDebugUtilsLabelEXT::queue,
-                                  vulkan::fields::QueueEndDebugUtilsLabelEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkQueueInsertDebugUtilsLabelEXT::queue,
+                                      vulkan::fields::vkQueueInsertDebugUtilsLabelEXT::pLabelInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::QueueInsertDebugUtilsLabelEXT>
+struct Schema<vulkan::api_elements::vkCmdBeginDebugUtilsLabelEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::QueueInsertDebugUtilsLabelEXT::queue,
-                                  vulkan::fields::QueueInsertDebugUtilsLabelEXT::pLabelInfo,
-                                  vulkan::fields::QueueInsertDebugUtilsLabelEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginDebugUtilsLabelEXT::commandBuffer,
+                                      vulkan::fields::vkCmdBeginDebugUtilsLabelEXT::pLabelInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginDebugUtilsLabelEXT>
+struct Schema<vulkan::api_elements::vkCmdEndDebugUtilsLabelEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginDebugUtilsLabelEXT::commandBuffer,
-                                  vulkan::fields::CmdBeginDebugUtilsLabelEXT::pLabelInfo,
-                                  vulkan::fields::CmdBeginDebugUtilsLabelEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndDebugUtilsLabelEXT::commandBuffer>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndDebugUtilsLabelEXT>
+struct Schema<vulkan::api_elements::vkCmdInsertDebugUtilsLabelEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndDebugUtilsLabelEXT::commandBuffer,
-                                  vulkan::fields::CmdEndDebugUtilsLabelEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdInsertDebugUtilsLabelEXT::commandBuffer,
+                                      vulkan::fields::vkCmdInsertDebugUtilsLabelEXT::pLabelInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdInsertDebugUtilsLabelEXT>
+struct Schema<vulkan::api_elements::vkCreateDebugUtilsMessengerEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdInsertDebugUtilsLabelEXT::commandBuffer,
-                                  vulkan::fields::CmdInsertDebugUtilsLabelEXT::pLabelInfo,
-                                  vulkan::fields::CmdInsertDebugUtilsLabelEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateDebugUtilsMessengerEXT::instance,
+                                      vulkan::fields::vkCreateDebugUtilsMessengerEXT::pCreateInfo,
+                                      vulkan::fields::vkCreateDebugUtilsMessengerEXT::pAllocator,
+                                      vulkan::fields::vkCreateDebugUtilsMessengerEXT::pMessenger>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateDebugUtilsMessengerEXT>
+struct Schema<vulkan::api_elements::vkDestroyDebugUtilsMessengerEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateDebugUtilsMessengerEXT::instance,
-                                  vulkan::fields::CreateDebugUtilsMessengerEXT::pCreateInfo,
-                                  vulkan::fields::CreateDebugUtilsMessengerEXT::pAllocator,
-                                  vulkan::fields::CreateDebugUtilsMessengerEXT::pMessenger,
-                                  vulkan::fields::CreateDebugUtilsMessengerEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyDebugUtilsMessengerEXT::instance,
+                                      vulkan::fields::vkDestroyDebugUtilsMessengerEXT::messenger,
+                                      vulkan::fields::vkDestroyDebugUtilsMessengerEXT::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyDebugUtilsMessengerEXT>
+struct Schema<vulkan::api_elements::vkSubmitDebugUtilsMessageEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyDebugUtilsMessengerEXT::instance,
-                                  vulkan::fields::DestroyDebugUtilsMessengerEXT::messenger,
-                                  vulkan::fields::DestroyDebugUtilsMessengerEXT::pAllocator,
-                                  vulkan::fields::DestroyDebugUtilsMessengerEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSubmitDebugUtilsMessageEXT::instance,
+                                      vulkan::fields::vkSubmitDebugUtilsMessageEXT::messageSeverity,
+                                      vulkan::fields::vkSubmitDebugUtilsMessageEXT::messageTypes,
+                                      vulkan::fields::vkSubmitDebugUtilsMessageEXT::pCallbackData>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SubmitDebugUtilsMessageEXT>
+struct Schema<vulkan::api_elements::vkGetAndroidHardwareBufferPropertiesANDROID>
 {
-    using Fields = util::TypeList<vulkan::fields::SubmitDebugUtilsMessageEXT::instance,
-                                  vulkan::fields::SubmitDebugUtilsMessageEXT::messageSeverity,
-                                  vulkan::fields::SubmitDebugUtilsMessageEXT::messageTypes,
-                                  vulkan::fields::SubmitDebugUtilsMessageEXT::pCallbackData,
-                                  vulkan::fields::SubmitDebugUtilsMessageEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetAndroidHardwareBufferPropertiesANDROID::device,
+                                      vulkan::fields::vkGetAndroidHardwareBufferPropertiesANDROID::buffer,
+                                      vulkan::fields::vkGetAndroidHardwareBufferPropertiesANDROID::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetAndroidHardwareBufferPropertiesANDROID>
+struct Schema<vulkan::api_elements::vkGetMemoryAndroidHardwareBufferANDROID>
 {
-    using Fields = util::TypeList<vulkan::fields::GetAndroidHardwareBufferPropertiesANDROID::device,
-                                  vulkan::fields::GetAndroidHardwareBufferPropertiesANDROID::buffer,
-                                  vulkan::fields::GetAndroidHardwareBufferPropertiesANDROID::pProperties,
-                                  vulkan::fields::GetAndroidHardwareBufferPropertiesANDROID::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetMemoryAndroidHardwareBufferANDROID::device,
+                                      vulkan::fields::vkGetMemoryAndroidHardwareBufferANDROID::pInfo,
+                                      vulkan::fields::vkGetMemoryAndroidHardwareBufferANDROID::pBuffer>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetMemoryAndroidHardwareBufferANDROID>
+struct Schema<vulkan::api_elements::vkCreateGpaSessionAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::GetMemoryAndroidHardwareBufferANDROID::device,
-                                  vulkan::fields::GetMemoryAndroidHardwareBufferANDROID::pInfo,
-                                  vulkan::fields::GetMemoryAndroidHardwareBufferANDROID::pBuffer,
-                                  vulkan::fields::GetMemoryAndroidHardwareBufferANDROID::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateGpaSessionAMD::device,
+                                      vulkan::fields::vkCreateGpaSessionAMD::pCreateInfo,
+                                      vulkan::fields::vkCreateGpaSessionAMD::pAllocator,
+                                      vulkan::fields::vkCreateGpaSessionAMD::pGpaSession>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateGpaSessionAMD>
+struct Schema<vulkan::api_elements::vkDestroyGpaSessionAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateGpaSessionAMD::device,
-                                  vulkan::fields::CreateGpaSessionAMD::pCreateInfo,
-                                  vulkan::fields::CreateGpaSessionAMD::pAllocator,
-                                  vulkan::fields::CreateGpaSessionAMD::pGpaSession,
-                                  vulkan::fields::CreateGpaSessionAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyGpaSessionAMD::device,
+                                      vulkan::fields::vkDestroyGpaSessionAMD::gpaSession,
+                                      vulkan::fields::vkDestroyGpaSessionAMD::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyGpaSessionAMD>
+struct Schema<vulkan::api_elements::vkSetGpaDeviceClockModeAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyGpaSessionAMD::device,
-                                  vulkan::fields::DestroyGpaSessionAMD::gpaSession,
-                                  vulkan::fields::DestroyGpaSessionAMD::pAllocator,
-                                  vulkan::fields::DestroyGpaSessionAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSetGpaDeviceClockModeAMD::device,
+                                      vulkan::fields::vkSetGpaDeviceClockModeAMD::pInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SetGpaDeviceClockModeAMD>
+struct Schema<vulkan::api_elements::vkGetGpaDeviceClockInfoAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::SetGpaDeviceClockModeAMD::device,
-                                  vulkan::fields::SetGpaDeviceClockModeAMD::pInfo,
-                                  vulkan::fields::SetGpaDeviceClockModeAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetGpaDeviceClockInfoAMD::device,
+                                      vulkan::fields::vkGetGpaDeviceClockInfoAMD::pInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetGpaDeviceClockInfoAMD>
+struct Schema<vulkan::api_elements::vkCmdBeginGpaSessionAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::GetGpaDeviceClockInfoAMD::device,
-                                  vulkan::fields::GetGpaDeviceClockInfoAMD::pInfo,
-                                  vulkan::fields::GetGpaDeviceClockInfoAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginGpaSessionAMD::commandBuffer,
+                                      vulkan::fields::vkCmdBeginGpaSessionAMD::gpaSession>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginGpaSessionAMD>
+struct Schema<vulkan::api_elements::vkCmdEndGpaSessionAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginGpaSessionAMD::commandBuffer,
-                                  vulkan::fields::CmdBeginGpaSessionAMD::gpaSession,
-                                  vulkan::fields::CmdBeginGpaSessionAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndGpaSessionAMD::commandBuffer,
+                                      vulkan::fields::vkCmdEndGpaSessionAMD::gpaSession>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndGpaSessionAMD>
+struct Schema<vulkan::api_elements::vkCmdBeginGpaSampleAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndGpaSessionAMD::commandBuffer,
-                                  vulkan::fields::CmdEndGpaSessionAMD::gpaSession,
-                                  vulkan::fields::CmdEndGpaSessionAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginGpaSampleAMD::commandBuffer,
+                                      vulkan::fields::vkCmdBeginGpaSampleAMD::gpaSession,
+                                      vulkan::fields::vkCmdBeginGpaSampleAMD::pGpaSampleBeginInfo,
+                                      vulkan::fields::vkCmdBeginGpaSampleAMD::pSampleID>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginGpaSampleAMD>
+struct Schema<vulkan::api_elements::vkCmdEndGpaSampleAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginGpaSampleAMD::commandBuffer,
-                                  vulkan::fields::CmdBeginGpaSampleAMD::gpaSession,
-                                  vulkan::fields::CmdBeginGpaSampleAMD::pGpaSampleBeginInfo,
-                                  vulkan::fields::CmdBeginGpaSampleAMD::pSampleID,
-                                  vulkan::fields::CmdBeginGpaSampleAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndGpaSampleAMD::commandBuffer,
+                                      vulkan::fields::vkCmdEndGpaSampleAMD::gpaSession,
+                                      vulkan::fields::vkCmdEndGpaSampleAMD::sampleID>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndGpaSampleAMD>
+struct Schema<vulkan::api_elements::vkGetGpaSessionStatusAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndGpaSampleAMD::commandBuffer,
-                                  vulkan::fields::CmdEndGpaSampleAMD::gpaSession,
-                                  vulkan::fields::CmdEndGpaSampleAMD::sampleID,
-                                  vulkan::fields::CmdEndGpaSampleAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetGpaSessionStatusAMD::device,
+                                      vulkan::fields::vkGetGpaSessionStatusAMD::gpaSession>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetGpaSessionStatusAMD>
+struct Schema<vulkan::api_elements::vkGetGpaSessionResultsAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::GetGpaSessionStatusAMD::device,
-                                  vulkan::fields::GetGpaSessionStatusAMD::gpaSession,
-                                  vulkan::fields::GetGpaSessionStatusAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetGpaSessionResultsAMD::device,
+                                      vulkan::fields::vkGetGpaSessionResultsAMD::gpaSession,
+                                      vulkan::fields::vkGetGpaSessionResultsAMD::sampleID,
+                                      vulkan::fields::vkGetGpaSessionResultsAMD::pSizeInBytes,
+                                      vulkan::fields::vkGetGpaSessionResultsAMD::pData>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetGpaSessionResultsAMD>
+struct Schema<vulkan::api_elements::vkResetGpaSessionAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::GetGpaSessionResultsAMD::device,
-                                  vulkan::fields::GetGpaSessionResultsAMD::gpaSession,
-                                  vulkan::fields::GetGpaSessionResultsAMD::sampleID,
-                                  vulkan::fields::GetGpaSessionResultsAMD::pSizeInBytes,
-                                  vulkan::fields::GetGpaSessionResultsAMD::pData,
-                                  vulkan::fields::GetGpaSessionResultsAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkResetGpaSessionAMD::device,
+                                      vulkan::fields::vkResetGpaSessionAMD::gpaSession>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ResetGpaSessionAMD>
+struct Schema<vulkan::api_elements::vkCmdCopyGpaSessionResultsAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::ResetGpaSessionAMD::device,
-                                  vulkan::fields::ResetGpaSessionAMD::gpaSession,
-                                  vulkan::fields::ResetGpaSessionAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyGpaSessionResultsAMD::commandBuffer,
+                                      vulkan::fields::vkCmdCopyGpaSessionResultsAMD::gpaSession>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyGpaSessionResultsAMD>
+struct Schema<vulkan::api_elements::vkWriteSamplerDescriptorsEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyGpaSessionResultsAMD::commandBuffer,
-                                  vulkan::fields::CmdCopyGpaSessionResultsAMD::gpaSession,
-                                  vulkan::fields::CmdCopyGpaSessionResultsAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkWriteSamplerDescriptorsEXT::device,
+                                      vulkan::fields::vkWriteSamplerDescriptorsEXT::samplerCount,
+                                      vulkan::fields::vkWriteSamplerDescriptorsEXT::pSamplers,
+                                      vulkan::fields::vkWriteSamplerDescriptorsEXT::pDescriptors>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::WriteSamplerDescriptorsEXT>
+struct Schema<vulkan::api_elements::vkWriteResourceDescriptorsEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::WriteSamplerDescriptorsEXT::device,
-                                  vulkan::fields::WriteSamplerDescriptorsEXT::samplerCount,
-                                  vulkan::fields::WriteSamplerDescriptorsEXT::pSamplers,
-                                  vulkan::fields::WriteSamplerDescriptorsEXT::pDescriptors,
-                                  vulkan::fields::WriteSamplerDescriptorsEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkWriteResourceDescriptorsEXT::device,
+                                      vulkan::fields::vkWriteResourceDescriptorsEXT::resourceCount,
+                                      vulkan::fields::vkWriteResourceDescriptorsEXT::pResources,
+                                      vulkan::fields::vkWriteResourceDescriptorsEXT::pDescriptors>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::WriteResourceDescriptorsEXT>
+struct Schema<vulkan::api_elements::vkCmdBindSamplerHeapEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::WriteResourceDescriptorsEXT::device,
-                                  vulkan::fields::WriteResourceDescriptorsEXT::resourceCount,
-                                  vulkan::fields::WriteResourceDescriptorsEXT::pResources,
-                                  vulkan::fields::WriteResourceDescriptorsEXT::pDescriptors,
-                                  vulkan::fields::WriteResourceDescriptorsEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindSamplerHeapEXT::commandBuffer,
+                                      vulkan::fields::vkCmdBindSamplerHeapEXT::pBindInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindSamplerHeapEXT>
+struct Schema<vulkan::api_elements::vkCmdBindResourceHeapEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindSamplerHeapEXT::commandBuffer,
-                                  vulkan::fields::CmdBindSamplerHeapEXT::pBindInfo,
-                                  vulkan::fields::CmdBindSamplerHeapEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindResourceHeapEXT::commandBuffer,
+                                      vulkan::fields::vkCmdBindResourceHeapEXT::pBindInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindResourceHeapEXT>
+struct Schema<vulkan::api_elements::vkCmdPushDataEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindResourceHeapEXT::commandBuffer,
-                                  vulkan::fields::CmdBindResourceHeapEXT::pBindInfo,
-                                  vulkan::fields::CmdBindResourceHeapEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdPushDataEXT::commandBuffer,
+                                      vulkan::fields::vkCmdPushDataEXT::pPushDataInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdPushDataEXT>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceDescriptorSizeEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdPushDataEXT::commandBuffer,
-                                  vulkan::fields::CmdPushDataEXT::pPushDataInfo,
-                                  vulkan::fields::CmdPushDataEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceDescriptorSizeEXT::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceDescriptorSizeEXT::descriptorType>;
+    using Return     = vulkan::api_elements::VkDeviceSize;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceDescriptorSizeEXT>
+struct Schema<vulkan::api_elements::vkRegisterCustomBorderColorEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceDescriptorSizeEXT::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceDescriptorSizeEXT::descriptorType,
-                                  vulkan::fields::GetPhysicalDeviceDescriptorSizeEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkRegisterCustomBorderColorEXT::device,
+                                      vulkan::fields::vkRegisterCustomBorderColorEXT::pBorderColor,
+                                      vulkan::fields::vkRegisterCustomBorderColorEXT::requestIndex,
+                                      vulkan::fields::vkRegisterCustomBorderColorEXT::pIndex>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::RegisterCustomBorderColorEXT>
+struct Schema<vulkan::api_elements::vkUnregisterCustomBorderColorEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::RegisterCustomBorderColorEXT::device,
-                                  vulkan::fields::RegisterCustomBorderColorEXT::pBorderColor,
-                                  vulkan::fields::RegisterCustomBorderColorEXT::requestIndex,
-                                  vulkan::fields::RegisterCustomBorderColorEXT::pIndex,
-                                  vulkan::fields::RegisterCustomBorderColorEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkUnregisterCustomBorderColorEXT::device,
+                                      vulkan::fields::vkUnregisterCustomBorderColorEXT::index>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::UnregisterCustomBorderColorEXT>
+struct Schema<vulkan::api_elements::vkCmdSetSampleLocationsEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::UnregisterCustomBorderColorEXT::device,
-                                  vulkan::fields::UnregisterCustomBorderColorEXT::index,
-                                  vulkan::fields::UnregisterCustomBorderColorEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetSampleLocationsEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetSampleLocationsEXT::pSampleLocationsInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetSampleLocationsEXT>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceMultisamplePropertiesEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetSampleLocationsEXT::commandBuffer,
-                                  vulkan::fields::CmdSetSampleLocationsEXT::pSampleLocationsInfo,
-                                  vulkan::fields::CmdSetSampleLocationsEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceMultisamplePropertiesEXT::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceMultisamplePropertiesEXT::samples,
+                                      vulkan::fields::vkGetPhysicalDeviceMultisamplePropertiesEXT::pMultisampleProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceMultisamplePropertiesEXT>
+struct Schema<vulkan::api_elements::vkGetImageDrmFormatModifierPropertiesEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceMultisamplePropertiesEXT::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceMultisamplePropertiesEXT::samples,
-                                  vulkan::fields::GetPhysicalDeviceMultisamplePropertiesEXT::pMultisampleProperties,
-                                  vulkan::fields::GetPhysicalDeviceMultisamplePropertiesEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetImageDrmFormatModifierPropertiesEXT::device,
+                                      vulkan::fields::vkGetImageDrmFormatModifierPropertiesEXT::image,
+                                      vulkan::fields::vkGetImageDrmFormatModifierPropertiesEXT::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetImageDrmFormatModifierPropertiesEXT>
+struct Schema<vulkan::api_elements::vkCreateValidationCacheEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetImageDrmFormatModifierPropertiesEXT::device,
-                                  vulkan::fields::GetImageDrmFormatModifierPropertiesEXT::image,
-                                  vulkan::fields::GetImageDrmFormatModifierPropertiesEXT::pProperties,
-                                  vulkan::fields::GetImageDrmFormatModifierPropertiesEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateValidationCacheEXT::device,
+                                      vulkan::fields::vkCreateValidationCacheEXT::pCreateInfo,
+                                      vulkan::fields::vkCreateValidationCacheEXT::pAllocator,
+                                      vulkan::fields::vkCreateValidationCacheEXT::pValidationCache>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateValidationCacheEXT>
+struct Schema<vulkan::api_elements::vkDestroyValidationCacheEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateValidationCacheEXT::device,
-                                  vulkan::fields::CreateValidationCacheEXT::pCreateInfo,
-                                  vulkan::fields::CreateValidationCacheEXT::pAllocator,
-                                  vulkan::fields::CreateValidationCacheEXT::pValidationCache,
-                                  vulkan::fields::CreateValidationCacheEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyValidationCacheEXT::device,
+                                      vulkan::fields::vkDestroyValidationCacheEXT::validationCache,
+                                      vulkan::fields::vkDestroyValidationCacheEXT::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyValidationCacheEXT>
+struct Schema<vulkan::api_elements::vkMergeValidationCachesEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyValidationCacheEXT::device,
-                                  vulkan::fields::DestroyValidationCacheEXT::validationCache,
-                                  vulkan::fields::DestroyValidationCacheEXT::pAllocator,
-                                  vulkan::fields::DestroyValidationCacheEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkMergeValidationCachesEXT::device,
+                                      vulkan::fields::vkMergeValidationCachesEXT::dstCache,
+                                      vulkan::fields::vkMergeValidationCachesEXT::srcCacheCount,
+                                      vulkan::fields::vkMergeValidationCachesEXT::pSrcCaches>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::MergeValidationCachesEXT>
+struct Schema<vulkan::api_elements::vkGetValidationCacheDataEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::MergeValidationCachesEXT::device,
-                                  vulkan::fields::MergeValidationCachesEXT::dstCache,
-                                  vulkan::fields::MergeValidationCachesEXT::srcCacheCount,
-                                  vulkan::fields::MergeValidationCachesEXT::pSrcCaches,
-                                  vulkan::fields::MergeValidationCachesEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetValidationCacheDataEXT::device,
+                                      vulkan::fields::vkGetValidationCacheDataEXT::validationCache,
+                                      vulkan::fields::vkGetValidationCacheDataEXT::pDataSize,
+                                      vulkan::fields::vkGetValidationCacheDataEXT::pData>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetValidationCacheDataEXT>
+struct Schema<vulkan::api_elements::vkCmdBindShadingRateImageNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetValidationCacheDataEXT::device,
-                                  vulkan::fields::GetValidationCacheDataEXT::validationCache,
-                                  vulkan::fields::GetValidationCacheDataEXT::pDataSize,
-                                  vulkan::fields::GetValidationCacheDataEXT::pData,
-                                  vulkan::fields::GetValidationCacheDataEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindShadingRateImageNV::commandBuffer,
+                                      vulkan::fields::vkCmdBindShadingRateImageNV::imageView,
+                                      vulkan::fields::vkCmdBindShadingRateImageNV::imageLayout>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindShadingRateImageNV>
+struct Schema<vulkan::api_elements::vkCmdSetViewportShadingRatePaletteNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindShadingRateImageNV::commandBuffer,
-                                  vulkan::fields::CmdBindShadingRateImageNV::imageView,
-                                  vulkan::fields::CmdBindShadingRateImageNV::imageLayout,
-                                  vulkan::fields::CmdBindShadingRateImageNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetViewportShadingRatePaletteNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetViewportShadingRatePaletteNV::firstViewport,
+                                      vulkan::fields::vkCmdSetViewportShadingRatePaletteNV::viewportCount,
+                                      vulkan::fields::vkCmdSetViewportShadingRatePaletteNV::pShadingRatePalettes>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetViewportShadingRatePaletteNV>
+struct Schema<vulkan::api_elements::vkCmdSetCoarseSampleOrderNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetViewportShadingRatePaletteNV::commandBuffer,
-                                  vulkan::fields::CmdSetViewportShadingRatePaletteNV::firstViewport,
-                                  vulkan::fields::CmdSetViewportShadingRatePaletteNV::viewportCount,
-                                  vulkan::fields::CmdSetViewportShadingRatePaletteNV::pShadingRatePalettes,
-                                  vulkan::fields::CmdSetViewportShadingRatePaletteNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetCoarseSampleOrderNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetCoarseSampleOrderNV::sampleOrderType,
+                                      vulkan::fields::vkCmdSetCoarseSampleOrderNV::customSampleOrderCount,
+                                      vulkan::fields::vkCmdSetCoarseSampleOrderNV::pCustomSampleOrders>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetCoarseSampleOrderNV>
+struct Schema<vulkan::api_elements::vkCreateAccelerationStructureNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetCoarseSampleOrderNV::commandBuffer,
-                                  vulkan::fields::CmdSetCoarseSampleOrderNV::sampleOrderType,
-                                  vulkan::fields::CmdSetCoarseSampleOrderNV::customSampleOrderCount,
-                                  vulkan::fields::CmdSetCoarseSampleOrderNV::pCustomSampleOrders,
-                                  vulkan::fields::CmdSetCoarseSampleOrderNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateAccelerationStructureNV::device,
+                                      vulkan::fields::vkCreateAccelerationStructureNV::pCreateInfo,
+                                      vulkan::fields::vkCreateAccelerationStructureNV::pAllocator,
+                                      vulkan::fields::vkCreateAccelerationStructureNV::pAccelerationStructure>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateAccelerationStructureNV>
+struct Schema<vulkan::api_elements::vkDestroyAccelerationStructureNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateAccelerationStructureNV::device,
-                                  vulkan::fields::CreateAccelerationStructureNV::pCreateInfo,
-                                  vulkan::fields::CreateAccelerationStructureNV::pAllocator,
-                                  vulkan::fields::CreateAccelerationStructureNV::pAccelerationStructure,
-                                  vulkan::fields::CreateAccelerationStructureNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyAccelerationStructureNV::device,
+                                      vulkan::fields::vkDestroyAccelerationStructureNV::accelerationStructure,
+                                      vulkan::fields::vkDestroyAccelerationStructureNV::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyAccelerationStructureNV>
+struct Schema<vulkan::api_elements::vkGetAccelerationStructureMemoryRequirementsNV>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyAccelerationStructureNV::device,
-                                  vulkan::fields::DestroyAccelerationStructureNV::accelerationStructure,
-                                  vulkan::fields::DestroyAccelerationStructureNV::pAllocator,
-                                  vulkan::fields::DestroyAccelerationStructureNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetAccelerationStructureMemoryRequirementsNV::device,
+                                      vulkan::fields::vkGetAccelerationStructureMemoryRequirementsNV::pInfo,
+                                      vulkan::fields::vkGetAccelerationStructureMemoryRequirementsNV::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetAccelerationStructureMemoryRequirementsNV>
+struct Schema<vulkan::api_elements::vkBindAccelerationStructureMemoryNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetAccelerationStructureMemoryRequirementsNV::device,
-                                  vulkan::fields::GetAccelerationStructureMemoryRequirementsNV::pInfo,
-                                  vulkan::fields::GetAccelerationStructureMemoryRequirementsNV::pMemoryRequirements,
-                                  vulkan::fields::GetAccelerationStructureMemoryRequirementsNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkBindAccelerationStructureMemoryNV::device,
+                                      vulkan::fields::vkBindAccelerationStructureMemoryNV::bindInfoCount,
+                                      vulkan::fields::vkBindAccelerationStructureMemoryNV::pBindInfos>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::BindAccelerationStructureMemoryNV>
+struct Schema<vulkan::api_elements::vkCmdBuildAccelerationStructureNV>
 {
-    using Fields = util::TypeList<vulkan::fields::BindAccelerationStructureMemoryNV::device,
-                                  vulkan::fields::BindAccelerationStructureMemoryNV::bindInfoCount,
-                                  vulkan::fields::BindAccelerationStructureMemoryNV::pBindInfos,
-                                  vulkan::fields::BindAccelerationStructureMemoryNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBuildAccelerationStructureNV::commandBuffer,
+                                      vulkan::fields::vkCmdBuildAccelerationStructureNV::pInfo,
+                                      vulkan::fields::vkCmdBuildAccelerationStructureNV::instanceData,
+                                      vulkan::fields::vkCmdBuildAccelerationStructureNV::instanceOffset,
+                                      vulkan::fields::vkCmdBuildAccelerationStructureNV::update,
+                                      vulkan::fields::vkCmdBuildAccelerationStructureNV::dst,
+                                      vulkan::fields::vkCmdBuildAccelerationStructureNV::src,
+                                      vulkan::fields::vkCmdBuildAccelerationStructureNV::scratch,
+                                      vulkan::fields::vkCmdBuildAccelerationStructureNV::scratchOffset>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBuildAccelerationStructureNV>
+struct Schema<vulkan::api_elements::vkCmdCopyAccelerationStructureNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBuildAccelerationStructureNV::commandBuffer,
-                                  vulkan::fields::CmdBuildAccelerationStructureNV::pInfo,
-                                  vulkan::fields::CmdBuildAccelerationStructureNV::instanceData,
-                                  vulkan::fields::CmdBuildAccelerationStructureNV::instanceOffset,
-                                  vulkan::fields::CmdBuildAccelerationStructureNV::update,
-                                  vulkan::fields::CmdBuildAccelerationStructureNV::dst,
-                                  vulkan::fields::CmdBuildAccelerationStructureNV::src,
-                                  vulkan::fields::CmdBuildAccelerationStructureNV::scratch,
-                                  vulkan::fields::CmdBuildAccelerationStructureNV::scratchOffset,
-                                  vulkan::fields::CmdBuildAccelerationStructureNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyAccelerationStructureNV::commandBuffer,
+                                      vulkan::fields::vkCmdCopyAccelerationStructureNV::dst,
+                                      vulkan::fields::vkCmdCopyAccelerationStructureNV::src,
+                                      vulkan::fields::vkCmdCopyAccelerationStructureNV::mode>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyAccelerationStructureNV>
+struct Schema<vulkan::api_elements::vkCmdTraceRaysNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyAccelerationStructureNV::commandBuffer,
-                                  vulkan::fields::CmdCopyAccelerationStructureNV::dst,
-                                  vulkan::fields::CmdCopyAccelerationStructureNV::src,
-                                  vulkan::fields::CmdCopyAccelerationStructureNV::mode,
-                                  vulkan::fields::CmdCopyAccelerationStructureNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdTraceRaysNV::commandBuffer,
+                                      vulkan::fields::vkCmdTraceRaysNV::raygenShaderBindingTableBuffer,
+                                      vulkan::fields::vkCmdTraceRaysNV::raygenShaderBindingOffset,
+                                      vulkan::fields::vkCmdTraceRaysNV::missShaderBindingTableBuffer,
+                                      vulkan::fields::vkCmdTraceRaysNV::missShaderBindingOffset,
+                                      vulkan::fields::vkCmdTraceRaysNV::missShaderBindingStride,
+                                      vulkan::fields::vkCmdTraceRaysNV::hitShaderBindingTableBuffer,
+                                      vulkan::fields::vkCmdTraceRaysNV::hitShaderBindingOffset,
+                                      vulkan::fields::vkCmdTraceRaysNV::hitShaderBindingStride,
+                                      vulkan::fields::vkCmdTraceRaysNV::callableShaderBindingTableBuffer,
+                                      vulkan::fields::vkCmdTraceRaysNV::callableShaderBindingOffset,
+                                      vulkan::fields::vkCmdTraceRaysNV::callableShaderBindingStride,
+                                      vulkan::fields::vkCmdTraceRaysNV::width, vulkan::fields::vkCmdTraceRaysNV::height,
+                                      vulkan::fields::vkCmdTraceRaysNV::depth>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdTraceRaysNV>
+struct Schema<vulkan::api_elements::vkCreateRayTracingPipelinesNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdTraceRaysNV::commandBuffer,
-                                  vulkan::fields::CmdTraceRaysNV::raygenShaderBindingTableBuffer,
-                                  vulkan::fields::CmdTraceRaysNV::raygenShaderBindingOffset,
-                                  vulkan::fields::CmdTraceRaysNV::missShaderBindingTableBuffer,
-                                  vulkan::fields::CmdTraceRaysNV::missShaderBindingOffset,
-                                  vulkan::fields::CmdTraceRaysNV::missShaderBindingStride,
-                                  vulkan::fields::CmdTraceRaysNV::hitShaderBindingTableBuffer,
-                                  vulkan::fields::CmdTraceRaysNV::hitShaderBindingOffset,
-                                  vulkan::fields::CmdTraceRaysNV::hitShaderBindingStride,
-                                  vulkan::fields::CmdTraceRaysNV::callableShaderBindingTableBuffer,
-                                  vulkan::fields::CmdTraceRaysNV::callableShaderBindingOffset,
-                                  vulkan::fields::CmdTraceRaysNV::callableShaderBindingStride,
-                                  vulkan::fields::CmdTraceRaysNV::width, vulkan::fields::CmdTraceRaysNV::height,
-                                  vulkan::fields::CmdTraceRaysNV::depth, vulkan::fields::CmdTraceRaysNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateRayTracingPipelinesNV::device,
+                                      vulkan::fields::vkCreateRayTracingPipelinesNV::pipelineCache,
+                                      vulkan::fields::vkCreateRayTracingPipelinesNV::createInfoCount,
+                                      vulkan::fields::vkCreateRayTracingPipelinesNV::pCreateInfos,
+                                      vulkan::fields::vkCreateRayTracingPipelinesNV::pAllocator,
+                                      vulkan::fields::vkCreateRayTracingPipelinesNV::pPipelines>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateRayTracingPipelinesNV>
+struct Schema<vulkan::api_elements::vkGetRayTracingShaderGroupHandlesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateRayTracingPipelinesNV::device,
-                                  vulkan::fields::CreateRayTracingPipelinesNV::pipelineCache,
-                                  vulkan::fields::CreateRayTracingPipelinesNV::createInfoCount,
-                                  vulkan::fields::CreateRayTracingPipelinesNV::pCreateInfos,
-                                  vulkan::fields::CreateRayTracingPipelinesNV::pAllocator,
-                                  vulkan::fields::CreateRayTracingPipelinesNV::pPipelines,
-                                  vulkan::fields::CreateRayTracingPipelinesNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetRayTracingShaderGroupHandlesKHR::device,
+                                      vulkan::fields::vkGetRayTracingShaderGroupHandlesKHR::pipeline,
+                                      vulkan::fields::vkGetRayTracingShaderGroupHandlesKHR::firstGroup,
+                                      vulkan::fields::vkGetRayTracingShaderGroupHandlesKHR::groupCount,
+                                      vulkan::fields::vkGetRayTracingShaderGroupHandlesKHR::dataSize,
+                                      vulkan::fields::vkGetRayTracingShaderGroupHandlesKHR::pData>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetRayTracingShaderGroupHandlesKHR>
+struct Schema<vulkan::api_elements::vkGetRayTracingShaderGroupHandlesNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetRayTracingShaderGroupHandlesKHR::device,
-                                  vulkan::fields::GetRayTracingShaderGroupHandlesKHR::pipeline,
-                                  vulkan::fields::GetRayTracingShaderGroupHandlesKHR::firstGroup,
-                                  vulkan::fields::GetRayTracingShaderGroupHandlesKHR::groupCount,
-                                  vulkan::fields::GetRayTracingShaderGroupHandlesKHR::dataSize,
-                                  vulkan::fields::GetRayTracingShaderGroupHandlesKHR::pData,
-                                  vulkan::fields::GetRayTracingShaderGroupHandlesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetRayTracingShaderGroupHandlesNV::device,
+                                      vulkan::fields::vkGetRayTracingShaderGroupHandlesNV::pipeline,
+                                      vulkan::fields::vkGetRayTracingShaderGroupHandlesNV::firstGroup,
+                                      vulkan::fields::vkGetRayTracingShaderGroupHandlesNV::groupCount,
+                                      vulkan::fields::vkGetRayTracingShaderGroupHandlesNV::dataSize,
+                                      vulkan::fields::vkGetRayTracingShaderGroupHandlesNV::pData>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetRayTracingShaderGroupHandlesNV>
+struct Schema<vulkan::api_elements::vkGetAccelerationStructureHandleNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetRayTracingShaderGroupHandlesNV::device,
-                                  vulkan::fields::GetRayTracingShaderGroupHandlesNV::pipeline,
-                                  vulkan::fields::GetRayTracingShaderGroupHandlesNV::firstGroup,
-                                  vulkan::fields::GetRayTracingShaderGroupHandlesNV::groupCount,
-                                  vulkan::fields::GetRayTracingShaderGroupHandlesNV::dataSize,
-                                  vulkan::fields::GetRayTracingShaderGroupHandlesNV::pData,
-                                  vulkan::fields::GetRayTracingShaderGroupHandlesNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetAccelerationStructureHandleNV::device,
+                                      vulkan::fields::vkGetAccelerationStructureHandleNV::accelerationStructure,
+                                      vulkan::fields::vkGetAccelerationStructureHandleNV::dataSize,
+                                      vulkan::fields::vkGetAccelerationStructureHandleNV::pData>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetAccelerationStructureHandleNV>
+struct Schema<vulkan::api_elements::vkCmdWriteAccelerationStructuresPropertiesNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetAccelerationStructureHandleNV::device,
-                                  vulkan::fields::GetAccelerationStructureHandleNV::accelerationStructure,
-                                  vulkan::fields::GetAccelerationStructureHandleNV::dataSize,
-                                  vulkan::fields::GetAccelerationStructureHandleNV::pData,
-                                  vulkan::fields::GetAccelerationStructureHandleNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdWriteAccelerationStructuresPropertiesNV::commandBuffer,
+                                      vulkan::fields::vkCmdWriteAccelerationStructuresPropertiesNV::accelerationStructureCount,
+                                      vulkan::fields::vkCmdWriteAccelerationStructuresPropertiesNV::pAccelerationStructures,
+                                      vulkan::fields::vkCmdWriteAccelerationStructuresPropertiesNV::queryType,
+                                      vulkan::fields::vkCmdWriteAccelerationStructuresPropertiesNV::queryPool,
+                                      vulkan::fields::vkCmdWriteAccelerationStructuresPropertiesNV::firstQuery>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdWriteAccelerationStructuresPropertiesNV>
+struct Schema<vulkan::api_elements::vkCompileDeferredNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdWriteAccelerationStructuresPropertiesNV::commandBuffer,
-                                  vulkan::fields::CmdWriteAccelerationStructuresPropertiesNV::accelerationStructureCount,
-                                  vulkan::fields::CmdWriteAccelerationStructuresPropertiesNV::pAccelerationStructures,
-                                  vulkan::fields::CmdWriteAccelerationStructuresPropertiesNV::queryType,
-                                  vulkan::fields::CmdWriteAccelerationStructuresPropertiesNV::queryPool,
-                                  vulkan::fields::CmdWriteAccelerationStructuresPropertiesNV::firstQuery,
-                                  vulkan::fields::CmdWriteAccelerationStructuresPropertiesNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCompileDeferredNV::device,
+                                      vulkan::fields::vkCompileDeferredNV::pipeline,
+                                      vulkan::fields::vkCompileDeferredNV::shader>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CompileDeferredNV>
+struct Schema<vulkan::api_elements::vkGetMemoryHostPointerPropertiesEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CompileDeferredNV::device,
-                                  vulkan::fields::CompileDeferredNV::pipeline,
-                                  vulkan::fields::CompileDeferredNV::shader, vulkan::fields::CompileDeferredNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetMemoryHostPointerPropertiesEXT::device,
+                                      vulkan::fields::vkGetMemoryHostPointerPropertiesEXT::handleType,
+                                      vulkan::fields::vkGetMemoryHostPointerPropertiesEXT::pHostPointer,
+                                      vulkan::fields::vkGetMemoryHostPointerPropertiesEXT::pMemoryHostPointerProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetMemoryHostPointerPropertiesEXT>
+struct Schema<vulkan::api_elements::vkCmdWriteBufferMarkerAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::GetMemoryHostPointerPropertiesEXT::device,
-                                  vulkan::fields::GetMemoryHostPointerPropertiesEXT::handleType,
-                                  vulkan::fields::GetMemoryHostPointerPropertiesEXT::pHostPointer,
-                                  vulkan::fields::GetMemoryHostPointerPropertiesEXT::pMemoryHostPointerProperties,
-                                  vulkan::fields::GetMemoryHostPointerPropertiesEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdWriteBufferMarkerAMD::commandBuffer,
+                                      vulkan::fields::vkCmdWriteBufferMarkerAMD::pipelineStage,
+                                      vulkan::fields::vkCmdWriteBufferMarkerAMD::dstBuffer,
+                                      vulkan::fields::vkCmdWriteBufferMarkerAMD::dstOffset,
+                                      vulkan::fields::vkCmdWriteBufferMarkerAMD::marker>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdWriteBufferMarkerAMD>
+struct Schema<vulkan::api_elements::vkCmdWriteBufferMarker2AMD>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdWriteBufferMarkerAMD::commandBuffer,
-                                  vulkan::fields::CmdWriteBufferMarkerAMD::pipelineStage,
-                                  vulkan::fields::CmdWriteBufferMarkerAMD::dstBuffer,
-                                  vulkan::fields::CmdWriteBufferMarkerAMD::dstOffset,
-                                  vulkan::fields::CmdWriteBufferMarkerAMD::marker,
-                                  vulkan::fields::CmdWriteBufferMarkerAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdWriteBufferMarker2AMD::commandBuffer,
+                                      vulkan::fields::vkCmdWriteBufferMarker2AMD::stage,
+                                      vulkan::fields::vkCmdWriteBufferMarker2AMD::dstBuffer,
+                                      vulkan::fields::vkCmdWriteBufferMarker2AMD::dstOffset,
+                                      vulkan::fields::vkCmdWriteBufferMarker2AMD::marker>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdWriteBufferMarker2AMD>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceCalibrateableTimeDomainsEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdWriteBufferMarker2AMD::commandBuffer,
-                                  vulkan::fields::CmdWriteBufferMarker2AMD::stage,
-                                  vulkan::fields::CmdWriteBufferMarker2AMD::dstBuffer,
-                                  vulkan::fields::CmdWriteBufferMarker2AMD::dstOffset,
-                                  vulkan::fields::CmdWriteBufferMarker2AMD::marker,
-                                  vulkan::fields::CmdWriteBufferMarker2AMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceCalibrateableTimeDomainsEXT::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceCalibrateableTimeDomainsEXT::pTimeDomainCount,
+                                      vulkan::fields::vkGetPhysicalDeviceCalibrateableTimeDomainsEXT::pTimeDomains>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceCalibrateableTimeDomainsEXT>
+struct Schema<vulkan::api_elements::vkGetCalibratedTimestampsEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceCalibrateableTimeDomainsEXT::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceCalibrateableTimeDomainsEXT::pTimeDomainCount,
-                                  vulkan::fields::GetPhysicalDeviceCalibrateableTimeDomainsEXT::pTimeDomains,
-                                  vulkan::fields::GetPhysicalDeviceCalibrateableTimeDomainsEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetCalibratedTimestampsEXT::device,
+                                      vulkan::fields::vkGetCalibratedTimestampsEXT::timestampCount,
+                                      vulkan::fields::vkGetCalibratedTimestampsEXT::pTimestampInfos,
+                                      vulkan::fields::vkGetCalibratedTimestampsEXT::pTimestamps,
+                                      vulkan::fields::vkGetCalibratedTimestampsEXT::pMaxDeviation>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetCalibratedTimestampsEXT>
+struct Schema<vulkan::api_elements::vkCmdDrawMeshTasksNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetCalibratedTimestampsEXT::device,
-                                  vulkan::fields::GetCalibratedTimestampsEXT::timestampCount,
-                                  vulkan::fields::GetCalibratedTimestampsEXT::pTimestampInfos,
-                                  vulkan::fields::GetCalibratedTimestampsEXT::pTimestamps,
-                                  vulkan::fields::GetCalibratedTimestampsEXT::pMaxDeviation,
-                                  vulkan::fields::GetCalibratedTimestampsEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawMeshTasksNV::commandBuffer,
+                                      vulkan::fields::vkCmdDrawMeshTasksNV::taskCount,
+                                      vulkan::fields::vkCmdDrawMeshTasksNV::firstTask>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawMeshTasksNV>
+struct Schema<vulkan::api_elements::vkCmdDrawMeshTasksIndirectNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawMeshTasksNV::commandBuffer,
-                                  vulkan::fields::CmdDrawMeshTasksNV::taskCount,
-                                  vulkan::fields::CmdDrawMeshTasksNV::firstTask,
-                                  vulkan::fields::CmdDrawMeshTasksNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawMeshTasksIndirectNV::commandBuffer,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectNV::buffer,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectNV::offset,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectNV::drawCount,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectNV::stride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawMeshTasksIndirectNV>
+struct Schema<vulkan::api_elements::vkCmdDrawMeshTasksIndirectCountNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawMeshTasksIndirectNV::commandBuffer,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectNV::buffer,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectNV::offset,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectNV::drawCount,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectNV::stride,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawMeshTasksIndirectCountNV::commandBuffer,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectCountNV::buffer,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectCountNV::offset,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectCountNV::countBuffer,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectCountNV::countBufferOffset,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectCountNV::maxDrawCount,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectCountNV::stride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawMeshTasksIndirectCountNV>
+struct Schema<vulkan::api_elements::vkCmdSetExclusiveScissorEnableNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawMeshTasksIndirectCountNV::commandBuffer,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCountNV::buffer,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCountNV::offset,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCountNV::countBuffer,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCountNV::countBufferOffset,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCountNV::maxDrawCount,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCountNV::stride,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCountNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetExclusiveScissorEnableNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetExclusiveScissorEnableNV::firstExclusiveScissor,
+                                      vulkan::fields::vkCmdSetExclusiveScissorEnableNV::exclusiveScissorCount,
+                                      vulkan::fields::vkCmdSetExclusiveScissorEnableNV::pExclusiveScissorEnables>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetExclusiveScissorEnableNV>
+struct Schema<vulkan::api_elements::vkCmdSetExclusiveScissorNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetExclusiveScissorEnableNV::commandBuffer,
-                                  vulkan::fields::CmdSetExclusiveScissorEnableNV::firstExclusiveScissor,
-                                  vulkan::fields::CmdSetExclusiveScissorEnableNV::exclusiveScissorCount,
-                                  vulkan::fields::CmdSetExclusiveScissorEnableNV::pExclusiveScissorEnables,
-                                  vulkan::fields::CmdSetExclusiveScissorEnableNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetExclusiveScissorNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetExclusiveScissorNV::firstExclusiveScissor,
+                                      vulkan::fields::vkCmdSetExclusiveScissorNV::exclusiveScissorCount,
+                                      vulkan::fields::vkCmdSetExclusiveScissorNV::pExclusiveScissors>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetExclusiveScissorNV>
+struct Schema<vulkan::api_elements::vkCmdSetCheckpointNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetExclusiveScissorNV::commandBuffer,
-                                  vulkan::fields::CmdSetExclusiveScissorNV::firstExclusiveScissor,
-                                  vulkan::fields::CmdSetExclusiveScissorNV::exclusiveScissorCount,
-                                  vulkan::fields::CmdSetExclusiveScissorNV::pExclusiveScissors,
-                                  vulkan::fields::CmdSetExclusiveScissorNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetCheckpointNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetCheckpointNV::pCheckpointMarker>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetCheckpointNV>
+struct Schema<vulkan::api_elements::vkGetQueueCheckpointDataNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetCheckpointNV::commandBuffer,
-                                  vulkan::fields::CmdSetCheckpointNV::pCheckpointMarker,
-                                  vulkan::fields::CmdSetCheckpointNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetQueueCheckpointDataNV::queue,
+                                      vulkan::fields::vkGetQueueCheckpointDataNV::pCheckpointDataCount,
+                                      vulkan::fields::vkGetQueueCheckpointDataNV::pCheckpointData>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetQueueCheckpointDataNV>
+struct Schema<vulkan::api_elements::vkGetQueueCheckpointData2NV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetQueueCheckpointDataNV::queue,
-                                  vulkan::fields::GetQueueCheckpointDataNV::pCheckpointDataCount,
-                                  vulkan::fields::GetQueueCheckpointDataNV::pCheckpointData,
-                                  vulkan::fields::GetQueueCheckpointDataNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetQueueCheckpointData2NV::queue,
+                                      vulkan::fields::vkGetQueueCheckpointData2NV::pCheckpointDataCount,
+                                      vulkan::fields::vkGetQueueCheckpointData2NV::pCheckpointData>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetQueueCheckpointData2NV>
+struct Schema<vulkan::api_elements::vkSetSwapchainPresentTimingQueueSizeEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetQueueCheckpointData2NV::queue,
-                                  vulkan::fields::GetQueueCheckpointData2NV::pCheckpointDataCount,
-                                  vulkan::fields::GetQueueCheckpointData2NV::pCheckpointData,
-                                  vulkan::fields::GetQueueCheckpointData2NV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSetSwapchainPresentTimingQueueSizeEXT::device,
+                                      vulkan::fields::vkSetSwapchainPresentTimingQueueSizeEXT::swapchain,
+                                      vulkan::fields::vkSetSwapchainPresentTimingQueueSizeEXT::size>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SetSwapchainPresentTimingQueueSizeEXT>
+struct Schema<vulkan::api_elements::vkGetSwapchainTimingPropertiesEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::SetSwapchainPresentTimingQueueSizeEXT::device,
-                                  vulkan::fields::SetSwapchainPresentTimingQueueSizeEXT::swapchain,
-                                  vulkan::fields::SetSwapchainPresentTimingQueueSizeEXT::size,
-                                  vulkan::fields::SetSwapchainPresentTimingQueueSizeEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetSwapchainTimingPropertiesEXT::device,
+                                      vulkan::fields::vkGetSwapchainTimingPropertiesEXT::swapchain,
+                                      vulkan::fields::vkGetSwapchainTimingPropertiesEXT::pSwapchainTimingProperties,
+                                      vulkan::fields::vkGetSwapchainTimingPropertiesEXT::pSwapchainTimingPropertiesCounter>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetSwapchainTimingPropertiesEXT>
+struct Schema<vulkan::api_elements::vkGetSwapchainTimeDomainPropertiesEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetSwapchainTimingPropertiesEXT::device,
-                                  vulkan::fields::GetSwapchainTimingPropertiesEXT::swapchain,
-                                  vulkan::fields::GetSwapchainTimingPropertiesEXT::pSwapchainTimingProperties,
-                                  vulkan::fields::GetSwapchainTimingPropertiesEXT::pSwapchainTimingPropertiesCounter,
-                                  vulkan::fields::GetSwapchainTimingPropertiesEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetSwapchainTimeDomainPropertiesEXT::device,
+                                      vulkan::fields::vkGetSwapchainTimeDomainPropertiesEXT::swapchain,
+                                      vulkan::fields::vkGetSwapchainTimeDomainPropertiesEXT::pSwapchainTimeDomainProperties,
+                                      vulkan::fields::vkGetSwapchainTimeDomainPropertiesEXT::pTimeDomainsCounter>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetSwapchainTimeDomainPropertiesEXT>
+struct Schema<vulkan::api_elements::vkGetPastPresentationTimingEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetSwapchainTimeDomainPropertiesEXT::device,
-                                  vulkan::fields::GetSwapchainTimeDomainPropertiesEXT::swapchain,
-                                  vulkan::fields::GetSwapchainTimeDomainPropertiesEXT::pSwapchainTimeDomainProperties,
-                                  vulkan::fields::GetSwapchainTimeDomainPropertiesEXT::pTimeDomainsCounter,
-                                  vulkan::fields::GetSwapchainTimeDomainPropertiesEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPastPresentationTimingEXT::device,
+                                      vulkan::fields::vkGetPastPresentationTimingEXT::pPastPresentationTimingInfo,
+                                      vulkan::fields::vkGetPastPresentationTimingEXT::pPastPresentationTimingProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPastPresentationTimingEXT>
+struct Schema<vulkan::api_elements::vkInitializePerformanceApiINTEL>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPastPresentationTimingEXT::device,
-                                  vulkan::fields::GetPastPresentationTimingEXT::pPastPresentationTimingInfo,
-                                  vulkan::fields::GetPastPresentationTimingEXT::pPastPresentationTimingProperties,
-                                  vulkan::fields::GetPastPresentationTimingEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkInitializePerformanceApiINTEL::device,
+                                      vulkan::fields::vkInitializePerformanceApiINTEL::pInitializeInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::InitializePerformanceApiINTEL>
+struct Schema<vulkan::api_elements::vkUninitializePerformanceApiINTEL>
 {
-    using Fields = util::TypeList<vulkan::fields::InitializePerformanceApiINTEL::device,
-                                  vulkan::fields::InitializePerformanceApiINTEL::pInitializeInfo,
-                                  vulkan::fields::InitializePerformanceApiINTEL::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkUninitializePerformanceApiINTEL::device>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::UninitializePerformanceApiINTEL>
+struct Schema<vulkan::api_elements::vkCmdSetPerformanceMarkerINTEL>
 {
-    using Fields = util::TypeList<vulkan::fields::UninitializePerformanceApiINTEL::device,
-                                  vulkan::fields::UninitializePerformanceApiINTEL::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetPerformanceMarkerINTEL::commandBuffer,
+                                      vulkan::fields::vkCmdSetPerformanceMarkerINTEL::pMarkerInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetPerformanceMarkerINTEL>
+struct Schema<vulkan::api_elements::vkCmdSetPerformanceStreamMarkerINTEL>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetPerformanceMarkerINTEL::commandBuffer,
-                                  vulkan::fields::CmdSetPerformanceMarkerINTEL::pMarkerInfo,
-                                  vulkan::fields::CmdSetPerformanceMarkerINTEL::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetPerformanceStreamMarkerINTEL::commandBuffer,
+                                      vulkan::fields::vkCmdSetPerformanceStreamMarkerINTEL::pMarkerInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetPerformanceStreamMarkerINTEL>
+struct Schema<vulkan::api_elements::vkCmdSetPerformanceOverrideINTEL>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetPerformanceStreamMarkerINTEL::commandBuffer,
-                                  vulkan::fields::CmdSetPerformanceStreamMarkerINTEL::pMarkerInfo,
-                                  vulkan::fields::CmdSetPerformanceStreamMarkerINTEL::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetPerformanceOverrideINTEL::commandBuffer,
+                                      vulkan::fields::vkCmdSetPerformanceOverrideINTEL::pOverrideInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetPerformanceOverrideINTEL>
+struct Schema<vulkan::api_elements::vkAcquirePerformanceConfigurationINTEL>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetPerformanceOverrideINTEL::commandBuffer,
-                                  vulkan::fields::CmdSetPerformanceOverrideINTEL::pOverrideInfo,
-                                  vulkan::fields::CmdSetPerformanceOverrideINTEL::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkAcquirePerformanceConfigurationINTEL::device,
+                                      vulkan::fields::vkAcquirePerformanceConfigurationINTEL::pAcquireInfo,
+                                      vulkan::fields::vkAcquirePerformanceConfigurationINTEL::pConfiguration>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::AcquirePerformanceConfigurationINTEL>
+struct Schema<vulkan::api_elements::vkReleasePerformanceConfigurationINTEL>
 {
-    using Fields = util::TypeList<vulkan::fields::AcquirePerformanceConfigurationINTEL::device,
-                                  vulkan::fields::AcquirePerformanceConfigurationINTEL::pAcquireInfo,
-                                  vulkan::fields::AcquirePerformanceConfigurationINTEL::pConfiguration,
-                                  vulkan::fields::AcquirePerformanceConfigurationINTEL::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkReleasePerformanceConfigurationINTEL::device,
+                                      vulkan::fields::vkReleasePerformanceConfigurationINTEL::configuration>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ReleasePerformanceConfigurationINTEL>
+struct Schema<vulkan::api_elements::vkQueueSetPerformanceConfigurationINTEL>
 {
-    using Fields = util::TypeList<vulkan::fields::ReleasePerformanceConfigurationINTEL::device,
-                                  vulkan::fields::ReleasePerformanceConfigurationINTEL::configuration,
-                                  vulkan::fields::ReleasePerformanceConfigurationINTEL::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkQueueSetPerformanceConfigurationINTEL::queue,
+                                      vulkan::fields::vkQueueSetPerformanceConfigurationINTEL::configuration>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::QueueSetPerformanceConfigurationINTEL>
+struct Schema<vulkan::api_elements::vkGetPerformanceParameterINTEL>
 {
-    using Fields = util::TypeList<vulkan::fields::QueueSetPerformanceConfigurationINTEL::queue,
-                                  vulkan::fields::QueueSetPerformanceConfigurationINTEL::configuration,
-                                  vulkan::fields::QueueSetPerformanceConfigurationINTEL::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPerformanceParameterINTEL::device,
+                                      vulkan::fields::vkGetPerformanceParameterINTEL::parameter,
+                                      vulkan::fields::vkGetPerformanceParameterINTEL::pValue>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPerformanceParameterINTEL>
+struct Schema<vulkan::api_elements::vkSetLocalDimmingAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPerformanceParameterINTEL::device,
-                                  vulkan::fields::GetPerformanceParameterINTEL::parameter,
-                                  vulkan::fields::GetPerformanceParameterINTEL::pValue,
-                                  vulkan::fields::GetPerformanceParameterINTEL::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSetLocalDimmingAMD::device,
+                                      vulkan::fields::vkSetLocalDimmingAMD::swapChain,
+                                      vulkan::fields::vkSetLocalDimmingAMD::localDimmingEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SetLocalDimmingAMD>
+struct Schema<vulkan::api_elements::vkCreateImagePipeSurfaceFUCHSIA>
 {
-    using Fields = util::TypeList<vulkan::fields::SetLocalDimmingAMD::device,
-                                  vulkan::fields::SetLocalDimmingAMD::swapChain,
-                                  vulkan::fields::SetLocalDimmingAMD::localDimmingEnable,
-                                  vulkan::fields::SetLocalDimmingAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateImagePipeSurfaceFUCHSIA::instance,
+                                      vulkan::fields::vkCreateImagePipeSurfaceFUCHSIA::pCreateInfo,
+                                      vulkan::fields::vkCreateImagePipeSurfaceFUCHSIA::pAllocator,
+                                      vulkan::fields::vkCreateImagePipeSurfaceFUCHSIA::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateImagePipeSurfaceFUCHSIA>
+struct Schema<vulkan::api_elements::vkCreateMetalSurfaceEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateImagePipeSurfaceFUCHSIA::instance,
-                                  vulkan::fields::CreateImagePipeSurfaceFUCHSIA::pCreateInfo,
-                                  vulkan::fields::CreateImagePipeSurfaceFUCHSIA::pAllocator,
-                                  vulkan::fields::CreateImagePipeSurfaceFUCHSIA::pSurface,
-                                  vulkan::fields::CreateImagePipeSurfaceFUCHSIA::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateMetalSurfaceEXT::instance,
+                                      vulkan::fields::vkCreateMetalSurfaceEXT::pCreateInfo,
+                                      vulkan::fields::vkCreateMetalSurfaceEXT::pAllocator,
+                                      vulkan::fields::vkCreateMetalSurfaceEXT::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateMetalSurfaceEXT>
+struct Schema<vulkan::api_elements::vkGetBufferDeviceAddressEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateMetalSurfaceEXT::instance,
-                                  vulkan::fields::CreateMetalSurfaceEXT::pCreateInfo,
-                                  vulkan::fields::CreateMetalSurfaceEXT::pAllocator,
-                                  vulkan::fields::CreateMetalSurfaceEXT::pSurface,
-                                  vulkan::fields::CreateMetalSurfaceEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetBufferDeviceAddressEXT::device,
+                                      vulkan::fields::vkGetBufferDeviceAddressEXT::pInfo>;
+    using Return     = vulkan::api_elements::VkDeviceAddress;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetBufferDeviceAddressEXT>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceToolPropertiesEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetBufferDeviceAddressEXT::device,
-                                  vulkan::fields::GetBufferDeviceAddressEXT::pInfo,
-                                  vulkan::fields::GetBufferDeviceAddressEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceToolPropertiesEXT::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceToolPropertiesEXT::pToolCount,
+                                      vulkan::fields::vkGetPhysicalDeviceToolPropertiesEXT::pToolProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceToolPropertiesEXT>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceCooperativeMatrixPropertiesNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceToolPropertiesEXT::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceToolPropertiesEXT::pToolCount,
-                                  vulkan::fields::GetPhysicalDeviceToolPropertiesEXT::pToolProperties,
-                                  vulkan::fields::GetPhysicalDeviceToolPropertiesEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceCooperativeMatrixPropertiesNV::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceCooperativeMatrixPropertiesNV::pPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceCooperativeMatrixPropertiesNV::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceCooperativeMatrixPropertiesNV>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceCooperativeMatrixPropertiesNV::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeMatrixPropertiesNV::pPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeMatrixPropertiesNV::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeMatrixPropertiesNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV::pCombinationCount,
+                                      vulkan::fields::vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV::pCombinations>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceSurfacePresentModes2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV::pCombinationCount,
-                                  vulkan::fields::GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV::pCombinations,
-                                  vulkan::fields::GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceSurfacePresentModes2EXT::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfacePresentModes2EXT::pSurfaceInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfacePresentModes2EXT::pPresentModeCount,
+                                      vulkan::fields::vkGetPhysicalDeviceSurfacePresentModes2EXT::pPresentModes>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceSurfacePresentModes2EXT>
+struct Schema<vulkan::api_elements::vkAcquireFullScreenExclusiveModeEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceSurfacePresentModes2EXT::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceSurfacePresentModes2EXT::pSurfaceInfo,
-                                  vulkan::fields::GetPhysicalDeviceSurfacePresentModes2EXT::pPresentModeCount,
-                                  vulkan::fields::GetPhysicalDeviceSurfacePresentModes2EXT::pPresentModes,
-                                  vulkan::fields::GetPhysicalDeviceSurfacePresentModes2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkAcquireFullScreenExclusiveModeEXT::device,
+                                      vulkan::fields::vkAcquireFullScreenExclusiveModeEXT::swapchain>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::AcquireFullScreenExclusiveModeEXT>
+struct Schema<vulkan::api_elements::vkReleaseFullScreenExclusiveModeEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::AcquireFullScreenExclusiveModeEXT::device,
-                                  vulkan::fields::AcquireFullScreenExclusiveModeEXT::swapchain,
-                                  vulkan::fields::AcquireFullScreenExclusiveModeEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkReleaseFullScreenExclusiveModeEXT::device,
+                                      vulkan::fields::vkReleaseFullScreenExclusiveModeEXT::swapchain>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ReleaseFullScreenExclusiveModeEXT>
+struct Schema<vulkan::api_elements::vkGetDeviceGroupSurfacePresentModes2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::ReleaseFullScreenExclusiveModeEXT::device,
-                                  vulkan::fields::ReleaseFullScreenExclusiveModeEXT::swapchain,
-                                  vulkan::fields::ReleaseFullScreenExclusiveModeEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceGroupSurfacePresentModes2EXT::device,
+                                      vulkan::fields::vkGetDeviceGroupSurfacePresentModes2EXT::pSurfaceInfo,
+                                      vulkan::fields::vkGetDeviceGroupSurfacePresentModes2EXT::pModes>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceGroupSurfacePresentModes2EXT>
+struct Schema<vulkan::api_elements::vkCreateHeadlessSurfaceEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceGroupSurfacePresentModes2EXT::device,
-                                  vulkan::fields::GetDeviceGroupSurfacePresentModes2EXT::pSurfaceInfo,
-                                  vulkan::fields::GetDeviceGroupSurfacePresentModes2EXT::pModes,
-                                  vulkan::fields::GetDeviceGroupSurfacePresentModes2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateHeadlessSurfaceEXT::instance,
+                                      vulkan::fields::vkCreateHeadlessSurfaceEXT::pCreateInfo,
+                                      vulkan::fields::vkCreateHeadlessSurfaceEXT::pAllocator,
+                                      vulkan::fields::vkCreateHeadlessSurfaceEXT::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateHeadlessSurfaceEXT>
+struct Schema<vulkan::api_elements::vkCmdSetLineStippleEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateHeadlessSurfaceEXT::instance,
-                                  vulkan::fields::CreateHeadlessSurfaceEXT::pCreateInfo,
-                                  vulkan::fields::CreateHeadlessSurfaceEXT::pAllocator,
-                                  vulkan::fields::CreateHeadlessSurfaceEXT::pSurface,
-                                  vulkan::fields::CreateHeadlessSurfaceEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetLineStippleEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetLineStippleEXT::lineStippleFactor,
+                                      vulkan::fields::vkCmdSetLineStippleEXT::lineStipplePattern>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetLineStippleEXT>
+struct Schema<vulkan::api_elements::vkResetQueryPoolEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetLineStippleEXT::commandBuffer,
-                                  vulkan::fields::CmdSetLineStippleEXT::lineStippleFactor,
-                                  vulkan::fields::CmdSetLineStippleEXT::lineStipplePattern,
-                                  vulkan::fields::CmdSetLineStippleEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkResetQueryPoolEXT::device,
+                                      vulkan::fields::vkResetQueryPoolEXT::queryPool,
+                                      vulkan::fields::vkResetQueryPoolEXT::firstQuery,
+                                      vulkan::fields::vkResetQueryPoolEXT::queryCount>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ResetQueryPoolEXT>
+struct Schema<vulkan::api_elements::vkCmdSetCullModeEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::ResetQueryPoolEXT::device,
-                                  vulkan::fields::ResetQueryPoolEXT::queryPool,
-                                  vulkan::fields::ResetQueryPoolEXT::firstQuery,
-                                  vulkan::fields::ResetQueryPoolEXT::queryCount,
-                                  vulkan::fields::ResetQueryPoolEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetCullModeEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetCullModeEXT::cullMode>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetCullModeEXT>
+struct Schema<vulkan::api_elements::vkCmdSetFrontFaceEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetCullModeEXT::commandBuffer,
-                                  vulkan::fields::CmdSetCullModeEXT::cullMode,
-                                  vulkan::fields::CmdSetCullModeEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetFrontFaceEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetFrontFaceEXT::frontFace>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetFrontFaceEXT>
+struct Schema<vulkan::api_elements::vkCmdSetPrimitiveTopologyEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetFrontFaceEXT::commandBuffer,
-                                  vulkan::fields::CmdSetFrontFaceEXT::frontFace,
-                                  vulkan::fields::CmdSetFrontFaceEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetPrimitiveTopologyEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetPrimitiveTopologyEXT::primitiveTopology>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetPrimitiveTopologyEXT>
+struct Schema<vulkan::api_elements::vkCmdSetViewportWithCountEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetPrimitiveTopologyEXT::commandBuffer,
-                                  vulkan::fields::CmdSetPrimitiveTopologyEXT::primitiveTopology,
-                                  vulkan::fields::CmdSetPrimitiveTopologyEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetViewportWithCountEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetViewportWithCountEXT::viewportCount,
+                                      vulkan::fields::vkCmdSetViewportWithCountEXT::pViewports>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetViewportWithCountEXT>
+struct Schema<vulkan::api_elements::vkCmdSetScissorWithCountEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetViewportWithCountEXT::commandBuffer,
-                                  vulkan::fields::CmdSetViewportWithCountEXT::viewportCount,
-                                  vulkan::fields::CmdSetViewportWithCountEXT::pViewports,
-                                  vulkan::fields::CmdSetViewportWithCountEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetScissorWithCountEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetScissorWithCountEXT::scissorCount,
+                                      vulkan::fields::vkCmdSetScissorWithCountEXT::pScissors>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetScissorWithCountEXT>
+struct Schema<vulkan::api_elements::vkCmdBindVertexBuffers2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetScissorWithCountEXT::commandBuffer,
-                                  vulkan::fields::CmdSetScissorWithCountEXT::scissorCount,
-                                  vulkan::fields::CmdSetScissorWithCountEXT::pScissors,
-                                  vulkan::fields::CmdSetScissorWithCountEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindVertexBuffers2EXT::commandBuffer,
+                                      vulkan::fields::vkCmdBindVertexBuffers2EXT::firstBinding,
+                                      vulkan::fields::vkCmdBindVertexBuffers2EXT::bindingCount,
+                                      vulkan::fields::vkCmdBindVertexBuffers2EXT::pBuffers,
+                                      vulkan::fields::vkCmdBindVertexBuffers2EXT::pOffsets,
+                                      vulkan::fields::vkCmdBindVertexBuffers2EXT::pSizes,
+                                      vulkan::fields::vkCmdBindVertexBuffers2EXT::pStrides>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindVertexBuffers2EXT>
+struct Schema<vulkan::api_elements::vkCmdSetDepthTestEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindVertexBuffers2EXT::commandBuffer,
-                                  vulkan::fields::CmdBindVertexBuffers2EXT::firstBinding,
-                                  vulkan::fields::CmdBindVertexBuffers2EXT::bindingCount,
-                                  vulkan::fields::CmdBindVertexBuffers2EXT::pBuffers,
-                                  vulkan::fields::CmdBindVertexBuffers2EXT::pOffsets,
-                                  vulkan::fields::CmdBindVertexBuffers2EXT::pSizes,
-                                  vulkan::fields::CmdBindVertexBuffers2EXT::pStrides,
-                                  vulkan::fields::CmdBindVertexBuffers2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthTestEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthTestEnableEXT::depthTestEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthTestEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetDepthWriteEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthTestEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetDepthTestEnableEXT::depthTestEnable,
-                                  vulkan::fields::CmdSetDepthTestEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthWriteEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthWriteEnableEXT::depthWriteEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthWriteEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetDepthCompareOpEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthWriteEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetDepthWriteEnableEXT::depthWriteEnable,
-                                  vulkan::fields::CmdSetDepthWriteEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthCompareOpEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthCompareOpEXT::depthCompareOp>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthCompareOpEXT>
+struct Schema<vulkan::api_elements::vkCmdSetDepthBoundsTestEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthCompareOpEXT::commandBuffer,
-                                  vulkan::fields::CmdSetDepthCompareOpEXT::depthCompareOp,
-                                  vulkan::fields::CmdSetDepthCompareOpEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthBoundsTestEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthBoundsTestEnableEXT::depthBoundsTestEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthBoundsTestEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetStencilTestEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthBoundsTestEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetDepthBoundsTestEnableEXT::depthBoundsTestEnable,
-                                  vulkan::fields::CmdSetDepthBoundsTestEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetStencilTestEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetStencilTestEnableEXT::stencilTestEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetStencilTestEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetStencilOpEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetStencilTestEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetStencilTestEnableEXT::stencilTestEnable,
-                                  vulkan::fields::CmdSetStencilTestEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetStencilOpEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetStencilOpEXT::faceMask,
+                                      vulkan::fields::vkCmdSetStencilOpEXT::failOp,
+                                      vulkan::fields::vkCmdSetStencilOpEXT::passOp,
+                                      vulkan::fields::vkCmdSetStencilOpEXT::depthFailOp,
+                                      vulkan::fields::vkCmdSetStencilOpEXT::compareOp>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetStencilOpEXT>
+struct Schema<vulkan::api_elements::vkCopyMemoryToImageEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetStencilOpEXT::commandBuffer,
-                                  vulkan::fields::CmdSetStencilOpEXT::faceMask,
-                                  vulkan::fields::CmdSetStencilOpEXT::failOp,
-                                  vulkan::fields::CmdSetStencilOpEXT::passOp,
-                                  vulkan::fields::CmdSetStencilOpEXT::depthFailOp,
-                                  vulkan::fields::CmdSetStencilOpEXT::compareOp,
-                                  vulkan::fields::CmdSetStencilOpEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCopyMemoryToImageEXT::device,
+                                      vulkan::fields::vkCopyMemoryToImageEXT::pCopyMemoryToImageInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CopyMemoryToImageEXT>
+struct Schema<vulkan::api_elements::vkCopyImageToMemoryEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CopyMemoryToImageEXT::device,
-                                  vulkan::fields::CopyMemoryToImageEXT::pCopyMemoryToImageInfo,
-                                  vulkan::fields::CopyMemoryToImageEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCopyImageToMemoryEXT::device,
+                                      vulkan::fields::vkCopyImageToMemoryEXT::pCopyImageToMemoryInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CopyImageToMemoryEXT>
+struct Schema<vulkan::api_elements::vkCopyImageToImageEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CopyImageToMemoryEXT::device,
-                                  vulkan::fields::CopyImageToMemoryEXT::pCopyImageToMemoryInfo,
-                                  vulkan::fields::CopyImageToMemoryEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCopyImageToImageEXT::device,
+                                      vulkan::fields::vkCopyImageToImageEXT::pCopyImageToImageInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CopyImageToImageEXT>
+struct Schema<vulkan::api_elements::vkTransitionImageLayoutEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CopyImageToImageEXT::device,
-                                  vulkan::fields::CopyImageToImageEXT::pCopyImageToImageInfo,
-                                  vulkan::fields::CopyImageToImageEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkTransitionImageLayoutEXT::device,
+                                      vulkan::fields::vkTransitionImageLayoutEXT::transitionCount,
+                                      vulkan::fields::vkTransitionImageLayoutEXT::pTransitions>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::TransitionImageLayoutEXT>
+struct Schema<vulkan::api_elements::vkGetImageSubresourceLayout2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::TransitionImageLayoutEXT::device,
-                                  vulkan::fields::TransitionImageLayoutEXT::transitionCount,
-                                  vulkan::fields::TransitionImageLayoutEXT::pTransitions,
-                                  vulkan::fields::TransitionImageLayoutEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetImageSubresourceLayout2EXT::device,
+                                      vulkan::fields::vkGetImageSubresourceLayout2EXT::image,
+                                      vulkan::fields::vkGetImageSubresourceLayout2EXT::pSubresource,
+                                      vulkan::fields::vkGetImageSubresourceLayout2EXT::pLayout>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetImageSubresourceLayout2EXT>
+struct Schema<vulkan::api_elements::vkReleaseSwapchainImagesEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetImageSubresourceLayout2EXT::device,
-                                  vulkan::fields::GetImageSubresourceLayout2EXT::image,
-                                  vulkan::fields::GetImageSubresourceLayout2EXT::pSubresource,
-                                  vulkan::fields::GetImageSubresourceLayout2EXT::pLayout,
-                                  vulkan::fields::GetImageSubresourceLayout2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkReleaseSwapchainImagesEXT::device,
+                                      vulkan::fields::vkReleaseSwapchainImagesEXT::pReleaseInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ReleaseSwapchainImagesEXT>
+struct Schema<vulkan::api_elements::vkGetGeneratedCommandsMemoryRequirementsNV>
 {
-    using Fields = util::TypeList<vulkan::fields::ReleaseSwapchainImagesEXT::device,
-                                  vulkan::fields::ReleaseSwapchainImagesEXT::pReleaseInfo,
-                                  vulkan::fields::ReleaseSwapchainImagesEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetGeneratedCommandsMemoryRequirementsNV::device,
+                                      vulkan::fields::vkGetGeneratedCommandsMemoryRequirementsNV::pInfo,
+                                      vulkan::fields::vkGetGeneratedCommandsMemoryRequirementsNV::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetGeneratedCommandsMemoryRequirementsNV>
+struct Schema<vulkan::api_elements::vkCmdPreprocessGeneratedCommandsNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetGeneratedCommandsMemoryRequirementsNV::device,
-                                  vulkan::fields::GetGeneratedCommandsMemoryRequirementsNV::pInfo,
-                                  vulkan::fields::GetGeneratedCommandsMemoryRequirementsNV::pMemoryRequirements,
-                                  vulkan::fields::GetGeneratedCommandsMemoryRequirementsNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdPreprocessGeneratedCommandsNV::commandBuffer,
+                                      vulkan::fields::vkCmdPreprocessGeneratedCommandsNV::pGeneratedCommandsInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdPreprocessGeneratedCommandsNV>
+struct Schema<vulkan::api_elements::vkCmdExecuteGeneratedCommandsNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdPreprocessGeneratedCommandsNV::commandBuffer,
-                                  vulkan::fields::CmdPreprocessGeneratedCommandsNV::pGeneratedCommandsInfo,
-                                  vulkan::fields::CmdPreprocessGeneratedCommandsNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdExecuteGeneratedCommandsNV::commandBuffer,
+                                      vulkan::fields::vkCmdExecuteGeneratedCommandsNV::isPreprocessed,
+                                      vulkan::fields::vkCmdExecuteGeneratedCommandsNV::pGeneratedCommandsInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdExecuteGeneratedCommandsNV>
+struct Schema<vulkan::api_elements::vkCmdBindPipelineShaderGroupNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdExecuteGeneratedCommandsNV::commandBuffer,
-                                  vulkan::fields::CmdExecuteGeneratedCommandsNV::isPreprocessed,
-                                  vulkan::fields::CmdExecuteGeneratedCommandsNV::pGeneratedCommandsInfo,
-                                  vulkan::fields::CmdExecuteGeneratedCommandsNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindPipelineShaderGroupNV::commandBuffer,
+                                      vulkan::fields::vkCmdBindPipelineShaderGroupNV::pipelineBindPoint,
+                                      vulkan::fields::vkCmdBindPipelineShaderGroupNV::pipeline,
+                                      vulkan::fields::vkCmdBindPipelineShaderGroupNV::groupIndex>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindPipelineShaderGroupNV>
+struct Schema<vulkan::api_elements::vkCreateIndirectCommandsLayoutNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindPipelineShaderGroupNV::commandBuffer,
-                                  vulkan::fields::CmdBindPipelineShaderGroupNV::pipelineBindPoint,
-                                  vulkan::fields::CmdBindPipelineShaderGroupNV::pipeline,
-                                  vulkan::fields::CmdBindPipelineShaderGroupNV::groupIndex,
-                                  vulkan::fields::CmdBindPipelineShaderGroupNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateIndirectCommandsLayoutNV::device,
+                                      vulkan::fields::vkCreateIndirectCommandsLayoutNV::pCreateInfo,
+                                      vulkan::fields::vkCreateIndirectCommandsLayoutNV::pAllocator,
+                                      vulkan::fields::vkCreateIndirectCommandsLayoutNV::pIndirectCommandsLayout>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateIndirectCommandsLayoutNV>
+struct Schema<vulkan::api_elements::vkDestroyIndirectCommandsLayoutNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateIndirectCommandsLayoutNV::device,
-                                  vulkan::fields::CreateIndirectCommandsLayoutNV::pCreateInfo,
-                                  vulkan::fields::CreateIndirectCommandsLayoutNV::pAllocator,
-                                  vulkan::fields::CreateIndirectCommandsLayoutNV::pIndirectCommandsLayout,
-                                  vulkan::fields::CreateIndirectCommandsLayoutNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyIndirectCommandsLayoutNV::device,
+                                      vulkan::fields::vkDestroyIndirectCommandsLayoutNV::indirectCommandsLayout,
+                                      vulkan::fields::vkDestroyIndirectCommandsLayoutNV::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyIndirectCommandsLayoutNV>
+struct Schema<vulkan::api_elements::vkCmdSetDepthBias2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyIndirectCommandsLayoutNV::device,
-                                  vulkan::fields::DestroyIndirectCommandsLayoutNV::indirectCommandsLayout,
-                                  vulkan::fields::DestroyIndirectCommandsLayoutNV::pAllocator,
-                                  vulkan::fields::DestroyIndirectCommandsLayoutNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthBias2EXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthBias2EXT::pDepthBiasInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthBias2EXT>
+struct Schema<vulkan::api_elements::vkAcquireDrmDisplayEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthBias2EXT::commandBuffer,
-                                  vulkan::fields::CmdSetDepthBias2EXT::pDepthBiasInfo,
-                                  vulkan::fields::CmdSetDepthBias2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkAcquireDrmDisplayEXT::physicalDevice,
+                                      vulkan::fields::vkAcquireDrmDisplayEXT::drmFd,
+                                      vulkan::fields::vkAcquireDrmDisplayEXT::display>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::AcquireDrmDisplayEXT>
+struct Schema<vulkan::api_elements::vkGetDrmDisplayEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::AcquireDrmDisplayEXT::physicalDevice,
-                                  vulkan::fields::AcquireDrmDisplayEXT::drmFd,
-                                  vulkan::fields::AcquireDrmDisplayEXT::display,
-                                  vulkan::fields::AcquireDrmDisplayEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDrmDisplayEXT::physicalDevice,
+                                      vulkan::fields::vkGetDrmDisplayEXT::drmFd,
+                                      vulkan::fields::vkGetDrmDisplayEXT::connectorId,
+                                      vulkan::fields::vkGetDrmDisplayEXT::display>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDrmDisplayEXT>
+struct Schema<vulkan::api_elements::vkCreatePrivateDataSlotEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDrmDisplayEXT::physicalDevice,
-                                  vulkan::fields::GetDrmDisplayEXT::drmFd,
-                                  vulkan::fields::GetDrmDisplayEXT::connectorId,
-                                  vulkan::fields::GetDrmDisplayEXT::display, vulkan::fields::GetDrmDisplayEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreatePrivateDataSlotEXT::device,
+                                      vulkan::fields::vkCreatePrivateDataSlotEXT::pCreateInfo,
+                                      vulkan::fields::vkCreatePrivateDataSlotEXT::pAllocator,
+                                      vulkan::fields::vkCreatePrivateDataSlotEXT::pPrivateDataSlot>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreatePrivateDataSlotEXT>
+struct Schema<vulkan::api_elements::vkDestroyPrivateDataSlotEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CreatePrivateDataSlotEXT::device,
-                                  vulkan::fields::CreatePrivateDataSlotEXT::pCreateInfo,
-                                  vulkan::fields::CreatePrivateDataSlotEXT::pAllocator,
-                                  vulkan::fields::CreatePrivateDataSlotEXT::pPrivateDataSlot,
-                                  vulkan::fields::CreatePrivateDataSlotEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyPrivateDataSlotEXT::device,
+                                      vulkan::fields::vkDestroyPrivateDataSlotEXT::privateDataSlot,
+                                      vulkan::fields::vkDestroyPrivateDataSlotEXT::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyPrivateDataSlotEXT>
+struct Schema<vulkan::api_elements::vkSetPrivateDataEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyPrivateDataSlotEXT::device,
-                                  vulkan::fields::DestroyPrivateDataSlotEXT::privateDataSlot,
-                                  vulkan::fields::DestroyPrivateDataSlotEXT::pAllocator,
-                                  vulkan::fields::DestroyPrivateDataSlotEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSetPrivateDataEXT::device,
+                                      vulkan::fields::vkSetPrivateDataEXT::objectType,
+                                      vulkan::fields::vkSetPrivateDataEXT::objectHandle,
+                                      vulkan::fields::vkSetPrivateDataEXT::privateDataSlot,
+                                      vulkan::fields::vkSetPrivateDataEXT::data>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SetPrivateDataEXT>
+struct Schema<vulkan::api_elements::vkGetPrivateDataEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::SetPrivateDataEXT::device,
-                                  vulkan::fields::SetPrivateDataEXT::objectType,
-                                  vulkan::fields::SetPrivateDataEXT::objectHandle,
-                                  vulkan::fields::SetPrivateDataEXT::privateDataSlot,
-                                  vulkan::fields::SetPrivateDataEXT::data, vulkan::fields::SetPrivateDataEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPrivateDataEXT::device,
+                                      vulkan::fields::vkGetPrivateDataEXT::objectType,
+                                      vulkan::fields::vkGetPrivateDataEXT::objectHandle,
+                                      vulkan::fields::vkGetPrivateDataEXT::privateDataSlot,
+                                      vulkan::fields::vkGetPrivateDataEXT::pData>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPrivateDataEXT>
+struct Schema<vulkan::api_elements::vkQueueSetPerfHintQCOM>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPrivateDataEXT::device,
-                                  vulkan::fields::GetPrivateDataEXT::objectType,
-                                  vulkan::fields::GetPrivateDataEXT::objectHandle,
-                                  vulkan::fields::GetPrivateDataEXT::privateDataSlot,
-                                  vulkan::fields::GetPrivateDataEXT::pData, vulkan::fields::GetPrivateDataEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkQueueSetPerfHintQCOM::queue,
+                                      vulkan::fields::vkQueueSetPerfHintQCOM::pPerfHintInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::QueueSetPerfHintQCOM>
+struct Schema<vulkan::api_elements::vkCmdDispatchTileQCOM>
 {
-    using Fields = util::TypeList<vulkan::fields::QueueSetPerfHintQCOM::queue,
-                                  vulkan::fields::QueueSetPerfHintQCOM::pPerfHintInfo,
-                                  vulkan::fields::QueueSetPerfHintQCOM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDispatchTileQCOM::commandBuffer,
+                                      vulkan::fields::vkCmdDispatchTileQCOM::pDispatchTileInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDispatchTileQCOM>
+struct Schema<vulkan::api_elements::vkCmdBeginPerTileExecutionQCOM>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDispatchTileQCOM::commandBuffer,
-                                  vulkan::fields::CmdDispatchTileQCOM::pDispatchTileInfo,
-                                  vulkan::fields::CmdDispatchTileQCOM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginPerTileExecutionQCOM::commandBuffer,
+                                      vulkan::fields::vkCmdBeginPerTileExecutionQCOM::pPerTileBeginInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginPerTileExecutionQCOM>
+struct Schema<vulkan::api_elements::vkCmdEndPerTileExecutionQCOM>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginPerTileExecutionQCOM::commandBuffer,
-                                  vulkan::fields::CmdBeginPerTileExecutionQCOM::pPerTileBeginInfo,
-                                  vulkan::fields::CmdBeginPerTileExecutionQCOM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndPerTileExecutionQCOM::commandBuffer,
+                                      vulkan::fields::vkCmdEndPerTileExecutionQCOM::pPerTileEndInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndPerTileExecutionQCOM>
+struct Schema<vulkan::api_elements::vkGetDescriptorSetLayoutSizeEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndPerTileExecutionQCOM::commandBuffer,
-                                  vulkan::fields::CmdEndPerTileExecutionQCOM::pPerTileEndInfo,
-                                  vulkan::fields::CmdEndPerTileExecutionQCOM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDescriptorSetLayoutSizeEXT::device,
+                                      vulkan::fields::vkGetDescriptorSetLayoutSizeEXT::layout,
+                                      vulkan::fields::vkGetDescriptorSetLayoutSizeEXT::pLayoutSizeInBytes>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDescriptorSetLayoutSizeEXT>
+struct Schema<vulkan::api_elements::vkGetDescriptorSetLayoutBindingOffsetEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDescriptorSetLayoutSizeEXT::device,
-                                  vulkan::fields::GetDescriptorSetLayoutSizeEXT::layout,
-                                  vulkan::fields::GetDescriptorSetLayoutSizeEXT::pLayoutSizeInBytes,
-                                  vulkan::fields::GetDescriptorSetLayoutSizeEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDescriptorSetLayoutBindingOffsetEXT::device,
+                                      vulkan::fields::vkGetDescriptorSetLayoutBindingOffsetEXT::layout,
+                                      vulkan::fields::vkGetDescriptorSetLayoutBindingOffsetEXT::binding,
+                                      vulkan::fields::vkGetDescriptorSetLayoutBindingOffsetEXT::pOffset>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDescriptorSetLayoutBindingOffsetEXT>
+struct Schema<vulkan::api_elements::vkGetDescriptorEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDescriptorSetLayoutBindingOffsetEXT::device,
-                                  vulkan::fields::GetDescriptorSetLayoutBindingOffsetEXT::layout,
-                                  vulkan::fields::GetDescriptorSetLayoutBindingOffsetEXT::binding,
-                                  vulkan::fields::GetDescriptorSetLayoutBindingOffsetEXT::pOffset,
-                                  vulkan::fields::GetDescriptorSetLayoutBindingOffsetEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDescriptorEXT::device,
+                                      vulkan::fields::vkGetDescriptorEXT::pDescriptorInfo,
+                                      vulkan::fields::vkGetDescriptorEXT::dataSize,
+                                      vulkan::fields::vkGetDescriptorEXT::pDescriptor>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDescriptorEXT>
+struct Schema<vulkan::api_elements::vkCmdBindDescriptorBuffersEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDescriptorEXT::device,
-                                  vulkan::fields::GetDescriptorEXT::pDescriptorInfo,
-                                  vulkan::fields::GetDescriptorEXT::dataSize,
-                                  vulkan::fields::GetDescriptorEXT::pDescriptor,
-                                  vulkan::fields::GetDescriptorEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindDescriptorBuffersEXT::commandBuffer,
+                                      vulkan::fields::vkCmdBindDescriptorBuffersEXT::bufferCount,
+                                      vulkan::fields::vkCmdBindDescriptorBuffersEXT::pBindingInfos>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindDescriptorBuffersEXT>
+struct Schema<vulkan::api_elements::vkCmdSetDescriptorBufferOffsetsEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindDescriptorBuffersEXT::commandBuffer,
-                                  vulkan::fields::CmdBindDescriptorBuffersEXT::bufferCount,
-                                  vulkan::fields::CmdBindDescriptorBuffersEXT::pBindingInfos,
-                                  vulkan::fields::CmdBindDescriptorBuffersEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDescriptorBufferOffsetsEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDescriptorBufferOffsetsEXT::pipelineBindPoint,
+                                      vulkan::fields::vkCmdSetDescriptorBufferOffsetsEXT::layout,
+                                      vulkan::fields::vkCmdSetDescriptorBufferOffsetsEXT::firstSet,
+                                      vulkan::fields::vkCmdSetDescriptorBufferOffsetsEXT::setCount,
+                                      vulkan::fields::vkCmdSetDescriptorBufferOffsetsEXT::pBufferIndices,
+                                      vulkan::fields::vkCmdSetDescriptorBufferOffsetsEXT::pOffsets>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDescriptorBufferOffsetsEXT>
+struct Schema<vulkan::api_elements::vkCmdBindDescriptorBufferEmbeddedSamplersEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDescriptorBufferOffsetsEXT::commandBuffer,
-                                  vulkan::fields::CmdSetDescriptorBufferOffsetsEXT::pipelineBindPoint,
-                                  vulkan::fields::CmdSetDescriptorBufferOffsetsEXT::layout,
-                                  vulkan::fields::CmdSetDescriptorBufferOffsetsEXT::firstSet,
-                                  vulkan::fields::CmdSetDescriptorBufferOffsetsEXT::setCount,
-                                  vulkan::fields::CmdSetDescriptorBufferOffsetsEXT::pBufferIndices,
-                                  vulkan::fields::CmdSetDescriptorBufferOffsetsEXT::pOffsets,
-                                  vulkan::fields::CmdSetDescriptorBufferOffsetsEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindDescriptorBufferEmbeddedSamplersEXT::commandBuffer,
+                                      vulkan::fields::vkCmdBindDescriptorBufferEmbeddedSamplersEXT::pipelineBindPoint,
+                                      vulkan::fields::vkCmdBindDescriptorBufferEmbeddedSamplersEXT::layout,
+                                      vulkan::fields::vkCmdBindDescriptorBufferEmbeddedSamplersEXT::set>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindDescriptorBufferEmbeddedSamplersEXT>
+struct Schema<vulkan::api_elements::vkCmdSetFragmentShadingRateEnumNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindDescriptorBufferEmbeddedSamplersEXT::commandBuffer,
-                                  vulkan::fields::CmdBindDescriptorBufferEmbeddedSamplersEXT::pipelineBindPoint,
-                                  vulkan::fields::CmdBindDescriptorBufferEmbeddedSamplersEXT::layout,
-                                  vulkan::fields::CmdBindDescriptorBufferEmbeddedSamplersEXT::set,
-                                  vulkan::fields::CmdBindDescriptorBufferEmbeddedSamplersEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetFragmentShadingRateEnumNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetFragmentShadingRateEnumNV::shadingRate,
+                                      vulkan::fields::vkCmdSetFragmentShadingRateEnumNV::combinerOps>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetFragmentShadingRateEnumNV>
+struct Schema<vulkan::api_elements::vkGetDeviceFaultInfoEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetFragmentShadingRateEnumNV::commandBuffer,
-                                  vulkan::fields::CmdSetFragmentShadingRateEnumNV::shadingRate,
-                                  vulkan::fields::CmdSetFragmentShadingRateEnumNV::combinerOps,
-                                  vulkan::fields::CmdSetFragmentShadingRateEnumNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceFaultInfoEXT::device,
+                                      vulkan::fields::vkGetDeviceFaultInfoEXT::pFaultCounts,
+                                      vulkan::fields::vkGetDeviceFaultInfoEXT::pFaultInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceFaultInfoEXT>
+struct Schema<vulkan::api_elements::vkAcquireWinrtDisplayNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceFaultInfoEXT::device,
-                                  vulkan::fields::GetDeviceFaultInfoEXT::pFaultCounts,
-                                  vulkan::fields::GetDeviceFaultInfoEXT::pFaultInfo,
-                                  vulkan::fields::GetDeviceFaultInfoEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkAcquireWinrtDisplayNV::physicalDevice,
+                                      vulkan::fields::vkAcquireWinrtDisplayNV::display>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::AcquireWinrtDisplayNV>
+struct Schema<vulkan::api_elements::vkGetWinrtDisplayNV>
 {
-    using Fields = util::TypeList<vulkan::fields::AcquireWinrtDisplayNV::physicalDevice,
-                                  vulkan::fields::AcquireWinrtDisplayNV::display,
-                                  vulkan::fields::AcquireWinrtDisplayNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetWinrtDisplayNV::physicalDevice,
+                                      vulkan::fields::vkGetWinrtDisplayNV::deviceRelativeId,
+                                      vulkan::fields::vkGetWinrtDisplayNV::pDisplay>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetWinrtDisplayNV>
+struct Schema<vulkan::api_elements::vkCreateDirectFBSurfaceEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetWinrtDisplayNV::physicalDevice,
-                                  vulkan::fields::GetWinrtDisplayNV::deviceRelativeId,
-                                  vulkan::fields::GetWinrtDisplayNV::pDisplay,
-                                  vulkan::fields::GetWinrtDisplayNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateDirectFBSurfaceEXT::instance,
+                                      vulkan::fields::vkCreateDirectFBSurfaceEXT::pCreateInfo,
+                                      vulkan::fields::vkCreateDirectFBSurfaceEXT::pAllocator,
+                                      vulkan::fields::vkCreateDirectFBSurfaceEXT::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateDirectFBSurfaceEXT>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceDirectFBPresentationSupportEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateDirectFBSurfaceEXT::instance,
-                                  vulkan::fields::CreateDirectFBSurfaceEXT::pCreateInfo,
-                                  vulkan::fields::CreateDirectFBSurfaceEXT::pAllocator,
-                                  vulkan::fields::CreateDirectFBSurfaceEXT::pSurface,
-                                  vulkan::fields::CreateDirectFBSurfaceEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceDirectFBPresentationSupportEXT::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceDirectFBPresentationSupportEXT::queueFamilyIndex,
+                                      vulkan::fields::vkGetPhysicalDeviceDirectFBPresentationSupportEXT::dfb>;
+    using Return     = vulkan::api_elements::VkBool32;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceDirectFBPresentationSupportEXT>
+struct Schema<vulkan::api_elements::vkCmdSetVertexInputEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceDirectFBPresentationSupportEXT::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceDirectFBPresentationSupportEXT::queueFamilyIndex,
-                                  vulkan::fields::GetPhysicalDeviceDirectFBPresentationSupportEXT::dfb,
-                                  vulkan::fields::GetPhysicalDeviceDirectFBPresentationSupportEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetVertexInputEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetVertexInputEXT::vertexBindingDescriptionCount,
+                                      vulkan::fields::vkCmdSetVertexInputEXT::pVertexBindingDescriptions,
+                                      vulkan::fields::vkCmdSetVertexInputEXT::vertexAttributeDescriptionCount,
+                                      vulkan::fields::vkCmdSetVertexInputEXT::pVertexAttributeDescriptions>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetVertexInputEXT>
+struct Schema<vulkan::api_elements::vkGetMemoryZirconHandleFUCHSIA>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetVertexInputEXT::commandBuffer,
-                                  vulkan::fields::CmdSetVertexInputEXT::vertexBindingDescriptionCount,
-                                  vulkan::fields::CmdSetVertexInputEXT::pVertexBindingDescriptions,
-                                  vulkan::fields::CmdSetVertexInputEXT::vertexAttributeDescriptionCount,
-                                  vulkan::fields::CmdSetVertexInputEXT::pVertexAttributeDescriptions,
-                                  vulkan::fields::CmdSetVertexInputEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetMemoryZirconHandleFUCHSIA::device,
+                                      vulkan::fields::vkGetMemoryZirconHandleFUCHSIA::pGetZirconHandleInfo,
+                                      vulkan::fields::vkGetMemoryZirconHandleFUCHSIA::pZirconHandle>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetMemoryZirconHandleFUCHSIA>
+struct Schema<vulkan::api_elements::vkGetMemoryZirconHandlePropertiesFUCHSIA>
 {
-    using Fields = util::TypeList<vulkan::fields::GetMemoryZirconHandleFUCHSIA::device,
-                                  vulkan::fields::GetMemoryZirconHandleFUCHSIA::pGetZirconHandleInfo,
-                                  vulkan::fields::GetMemoryZirconHandleFUCHSIA::pZirconHandle,
-                                  vulkan::fields::GetMemoryZirconHandleFUCHSIA::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetMemoryZirconHandlePropertiesFUCHSIA::device,
+                                      vulkan::fields::vkGetMemoryZirconHandlePropertiesFUCHSIA::handleType,
+                                      vulkan::fields::vkGetMemoryZirconHandlePropertiesFUCHSIA::zirconHandle,
+                                      vulkan::fields::vkGetMemoryZirconHandlePropertiesFUCHSIA::pMemoryZirconHandleProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetMemoryZirconHandlePropertiesFUCHSIA>
+struct Schema<vulkan::api_elements::vkImportSemaphoreZirconHandleFUCHSIA>
 {
-    using Fields = util::TypeList<vulkan::fields::GetMemoryZirconHandlePropertiesFUCHSIA::device,
-                                  vulkan::fields::GetMemoryZirconHandlePropertiesFUCHSIA::handleType,
-                                  vulkan::fields::GetMemoryZirconHandlePropertiesFUCHSIA::zirconHandle,
-                                  vulkan::fields::GetMemoryZirconHandlePropertiesFUCHSIA::pMemoryZirconHandleProperties,
-                                  vulkan::fields::GetMemoryZirconHandlePropertiesFUCHSIA::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkImportSemaphoreZirconHandleFUCHSIA::device,
+                                      vulkan::fields::vkImportSemaphoreZirconHandleFUCHSIA::pImportSemaphoreZirconHandleInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ImportSemaphoreZirconHandleFUCHSIA>
+struct Schema<vulkan::api_elements::vkGetSemaphoreZirconHandleFUCHSIA>
 {
-    using Fields = util::TypeList<vulkan::fields::ImportSemaphoreZirconHandleFUCHSIA::device,
-                                  vulkan::fields::ImportSemaphoreZirconHandleFUCHSIA::pImportSemaphoreZirconHandleInfo,
-                                  vulkan::fields::ImportSemaphoreZirconHandleFUCHSIA::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetSemaphoreZirconHandleFUCHSIA::device,
+                                      vulkan::fields::vkGetSemaphoreZirconHandleFUCHSIA::pGetZirconHandleInfo,
+                                      vulkan::fields::vkGetSemaphoreZirconHandleFUCHSIA::pZirconHandle>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetSemaphoreZirconHandleFUCHSIA>
+struct Schema<vulkan::api_elements::vkCmdBindInvocationMaskHUAWEI>
 {
-    using Fields = util::TypeList<vulkan::fields::GetSemaphoreZirconHandleFUCHSIA::device,
-                                  vulkan::fields::GetSemaphoreZirconHandleFUCHSIA::pGetZirconHandleInfo,
-                                  vulkan::fields::GetSemaphoreZirconHandleFUCHSIA::pZirconHandle,
-                                  vulkan::fields::GetSemaphoreZirconHandleFUCHSIA::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindInvocationMaskHUAWEI::commandBuffer,
+                                      vulkan::fields::vkCmdBindInvocationMaskHUAWEI::imageView,
+                                      vulkan::fields::vkCmdBindInvocationMaskHUAWEI::imageLayout>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindInvocationMaskHUAWEI>
+struct Schema<vulkan::api_elements::vkGetMemoryRemoteAddressNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindInvocationMaskHUAWEI::commandBuffer,
-                                  vulkan::fields::CmdBindInvocationMaskHUAWEI::imageView,
-                                  vulkan::fields::CmdBindInvocationMaskHUAWEI::imageLayout,
-                                  vulkan::fields::CmdBindInvocationMaskHUAWEI::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetMemoryRemoteAddressNV::device,
+                                      vulkan::fields::vkGetMemoryRemoteAddressNV::pMemoryGetRemoteAddressInfo,
+                                      vulkan::fields::vkGetMemoryRemoteAddressNV::pAddress>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetMemoryRemoteAddressNV>
+struct Schema<vulkan::api_elements::vkCmdSetPatchControlPointsEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetMemoryRemoteAddressNV::device,
-                                  vulkan::fields::GetMemoryRemoteAddressNV::pMemoryGetRemoteAddressInfo,
-                                  vulkan::fields::GetMemoryRemoteAddressNV::pAddress,
-                                  vulkan::fields::GetMemoryRemoteAddressNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetPatchControlPointsEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetPatchControlPointsEXT::patchControlPoints>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetPatchControlPointsEXT>
+struct Schema<vulkan::api_elements::vkCmdSetRasterizerDiscardEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetPatchControlPointsEXT::commandBuffer,
-                                  vulkan::fields::CmdSetPatchControlPointsEXT::patchControlPoints,
-                                  vulkan::fields::CmdSetPatchControlPointsEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetRasterizerDiscardEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetRasterizerDiscardEnableEXT::rasterizerDiscardEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetRasterizerDiscardEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetDepthBiasEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetRasterizerDiscardEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetRasterizerDiscardEnableEXT::rasterizerDiscardEnable,
-                                  vulkan::fields::CmdSetRasterizerDiscardEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthBiasEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthBiasEnableEXT::depthBiasEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthBiasEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetLogicOpEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthBiasEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetDepthBiasEnableEXT::depthBiasEnable,
-                                  vulkan::fields::CmdSetDepthBiasEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetLogicOpEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetLogicOpEXT::logicOp>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetLogicOpEXT>
+struct Schema<vulkan::api_elements::vkCmdSetPrimitiveRestartEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetLogicOpEXT::commandBuffer,
-                                  vulkan::fields::CmdSetLogicOpEXT::logicOp, vulkan::fields::CmdSetLogicOpEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetPrimitiveRestartEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetPrimitiveRestartEnableEXT::primitiveRestartEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetPrimitiveRestartEnableEXT>
+struct Schema<vulkan::api_elements::vkCreateScreenSurfaceQNX>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetPrimitiveRestartEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetPrimitiveRestartEnableEXT::primitiveRestartEnable,
-                                  vulkan::fields::CmdSetPrimitiveRestartEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateScreenSurfaceQNX::instance,
+                                      vulkan::fields::vkCreateScreenSurfaceQNX::pCreateInfo,
+                                      vulkan::fields::vkCreateScreenSurfaceQNX::pAllocator,
+                                      vulkan::fields::vkCreateScreenSurfaceQNX::pSurface>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateScreenSurfaceQNX>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceScreenPresentationSupportQNX>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateScreenSurfaceQNX::instance,
-                                  vulkan::fields::CreateScreenSurfaceQNX::pCreateInfo,
-                                  vulkan::fields::CreateScreenSurfaceQNX::pAllocator,
-                                  vulkan::fields::CreateScreenSurfaceQNX::pSurface,
-                                  vulkan::fields::CreateScreenSurfaceQNX::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceScreenPresentationSupportQNX::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceScreenPresentationSupportQNX::queueFamilyIndex,
+                                      vulkan::fields::vkGetPhysicalDeviceScreenPresentationSupportQNX::window>;
+    using Return     = vulkan::api_elements::VkBool32;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceScreenPresentationSupportQNX>
+struct Schema<vulkan::api_elements::vkCmdSetColorWriteEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceScreenPresentationSupportQNX::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceScreenPresentationSupportQNX::queueFamilyIndex,
-                                  vulkan::fields::GetPhysicalDeviceScreenPresentationSupportQNX::window,
-                                  vulkan::fields::GetPhysicalDeviceScreenPresentationSupportQNX::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetColorWriteEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetColorWriteEnableEXT::attachmentCount,
+                                      vulkan::fields::vkCmdSetColorWriteEnableEXT::pColorWriteEnables>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetColorWriteEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdDrawMultiEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetColorWriteEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetColorWriteEnableEXT::attachmentCount,
-                                  vulkan::fields::CmdSetColorWriteEnableEXT::pColorWriteEnables,
-                                  vulkan::fields::CmdSetColorWriteEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawMultiEXT::commandBuffer,
+                                      vulkan::fields::vkCmdDrawMultiEXT::drawCount,
+                                      vulkan::fields::vkCmdDrawMultiEXT::pVertexInfo,
+                                      vulkan::fields::vkCmdDrawMultiEXT::instanceCount,
+                                      vulkan::fields::vkCmdDrawMultiEXT::firstInstance,
+                                      vulkan::fields::vkCmdDrawMultiEXT::stride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawMultiEXT>
+struct Schema<vulkan::api_elements::vkCmdDrawMultiIndexedEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawMultiEXT::commandBuffer,
-                                  vulkan::fields::CmdDrawMultiEXT::drawCount,
-                                  vulkan::fields::CmdDrawMultiEXT::pVertexInfo,
-                                  vulkan::fields::CmdDrawMultiEXT::instanceCount,
-                                  vulkan::fields::CmdDrawMultiEXT::firstInstance,
-                                  vulkan::fields::CmdDrawMultiEXT::stride, vulkan::fields::CmdDrawMultiEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawMultiIndexedEXT::commandBuffer,
+                                      vulkan::fields::vkCmdDrawMultiIndexedEXT::drawCount,
+                                      vulkan::fields::vkCmdDrawMultiIndexedEXT::pIndexInfo,
+                                      vulkan::fields::vkCmdDrawMultiIndexedEXT::instanceCount,
+                                      vulkan::fields::vkCmdDrawMultiIndexedEXT::firstInstance,
+                                      vulkan::fields::vkCmdDrawMultiIndexedEXT::stride,
+                                      vulkan::fields::vkCmdDrawMultiIndexedEXT::pVertexOffset>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawMultiIndexedEXT>
+struct Schema<vulkan::api_elements::vkCreateMicromapEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawMultiIndexedEXT::commandBuffer,
-                                  vulkan::fields::CmdDrawMultiIndexedEXT::drawCount,
-                                  vulkan::fields::CmdDrawMultiIndexedEXT::pIndexInfo,
-                                  vulkan::fields::CmdDrawMultiIndexedEXT::instanceCount,
-                                  vulkan::fields::CmdDrawMultiIndexedEXT::firstInstance,
-                                  vulkan::fields::CmdDrawMultiIndexedEXT::stride,
-                                  vulkan::fields::CmdDrawMultiIndexedEXT::pVertexOffset,
-                                  vulkan::fields::CmdDrawMultiIndexedEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateMicromapEXT::device,
+                                      vulkan::fields::vkCreateMicromapEXT::pCreateInfo,
+                                      vulkan::fields::vkCreateMicromapEXT::pAllocator,
+                                      vulkan::fields::vkCreateMicromapEXT::pMicromap>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateMicromapEXT>
+struct Schema<vulkan::api_elements::vkDestroyMicromapEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateMicromapEXT::device,
-                                  vulkan::fields::CreateMicromapEXT::pCreateInfo,
-                                  vulkan::fields::CreateMicromapEXT::pAllocator,
-                                  vulkan::fields::CreateMicromapEXT::pMicromap,
-                                  vulkan::fields::CreateMicromapEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyMicromapEXT::device,
+                                      vulkan::fields::vkDestroyMicromapEXT::micromap,
+                                      vulkan::fields::vkDestroyMicromapEXT::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyMicromapEXT>
+struct Schema<vulkan::api_elements::vkCmdBuildMicromapsEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyMicromapEXT::device,
-                                  vulkan::fields::DestroyMicromapEXT::micromap,
-                                  vulkan::fields::DestroyMicromapEXT::pAllocator,
-                                  vulkan::fields::DestroyMicromapEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBuildMicromapsEXT::commandBuffer,
+                                      vulkan::fields::vkCmdBuildMicromapsEXT::infoCount,
+                                      vulkan::fields::vkCmdBuildMicromapsEXT::pInfos>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBuildMicromapsEXT>
+struct Schema<vulkan::api_elements::vkBuildMicromapsEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBuildMicromapsEXT::commandBuffer,
-                                  vulkan::fields::CmdBuildMicromapsEXT::infoCount,
-                                  vulkan::fields::CmdBuildMicromapsEXT::pInfos,
-                                  vulkan::fields::CmdBuildMicromapsEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkBuildMicromapsEXT::device,
+                                      vulkan::fields::vkBuildMicromapsEXT::deferredOperation,
+                                      vulkan::fields::vkBuildMicromapsEXT::infoCount,
+                                      vulkan::fields::vkBuildMicromapsEXT::pInfos>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::BuildMicromapsEXT>
+struct Schema<vulkan::api_elements::vkCopyMicromapEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::BuildMicromapsEXT::device,
-                                  vulkan::fields::BuildMicromapsEXT::deferredOperation,
-                                  vulkan::fields::BuildMicromapsEXT::infoCount,
-                                  vulkan::fields::BuildMicromapsEXT::pInfos, vulkan::fields::BuildMicromapsEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCopyMicromapEXT::device,
+                                      vulkan::fields::vkCopyMicromapEXT::deferredOperation,
+                                      vulkan::fields::vkCopyMicromapEXT::pInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CopyMicromapEXT>
+struct Schema<vulkan::api_elements::vkCopyMicromapToMemoryEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CopyMicromapEXT::device,
-                                  vulkan::fields::CopyMicromapEXT::deferredOperation,
-                                  vulkan::fields::CopyMicromapEXT::pInfo, vulkan::fields::CopyMicromapEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCopyMicromapToMemoryEXT::device,
+                                      vulkan::fields::vkCopyMicromapToMemoryEXT::deferredOperation,
+                                      vulkan::fields::vkCopyMicromapToMemoryEXT::pInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CopyMicromapToMemoryEXT>
+struct Schema<vulkan::api_elements::vkCopyMemoryToMicromapEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CopyMicromapToMemoryEXT::device,
-                                  vulkan::fields::CopyMicromapToMemoryEXT::deferredOperation,
-                                  vulkan::fields::CopyMicromapToMemoryEXT::pInfo,
-                                  vulkan::fields::CopyMicromapToMemoryEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCopyMemoryToMicromapEXT::device,
+                                      vulkan::fields::vkCopyMemoryToMicromapEXT::deferredOperation,
+                                      vulkan::fields::vkCopyMemoryToMicromapEXT::pInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CopyMemoryToMicromapEXT>
+struct Schema<vulkan::api_elements::vkWriteMicromapsPropertiesEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CopyMemoryToMicromapEXT::device,
-                                  vulkan::fields::CopyMemoryToMicromapEXT::deferredOperation,
-                                  vulkan::fields::CopyMemoryToMicromapEXT::pInfo,
-                                  vulkan::fields::CopyMemoryToMicromapEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkWriteMicromapsPropertiesEXT::device,
+                                      vulkan::fields::vkWriteMicromapsPropertiesEXT::micromapCount,
+                                      vulkan::fields::vkWriteMicromapsPropertiesEXT::pMicromaps,
+                                      vulkan::fields::vkWriteMicromapsPropertiesEXT::queryType,
+                                      vulkan::fields::vkWriteMicromapsPropertiesEXT::dataSize,
+                                      vulkan::fields::vkWriteMicromapsPropertiesEXT::pData,
+                                      vulkan::fields::vkWriteMicromapsPropertiesEXT::stride>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::WriteMicromapsPropertiesEXT>
+struct Schema<vulkan::api_elements::vkCmdCopyMicromapEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::WriteMicromapsPropertiesEXT::device,
-                                  vulkan::fields::WriteMicromapsPropertiesEXT::micromapCount,
-                                  vulkan::fields::WriteMicromapsPropertiesEXT::pMicromaps,
-                                  vulkan::fields::WriteMicromapsPropertiesEXT::queryType,
-                                  vulkan::fields::WriteMicromapsPropertiesEXT::dataSize,
-                                  vulkan::fields::WriteMicromapsPropertiesEXT::pData,
-                                  vulkan::fields::WriteMicromapsPropertiesEXT::stride,
-                                  vulkan::fields::WriteMicromapsPropertiesEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyMicromapEXT::commandBuffer,
+                                      vulkan::fields::vkCmdCopyMicromapEXT::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyMicromapEXT>
+struct Schema<vulkan::api_elements::vkCmdCopyMicromapToMemoryEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyMicromapEXT::commandBuffer,
-                                  vulkan::fields::CmdCopyMicromapEXT::pInfo,
-                                  vulkan::fields::CmdCopyMicromapEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyMicromapToMemoryEXT::commandBuffer,
+                                      vulkan::fields::vkCmdCopyMicromapToMemoryEXT::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyMicromapToMemoryEXT>
+struct Schema<vulkan::api_elements::vkCmdCopyMemoryToMicromapEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyMicromapToMemoryEXT::commandBuffer,
-                                  vulkan::fields::CmdCopyMicromapToMemoryEXT::pInfo,
-                                  vulkan::fields::CmdCopyMicromapToMemoryEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyMemoryToMicromapEXT::commandBuffer,
+                                      vulkan::fields::vkCmdCopyMemoryToMicromapEXT::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyMemoryToMicromapEXT>
+struct Schema<vulkan::api_elements::vkCmdWriteMicromapsPropertiesEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyMemoryToMicromapEXT::commandBuffer,
-                                  vulkan::fields::CmdCopyMemoryToMicromapEXT::pInfo,
-                                  vulkan::fields::CmdCopyMemoryToMicromapEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdWriteMicromapsPropertiesEXT::commandBuffer,
+                                      vulkan::fields::vkCmdWriteMicromapsPropertiesEXT::micromapCount,
+                                      vulkan::fields::vkCmdWriteMicromapsPropertiesEXT::pMicromaps,
+                                      vulkan::fields::vkCmdWriteMicromapsPropertiesEXT::queryType,
+                                      vulkan::fields::vkCmdWriteMicromapsPropertiesEXT::queryPool,
+                                      vulkan::fields::vkCmdWriteMicromapsPropertiesEXT::firstQuery>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdWriteMicromapsPropertiesEXT>
+struct Schema<vulkan::api_elements::vkGetDeviceMicromapCompatibilityEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdWriteMicromapsPropertiesEXT::commandBuffer,
-                                  vulkan::fields::CmdWriteMicromapsPropertiesEXT::micromapCount,
-                                  vulkan::fields::CmdWriteMicromapsPropertiesEXT::pMicromaps,
-                                  vulkan::fields::CmdWriteMicromapsPropertiesEXT::queryType,
-                                  vulkan::fields::CmdWriteMicromapsPropertiesEXT::queryPool,
-                                  vulkan::fields::CmdWriteMicromapsPropertiesEXT::firstQuery,
-                                  vulkan::fields::CmdWriteMicromapsPropertiesEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceMicromapCompatibilityEXT::device,
+                                      vulkan::fields::vkGetDeviceMicromapCompatibilityEXT::pVersionInfo,
+                                      vulkan::fields::vkGetDeviceMicromapCompatibilityEXT::pCompatibility>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceMicromapCompatibilityEXT>
+struct Schema<vulkan::api_elements::vkGetMicromapBuildSizesEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceMicromapCompatibilityEXT::device,
-                                  vulkan::fields::GetDeviceMicromapCompatibilityEXT::pVersionInfo,
-                                  vulkan::fields::GetDeviceMicromapCompatibilityEXT::pCompatibility,
-                                  vulkan::fields::GetDeviceMicromapCompatibilityEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetMicromapBuildSizesEXT::device,
+                                      vulkan::fields::vkGetMicromapBuildSizesEXT::buildType,
+                                      vulkan::fields::vkGetMicromapBuildSizesEXT::pBuildInfo,
+                                      vulkan::fields::vkGetMicromapBuildSizesEXT::pSizeInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetMicromapBuildSizesEXT>
+struct Schema<vulkan::api_elements::vkCmdDrawClusterHUAWEI>
 {
-    using Fields = util::TypeList<vulkan::fields::GetMicromapBuildSizesEXT::device,
-                                  vulkan::fields::GetMicromapBuildSizesEXT::buildType,
-                                  vulkan::fields::GetMicromapBuildSizesEXT::pBuildInfo,
-                                  vulkan::fields::GetMicromapBuildSizesEXT::pSizeInfo,
-                                  vulkan::fields::GetMicromapBuildSizesEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawClusterHUAWEI::commandBuffer,
+                                      vulkan::fields::vkCmdDrawClusterHUAWEI::groupCountX,
+                                      vulkan::fields::vkCmdDrawClusterHUAWEI::groupCountY,
+                                      vulkan::fields::vkCmdDrawClusterHUAWEI::groupCountZ>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawClusterHUAWEI>
+struct Schema<vulkan::api_elements::vkCmdDrawClusterIndirectHUAWEI>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawClusterHUAWEI::commandBuffer,
-                                  vulkan::fields::CmdDrawClusterHUAWEI::groupCountX,
-                                  vulkan::fields::CmdDrawClusterHUAWEI::groupCountY,
-                                  vulkan::fields::CmdDrawClusterHUAWEI::groupCountZ,
-                                  vulkan::fields::CmdDrawClusterHUAWEI::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawClusterIndirectHUAWEI::commandBuffer,
+                                      vulkan::fields::vkCmdDrawClusterIndirectHUAWEI::buffer,
+                                      vulkan::fields::vkCmdDrawClusterIndirectHUAWEI::offset>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawClusterIndirectHUAWEI>
+struct Schema<vulkan::api_elements::vkSetDeviceMemoryPriorityEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawClusterIndirectHUAWEI::commandBuffer,
-                                  vulkan::fields::CmdDrawClusterIndirectHUAWEI::buffer,
-                                  vulkan::fields::CmdDrawClusterIndirectHUAWEI::offset,
-                                  vulkan::fields::CmdDrawClusterIndirectHUAWEI::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSetDeviceMemoryPriorityEXT::device,
+                                      vulkan::fields::vkSetDeviceMemoryPriorityEXT::memory,
+                                      vulkan::fields::vkSetDeviceMemoryPriorityEXT::priority>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SetDeviceMemoryPriorityEXT>
+struct Schema<vulkan::api_elements::vkCmdSetDispatchParametersARM>
 {
-    using Fields = util::TypeList<vulkan::fields::SetDeviceMemoryPriorityEXT::device,
-                                  vulkan::fields::SetDeviceMemoryPriorityEXT::memory,
-                                  vulkan::fields::SetDeviceMemoryPriorityEXT::priority,
-                                  vulkan::fields::SetDeviceMemoryPriorityEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDispatchParametersARM::commandBuffer,
+                                      vulkan::fields::vkCmdSetDispatchParametersARM::pDispatchParameters>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDispatchParametersARM>
+struct Schema<vulkan::api_elements::vkGetDescriptorSetLayoutHostMappingInfoVALVE>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDispatchParametersARM::commandBuffer,
-                                  vulkan::fields::CmdSetDispatchParametersARM::pDispatchParameters,
-                                  vulkan::fields::CmdSetDispatchParametersARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDescriptorSetLayoutHostMappingInfoVALVE::device,
+                                      vulkan::fields::vkGetDescriptorSetLayoutHostMappingInfoVALVE::pBindingReference,
+                                      vulkan::fields::vkGetDescriptorSetLayoutHostMappingInfoVALVE::pHostMapping>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDescriptorSetLayoutHostMappingInfoVALVE>
+struct Schema<vulkan::api_elements::vkGetDescriptorSetHostMappingVALVE>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDescriptorSetLayoutHostMappingInfoVALVE::device,
-                                  vulkan::fields::GetDescriptorSetLayoutHostMappingInfoVALVE::pBindingReference,
-                                  vulkan::fields::GetDescriptorSetLayoutHostMappingInfoVALVE::pHostMapping,
-                                  vulkan::fields::GetDescriptorSetLayoutHostMappingInfoVALVE::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDescriptorSetHostMappingVALVE::device,
+                                      vulkan::fields::vkGetDescriptorSetHostMappingVALVE::descriptorSet,
+                                      vulkan::fields::vkGetDescriptorSetHostMappingVALVE::ppData>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDescriptorSetHostMappingVALVE>
+struct Schema<vulkan::api_elements::vkGetPipelineIndirectMemoryRequirementsNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDescriptorSetHostMappingVALVE::device,
-                                  vulkan::fields::GetDescriptorSetHostMappingVALVE::descriptorSet,
-                                  vulkan::fields::GetDescriptorSetHostMappingVALVE::ppData,
-                                  vulkan::fields::GetDescriptorSetHostMappingVALVE::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPipelineIndirectMemoryRequirementsNV::device,
+                                      vulkan::fields::vkGetPipelineIndirectMemoryRequirementsNV::pCreateInfo,
+                                      vulkan::fields::vkGetPipelineIndirectMemoryRequirementsNV::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPipelineIndirectMemoryRequirementsNV>
+struct Schema<vulkan::api_elements::vkCmdUpdatePipelineIndirectBufferNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPipelineIndirectMemoryRequirementsNV::device,
-                                  vulkan::fields::GetPipelineIndirectMemoryRequirementsNV::pCreateInfo,
-                                  vulkan::fields::GetPipelineIndirectMemoryRequirementsNV::pMemoryRequirements,
-                                  vulkan::fields::GetPipelineIndirectMemoryRequirementsNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdUpdatePipelineIndirectBufferNV::commandBuffer,
+                                      vulkan::fields::vkCmdUpdatePipelineIndirectBufferNV::pipelineBindPoint,
+                                      vulkan::fields::vkCmdUpdatePipelineIndirectBufferNV::pipeline>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdUpdatePipelineIndirectBufferNV>
+struct Schema<vulkan::api_elements::vkGetPipelineIndirectDeviceAddressNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdUpdatePipelineIndirectBufferNV::commandBuffer,
-                                  vulkan::fields::CmdUpdatePipelineIndirectBufferNV::pipelineBindPoint,
-                                  vulkan::fields::CmdUpdatePipelineIndirectBufferNV::pipeline,
-                                  vulkan::fields::CmdUpdatePipelineIndirectBufferNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPipelineIndirectDeviceAddressNV::device,
+                                      vulkan::fields::vkGetPipelineIndirectDeviceAddressNV::pInfo>;
+    using Return     = vulkan::api_elements::VkDeviceAddress;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPipelineIndirectDeviceAddressNV>
+struct Schema<vulkan::api_elements::vkCmdSetDepthClampEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPipelineIndirectDeviceAddressNV::device,
-                                  vulkan::fields::GetPipelineIndirectDeviceAddressNV::pInfo,
-                                  vulkan::fields::GetPipelineIndirectDeviceAddressNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthClampEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthClampEnableEXT::depthClampEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthClampEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetPolygonModeEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthClampEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetDepthClampEnableEXT::depthClampEnable,
-                                  vulkan::fields::CmdSetDepthClampEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetPolygonModeEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetPolygonModeEXT::polygonMode>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetPolygonModeEXT>
+struct Schema<vulkan::api_elements::vkCmdSetRasterizationSamplesEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetPolygonModeEXT::commandBuffer,
-                                  vulkan::fields::CmdSetPolygonModeEXT::polygonMode,
-                                  vulkan::fields::CmdSetPolygonModeEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetRasterizationSamplesEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetRasterizationSamplesEXT::rasterizationSamples>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetRasterizationSamplesEXT>
+struct Schema<vulkan::api_elements::vkCmdSetSampleMaskEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetRasterizationSamplesEXT::commandBuffer,
-                                  vulkan::fields::CmdSetRasterizationSamplesEXT::rasterizationSamples,
-                                  vulkan::fields::CmdSetRasterizationSamplesEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetSampleMaskEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetSampleMaskEXT::samples,
+                                      vulkan::fields::vkCmdSetSampleMaskEXT::pSampleMask>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetSampleMaskEXT>
+struct Schema<vulkan::api_elements::vkCmdSetAlphaToCoverageEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetSampleMaskEXT::commandBuffer,
-                                  vulkan::fields::CmdSetSampleMaskEXT::samples,
-                                  vulkan::fields::CmdSetSampleMaskEXT::pSampleMask,
-                                  vulkan::fields::CmdSetSampleMaskEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetAlphaToCoverageEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetAlphaToCoverageEnableEXT::alphaToCoverageEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetAlphaToCoverageEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetAlphaToOneEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetAlphaToCoverageEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetAlphaToCoverageEnableEXT::alphaToCoverageEnable,
-                                  vulkan::fields::CmdSetAlphaToCoverageEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetAlphaToOneEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetAlphaToOneEnableEXT::alphaToOneEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetAlphaToOneEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetLogicOpEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetAlphaToOneEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetAlphaToOneEnableEXT::alphaToOneEnable,
-                                  vulkan::fields::CmdSetAlphaToOneEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetLogicOpEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetLogicOpEnableEXT::logicOpEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetLogicOpEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetColorBlendEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetLogicOpEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetLogicOpEnableEXT::logicOpEnable,
-                                  vulkan::fields::CmdSetLogicOpEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetColorBlendEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetColorBlendEnableEXT::firstAttachment,
+                                      vulkan::fields::vkCmdSetColorBlendEnableEXT::attachmentCount,
+                                      vulkan::fields::vkCmdSetColorBlendEnableEXT::pColorBlendEnables>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetColorBlendEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetColorBlendEquationEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetColorBlendEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetColorBlendEnableEXT::firstAttachment,
-                                  vulkan::fields::CmdSetColorBlendEnableEXT::attachmentCount,
-                                  vulkan::fields::CmdSetColorBlendEnableEXT::pColorBlendEnables,
-                                  vulkan::fields::CmdSetColorBlendEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetColorBlendEquationEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetColorBlendEquationEXT::firstAttachment,
+                                      vulkan::fields::vkCmdSetColorBlendEquationEXT::attachmentCount,
+                                      vulkan::fields::vkCmdSetColorBlendEquationEXT::pColorBlendEquations>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetColorBlendEquationEXT>
+struct Schema<vulkan::api_elements::vkCmdSetColorWriteMaskEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetColorBlendEquationEXT::commandBuffer,
-                                  vulkan::fields::CmdSetColorBlendEquationEXT::firstAttachment,
-                                  vulkan::fields::CmdSetColorBlendEquationEXT::attachmentCount,
-                                  vulkan::fields::CmdSetColorBlendEquationEXT::pColorBlendEquations,
-                                  vulkan::fields::CmdSetColorBlendEquationEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetColorWriteMaskEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetColorWriteMaskEXT::firstAttachment,
+                                      vulkan::fields::vkCmdSetColorWriteMaskEXT::attachmentCount,
+                                      vulkan::fields::vkCmdSetColorWriteMaskEXT::pColorWriteMasks>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetColorWriteMaskEXT>
+struct Schema<vulkan::api_elements::vkCmdSetTessellationDomainOriginEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetColorWriteMaskEXT::commandBuffer,
-                                  vulkan::fields::CmdSetColorWriteMaskEXT::firstAttachment,
-                                  vulkan::fields::CmdSetColorWriteMaskEXT::attachmentCount,
-                                  vulkan::fields::CmdSetColorWriteMaskEXT::pColorWriteMasks,
-                                  vulkan::fields::CmdSetColorWriteMaskEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetTessellationDomainOriginEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetTessellationDomainOriginEXT::domainOrigin>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetTessellationDomainOriginEXT>
+struct Schema<vulkan::api_elements::vkCmdSetRasterizationStreamEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetTessellationDomainOriginEXT::commandBuffer,
-                                  vulkan::fields::CmdSetTessellationDomainOriginEXT::domainOrigin,
-                                  vulkan::fields::CmdSetTessellationDomainOriginEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetRasterizationStreamEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetRasterizationStreamEXT::rasterizationStream>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetRasterizationStreamEXT>
+struct Schema<vulkan::api_elements::vkCmdSetConservativeRasterizationModeEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetRasterizationStreamEXT::commandBuffer,
-                                  vulkan::fields::CmdSetRasterizationStreamEXT::rasterizationStream,
-                                  vulkan::fields::CmdSetRasterizationStreamEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetConservativeRasterizationModeEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetConservativeRasterizationModeEXT::conservativeRasterizationMode>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetConservativeRasterizationModeEXT>
+struct Schema<vulkan::api_elements::vkCmdSetExtraPrimitiveOverestimationSizeEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetConservativeRasterizationModeEXT::commandBuffer,
-                                  vulkan::fields::CmdSetConservativeRasterizationModeEXT::conservativeRasterizationMode,
-                                  vulkan::fields::CmdSetConservativeRasterizationModeEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetExtraPrimitiveOverestimationSizeEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetExtraPrimitiveOverestimationSizeEXT::extraPrimitiveOverestimationSize>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetExtraPrimitiveOverestimationSizeEXT>
+struct Schema<vulkan::api_elements::vkCmdSetDepthClipEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetExtraPrimitiveOverestimationSizeEXT::commandBuffer,
-                                  vulkan::fields::CmdSetExtraPrimitiveOverestimationSizeEXT::extraPrimitiveOverestimationSize,
-                                  vulkan::fields::CmdSetExtraPrimitiveOverestimationSizeEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthClipEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthClipEnableEXT::depthClipEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthClipEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetSampleLocationsEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthClipEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetDepthClipEnableEXT::depthClipEnable,
-                                  vulkan::fields::CmdSetDepthClipEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetSampleLocationsEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetSampleLocationsEnableEXT::sampleLocationsEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetSampleLocationsEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetColorBlendAdvancedEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetSampleLocationsEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetSampleLocationsEnableEXT::sampleLocationsEnable,
-                                  vulkan::fields::CmdSetSampleLocationsEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetColorBlendAdvancedEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetColorBlendAdvancedEXT::firstAttachment,
+                                      vulkan::fields::vkCmdSetColorBlendAdvancedEXT::attachmentCount,
+                                      vulkan::fields::vkCmdSetColorBlendAdvancedEXT::pColorBlendAdvanced>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetColorBlendAdvancedEXT>
+struct Schema<vulkan::api_elements::vkCmdSetProvokingVertexModeEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetColorBlendAdvancedEXT::commandBuffer,
-                                  vulkan::fields::CmdSetColorBlendAdvancedEXT::firstAttachment,
-                                  vulkan::fields::CmdSetColorBlendAdvancedEXT::attachmentCount,
-                                  vulkan::fields::CmdSetColorBlendAdvancedEXT::pColorBlendAdvanced,
-                                  vulkan::fields::CmdSetColorBlendAdvancedEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetProvokingVertexModeEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetProvokingVertexModeEXT::provokingVertexMode>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetProvokingVertexModeEXT>
+struct Schema<vulkan::api_elements::vkCmdSetLineRasterizationModeEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetProvokingVertexModeEXT::commandBuffer,
-                                  vulkan::fields::CmdSetProvokingVertexModeEXT::provokingVertexMode,
-                                  vulkan::fields::CmdSetProvokingVertexModeEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetLineRasterizationModeEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetLineRasterizationModeEXT::lineRasterizationMode>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetLineRasterizationModeEXT>
+struct Schema<vulkan::api_elements::vkCmdSetLineStippleEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetLineRasterizationModeEXT::commandBuffer,
-                                  vulkan::fields::CmdSetLineRasterizationModeEXT::lineRasterizationMode,
-                                  vulkan::fields::CmdSetLineRasterizationModeEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetLineStippleEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetLineStippleEnableEXT::stippledLineEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetLineStippleEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdSetDepthClipNegativeOneToOneEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetLineStippleEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetLineStippleEnableEXT::stippledLineEnable,
-                                  vulkan::fields::CmdSetLineStippleEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthClipNegativeOneToOneEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthClipNegativeOneToOneEXT::negativeOneToOne>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthClipNegativeOneToOneEXT>
+struct Schema<vulkan::api_elements::vkCmdSetViewportWScalingEnableNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthClipNegativeOneToOneEXT::commandBuffer,
-                                  vulkan::fields::CmdSetDepthClipNegativeOneToOneEXT::negativeOneToOne,
-                                  vulkan::fields::CmdSetDepthClipNegativeOneToOneEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetViewportWScalingEnableNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetViewportWScalingEnableNV::viewportWScalingEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetViewportWScalingEnableNV>
+struct Schema<vulkan::api_elements::vkCmdSetViewportSwizzleNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetViewportWScalingEnableNV::commandBuffer,
-                                  vulkan::fields::CmdSetViewportWScalingEnableNV::viewportWScalingEnable,
-                                  vulkan::fields::CmdSetViewportWScalingEnableNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetViewportSwizzleNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetViewportSwizzleNV::firstViewport,
+                                      vulkan::fields::vkCmdSetViewportSwizzleNV::viewportCount,
+                                      vulkan::fields::vkCmdSetViewportSwizzleNV::pViewportSwizzles>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetViewportSwizzleNV>
+struct Schema<vulkan::api_elements::vkCmdSetCoverageToColorEnableNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetViewportSwizzleNV::commandBuffer,
-                                  vulkan::fields::CmdSetViewportSwizzleNV::firstViewport,
-                                  vulkan::fields::CmdSetViewportSwizzleNV::viewportCount,
-                                  vulkan::fields::CmdSetViewportSwizzleNV::pViewportSwizzles,
-                                  vulkan::fields::CmdSetViewportSwizzleNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetCoverageToColorEnableNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetCoverageToColorEnableNV::coverageToColorEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetCoverageToColorEnableNV>
+struct Schema<vulkan::api_elements::vkCmdSetCoverageToColorLocationNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetCoverageToColorEnableNV::commandBuffer,
-                                  vulkan::fields::CmdSetCoverageToColorEnableNV::coverageToColorEnable,
-                                  vulkan::fields::CmdSetCoverageToColorEnableNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetCoverageToColorLocationNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetCoverageToColorLocationNV::coverageToColorLocation>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetCoverageToColorLocationNV>
+struct Schema<vulkan::api_elements::vkCmdSetCoverageModulationModeNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetCoverageToColorLocationNV::commandBuffer,
-                                  vulkan::fields::CmdSetCoverageToColorLocationNV::coverageToColorLocation,
-                                  vulkan::fields::CmdSetCoverageToColorLocationNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetCoverageModulationModeNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetCoverageModulationModeNV::coverageModulationMode>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetCoverageModulationModeNV>
+struct Schema<vulkan::api_elements::vkCmdSetCoverageModulationTableEnableNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetCoverageModulationModeNV::commandBuffer,
-                                  vulkan::fields::CmdSetCoverageModulationModeNV::coverageModulationMode,
-                                  vulkan::fields::CmdSetCoverageModulationModeNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetCoverageModulationTableEnableNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetCoverageModulationTableEnableNV::coverageModulationTableEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetCoverageModulationTableEnableNV>
+struct Schema<vulkan::api_elements::vkCmdSetCoverageModulationTableNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetCoverageModulationTableEnableNV::commandBuffer,
-                                  vulkan::fields::CmdSetCoverageModulationTableEnableNV::coverageModulationTableEnable,
-                                  vulkan::fields::CmdSetCoverageModulationTableEnableNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetCoverageModulationTableNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetCoverageModulationTableNV::coverageModulationTableCount,
+                                      vulkan::fields::vkCmdSetCoverageModulationTableNV::pCoverageModulationTable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetCoverageModulationTableNV>
+struct Schema<vulkan::api_elements::vkCmdSetShadingRateImageEnableNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetCoverageModulationTableNV::commandBuffer,
-                                  vulkan::fields::CmdSetCoverageModulationTableNV::coverageModulationTableCount,
-                                  vulkan::fields::CmdSetCoverageModulationTableNV::pCoverageModulationTable,
-                                  vulkan::fields::CmdSetCoverageModulationTableNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetShadingRateImageEnableNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetShadingRateImageEnableNV::shadingRateImageEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetShadingRateImageEnableNV>
+struct Schema<vulkan::api_elements::vkCmdSetRepresentativeFragmentTestEnableNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetShadingRateImageEnableNV::commandBuffer,
-                                  vulkan::fields::CmdSetShadingRateImageEnableNV::shadingRateImageEnable,
-                                  vulkan::fields::CmdSetShadingRateImageEnableNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetRepresentativeFragmentTestEnableNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetRepresentativeFragmentTestEnableNV::representativeFragmentTestEnable>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetRepresentativeFragmentTestEnableNV>
+struct Schema<vulkan::api_elements::vkCmdSetCoverageReductionModeNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetRepresentativeFragmentTestEnableNV::commandBuffer,
-                                  vulkan::fields::CmdSetRepresentativeFragmentTestEnableNV::representativeFragmentTestEnable,
-                                  vulkan::fields::CmdSetRepresentativeFragmentTestEnableNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetCoverageReductionModeNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetCoverageReductionModeNV::coverageReductionMode>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetCoverageReductionModeNV>
+struct Schema<vulkan::api_elements::vkCreateTensorARM>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetCoverageReductionModeNV::commandBuffer,
-                                  vulkan::fields::CmdSetCoverageReductionModeNV::coverageReductionMode,
-                                  vulkan::fields::CmdSetCoverageReductionModeNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateTensorARM::device,
+                                      vulkan::fields::vkCreateTensorARM::pCreateInfo,
+                                      vulkan::fields::vkCreateTensorARM::pAllocator,
+                                      vulkan::fields::vkCreateTensorARM::pTensor>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateTensorARM>
+struct Schema<vulkan::api_elements::vkDestroyTensorARM>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateTensorARM::device, vulkan::fields::CreateTensorARM::pCreateInfo,
-                                  vulkan::fields::CreateTensorARM::pAllocator, vulkan::fields::CreateTensorARM::pTensor,
-                                  vulkan::fields::CreateTensorARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyTensorARM::device,
+                                      vulkan::fields::vkDestroyTensorARM::tensor,
+                                      vulkan::fields::vkDestroyTensorARM::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyTensorARM>
+struct Schema<vulkan::api_elements::vkCreateTensorViewARM>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyTensorARM::device, vulkan::fields::DestroyTensorARM::tensor,
-                                  vulkan::fields::DestroyTensorARM::pAllocator,
-                                  vulkan::fields::DestroyTensorARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateTensorViewARM::device,
+                                      vulkan::fields::vkCreateTensorViewARM::pCreateInfo,
+                                      vulkan::fields::vkCreateTensorViewARM::pAllocator,
+                                      vulkan::fields::vkCreateTensorViewARM::pView>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateTensorViewARM>
+struct Schema<vulkan::api_elements::vkDestroyTensorViewARM>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateTensorViewARM::device,
-                                  vulkan::fields::CreateTensorViewARM::pCreateInfo,
-                                  vulkan::fields::CreateTensorViewARM::pAllocator,
-                                  vulkan::fields::CreateTensorViewARM::pView,
-                                  vulkan::fields::CreateTensorViewARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyTensorViewARM::device,
+                                      vulkan::fields::vkDestroyTensorViewARM::tensorView,
+                                      vulkan::fields::vkDestroyTensorViewARM::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyTensorViewARM>
+struct Schema<vulkan::api_elements::vkGetTensorMemoryRequirementsARM>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyTensorViewARM::device,
-                                  vulkan::fields::DestroyTensorViewARM::tensorView,
-                                  vulkan::fields::DestroyTensorViewARM::pAllocator,
-                                  vulkan::fields::DestroyTensorViewARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetTensorMemoryRequirementsARM::device,
+                                      vulkan::fields::vkGetTensorMemoryRequirementsARM::pInfo,
+                                      vulkan::fields::vkGetTensorMemoryRequirementsARM::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetTensorMemoryRequirementsARM>
+struct Schema<vulkan::api_elements::vkBindTensorMemoryARM>
 {
-    using Fields = util::TypeList<vulkan::fields::GetTensorMemoryRequirementsARM::device,
-                                  vulkan::fields::GetTensorMemoryRequirementsARM::pInfo,
-                                  vulkan::fields::GetTensorMemoryRequirementsARM::pMemoryRequirements,
-                                  vulkan::fields::GetTensorMemoryRequirementsARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkBindTensorMemoryARM::device,
+                                      vulkan::fields::vkBindTensorMemoryARM::bindInfoCount,
+                                      vulkan::fields::vkBindTensorMemoryARM::pBindInfos>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::BindTensorMemoryARM>
+struct Schema<vulkan::api_elements::vkGetDeviceTensorMemoryRequirementsARM>
 {
-    using Fields = util::TypeList<vulkan::fields::BindTensorMemoryARM::device,
-                                  vulkan::fields::BindTensorMemoryARM::bindInfoCount,
-                                  vulkan::fields::BindTensorMemoryARM::pBindInfos,
-                                  vulkan::fields::BindTensorMemoryARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceTensorMemoryRequirementsARM::device,
+                                      vulkan::fields::vkGetDeviceTensorMemoryRequirementsARM::pInfo,
+                                      vulkan::fields::vkGetDeviceTensorMemoryRequirementsARM::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceTensorMemoryRequirementsARM>
+struct Schema<vulkan::api_elements::vkCmdCopyTensorARM>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceTensorMemoryRequirementsARM::device,
-                                  vulkan::fields::GetDeviceTensorMemoryRequirementsARM::pInfo,
-                                  vulkan::fields::GetDeviceTensorMemoryRequirementsARM::pMemoryRequirements,
-                                  vulkan::fields::GetDeviceTensorMemoryRequirementsARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyTensorARM::commandBuffer,
+                                      vulkan::fields::vkCmdCopyTensorARM::pCopyTensorInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyTensorARM>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceExternalTensorPropertiesARM>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyTensorARM::commandBuffer,
-                                  vulkan::fields::CmdCopyTensorARM::pCopyTensorInfo,
-                                  vulkan::fields::CmdCopyTensorARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceExternalTensorPropertiesARM::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalTensorPropertiesARM::pExternalTensorInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceExternalTensorPropertiesARM::pExternalTensorProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceExternalTensorPropertiesARM>
+struct Schema<vulkan::api_elements::vkGetShaderModuleIdentifierEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceExternalTensorPropertiesARM::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceExternalTensorPropertiesARM::pExternalTensorInfo,
-                                  vulkan::fields::GetPhysicalDeviceExternalTensorPropertiesARM::pExternalTensorProperties,
-                                  vulkan::fields::GetPhysicalDeviceExternalTensorPropertiesARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetShaderModuleIdentifierEXT::device,
+                                      vulkan::fields::vkGetShaderModuleIdentifierEXT::shaderModule,
+                                      vulkan::fields::vkGetShaderModuleIdentifierEXT::pIdentifier>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetShaderModuleIdentifierEXT>
+struct Schema<vulkan::api_elements::vkGetShaderModuleCreateInfoIdentifierEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetShaderModuleIdentifierEXT::device,
-                                  vulkan::fields::GetShaderModuleIdentifierEXT::shaderModule,
-                                  vulkan::fields::GetShaderModuleIdentifierEXT::pIdentifier,
-                                  vulkan::fields::GetShaderModuleIdentifierEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetShaderModuleCreateInfoIdentifierEXT::device,
+                                      vulkan::fields::vkGetShaderModuleCreateInfoIdentifierEXT::pCreateInfo,
+                                      vulkan::fields::vkGetShaderModuleCreateInfoIdentifierEXT::pIdentifier>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetShaderModuleCreateInfoIdentifierEXT>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceOpticalFlowImageFormatsNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetShaderModuleCreateInfoIdentifierEXT::device,
-                                  vulkan::fields::GetShaderModuleCreateInfoIdentifierEXT::pCreateInfo,
-                                  vulkan::fields::GetShaderModuleCreateInfoIdentifierEXT::pIdentifier,
-                                  vulkan::fields::GetShaderModuleCreateInfoIdentifierEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceOpticalFlowImageFormatsNV::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceOpticalFlowImageFormatsNV::pOpticalFlowImageFormatInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceOpticalFlowImageFormatsNV::pFormatCount,
+                                      vulkan::fields::vkGetPhysicalDeviceOpticalFlowImageFormatsNV::pImageFormatProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceOpticalFlowImageFormatsNV>
+struct Schema<vulkan::api_elements::vkCreateOpticalFlowSessionNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceOpticalFlowImageFormatsNV::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceOpticalFlowImageFormatsNV::pOpticalFlowImageFormatInfo,
-                                  vulkan::fields::GetPhysicalDeviceOpticalFlowImageFormatsNV::pFormatCount,
-                                  vulkan::fields::GetPhysicalDeviceOpticalFlowImageFormatsNV::pImageFormatProperties,
-                                  vulkan::fields::GetPhysicalDeviceOpticalFlowImageFormatsNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateOpticalFlowSessionNV::device,
+                                      vulkan::fields::vkCreateOpticalFlowSessionNV::pCreateInfo,
+                                      vulkan::fields::vkCreateOpticalFlowSessionNV::pAllocator,
+                                      vulkan::fields::vkCreateOpticalFlowSessionNV::pSession>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateOpticalFlowSessionNV>
+struct Schema<vulkan::api_elements::vkDestroyOpticalFlowSessionNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateOpticalFlowSessionNV::device,
-                                  vulkan::fields::CreateOpticalFlowSessionNV::pCreateInfo,
-                                  vulkan::fields::CreateOpticalFlowSessionNV::pAllocator,
-                                  vulkan::fields::CreateOpticalFlowSessionNV::pSession,
-                                  vulkan::fields::CreateOpticalFlowSessionNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyOpticalFlowSessionNV::device,
+                                      vulkan::fields::vkDestroyOpticalFlowSessionNV::session,
+                                      vulkan::fields::vkDestroyOpticalFlowSessionNV::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyOpticalFlowSessionNV>
+struct Schema<vulkan::api_elements::vkBindOpticalFlowSessionImageNV>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyOpticalFlowSessionNV::device,
-                                  vulkan::fields::DestroyOpticalFlowSessionNV::session,
-                                  vulkan::fields::DestroyOpticalFlowSessionNV::pAllocator,
-                                  vulkan::fields::DestroyOpticalFlowSessionNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkBindOpticalFlowSessionImageNV::device,
+                                      vulkan::fields::vkBindOpticalFlowSessionImageNV::session,
+                                      vulkan::fields::vkBindOpticalFlowSessionImageNV::bindingPoint,
+                                      vulkan::fields::vkBindOpticalFlowSessionImageNV::view,
+                                      vulkan::fields::vkBindOpticalFlowSessionImageNV::layout>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::BindOpticalFlowSessionImageNV>
+struct Schema<vulkan::api_elements::vkCmdOpticalFlowExecuteNV>
 {
-    using Fields = util::TypeList<vulkan::fields::BindOpticalFlowSessionImageNV::device,
-                                  vulkan::fields::BindOpticalFlowSessionImageNV::session,
-                                  vulkan::fields::BindOpticalFlowSessionImageNV::bindingPoint,
-                                  vulkan::fields::BindOpticalFlowSessionImageNV::view,
-                                  vulkan::fields::BindOpticalFlowSessionImageNV::layout,
-                                  vulkan::fields::BindOpticalFlowSessionImageNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdOpticalFlowExecuteNV::commandBuffer,
+                                      vulkan::fields::vkCmdOpticalFlowExecuteNV::session,
+                                      vulkan::fields::vkCmdOpticalFlowExecuteNV::pExecuteInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdOpticalFlowExecuteNV>
+struct Schema<vulkan::api_elements::vkAntiLagUpdateAMD>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdOpticalFlowExecuteNV::commandBuffer,
-                                  vulkan::fields::CmdOpticalFlowExecuteNV::session,
-                                  vulkan::fields::CmdOpticalFlowExecuteNV::pExecuteInfo,
-                                  vulkan::fields::CmdOpticalFlowExecuteNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkAntiLagUpdateAMD::device,
+                                      vulkan::fields::vkAntiLagUpdateAMD::pData>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::AntiLagUpdateAMD>
+struct Schema<vulkan::api_elements::vkCreateShadersEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::AntiLagUpdateAMD::device, vulkan::fields::AntiLagUpdateAMD::pData,
-                                  vulkan::fields::AntiLagUpdateAMD::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateShadersEXT::device,
+                                      vulkan::fields::vkCreateShadersEXT::createInfoCount,
+                                      vulkan::fields::vkCreateShadersEXT::pCreateInfos,
+                                      vulkan::fields::vkCreateShadersEXT::pAllocator,
+                                      vulkan::fields::vkCreateShadersEXT::pShaders>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateShadersEXT>
+struct Schema<vulkan::api_elements::vkDestroyShaderEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateShadersEXT::device,
-                                  vulkan::fields::CreateShadersEXT::createInfoCount,
-                                  vulkan::fields::CreateShadersEXT::pCreateInfos,
-                                  vulkan::fields::CreateShadersEXT::pAllocator,
-                                  vulkan::fields::CreateShadersEXT::pShaders, vulkan::fields::CreateShadersEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyShaderEXT::device,
+                                      vulkan::fields::vkDestroyShaderEXT::shader,
+                                      vulkan::fields::vkDestroyShaderEXT::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyShaderEXT>
+struct Schema<vulkan::api_elements::vkGetShaderBinaryDataEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyShaderEXT::device, vulkan::fields::DestroyShaderEXT::shader,
-                                  vulkan::fields::DestroyShaderEXT::pAllocator,
-                                  vulkan::fields::DestroyShaderEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetShaderBinaryDataEXT::device,
+                                      vulkan::fields::vkGetShaderBinaryDataEXT::shader,
+                                      vulkan::fields::vkGetShaderBinaryDataEXT::pDataSize,
+                                      vulkan::fields::vkGetShaderBinaryDataEXT::pData>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetShaderBinaryDataEXT>
+struct Schema<vulkan::api_elements::vkCmdBindShadersEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetShaderBinaryDataEXT::device,
-                                  vulkan::fields::GetShaderBinaryDataEXT::shader,
-                                  vulkan::fields::GetShaderBinaryDataEXT::pDataSize,
-                                  vulkan::fields::GetShaderBinaryDataEXT::pData,
-                                  vulkan::fields::GetShaderBinaryDataEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindShadersEXT::commandBuffer,
+                                      vulkan::fields::vkCmdBindShadersEXT::stageCount,
+                                      vulkan::fields::vkCmdBindShadersEXT::pStages,
+                                      vulkan::fields::vkCmdBindShadersEXT::pShaders>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindShadersEXT>
+struct Schema<vulkan::api_elements::vkCmdSetDepthClampRangeEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindShadersEXT::commandBuffer,
-                                  vulkan::fields::CmdBindShadersEXT::stageCount,
-                                  vulkan::fields::CmdBindShadersEXT::pStages,
-                                  vulkan::fields::CmdBindShadersEXT::pShaders,
-                                  vulkan::fields::CmdBindShadersEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetDepthClampRangeEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetDepthClampRangeEXT::depthClampMode,
+                                      vulkan::fields::vkCmdSetDepthClampRangeEXT::pDepthClampRange>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetDepthClampRangeEXT>
+struct Schema<vulkan::api_elements::vkGetFramebufferTilePropertiesQCOM>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetDepthClampRangeEXT::commandBuffer,
-                                  vulkan::fields::CmdSetDepthClampRangeEXT::depthClampMode,
-                                  vulkan::fields::CmdSetDepthClampRangeEXT::pDepthClampRange,
-                                  vulkan::fields::CmdSetDepthClampRangeEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetFramebufferTilePropertiesQCOM::device,
+                                      vulkan::fields::vkGetFramebufferTilePropertiesQCOM::framebuffer,
+                                      vulkan::fields::vkGetFramebufferTilePropertiesQCOM::pPropertiesCount,
+                                      vulkan::fields::vkGetFramebufferTilePropertiesQCOM::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetFramebufferTilePropertiesQCOM>
+struct Schema<vulkan::api_elements::vkGetDynamicRenderingTilePropertiesQCOM>
 {
-    using Fields = util::TypeList<vulkan::fields::GetFramebufferTilePropertiesQCOM::device,
-                                  vulkan::fields::GetFramebufferTilePropertiesQCOM::framebuffer,
-                                  vulkan::fields::GetFramebufferTilePropertiesQCOM::pPropertiesCount,
-                                  vulkan::fields::GetFramebufferTilePropertiesQCOM::pProperties,
-                                  vulkan::fields::GetFramebufferTilePropertiesQCOM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDynamicRenderingTilePropertiesQCOM::device,
+                                      vulkan::fields::vkGetDynamicRenderingTilePropertiesQCOM::pRenderingInfo,
+                                      vulkan::fields::vkGetDynamicRenderingTilePropertiesQCOM::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDynamicRenderingTilePropertiesQCOM>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceCooperativeVectorPropertiesEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDynamicRenderingTilePropertiesQCOM::device,
-                                  vulkan::fields::GetDynamicRenderingTilePropertiesQCOM::pRenderingInfo,
-                                  vulkan::fields::GetDynamicRenderingTilePropertiesQCOM::pProperties,
-                                  vulkan::fields::GetDynamicRenderingTilePropertiesQCOM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceCooperativeVectorPropertiesEXT::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceCooperativeVectorPropertiesEXT::pPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceCooperativeVectorPropertiesEXT::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceCooperativeVectorPropertiesEXT>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceCooperativeVectorPropertiesNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceCooperativeVectorPropertiesEXT::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeVectorPropertiesEXT::pPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeVectorPropertiesEXT::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeVectorPropertiesEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceCooperativeVectorPropertiesNV::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceCooperativeVectorPropertiesNV::pPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceCooperativeVectorPropertiesNV::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceCooperativeVectorPropertiesNV>
+struct Schema<vulkan::api_elements::vkConvertCooperativeVectorMatrixEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceCooperativeVectorPropertiesNV::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeVectorPropertiesNV::pPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeVectorPropertiesNV::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeVectorPropertiesNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkConvertCooperativeVectorMatrixEXT::device,
+                                      vulkan::fields::vkConvertCooperativeVectorMatrixEXT::pInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ConvertCooperativeVectorMatrixEXT>
+struct Schema<vulkan::api_elements::vkConvertCooperativeVectorMatrixNV>
 {
-    using Fields = util::TypeList<vulkan::fields::ConvertCooperativeVectorMatrixEXT::device,
-                                  vulkan::fields::ConvertCooperativeVectorMatrixEXT::pInfo,
-                                  vulkan::fields::ConvertCooperativeVectorMatrixEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkConvertCooperativeVectorMatrixNV::device,
+                                      vulkan::fields::vkConvertCooperativeVectorMatrixNV::pInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::ConvertCooperativeVectorMatrixNV>
+struct Schema<vulkan::api_elements::vkCmdConvertCooperativeVectorMatrixEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::ConvertCooperativeVectorMatrixNV::device,
-                                  vulkan::fields::ConvertCooperativeVectorMatrixNV::pInfo,
-                                  vulkan::fields::ConvertCooperativeVectorMatrixNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdConvertCooperativeVectorMatrixEXT::commandBuffer,
+                                      vulkan::fields::vkCmdConvertCooperativeVectorMatrixEXT::infoCount,
+                                      vulkan::fields::vkCmdConvertCooperativeVectorMatrixEXT::pInfos>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdConvertCooperativeVectorMatrixEXT>
+struct Schema<vulkan::api_elements::vkCmdConvertCooperativeVectorMatrixNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdConvertCooperativeVectorMatrixEXT::commandBuffer,
-                                  vulkan::fields::CmdConvertCooperativeVectorMatrixEXT::infoCount,
-                                  vulkan::fields::CmdConvertCooperativeVectorMatrixEXT::pInfos,
-                                  vulkan::fields::CmdConvertCooperativeVectorMatrixEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdConvertCooperativeVectorMatrixNV::commandBuffer,
+                                      vulkan::fields::vkCmdConvertCooperativeVectorMatrixNV::infoCount,
+                                      vulkan::fields::vkCmdConvertCooperativeVectorMatrixNV::pInfos>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdConvertCooperativeVectorMatrixNV>
+struct Schema<vulkan::api_elements::vkSetLatencySleepModeNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdConvertCooperativeVectorMatrixNV::commandBuffer,
-                                  vulkan::fields::CmdConvertCooperativeVectorMatrixNV::infoCount,
-                                  vulkan::fields::CmdConvertCooperativeVectorMatrixNV::pInfos,
-                                  vulkan::fields::CmdConvertCooperativeVectorMatrixNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSetLatencySleepModeNV::device,
+                                      vulkan::fields::vkSetLatencySleepModeNV::swapchain,
+                                      vulkan::fields::vkSetLatencySleepModeNV::pSleepModeInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SetLatencySleepModeNV>
+struct Schema<vulkan::api_elements::vkLatencySleepNV>
 {
-    using Fields = util::TypeList<vulkan::fields::SetLatencySleepModeNV::device,
-                                  vulkan::fields::SetLatencySleepModeNV::swapchain,
-                                  vulkan::fields::SetLatencySleepModeNV::pSleepModeInfo,
-                                  vulkan::fields::SetLatencySleepModeNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkLatencySleepNV::device,
+                                      vulkan::fields::vkLatencySleepNV::swapchain,
+                                      vulkan::fields::vkLatencySleepNV::pSleepInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::LatencySleepNV>
+struct Schema<vulkan::api_elements::vkSetLatencyMarkerNV>
 {
-    using Fields = util::TypeList<vulkan::fields::LatencySleepNV::device, vulkan::fields::LatencySleepNV::swapchain,
-                                  vulkan::fields::LatencySleepNV::pSleepInfo, vulkan::fields::LatencySleepNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkSetLatencyMarkerNV::device,
+                                      vulkan::fields::vkSetLatencyMarkerNV::swapchain,
+                                      vulkan::fields::vkSetLatencyMarkerNV::pLatencyMarkerInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::SetLatencyMarkerNV>
+struct Schema<vulkan::api_elements::vkGetLatencyTimingsNV>
 {
-    using Fields = util::TypeList<vulkan::fields::SetLatencyMarkerNV::device,
-                                  vulkan::fields::SetLatencyMarkerNV::swapchain,
-                                  vulkan::fields::SetLatencyMarkerNV::pLatencyMarkerInfo,
-                                  vulkan::fields::SetLatencyMarkerNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetLatencyTimingsNV::device,
+                                      vulkan::fields::vkGetLatencyTimingsNV::swapchain,
+                                      vulkan::fields::vkGetLatencyTimingsNV::pLatencyMarkerInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetLatencyTimingsNV>
+struct Schema<vulkan::api_elements::vkQueueNotifyOutOfBandNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetLatencyTimingsNV::device,
-                                  vulkan::fields::GetLatencyTimingsNV::swapchain,
-                                  vulkan::fields::GetLatencyTimingsNV::pLatencyMarkerInfo,
-                                  vulkan::fields::GetLatencyTimingsNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkQueueNotifyOutOfBandNV::queue,
+                                      vulkan::fields::vkQueueNotifyOutOfBandNV::pQueueTypeInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::QueueNotifyOutOfBandNV>
+struct Schema<vulkan::api_elements::vkCreateDataGraphPipelinesARM>
 {
-    using Fields = util::TypeList<vulkan::fields::QueueNotifyOutOfBandNV::queue,
-                                  vulkan::fields::QueueNotifyOutOfBandNV::pQueueTypeInfo,
-                                  vulkan::fields::QueueNotifyOutOfBandNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateDataGraphPipelinesARM::device,
+                                      vulkan::fields::vkCreateDataGraphPipelinesARM::deferredOperation,
+                                      vulkan::fields::vkCreateDataGraphPipelinesARM::pipelineCache,
+                                      vulkan::fields::vkCreateDataGraphPipelinesARM::createInfoCount,
+                                      vulkan::fields::vkCreateDataGraphPipelinesARM::pCreateInfos,
+                                      vulkan::fields::vkCreateDataGraphPipelinesARM::pAllocator,
+                                      vulkan::fields::vkCreateDataGraphPipelinesARM::pPipelines>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateDataGraphPipelinesARM>
+struct Schema<vulkan::api_elements::vkCreateDataGraphPipelineSessionARM>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateDataGraphPipelinesARM::device,
-                                  vulkan::fields::CreateDataGraphPipelinesARM::deferredOperation,
-                                  vulkan::fields::CreateDataGraphPipelinesARM::pipelineCache,
-                                  vulkan::fields::CreateDataGraphPipelinesARM::createInfoCount,
-                                  vulkan::fields::CreateDataGraphPipelinesARM::pCreateInfos,
-                                  vulkan::fields::CreateDataGraphPipelinesARM::pAllocator,
-                                  vulkan::fields::CreateDataGraphPipelinesARM::pPipelines,
-                                  vulkan::fields::CreateDataGraphPipelinesARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateDataGraphPipelineSessionARM::device,
+                                      vulkan::fields::vkCreateDataGraphPipelineSessionARM::pCreateInfo,
+                                      vulkan::fields::vkCreateDataGraphPipelineSessionARM::pAllocator,
+                                      vulkan::fields::vkCreateDataGraphPipelineSessionARM::pSession>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateDataGraphPipelineSessionARM>
+struct Schema<vulkan::api_elements::vkGetDataGraphPipelineSessionBindPointRequirementsARM>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateDataGraphPipelineSessionARM::device,
-                                  vulkan::fields::CreateDataGraphPipelineSessionARM::pCreateInfo,
-                                  vulkan::fields::CreateDataGraphPipelineSessionARM::pAllocator,
-                                  vulkan::fields::CreateDataGraphPipelineSessionARM::pSession,
-                                  vulkan::fields::CreateDataGraphPipelineSessionARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDataGraphPipelineSessionBindPointRequirementsARM::device,
+                                      vulkan::fields::vkGetDataGraphPipelineSessionBindPointRequirementsARM::pInfo,
+                                      vulkan::fields::vkGetDataGraphPipelineSessionBindPointRequirementsARM::pBindPointRequirementCount,
+                                      vulkan::fields::vkGetDataGraphPipelineSessionBindPointRequirementsARM::pBindPointRequirements>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDataGraphPipelineSessionBindPointRequirementsARM>
+struct Schema<vulkan::api_elements::vkGetDataGraphPipelineSessionMemoryRequirementsARM>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDataGraphPipelineSessionBindPointRequirementsARM::device,
-                                  vulkan::fields::GetDataGraphPipelineSessionBindPointRequirementsARM::pInfo,
-                                  vulkan::fields::GetDataGraphPipelineSessionBindPointRequirementsARM::pBindPointRequirementCount,
-                                  vulkan::fields::GetDataGraphPipelineSessionBindPointRequirementsARM::pBindPointRequirements,
-                                  vulkan::fields::GetDataGraphPipelineSessionBindPointRequirementsARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDataGraphPipelineSessionMemoryRequirementsARM::device,
+                                      vulkan::fields::vkGetDataGraphPipelineSessionMemoryRequirementsARM::pInfo,
+                                      vulkan::fields::vkGetDataGraphPipelineSessionMemoryRequirementsARM::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDataGraphPipelineSessionMemoryRequirementsARM>
+struct Schema<vulkan::api_elements::vkBindDataGraphPipelineSessionMemoryARM>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDataGraphPipelineSessionMemoryRequirementsARM::device,
-                                  vulkan::fields::GetDataGraphPipelineSessionMemoryRequirementsARM::pInfo,
-                                  vulkan::fields::GetDataGraphPipelineSessionMemoryRequirementsARM::pMemoryRequirements,
-                                  vulkan::fields::GetDataGraphPipelineSessionMemoryRequirementsARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkBindDataGraphPipelineSessionMemoryARM::device,
+                                      vulkan::fields::vkBindDataGraphPipelineSessionMemoryARM::bindInfoCount,
+                                      vulkan::fields::vkBindDataGraphPipelineSessionMemoryARM::pBindInfos>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::BindDataGraphPipelineSessionMemoryARM>
+struct Schema<vulkan::api_elements::vkDestroyDataGraphPipelineSessionARM>
 {
-    using Fields = util::TypeList<vulkan::fields::BindDataGraphPipelineSessionMemoryARM::device,
-                                  vulkan::fields::BindDataGraphPipelineSessionMemoryARM::bindInfoCount,
-                                  vulkan::fields::BindDataGraphPipelineSessionMemoryARM::pBindInfos,
-                                  vulkan::fields::BindDataGraphPipelineSessionMemoryARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyDataGraphPipelineSessionARM::device,
+                                      vulkan::fields::vkDestroyDataGraphPipelineSessionARM::session,
+                                      vulkan::fields::vkDestroyDataGraphPipelineSessionARM::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyDataGraphPipelineSessionARM>
+struct Schema<vulkan::api_elements::vkCmdDispatchDataGraphARM>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyDataGraphPipelineSessionARM::device,
-                                  vulkan::fields::DestroyDataGraphPipelineSessionARM::session,
-                                  vulkan::fields::DestroyDataGraphPipelineSessionARM::pAllocator,
-                                  vulkan::fields::DestroyDataGraphPipelineSessionARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDispatchDataGraphARM::commandBuffer,
+                                      vulkan::fields::vkCmdDispatchDataGraphARM::session,
+                                      vulkan::fields::vkCmdDispatchDataGraphARM::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDispatchDataGraphARM>
+struct Schema<vulkan::api_elements::vkGetDataGraphPipelineAvailablePropertiesARM>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDispatchDataGraphARM::commandBuffer,
-                                  vulkan::fields::CmdDispatchDataGraphARM::session,
-                                  vulkan::fields::CmdDispatchDataGraphARM::pInfo,
-                                  vulkan::fields::CmdDispatchDataGraphARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDataGraphPipelineAvailablePropertiesARM::device,
+                                      vulkan::fields::vkGetDataGraphPipelineAvailablePropertiesARM::pPipelineInfo,
+                                      vulkan::fields::vkGetDataGraphPipelineAvailablePropertiesARM::pPropertiesCount,
+                                      vulkan::fields::vkGetDataGraphPipelineAvailablePropertiesARM::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDataGraphPipelineAvailablePropertiesARM>
+struct Schema<vulkan::api_elements::vkGetDataGraphPipelinePropertiesARM>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDataGraphPipelineAvailablePropertiesARM::device,
-                                  vulkan::fields::GetDataGraphPipelineAvailablePropertiesARM::pPipelineInfo,
-                                  vulkan::fields::GetDataGraphPipelineAvailablePropertiesARM::pPropertiesCount,
-                                  vulkan::fields::GetDataGraphPipelineAvailablePropertiesARM::pProperties,
-                                  vulkan::fields::GetDataGraphPipelineAvailablePropertiesARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDataGraphPipelinePropertiesARM::device,
+                                      vulkan::fields::vkGetDataGraphPipelinePropertiesARM::pPipelineInfo,
+                                      vulkan::fields::vkGetDataGraphPipelinePropertiesARM::propertiesCount,
+                                      vulkan::fields::vkGetDataGraphPipelinePropertiesARM::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDataGraphPipelinePropertiesARM>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDataGraphPipelinePropertiesARM::device,
-                                  vulkan::fields::GetDataGraphPipelinePropertiesARM::pPipelineInfo,
-                                  vulkan::fields::GetDataGraphPipelinePropertiesARM::propertiesCount,
-                                  vulkan::fields::GetDataGraphPipelinePropertiesARM::pProperties,
-                                  vulkan::fields::GetDataGraphPipelinePropertiesARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM::queueFamilyIndex,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM::pQueueFamilyDataGraphPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM::pQueueFamilyDataGraphProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM::queueFamilyIndex,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM::pQueueFamilyDataGraphPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM::pQueueFamilyDataGraphProperties,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM::pQueueFamilyDataGraphProcessingEngineInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM::pQueueFamilyDataGraphProcessingEngineProperties>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM>
+struct Schema<vulkan::api_elements::vkCmdSetAttachmentFeedbackLoopEnableEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM::pQueueFamilyDataGraphProcessingEngineInfo,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM::pQueueFamilyDataGraphProcessingEngineProperties,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetAttachmentFeedbackLoopEnableEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetAttachmentFeedbackLoopEnableEXT::aspectMask>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetAttachmentFeedbackLoopEnableEXT>
+struct Schema<vulkan::api_elements::vkCmdBindTileMemoryQCOM>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetAttachmentFeedbackLoopEnableEXT::commandBuffer,
-                                  vulkan::fields::CmdSetAttachmentFeedbackLoopEnableEXT::aspectMask,
-                                  vulkan::fields::CmdSetAttachmentFeedbackLoopEnableEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBindTileMemoryQCOM::commandBuffer,
+                                      vulkan::fields::vkCmdBindTileMemoryQCOM::pTileMemoryBindInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBindTileMemoryQCOM>
+struct Schema<vulkan::api_elements::vkCmdDecompressMemoryEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBindTileMemoryQCOM::commandBuffer,
-                                  vulkan::fields::CmdBindTileMemoryQCOM::pTileMemoryBindInfo,
-                                  vulkan::fields::CmdBindTileMemoryQCOM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDecompressMemoryEXT::commandBuffer,
+                                      vulkan::fields::vkCmdDecompressMemoryEXT::pDecompressMemoryInfoEXT>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDecompressMemoryEXT>
+struct Schema<vulkan::api_elements::vkCmdDecompressMemoryIndirectCountEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDecompressMemoryEXT::commandBuffer,
-                                  vulkan::fields::CmdDecompressMemoryEXT::pDecompressMemoryInfoEXT,
-                                  vulkan::fields::CmdDecompressMemoryEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDecompressMemoryIndirectCountEXT::commandBuffer,
+                                      vulkan::fields::vkCmdDecompressMemoryIndirectCountEXT::decompressionMethod,
+                                      vulkan::fields::vkCmdDecompressMemoryIndirectCountEXT::indirectCommandsAddress,
+                                      vulkan::fields::vkCmdDecompressMemoryIndirectCountEXT::indirectCommandsCountAddress,
+                                      vulkan::fields::vkCmdDecompressMemoryIndirectCountEXT::maxDecompressionCount,
+                                      vulkan::fields::vkCmdDecompressMemoryIndirectCountEXT::stride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDecompressMemoryIndirectCountEXT>
+struct Schema<vulkan::api_elements::vkGetPartitionedAccelerationStructuresBuildSizesNV>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDecompressMemoryIndirectCountEXT::commandBuffer,
-                                  vulkan::fields::CmdDecompressMemoryIndirectCountEXT::decompressionMethod,
-                                  vulkan::fields::CmdDecompressMemoryIndirectCountEXT::indirectCommandsAddress,
-                                  vulkan::fields::CmdDecompressMemoryIndirectCountEXT::indirectCommandsCountAddress,
-                                  vulkan::fields::CmdDecompressMemoryIndirectCountEXT::maxDecompressionCount,
-                                  vulkan::fields::CmdDecompressMemoryIndirectCountEXT::stride,
-                                  vulkan::fields::CmdDecompressMemoryIndirectCountEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPartitionedAccelerationStructuresBuildSizesNV::device,
+                                      vulkan::fields::vkGetPartitionedAccelerationStructuresBuildSizesNV::pInfo,
+                                      vulkan::fields::vkGetPartitionedAccelerationStructuresBuildSizesNV::pSizeInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPartitionedAccelerationStructuresBuildSizesNV>
+struct Schema<vulkan::api_elements::vkCmdBuildPartitionedAccelerationStructuresNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPartitionedAccelerationStructuresBuildSizesNV::device,
-                                  vulkan::fields::GetPartitionedAccelerationStructuresBuildSizesNV::pInfo,
-                                  vulkan::fields::GetPartitionedAccelerationStructuresBuildSizesNV::pSizeInfo,
-                                  vulkan::fields::GetPartitionedAccelerationStructuresBuildSizesNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBuildPartitionedAccelerationStructuresNV::commandBuffer,
+                                      vulkan::fields::vkCmdBuildPartitionedAccelerationStructuresNV::pBuildInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBuildPartitionedAccelerationStructuresNV>
+struct Schema<vulkan::api_elements::vkGetGeneratedCommandsMemoryRequirementsEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBuildPartitionedAccelerationStructuresNV::commandBuffer,
-                                  vulkan::fields::CmdBuildPartitionedAccelerationStructuresNV::pBuildInfo,
-                                  vulkan::fields::CmdBuildPartitionedAccelerationStructuresNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetGeneratedCommandsMemoryRequirementsEXT::device,
+                                      vulkan::fields::vkGetGeneratedCommandsMemoryRequirementsEXT::pInfo,
+                                      vulkan::fields::vkGetGeneratedCommandsMemoryRequirementsEXT::pMemoryRequirements>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetGeneratedCommandsMemoryRequirementsEXT>
+struct Schema<vulkan::api_elements::vkCmdPreprocessGeneratedCommandsEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetGeneratedCommandsMemoryRequirementsEXT::device,
-                                  vulkan::fields::GetGeneratedCommandsMemoryRequirementsEXT::pInfo,
-                                  vulkan::fields::GetGeneratedCommandsMemoryRequirementsEXT::pMemoryRequirements,
-                                  vulkan::fields::GetGeneratedCommandsMemoryRequirementsEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdPreprocessGeneratedCommandsEXT::commandBuffer,
+                                      vulkan::fields::vkCmdPreprocessGeneratedCommandsEXT::pGeneratedCommandsInfo,
+                                      vulkan::fields::vkCmdPreprocessGeneratedCommandsEXT::stateCommandBuffer>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdPreprocessGeneratedCommandsEXT>
+struct Schema<vulkan::api_elements::vkCmdExecuteGeneratedCommandsEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdPreprocessGeneratedCommandsEXT::commandBuffer,
-                                  vulkan::fields::CmdPreprocessGeneratedCommandsEXT::pGeneratedCommandsInfo,
-                                  vulkan::fields::CmdPreprocessGeneratedCommandsEXT::stateCommandBuffer,
-                                  vulkan::fields::CmdPreprocessGeneratedCommandsEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdExecuteGeneratedCommandsEXT::commandBuffer,
+                                      vulkan::fields::vkCmdExecuteGeneratedCommandsEXT::isPreprocessed,
+                                      vulkan::fields::vkCmdExecuteGeneratedCommandsEXT::pGeneratedCommandsInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdExecuteGeneratedCommandsEXT>
+struct Schema<vulkan::api_elements::vkCreateIndirectCommandsLayoutEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdExecuteGeneratedCommandsEXT::commandBuffer,
-                                  vulkan::fields::CmdExecuteGeneratedCommandsEXT::isPreprocessed,
-                                  vulkan::fields::CmdExecuteGeneratedCommandsEXT::pGeneratedCommandsInfo,
-                                  vulkan::fields::CmdExecuteGeneratedCommandsEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateIndirectCommandsLayoutEXT::device,
+                                      vulkan::fields::vkCreateIndirectCommandsLayoutEXT::pCreateInfo,
+                                      vulkan::fields::vkCreateIndirectCommandsLayoutEXT::pAllocator,
+                                      vulkan::fields::vkCreateIndirectCommandsLayoutEXT::pIndirectCommandsLayout>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateIndirectCommandsLayoutEXT>
+struct Schema<vulkan::api_elements::vkDestroyIndirectCommandsLayoutEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateIndirectCommandsLayoutEXT::device,
-                                  vulkan::fields::CreateIndirectCommandsLayoutEXT::pCreateInfo,
-                                  vulkan::fields::CreateIndirectCommandsLayoutEXT::pAllocator,
-                                  vulkan::fields::CreateIndirectCommandsLayoutEXT::pIndirectCommandsLayout,
-                                  vulkan::fields::CreateIndirectCommandsLayoutEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyIndirectCommandsLayoutEXT::device,
+                                      vulkan::fields::vkDestroyIndirectCommandsLayoutEXT::indirectCommandsLayout,
+                                      vulkan::fields::vkDestroyIndirectCommandsLayoutEXT::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyIndirectCommandsLayoutEXT>
+struct Schema<vulkan::api_elements::vkCreateIndirectExecutionSetEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyIndirectCommandsLayoutEXT::device,
-                                  vulkan::fields::DestroyIndirectCommandsLayoutEXT::indirectCommandsLayout,
-                                  vulkan::fields::DestroyIndirectCommandsLayoutEXT::pAllocator,
-                                  vulkan::fields::DestroyIndirectCommandsLayoutEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateIndirectExecutionSetEXT::device,
+                                      vulkan::fields::vkCreateIndirectExecutionSetEXT::pCreateInfo,
+                                      vulkan::fields::vkCreateIndirectExecutionSetEXT::pAllocator,
+                                      vulkan::fields::vkCreateIndirectExecutionSetEXT::pIndirectExecutionSet>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateIndirectExecutionSetEXT>
+struct Schema<vulkan::api_elements::vkDestroyIndirectExecutionSetEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateIndirectExecutionSetEXT::device,
-                                  vulkan::fields::CreateIndirectExecutionSetEXT::pCreateInfo,
-                                  vulkan::fields::CreateIndirectExecutionSetEXT::pAllocator,
-                                  vulkan::fields::CreateIndirectExecutionSetEXT::pIndirectExecutionSet,
-                                  vulkan::fields::CreateIndirectExecutionSetEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyIndirectExecutionSetEXT::device,
+                                      vulkan::fields::vkDestroyIndirectExecutionSetEXT::indirectExecutionSet,
+                                      vulkan::fields::vkDestroyIndirectExecutionSetEXT::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyIndirectExecutionSetEXT>
+struct Schema<vulkan::api_elements::vkUpdateIndirectExecutionSetPipelineEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyIndirectExecutionSetEXT::device,
-                                  vulkan::fields::DestroyIndirectExecutionSetEXT::indirectExecutionSet,
-                                  vulkan::fields::DestroyIndirectExecutionSetEXT::pAllocator,
-                                  vulkan::fields::DestroyIndirectExecutionSetEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkUpdateIndirectExecutionSetPipelineEXT::device,
+                                      vulkan::fields::vkUpdateIndirectExecutionSetPipelineEXT::indirectExecutionSet,
+                                      vulkan::fields::vkUpdateIndirectExecutionSetPipelineEXT::executionSetWriteCount,
+                                      vulkan::fields::vkUpdateIndirectExecutionSetPipelineEXT::pExecutionSetWrites>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::UpdateIndirectExecutionSetPipelineEXT>
+struct Schema<vulkan::api_elements::vkUpdateIndirectExecutionSetShaderEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::UpdateIndirectExecutionSetPipelineEXT::device,
-                                  vulkan::fields::UpdateIndirectExecutionSetPipelineEXT::indirectExecutionSet,
-                                  vulkan::fields::UpdateIndirectExecutionSetPipelineEXT::executionSetWriteCount,
-                                  vulkan::fields::UpdateIndirectExecutionSetPipelineEXT::pExecutionSetWrites,
-                                  vulkan::fields::UpdateIndirectExecutionSetPipelineEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkUpdateIndirectExecutionSetShaderEXT::device,
+                                      vulkan::fields::vkUpdateIndirectExecutionSetShaderEXT::indirectExecutionSet,
+                                      vulkan::fields::vkUpdateIndirectExecutionSetShaderEXT::executionSetWriteCount,
+                                      vulkan::fields::vkUpdateIndirectExecutionSetShaderEXT::pExecutionSetWrites>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::UpdateIndirectExecutionSetShaderEXT>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV>
 {
-    using Fields = util::TypeList<vulkan::fields::UpdateIndirectExecutionSetShaderEXT::device,
-                                  vulkan::fields::UpdateIndirectExecutionSetShaderEXT::indirectExecutionSet,
-                                  vulkan::fields::UpdateIndirectExecutionSetShaderEXT::executionSetWriteCount,
-                                  vulkan::fields::UpdateIndirectExecutionSetShaderEXT::pExecutionSetWrites,
-                                  vulkan::fields::UpdateIndirectExecutionSetShaderEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV::pPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV>
+struct Schema<vulkan::api_elements::vkGetMemoryMetalHandleEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV::pPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetMemoryMetalHandleEXT::device,
+                                      vulkan::fields::vkGetMemoryMetalHandleEXT::pGetMetalHandleInfo,
+                                      vulkan::fields::vkGetMemoryMetalHandleEXT::pHandle>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetMemoryMetalHandleEXT>
+struct Schema<vulkan::api_elements::vkGetMemoryMetalHandlePropertiesEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetMemoryMetalHandleEXT::device,
-                                  vulkan::fields::GetMemoryMetalHandleEXT::pGetMetalHandleInfo,
-                                  vulkan::fields::GetMemoryMetalHandleEXT::pHandle,
-                                  vulkan::fields::GetMemoryMetalHandleEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetMemoryMetalHandlePropertiesEXT::device,
+                                      vulkan::fields::vkGetMemoryMetalHandlePropertiesEXT::handleType,
+                                      vulkan::fields::vkGetMemoryMetalHandlePropertiesEXT::pHandle,
+                                      vulkan::fields::vkGetMemoryMetalHandlePropertiesEXT::pMemoryMetalHandleProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetMemoryMetalHandlePropertiesEXT>
+struct Schema<vulkan::api_elements::vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM>
 {
-    using Fields = util::TypeList<vulkan::fields::GetMemoryMetalHandlePropertiesEXT::device,
-                                  vulkan::fields::GetMemoryMetalHandlePropertiesEXT::handleType,
-                                  vulkan::fields::GetMemoryMetalHandlePropertiesEXT::pHandle,
-                                  vulkan::fields::GetMemoryMetalHandlePropertiesEXT::pMemoryMetalHandleProperties,
-                                  vulkan::fields::GetMemoryMetalHandlePropertiesEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM::physicalDevice,
+                                      vulkan::fields::vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM::queueFamilyIndex,
+                                      vulkan::fields::vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM::pCounterCount,
+                                      vulkan::fields::vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM::pCounters,
+                                      vulkan::fields::vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM::pCounterDescriptions>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM>
+struct Schema<vulkan::api_elements::vkCmdEndRendering2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM::physicalDevice,
-                                  vulkan::fields::EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM::queueFamilyIndex,
-                                  vulkan::fields::EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM::pCounterCount,
-                                  vulkan::fields::EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM::pCounters,
-                                  vulkan::fields::EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM::pCounterDescriptions,
-                                  vulkan::fields::EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdEndRendering2EXT::commandBuffer,
+                                      vulkan::fields::vkCmdEndRendering2EXT::pRenderingEndInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdEndRendering2EXT>
+struct Schema<vulkan::api_elements::vkCmdBeginCustomResolveEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdEndRendering2EXT::commandBuffer,
-                                  vulkan::fields::CmdEndRendering2EXT::pRenderingEndInfo,
-                                  vulkan::fields::CmdEndRendering2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBeginCustomResolveEXT::commandBuffer,
+                                      vulkan::fields::vkCmdBeginCustomResolveEXT::pBeginCustomResolveInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBeginCustomResolveEXT>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBeginCustomResolveEXT::commandBuffer,
-                                  vulkan::fields::CmdBeginCustomResolveEXT::pBeginCustomResolveInfo,
-                                  vulkan::fields::CmdBeginCustomResolveEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM::queueFamilyIndex,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM::pQueueFamilyDataGraphProperties,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM::pOpticalFlowImageFormatInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM::pFormatCount,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM::pImageFormatProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM::queueFamilyIndex,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM::pQueueFamilyDataGraphProperties,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM::pOpticalFlowImageFormatInfo,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM::pFormatCount,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM::pImageFormatProperties,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM::queueFamilyIndex,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM::pQueueFamilyDataGraphProperties,
+                                      vulkan::fields::vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM>
+struct Schema<vulkan::api_elements::vkCmdSetComputeOccupancyPriorityNV>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM::queueFamilyIndex,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM::pQueueFamilyDataGraphProperties,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetComputeOccupancyPriorityNV::commandBuffer,
+                                      vulkan::fields::vkCmdSetComputeOccupancyPriorityNV::pParameters>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetComputeOccupancyPriorityNV>
+struct Schema<vulkan::api_elements::vkGetPhysicalDeviceCooperativeMatrixProperties2EXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetComputeOccupancyPriorityNV::commandBuffer,
-                                  vulkan::fields::CmdSetComputeOccupancyPriorityNV::pParameters,
-                                  vulkan::fields::CmdSetComputeOccupancyPriorityNV::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetPhysicalDeviceCooperativeMatrixProperties2EXT::physicalDevice,
+                                      vulkan::fields::vkGetPhysicalDeviceCooperativeMatrixProperties2EXT::pCooperativeMatrixInfo,
+                                      vulkan::fields::vkGetPhysicalDeviceCooperativeMatrixProperties2EXT::pPropertyCount,
+                                      vulkan::fields::vkGetPhysicalDeviceCooperativeMatrixProperties2EXT::pProperties>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetPhysicalDeviceCooperativeMatrixProperties2EXT>
+struct Schema<vulkan::api_elements::vkCmdSetPrimitiveRestartIndexEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::GetPhysicalDeviceCooperativeMatrixProperties2EXT::physicalDevice,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeMatrixProperties2EXT::pCooperativeMatrixInfo,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeMatrixProperties2EXT::pPropertyCount,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeMatrixProperties2EXT::pProperties,
-                                  vulkan::fields::GetPhysicalDeviceCooperativeMatrixProperties2EXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetPrimitiveRestartIndexEXT::commandBuffer,
+                                      vulkan::fields::vkCmdSetPrimitiveRestartIndexEXT::primitiveRestartIndex>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetPrimitiveRestartIndexEXT>
+struct Schema<vulkan::api_elements::vkCreateAccelerationStructureKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetPrimitiveRestartIndexEXT::commandBuffer,
-                                  vulkan::fields::CmdSetPrimitiveRestartIndexEXT::primitiveRestartIndex,
-                                  vulkan::fields::CmdSetPrimitiveRestartIndexEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateAccelerationStructureKHR::device,
+                                      vulkan::fields::vkCreateAccelerationStructureKHR::pCreateInfo,
+                                      vulkan::fields::vkCreateAccelerationStructureKHR::pAllocator,
+                                      vulkan::fields::vkCreateAccelerationStructureKHR::pAccelerationStructure>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CreateAccelerationStructureKHR>
+struct Schema<vulkan::api_elements::vkDestroyAccelerationStructureKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CreateAccelerationStructureKHR::device,
-                                  vulkan::fields::CreateAccelerationStructureKHR::pCreateInfo,
-                                  vulkan::fields::CreateAccelerationStructureKHR::pAllocator,
-                                  vulkan::fields::CreateAccelerationStructureKHR::pAccelerationStructure,
-                                  vulkan::fields::CreateAccelerationStructureKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkDestroyAccelerationStructureKHR::device,
+                                      vulkan::fields::vkDestroyAccelerationStructureKHR::accelerationStructure,
+                                      vulkan::fields::vkDestroyAccelerationStructureKHR::pAllocator>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::DestroyAccelerationStructureKHR>
+struct Schema<vulkan::api_elements::vkCmdBuildAccelerationStructuresKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::DestroyAccelerationStructureKHR::device,
-                                  vulkan::fields::DestroyAccelerationStructureKHR::accelerationStructure,
-                                  vulkan::fields::DestroyAccelerationStructureKHR::pAllocator,
-                                  vulkan::fields::DestroyAccelerationStructureKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBuildAccelerationStructuresKHR::commandBuffer,
+                                      vulkan::fields::vkCmdBuildAccelerationStructuresKHR::infoCount,
+                                      vulkan::fields::vkCmdBuildAccelerationStructuresKHR::pInfos,
+                                      vulkan::fields::vkCmdBuildAccelerationStructuresKHR::ppBuildRangeInfos>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBuildAccelerationStructuresKHR>
+struct Schema<vulkan::api_elements::vkCmdBuildAccelerationStructuresIndirectKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBuildAccelerationStructuresKHR::commandBuffer,
-                                  vulkan::fields::CmdBuildAccelerationStructuresKHR::infoCount,
-                                  vulkan::fields::CmdBuildAccelerationStructuresKHR::pInfos,
-                                  vulkan::fields::CmdBuildAccelerationStructuresKHR::ppBuildRangeInfos,
-                                  vulkan::fields::CmdBuildAccelerationStructuresKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdBuildAccelerationStructuresIndirectKHR::commandBuffer,
+                                      vulkan::fields::vkCmdBuildAccelerationStructuresIndirectKHR::infoCount,
+                                      vulkan::fields::vkCmdBuildAccelerationStructuresIndirectKHR::pInfos,
+                                      vulkan::fields::vkCmdBuildAccelerationStructuresIndirectKHR::pIndirectDeviceAddresses,
+                                      vulkan::fields::vkCmdBuildAccelerationStructuresIndirectKHR::pIndirectStrides,
+                                      vulkan::fields::vkCmdBuildAccelerationStructuresIndirectKHR::ppMaxPrimitiveCounts>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdBuildAccelerationStructuresIndirectKHR>
+struct Schema<vulkan::api_elements::vkCopyAccelerationStructureToMemoryKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdBuildAccelerationStructuresIndirectKHR::commandBuffer,
-                                  vulkan::fields::CmdBuildAccelerationStructuresIndirectKHR::infoCount,
-                                  vulkan::fields::CmdBuildAccelerationStructuresIndirectKHR::pInfos,
-                                  vulkan::fields::CmdBuildAccelerationStructuresIndirectKHR::pIndirectDeviceAddresses,
-                                  vulkan::fields::CmdBuildAccelerationStructuresIndirectKHR::pIndirectStrides,
-                                  vulkan::fields::CmdBuildAccelerationStructuresIndirectKHR::ppMaxPrimitiveCounts,
-                                  vulkan::fields::CmdBuildAccelerationStructuresIndirectKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCopyAccelerationStructureToMemoryKHR::device,
+                                      vulkan::fields::vkCopyAccelerationStructureToMemoryKHR::deferredOperation,
+                                      vulkan::fields::vkCopyAccelerationStructureToMemoryKHR::pInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CopyAccelerationStructureToMemoryKHR>
+struct Schema<vulkan::api_elements::vkCopyMemoryToAccelerationStructureKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CopyAccelerationStructureToMemoryKHR::device,
-                                  vulkan::fields::CopyAccelerationStructureToMemoryKHR::deferredOperation,
-                                  vulkan::fields::CopyAccelerationStructureToMemoryKHR::pInfo,
-                                  vulkan::fields::CopyAccelerationStructureToMemoryKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCopyMemoryToAccelerationStructureKHR::device,
+                                      vulkan::fields::vkCopyMemoryToAccelerationStructureKHR::deferredOperation,
+                                      vulkan::fields::vkCopyMemoryToAccelerationStructureKHR::pInfo>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CopyMemoryToAccelerationStructureKHR>
+struct Schema<vulkan::api_elements::vkWriteAccelerationStructuresPropertiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CopyMemoryToAccelerationStructureKHR::device,
-                                  vulkan::fields::CopyMemoryToAccelerationStructureKHR::deferredOperation,
-                                  vulkan::fields::CopyMemoryToAccelerationStructureKHR::pInfo,
-                                  vulkan::fields::CopyMemoryToAccelerationStructureKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkWriteAccelerationStructuresPropertiesKHR::device,
+                                      vulkan::fields::vkWriteAccelerationStructuresPropertiesKHR::accelerationStructureCount,
+                                      vulkan::fields::vkWriteAccelerationStructuresPropertiesKHR::pAccelerationStructures,
+                                      vulkan::fields::vkWriteAccelerationStructuresPropertiesKHR::queryType,
+                                      vulkan::fields::vkWriteAccelerationStructuresPropertiesKHR::dataSize,
+                                      vulkan::fields::vkWriteAccelerationStructuresPropertiesKHR::pData,
+                                      vulkan::fields::vkWriteAccelerationStructuresPropertiesKHR::stride>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::WriteAccelerationStructuresPropertiesKHR>
+struct Schema<vulkan::api_elements::vkCmdCopyAccelerationStructureKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::WriteAccelerationStructuresPropertiesKHR::device,
-                                  vulkan::fields::WriteAccelerationStructuresPropertiesKHR::accelerationStructureCount,
-                                  vulkan::fields::WriteAccelerationStructuresPropertiesKHR::pAccelerationStructures,
-                                  vulkan::fields::WriteAccelerationStructuresPropertiesKHR::queryType,
-                                  vulkan::fields::WriteAccelerationStructuresPropertiesKHR::dataSize,
-                                  vulkan::fields::WriteAccelerationStructuresPropertiesKHR::pData,
-                                  vulkan::fields::WriteAccelerationStructuresPropertiesKHR::stride,
-                                  vulkan::fields::WriteAccelerationStructuresPropertiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyAccelerationStructureKHR::commandBuffer,
+                                      vulkan::fields::vkCmdCopyAccelerationStructureKHR::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyAccelerationStructureKHR>
+struct Schema<vulkan::api_elements::vkCmdCopyAccelerationStructureToMemoryKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyAccelerationStructureKHR::commandBuffer,
-                                  vulkan::fields::CmdCopyAccelerationStructureKHR::pInfo,
-                                  vulkan::fields::CmdCopyAccelerationStructureKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyAccelerationStructureToMemoryKHR::commandBuffer,
+                                      vulkan::fields::vkCmdCopyAccelerationStructureToMemoryKHR::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyAccelerationStructureToMemoryKHR>
+struct Schema<vulkan::api_elements::vkCmdCopyMemoryToAccelerationStructureKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyAccelerationStructureToMemoryKHR::commandBuffer,
-                                  vulkan::fields::CmdCopyAccelerationStructureToMemoryKHR::pInfo,
-                                  vulkan::fields::CmdCopyAccelerationStructureToMemoryKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdCopyMemoryToAccelerationStructureKHR::commandBuffer,
+                                      vulkan::fields::vkCmdCopyMemoryToAccelerationStructureKHR::pInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdCopyMemoryToAccelerationStructureKHR>
+struct Schema<vulkan::api_elements::vkGetAccelerationStructureDeviceAddressKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdCopyMemoryToAccelerationStructureKHR::commandBuffer,
-                                  vulkan::fields::CmdCopyMemoryToAccelerationStructureKHR::pInfo,
-                                  vulkan::fields::CmdCopyMemoryToAccelerationStructureKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetAccelerationStructureDeviceAddressKHR::device,
+                                      vulkan::fields::vkGetAccelerationStructureDeviceAddressKHR::pInfo>;
+    using Return     = vulkan::api_elements::VkDeviceAddress;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetAccelerationStructureDeviceAddressKHR>
+struct Schema<vulkan::api_elements::vkCmdWriteAccelerationStructuresPropertiesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetAccelerationStructureDeviceAddressKHR::device,
-                                  vulkan::fields::GetAccelerationStructureDeviceAddressKHR::pInfo,
-                                  vulkan::fields::GetAccelerationStructureDeviceAddressKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdWriteAccelerationStructuresPropertiesKHR::commandBuffer,
+                                      vulkan::fields::vkCmdWriteAccelerationStructuresPropertiesKHR::accelerationStructureCount,
+                                      vulkan::fields::vkCmdWriteAccelerationStructuresPropertiesKHR::pAccelerationStructures,
+                                      vulkan::fields::vkCmdWriteAccelerationStructuresPropertiesKHR::queryType,
+                                      vulkan::fields::vkCmdWriteAccelerationStructuresPropertiesKHR::queryPool,
+                                      vulkan::fields::vkCmdWriteAccelerationStructuresPropertiesKHR::firstQuery>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdWriteAccelerationStructuresPropertiesKHR>
+struct Schema<vulkan::api_elements::vkGetDeviceAccelerationStructureCompatibilityKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdWriteAccelerationStructuresPropertiesKHR::commandBuffer,
-                                  vulkan::fields::CmdWriteAccelerationStructuresPropertiesKHR::accelerationStructureCount,
-                                  vulkan::fields::CmdWriteAccelerationStructuresPropertiesKHR::pAccelerationStructures,
-                                  vulkan::fields::CmdWriteAccelerationStructuresPropertiesKHR::queryType,
-                                  vulkan::fields::CmdWriteAccelerationStructuresPropertiesKHR::queryPool,
-                                  vulkan::fields::CmdWriteAccelerationStructuresPropertiesKHR::firstQuery,
-                                  vulkan::fields::CmdWriteAccelerationStructuresPropertiesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetDeviceAccelerationStructureCompatibilityKHR::device,
+                                      vulkan::fields::vkGetDeviceAccelerationStructureCompatibilityKHR::pVersionInfo,
+                                      vulkan::fields::vkGetDeviceAccelerationStructureCompatibilityKHR::pCompatibility>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetDeviceAccelerationStructureCompatibilityKHR>
+struct Schema<vulkan::api_elements::vkGetAccelerationStructureBuildSizesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetDeviceAccelerationStructureCompatibilityKHR::device,
-                                  vulkan::fields::GetDeviceAccelerationStructureCompatibilityKHR::pVersionInfo,
-                                  vulkan::fields::GetDeviceAccelerationStructureCompatibilityKHR::pCompatibility,
-                                  vulkan::fields::GetDeviceAccelerationStructureCompatibilityKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetAccelerationStructureBuildSizesKHR::device,
+                                      vulkan::fields::vkGetAccelerationStructureBuildSizesKHR::buildType,
+                                      vulkan::fields::vkGetAccelerationStructureBuildSizesKHR::pBuildInfo,
+                                      vulkan::fields::vkGetAccelerationStructureBuildSizesKHR::pMaxPrimitiveCounts,
+                                      vulkan::fields::vkGetAccelerationStructureBuildSizesKHR::pSizeInfo>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetAccelerationStructureBuildSizesKHR>
+struct Schema<vulkan::api_elements::vkCmdTraceRaysKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetAccelerationStructureBuildSizesKHR::device,
-                                  vulkan::fields::GetAccelerationStructureBuildSizesKHR::buildType,
-                                  vulkan::fields::GetAccelerationStructureBuildSizesKHR::pBuildInfo,
-                                  vulkan::fields::GetAccelerationStructureBuildSizesKHR::pMaxPrimitiveCounts,
-                                  vulkan::fields::GetAccelerationStructureBuildSizesKHR::pSizeInfo,
-                                  vulkan::fields::GetAccelerationStructureBuildSizesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdTraceRaysKHR::commandBuffer,
+                                      vulkan::fields::vkCmdTraceRaysKHR::pRaygenShaderBindingTable,
+                                      vulkan::fields::vkCmdTraceRaysKHR::pMissShaderBindingTable,
+                                      vulkan::fields::vkCmdTraceRaysKHR::pHitShaderBindingTable,
+                                      vulkan::fields::vkCmdTraceRaysKHR::pCallableShaderBindingTable,
+                                      vulkan::fields::vkCmdTraceRaysKHR::width,
+                                      vulkan::fields::vkCmdTraceRaysKHR::height,
+                                      vulkan::fields::vkCmdTraceRaysKHR::depth>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdTraceRaysKHR>
+struct Schema<vulkan::api_elements::vkCreateRayTracingPipelinesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdTraceRaysKHR::commandBuffer,
-                                  vulkan::fields::CmdTraceRaysKHR::pRaygenShaderBindingTable,
-                                  vulkan::fields::CmdTraceRaysKHR::pMissShaderBindingTable,
-                                  vulkan::fields::CmdTraceRaysKHR::pHitShaderBindingTable,
-                                  vulkan::fields::CmdTraceRaysKHR::pCallableShaderBindingTable,
-                                  vulkan::fields::CmdTraceRaysKHR::width, vulkan::fields::CmdTraceRaysKHR::height,
-                                  vulkan::fields::CmdTraceRaysKHR::depth, vulkan::fields::CmdTraceRaysKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCreateRayTracingPipelinesKHR::device,
+                                      vulkan::fields::vkCreateRayTracingPipelinesKHR::deferredOperation,
+                                      vulkan::fields::vkCreateRayTracingPipelinesKHR::pipelineCache,
+                                      vulkan::fields::vkCreateRayTracingPipelinesKHR::createInfoCount,
+                                      vulkan::fields::vkCreateRayTracingPipelinesKHR::pCreateInfos,
+                                      vulkan::fields::vkCreateRayTracingPipelinesKHR::pAllocator,
+                                      vulkan::fields::vkCreateRayTracingPipelinesKHR::pPipelines>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetRayTracingCaptureReplayShaderGroupHandlesKHR>
+struct Schema<vulkan::api_elements::vkGetRayTracingCaptureReplayShaderGroupHandlesKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetRayTracingCaptureReplayShaderGroupHandlesKHR::device,
-                                  vulkan::fields::GetRayTracingCaptureReplayShaderGroupHandlesKHR::pipeline,
-                                  vulkan::fields::GetRayTracingCaptureReplayShaderGroupHandlesKHR::firstGroup,
-                                  vulkan::fields::GetRayTracingCaptureReplayShaderGroupHandlesKHR::groupCount,
-                                  vulkan::fields::GetRayTracingCaptureReplayShaderGroupHandlesKHR::dataSize,
-                                  vulkan::fields::GetRayTracingCaptureReplayShaderGroupHandlesKHR::pData,
-                                  vulkan::fields::GetRayTracingCaptureReplayShaderGroupHandlesKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetRayTracingCaptureReplayShaderGroupHandlesKHR::device,
+                                      vulkan::fields::vkGetRayTracingCaptureReplayShaderGroupHandlesKHR::pipeline,
+                                      vulkan::fields::vkGetRayTracingCaptureReplayShaderGroupHandlesKHR::firstGroup,
+                                      vulkan::fields::vkGetRayTracingCaptureReplayShaderGroupHandlesKHR::groupCount,
+                                      vulkan::fields::vkGetRayTracingCaptureReplayShaderGroupHandlesKHR::dataSize,
+                                      vulkan::fields::vkGetRayTracingCaptureReplayShaderGroupHandlesKHR::pData>;
+    using Return     = vulkan::api_elements::VkResult;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdTraceRaysIndirectKHR>
+struct Schema<vulkan::api_elements::vkCmdTraceRaysIndirectKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdTraceRaysIndirectKHR::commandBuffer,
-                                  vulkan::fields::CmdTraceRaysIndirectKHR::pRaygenShaderBindingTable,
-                                  vulkan::fields::CmdTraceRaysIndirectKHR::pMissShaderBindingTable,
-                                  vulkan::fields::CmdTraceRaysIndirectKHR::pHitShaderBindingTable,
-                                  vulkan::fields::CmdTraceRaysIndirectKHR::pCallableShaderBindingTable,
-                                  vulkan::fields::CmdTraceRaysIndirectKHR::indirectDeviceAddress,
-                                  vulkan::fields::CmdTraceRaysIndirectKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdTraceRaysIndirectKHR::commandBuffer,
+                                      vulkan::fields::vkCmdTraceRaysIndirectKHR::pRaygenShaderBindingTable,
+                                      vulkan::fields::vkCmdTraceRaysIndirectKHR::pMissShaderBindingTable,
+                                      vulkan::fields::vkCmdTraceRaysIndirectKHR::pHitShaderBindingTable,
+                                      vulkan::fields::vkCmdTraceRaysIndirectKHR::pCallableShaderBindingTable,
+                                      vulkan::fields::vkCmdTraceRaysIndirectKHR::indirectDeviceAddress>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::GetRayTracingShaderGroupStackSizeKHR>
+struct Schema<vulkan::api_elements::vkGetRayTracingShaderGroupStackSizeKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::GetRayTracingShaderGroupStackSizeKHR::device,
-                                  vulkan::fields::GetRayTracingShaderGroupStackSizeKHR::pipeline,
-                                  vulkan::fields::GetRayTracingShaderGroupStackSizeKHR::group,
-                                  vulkan::fields::GetRayTracingShaderGroupStackSizeKHR::groupShader,
-                                  vulkan::fields::GetRayTracingShaderGroupStackSizeKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkGetRayTracingShaderGroupStackSizeKHR::device,
+                                      vulkan::fields::vkGetRayTracingShaderGroupStackSizeKHR::pipeline,
+                                      vulkan::fields::vkGetRayTracingShaderGroupStackSizeKHR::group,
+                                      vulkan::fields::vkGetRayTracingShaderGroupStackSizeKHR::groupShader>;
+    using Return     = vulkan::api_elements::VkDeviceSize;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdSetRayTracingPipelineStackSizeKHR>
+struct Schema<vulkan::api_elements::vkCmdSetRayTracingPipelineStackSizeKHR>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdSetRayTracingPipelineStackSizeKHR::commandBuffer,
-                                  vulkan::fields::CmdSetRayTracingPipelineStackSizeKHR::pipelineStackSize,
-                                  vulkan::fields::CmdSetRayTracingPipelineStackSizeKHR::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdSetRayTracingPipelineStackSizeKHR::commandBuffer,
+                                      vulkan::fields::vkCmdSetRayTracingPipelineStackSizeKHR::pipelineStackSize>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawMeshTasksEXT>
+struct Schema<vulkan::api_elements::vkCmdDrawMeshTasksEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawMeshTasksEXT::commandBuffer,
-                                  vulkan::fields::CmdDrawMeshTasksEXT::groupCountX,
-                                  vulkan::fields::CmdDrawMeshTasksEXT::groupCountY,
-                                  vulkan::fields::CmdDrawMeshTasksEXT::groupCountZ,
-                                  vulkan::fields::CmdDrawMeshTasksEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawMeshTasksEXT::commandBuffer,
+                                      vulkan::fields::vkCmdDrawMeshTasksEXT::groupCountX,
+                                      vulkan::fields::vkCmdDrawMeshTasksEXT::groupCountY,
+                                      vulkan::fields::vkCmdDrawMeshTasksEXT::groupCountZ>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawMeshTasksIndirectEXT>
+struct Schema<vulkan::api_elements::vkCmdDrawMeshTasksIndirectEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawMeshTasksIndirectEXT::commandBuffer,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectEXT::buffer,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectEXT::offset,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectEXT::drawCount,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectEXT::stride,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawMeshTasksIndirectEXT::commandBuffer,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectEXT::buffer,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectEXT::offset,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectEXT::drawCount,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectEXT::stride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 template <>
-struct Schema<vulkan::api_elements::CmdDrawMeshTasksIndirectCountEXT>
+struct Schema<vulkan::api_elements::vkCmdDrawMeshTasksIndirectCountEXT>
 {
-    using Fields = util::TypeList<vulkan::fields::CmdDrawMeshTasksIndirectCountEXT::commandBuffer,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCountEXT::buffer,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCountEXT::offset,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCountEXT::countBuffer,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCountEXT::countBufferOffset,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCountEXT::maxDrawCount,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCountEXT::stride,
-                                  vulkan::fields::CmdDrawMeshTasksIndirectCountEXT::result>;
+    using Parameters = util::TypeList<vulkan::fields::vkCmdDrawMeshTasksIndirectCountEXT::commandBuffer,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectCountEXT::buffer,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectCountEXT::offset,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectCountEXT::countBuffer,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectCountEXT::countBufferOffset,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectCountEXT::maxDrawCount,
+                                      vulkan::fields::vkCmdDrawMeshTasksIndirectCountEXT::stride>;
+    using Return     = vulkan::api_elements::Void;
 };
 
 GFXRECON_END_NAMESPACE(schema)

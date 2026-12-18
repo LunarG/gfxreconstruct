@@ -68,7 +68,7 @@ GFXRECON_BEGIN_NAMESPACE(args)
 
 struct CreateInstance
 {
-    using api_element = schema::vulkan::api_elements::CreateInstance;
+    using api_element = schema::vulkan::api_elements::vkCreateInstance;
 
     VkResult result;
     StructPointerDecoder<Decoded_VkInstanceCreateInfo> pCreateInfo;
@@ -81,7 +81,7 @@ struct CreateInstance
 
 struct DestroyInstance
 {
-    using api_element = schema::vulkan::api_elements::DestroyInstance;
+    using api_element = schema::vulkan::api_elements::vkDestroyInstance;
 
     format::HandleId instance;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -92,7 +92,7 @@ struct DestroyInstance
 
 struct EnumeratePhysicalDevices
 {
-    using api_element = schema::vulkan::api_elements::EnumeratePhysicalDevices;
+    using api_element = schema::vulkan::api_elements::vkEnumeratePhysicalDevices;
 
     VkResult result;
     format::HandleId instance;
@@ -105,7 +105,7 @@ struct EnumeratePhysicalDevices
 
 struct GetPhysicalDeviceFeatures
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceFeatures;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceFeatures;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceFeatures> pFeatures;
@@ -116,7 +116,7 @@ struct GetPhysicalDeviceFeatures
 
 struct GetPhysicalDeviceFormatProperties
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceFormatProperties;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceFormatProperties;
 
     format::HandleId physicalDevice;
     VkFormat format;
@@ -128,7 +128,7 @@ struct GetPhysicalDeviceFormatProperties
 
 struct GetPhysicalDeviceImageFormatProperties
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceImageFormatProperties;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceImageFormatProperties;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -145,7 +145,7 @@ struct GetPhysicalDeviceImageFormatProperties
 
 struct GetPhysicalDeviceProperties
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceProperties;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceProperties;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceProperties> pProperties;
@@ -156,7 +156,7 @@ struct GetPhysicalDeviceProperties
 
 struct GetPhysicalDeviceQueueFamilyProperties
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceQueueFamilyProperties;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyProperties;
 
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pQueueFamilyPropertyCount;
@@ -168,7 +168,7 @@ struct GetPhysicalDeviceQueueFamilyProperties
 
 struct GetPhysicalDeviceMemoryProperties
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceMemoryProperties;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceMemoryProperties;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceMemoryProperties> pMemoryProperties;
@@ -179,7 +179,7 @@ struct GetPhysicalDeviceMemoryProperties
 
 struct CreateDevice
 {
-    using api_element = schema::vulkan::api_elements::CreateDevice;
+    using api_element = schema::vulkan::api_elements::vkCreateDevice;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -193,7 +193,7 @@ struct CreateDevice
 
 struct DestroyDevice
 {
-    using api_element = schema::vulkan::api_elements::DestroyDevice;
+    using api_element = schema::vulkan::api_elements::vkDestroyDevice;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAllocationCallbacks> pAllocator;
@@ -204,7 +204,7 @@ struct DestroyDevice
 
 struct GetDeviceQueue
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceQueue;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceQueue;
 
     format::HandleId device;
     uint32_t queueFamilyIndex;
@@ -217,7 +217,7 @@ struct GetDeviceQueue
 
 struct QueueSubmit
 {
-    using api_element = schema::vulkan::api_elements::QueueSubmit;
+    using api_element = schema::vulkan::api_elements::vkQueueSubmit;
 
     VkResult result;
     format::HandleId queue;
@@ -231,7 +231,7 @@ struct QueueSubmit
 
 struct QueueWaitIdle
 {
-    using api_element = schema::vulkan::api_elements::QueueWaitIdle;
+    using api_element = schema::vulkan::api_elements::vkQueueWaitIdle;
 
     VkResult result;
     format::HandleId queue;
@@ -242,7 +242,7 @@ struct QueueWaitIdle
 
 struct DeviceWaitIdle
 {
-    using api_element = schema::vulkan::api_elements::DeviceWaitIdle;
+    using api_element = schema::vulkan::api_elements::vkDeviceWaitIdle;
 
     VkResult result;
     format::HandleId device;
@@ -253,7 +253,7 @@ struct DeviceWaitIdle
 
 struct AllocateMemory
 {
-    using api_element = schema::vulkan::api_elements::AllocateMemory;
+    using api_element = schema::vulkan::api_elements::vkAllocateMemory;
 
     VkResult result;
     format::HandleId device;
@@ -267,7 +267,7 @@ struct AllocateMemory
 
 struct FreeMemory
 {
-    using api_element = schema::vulkan::api_elements::FreeMemory;
+    using api_element = schema::vulkan::api_elements::vkFreeMemory;
 
     format::HandleId device;
     format::HandleId memory;
@@ -279,7 +279,7 @@ struct FreeMemory
 
 struct MapMemory
 {
-    using api_element = schema::vulkan::api_elements::MapMemory;
+    using api_element = schema::vulkan::api_elements::vkMapMemory;
 
     VkResult result;
     format::HandleId device;
@@ -295,7 +295,7 @@ struct MapMemory
 
 struct UnmapMemory
 {
-    using api_element = schema::vulkan::api_elements::UnmapMemory;
+    using api_element = schema::vulkan::api_elements::vkUnmapMemory;
 
     format::HandleId device;
     format::HandleId memory;
@@ -306,7 +306,7 @@ struct UnmapMemory
 
 struct FlushMappedMemoryRanges
 {
-    using api_element = schema::vulkan::api_elements::FlushMappedMemoryRanges;
+    using api_element = schema::vulkan::api_elements::vkFlushMappedMemoryRanges;
 
     VkResult result;
     format::HandleId device;
@@ -319,7 +319,7 @@ struct FlushMappedMemoryRanges
 
 struct InvalidateMappedMemoryRanges
 {
-    using api_element = schema::vulkan::api_elements::InvalidateMappedMemoryRanges;
+    using api_element = schema::vulkan::api_elements::vkInvalidateMappedMemoryRanges;
 
     VkResult result;
     format::HandleId device;
@@ -332,7 +332,7 @@ struct InvalidateMappedMemoryRanges
 
 struct GetDeviceMemoryCommitment
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceMemoryCommitment;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceMemoryCommitment;
 
     format::HandleId device;
     format::HandleId memory;
@@ -344,7 +344,7 @@ struct GetDeviceMemoryCommitment
 
 struct BindBufferMemory
 {
-    using api_element = schema::vulkan::api_elements::BindBufferMemory;
+    using api_element = schema::vulkan::api_elements::vkBindBufferMemory;
 
     VkResult result;
     format::HandleId device;
@@ -358,7 +358,7 @@ struct BindBufferMemory
 
 struct BindImageMemory
 {
-    using api_element = schema::vulkan::api_elements::BindImageMemory;
+    using api_element = schema::vulkan::api_elements::vkBindImageMemory;
 
     VkResult result;
     format::HandleId device;
@@ -372,7 +372,7 @@ struct BindImageMemory
 
 struct GetBufferMemoryRequirements
 {
-    using api_element = schema::vulkan::api_elements::GetBufferMemoryRequirements;
+    using api_element = schema::vulkan::api_elements::vkGetBufferMemoryRequirements;
 
     format::HandleId device;
     format::HandleId buffer;
@@ -384,7 +384,7 @@ struct GetBufferMemoryRequirements
 
 struct GetImageMemoryRequirements
 {
-    using api_element = schema::vulkan::api_elements::GetImageMemoryRequirements;
+    using api_element = schema::vulkan::api_elements::vkGetImageMemoryRequirements;
 
     format::HandleId device;
     format::HandleId image;
@@ -396,7 +396,7 @@ struct GetImageMemoryRequirements
 
 struct GetImageSparseMemoryRequirements
 {
-    using api_element = schema::vulkan::api_elements::GetImageSparseMemoryRequirements;
+    using api_element = schema::vulkan::api_elements::vkGetImageSparseMemoryRequirements;
 
     format::HandleId device;
     format::HandleId image;
@@ -409,7 +409,7 @@ struct GetImageSparseMemoryRequirements
 
 struct GetPhysicalDeviceSparseImageFormatProperties
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceSparseImageFormatProperties;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceSparseImageFormatProperties;
 
     format::HandleId physicalDevice;
     VkFormat format;
@@ -426,7 +426,7 @@ struct GetPhysicalDeviceSparseImageFormatProperties
 
 struct QueueBindSparse
 {
-    using api_element = schema::vulkan::api_elements::QueueBindSparse;
+    using api_element = schema::vulkan::api_elements::vkQueueBindSparse;
 
     VkResult result;
     format::HandleId queue;
@@ -440,7 +440,7 @@ struct QueueBindSparse
 
 struct CreateFence
 {
-    using api_element = schema::vulkan::api_elements::CreateFence;
+    using api_element = schema::vulkan::api_elements::vkCreateFence;
 
     VkResult result;
     format::HandleId device;
@@ -454,7 +454,7 @@ struct CreateFence
 
 struct DestroyFence
 {
-    using api_element = schema::vulkan::api_elements::DestroyFence;
+    using api_element = schema::vulkan::api_elements::vkDestroyFence;
 
     format::HandleId device;
     format::HandleId fence;
@@ -466,7 +466,7 @@ struct DestroyFence
 
 struct ResetFences
 {
-    using api_element = schema::vulkan::api_elements::ResetFences;
+    using api_element = schema::vulkan::api_elements::vkResetFences;
 
     VkResult result;
     format::HandleId device;
@@ -479,7 +479,7 @@ struct ResetFences
 
 struct GetFenceStatus
 {
-    using api_element = schema::vulkan::api_elements::GetFenceStatus;
+    using api_element = schema::vulkan::api_elements::vkGetFenceStatus;
 
     VkResult result;
     format::HandleId device;
@@ -491,7 +491,7 @@ struct GetFenceStatus
 
 struct WaitForFences
 {
-    using api_element = schema::vulkan::api_elements::WaitForFences;
+    using api_element = schema::vulkan::api_elements::vkWaitForFences;
 
     VkResult result;
     format::HandleId device;
@@ -506,7 +506,7 @@ struct WaitForFences
 
 struct CreateSemaphore
 {
-    using api_element = schema::vulkan::api_elements::CreateSemaphore;
+    using api_element = schema::vulkan::api_elements::vkCreateSemaphore;
 
     VkResult result;
     format::HandleId device;
@@ -520,7 +520,7 @@ struct CreateSemaphore
 
 struct DestroySemaphore
 {
-    using api_element = schema::vulkan::api_elements::DestroySemaphore;
+    using api_element = schema::vulkan::api_elements::vkDestroySemaphore;
 
     format::HandleId device;
     format::HandleId semaphore;
@@ -532,7 +532,7 @@ struct DestroySemaphore
 
 struct CreateQueryPool
 {
-    using api_element = schema::vulkan::api_elements::CreateQueryPool;
+    using api_element = schema::vulkan::api_elements::vkCreateQueryPool;
 
     VkResult result;
     format::HandleId device;
@@ -546,7 +546,7 @@ struct CreateQueryPool
 
 struct DestroyQueryPool
 {
-    using api_element = schema::vulkan::api_elements::DestroyQueryPool;
+    using api_element = schema::vulkan::api_elements::vkDestroyQueryPool;
 
     format::HandleId device;
     format::HandleId queryPool;
@@ -558,7 +558,7 @@ struct DestroyQueryPool
 
 struct GetQueryPoolResults
 {
-    using api_element = schema::vulkan::api_elements::GetQueryPoolResults;
+    using api_element = schema::vulkan::api_elements::vkGetQueryPoolResults;
 
     VkResult result;
     format::HandleId device;
@@ -576,7 +576,7 @@ struct GetQueryPoolResults
 
 struct CreateBuffer
 {
-    using api_element = schema::vulkan::api_elements::CreateBuffer;
+    using api_element = schema::vulkan::api_elements::vkCreateBuffer;
 
     VkResult result;
     format::HandleId device;
@@ -590,7 +590,7 @@ struct CreateBuffer
 
 struct DestroyBuffer
 {
-    using api_element = schema::vulkan::api_elements::DestroyBuffer;
+    using api_element = schema::vulkan::api_elements::vkDestroyBuffer;
 
     format::HandleId device;
     format::HandleId buffer;
@@ -602,7 +602,7 @@ struct DestroyBuffer
 
 struct CreateImage
 {
-    using api_element = schema::vulkan::api_elements::CreateImage;
+    using api_element = schema::vulkan::api_elements::vkCreateImage;
 
     VkResult result;
     format::HandleId device;
@@ -616,7 +616,7 @@ struct CreateImage
 
 struct DestroyImage
 {
-    using api_element = schema::vulkan::api_elements::DestroyImage;
+    using api_element = schema::vulkan::api_elements::vkDestroyImage;
 
     format::HandleId device;
     format::HandleId image;
@@ -628,7 +628,7 @@ struct DestroyImage
 
 struct GetImageSubresourceLayout
 {
-    using api_element = schema::vulkan::api_elements::GetImageSubresourceLayout;
+    using api_element = schema::vulkan::api_elements::vkGetImageSubresourceLayout;
 
     format::HandleId device;
     format::HandleId image;
@@ -641,7 +641,7 @@ struct GetImageSubresourceLayout
 
 struct CreateImageView
 {
-    using api_element = schema::vulkan::api_elements::CreateImageView;
+    using api_element = schema::vulkan::api_elements::vkCreateImageView;
 
     VkResult result;
     format::HandleId device;
@@ -655,7 +655,7 @@ struct CreateImageView
 
 struct DestroyImageView
 {
-    using api_element = schema::vulkan::api_elements::DestroyImageView;
+    using api_element = schema::vulkan::api_elements::vkDestroyImageView;
 
     format::HandleId device;
     format::HandleId imageView;
@@ -667,7 +667,7 @@ struct DestroyImageView
 
 struct CreateCommandPool
 {
-    using api_element = schema::vulkan::api_elements::CreateCommandPool;
+    using api_element = schema::vulkan::api_elements::vkCreateCommandPool;
 
     VkResult result;
     format::HandleId device;
@@ -681,7 +681,7 @@ struct CreateCommandPool
 
 struct DestroyCommandPool
 {
-    using api_element = schema::vulkan::api_elements::DestroyCommandPool;
+    using api_element = schema::vulkan::api_elements::vkDestroyCommandPool;
 
     format::HandleId device;
     format::HandleId commandPool;
@@ -693,7 +693,7 @@ struct DestroyCommandPool
 
 struct ResetCommandPool
 {
-    using api_element = schema::vulkan::api_elements::ResetCommandPool;
+    using api_element = schema::vulkan::api_elements::vkResetCommandPool;
 
     VkResult result;
     format::HandleId device;
@@ -706,7 +706,7 @@ struct ResetCommandPool
 
 struct AllocateCommandBuffers
 {
-    using api_element = schema::vulkan::api_elements::AllocateCommandBuffers;
+    using api_element = schema::vulkan::api_elements::vkAllocateCommandBuffers;
 
     VkResult result;
     format::HandleId device;
@@ -719,7 +719,7 @@ struct AllocateCommandBuffers
 
 struct FreeCommandBuffers
 {
-    using api_element = schema::vulkan::api_elements::FreeCommandBuffers;
+    using api_element = schema::vulkan::api_elements::vkFreeCommandBuffers;
 
     format::HandleId device;
     format::HandleId commandPool;
@@ -732,7 +732,7 @@ struct FreeCommandBuffers
 
 struct BeginCommandBuffer
 {
-    using api_element = schema::vulkan::api_elements::BeginCommandBuffer;
+    using api_element = schema::vulkan::api_elements::vkBeginCommandBuffer;
 
     VkResult result;
     format::HandleId commandBuffer;
@@ -744,7 +744,7 @@ struct BeginCommandBuffer
 
 struct EndCommandBuffer
 {
-    using api_element = schema::vulkan::api_elements::EndCommandBuffer;
+    using api_element = schema::vulkan::api_elements::vkEndCommandBuffer;
 
     VkResult result;
     format::HandleId commandBuffer;
@@ -755,7 +755,7 @@ struct EndCommandBuffer
 
 struct ResetCommandBuffer
 {
-    using api_element = schema::vulkan::api_elements::ResetCommandBuffer;
+    using api_element = schema::vulkan::api_elements::vkResetCommandBuffer;
 
     VkResult result;
     format::HandleId commandBuffer;
@@ -767,7 +767,7 @@ struct ResetCommandBuffer
 
 struct CmdCopyBuffer
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyBuffer;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyBuffer;
 
     format::HandleId commandBuffer;
     format::HandleId srcBuffer;
@@ -781,7 +781,7 @@ struct CmdCopyBuffer
 
 struct CmdCopyImage
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyImage;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyImage;
 
     format::HandleId commandBuffer;
     format::HandleId srcImage;
@@ -797,7 +797,7 @@ struct CmdCopyImage
 
 struct CmdCopyBufferToImage
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyBufferToImage;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyBufferToImage;
 
     format::HandleId commandBuffer;
     format::HandleId srcBuffer;
@@ -812,7 +812,7 @@ struct CmdCopyBufferToImage
 
 struct CmdCopyImageToBuffer
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyImageToBuffer;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyImageToBuffer;
 
     format::HandleId commandBuffer;
     format::HandleId srcImage;
@@ -827,7 +827,7 @@ struct CmdCopyImageToBuffer
 
 struct CmdUpdateBuffer
 {
-    using api_element = schema::vulkan::api_elements::CmdUpdateBuffer;
+    using api_element = schema::vulkan::api_elements::vkCmdUpdateBuffer;
 
     format::HandleId commandBuffer;
     format::HandleId dstBuffer;
@@ -841,7 +841,7 @@ struct CmdUpdateBuffer
 
 struct CmdFillBuffer
 {
-    using api_element = schema::vulkan::api_elements::CmdFillBuffer;
+    using api_element = schema::vulkan::api_elements::vkCmdFillBuffer;
 
     format::HandleId commandBuffer;
     format::HandleId dstBuffer;
@@ -855,7 +855,7 @@ struct CmdFillBuffer
 
 struct CmdPipelineBarrier
 {
-    using api_element = schema::vulkan::api_elements::CmdPipelineBarrier;
+    using api_element = schema::vulkan::api_elements::vkCmdPipelineBarrier;
 
     format::HandleId commandBuffer;
     VkPipelineStageFlags srcStageMask;
@@ -874,7 +874,7 @@ struct CmdPipelineBarrier
 
 struct CmdBeginQuery
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginQuery;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginQuery;
 
     format::HandleId commandBuffer;
     format::HandleId queryPool;
@@ -887,7 +887,7 @@ struct CmdBeginQuery
 
 struct CmdEndQuery
 {
-    using api_element = schema::vulkan::api_elements::CmdEndQuery;
+    using api_element = schema::vulkan::api_elements::vkCmdEndQuery;
 
     format::HandleId commandBuffer;
     format::HandleId queryPool;
@@ -899,7 +899,7 @@ struct CmdEndQuery
 
 struct CmdResetQueryPool
 {
-    using api_element = schema::vulkan::api_elements::CmdResetQueryPool;
+    using api_element = schema::vulkan::api_elements::vkCmdResetQueryPool;
 
     format::HandleId commandBuffer;
     format::HandleId queryPool;
@@ -912,7 +912,7 @@ struct CmdResetQueryPool
 
 struct CmdWriteTimestamp
 {
-    using api_element = schema::vulkan::api_elements::CmdWriteTimestamp;
+    using api_element = schema::vulkan::api_elements::vkCmdWriteTimestamp;
 
     format::HandleId commandBuffer;
     VkPipelineStageFlagBits pipelineStage;
@@ -925,7 +925,7 @@ struct CmdWriteTimestamp
 
 struct CmdCopyQueryPoolResults
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyQueryPoolResults;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyQueryPoolResults;
 
     format::HandleId commandBuffer;
     format::HandleId queryPool;
@@ -942,7 +942,7 @@ struct CmdCopyQueryPoolResults
 
 struct CmdExecuteCommands
 {
-    using api_element = schema::vulkan::api_elements::CmdExecuteCommands;
+    using api_element = schema::vulkan::api_elements::vkCmdExecuteCommands;
 
     format::HandleId commandBuffer;
     uint32_t commandBufferCount;
@@ -954,7 +954,7 @@ struct CmdExecuteCommands
 
 struct CreateEvent
 {
-    using api_element = schema::vulkan::api_elements::CreateEvent;
+    using api_element = schema::vulkan::api_elements::vkCreateEvent;
 
     VkResult result;
     format::HandleId device;
@@ -968,7 +968,7 @@ struct CreateEvent
 
 struct DestroyEvent
 {
-    using api_element = schema::vulkan::api_elements::DestroyEvent;
+    using api_element = schema::vulkan::api_elements::vkDestroyEvent;
 
     format::HandleId device;
     format::HandleId event;
@@ -980,7 +980,7 @@ struct DestroyEvent
 
 struct GetEventStatus
 {
-    using api_element = schema::vulkan::api_elements::GetEventStatus;
+    using api_element = schema::vulkan::api_elements::vkGetEventStatus;
 
     VkResult result;
     format::HandleId device;
@@ -992,7 +992,7 @@ struct GetEventStatus
 
 struct SetEvent
 {
-    using api_element = schema::vulkan::api_elements::SetEvent;
+    using api_element = schema::vulkan::api_elements::vkSetEvent;
 
     VkResult result;
     format::HandleId device;
@@ -1004,7 +1004,7 @@ struct SetEvent
 
 struct ResetEvent
 {
-    using api_element = schema::vulkan::api_elements::ResetEvent;
+    using api_element = schema::vulkan::api_elements::vkResetEvent;
 
     VkResult result;
     format::HandleId device;
@@ -1016,7 +1016,7 @@ struct ResetEvent
 
 struct CreateBufferView
 {
-    using api_element = schema::vulkan::api_elements::CreateBufferView;
+    using api_element = schema::vulkan::api_elements::vkCreateBufferView;
 
     VkResult result;
     format::HandleId device;
@@ -1030,7 +1030,7 @@ struct CreateBufferView
 
 struct DestroyBufferView
 {
-    using api_element = schema::vulkan::api_elements::DestroyBufferView;
+    using api_element = schema::vulkan::api_elements::vkDestroyBufferView;
 
     format::HandleId device;
     format::HandleId bufferView;
@@ -1042,7 +1042,7 @@ struct DestroyBufferView
 
 struct CreateShaderModule
 {
-    using api_element = schema::vulkan::api_elements::CreateShaderModule;
+    using api_element = schema::vulkan::api_elements::vkCreateShaderModule;
 
     VkResult result;
     format::HandleId device;
@@ -1056,7 +1056,7 @@ struct CreateShaderModule
 
 struct DestroyShaderModule
 {
-    using api_element = schema::vulkan::api_elements::DestroyShaderModule;
+    using api_element = schema::vulkan::api_elements::vkDestroyShaderModule;
 
     format::HandleId device;
     format::HandleId shaderModule;
@@ -1068,7 +1068,7 @@ struct DestroyShaderModule
 
 struct CreatePipelineCache
 {
-    using api_element = schema::vulkan::api_elements::CreatePipelineCache;
+    using api_element = schema::vulkan::api_elements::vkCreatePipelineCache;
 
     VkResult result;
     format::HandleId device;
@@ -1082,7 +1082,7 @@ struct CreatePipelineCache
 
 struct DestroyPipelineCache
 {
-    using api_element = schema::vulkan::api_elements::DestroyPipelineCache;
+    using api_element = schema::vulkan::api_elements::vkDestroyPipelineCache;
 
     format::HandleId device;
     format::HandleId pipelineCache;
@@ -1094,7 +1094,7 @@ struct DestroyPipelineCache
 
 struct GetPipelineCacheData
 {
-    using api_element = schema::vulkan::api_elements::GetPipelineCacheData;
+    using api_element = schema::vulkan::api_elements::vkGetPipelineCacheData;
 
     VkResult result;
     format::HandleId device;
@@ -1108,7 +1108,7 @@ struct GetPipelineCacheData
 
 struct MergePipelineCaches
 {
-    using api_element = schema::vulkan::api_elements::MergePipelineCaches;
+    using api_element = schema::vulkan::api_elements::vkMergePipelineCaches;
 
     VkResult result;
     format::HandleId device;
@@ -1122,7 +1122,7 @@ struct MergePipelineCaches
 
 struct CreateComputePipelines
 {
-    using api_element = schema::vulkan::api_elements::CreateComputePipelines;
+    using api_element = schema::vulkan::api_elements::vkCreateComputePipelines;
 
     VkResult result;
     format::HandleId device;
@@ -1138,7 +1138,7 @@ struct CreateComputePipelines
 
 struct DestroyPipeline
 {
-    using api_element = schema::vulkan::api_elements::DestroyPipeline;
+    using api_element = schema::vulkan::api_elements::vkDestroyPipeline;
 
     format::HandleId device;
     format::HandleId pipeline;
@@ -1150,7 +1150,7 @@ struct DestroyPipeline
 
 struct CreatePipelineLayout
 {
-    using api_element = schema::vulkan::api_elements::CreatePipelineLayout;
+    using api_element = schema::vulkan::api_elements::vkCreatePipelineLayout;
 
     VkResult result;
     format::HandleId device;
@@ -1164,7 +1164,7 @@ struct CreatePipelineLayout
 
 struct DestroyPipelineLayout
 {
-    using api_element = schema::vulkan::api_elements::DestroyPipelineLayout;
+    using api_element = schema::vulkan::api_elements::vkDestroyPipelineLayout;
 
     format::HandleId device;
     format::HandleId pipelineLayout;
@@ -1176,7 +1176,7 @@ struct DestroyPipelineLayout
 
 struct CreateSampler
 {
-    using api_element = schema::vulkan::api_elements::CreateSampler;
+    using api_element = schema::vulkan::api_elements::vkCreateSampler;
 
     VkResult result;
     format::HandleId device;
@@ -1190,7 +1190,7 @@ struct CreateSampler
 
 struct DestroySampler
 {
-    using api_element = schema::vulkan::api_elements::DestroySampler;
+    using api_element = schema::vulkan::api_elements::vkDestroySampler;
 
     format::HandleId device;
     format::HandleId sampler;
@@ -1202,7 +1202,7 @@ struct DestroySampler
 
 struct CreateDescriptorSetLayout
 {
-    using api_element = schema::vulkan::api_elements::CreateDescriptorSetLayout;
+    using api_element = schema::vulkan::api_elements::vkCreateDescriptorSetLayout;
 
     VkResult result;
     format::HandleId device;
@@ -1216,7 +1216,7 @@ struct CreateDescriptorSetLayout
 
 struct DestroyDescriptorSetLayout
 {
-    using api_element = schema::vulkan::api_elements::DestroyDescriptorSetLayout;
+    using api_element = schema::vulkan::api_elements::vkDestroyDescriptorSetLayout;
 
     format::HandleId device;
     format::HandleId descriptorSetLayout;
@@ -1228,7 +1228,7 @@ struct DestroyDescriptorSetLayout
 
 struct CreateDescriptorPool
 {
-    using api_element = schema::vulkan::api_elements::CreateDescriptorPool;
+    using api_element = schema::vulkan::api_elements::vkCreateDescriptorPool;
 
     VkResult result;
     format::HandleId device;
@@ -1242,7 +1242,7 @@ struct CreateDescriptorPool
 
 struct DestroyDescriptorPool
 {
-    using api_element = schema::vulkan::api_elements::DestroyDescriptorPool;
+    using api_element = schema::vulkan::api_elements::vkDestroyDescriptorPool;
 
     format::HandleId device;
     format::HandleId descriptorPool;
@@ -1254,7 +1254,7 @@ struct DestroyDescriptorPool
 
 struct ResetDescriptorPool
 {
-    using api_element = schema::vulkan::api_elements::ResetDescriptorPool;
+    using api_element = schema::vulkan::api_elements::vkResetDescriptorPool;
 
     VkResult result;
     format::HandleId device;
@@ -1267,7 +1267,7 @@ struct ResetDescriptorPool
 
 struct AllocateDescriptorSets
 {
-    using api_element = schema::vulkan::api_elements::AllocateDescriptorSets;
+    using api_element = schema::vulkan::api_elements::vkAllocateDescriptorSets;
 
     VkResult result;
     format::HandleId device;
@@ -1280,7 +1280,7 @@ struct AllocateDescriptorSets
 
 struct FreeDescriptorSets
 {
-    using api_element = schema::vulkan::api_elements::FreeDescriptorSets;
+    using api_element = schema::vulkan::api_elements::vkFreeDescriptorSets;
 
     VkResult result;
     format::HandleId device;
@@ -1294,7 +1294,7 @@ struct FreeDescriptorSets
 
 struct UpdateDescriptorSets
 {
-    using api_element = schema::vulkan::api_elements::UpdateDescriptorSets;
+    using api_element = schema::vulkan::api_elements::vkUpdateDescriptorSets;
 
     format::HandleId device;
     uint32_t descriptorWriteCount;
@@ -1308,7 +1308,7 @@ struct UpdateDescriptorSets
 
 struct CmdBindPipeline
 {
-    using api_element = schema::vulkan::api_elements::CmdBindPipeline;
+    using api_element = schema::vulkan::api_elements::vkCmdBindPipeline;
 
     format::HandleId commandBuffer;
     VkPipelineBindPoint pipelineBindPoint;
@@ -1320,7 +1320,7 @@ struct CmdBindPipeline
 
 struct CmdBindDescriptorSets
 {
-    using api_element = schema::vulkan::api_elements::CmdBindDescriptorSets;
+    using api_element = schema::vulkan::api_elements::vkCmdBindDescriptorSets;
 
     format::HandleId commandBuffer;
     VkPipelineBindPoint pipelineBindPoint;
@@ -1337,7 +1337,7 @@ struct CmdBindDescriptorSets
 
 struct CmdClearColorImage
 {
-    using api_element = schema::vulkan::api_elements::CmdClearColorImage;
+    using api_element = schema::vulkan::api_elements::vkCmdClearColorImage;
 
     format::HandleId commandBuffer;
     format::HandleId image;
@@ -1352,7 +1352,7 @@ struct CmdClearColorImage
 
 struct CmdDispatch
 {
-    using api_element = schema::vulkan::api_elements::CmdDispatch;
+    using api_element = schema::vulkan::api_elements::vkCmdDispatch;
 
     format::HandleId commandBuffer;
     uint32_t groupCountX;
@@ -1365,7 +1365,7 @@ struct CmdDispatch
 
 struct CmdDispatchIndirect
 {
-    using api_element = schema::vulkan::api_elements::CmdDispatchIndirect;
+    using api_element = schema::vulkan::api_elements::vkCmdDispatchIndirect;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -1377,7 +1377,7 @@ struct CmdDispatchIndirect
 
 struct CmdSetEvent
 {
-    using api_element = schema::vulkan::api_elements::CmdSetEvent;
+    using api_element = schema::vulkan::api_elements::vkCmdSetEvent;
 
     format::HandleId commandBuffer;
     format::HandleId event;
@@ -1389,7 +1389,7 @@ struct CmdSetEvent
 
 struct CmdResetEvent
 {
-    using api_element = schema::vulkan::api_elements::CmdResetEvent;
+    using api_element = schema::vulkan::api_elements::vkCmdResetEvent;
 
     format::HandleId commandBuffer;
     format::HandleId event;
@@ -1401,7 +1401,7 @@ struct CmdResetEvent
 
 struct CmdWaitEvents
 {
-    using api_element = schema::vulkan::api_elements::CmdWaitEvents;
+    using api_element = schema::vulkan::api_elements::vkCmdWaitEvents;
 
     format::HandleId commandBuffer;
     uint32_t eventCount;
@@ -1421,7 +1421,7 @@ struct CmdWaitEvents
 
 struct CmdPushConstants
 {
-    using api_element = schema::vulkan::api_elements::CmdPushConstants;
+    using api_element = schema::vulkan::api_elements::vkCmdPushConstants;
 
     format::HandleId commandBuffer;
     format::HandleId layout;
@@ -1436,7 +1436,7 @@ struct CmdPushConstants
 
 struct CreateGraphicsPipelines
 {
-    using api_element = schema::vulkan::api_elements::CreateGraphicsPipelines;
+    using api_element = schema::vulkan::api_elements::vkCreateGraphicsPipelines;
 
     VkResult result;
     format::HandleId device;
@@ -1452,7 +1452,7 @@ struct CreateGraphicsPipelines
 
 struct CreateFramebuffer
 {
-    using api_element = schema::vulkan::api_elements::CreateFramebuffer;
+    using api_element = schema::vulkan::api_elements::vkCreateFramebuffer;
 
     VkResult result;
     format::HandleId device;
@@ -1466,7 +1466,7 @@ struct CreateFramebuffer
 
 struct DestroyFramebuffer
 {
-    using api_element = schema::vulkan::api_elements::DestroyFramebuffer;
+    using api_element = schema::vulkan::api_elements::vkDestroyFramebuffer;
 
     format::HandleId device;
     format::HandleId framebuffer;
@@ -1478,7 +1478,7 @@ struct DestroyFramebuffer
 
 struct CreateRenderPass
 {
-    using api_element = schema::vulkan::api_elements::CreateRenderPass;
+    using api_element = schema::vulkan::api_elements::vkCreateRenderPass;
 
     VkResult result;
     format::HandleId device;
@@ -1492,7 +1492,7 @@ struct CreateRenderPass
 
 struct DestroyRenderPass
 {
-    using api_element = schema::vulkan::api_elements::DestroyRenderPass;
+    using api_element = schema::vulkan::api_elements::vkDestroyRenderPass;
 
     format::HandleId device;
     format::HandleId renderPass;
@@ -1504,7 +1504,7 @@ struct DestroyRenderPass
 
 struct GetRenderAreaGranularity
 {
-    using api_element = schema::vulkan::api_elements::GetRenderAreaGranularity;
+    using api_element = schema::vulkan::api_elements::vkGetRenderAreaGranularity;
 
     format::HandleId device;
     format::HandleId renderPass;
@@ -1516,7 +1516,7 @@ struct GetRenderAreaGranularity
 
 struct CmdSetViewport
 {
-    using api_element = schema::vulkan::api_elements::CmdSetViewport;
+    using api_element = schema::vulkan::api_elements::vkCmdSetViewport;
 
     format::HandleId commandBuffer;
     uint32_t firstViewport;
@@ -1529,7 +1529,7 @@ struct CmdSetViewport
 
 struct CmdSetScissor
 {
-    using api_element = schema::vulkan::api_elements::CmdSetScissor;
+    using api_element = schema::vulkan::api_elements::vkCmdSetScissor;
 
     format::HandleId commandBuffer;
     uint32_t firstScissor;
@@ -1542,7 +1542,7 @@ struct CmdSetScissor
 
 struct CmdSetLineWidth
 {
-    using api_element = schema::vulkan::api_elements::CmdSetLineWidth;
+    using api_element = schema::vulkan::api_elements::vkCmdSetLineWidth;
 
     format::HandleId commandBuffer;
     float lineWidth;
@@ -1553,7 +1553,7 @@ struct CmdSetLineWidth
 
 struct CmdSetDepthBias
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthBias;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthBias;
 
     format::HandleId commandBuffer;
     float depthBiasConstantFactor;
@@ -1566,7 +1566,7 @@ struct CmdSetDepthBias
 
 struct CmdSetBlendConstants
 {
-    using api_element = schema::vulkan::api_elements::CmdSetBlendConstants;
+    using api_element = schema::vulkan::api_elements::vkCmdSetBlendConstants;
 
     format::HandleId commandBuffer;
     PointerDecoder<float> blendConstants;
@@ -1577,7 +1577,7 @@ struct CmdSetBlendConstants
 
 struct CmdSetDepthBounds
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthBounds;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthBounds;
 
     format::HandleId commandBuffer;
     float minDepthBounds;
@@ -1589,7 +1589,7 @@ struct CmdSetDepthBounds
 
 struct CmdSetStencilCompareMask
 {
-    using api_element = schema::vulkan::api_elements::CmdSetStencilCompareMask;
+    using api_element = schema::vulkan::api_elements::vkCmdSetStencilCompareMask;
 
     format::HandleId commandBuffer;
     VkStencilFaceFlags faceMask;
@@ -1601,7 +1601,7 @@ struct CmdSetStencilCompareMask
 
 struct CmdSetStencilWriteMask
 {
-    using api_element = schema::vulkan::api_elements::CmdSetStencilWriteMask;
+    using api_element = schema::vulkan::api_elements::vkCmdSetStencilWriteMask;
 
     format::HandleId commandBuffer;
     VkStencilFaceFlags faceMask;
@@ -1613,7 +1613,7 @@ struct CmdSetStencilWriteMask
 
 struct CmdSetStencilReference
 {
-    using api_element = schema::vulkan::api_elements::CmdSetStencilReference;
+    using api_element = schema::vulkan::api_elements::vkCmdSetStencilReference;
 
     format::HandleId commandBuffer;
     VkStencilFaceFlags faceMask;
@@ -1625,7 +1625,7 @@ struct CmdSetStencilReference
 
 struct CmdBindIndexBuffer
 {
-    using api_element = schema::vulkan::api_elements::CmdBindIndexBuffer;
+    using api_element = schema::vulkan::api_elements::vkCmdBindIndexBuffer;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -1638,7 +1638,7 @@ struct CmdBindIndexBuffer
 
 struct CmdBindVertexBuffers
 {
-    using api_element = schema::vulkan::api_elements::CmdBindVertexBuffers;
+    using api_element = schema::vulkan::api_elements::vkCmdBindVertexBuffers;
 
     format::HandleId commandBuffer;
     uint32_t firstBinding;
@@ -1652,7 +1652,7 @@ struct CmdBindVertexBuffers
 
 struct CmdDraw
 {
-    using api_element = schema::vulkan::api_elements::CmdDraw;
+    using api_element = schema::vulkan::api_elements::vkCmdDraw;
 
     format::HandleId commandBuffer;
     uint32_t vertexCount;
@@ -1666,7 +1666,7 @@ struct CmdDraw
 
 struct CmdDrawIndexed
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndexed;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndexed;
 
     format::HandleId commandBuffer;
     uint32_t indexCount;
@@ -1681,7 +1681,7 @@ struct CmdDrawIndexed
 
 struct CmdDrawIndirect
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndirect;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndirect;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -1695,7 +1695,7 @@ struct CmdDrawIndirect
 
 struct CmdDrawIndexedIndirect
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndexedIndirect;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndexedIndirect;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -1709,7 +1709,7 @@ struct CmdDrawIndexedIndirect
 
 struct CmdBlitImage
 {
-    using api_element = schema::vulkan::api_elements::CmdBlitImage;
+    using api_element = schema::vulkan::api_elements::vkCmdBlitImage;
 
     format::HandleId commandBuffer;
     format::HandleId srcImage;
@@ -1726,7 +1726,7 @@ struct CmdBlitImage
 
 struct CmdClearDepthStencilImage
 {
-    using api_element = schema::vulkan::api_elements::CmdClearDepthStencilImage;
+    using api_element = schema::vulkan::api_elements::vkCmdClearDepthStencilImage;
 
     format::HandleId commandBuffer;
     format::HandleId image;
@@ -1741,7 +1741,7 @@ struct CmdClearDepthStencilImage
 
 struct CmdClearAttachments
 {
-    using api_element = schema::vulkan::api_elements::CmdClearAttachments;
+    using api_element = schema::vulkan::api_elements::vkCmdClearAttachments;
 
     format::HandleId commandBuffer;
     uint32_t attachmentCount;
@@ -1755,7 +1755,7 @@ struct CmdClearAttachments
 
 struct CmdResolveImage
 {
-    using api_element = schema::vulkan::api_elements::CmdResolveImage;
+    using api_element = schema::vulkan::api_elements::vkCmdResolveImage;
 
     format::HandleId commandBuffer;
     format::HandleId srcImage;
@@ -1771,7 +1771,7 @@ struct CmdResolveImage
 
 struct CmdBeginRenderPass
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginRenderPass;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginRenderPass;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderPassBeginInfo> pRenderPassBegin;
@@ -1783,7 +1783,7 @@ struct CmdBeginRenderPass
 
 struct CmdNextSubpass
 {
-    using api_element = schema::vulkan::api_elements::CmdNextSubpass;
+    using api_element = schema::vulkan::api_elements::vkCmdNextSubpass;
 
     format::HandleId commandBuffer;
     VkSubpassContents contents;
@@ -1794,7 +1794,7 @@ struct CmdNextSubpass
 
 struct CmdEndRenderPass
 {
-    using api_element = schema::vulkan::api_elements::CmdEndRenderPass;
+    using api_element = schema::vulkan::api_elements::vkCmdEndRenderPass;
 
     format::HandleId commandBuffer;
 
@@ -1804,7 +1804,7 @@ struct CmdEndRenderPass
 
 struct BindBufferMemory2
 {
-    using api_element = schema::vulkan::api_elements::BindBufferMemory2;
+    using api_element = schema::vulkan::api_elements::vkBindBufferMemory2;
 
     VkResult result;
     format::HandleId device;
@@ -1817,7 +1817,7 @@ struct BindBufferMemory2
 
 struct BindImageMemory2
 {
-    using api_element = schema::vulkan::api_elements::BindImageMemory2;
+    using api_element = schema::vulkan::api_elements::vkBindImageMemory2;
 
     VkResult result;
     format::HandleId device;
@@ -1830,7 +1830,7 @@ struct BindImageMemory2
 
 struct GetDeviceGroupPeerMemoryFeatures
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceGroupPeerMemoryFeatures;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceGroupPeerMemoryFeatures;
 
     format::HandleId device;
     uint32_t heapIndex;
@@ -1844,7 +1844,7 @@ struct GetDeviceGroupPeerMemoryFeatures
 
 struct CmdSetDeviceMask
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDeviceMask;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDeviceMask;
 
     format::HandleId commandBuffer;
     uint32_t deviceMask;
@@ -1855,7 +1855,7 @@ struct CmdSetDeviceMask
 
 struct EnumeratePhysicalDeviceGroups
 {
-    using api_element = schema::vulkan::api_elements::EnumeratePhysicalDeviceGroups;
+    using api_element = schema::vulkan::api_elements::vkEnumeratePhysicalDeviceGroups;
 
     VkResult result;
     format::HandleId instance;
@@ -1868,7 +1868,7 @@ struct EnumeratePhysicalDeviceGroups
 
 struct GetImageMemoryRequirements2
 {
-    using api_element = schema::vulkan::api_elements::GetImageMemoryRequirements2;
+    using api_element = schema::vulkan::api_elements::vkGetImageMemoryRequirements2;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImageMemoryRequirementsInfo2> pInfo;
@@ -1880,7 +1880,7 @@ struct GetImageMemoryRequirements2
 
 struct GetBufferMemoryRequirements2
 {
-    using api_element = schema::vulkan::api_elements::GetBufferMemoryRequirements2;
+    using api_element = schema::vulkan::api_elements::vkGetBufferMemoryRequirements2;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkBufferMemoryRequirementsInfo2> pInfo;
@@ -1892,7 +1892,7 @@ struct GetBufferMemoryRequirements2
 
 struct GetImageSparseMemoryRequirements2
 {
-    using api_element = schema::vulkan::api_elements::GetImageSparseMemoryRequirements2;
+    using api_element = schema::vulkan::api_elements::vkGetImageSparseMemoryRequirements2;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImageSparseMemoryRequirementsInfo2> pInfo;
@@ -1905,7 +1905,7 @@ struct GetImageSparseMemoryRequirements2
 
 struct GetPhysicalDeviceFeatures2
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceFeatures2;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceFeatures2;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceFeatures2> pFeatures;
@@ -1916,7 +1916,7 @@ struct GetPhysicalDeviceFeatures2
 
 struct GetPhysicalDeviceProperties2
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceProperties2;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceProperties2;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceProperties2> pProperties;
@@ -1927,7 +1927,7 @@ struct GetPhysicalDeviceProperties2
 
 struct GetPhysicalDeviceFormatProperties2
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceFormatProperties2;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceFormatProperties2;
 
     format::HandleId physicalDevice;
     VkFormat format;
@@ -1939,7 +1939,7 @@ struct GetPhysicalDeviceFormatProperties2
 
 struct GetPhysicalDeviceImageFormatProperties2
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceImageFormatProperties2;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceImageFormatProperties2;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -1952,7 +1952,7 @@ struct GetPhysicalDeviceImageFormatProperties2
 
 struct GetPhysicalDeviceQueueFamilyProperties2
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceQueueFamilyProperties2;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyProperties2;
 
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pQueueFamilyPropertyCount;
@@ -1964,7 +1964,7 @@ struct GetPhysicalDeviceQueueFamilyProperties2
 
 struct GetPhysicalDeviceMemoryProperties2
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceMemoryProperties2;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceMemoryProperties2;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceMemoryProperties2> pMemoryProperties;
@@ -1975,7 +1975,7 @@ struct GetPhysicalDeviceMemoryProperties2
 
 struct GetPhysicalDeviceSparseImageFormatProperties2
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceSparseImageFormatProperties2;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceSparseImageFormatProperties2;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceSparseImageFormatInfo2> pFormatInfo;
@@ -1988,7 +1988,7 @@ struct GetPhysicalDeviceSparseImageFormatProperties2
 
 struct TrimCommandPool
 {
-    using api_element = schema::vulkan::api_elements::TrimCommandPool;
+    using api_element = schema::vulkan::api_elements::vkTrimCommandPool;
 
     format::HandleId device;
     format::HandleId commandPool;
@@ -2000,7 +2000,7 @@ struct TrimCommandPool
 
 struct GetDeviceQueue2
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceQueue2;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceQueue2;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceQueueInfo2> pQueueInfo;
@@ -2012,7 +2012,7 @@ struct GetDeviceQueue2
 
 struct GetPhysicalDeviceExternalBufferProperties
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceExternalBufferProperties;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceExternalBufferProperties;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceExternalBufferInfo> pExternalBufferInfo;
@@ -2024,7 +2024,7 @@ struct GetPhysicalDeviceExternalBufferProperties
 
 struct GetPhysicalDeviceExternalFenceProperties
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceExternalFenceProperties;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceExternalFenceProperties;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceExternalFenceInfo> pExternalFenceInfo;
@@ -2036,7 +2036,7 @@ struct GetPhysicalDeviceExternalFenceProperties
 
 struct GetPhysicalDeviceExternalSemaphoreProperties
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceExternalSemaphoreProperties;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceExternalSemaphoreProperties;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceExternalSemaphoreInfo> pExternalSemaphoreInfo;
@@ -2048,7 +2048,7 @@ struct GetPhysicalDeviceExternalSemaphoreProperties
 
 struct CmdDispatchBase
 {
-    using api_element = schema::vulkan::api_elements::CmdDispatchBase;
+    using api_element = schema::vulkan::api_elements::vkCmdDispatchBase;
 
     format::HandleId commandBuffer;
     uint32_t baseGroupX;
@@ -2064,7 +2064,7 @@ struct CmdDispatchBase
 
 struct CreateDescriptorUpdateTemplate
 {
-    using api_element = schema::vulkan::api_elements::CreateDescriptorUpdateTemplate;
+    using api_element = schema::vulkan::api_elements::vkCreateDescriptorUpdateTemplate;
 
     VkResult result;
     format::HandleId device;
@@ -2078,7 +2078,7 @@ struct CreateDescriptorUpdateTemplate
 
 struct DestroyDescriptorUpdateTemplate
 {
-    using api_element = schema::vulkan::api_elements::DestroyDescriptorUpdateTemplate;
+    using api_element = schema::vulkan::api_elements::vkDestroyDescriptorUpdateTemplate;
 
     format::HandleId device;
     format::HandleId descriptorUpdateTemplate;
@@ -2090,7 +2090,7 @@ struct DestroyDescriptorUpdateTemplate
 
 struct GetDescriptorSetLayoutSupport
 {
-    using api_element = schema::vulkan::api_elements::GetDescriptorSetLayoutSupport;
+    using api_element = schema::vulkan::api_elements::vkGetDescriptorSetLayoutSupport;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDescriptorSetLayoutCreateInfo> pCreateInfo;
@@ -2102,7 +2102,7 @@ struct GetDescriptorSetLayoutSupport
 
 struct CreateSamplerYcbcrConversion
 {
-    using api_element = schema::vulkan::api_elements::CreateSamplerYcbcrConversion;
+    using api_element = schema::vulkan::api_elements::vkCreateSamplerYcbcrConversion;
 
     VkResult result;
     format::HandleId device;
@@ -2116,7 +2116,7 @@ struct CreateSamplerYcbcrConversion
 
 struct DestroySamplerYcbcrConversion
 {
-    using api_element = schema::vulkan::api_elements::DestroySamplerYcbcrConversion;
+    using api_element = schema::vulkan::api_elements::vkDestroySamplerYcbcrConversion;
 
     format::HandleId device;
     format::HandleId ycbcrConversion;
@@ -2128,7 +2128,7 @@ struct DestroySamplerYcbcrConversion
 
 struct ResetQueryPool
 {
-    using api_element = schema::vulkan::api_elements::ResetQueryPool;
+    using api_element = schema::vulkan::api_elements::vkResetQueryPool;
 
     format::HandleId device;
     format::HandleId queryPool;
@@ -2141,7 +2141,7 @@ struct ResetQueryPool
 
 struct GetSemaphoreCounterValue
 {
-    using api_element = schema::vulkan::api_elements::GetSemaphoreCounterValue;
+    using api_element = schema::vulkan::api_elements::vkGetSemaphoreCounterValue;
 
     VkResult result;
     format::HandleId device;
@@ -2154,7 +2154,7 @@ struct GetSemaphoreCounterValue
 
 struct WaitSemaphores
 {
-    using api_element = schema::vulkan::api_elements::WaitSemaphores;
+    using api_element = schema::vulkan::api_elements::vkWaitSemaphores;
 
     VkResult result;
     format::HandleId device;
@@ -2167,7 +2167,7 @@ struct WaitSemaphores
 
 struct SignalSemaphore
 {
-    using api_element = schema::vulkan::api_elements::SignalSemaphore;
+    using api_element = schema::vulkan::api_elements::vkSignalSemaphore;
 
     VkResult result;
     format::HandleId device;
@@ -2179,7 +2179,7 @@ struct SignalSemaphore
 
 struct GetBufferDeviceAddress
 {
-    using api_element = schema::vulkan::api_elements::GetBufferDeviceAddress;
+    using api_element = schema::vulkan::api_elements::vkGetBufferDeviceAddress;
 
     VkDeviceAddress result;
     format::HandleId device;
@@ -2191,7 +2191,7 @@ struct GetBufferDeviceAddress
 
 struct GetBufferOpaqueCaptureAddress
 {
-    using api_element = schema::vulkan::api_elements::GetBufferOpaqueCaptureAddress;
+    using api_element = schema::vulkan::api_elements::vkGetBufferOpaqueCaptureAddress;
 
     uint64_t result;
     format::HandleId device;
@@ -2203,7 +2203,7 @@ struct GetBufferOpaqueCaptureAddress
 
 struct GetDeviceMemoryOpaqueCaptureAddress
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceMemoryOpaqueCaptureAddress;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceMemoryOpaqueCaptureAddress;
 
     uint64_t result;
     format::HandleId device;
@@ -2215,7 +2215,7 @@ struct GetDeviceMemoryOpaqueCaptureAddress
 
 struct CmdDrawIndirectCount
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndirectCount;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndirectCount;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -2231,7 +2231,7 @@ struct CmdDrawIndirectCount
 
 struct CmdDrawIndexedIndirectCount
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndexedIndirectCount;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndexedIndirectCount;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -2247,7 +2247,7 @@ struct CmdDrawIndexedIndirectCount
 
 struct CreateRenderPass2
 {
-    using api_element = schema::vulkan::api_elements::CreateRenderPass2;
+    using api_element = schema::vulkan::api_elements::vkCreateRenderPass2;
 
     VkResult result;
     format::HandleId device;
@@ -2261,7 +2261,7 @@ struct CreateRenderPass2
 
 struct CmdBeginRenderPass2
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginRenderPass2;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginRenderPass2;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderPassBeginInfo> pRenderPassBegin;
@@ -2273,7 +2273,7 @@ struct CmdBeginRenderPass2
 
 struct CmdNextSubpass2
 {
-    using api_element = schema::vulkan::api_elements::CmdNextSubpass2;
+    using api_element = schema::vulkan::api_elements::vkCmdNextSubpass2;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkSubpassBeginInfo> pSubpassBeginInfo;
@@ -2285,7 +2285,7 @@ struct CmdNextSubpass2
 
 struct CmdEndRenderPass2
 {
-    using api_element = schema::vulkan::api_elements::CmdEndRenderPass2;
+    using api_element = schema::vulkan::api_elements::vkCmdEndRenderPass2;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkSubpassEndInfo> pSubpassEndInfo;
@@ -2296,7 +2296,7 @@ struct CmdEndRenderPass2
 
 struct GetPhysicalDeviceToolProperties
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceToolProperties;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceToolProperties;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -2309,7 +2309,7 @@ struct GetPhysicalDeviceToolProperties
 
 struct CreatePrivateDataSlot
 {
-    using api_element = schema::vulkan::api_elements::CreatePrivateDataSlot;
+    using api_element = schema::vulkan::api_elements::vkCreatePrivateDataSlot;
 
     VkResult result;
     format::HandleId device;
@@ -2323,7 +2323,7 @@ struct CreatePrivateDataSlot
 
 struct DestroyPrivateDataSlot
 {
-    using api_element = schema::vulkan::api_elements::DestroyPrivateDataSlot;
+    using api_element = schema::vulkan::api_elements::vkDestroyPrivateDataSlot;
 
     format::HandleId device;
     format::HandleId privateDataSlot;
@@ -2335,7 +2335,7 @@ struct DestroyPrivateDataSlot
 
 struct SetPrivateData
 {
-    using api_element = schema::vulkan::api_elements::SetPrivateData;
+    using api_element = schema::vulkan::api_elements::vkSetPrivateData;
 
     VkResult result;
     format::HandleId device;
@@ -2350,7 +2350,7 @@ struct SetPrivateData
 
 struct GetPrivateData
 {
-    using api_element = schema::vulkan::api_elements::GetPrivateData;
+    using api_element = schema::vulkan::api_elements::vkGetPrivateData;
 
     format::HandleId device;
     VkObjectType objectType;
@@ -2364,7 +2364,7 @@ struct GetPrivateData
 
 struct CmdPipelineBarrier2
 {
-    using api_element = schema::vulkan::api_elements::CmdPipelineBarrier2;
+    using api_element = schema::vulkan::api_elements::vkCmdPipelineBarrier2;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDependencyInfo> pDependencyInfo;
@@ -2375,7 +2375,7 @@ struct CmdPipelineBarrier2
 
 struct CmdWriteTimestamp2
 {
-    using api_element = schema::vulkan::api_elements::CmdWriteTimestamp2;
+    using api_element = schema::vulkan::api_elements::vkCmdWriteTimestamp2;
 
     format::HandleId commandBuffer;
     VkPipelineStageFlags2 stage;
@@ -2388,7 +2388,7 @@ struct CmdWriteTimestamp2
 
 struct QueueSubmit2
 {
-    using api_element = schema::vulkan::api_elements::QueueSubmit2;
+    using api_element = schema::vulkan::api_elements::vkQueueSubmit2;
 
     VkResult result;
     format::HandleId queue;
@@ -2402,7 +2402,7 @@ struct QueueSubmit2
 
 struct CmdCopyBuffer2
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyBuffer2;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyBuffer2;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyBufferInfo2> pCopyBufferInfo;
@@ -2413,7 +2413,7 @@ struct CmdCopyBuffer2
 
 struct CmdCopyImage2
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyImage2;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyImage2;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyImageInfo2> pCopyImageInfo;
@@ -2424,7 +2424,7 @@ struct CmdCopyImage2
 
 struct CmdCopyBufferToImage2
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyBufferToImage2;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyBufferToImage2;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2> pCopyBufferToImageInfo;
@@ -2435,7 +2435,7 @@ struct CmdCopyBufferToImage2
 
 struct CmdCopyImageToBuffer2
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyImageToBuffer2;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyImageToBuffer2;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2> pCopyImageToBufferInfo;
@@ -2446,7 +2446,7 @@ struct CmdCopyImageToBuffer2
 
 struct GetDeviceBufferMemoryRequirements
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceBufferMemoryRequirements;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceBufferMemoryRequirements;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceBufferMemoryRequirements> pInfo;
@@ -2458,7 +2458,7 @@ struct GetDeviceBufferMemoryRequirements
 
 struct GetDeviceImageMemoryRequirements
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceImageMemoryRequirements;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceImageMemoryRequirements;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceImageMemoryRequirements> pInfo;
@@ -2470,7 +2470,7 @@ struct GetDeviceImageMemoryRequirements
 
 struct GetDeviceImageSparseMemoryRequirements
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceImageSparseMemoryRequirements;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceImageSparseMemoryRequirements;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceImageMemoryRequirements> pInfo;
@@ -2483,7 +2483,7 @@ struct GetDeviceImageSparseMemoryRequirements
 
 struct CmdSetEvent2
 {
-    using api_element = schema::vulkan::api_elements::CmdSetEvent2;
+    using api_element = schema::vulkan::api_elements::vkCmdSetEvent2;
 
     format::HandleId commandBuffer;
     format::HandleId event;
@@ -2495,7 +2495,7 @@ struct CmdSetEvent2
 
 struct CmdResetEvent2
 {
-    using api_element = schema::vulkan::api_elements::CmdResetEvent2;
+    using api_element = schema::vulkan::api_elements::vkCmdResetEvent2;
 
     format::HandleId commandBuffer;
     format::HandleId event;
@@ -2507,7 +2507,7 @@ struct CmdResetEvent2
 
 struct CmdWaitEvents2
 {
-    using api_element = schema::vulkan::api_elements::CmdWaitEvents2;
+    using api_element = schema::vulkan::api_elements::vkCmdWaitEvents2;
 
     format::HandleId commandBuffer;
     uint32_t eventCount;
@@ -2520,7 +2520,7 @@ struct CmdWaitEvents2
 
 struct CmdBlitImage2
 {
-    using api_element = schema::vulkan::api_elements::CmdBlitImage2;
+    using api_element = schema::vulkan::api_elements::vkCmdBlitImage2;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBlitImageInfo2> pBlitImageInfo;
@@ -2531,7 +2531,7 @@ struct CmdBlitImage2
 
 struct CmdResolveImage2
 {
-    using api_element = schema::vulkan::api_elements::CmdResolveImage2;
+    using api_element = schema::vulkan::api_elements::vkCmdResolveImage2;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkResolveImageInfo2> pResolveImageInfo;
@@ -2542,7 +2542,7 @@ struct CmdResolveImage2
 
 struct CmdBeginRendering
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginRendering;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginRendering;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingInfo> pRenderingInfo;
@@ -2553,7 +2553,7 @@ struct CmdBeginRendering
 
 struct CmdEndRendering
 {
-    using api_element = schema::vulkan::api_elements::CmdEndRendering;
+    using api_element = schema::vulkan::api_elements::vkCmdEndRendering;
 
     format::HandleId commandBuffer;
 
@@ -2563,7 +2563,7 @@ struct CmdEndRendering
 
 struct CmdSetCullMode
 {
-    using api_element = schema::vulkan::api_elements::CmdSetCullMode;
+    using api_element = schema::vulkan::api_elements::vkCmdSetCullMode;
 
     format::HandleId commandBuffer;
     VkCullModeFlags cullMode;
@@ -2574,7 +2574,7 @@ struct CmdSetCullMode
 
 struct CmdSetFrontFace
 {
-    using api_element = schema::vulkan::api_elements::CmdSetFrontFace;
+    using api_element = schema::vulkan::api_elements::vkCmdSetFrontFace;
 
     format::HandleId commandBuffer;
     VkFrontFace frontFace;
@@ -2585,7 +2585,7 @@ struct CmdSetFrontFace
 
 struct CmdSetPrimitiveTopology
 {
-    using api_element = schema::vulkan::api_elements::CmdSetPrimitiveTopology;
+    using api_element = schema::vulkan::api_elements::vkCmdSetPrimitiveTopology;
 
     format::HandleId commandBuffer;
     VkPrimitiveTopology primitiveTopology;
@@ -2596,7 +2596,7 @@ struct CmdSetPrimitiveTopology
 
 struct CmdSetViewportWithCount
 {
-    using api_element = schema::vulkan::api_elements::CmdSetViewportWithCount;
+    using api_element = schema::vulkan::api_elements::vkCmdSetViewportWithCount;
 
     format::HandleId commandBuffer;
     uint32_t viewportCount;
@@ -2608,7 +2608,7 @@ struct CmdSetViewportWithCount
 
 struct CmdSetScissorWithCount
 {
-    using api_element = schema::vulkan::api_elements::CmdSetScissorWithCount;
+    using api_element = schema::vulkan::api_elements::vkCmdSetScissorWithCount;
 
     format::HandleId commandBuffer;
     uint32_t scissorCount;
@@ -2620,7 +2620,7 @@ struct CmdSetScissorWithCount
 
 struct CmdBindVertexBuffers2
 {
-    using api_element = schema::vulkan::api_elements::CmdBindVertexBuffers2;
+    using api_element = schema::vulkan::api_elements::vkCmdBindVertexBuffers2;
 
     format::HandleId commandBuffer;
     uint32_t firstBinding;
@@ -2636,7 +2636,7 @@ struct CmdBindVertexBuffers2
 
 struct CmdSetDepthTestEnable
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthTestEnable;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthTestEnable;
 
     format::HandleId commandBuffer;
     VkBool32 depthTestEnable;
@@ -2647,7 +2647,7 @@ struct CmdSetDepthTestEnable
 
 struct CmdSetDepthWriteEnable
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthWriteEnable;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthWriteEnable;
 
     format::HandleId commandBuffer;
     VkBool32 depthWriteEnable;
@@ -2658,7 +2658,7 @@ struct CmdSetDepthWriteEnable
 
 struct CmdSetDepthCompareOp
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthCompareOp;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthCompareOp;
 
     format::HandleId commandBuffer;
     VkCompareOp depthCompareOp;
@@ -2669,7 +2669,7 @@ struct CmdSetDepthCompareOp
 
 struct CmdSetDepthBoundsTestEnable
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthBoundsTestEnable;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthBoundsTestEnable;
 
     format::HandleId commandBuffer;
     VkBool32 depthBoundsTestEnable;
@@ -2680,7 +2680,7 @@ struct CmdSetDepthBoundsTestEnable
 
 struct CmdSetStencilTestEnable
 {
-    using api_element = schema::vulkan::api_elements::CmdSetStencilTestEnable;
+    using api_element = schema::vulkan::api_elements::vkCmdSetStencilTestEnable;
 
     format::HandleId commandBuffer;
     VkBool32 stencilTestEnable;
@@ -2691,7 +2691,7 @@ struct CmdSetStencilTestEnable
 
 struct CmdSetStencilOp
 {
-    using api_element = schema::vulkan::api_elements::CmdSetStencilOp;
+    using api_element = schema::vulkan::api_elements::vkCmdSetStencilOp;
 
     format::HandleId commandBuffer;
     VkStencilFaceFlags faceMask;
@@ -2706,7 +2706,7 @@ struct CmdSetStencilOp
 
 struct CmdSetRasterizerDiscardEnable
 {
-    using api_element = schema::vulkan::api_elements::CmdSetRasterizerDiscardEnable;
+    using api_element = schema::vulkan::api_elements::vkCmdSetRasterizerDiscardEnable;
 
     format::HandleId commandBuffer;
     VkBool32 rasterizerDiscardEnable;
@@ -2717,7 +2717,7 @@ struct CmdSetRasterizerDiscardEnable
 
 struct CmdSetDepthBiasEnable
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthBiasEnable;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthBiasEnable;
 
     format::HandleId commandBuffer;
     VkBool32 depthBiasEnable;
@@ -2728,7 +2728,7 @@ struct CmdSetDepthBiasEnable
 
 struct CmdSetPrimitiveRestartEnable
 {
-    using api_element = schema::vulkan::api_elements::CmdSetPrimitiveRestartEnable;
+    using api_element = schema::vulkan::api_elements::vkCmdSetPrimitiveRestartEnable;
 
     format::HandleId commandBuffer;
     VkBool32 primitiveRestartEnable;
@@ -2739,7 +2739,7 @@ struct CmdSetPrimitiveRestartEnable
 
 struct MapMemory2
 {
-    using api_element = schema::vulkan::api_elements::MapMemory2;
+    using api_element = schema::vulkan::api_elements::vkMapMemory2;
 
     VkResult result;
     format::HandleId device;
@@ -2752,7 +2752,7 @@ struct MapMemory2
 
 struct UnmapMemory2
 {
-    using api_element = schema::vulkan::api_elements::UnmapMemory2;
+    using api_element = schema::vulkan::api_elements::vkUnmapMemory2;
 
     VkResult result;
     format::HandleId device;
@@ -2764,7 +2764,7 @@ struct UnmapMemory2
 
 struct GetDeviceImageSubresourceLayout
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceImageSubresourceLayout;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceImageSubresourceLayout;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceImageSubresourceInfo> pInfo;
@@ -2776,7 +2776,7 @@ struct GetDeviceImageSubresourceLayout
 
 struct GetImageSubresourceLayout2
 {
-    using api_element = schema::vulkan::api_elements::GetImageSubresourceLayout2;
+    using api_element = schema::vulkan::api_elements::vkGetImageSubresourceLayout2;
 
     format::HandleId device;
     format::HandleId image;
@@ -2789,7 +2789,7 @@ struct GetImageSubresourceLayout2
 
 struct CopyMemoryToImage
 {
-    using api_element = schema::vulkan::api_elements::CopyMemoryToImage;
+    using api_element = schema::vulkan::api_elements::vkCopyMemoryToImage;
 
     VkResult result;
     format::HandleId device;
@@ -2801,7 +2801,7 @@ struct CopyMemoryToImage
 
 struct CopyImageToMemory
 {
-    using api_element = schema::vulkan::api_elements::CopyImageToMemory;
+    using api_element = schema::vulkan::api_elements::vkCopyImageToMemory;
 
     VkResult result;
     format::HandleId device;
@@ -2813,7 +2813,7 @@ struct CopyImageToMemory
 
 struct CopyImageToImage
 {
-    using api_element = schema::vulkan::api_elements::CopyImageToImage;
+    using api_element = schema::vulkan::api_elements::vkCopyImageToImage;
 
     VkResult result;
     format::HandleId device;
@@ -2825,7 +2825,7 @@ struct CopyImageToImage
 
 struct TransitionImageLayout
 {
-    using api_element = schema::vulkan::api_elements::TransitionImageLayout;
+    using api_element = schema::vulkan::api_elements::vkTransitionImageLayout;
 
     VkResult result;
     format::HandleId device;
@@ -2838,7 +2838,7 @@ struct TransitionImageLayout
 
 struct CmdPushDescriptorSet
 {
-    using api_element = schema::vulkan::api_elements::CmdPushDescriptorSet;
+    using api_element = schema::vulkan::api_elements::vkCmdPushDescriptorSet;
 
     format::HandleId commandBuffer;
     VkPipelineBindPoint pipelineBindPoint;
@@ -2853,7 +2853,7 @@ struct CmdPushDescriptorSet
 
 struct CmdBindDescriptorSets2
 {
-    using api_element = schema::vulkan::api_elements::CmdBindDescriptorSets2;
+    using api_element = schema::vulkan::api_elements::vkCmdBindDescriptorSets2;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBindDescriptorSetsInfo> pBindDescriptorSetsInfo;
@@ -2864,7 +2864,7 @@ struct CmdBindDescriptorSets2
 
 struct CmdPushConstants2
 {
-    using api_element = schema::vulkan::api_elements::CmdPushConstants2;
+    using api_element = schema::vulkan::api_elements::vkCmdPushConstants2;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPushConstantsInfo> pPushConstantsInfo;
@@ -2875,7 +2875,7 @@ struct CmdPushConstants2
 
 struct CmdPushDescriptorSet2
 {
-    using api_element = schema::vulkan::api_elements::CmdPushDescriptorSet2;
+    using api_element = schema::vulkan::api_elements::vkCmdPushDescriptorSet2;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPushDescriptorSetInfo> pPushDescriptorSetInfo;
@@ -2886,7 +2886,7 @@ struct CmdPushDescriptorSet2
 
 struct CmdSetLineStipple
 {
-    using api_element = schema::vulkan::api_elements::CmdSetLineStipple;
+    using api_element = schema::vulkan::api_elements::vkCmdSetLineStipple;
 
     format::HandleId commandBuffer;
     uint32_t lineStippleFactor;
@@ -2898,7 +2898,7 @@ struct CmdSetLineStipple
 
 struct CmdBindIndexBuffer2
 {
-    using api_element = schema::vulkan::api_elements::CmdBindIndexBuffer2;
+    using api_element = schema::vulkan::api_elements::vkCmdBindIndexBuffer2;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -2912,7 +2912,7 @@ struct CmdBindIndexBuffer2
 
 struct GetRenderingAreaGranularity
 {
-    using api_element = schema::vulkan::api_elements::GetRenderingAreaGranularity;
+    using api_element = schema::vulkan::api_elements::vkGetRenderingAreaGranularity;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkRenderingAreaInfo> pRenderingAreaInfo;
@@ -2924,7 +2924,7 @@ struct GetRenderingAreaGranularity
 
 struct CmdSetRenderingAttachmentLocations
 {
-    using api_element = schema::vulkan::api_elements::CmdSetRenderingAttachmentLocations;
+    using api_element = schema::vulkan::api_elements::vkCmdSetRenderingAttachmentLocations;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingAttachmentLocationInfo> pLocationInfo;
@@ -2935,7 +2935,7 @@ struct CmdSetRenderingAttachmentLocations
 
 struct CmdSetRenderingInputAttachmentIndices
 {
-    using api_element = schema::vulkan::api_elements::CmdSetRenderingInputAttachmentIndices;
+    using api_element = schema::vulkan::api_elements::vkCmdSetRenderingInputAttachmentIndices;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingInputAttachmentIndexInfo> pInputAttachmentIndexInfo;
@@ -2946,7 +2946,7 @@ struct CmdSetRenderingInputAttachmentIndices
 
 struct DestroySurfaceKHR
 {
-    using api_element = schema::vulkan::api_elements::DestroySurfaceKHR;
+    using api_element = schema::vulkan::api_elements::vkDestroySurfaceKHR;
 
     format::HandleId instance;
     format::HandleId surface;
@@ -2958,7 +2958,7 @@ struct DestroySurfaceKHR
 
 struct GetPhysicalDeviceSurfaceSupportKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceSurfaceSupportKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceSurfaceSupportKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -2972,7 +2972,7 @@ struct GetPhysicalDeviceSurfaceSupportKHR
 
 struct GetPhysicalDeviceSurfaceCapabilitiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceSurfaceCapabilitiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceSurfaceCapabilitiesKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -2985,7 +2985,7 @@ struct GetPhysicalDeviceSurfaceCapabilitiesKHR
 
 struct GetPhysicalDeviceSurfaceFormatsKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceSurfaceFormatsKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceSurfaceFormatsKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -2999,7 +2999,7 @@ struct GetPhysicalDeviceSurfaceFormatsKHR
 
 struct GetPhysicalDeviceSurfacePresentModesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceSurfacePresentModesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceSurfacePresentModesKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -3013,7 +3013,7 @@ struct GetPhysicalDeviceSurfacePresentModesKHR
 
 struct CreateSwapchainKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateSwapchainKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateSwapchainKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3027,7 +3027,7 @@ struct CreateSwapchainKHR
 
 struct DestroySwapchainKHR
 {
-    using api_element = schema::vulkan::api_elements::DestroySwapchainKHR;
+    using api_element = schema::vulkan::api_elements::vkDestroySwapchainKHR;
 
     format::HandleId device;
     format::HandleId swapchain;
@@ -3039,7 +3039,7 @@ struct DestroySwapchainKHR
 
 struct GetSwapchainImagesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetSwapchainImagesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetSwapchainImagesKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3053,7 +3053,7 @@ struct GetSwapchainImagesKHR
 
 struct AcquireNextImageKHR
 {
-    using api_element = schema::vulkan::api_elements::AcquireNextImageKHR;
+    using api_element = schema::vulkan::api_elements::vkAcquireNextImageKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3069,7 +3069,7 @@ struct AcquireNextImageKHR
 
 struct QueuePresentKHR
 {
-    using api_element = schema::vulkan::api_elements::QueuePresentKHR;
+    using api_element = schema::vulkan::api_elements::vkQueuePresentKHR;
 
     VkResult result;
     format::HandleId queue;
@@ -3081,7 +3081,7 @@ struct QueuePresentKHR
 
 struct GetDeviceGroupPresentCapabilitiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceGroupPresentCapabilitiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceGroupPresentCapabilitiesKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3093,7 +3093,7 @@ struct GetDeviceGroupPresentCapabilitiesKHR
 
 struct GetDeviceGroupSurfacePresentModesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceGroupSurfacePresentModesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceGroupSurfacePresentModesKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3106,7 +3106,7 @@ struct GetDeviceGroupSurfacePresentModesKHR
 
 struct GetPhysicalDevicePresentRectanglesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDevicePresentRectanglesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDevicePresentRectanglesKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -3120,7 +3120,7 @@ struct GetPhysicalDevicePresentRectanglesKHR
 
 struct AcquireNextImage2KHR
 {
-    using api_element = schema::vulkan::api_elements::AcquireNextImage2KHR;
+    using api_element = schema::vulkan::api_elements::vkAcquireNextImage2KHR;
 
     VkResult result;
     format::HandleId device;
@@ -3133,7 +3133,7 @@ struct AcquireNextImage2KHR
 
 struct GetPhysicalDeviceDisplayPropertiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceDisplayPropertiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceDisplayPropertiesKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -3146,7 +3146,7 @@ struct GetPhysicalDeviceDisplayPropertiesKHR
 
 struct GetPhysicalDeviceDisplayPlanePropertiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceDisplayPlanePropertiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceDisplayPlanePropertiesKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -3159,7 +3159,7 @@ struct GetPhysicalDeviceDisplayPlanePropertiesKHR
 
 struct GetDisplayPlaneSupportedDisplaysKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDisplayPlaneSupportedDisplaysKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDisplayPlaneSupportedDisplaysKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -3173,7 +3173,7 @@ struct GetDisplayPlaneSupportedDisplaysKHR
 
 struct GetDisplayModePropertiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDisplayModePropertiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDisplayModePropertiesKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -3187,7 +3187,7 @@ struct GetDisplayModePropertiesKHR
 
 struct CreateDisplayModeKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateDisplayModeKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateDisplayModeKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -3202,7 +3202,7 @@ struct CreateDisplayModeKHR
 
 struct GetDisplayPlaneCapabilitiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDisplayPlaneCapabilitiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDisplayPlaneCapabilitiesKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -3216,7 +3216,7 @@ struct GetDisplayPlaneCapabilitiesKHR
 
 struct CreateDisplayPlaneSurfaceKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateDisplayPlaneSurfaceKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateDisplayPlaneSurfaceKHR;
 
     VkResult result;
     format::HandleId instance;
@@ -3230,7 +3230,7 @@ struct CreateDisplayPlaneSurfaceKHR
 
 struct CreateSharedSwapchainsKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateSharedSwapchainsKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateSharedSwapchainsKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3245,7 +3245,7 @@ struct CreateSharedSwapchainsKHR
 
 struct CreateXlibSurfaceKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateXlibSurfaceKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateXlibSurfaceKHR;
 
     VkResult result;
     format::HandleId instance;
@@ -3259,7 +3259,7 @@ struct CreateXlibSurfaceKHR
 
 struct GetPhysicalDeviceXlibPresentationSupportKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceXlibPresentationSupportKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceXlibPresentationSupportKHR;
 
     VkBool32 result;
     format::HandleId physicalDevice;
@@ -3273,7 +3273,7 @@ struct GetPhysicalDeviceXlibPresentationSupportKHR
 
 struct CreateXcbSurfaceKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateXcbSurfaceKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateXcbSurfaceKHR;
 
     VkResult result;
     format::HandleId instance;
@@ -3287,7 +3287,7 @@ struct CreateXcbSurfaceKHR
 
 struct GetPhysicalDeviceXcbPresentationSupportKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceXcbPresentationSupportKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceXcbPresentationSupportKHR;
 
     VkBool32 result;
     format::HandleId physicalDevice;
@@ -3301,7 +3301,7 @@ struct GetPhysicalDeviceXcbPresentationSupportKHR
 
 struct CreateWaylandSurfaceKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateWaylandSurfaceKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateWaylandSurfaceKHR;
 
     VkResult result;
     format::HandleId instance;
@@ -3315,7 +3315,7 @@ struct CreateWaylandSurfaceKHR
 
 struct GetPhysicalDeviceWaylandPresentationSupportKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceWaylandPresentationSupportKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceWaylandPresentationSupportKHR;
 
     VkBool32 result;
     format::HandleId physicalDevice;
@@ -3328,7 +3328,7 @@ struct GetPhysicalDeviceWaylandPresentationSupportKHR
 
 struct CreateAndroidSurfaceKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateAndroidSurfaceKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateAndroidSurfaceKHR;
 
     VkResult result;
     format::HandleId instance;
@@ -3342,7 +3342,7 @@ struct CreateAndroidSurfaceKHR
 
 struct CreateWin32SurfaceKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateWin32SurfaceKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateWin32SurfaceKHR;
 
     VkResult result;
     format::HandleId instance;
@@ -3356,7 +3356,7 @@ struct CreateWin32SurfaceKHR
 
 struct GetPhysicalDeviceWin32PresentationSupportKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceWin32PresentationSupportKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceWin32PresentationSupportKHR;
 
     VkBool32 result;
     format::HandleId physicalDevice;
@@ -3368,7 +3368,7 @@ struct GetPhysicalDeviceWin32PresentationSupportKHR
 
 struct GetPhysicalDeviceVideoCapabilitiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceVideoCapabilitiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceVideoCapabilitiesKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -3381,7 +3381,7 @@ struct GetPhysicalDeviceVideoCapabilitiesKHR
 
 struct GetPhysicalDeviceVideoFormatPropertiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceVideoFormatPropertiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceVideoFormatPropertiesKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -3395,7 +3395,7 @@ struct GetPhysicalDeviceVideoFormatPropertiesKHR
 
 struct CreateVideoSessionKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateVideoSessionKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateVideoSessionKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3409,7 +3409,7 @@ struct CreateVideoSessionKHR
 
 struct DestroyVideoSessionKHR
 {
-    using api_element = schema::vulkan::api_elements::DestroyVideoSessionKHR;
+    using api_element = schema::vulkan::api_elements::vkDestroyVideoSessionKHR;
 
     format::HandleId device;
     format::HandleId videoSession;
@@ -3421,7 +3421,7 @@ struct DestroyVideoSessionKHR
 
 struct GetVideoSessionMemoryRequirementsKHR
 {
-    using api_element = schema::vulkan::api_elements::GetVideoSessionMemoryRequirementsKHR;
+    using api_element = schema::vulkan::api_elements::vkGetVideoSessionMemoryRequirementsKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3435,7 +3435,7 @@ struct GetVideoSessionMemoryRequirementsKHR
 
 struct BindVideoSessionMemoryKHR
 {
-    using api_element = schema::vulkan::api_elements::BindVideoSessionMemoryKHR;
+    using api_element = schema::vulkan::api_elements::vkBindVideoSessionMemoryKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3449,7 +3449,7 @@ struct BindVideoSessionMemoryKHR
 
 struct CreateVideoSessionParametersKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateVideoSessionParametersKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateVideoSessionParametersKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3463,7 +3463,7 @@ struct CreateVideoSessionParametersKHR
 
 struct UpdateVideoSessionParametersKHR
 {
-    using api_element = schema::vulkan::api_elements::UpdateVideoSessionParametersKHR;
+    using api_element = schema::vulkan::api_elements::vkUpdateVideoSessionParametersKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3476,7 +3476,7 @@ struct UpdateVideoSessionParametersKHR
 
 struct DestroyVideoSessionParametersKHR
 {
-    using api_element = schema::vulkan::api_elements::DestroyVideoSessionParametersKHR;
+    using api_element = schema::vulkan::api_elements::vkDestroyVideoSessionParametersKHR;
 
     format::HandleId device;
     format::HandleId videoSessionParameters;
@@ -3488,7 +3488,7 @@ struct DestroyVideoSessionParametersKHR
 
 struct CmdBeginVideoCodingKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginVideoCodingKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginVideoCodingKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkVideoBeginCodingInfoKHR> pBeginInfo;
@@ -3499,7 +3499,7 @@ struct CmdBeginVideoCodingKHR
 
 struct CmdEndVideoCodingKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdEndVideoCodingKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdEndVideoCodingKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkVideoEndCodingInfoKHR> pEndCodingInfo;
@@ -3510,7 +3510,7 @@ struct CmdEndVideoCodingKHR
 
 struct CmdControlVideoCodingKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdControlVideoCodingKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdControlVideoCodingKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkVideoCodingControlInfoKHR> pCodingControlInfo;
@@ -3521,7 +3521,7 @@ struct CmdControlVideoCodingKHR
 
 struct CmdDecodeVideoKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdDecodeVideoKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdDecodeVideoKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkVideoDecodeInfoKHR> pDecodeInfo;
@@ -3532,7 +3532,7 @@ struct CmdDecodeVideoKHR
 
 struct CmdBeginRenderingKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginRenderingKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginRenderingKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingInfo> pRenderingInfo;
@@ -3543,7 +3543,7 @@ struct CmdBeginRenderingKHR
 
 struct CmdEndRenderingKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdEndRenderingKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdEndRenderingKHR;
 
     format::HandleId commandBuffer;
 
@@ -3553,7 +3553,7 @@ struct CmdEndRenderingKHR
 
 struct GetPhysicalDeviceFeatures2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceFeatures2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceFeatures2KHR;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceFeatures2> pFeatures;
@@ -3564,7 +3564,7 @@ struct GetPhysicalDeviceFeatures2KHR
 
 struct GetPhysicalDeviceProperties2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceProperties2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceProperties2KHR;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceProperties2> pProperties;
@@ -3575,7 +3575,7 @@ struct GetPhysicalDeviceProperties2KHR
 
 struct GetPhysicalDeviceFormatProperties2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceFormatProperties2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceFormatProperties2KHR;
 
     format::HandleId physicalDevice;
     VkFormat format;
@@ -3587,7 +3587,7 @@ struct GetPhysicalDeviceFormatProperties2KHR
 
 struct GetPhysicalDeviceImageFormatProperties2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceImageFormatProperties2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceImageFormatProperties2KHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -3600,7 +3600,7 @@ struct GetPhysicalDeviceImageFormatProperties2KHR
 
 struct GetPhysicalDeviceQueueFamilyProperties2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceQueueFamilyProperties2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyProperties2KHR;
 
     format::HandleId physicalDevice;
     PointerDecoder<uint32_t> pQueueFamilyPropertyCount;
@@ -3612,7 +3612,7 @@ struct GetPhysicalDeviceQueueFamilyProperties2KHR
 
 struct GetPhysicalDeviceMemoryProperties2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceMemoryProperties2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceMemoryProperties2KHR;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceMemoryProperties2> pMemoryProperties;
@@ -3623,7 +3623,7 @@ struct GetPhysicalDeviceMemoryProperties2KHR
 
 struct GetPhysicalDeviceSparseImageFormatProperties2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceSparseImageFormatProperties2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceSparseImageFormatProperties2KHR;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceSparseImageFormatInfo2> pFormatInfo;
@@ -3636,7 +3636,7 @@ struct GetPhysicalDeviceSparseImageFormatProperties2KHR
 
 struct GetDeviceGroupPeerMemoryFeaturesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceGroupPeerMemoryFeaturesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceGroupPeerMemoryFeaturesKHR;
 
     format::HandleId device;
     uint32_t heapIndex;
@@ -3650,7 +3650,7 @@ struct GetDeviceGroupPeerMemoryFeaturesKHR
 
 struct CmdSetDeviceMaskKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDeviceMaskKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDeviceMaskKHR;
 
     format::HandleId commandBuffer;
     uint32_t deviceMask;
@@ -3661,7 +3661,7 @@ struct CmdSetDeviceMaskKHR
 
 struct CmdDispatchBaseKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdDispatchBaseKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdDispatchBaseKHR;
 
     format::HandleId commandBuffer;
     uint32_t baseGroupX;
@@ -3677,7 +3677,7 @@ struct CmdDispatchBaseKHR
 
 struct TrimCommandPoolKHR
 {
-    using api_element = schema::vulkan::api_elements::TrimCommandPoolKHR;
+    using api_element = schema::vulkan::api_elements::vkTrimCommandPoolKHR;
 
     format::HandleId device;
     format::HandleId commandPool;
@@ -3689,7 +3689,7 @@ struct TrimCommandPoolKHR
 
 struct EnumeratePhysicalDeviceGroupsKHR
 {
-    using api_element = schema::vulkan::api_elements::EnumeratePhysicalDeviceGroupsKHR;
+    using api_element = schema::vulkan::api_elements::vkEnumeratePhysicalDeviceGroupsKHR;
 
     VkResult result;
     format::HandleId instance;
@@ -3702,7 +3702,7 @@ struct EnumeratePhysicalDeviceGroupsKHR
 
 struct GetPhysicalDeviceExternalBufferPropertiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceExternalBufferPropertiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceExternalBufferPropertiesKHR;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceExternalBufferInfo> pExternalBufferInfo;
@@ -3714,7 +3714,7 @@ struct GetPhysicalDeviceExternalBufferPropertiesKHR
 
 struct GetMemoryWin32HandleKHR
 {
-    using api_element = schema::vulkan::api_elements::GetMemoryWin32HandleKHR;
+    using api_element = schema::vulkan::api_elements::vkGetMemoryWin32HandleKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3727,7 +3727,7 @@ struct GetMemoryWin32HandleKHR
 
 struct GetMemoryWin32HandlePropertiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetMemoryWin32HandlePropertiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetMemoryWin32HandlePropertiesKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3741,7 +3741,7 @@ struct GetMemoryWin32HandlePropertiesKHR
 
 struct GetMemoryFdKHR
 {
-    using api_element = schema::vulkan::api_elements::GetMemoryFdKHR;
+    using api_element = schema::vulkan::api_elements::vkGetMemoryFdKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3754,7 +3754,7 @@ struct GetMemoryFdKHR
 
 struct GetMemoryFdPropertiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetMemoryFdPropertiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetMemoryFdPropertiesKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3768,7 +3768,7 @@ struct GetMemoryFdPropertiesKHR
 
 struct GetPhysicalDeviceExternalSemaphorePropertiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceExternalSemaphorePropertiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceExternalSemaphorePropertiesKHR;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceExternalSemaphoreInfo> pExternalSemaphoreInfo;
@@ -3780,7 +3780,7 @@ struct GetPhysicalDeviceExternalSemaphorePropertiesKHR
 
 struct ImportSemaphoreWin32HandleKHR
 {
-    using api_element = schema::vulkan::api_elements::ImportSemaphoreWin32HandleKHR;
+    using api_element = schema::vulkan::api_elements::vkImportSemaphoreWin32HandleKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3792,7 +3792,7 @@ struct ImportSemaphoreWin32HandleKHR
 
 struct GetSemaphoreWin32HandleKHR
 {
-    using api_element = schema::vulkan::api_elements::GetSemaphoreWin32HandleKHR;
+    using api_element = schema::vulkan::api_elements::vkGetSemaphoreWin32HandleKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3805,7 +3805,7 @@ struct GetSemaphoreWin32HandleKHR
 
 struct ImportSemaphoreFdKHR
 {
-    using api_element = schema::vulkan::api_elements::ImportSemaphoreFdKHR;
+    using api_element = schema::vulkan::api_elements::vkImportSemaphoreFdKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3817,7 +3817,7 @@ struct ImportSemaphoreFdKHR
 
 struct GetSemaphoreFdKHR
 {
-    using api_element = schema::vulkan::api_elements::GetSemaphoreFdKHR;
+    using api_element = schema::vulkan::api_elements::vkGetSemaphoreFdKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3830,7 +3830,7 @@ struct GetSemaphoreFdKHR
 
 struct CmdPushDescriptorSetKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdPushDescriptorSetKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdPushDescriptorSetKHR;
 
     format::HandleId commandBuffer;
     VkPipelineBindPoint pipelineBindPoint;
@@ -3845,7 +3845,7 @@ struct CmdPushDescriptorSetKHR
 
 struct CreateDescriptorUpdateTemplateKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateDescriptorUpdateTemplateKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateDescriptorUpdateTemplateKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3859,7 +3859,7 @@ struct CreateDescriptorUpdateTemplateKHR
 
 struct DestroyDescriptorUpdateTemplateKHR
 {
-    using api_element = schema::vulkan::api_elements::DestroyDescriptorUpdateTemplateKHR;
+    using api_element = schema::vulkan::api_elements::vkDestroyDescriptorUpdateTemplateKHR;
 
     format::HandleId device;
     format::HandleId descriptorUpdateTemplate;
@@ -3871,7 +3871,7 @@ struct DestroyDescriptorUpdateTemplateKHR
 
 struct CreateRenderPass2KHR
 {
-    using api_element = schema::vulkan::api_elements::CreateRenderPass2KHR;
+    using api_element = schema::vulkan::api_elements::vkCreateRenderPass2KHR;
 
     VkResult result;
     format::HandleId device;
@@ -3885,7 +3885,7 @@ struct CreateRenderPass2KHR
 
 struct CmdBeginRenderPass2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginRenderPass2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginRenderPass2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderPassBeginInfo> pRenderPassBegin;
@@ -3897,7 +3897,7 @@ struct CmdBeginRenderPass2KHR
 
 struct CmdNextSubpass2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdNextSubpass2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdNextSubpass2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkSubpassBeginInfo> pSubpassBeginInfo;
@@ -3909,7 +3909,7 @@ struct CmdNextSubpass2KHR
 
 struct CmdEndRenderPass2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdEndRenderPass2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdEndRenderPass2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkSubpassEndInfo> pSubpassEndInfo;
@@ -3920,7 +3920,7 @@ struct CmdEndRenderPass2KHR
 
 struct GetSwapchainStatusKHR
 {
-    using api_element = schema::vulkan::api_elements::GetSwapchainStatusKHR;
+    using api_element = schema::vulkan::api_elements::vkGetSwapchainStatusKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3932,7 +3932,7 @@ struct GetSwapchainStatusKHR
 
 struct GetPhysicalDeviceExternalFencePropertiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceExternalFencePropertiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceExternalFencePropertiesKHR;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceExternalFenceInfo> pExternalFenceInfo;
@@ -3944,7 +3944,7 @@ struct GetPhysicalDeviceExternalFencePropertiesKHR
 
 struct ImportFenceWin32HandleKHR
 {
-    using api_element = schema::vulkan::api_elements::ImportFenceWin32HandleKHR;
+    using api_element = schema::vulkan::api_elements::vkImportFenceWin32HandleKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3956,7 +3956,7 @@ struct ImportFenceWin32HandleKHR
 
 struct GetFenceWin32HandleKHR
 {
-    using api_element = schema::vulkan::api_elements::GetFenceWin32HandleKHR;
+    using api_element = schema::vulkan::api_elements::vkGetFenceWin32HandleKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3969,7 +3969,7 @@ struct GetFenceWin32HandleKHR
 
 struct ImportFenceFdKHR
 {
-    using api_element = schema::vulkan::api_elements::ImportFenceFdKHR;
+    using api_element = schema::vulkan::api_elements::vkImportFenceFdKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3981,7 +3981,7 @@ struct ImportFenceFdKHR
 
 struct GetFenceFdKHR
 {
-    using api_element = schema::vulkan::api_elements::GetFenceFdKHR;
+    using api_element = schema::vulkan::api_elements::vkGetFenceFdKHR;
 
     VkResult result;
     format::HandleId device;
@@ -3994,7 +3994,7 @@ struct GetFenceFdKHR
 
 struct EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR
 {
-    using api_element = schema::vulkan::api_elements::EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR;
+    using api_element = schema::vulkan::api_elements::vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -4009,7 +4009,7 @@ struct EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR
 
 struct GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkQueryPoolPerformanceCreateInfoKHR> pPerformanceQueryCreateInfo;
@@ -4021,7 +4021,7 @@ struct GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR
 
 struct AcquireProfilingLockKHR
 {
-    using api_element = schema::vulkan::api_elements::AcquireProfilingLockKHR;
+    using api_element = schema::vulkan::api_elements::vkAcquireProfilingLockKHR;
 
     VkResult result;
     format::HandleId device;
@@ -4033,7 +4033,7 @@ struct AcquireProfilingLockKHR
 
 struct ReleaseProfilingLockKHR
 {
-    using api_element = schema::vulkan::api_elements::ReleaseProfilingLockKHR;
+    using api_element = schema::vulkan::api_elements::vkReleaseProfilingLockKHR;
 
     format::HandleId device;
 
@@ -4043,7 +4043,7 @@ struct ReleaseProfilingLockKHR
 
 struct GetPhysicalDeviceSurfaceCapabilities2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceSurfaceCapabilities2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceSurfaceCapabilities2KHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -4056,7 +4056,7 @@ struct GetPhysicalDeviceSurfaceCapabilities2KHR
 
 struct GetPhysicalDeviceSurfaceFormats2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceSurfaceFormats2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceSurfaceFormats2KHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -4070,7 +4070,7 @@ struct GetPhysicalDeviceSurfaceFormats2KHR
 
 struct GetPhysicalDeviceDisplayProperties2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceDisplayProperties2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceDisplayProperties2KHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -4083,7 +4083,7 @@ struct GetPhysicalDeviceDisplayProperties2KHR
 
 struct GetPhysicalDeviceDisplayPlaneProperties2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceDisplayPlaneProperties2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceDisplayPlaneProperties2KHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -4096,7 +4096,7 @@ struct GetPhysicalDeviceDisplayPlaneProperties2KHR
 
 struct GetDisplayModeProperties2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetDisplayModeProperties2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetDisplayModeProperties2KHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -4110,7 +4110,7 @@ struct GetDisplayModeProperties2KHR
 
 struct GetDisplayPlaneCapabilities2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetDisplayPlaneCapabilities2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetDisplayPlaneCapabilities2KHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -4123,7 +4123,7 @@ struct GetDisplayPlaneCapabilities2KHR
 
 struct GetImageMemoryRequirements2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetImageMemoryRequirements2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetImageMemoryRequirements2KHR;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImageMemoryRequirementsInfo2> pInfo;
@@ -4135,7 +4135,7 @@ struct GetImageMemoryRequirements2KHR
 
 struct GetBufferMemoryRequirements2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetBufferMemoryRequirements2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetBufferMemoryRequirements2KHR;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkBufferMemoryRequirementsInfo2> pInfo;
@@ -4147,7 +4147,7 @@ struct GetBufferMemoryRequirements2KHR
 
 struct GetImageSparseMemoryRequirements2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetImageSparseMemoryRequirements2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetImageSparseMemoryRequirements2KHR;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkImageSparseMemoryRequirementsInfo2> pInfo;
@@ -4160,7 +4160,7 @@ struct GetImageSparseMemoryRequirements2KHR
 
 struct CreateSamplerYcbcrConversionKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateSamplerYcbcrConversionKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateSamplerYcbcrConversionKHR;
 
     VkResult result;
     format::HandleId device;
@@ -4174,7 +4174,7 @@ struct CreateSamplerYcbcrConversionKHR
 
 struct DestroySamplerYcbcrConversionKHR
 {
-    using api_element = schema::vulkan::api_elements::DestroySamplerYcbcrConversionKHR;
+    using api_element = schema::vulkan::api_elements::vkDestroySamplerYcbcrConversionKHR;
 
     format::HandleId device;
     format::HandleId ycbcrConversion;
@@ -4186,7 +4186,7 @@ struct DestroySamplerYcbcrConversionKHR
 
 struct BindBufferMemory2KHR
 {
-    using api_element = schema::vulkan::api_elements::BindBufferMemory2KHR;
+    using api_element = schema::vulkan::api_elements::vkBindBufferMemory2KHR;
 
     VkResult result;
     format::HandleId device;
@@ -4199,7 +4199,7 @@ struct BindBufferMemory2KHR
 
 struct BindImageMemory2KHR
 {
-    using api_element = schema::vulkan::api_elements::BindImageMemory2KHR;
+    using api_element = schema::vulkan::api_elements::vkBindImageMemory2KHR;
 
     VkResult result;
     format::HandleId device;
@@ -4212,7 +4212,7 @@ struct BindImageMemory2KHR
 
 struct GetDescriptorSetLayoutSupportKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDescriptorSetLayoutSupportKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDescriptorSetLayoutSupportKHR;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDescriptorSetLayoutCreateInfo> pCreateInfo;
@@ -4224,7 +4224,7 @@ struct GetDescriptorSetLayoutSupportKHR
 
 struct CmdDrawIndirectCountKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndirectCountKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndirectCountKHR;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -4240,7 +4240,7 @@ struct CmdDrawIndirectCountKHR
 
 struct CmdDrawIndexedIndirectCountKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndexedIndirectCountKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndexedIndirectCountKHR;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -4256,7 +4256,7 @@ struct CmdDrawIndexedIndirectCountKHR
 
 struct GetSemaphoreCounterValueKHR
 {
-    using api_element = schema::vulkan::api_elements::GetSemaphoreCounterValueKHR;
+    using api_element = schema::vulkan::api_elements::vkGetSemaphoreCounterValueKHR;
 
     VkResult result;
     format::HandleId device;
@@ -4269,7 +4269,7 @@ struct GetSemaphoreCounterValueKHR
 
 struct WaitSemaphoresKHR
 {
-    using api_element = schema::vulkan::api_elements::WaitSemaphoresKHR;
+    using api_element = schema::vulkan::api_elements::vkWaitSemaphoresKHR;
 
     VkResult result;
     format::HandleId device;
@@ -4282,7 +4282,7 @@ struct WaitSemaphoresKHR
 
 struct SignalSemaphoreKHR
 {
-    using api_element = schema::vulkan::api_elements::SignalSemaphoreKHR;
+    using api_element = schema::vulkan::api_elements::vkSignalSemaphoreKHR;
 
     VkResult result;
     format::HandleId device;
@@ -4294,7 +4294,7 @@ struct SignalSemaphoreKHR
 
 struct GetPhysicalDeviceFragmentShadingRatesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceFragmentShadingRatesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceFragmentShadingRatesKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -4307,7 +4307,7 @@ struct GetPhysicalDeviceFragmentShadingRatesKHR
 
 struct CmdSetFragmentShadingRateKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdSetFragmentShadingRateKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdSetFragmentShadingRateKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkExtent2D> pFragmentSize;
@@ -4319,7 +4319,7 @@ struct CmdSetFragmentShadingRateKHR
 
 struct CmdSetRenderingAttachmentLocationsKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdSetRenderingAttachmentLocationsKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdSetRenderingAttachmentLocationsKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingAttachmentLocationInfo> pLocationInfo;
@@ -4330,7 +4330,7 @@ struct CmdSetRenderingAttachmentLocationsKHR
 
 struct CmdSetRenderingInputAttachmentIndicesKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdSetRenderingInputAttachmentIndicesKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdSetRenderingInputAttachmentIndicesKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingInputAttachmentIndexInfo> pInputAttachmentIndexInfo;
@@ -4341,7 +4341,7 @@ struct CmdSetRenderingInputAttachmentIndicesKHR
 
 struct WaitForPresentKHR
 {
-    using api_element = schema::vulkan::api_elements::WaitForPresentKHR;
+    using api_element = schema::vulkan::api_elements::vkWaitForPresentKHR;
 
     VkResult result;
     format::HandleId device;
@@ -4355,7 +4355,7 @@ struct WaitForPresentKHR
 
 struct GetBufferDeviceAddressKHR
 {
-    using api_element = schema::vulkan::api_elements::GetBufferDeviceAddressKHR;
+    using api_element = schema::vulkan::api_elements::vkGetBufferDeviceAddressKHR;
 
     VkDeviceAddress result;
     format::HandleId device;
@@ -4367,7 +4367,7 @@ struct GetBufferDeviceAddressKHR
 
 struct GetBufferOpaqueCaptureAddressKHR
 {
-    using api_element = schema::vulkan::api_elements::GetBufferOpaqueCaptureAddressKHR;
+    using api_element = schema::vulkan::api_elements::vkGetBufferOpaqueCaptureAddressKHR;
 
     uint64_t result;
     format::HandleId device;
@@ -4379,7 +4379,7 @@ struct GetBufferOpaqueCaptureAddressKHR
 
 struct GetDeviceMemoryOpaqueCaptureAddressKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceMemoryOpaqueCaptureAddressKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceMemoryOpaqueCaptureAddressKHR;
 
     uint64_t result;
     format::HandleId device;
@@ -4391,7 +4391,7 @@ struct GetDeviceMemoryOpaqueCaptureAddressKHR
 
 struct CreateDeferredOperationKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateDeferredOperationKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateDeferredOperationKHR;
 
     VkResult result;
     format::HandleId device;
@@ -4404,7 +4404,7 @@ struct CreateDeferredOperationKHR
 
 struct DestroyDeferredOperationKHR
 {
-    using api_element = schema::vulkan::api_elements::DestroyDeferredOperationKHR;
+    using api_element = schema::vulkan::api_elements::vkDestroyDeferredOperationKHR;
 
     format::HandleId device;
     format::HandleId operation;
@@ -4416,7 +4416,7 @@ struct DestroyDeferredOperationKHR
 
 struct GetDeferredOperationMaxConcurrencyKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDeferredOperationMaxConcurrencyKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDeferredOperationMaxConcurrencyKHR;
 
     uint32_t result;
     format::HandleId device;
@@ -4428,7 +4428,7 @@ struct GetDeferredOperationMaxConcurrencyKHR
 
 struct GetDeferredOperationResultKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDeferredOperationResultKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDeferredOperationResultKHR;
 
     VkResult result;
     format::HandleId device;
@@ -4440,7 +4440,7 @@ struct GetDeferredOperationResultKHR
 
 struct GetPipelineExecutablePropertiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPipelineExecutablePropertiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPipelineExecutablePropertiesKHR;
 
     VkResult result;
     format::HandleId device;
@@ -4454,7 +4454,7 @@ struct GetPipelineExecutablePropertiesKHR
 
 struct GetPipelineExecutableStatisticsKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPipelineExecutableStatisticsKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPipelineExecutableStatisticsKHR;
 
     VkResult result;
     format::HandleId device;
@@ -4468,7 +4468,7 @@ struct GetPipelineExecutableStatisticsKHR
 
 struct GetPipelineExecutableInternalRepresentationsKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPipelineExecutableInternalRepresentationsKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPipelineExecutableInternalRepresentationsKHR;
 
     VkResult result;
     format::HandleId device;
@@ -4482,7 +4482,7 @@ struct GetPipelineExecutableInternalRepresentationsKHR
 
 struct MapMemory2KHR
 {
-    using api_element = schema::vulkan::api_elements::MapMemory2KHR;
+    using api_element = schema::vulkan::api_elements::vkMapMemory2KHR;
 
     VkResult result;
     format::HandleId device;
@@ -4495,7 +4495,7 @@ struct MapMemory2KHR
 
 struct UnmapMemory2KHR
 {
-    using api_element = schema::vulkan::api_elements::UnmapMemory2KHR;
+    using api_element = schema::vulkan::api_elements::vkUnmapMemory2KHR;
 
     VkResult result;
     format::HandleId device;
@@ -4507,7 +4507,7 @@ struct UnmapMemory2KHR
 
 struct GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -4520,7 +4520,7 @@ struct GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR
 
 struct GetEncodedVideoSessionParametersKHR
 {
-    using api_element = schema::vulkan::api_elements::GetEncodedVideoSessionParametersKHR;
+    using api_element = schema::vulkan::api_elements::vkGetEncodedVideoSessionParametersKHR;
 
     VkResult result;
     format::HandleId device;
@@ -4535,7 +4535,7 @@ struct GetEncodedVideoSessionParametersKHR
 
 struct CmdEncodeVideoKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdEncodeVideoKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdEncodeVideoKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkVideoEncodeInfoKHR> pEncodeInfo;
@@ -4546,7 +4546,7 @@ struct CmdEncodeVideoKHR
 
 struct CmdSetEvent2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdSetEvent2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdSetEvent2KHR;
 
     format::HandleId commandBuffer;
     format::HandleId event;
@@ -4558,7 +4558,7 @@ struct CmdSetEvent2KHR
 
 struct CmdResetEvent2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdResetEvent2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdResetEvent2KHR;
 
     format::HandleId commandBuffer;
     format::HandleId event;
@@ -4570,7 +4570,7 @@ struct CmdResetEvent2KHR
 
 struct CmdWaitEvents2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdWaitEvents2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdWaitEvents2KHR;
 
     format::HandleId commandBuffer;
     uint32_t eventCount;
@@ -4583,7 +4583,7 @@ struct CmdWaitEvents2KHR
 
 struct CmdPipelineBarrier2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdPipelineBarrier2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdPipelineBarrier2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDependencyInfo> pDependencyInfo;
@@ -4594,7 +4594,7 @@ struct CmdPipelineBarrier2KHR
 
 struct CmdWriteTimestamp2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdWriteTimestamp2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdWriteTimestamp2KHR;
 
     format::HandleId commandBuffer;
     VkPipelineStageFlags2 stage;
@@ -4607,7 +4607,7 @@ struct CmdWriteTimestamp2KHR
 
 struct QueueSubmit2KHR
 {
-    using api_element = schema::vulkan::api_elements::QueueSubmit2KHR;
+    using api_element = schema::vulkan::api_elements::vkQueueSubmit2KHR;
 
     VkResult result;
     format::HandleId queue;
@@ -4621,7 +4621,7 @@ struct QueueSubmit2KHR
 
 struct CmdBindIndexBuffer3KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdBindIndexBuffer3KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdBindIndexBuffer3KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBindIndexBuffer3InfoKHR> pInfo;
@@ -4632,7 +4632,7 @@ struct CmdBindIndexBuffer3KHR
 
 struct CmdBindVertexBuffers3KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdBindVertexBuffers3KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdBindVertexBuffers3KHR;
 
     format::HandleId commandBuffer;
     uint32_t firstBinding;
@@ -4645,7 +4645,7 @@ struct CmdBindVertexBuffers3KHR
 
 struct CmdDrawIndirect2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndirect2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndirect2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDrawIndirect2InfoKHR> pInfo;
@@ -4656,7 +4656,7 @@ struct CmdDrawIndirect2KHR
 
 struct CmdDrawIndexedIndirect2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndexedIndirect2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndexedIndirect2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDrawIndirect2InfoKHR> pInfo;
@@ -4667,7 +4667,7 @@ struct CmdDrawIndexedIndirect2KHR
 
 struct CmdDispatchIndirect2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdDispatchIndirect2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdDispatchIndirect2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDispatchIndirect2InfoKHR> pInfo;
@@ -4678,7 +4678,7 @@ struct CmdDispatchIndirect2KHR
 
 struct CmdCopyMemoryKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyMemoryKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyMemoryKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyDeviceMemoryInfoKHR> pCopyMemoryInfo;
@@ -4689,7 +4689,7 @@ struct CmdCopyMemoryKHR
 
 struct CmdCopyMemoryToImageKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyMemoryToImageKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyMemoryToImageKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyDeviceMemoryImageInfoKHR> pCopyMemoryInfo;
@@ -4700,7 +4700,7 @@ struct CmdCopyMemoryToImageKHR
 
 struct CmdCopyImageToMemoryKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyImageToMemoryKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyImageToMemoryKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyDeviceMemoryImageInfoKHR> pCopyMemoryInfo;
@@ -4711,7 +4711,7 @@ struct CmdCopyImageToMemoryKHR
 
 struct CmdUpdateMemoryKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdUpdateMemoryKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdUpdateMemoryKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDeviceAddressRangeKHR> pDstRange;
@@ -4725,7 +4725,7 @@ struct CmdUpdateMemoryKHR
 
 struct CmdFillMemoryKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdFillMemoryKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdFillMemoryKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDeviceAddressRangeKHR> pDstRange;
@@ -4738,7 +4738,7 @@ struct CmdFillMemoryKHR
 
 struct CmdCopyQueryPoolResultsToMemoryKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyQueryPoolResultsToMemoryKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyQueryPoolResultsToMemoryKHR;
 
     format::HandleId commandBuffer;
     format::HandleId queryPool;
@@ -4754,7 +4754,7 @@ struct CmdCopyQueryPoolResultsToMemoryKHR
 
 struct CmdDrawIndirectCount2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndirectCount2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndirectCount2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDrawIndirectCount2InfoKHR> pInfo;
@@ -4765,7 +4765,7 @@ struct CmdDrawIndirectCount2KHR
 
 struct CmdDrawIndexedIndirectCount2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndexedIndirectCount2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndexedIndirectCount2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDrawIndirectCount2InfoKHR> pInfo;
@@ -4776,7 +4776,7 @@ struct CmdDrawIndexedIndirectCount2KHR
 
 struct CmdBeginConditionalRendering2EXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginConditionalRendering2EXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginConditionalRendering2EXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkConditionalRenderingBeginInfo2EXT> pConditionalRenderingBegin;
@@ -4787,7 +4787,7 @@ struct CmdBeginConditionalRendering2EXT
 
 struct CmdBindTransformFeedbackBuffers2EXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBindTransformFeedbackBuffers2EXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBindTransformFeedbackBuffers2EXT;
 
     format::HandleId commandBuffer;
     uint32_t firstBinding;
@@ -4800,7 +4800,7 @@ struct CmdBindTransformFeedbackBuffers2EXT
 
 struct CmdBeginTransformFeedback2EXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginTransformFeedback2EXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginTransformFeedback2EXT;
 
     format::HandleId commandBuffer;
     uint32_t firstCounterRange;
@@ -4813,7 +4813,7 @@ struct CmdBeginTransformFeedback2EXT
 
 struct CmdEndTransformFeedback2EXT
 {
-    using api_element = schema::vulkan::api_elements::CmdEndTransformFeedback2EXT;
+    using api_element = schema::vulkan::api_elements::vkCmdEndTransformFeedback2EXT;
 
     format::HandleId commandBuffer;
     uint32_t firstCounterRange;
@@ -4826,7 +4826,7 @@ struct CmdEndTransformFeedback2EXT
 
 struct CmdDrawIndirectByteCount2EXT
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndirectByteCount2EXT;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndirectByteCount2EXT;
 
     format::HandleId commandBuffer;
     uint32_t instanceCount;
@@ -4841,7 +4841,7 @@ struct CmdDrawIndirectByteCount2EXT
 
 struct CmdDrawMeshTasksIndirect2EXT
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawMeshTasksIndirect2EXT;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawMeshTasksIndirect2EXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDrawIndirect2InfoKHR> pInfo;
@@ -4852,7 +4852,7 @@ struct CmdDrawMeshTasksIndirect2EXT
 
 struct CmdDrawMeshTasksIndirectCount2EXT
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawMeshTasksIndirectCount2EXT;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawMeshTasksIndirectCount2EXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDrawIndirectCount2InfoKHR> pInfo;
@@ -4863,7 +4863,7 @@ struct CmdDrawMeshTasksIndirectCount2EXT
 
 struct CmdWriteMarkerToMemoryAMD
 {
-    using api_element = schema::vulkan::api_elements::CmdWriteMarkerToMemoryAMD;
+    using api_element = schema::vulkan::api_elements::vkCmdWriteMarkerToMemoryAMD;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkMemoryMarkerInfoAMD> pInfo;
@@ -4874,7 +4874,7 @@ struct CmdWriteMarkerToMemoryAMD
 
 struct CreateAccelerationStructure2KHR
 {
-    using api_element = schema::vulkan::api_elements::CreateAccelerationStructure2KHR;
+    using api_element = schema::vulkan::api_elements::vkCreateAccelerationStructure2KHR;
 
     VkResult result;
     format::HandleId device;
@@ -4888,7 +4888,7 @@ struct CreateAccelerationStructure2KHR
 
 struct CmdCopyBuffer2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyBuffer2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyBuffer2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyBufferInfo2> pCopyBufferInfo;
@@ -4899,7 +4899,7 @@ struct CmdCopyBuffer2KHR
 
 struct CmdCopyImage2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyImage2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyImage2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyImageInfo2> pCopyImageInfo;
@@ -4910,7 +4910,7 @@ struct CmdCopyImage2KHR
 
 struct CmdCopyBufferToImage2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyBufferToImage2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyBufferToImage2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyBufferToImageInfo2> pCopyBufferToImageInfo;
@@ -4921,7 +4921,7 @@ struct CmdCopyBufferToImage2KHR
 
 struct CmdCopyImageToBuffer2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyImageToBuffer2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyImageToBuffer2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyImageToBufferInfo2> pCopyImageToBufferInfo;
@@ -4932,7 +4932,7 @@ struct CmdCopyImageToBuffer2KHR
 
 struct CmdBlitImage2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdBlitImage2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdBlitImage2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBlitImageInfo2> pBlitImageInfo;
@@ -4943,7 +4943,7 @@ struct CmdBlitImage2KHR
 
 struct CmdResolveImage2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdResolveImage2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdResolveImage2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkResolveImageInfo2> pResolveImageInfo;
@@ -4954,7 +4954,7 @@ struct CmdResolveImage2KHR
 
 struct CmdTraceRaysIndirect2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdTraceRaysIndirect2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdTraceRaysIndirect2KHR;
 
     format::HandleId commandBuffer;
     VkDeviceAddress indirectDeviceAddress;
@@ -4965,7 +4965,7 @@ struct CmdTraceRaysIndirect2KHR
 
 struct GetDeviceBufferMemoryRequirementsKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceBufferMemoryRequirementsKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceBufferMemoryRequirementsKHR;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceBufferMemoryRequirements> pInfo;
@@ -4977,7 +4977,7 @@ struct GetDeviceBufferMemoryRequirementsKHR
 
 struct GetDeviceImageMemoryRequirementsKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceImageMemoryRequirementsKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceImageMemoryRequirementsKHR;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceImageMemoryRequirements> pInfo;
@@ -4989,7 +4989,7 @@ struct GetDeviceImageMemoryRequirementsKHR
 
 struct GetDeviceImageSparseMemoryRequirementsKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceImageSparseMemoryRequirementsKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceImageSparseMemoryRequirementsKHR;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceImageMemoryRequirements> pInfo;
@@ -5002,7 +5002,7 @@ struct GetDeviceImageSparseMemoryRequirementsKHR
 
 struct CmdBindIndexBuffer2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdBindIndexBuffer2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdBindIndexBuffer2KHR;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -5016,7 +5016,7 @@ struct CmdBindIndexBuffer2KHR
 
 struct GetRenderingAreaGranularityKHR
 {
-    using api_element = schema::vulkan::api_elements::GetRenderingAreaGranularityKHR;
+    using api_element = schema::vulkan::api_elements::vkGetRenderingAreaGranularityKHR;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkRenderingAreaInfo> pRenderingAreaInfo;
@@ -5028,7 +5028,7 @@ struct GetRenderingAreaGranularityKHR
 
 struct GetDeviceImageSubresourceLayoutKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceImageSubresourceLayoutKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceImageSubresourceLayoutKHR;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceImageSubresourceInfo> pInfo;
@@ -5040,7 +5040,7 @@ struct GetDeviceImageSubresourceLayoutKHR
 
 struct GetImageSubresourceLayout2KHR
 {
-    using api_element = schema::vulkan::api_elements::GetImageSubresourceLayout2KHR;
+    using api_element = schema::vulkan::api_elements::vkGetImageSubresourceLayout2KHR;
 
     format::HandleId device;
     format::HandleId image;
@@ -5053,7 +5053,7 @@ struct GetImageSubresourceLayout2KHR
 
 struct WaitForPresent2KHR
 {
-    using api_element = schema::vulkan::api_elements::WaitForPresent2KHR;
+    using api_element = schema::vulkan::api_elements::vkWaitForPresent2KHR;
 
     VkResult result;
     format::HandleId device;
@@ -5066,7 +5066,7 @@ struct WaitForPresent2KHR
 
 struct CreatePipelineBinariesKHR
 {
-    using api_element = schema::vulkan::api_elements::CreatePipelineBinariesKHR;
+    using api_element = schema::vulkan::api_elements::vkCreatePipelineBinariesKHR;
 
     VkResult result;
     format::HandleId device;
@@ -5080,7 +5080,7 @@ struct CreatePipelineBinariesKHR
 
 struct DestroyPipelineBinaryKHR
 {
-    using api_element = schema::vulkan::api_elements::DestroyPipelineBinaryKHR;
+    using api_element = schema::vulkan::api_elements::vkDestroyPipelineBinaryKHR;
 
     format::HandleId device;
     format::HandleId pipelineBinary;
@@ -5092,7 +5092,7 @@ struct DestroyPipelineBinaryKHR
 
 struct GetPipelineKeyKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPipelineKeyKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPipelineKeyKHR;
 
     VkResult result;
     format::HandleId device;
@@ -5105,7 +5105,7 @@ struct GetPipelineKeyKHR
 
 struct GetPipelineBinaryDataKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPipelineBinaryDataKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPipelineBinaryDataKHR;
 
     VkResult result;
     format::HandleId device;
@@ -5120,7 +5120,7 @@ struct GetPipelineBinaryDataKHR
 
 struct ReleaseCapturedPipelineDataKHR
 {
-    using api_element = schema::vulkan::api_elements::ReleaseCapturedPipelineDataKHR;
+    using api_element = schema::vulkan::api_elements::vkReleaseCapturedPipelineDataKHR;
 
     VkResult result;
     format::HandleId device;
@@ -5133,7 +5133,7 @@ struct ReleaseCapturedPipelineDataKHR
 
 struct ReleaseSwapchainImagesKHR
 {
-    using api_element = schema::vulkan::api_elements::ReleaseSwapchainImagesKHR;
+    using api_element = schema::vulkan::api_elements::vkReleaseSwapchainImagesKHR;
 
     VkResult result;
     format::HandleId device;
@@ -5145,7 +5145,7 @@ struct ReleaseSwapchainImagesKHR
 
 struct GetPhysicalDeviceCooperativeMatrixPropertiesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceCooperativeMatrixPropertiesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -5158,7 +5158,7 @@ struct GetPhysicalDeviceCooperativeMatrixPropertiesKHR
 
 struct CmdSetLineStippleKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdSetLineStippleKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdSetLineStippleKHR;
 
     format::HandleId commandBuffer;
     uint32_t lineStippleFactor;
@@ -5170,7 +5170,7 @@ struct CmdSetLineStippleKHR
 
 struct GetPhysicalDeviceCalibrateableTimeDomainsKHR
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceCalibrateableTimeDomainsKHR;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceCalibrateableTimeDomainsKHR;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -5183,7 +5183,7 @@ struct GetPhysicalDeviceCalibrateableTimeDomainsKHR
 
 struct GetCalibratedTimestampsKHR
 {
-    using api_element = schema::vulkan::api_elements::GetCalibratedTimestampsKHR;
+    using api_element = schema::vulkan::api_elements::vkGetCalibratedTimestampsKHR;
 
     VkResult result;
     format::HandleId device;
@@ -5198,7 +5198,7 @@ struct GetCalibratedTimestampsKHR
 
 struct CmdBindDescriptorSets2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdBindDescriptorSets2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdBindDescriptorSets2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBindDescriptorSetsInfo> pBindDescriptorSetsInfo;
@@ -5209,7 +5209,7 @@ struct CmdBindDescriptorSets2KHR
 
 struct CmdPushConstants2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdPushConstants2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdPushConstants2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPushConstantsInfo> pPushConstantsInfo;
@@ -5220,7 +5220,7 @@ struct CmdPushConstants2KHR
 
 struct CmdPushDescriptorSet2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdPushDescriptorSet2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdPushDescriptorSet2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPushDescriptorSetInfo> pPushDescriptorSetInfo;
@@ -5231,7 +5231,7 @@ struct CmdPushDescriptorSet2KHR
 
 struct CmdSetDescriptorBufferOffsets2EXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDescriptorBufferOffsets2EXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDescriptorBufferOffsets2EXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkSetDescriptorBufferOffsetsInfoEXT> pSetDescriptorBufferOffsetsInfo;
@@ -5242,7 +5242,7 @@ struct CmdSetDescriptorBufferOffsets2EXT
 
 struct CmdBindDescriptorBufferEmbeddedSamplers2EXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBindDescriptorBufferEmbeddedSamplers2EXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBindDescriptorBufferEmbeddedSamplers2EXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBindDescriptorBufferEmbeddedSamplersInfoEXT> pBindDescriptorBufferEmbeddedSamplersInfo;
@@ -5253,7 +5253,7 @@ struct CmdBindDescriptorBufferEmbeddedSamplers2EXT
 
 struct CmdCopyMemoryIndirectKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyMemoryIndirectKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyMemoryIndirectKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyMemoryIndirectInfoKHR> pCopyMemoryIndirectInfo;
@@ -5264,7 +5264,7 @@ struct CmdCopyMemoryIndirectKHR
 
 struct CmdCopyMemoryToImageIndirectKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyMemoryToImageIndirectKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyMemoryToImageIndirectKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyMemoryToImageIndirectInfoKHR> pCopyMemoryToImageIndirectInfo;
@@ -5275,7 +5275,7 @@ struct CmdCopyMemoryToImageIndirectKHR
 
 struct GetDeviceFaultReportsKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceFaultReportsKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceFaultReportsKHR;
 
     VkResult result;
     format::HandleId device;
@@ -5289,7 +5289,7 @@ struct GetDeviceFaultReportsKHR
 
 struct GetDeviceFaultDebugInfoKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceFaultDebugInfoKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceFaultDebugInfoKHR;
 
     VkResult result;
     format::HandleId device;
@@ -5301,7 +5301,7 @@ struct GetDeviceFaultDebugInfoKHR
 
 struct CmdEndRendering2KHR
 {
-    using api_element = schema::vulkan::api_elements::CmdEndRendering2KHR;
+    using api_element = schema::vulkan::api_elements::vkCmdEndRendering2KHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingEndInfoKHR> pRenderingEndInfo;
@@ -5312,7 +5312,7 @@ struct CmdEndRendering2KHR
 
 struct FrameBoundaryANDROID
 {
-    using api_element = schema::vulkan::api_elements::FrameBoundaryANDROID;
+    using api_element = schema::vulkan::api_elements::vkFrameBoundaryANDROID;
 
     format::HandleId device;
     format::HandleId semaphore;
@@ -5324,7 +5324,7 @@ struct FrameBoundaryANDROID
 
 struct CreateDebugReportCallbackEXT
 {
-    using api_element = schema::vulkan::api_elements::CreateDebugReportCallbackEXT;
+    using api_element = schema::vulkan::api_elements::vkCreateDebugReportCallbackEXT;
 
     VkResult result;
     format::HandleId instance;
@@ -5338,7 +5338,7 @@ struct CreateDebugReportCallbackEXT
 
 struct DestroyDebugReportCallbackEXT
 {
-    using api_element = schema::vulkan::api_elements::DestroyDebugReportCallbackEXT;
+    using api_element = schema::vulkan::api_elements::vkDestroyDebugReportCallbackEXT;
 
     format::HandleId instance;
     format::HandleId callback;
@@ -5350,7 +5350,7 @@ struct DestroyDebugReportCallbackEXT
 
 struct DebugReportMessageEXT
 {
-    using api_element = schema::vulkan::api_elements::DebugReportMessageEXT;
+    using api_element = schema::vulkan::api_elements::vkDebugReportMessageEXT;
 
     format::HandleId instance;
     VkDebugReportFlagsEXT flags;
@@ -5367,7 +5367,7 @@ struct DebugReportMessageEXT
 
 struct DebugMarkerSetObjectTagEXT
 {
-    using api_element = schema::vulkan::api_elements::DebugMarkerSetObjectTagEXT;
+    using api_element = schema::vulkan::api_elements::vkDebugMarkerSetObjectTagEXT;
 
     VkResult result;
     format::HandleId device;
@@ -5379,7 +5379,7 @@ struct DebugMarkerSetObjectTagEXT
 
 struct DebugMarkerSetObjectNameEXT
 {
-    using api_element = schema::vulkan::api_elements::DebugMarkerSetObjectNameEXT;
+    using api_element = schema::vulkan::api_elements::vkDebugMarkerSetObjectNameEXT;
 
     VkResult result;
     format::HandleId device;
@@ -5391,7 +5391,7 @@ struct DebugMarkerSetObjectNameEXT
 
 struct CmdDebugMarkerBeginEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdDebugMarkerBeginEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdDebugMarkerBeginEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDebugMarkerMarkerInfoEXT> pMarkerInfo;
@@ -5402,7 +5402,7 @@ struct CmdDebugMarkerBeginEXT
 
 struct CmdDebugMarkerEndEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdDebugMarkerEndEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdDebugMarkerEndEXT;
 
     format::HandleId commandBuffer;
 
@@ -5412,7 +5412,7 @@ struct CmdDebugMarkerEndEXT
 
 struct CmdDebugMarkerInsertEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdDebugMarkerInsertEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdDebugMarkerInsertEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDebugMarkerMarkerInfoEXT> pMarkerInfo;
@@ -5423,7 +5423,7 @@ struct CmdDebugMarkerInsertEXT
 
 struct CmdBindTransformFeedbackBuffersEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBindTransformFeedbackBuffersEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBindTransformFeedbackBuffersEXT;
 
     format::HandleId commandBuffer;
     uint32_t firstBinding;
@@ -5438,7 +5438,7 @@ struct CmdBindTransformFeedbackBuffersEXT
 
 struct CmdBeginTransformFeedbackEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginTransformFeedbackEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginTransformFeedbackEXT;
 
     format::HandleId commandBuffer;
     uint32_t firstCounterBuffer;
@@ -5452,7 +5452,7 @@ struct CmdBeginTransformFeedbackEXT
 
 struct CmdEndTransformFeedbackEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdEndTransformFeedbackEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdEndTransformFeedbackEXT;
 
     format::HandleId commandBuffer;
     uint32_t firstCounterBuffer;
@@ -5466,7 +5466,7 @@ struct CmdEndTransformFeedbackEXT
 
 struct CmdBeginQueryIndexedEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginQueryIndexedEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginQueryIndexedEXT;
 
     format::HandleId commandBuffer;
     format::HandleId queryPool;
@@ -5480,7 +5480,7 @@ struct CmdBeginQueryIndexedEXT
 
 struct CmdEndQueryIndexedEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdEndQueryIndexedEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdEndQueryIndexedEXT;
 
     format::HandleId commandBuffer;
     format::HandleId queryPool;
@@ -5493,7 +5493,7 @@ struct CmdEndQueryIndexedEXT
 
 struct CmdDrawIndirectByteCountEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndirectByteCountEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndirectByteCountEXT;
 
     format::HandleId commandBuffer;
     uint32_t instanceCount;
@@ -5509,7 +5509,7 @@ struct CmdDrawIndirectByteCountEXT
 
 struct GetImageViewHandleNVX
 {
-    using api_element = schema::vulkan::api_elements::GetImageViewHandleNVX;
+    using api_element = schema::vulkan::api_elements::vkGetImageViewHandleNVX;
 
     uint32_t result;
     format::HandleId device;
@@ -5521,7 +5521,7 @@ struct GetImageViewHandleNVX
 
 struct GetImageViewHandle64NVX
 {
-    using api_element = schema::vulkan::api_elements::GetImageViewHandle64NVX;
+    using api_element = schema::vulkan::api_elements::vkGetImageViewHandle64NVX;
 
     uint64_t result;
     format::HandleId device;
@@ -5533,7 +5533,7 @@ struct GetImageViewHandle64NVX
 
 struct GetImageViewAddressNVX
 {
-    using api_element = schema::vulkan::api_elements::GetImageViewAddressNVX;
+    using api_element = schema::vulkan::api_elements::vkGetImageViewAddressNVX;
 
     VkResult result;
     format::HandleId device;
@@ -5546,7 +5546,7 @@ struct GetImageViewAddressNVX
 
 struct GetDeviceCombinedImageSamplerIndexNVX
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceCombinedImageSamplerIndexNVX;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceCombinedImageSamplerIndexNVX;
 
     uint64_t result;
     format::HandleId device;
@@ -5559,7 +5559,7 @@ struct GetDeviceCombinedImageSamplerIndexNVX
 
 struct CmdDrawIndirectCountAMD
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndirectCountAMD;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndirectCountAMD;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -5575,7 +5575,7 @@ struct CmdDrawIndirectCountAMD
 
 struct CmdDrawIndexedIndirectCountAMD
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawIndexedIndirectCountAMD;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawIndexedIndirectCountAMD;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -5591,7 +5591,7 @@ struct CmdDrawIndexedIndirectCountAMD
 
 struct GetShaderInfoAMD
 {
-    using api_element = schema::vulkan::api_elements::GetShaderInfoAMD;
+    using api_element = schema::vulkan::api_elements::vkGetShaderInfoAMD;
 
     VkResult result;
     format::HandleId device;
@@ -5607,7 +5607,7 @@ struct GetShaderInfoAMD
 
 struct CreateStreamDescriptorSurfaceGGP
 {
-    using api_element = schema::vulkan::api_elements::CreateStreamDescriptorSurfaceGGP;
+    using api_element = schema::vulkan::api_elements::vkCreateStreamDescriptorSurfaceGGP;
 
     VkResult result;
     format::HandleId instance;
@@ -5621,7 +5621,7 @@ struct CreateStreamDescriptorSurfaceGGP
 
 struct GetPhysicalDeviceExternalImageFormatPropertiesNV
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceExternalImageFormatPropertiesNV;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceExternalImageFormatPropertiesNV;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -5639,7 +5639,7 @@ struct GetPhysicalDeviceExternalImageFormatPropertiesNV
 
 struct GetMemoryWin32HandleNV
 {
-    using api_element = schema::vulkan::api_elements::GetMemoryWin32HandleNV;
+    using api_element = schema::vulkan::api_elements::vkGetMemoryWin32HandleNV;
 
     VkResult result;
     format::HandleId device;
@@ -5653,7 +5653,7 @@ struct GetMemoryWin32HandleNV
 
 struct CreateViSurfaceNN
 {
-    using api_element = schema::vulkan::api_elements::CreateViSurfaceNN;
+    using api_element = schema::vulkan::api_elements::vkCreateViSurfaceNN;
 
     VkResult result;
     format::HandleId instance;
@@ -5667,7 +5667,7 @@ struct CreateViSurfaceNN
 
 struct CmdBeginConditionalRenderingEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginConditionalRenderingEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginConditionalRenderingEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkConditionalRenderingBeginInfoEXT> pConditionalRenderingBegin;
@@ -5678,7 +5678,7 @@ struct CmdBeginConditionalRenderingEXT
 
 struct CmdEndConditionalRenderingEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdEndConditionalRenderingEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdEndConditionalRenderingEXT;
 
     format::HandleId commandBuffer;
 
@@ -5688,7 +5688,7 @@ struct CmdEndConditionalRenderingEXT
 
 struct CmdSetViewportWScalingNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetViewportWScalingNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetViewportWScalingNV;
 
     format::HandleId commandBuffer;
     uint32_t firstViewport;
@@ -5701,7 +5701,7 @@ struct CmdSetViewportWScalingNV
 
 struct ReleaseDisplayEXT
 {
-    using api_element = schema::vulkan::api_elements::ReleaseDisplayEXT;
+    using api_element = schema::vulkan::api_elements::vkReleaseDisplayEXT;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -5713,7 +5713,7 @@ struct ReleaseDisplayEXT
 
 struct AcquireXlibDisplayEXT
 {
-    using api_element = schema::vulkan::api_elements::AcquireXlibDisplayEXT;
+    using api_element = schema::vulkan::api_elements::vkAcquireXlibDisplayEXT;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -5726,7 +5726,7 @@ struct AcquireXlibDisplayEXT
 
 struct GetRandROutputDisplayEXT
 {
-    using api_element = schema::vulkan::api_elements::GetRandROutputDisplayEXT;
+    using api_element = schema::vulkan::api_elements::vkGetRandROutputDisplayEXT;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -5740,7 +5740,7 @@ struct GetRandROutputDisplayEXT
 
 struct GetPhysicalDeviceSurfaceCapabilities2EXT
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceSurfaceCapabilities2EXT;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceSurfaceCapabilities2EXT;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -5753,7 +5753,7 @@ struct GetPhysicalDeviceSurfaceCapabilities2EXT
 
 struct DisplayPowerControlEXT
 {
-    using api_element = schema::vulkan::api_elements::DisplayPowerControlEXT;
+    using api_element = schema::vulkan::api_elements::vkDisplayPowerControlEXT;
 
     VkResult result;
     format::HandleId device;
@@ -5766,7 +5766,7 @@ struct DisplayPowerControlEXT
 
 struct RegisterDeviceEventEXT
 {
-    using api_element = schema::vulkan::api_elements::RegisterDeviceEventEXT;
+    using api_element = schema::vulkan::api_elements::vkRegisterDeviceEventEXT;
 
     VkResult result;
     format::HandleId device;
@@ -5780,7 +5780,7 @@ struct RegisterDeviceEventEXT
 
 struct RegisterDisplayEventEXT
 {
-    using api_element = schema::vulkan::api_elements::RegisterDisplayEventEXT;
+    using api_element = schema::vulkan::api_elements::vkRegisterDisplayEventEXT;
 
     VkResult result;
     format::HandleId device;
@@ -5795,7 +5795,7 @@ struct RegisterDisplayEventEXT
 
 struct GetSwapchainCounterEXT
 {
-    using api_element = schema::vulkan::api_elements::GetSwapchainCounterEXT;
+    using api_element = schema::vulkan::api_elements::vkGetSwapchainCounterEXT;
 
     VkResult result;
     format::HandleId device;
@@ -5809,7 +5809,7 @@ struct GetSwapchainCounterEXT
 
 struct GetRefreshCycleDurationGOOGLE
 {
-    using api_element = schema::vulkan::api_elements::GetRefreshCycleDurationGOOGLE;
+    using api_element = schema::vulkan::api_elements::vkGetRefreshCycleDurationGOOGLE;
 
     VkResult result;
     format::HandleId device;
@@ -5822,7 +5822,7 @@ struct GetRefreshCycleDurationGOOGLE
 
 struct GetPastPresentationTimingGOOGLE
 {
-    using api_element = schema::vulkan::api_elements::GetPastPresentationTimingGOOGLE;
+    using api_element = schema::vulkan::api_elements::vkGetPastPresentationTimingGOOGLE;
 
     VkResult result;
     format::HandleId device;
@@ -5836,7 +5836,7 @@ struct GetPastPresentationTimingGOOGLE
 
 struct CmdSetDiscardRectangleEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDiscardRectangleEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDiscardRectangleEXT;
 
     format::HandleId commandBuffer;
     uint32_t firstDiscardRectangle;
@@ -5849,7 +5849,7 @@ struct CmdSetDiscardRectangleEXT
 
 struct CmdSetDiscardRectangleEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDiscardRectangleEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDiscardRectangleEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 discardRectangleEnable;
@@ -5860,7 +5860,7 @@ struct CmdSetDiscardRectangleEnableEXT
 
 struct CmdSetDiscardRectangleModeEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDiscardRectangleModeEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDiscardRectangleModeEXT;
 
     format::HandleId commandBuffer;
     VkDiscardRectangleModeEXT discardRectangleMode;
@@ -5871,7 +5871,7 @@ struct CmdSetDiscardRectangleModeEXT
 
 struct SetHdrMetadataEXT
 {
-    using api_element = schema::vulkan::api_elements::SetHdrMetadataEXT;
+    using api_element = schema::vulkan::api_elements::vkSetHdrMetadataEXT;
 
     format::HandleId device;
     uint32_t swapchainCount;
@@ -5884,7 +5884,7 @@ struct SetHdrMetadataEXT
 
 struct CreateIOSSurfaceMVK
 {
-    using api_element = schema::vulkan::api_elements::CreateIOSSurfaceMVK;
+    using api_element = schema::vulkan::api_elements::vkCreateIOSSurfaceMVK;
 
     VkResult result;
     format::HandleId instance;
@@ -5898,7 +5898,7 @@ struct CreateIOSSurfaceMVK
 
 struct CreateMacOSSurfaceMVK
 {
-    using api_element = schema::vulkan::api_elements::CreateMacOSSurfaceMVK;
+    using api_element = schema::vulkan::api_elements::vkCreateMacOSSurfaceMVK;
 
     VkResult result;
     format::HandleId instance;
@@ -5912,7 +5912,7 @@ struct CreateMacOSSurfaceMVK
 
 struct SetDebugUtilsObjectNameEXT
 {
-    using api_element = schema::vulkan::api_elements::SetDebugUtilsObjectNameEXT;
+    using api_element = schema::vulkan::api_elements::vkSetDebugUtilsObjectNameEXT;
 
     VkResult result;
     format::HandleId device;
@@ -5924,7 +5924,7 @@ struct SetDebugUtilsObjectNameEXT
 
 struct SetDebugUtilsObjectTagEXT
 {
-    using api_element = schema::vulkan::api_elements::SetDebugUtilsObjectTagEXT;
+    using api_element = schema::vulkan::api_elements::vkSetDebugUtilsObjectTagEXT;
 
     VkResult result;
     format::HandleId device;
@@ -5936,7 +5936,7 @@ struct SetDebugUtilsObjectTagEXT
 
 struct QueueBeginDebugUtilsLabelEXT
 {
-    using api_element = schema::vulkan::api_elements::QueueBeginDebugUtilsLabelEXT;
+    using api_element = schema::vulkan::api_elements::vkQueueBeginDebugUtilsLabelEXT;
 
     format::HandleId queue;
     StructPointerDecoder<Decoded_VkDebugUtilsLabelEXT> pLabelInfo;
@@ -5947,7 +5947,7 @@ struct QueueBeginDebugUtilsLabelEXT
 
 struct QueueEndDebugUtilsLabelEXT
 {
-    using api_element = schema::vulkan::api_elements::QueueEndDebugUtilsLabelEXT;
+    using api_element = schema::vulkan::api_elements::vkQueueEndDebugUtilsLabelEXT;
 
     format::HandleId queue;
 
@@ -5957,7 +5957,7 @@ struct QueueEndDebugUtilsLabelEXT
 
 struct QueueInsertDebugUtilsLabelEXT
 {
-    using api_element = schema::vulkan::api_elements::QueueInsertDebugUtilsLabelEXT;
+    using api_element = schema::vulkan::api_elements::vkQueueInsertDebugUtilsLabelEXT;
 
     format::HandleId queue;
     StructPointerDecoder<Decoded_VkDebugUtilsLabelEXT> pLabelInfo;
@@ -5968,7 +5968,7 @@ struct QueueInsertDebugUtilsLabelEXT
 
 struct CmdBeginDebugUtilsLabelEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginDebugUtilsLabelEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginDebugUtilsLabelEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDebugUtilsLabelEXT> pLabelInfo;
@@ -5979,7 +5979,7 @@ struct CmdBeginDebugUtilsLabelEXT
 
 struct CmdEndDebugUtilsLabelEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdEndDebugUtilsLabelEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdEndDebugUtilsLabelEXT;
 
     format::HandleId commandBuffer;
 
@@ -5989,7 +5989,7 @@ struct CmdEndDebugUtilsLabelEXT
 
 struct CmdInsertDebugUtilsLabelEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdInsertDebugUtilsLabelEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdInsertDebugUtilsLabelEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDebugUtilsLabelEXT> pLabelInfo;
@@ -6000,7 +6000,7 @@ struct CmdInsertDebugUtilsLabelEXT
 
 struct CreateDebugUtilsMessengerEXT
 {
-    using api_element = schema::vulkan::api_elements::CreateDebugUtilsMessengerEXT;
+    using api_element = schema::vulkan::api_elements::vkCreateDebugUtilsMessengerEXT;
 
     VkResult result;
     format::HandleId instance;
@@ -6014,7 +6014,7 @@ struct CreateDebugUtilsMessengerEXT
 
 struct DestroyDebugUtilsMessengerEXT
 {
-    using api_element = schema::vulkan::api_elements::DestroyDebugUtilsMessengerEXT;
+    using api_element = schema::vulkan::api_elements::vkDestroyDebugUtilsMessengerEXT;
 
     format::HandleId instance;
     format::HandleId messenger;
@@ -6026,7 +6026,7 @@ struct DestroyDebugUtilsMessengerEXT
 
 struct SubmitDebugUtilsMessageEXT
 {
-    using api_element = schema::vulkan::api_elements::SubmitDebugUtilsMessageEXT;
+    using api_element = schema::vulkan::api_elements::vkSubmitDebugUtilsMessageEXT;
 
     format::HandleId instance;
     VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity;
@@ -6039,7 +6039,7 @@ struct SubmitDebugUtilsMessageEXT
 
 struct GetAndroidHardwareBufferPropertiesANDROID
 {
-    using api_element = schema::vulkan::api_elements::GetAndroidHardwareBufferPropertiesANDROID;
+    using api_element = schema::vulkan::api_elements::vkGetAndroidHardwareBufferPropertiesANDROID;
 
     VkResult result;
     format::HandleId device;
@@ -6052,7 +6052,7 @@ struct GetAndroidHardwareBufferPropertiesANDROID
 
 struct GetMemoryAndroidHardwareBufferANDROID
 {
-    using api_element = schema::vulkan::api_elements::GetMemoryAndroidHardwareBufferANDROID;
+    using api_element = schema::vulkan::api_elements::vkGetMemoryAndroidHardwareBufferANDROID;
 
     VkResult result;
     format::HandleId device;
@@ -6065,7 +6065,7 @@ struct GetMemoryAndroidHardwareBufferANDROID
 
 struct CreateGpaSessionAMD
 {
-    using api_element = schema::vulkan::api_elements::CreateGpaSessionAMD;
+    using api_element = schema::vulkan::api_elements::vkCreateGpaSessionAMD;
 
     VkResult result;
     format::HandleId device;
@@ -6079,7 +6079,7 @@ struct CreateGpaSessionAMD
 
 struct DestroyGpaSessionAMD
 {
-    using api_element = schema::vulkan::api_elements::DestroyGpaSessionAMD;
+    using api_element = schema::vulkan::api_elements::vkDestroyGpaSessionAMD;
 
     format::HandleId device;
     format::HandleId gpaSession;
@@ -6091,7 +6091,7 @@ struct DestroyGpaSessionAMD
 
 struct SetGpaDeviceClockModeAMD
 {
-    using api_element = schema::vulkan::api_elements::SetGpaDeviceClockModeAMD;
+    using api_element = schema::vulkan::api_elements::vkSetGpaDeviceClockModeAMD;
 
     VkResult result;
     format::HandleId device;
@@ -6103,7 +6103,7 @@ struct SetGpaDeviceClockModeAMD
 
 struct GetGpaDeviceClockInfoAMD
 {
-    using api_element = schema::vulkan::api_elements::GetGpaDeviceClockInfoAMD;
+    using api_element = schema::vulkan::api_elements::vkGetGpaDeviceClockInfoAMD;
 
     VkResult result;
     format::HandleId device;
@@ -6115,7 +6115,7 @@ struct GetGpaDeviceClockInfoAMD
 
 struct CmdBeginGpaSessionAMD
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginGpaSessionAMD;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginGpaSessionAMD;
 
     VkResult result;
     format::HandleId commandBuffer;
@@ -6127,7 +6127,7 @@ struct CmdBeginGpaSessionAMD
 
 struct CmdEndGpaSessionAMD
 {
-    using api_element = schema::vulkan::api_elements::CmdEndGpaSessionAMD;
+    using api_element = schema::vulkan::api_elements::vkCmdEndGpaSessionAMD;
 
     VkResult result;
     format::HandleId commandBuffer;
@@ -6139,7 +6139,7 @@ struct CmdEndGpaSessionAMD
 
 struct CmdBeginGpaSampleAMD
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginGpaSampleAMD;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginGpaSampleAMD;
 
     VkResult result;
     format::HandleId commandBuffer;
@@ -6153,7 +6153,7 @@ struct CmdBeginGpaSampleAMD
 
 struct CmdEndGpaSampleAMD
 {
-    using api_element = schema::vulkan::api_elements::CmdEndGpaSampleAMD;
+    using api_element = schema::vulkan::api_elements::vkCmdEndGpaSampleAMD;
 
     format::HandleId commandBuffer;
     format::HandleId gpaSession;
@@ -6165,7 +6165,7 @@ struct CmdEndGpaSampleAMD
 
 struct GetGpaSessionStatusAMD
 {
-    using api_element = schema::vulkan::api_elements::GetGpaSessionStatusAMD;
+    using api_element = schema::vulkan::api_elements::vkGetGpaSessionStatusAMD;
 
     VkResult result;
     format::HandleId device;
@@ -6177,7 +6177,7 @@ struct GetGpaSessionStatusAMD
 
 struct GetGpaSessionResultsAMD
 {
-    using api_element = schema::vulkan::api_elements::GetGpaSessionResultsAMD;
+    using api_element = schema::vulkan::api_elements::vkGetGpaSessionResultsAMD;
 
     VkResult result;
     format::HandleId device;
@@ -6192,7 +6192,7 @@ struct GetGpaSessionResultsAMD
 
 struct ResetGpaSessionAMD
 {
-    using api_element = schema::vulkan::api_elements::ResetGpaSessionAMD;
+    using api_element = schema::vulkan::api_elements::vkResetGpaSessionAMD;
 
     VkResult result;
     format::HandleId device;
@@ -6204,7 +6204,7 @@ struct ResetGpaSessionAMD
 
 struct CmdCopyGpaSessionResultsAMD
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyGpaSessionResultsAMD;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyGpaSessionResultsAMD;
 
     format::HandleId commandBuffer;
     format::HandleId gpaSession;
@@ -6215,7 +6215,7 @@ struct CmdCopyGpaSessionResultsAMD
 
 struct WriteSamplerDescriptorsEXT
 {
-    using api_element = schema::vulkan::api_elements::WriteSamplerDescriptorsEXT;
+    using api_element = schema::vulkan::api_elements::vkWriteSamplerDescriptorsEXT;
 
     VkResult result;
     format::HandleId device;
@@ -6229,7 +6229,7 @@ struct WriteSamplerDescriptorsEXT
 
 struct WriteResourceDescriptorsEXT
 {
-    using api_element = schema::vulkan::api_elements::WriteResourceDescriptorsEXT;
+    using api_element = schema::vulkan::api_elements::vkWriteResourceDescriptorsEXT;
 
     VkResult result;
     format::HandleId device;
@@ -6243,7 +6243,7 @@ struct WriteResourceDescriptorsEXT
 
 struct CmdBindSamplerHeapEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBindSamplerHeapEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBindSamplerHeapEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBindHeapInfoEXT> pBindInfo;
@@ -6254,7 +6254,7 @@ struct CmdBindSamplerHeapEXT
 
 struct CmdBindResourceHeapEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBindResourceHeapEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBindResourceHeapEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBindHeapInfoEXT> pBindInfo;
@@ -6265,7 +6265,7 @@ struct CmdBindResourceHeapEXT
 
 struct CmdPushDataEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdPushDataEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdPushDataEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPushDataInfoEXT> pPushDataInfo;
@@ -6276,7 +6276,7 @@ struct CmdPushDataEXT
 
 struct GetPhysicalDeviceDescriptorSizeEXT
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceDescriptorSizeEXT;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceDescriptorSizeEXT;
 
     VkDeviceSize result;
     format::HandleId physicalDevice;
@@ -6288,7 +6288,7 @@ struct GetPhysicalDeviceDescriptorSizeEXT
 
 struct RegisterCustomBorderColorEXT
 {
-    using api_element = schema::vulkan::api_elements::RegisterCustomBorderColorEXT;
+    using api_element = schema::vulkan::api_elements::vkRegisterCustomBorderColorEXT;
 
     VkResult result;
     format::HandleId device;
@@ -6302,7 +6302,7 @@ struct RegisterCustomBorderColorEXT
 
 struct UnregisterCustomBorderColorEXT
 {
-    using api_element = schema::vulkan::api_elements::UnregisterCustomBorderColorEXT;
+    using api_element = schema::vulkan::api_elements::vkUnregisterCustomBorderColorEXT;
 
     format::HandleId device;
     uint32_t index;
@@ -6313,7 +6313,7 @@ struct UnregisterCustomBorderColorEXT
 
 struct CmdSetSampleLocationsEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetSampleLocationsEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetSampleLocationsEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkSampleLocationsInfoEXT> pSampleLocationsInfo;
@@ -6324,7 +6324,7 @@ struct CmdSetSampleLocationsEXT
 
 struct GetPhysicalDeviceMultisamplePropertiesEXT
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceMultisamplePropertiesEXT;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceMultisamplePropertiesEXT;
 
     format::HandleId physicalDevice;
     VkSampleCountFlagBits samples;
@@ -6336,7 +6336,7 @@ struct GetPhysicalDeviceMultisamplePropertiesEXT
 
 struct GetImageDrmFormatModifierPropertiesEXT
 {
-    using api_element = schema::vulkan::api_elements::GetImageDrmFormatModifierPropertiesEXT;
+    using api_element = schema::vulkan::api_elements::vkGetImageDrmFormatModifierPropertiesEXT;
 
     VkResult result;
     format::HandleId device;
@@ -6349,7 +6349,7 @@ struct GetImageDrmFormatModifierPropertiesEXT
 
 struct CreateValidationCacheEXT
 {
-    using api_element = schema::vulkan::api_elements::CreateValidationCacheEXT;
+    using api_element = schema::vulkan::api_elements::vkCreateValidationCacheEXT;
 
     VkResult result;
     format::HandleId device;
@@ -6363,7 +6363,7 @@ struct CreateValidationCacheEXT
 
 struct DestroyValidationCacheEXT
 {
-    using api_element = schema::vulkan::api_elements::DestroyValidationCacheEXT;
+    using api_element = schema::vulkan::api_elements::vkDestroyValidationCacheEXT;
 
     format::HandleId device;
     format::HandleId validationCache;
@@ -6375,7 +6375,7 @@ struct DestroyValidationCacheEXT
 
 struct MergeValidationCachesEXT
 {
-    using api_element = schema::vulkan::api_elements::MergeValidationCachesEXT;
+    using api_element = schema::vulkan::api_elements::vkMergeValidationCachesEXT;
 
     VkResult result;
     format::HandleId device;
@@ -6389,7 +6389,7 @@ struct MergeValidationCachesEXT
 
 struct GetValidationCacheDataEXT
 {
-    using api_element = schema::vulkan::api_elements::GetValidationCacheDataEXT;
+    using api_element = schema::vulkan::api_elements::vkGetValidationCacheDataEXT;
 
     VkResult result;
     format::HandleId device;
@@ -6403,7 +6403,7 @@ struct GetValidationCacheDataEXT
 
 struct CmdBindShadingRateImageNV
 {
-    using api_element = schema::vulkan::api_elements::CmdBindShadingRateImageNV;
+    using api_element = schema::vulkan::api_elements::vkCmdBindShadingRateImageNV;
 
     format::HandleId commandBuffer;
     format::HandleId imageView;
@@ -6415,7 +6415,7 @@ struct CmdBindShadingRateImageNV
 
 struct CmdSetViewportShadingRatePaletteNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetViewportShadingRatePaletteNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetViewportShadingRatePaletteNV;
 
     format::HandleId commandBuffer;
     uint32_t firstViewport;
@@ -6428,7 +6428,7 @@ struct CmdSetViewportShadingRatePaletteNV
 
 struct CmdSetCoarseSampleOrderNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetCoarseSampleOrderNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetCoarseSampleOrderNV;
 
     format::HandleId commandBuffer;
     VkCoarseSampleOrderTypeNV sampleOrderType;
@@ -6441,7 +6441,7 @@ struct CmdSetCoarseSampleOrderNV
 
 struct CreateAccelerationStructureNV
 {
-    using api_element = schema::vulkan::api_elements::CreateAccelerationStructureNV;
+    using api_element = schema::vulkan::api_elements::vkCreateAccelerationStructureNV;
 
     VkResult result;
     format::HandleId device;
@@ -6455,7 +6455,7 @@ struct CreateAccelerationStructureNV
 
 struct DestroyAccelerationStructureNV
 {
-    using api_element = schema::vulkan::api_elements::DestroyAccelerationStructureNV;
+    using api_element = schema::vulkan::api_elements::vkDestroyAccelerationStructureNV;
 
     format::HandleId device;
     format::HandleId accelerationStructure;
@@ -6467,7 +6467,7 @@ struct DestroyAccelerationStructureNV
 
 struct GetAccelerationStructureMemoryRequirementsNV
 {
-    using api_element = schema::vulkan::api_elements::GetAccelerationStructureMemoryRequirementsNV;
+    using api_element = schema::vulkan::api_elements::vkGetAccelerationStructureMemoryRequirementsNV;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAccelerationStructureMemoryRequirementsInfoNV> pInfo;
@@ -6479,7 +6479,7 @@ struct GetAccelerationStructureMemoryRequirementsNV
 
 struct BindAccelerationStructureMemoryNV
 {
-    using api_element = schema::vulkan::api_elements::BindAccelerationStructureMemoryNV;
+    using api_element = schema::vulkan::api_elements::vkBindAccelerationStructureMemoryNV;
 
     VkResult result;
     format::HandleId device;
@@ -6492,7 +6492,7 @@ struct BindAccelerationStructureMemoryNV
 
 struct CmdBuildAccelerationStructureNV
 {
-    using api_element = schema::vulkan::api_elements::CmdBuildAccelerationStructureNV;
+    using api_element = schema::vulkan::api_elements::vkCmdBuildAccelerationStructureNV;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkAccelerationStructureInfoNV> pInfo;
@@ -6510,7 +6510,7 @@ struct CmdBuildAccelerationStructureNV
 
 struct CmdCopyAccelerationStructureNV
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyAccelerationStructureNV;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyAccelerationStructureNV;
 
     format::HandleId commandBuffer;
     format::HandleId dst;
@@ -6523,7 +6523,7 @@ struct CmdCopyAccelerationStructureNV
 
 struct CmdTraceRaysNV
 {
-    using api_element = schema::vulkan::api_elements::CmdTraceRaysNV;
+    using api_element = schema::vulkan::api_elements::vkCmdTraceRaysNV;
 
     format::HandleId commandBuffer;
     format::HandleId raygenShaderBindingTableBuffer;
@@ -6547,7 +6547,7 @@ struct CmdTraceRaysNV
 
 struct CreateRayTracingPipelinesNV
 {
-    using api_element = schema::vulkan::api_elements::CreateRayTracingPipelinesNV;
+    using api_element = schema::vulkan::api_elements::vkCreateRayTracingPipelinesNV;
 
     VkResult result;
     format::HandleId device;
@@ -6563,7 +6563,7 @@ struct CreateRayTracingPipelinesNV
 
 struct GetRayTracingShaderGroupHandlesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetRayTracingShaderGroupHandlesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetRayTracingShaderGroupHandlesKHR;
 
     VkResult result;
     format::HandleId device;
@@ -6579,7 +6579,7 @@ struct GetRayTracingShaderGroupHandlesKHR
 
 struct GetRayTracingShaderGroupHandlesNV
 {
-    using api_element = schema::vulkan::api_elements::GetRayTracingShaderGroupHandlesNV;
+    using api_element = schema::vulkan::api_elements::vkGetRayTracingShaderGroupHandlesNV;
 
     VkResult result;
     format::HandleId device;
@@ -6595,7 +6595,7 @@ struct GetRayTracingShaderGroupHandlesNV
 
 struct GetAccelerationStructureHandleNV
 {
-    using api_element = schema::vulkan::api_elements::GetAccelerationStructureHandleNV;
+    using api_element = schema::vulkan::api_elements::vkGetAccelerationStructureHandleNV;
 
     VkResult result;
     format::HandleId device;
@@ -6609,7 +6609,7 @@ struct GetAccelerationStructureHandleNV
 
 struct CmdWriteAccelerationStructuresPropertiesNV
 {
-    using api_element = schema::vulkan::api_elements::CmdWriteAccelerationStructuresPropertiesNV;
+    using api_element = schema::vulkan::api_elements::vkCmdWriteAccelerationStructuresPropertiesNV;
 
     format::HandleId commandBuffer;
     uint32_t accelerationStructureCount;
@@ -6624,7 +6624,7 @@ struct CmdWriteAccelerationStructuresPropertiesNV
 
 struct CompileDeferredNV
 {
-    using api_element = schema::vulkan::api_elements::CompileDeferredNV;
+    using api_element = schema::vulkan::api_elements::vkCompileDeferredNV;
 
     VkResult result;
     format::HandleId device;
@@ -6637,7 +6637,7 @@ struct CompileDeferredNV
 
 struct GetMemoryHostPointerPropertiesEXT
 {
-    using api_element = schema::vulkan::api_elements::GetMemoryHostPointerPropertiesEXT;
+    using api_element = schema::vulkan::api_elements::vkGetMemoryHostPointerPropertiesEXT;
 
     VkResult result;
     format::HandleId device;
@@ -6651,7 +6651,7 @@ struct GetMemoryHostPointerPropertiesEXT
 
 struct CmdWriteBufferMarkerAMD
 {
-    using api_element = schema::vulkan::api_elements::CmdWriteBufferMarkerAMD;
+    using api_element = schema::vulkan::api_elements::vkCmdWriteBufferMarkerAMD;
 
     format::HandleId commandBuffer;
     VkPipelineStageFlagBits pipelineStage;
@@ -6665,7 +6665,7 @@ struct CmdWriteBufferMarkerAMD
 
 struct CmdWriteBufferMarker2AMD
 {
-    using api_element = schema::vulkan::api_elements::CmdWriteBufferMarker2AMD;
+    using api_element = schema::vulkan::api_elements::vkCmdWriteBufferMarker2AMD;
 
     format::HandleId commandBuffer;
     VkPipelineStageFlags2 stage;
@@ -6679,7 +6679,7 @@ struct CmdWriteBufferMarker2AMD
 
 struct GetPhysicalDeviceCalibrateableTimeDomainsEXT
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceCalibrateableTimeDomainsEXT;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceCalibrateableTimeDomainsEXT;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -6692,7 +6692,7 @@ struct GetPhysicalDeviceCalibrateableTimeDomainsEXT
 
 struct GetCalibratedTimestampsEXT
 {
-    using api_element = schema::vulkan::api_elements::GetCalibratedTimestampsEXT;
+    using api_element = schema::vulkan::api_elements::vkGetCalibratedTimestampsEXT;
 
     VkResult result;
     format::HandleId device;
@@ -6707,7 +6707,7 @@ struct GetCalibratedTimestampsEXT
 
 struct CmdDrawMeshTasksNV
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawMeshTasksNV;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawMeshTasksNV;
 
     format::HandleId commandBuffer;
     uint32_t taskCount;
@@ -6719,7 +6719,7 @@ struct CmdDrawMeshTasksNV
 
 struct CmdDrawMeshTasksIndirectNV
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawMeshTasksIndirectNV;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawMeshTasksIndirectNV;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -6733,7 +6733,7 @@ struct CmdDrawMeshTasksIndirectNV
 
 struct CmdDrawMeshTasksIndirectCountNV
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawMeshTasksIndirectCountNV;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawMeshTasksIndirectCountNV;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -6749,7 +6749,7 @@ struct CmdDrawMeshTasksIndirectCountNV
 
 struct CmdSetExclusiveScissorEnableNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetExclusiveScissorEnableNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetExclusiveScissorEnableNV;
 
     format::HandleId commandBuffer;
     uint32_t firstExclusiveScissor;
@@ -6762,7 +6762,7 @@ struct CmdSetExclusiveScissorEnableNV
 
 struct CmdSetExclusiveScissorNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetExclusiveScissorNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetExclusiveScissorNV;
 
     format::HandleId commandBuffer;
     uint32_t firstExclusiveScissor;
@@ -6775,7 +6775,7 @@ struct CmdSetExclusiveScissorNV
 
 struct CmdSetCheckpointNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetCheckpointNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetCheckpointNV;
 
     format::HandleId commandBuffer;
     uint64_t pCheckpointMarker;
@@ -6786,7 +6786,7 @@ struct CmdSetCheckpointNV
 
 struct GetQueueCheckpointDataNV
 {
-    using api_element = schema::vulkan::api_elements::GetQueueCheckpointDataNV;
+    using api_element = schema::vulkan::api_elements::vkGetQueueCheckpointDataNV;
 
     format::HandleId queue;
     PointerDecoder<uint32_t> pCheckpointDataCount;
@@ -6798,7 +6798,7 @@ struct GetQueueCheckpointDataNV
 
 struct GetQueueCheckpointData2NV
 {
-    using api_element = schema::vulkan::api_elements::GetQueueCheckpointData2NV;
+    using api_element = schema::vulkan::api_elements::vkGetQueueCheckpointData2NV;
 
     format::HandleId queue;
     PointerDecoder<uint32_t> pCheckpointDataCount;
@@ -6810,7 +6810,7 @@ struct GetQueueCheckpointData2NV
 
 struct SetSwapchainPresentTimingQueueSizeEXT
 {
-    using api_element = schema::vulkan::api_elements::SetSwapchainPresentTimingQueueSizeEXT;
+    using api_element = schema::vulkan::api_elements::vkSetSwapchainPresentTimingQueueSizeEXT;
 
     VkResult result;
     format::HandleId device;
@@ -6823,7 +6823,7 @@ struct SetSwapchainPresentTimingQueueSizeEXT
 
 struct GetSwapchainTimingPropertiesEXT
 {
-    using api_element = schema::vulkan::api_elements::GetSwapchainTimingPropertiesEXT;
+    using api_element = schema::vulkan::api_elements::vkGetSwapchainTimingPropertiesEXT;
 
     VkResult result;
     format::HandleId device;
@@ -6837,7 +6837,7 @@ struct GetSwapchainTimingPropertiesEXT
 
 struct GetSwapchainTimeDomainPropertiesEXT
 {
-    using api_element = schema::vulkan::api_elements::GetSwapchainTimeDomainPropertiesEXT;
+    using api_element = schema::vulkan::api_elements::vkGetSwapchainTimeDomainPropertiesEXT;
 
     VkResult result;
     format::HandleId device;
@@ -6851,7 +6851,7 @@ struct GetSwapchainTimeDomainPropertiesEXT
 
 struct GetPastPresentationTimingEXT
 {
-    using api_element = schema::vulkan::api_elements::GetPastPresentationTimingEXT;
+    using api_element = schema::vulkan::api_elements::vkGetPastPresentationTimingEXT;
 
     VkResult result;
     format::HandleId device;
@@ -6864,7 +6864,7 @@ struct GetPastPresentationTimingEXT
 
 struct InitializePerformanceApiINTEL
 {
-    using api_element = schema::vulkan::api_elements::InitializePerformanceApiINTEL;
+    using api_element = schema::vulkan::api_elements::vkInitializePerformanceApiINTEL;
 
     VkResult result;
     format::HandleId device;
@@ -6876,7 +6876,7 @@ struct InitializePerformanceApiINTEL
 
 struct UninitializePerformanceApiINTEL
 {
-    using api_element = schema::vulkan::api_elements::UninitializePerformanceApiINTEL;
+    using api_element = schema::vulkan::api_elements::vkUninitializePerformanceApiINTEL;
 
     format::HandleId device;
 
@@ -6886,7 +6886,7 @@ struct UninitializePerformanceApiINTEL
 
 struct CmdSetPerformanceMarkerINTEL
 {
-    using api_element = schema::vulkan::api_elements::CmdSetPerformanceMarkerINTEL;
+    using api_element = schema::vulkan::api_elements::vkCmdSetPerformanceMarkerINTEL;
 
     VkResult result;
     format::HandleId commandBuffer;
@@ -6898,7 +6898,7 @@ struct CmdSetPerformanceMarkerINTEL
 
 struct CmdSetPerformanceStreamMarkerINTEL
 {
-    using api_element = schema::vulkan::api_elements::CmdSetPerformanceStreamMarkerINTEL;
+    using api_element = schema::vulkan::api_elements::vkCmdSetPerformanceStreamMarkerINTEL;
 
     VkResult result;
     format::HandleId commandBuffer;
@@ -6910,7 +6910,7 @@ struct CmdSetPerformanceStreamMarkerINTEL
 
 struct CmdSetPerformanceOverrideINTEL
 {
-    using api_element = schema::vulkan::api_elements::CmdSetPerformanceOverrideINTEL;
+    using api_element = schema::vulkan::api_elements::vkCmdSetPerformanceOverrideINTEL;
 
     VkResult result;
     format::HandleId commandBuffer;
@@ -6922,7 +6922,7 @@ struct CmdSetPerformanceOverrideINTEL
 
 struct AcquirePerformanceConfigurationINTEL
 {
-    using api_element = schema::vulkan::api_elements::AcquirePerformanceConfigurationINTEL;
+    using api_element = schema::vulkan::api_elements::vkAcquirePerformanceConfigurationINTEL;
 
     VkResult result;
     format::HandleId device;
@@ -6935,7 +6935,7 @@ struct AcquirePerformanceConfigurationINTEL
 
 struct ReleasePerformanceConfigurationINTEL
 {
-    using api_element = schema::vulkan::api_elements::ReleasePerformanceConfigurationINTEL;
+    using api_element = schema::vulkan::api_elements::vkReleasePerformanceConfigurationINTEL;
 
     VkResult result;
     format::HandleId device;
@@ -6947,7 +6947,7 @@ struct ReleasePerformanceConfigurationINTEL
 
 struct QueueSetPerformanceConfigurationINTEL
 {
-    using api_element = schema::vulkan::api_elements::QueueSetPerformanceConfigurationINTEL;
+    using api_element = schema::vulkan::api_elements::vkQueueSetPerformanceConfigurationINTEL;
 
     VkResult result;
     format::HandleId queue;
@@ -6959,7 +6959,7 @@ struct QueueSetPerformanceConfigurationINTEL
 
 struct GetPerformanceParameterINTEL
 {
-    using api_element = schema::vulkan::api_elements::GetPerformanceParameterINTEL;
+    using api_element = schema::vulkan::api_elements::vkGetPerformanceParameterINTEL;
 
     VkResult result;
     format::HandleId device;
@@ -6972,7 +6972,7 @@ struct GetPerformanceParameterINTEL
 
 struct SetLocalDimmingAMD
 {
-    using api_element = schema::vulkan::api_elements::SetLocalDimmingAMD;
+    using api_element = schema::vulkan::api_elements::vkSetLocalDimmingAMD;
 
     format::HandleId device;
     format::HandleId swapChain;
@@ -6984,7 +6984,7 @@ struct SetLocalDimmingAMD
 
 struct CreateImagePipeSurfaceFUCHSIA
 {
-    using api_element = schema::vulkan::api_elements::CreateImagePipeSurfaceFUCHSIA;
+    using api_element = schema::vulkan::api_elements::vkCreateImagePipeSurfaceFUCHSIA;
 
     VkResult result;
     format::HandleId instance;
@@ -6998,7 +6998,7 @@ struct CreateImagePipeSurfaceFUCHSIA
 
 struct CreateMetalSurfaceEXT
 {
-    using api_element = schema::vulkan::api_elements::CreateMetalSurfaceEXT;
+    using api_element = schema::vulkan::api_elements::vkCreateMetalSurfaceEXT;
 
     VkResult result;
     format::HandleId instance;
@@ -7012,7 +7012,7 @@ struct CreateMetalSurfaceEXT
 
 struct GetBufferDeviceAddressEXT
 {
-    using api_element = schema::vulkan::api_elements::GetBufferDeviceAddressEXT;
+    using api_element = schema::vulkan::api_elements::vkGetBufferDeviceAddressEXT;
 
     VkDeviceAddress result;
     format::HandleId device;
@@ -7024,7 +7024,7 @@ struct GetBufferDeviceAddressEXT
 
 struct GetPhysicalDeviceToolPropertiesEXT
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceToolPropertiesEXT;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceToolPropertiesEXT;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -7037,7 +7037,7 @@ struct GetPhysicalDeviceToolPropertiesEXT
 
 struct GetPhysicalDeviceCooperativeMatrixPropertiesNV
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceCooperativeMatrixPropertiesNV;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceCooperativeMatrixPropertiesNV;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -7050,7 +7050,7 @@ struct GetPhysicalDeviceCooperativeMatrixPropertiesNV
 
 struct GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -7063,7 +7063,7 @@ struct GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV
 
 struct GetPhysicalDeviceSurfacePresentModes2EXT
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceSurfacePresentModes2EXT;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceSurfacePresentModes2EXT;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -7077,7 +7077,7 @@ struct GetPhysicalDeviceSurfacePresentModes2EXT
 
 struct AcquireFullScreenExclusiveModeEXT
 {
-    using api_element = schema::vulkan::api_elements::AcquireFullScreenExclusiveModeEXT;
+    using api_element = schema::vulkan::api_elements::vkAcquireFullScreenExclusiveModeEXT;
 
     VkResult result;
     format::HandleId device;
@@ -7089,7 +7089,7 @@ struct AcquireFullScreenExclusiveModeEXT
 
 struct ReleaseFullScreenExclusiveModeEXT
 {
-    using api_element = schema::vulkan::api_elements::ReleaseFullScreenExclusiveModeEXT;
+    using api_element = schema::vulkan::api_elements::vkReleaseFullScreenExclusiveModeEXT;
 
     VkResult result;
     format::HandleId device;
@@ -7101,7 +7101,7 @@ struct ReleaseFullScreenExclusiveModeEXT
 
 struct GetDeviceGroupSurfacePresentModes2EXT
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceGroupSurfacePresentModes2EXT;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceGroupSurfacePresentModes2EXT;
 
     VkResult result;
     format::HandleId device;
@@ -7114,7 +7114,7 @@ struct GetDeviceGroupSurfacePresentModes2EXT
 
 struct CreateHeadlessSurfaceEXT
 {
-    using api_element = schema::vulkan::api_elements::CreateHeadlessSurfaceEXT;
+    using api_element = schema::vulkan::api_elements::vkCreateHeadlessSurfaceEXT;
 
     VkResult result;
     format::HandleId instance;
@@ -7128,7 +7128,7 @@ struct CreateHeadlessSurfaceEXT
 
 struct CmdSetLineStippleEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetLineStippleEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetLineStippleEXT;
 
     format::HandleId commandBuffer;
     uint32_t lineStippleFactor;
@@ -7140,7 +7140,7 @@ struct CmdSetLineStippleEXT
 
 struct ResetQueryPoolEXT
 {
-    using api_element = schema::vulkan::api_elements::ResetQueryPoolEXT;
+    using api_element = schema::vulkan::api_elements::vkResetQueryPoolEXT;
 
     format::HandleId device;
     format::HandleId queryPool;
@@ -7153,7 +7153,7 @@ struct ResetQueryPoolEXT
 
 struct CmdSetCullModeEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetCullModeEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetCullModeEXT;
 
     format::HandleId commandBuffer;
     VkCullModeFlags cullMode;
@@ -7164,7 +7164,7 @@ struct CmdSetCullModeEXT
 
 struct CmdSetFrontFaceEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetFrontFaceEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetFrontFaceEXT;
 
     format::HandleId commandBuffer;
     VkFrontFace frontFace;
@@ -7175,7 +7175,7 @@ struct CmdSetFrontFaceEXT
 
 struct CmdSetPrimitiveTopologyEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetPrimitiveTopologyEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetPrimitiveTopologyEXT;
 
     format::HandleId commandBuffer;
     VkPrimitiveTopology primitiveTopology;
@@ -7186,7 +7186,7 @@ struct CmdSetPrimitiveTopologyEXT
 
 struct CmdSetViewportWithCountEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetViewportWithCountEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetViewportWithCountEXT;
 
     format::HandleId commandBuffer;
     uint32_t viewportCount;
@@ -7198,7 +7198,7 @@ struct CmdSetViewportWithCountEXT
 
 struct CmdSetScissorWithCountEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetScissorWithCountEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetScissorWithCountEXT;
 
     format::HandleId commandBuffer;
     uint32_t scissorCount;
@@ -7210,7 +7210,7 @@ struct CmdSetScissorWithCountEXT
 
 struct CmdBindVertexBuffers2EXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBindVertexBuffers2EXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBindVertexBuffers2EXT;
 
     format::HandleId commandBuffer;
     uint32_t firstBinding;
@@ -7226,7 +7226,7 @@ struct CmdBindVertexBuffers2EXT
 
 struct CmdSetDepthTestEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthTestEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthTestEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 depthTestEnable;
@@ -7237,7 +7237,7 @@ struct CmdSetDepthTestEnableEXT
 
 struct CmdSetDepthWriteEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthWriteEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthWriteEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 depthWriteEnable;
@@ -7248,7 +7248,7 @@ struct CmdSetDepthWriteEnableEXT
 
 struct CmdSetDepthCompareOpEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthCompareOpEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthCompareOpEXT;
 
     format::HandleId commandBuffer;
     VkCompareOp depthCompareOp;
@@ -7259,7 +7259,7 @@ struct CmdSetDepthCompareOpEXT
 
 struct CmdSetDepthBoundsTestEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthBoundsTestEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthBoundsTestEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 depthBoundsTestEnable;
@@ -7270,7 +7270,7 @@ struct CmdSetDepthBoundsTestEnableEXT
 
 struct CmdSetStencilTestEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetStencilTestEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetStencilTestEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 stencilTestEnable;
@@ -7281,7 +7281,7 @@ struct CmdSetStencilTestEnableEXT
 
 struct CmdSetStencilOpEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetStencilOpEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetStencilOpEXT;
 
     format::HandleId commandBuffer;
     VkStencilFaceFlags faceMask;
@@ -7296,7 +7296,7 @@ struct CmdSetStencilOpEXT
 
 struct CopyMemoryToImageEXT
 {
-    using api_element = schema::vulkan::api_elements::CopyMemoryToImageEXT;
+    using api_element = schema::vulkan::api_elements::vkCopyMemoryToImageEXT;
 
     VkResult result;
     format::HandleId device;
@@ -7308,7 +7308,7 @@ struct CopyMemoryToImageEXT
 
 struct CopyImageToMemoryEXT
 {
-    using api_element = schema::vulkan::api_elements::CopyImageToMemoryEXT;
+    using api_element = schema::vulkan::api_elements::vkCopyImageToMemoryEXT;
 
     VkResult result;
     format::HandleId device;
@@ -7320,7 +7320,7 @@ struct CopyImageToMemoryEXT
 
 struct CopyImageToImageEXT
 {
-    using api_element = schema::vulkan::api_elements::CopyImageToImageEXT;
+    using api_element = schema::vulkan::api_elements::vkCopyImageToImageEXT;
 
     VkResult result;
     format::HandleId device;
@@ -7332,7 +7332,7 @@ struct CopyImageToImageEXT
 
 struct TransitionImageLayoutEXT
 {
-    using api_element = schema::vulkan::api_elements::TransitionImageLayoutEXT;
+    using api_element = schema::vulkan::api_elements::vkTransitionImageLayoutEXT;
 
     VkResult result;
     format::HandleId device;
@@ -7345,7 +7345,7 @@ struct TransitionImageLayoutEXT
 
 struct GetImageSubresourceLayout2EXT
 {
-    using api_element = schema::vulkan::api_elements::GetImageSubresourceLayout2EXT;
+    using api_element = schema::vulkan::api_elements::vkGetImageSubresourceLayout2EXT;
 
     format::HandleId device;
     format::HandleId image;
@@ -7358,7 +7358,7 @@ struct GetImageSubresourceLayout2EXT
 
 struct ReleaseSwapchainImagesEXT
 {
-    using api_element = schema::vulkan::api_elements::ReleaseSwapchainImagesEXT;
+    using api_element = schema::vulkan::api_elements::vkReleaseSwapchainImagesEXT;
 
     VkResult result;
     format::HandleId device;
@@ -7370,7 +7370,7 @@ struct ReleaseSwapchainImagesEXT
 
 struct GetGeneratedCommandsMemoryRequirementsNV
 {
-    using api_element = schema::vulkan::api_elements::GetGeneratedCommandsMemoryRequirementsNV;
+    using api_element = schema::vulkan::api_elements::vkGetGeneratedCommandsMemoryRequirementsNV;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkGeneratedCommandsMemoryRequirementsInfoNV> pInfo;
@@ -7382,7 +7382,7 @@ struct GetGeneratedCommandsMemoryRequirementsNV
 
 struct CmdPreprocessGeneratedCommandsNV
 {
-    using api_element = schema::vulkan::api_elements::CmdPreprocessGeneratedCommandsNV;
+    using api_element = schema::vulkan::api_elements::vkCmdPreprocessGeneratedCommandsNV;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkGeneratedCommandsInfoNV> pGeneratedCommandsInfo;
@@ -7393,7 +7393,7 @@ struct CmdPreprocessGeneratedCommandsNV
 
 struct CmdExecuteGeneratedCommandsNV
 {
-    using api_element = schema::vulkan::api_elements::CmdExecuteGeneratedCommandsNV;
+    using api_element = schema::vulkan::api_elements::vkCmdExecuteGeneratedCommandsNV;
 
     format::HandleId commandBuffer;
     VkBool32 isPreprocessed;
@@ -7405,7 +7405,7 @@ struct CmdExecuteGeneratedCommandsNV
 
 struct CmdBindPipelineShaderGroupNV
 {
-    using api_element = schema::vulkan::api_elements::CmdBindPipelineShaderGroupNV;
+    using api_element = schema::vulkan::api_elements::vkCmdBindPipelineShaderGroupNV;
 
     format::HandleId commandBuffer;
     VkPipelineBindPoint pipelineBindPoint;
@@ -7418,7 +7418,7 @@ struct CmdBindPipelineShaderGroupNV
 
 struct CreateIndirectCommandsLayoutNV
 {
-    using api_element = schema::vulkan::api_elements::CreateIndirectCommandsLayoutNV;
+    using api_element = schema::vulkan::api_elements::vkCreateIndirectCommandsLayoutNV;
 
     VkResult result;
     format::HandleId device;
@@ -7432,7 +7432,7 @@ struct CreateIndirectCommandsLayoutNV
 
 struct DestroyIndirectCommandsLayoutNV
 {
-    using api_element = schema::vulkan::api_elements::DestroyIndirectCommandsLayoutNV;
+    using api_element = schema::vulkan::api_elements::vkDestroyIndirectCommandsLayoutNV;
 
     format::HandleId device;
     format::HandleId indirectCommandsLayout;
@@ -7444,7 +7444,7 @@ struct DestroyIndirectCommandsLayoutNV
 
 struct CmdSetDepthBias2EXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthBias2EXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthBias2EXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDepthBiasInfoEXT> pDepthBiasInfo;
@@ -7455,7 +7455,7 @@ struct CmdSetDepthBias2EXT
 
 struct AcquireDrmDisplayEXT
 {
-    using api_element = schema::vulkan::api_elements::AcquireDrmDisplayEXT;
+    using api_element = schema::vulkan::api_elements::vkAcquireDrmDisplayEXT;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -7468,7 +7468,7 @@ struct AcquireDrmDisplayEXT
 
 struct GetDrmDisplayEXT
 {
-    using api_element = schema::vulkan::api_elements::GetDrmDisplayEXT;
+    using api_element = schema::vulkan::api_elements::vkGetDrmDisplayEXT;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -7482,7 +7482,7 @@ struct GetDrmDisplayEXT
 
 struct CreatePrivateDataSlotEXT
 {
-    using api_element = schema::vulkan::api_elements::CreatePrivateDataSlotEXT;
+    using api_element = schema::vulkan::api_elements::vkCreatePrivateDataSlotEXT;
 
     VkResult result;
     format::HandleId device;
@@ -7496,7 +7496,7 @@ struct CreatePrivateDataSlotEXT
 
 struct DestroyPrivateDataSlotEXT
 {
-    using api_element = schema::vulkan::api_elements::DestroyPrivateDataSlotEXT;
+    using api_element = schema::vulkan::api_elements::vkDestroyPrivateDataSlotEXT;
 
     format::HandleId device;
     format::HandleId privateDataSlot;
@@ -7508,7 +7508,7 @@ struct DestroyPrivateDataSlotEXT
 
 struct SetPrivateDataEXT
 {
-    using api_element = schema::vulkan::api_elements::SetPrivateDataEXT;
+    using api_element = schema::vulkan::api_elements::vkSetPrivateDataEXT;
 
     VkResult result;
     format::HandleId device;
@@ -7523,7 +7523,7 @@ struct SetPrivateDataEXT
 
 struct GetPrivateDataEXT
 {
-    using api_element = schema::vulkan::api_elements::GetPrivateDataEXT;
+    using api_element = schema::vulkan::api_elements::vkGetPrivateDataEXT;
 
     format::HandleId device;
     VkObjectType objectType;
@@ -7537,7 +7537,7 @@ struct GetPrivateDataEXT
 
 struct QueueSetPerfHintQCOM
 {
-    using api_element = schema::vulkan::api_elements::QueueSetPerfHintQCOM;
+    using api_element = schema::vulkan::api_elements::vkQueueSetPerfHintQCOM;
 
     VkResult result;
     format::HandleId queue;
@@ -7549,7 +7549,7 @@ struct QueueSetPerfHintQCOM
 
 struct CmdDispatchTileQCOM
 {
-    using api_element = schema::vulkan::api_elements::CmdDispatchTileQCOM;
+    using api_element = schema::vulkan::api_elements::vkCmdDispatchTileQCOM;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDispatchTileInfoQCOM> pDispatchTileInfo;
@@ -7560,7 +7560,7 @@ struct CmdDispatchTileQCOM
 
 struct CmdBeginPerTileExecutionQCOM
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginPerTileExecutionQCOM;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginPerTileExecutionQCOM;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPerTileBeginInfoQCOM> pPerTileBeginInfo;
@@ -7571,7 +7571,7 @@ struct CmdBeginPerTileExecutionQCOM
 
 struct CmdEndPerTileExecutionQCOM
 {
-    using api_element = schema::vulkan::api_elements::CmdEndPerTileExecutionQCOM;
+    using api_element = schema::vulkan::api_elements::vkCmdEndPerTileExecutionQCOM;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkPerTileEndInfoQCOM> pPerTileEndInfo;
@@ -7582,7 +7582,7 @@ struct CmdEndPerTileExecutionQCOM
 
 struct GetDescriptorSetLayoutSizeEXT
 {
-    using api_element = schema::vulkan::api_elements::GetDescriptorSetLayoutSizeEXT;
+    using api_element = schema::vulkan::api_elements::vkGetDescriptorSetLayoutSizeEXT;
 
     format::HandleId device;
     format::HandleId layout;
@@ -7594,7 +7594,7 @@ struct GetDescriptorSetLayoutSizeEXT
 
 struct GetDescriptorSetLayoutBindingOffsetEXT
 {
-    using api_element = schema::vulkan::api_elements::GetDescriptorSetLayoutBindingOffsetEXT;
+    using api_element = schema::vulkan::api_elements::vkGetDescriptorSetLayoutBindingOffsetEXT;
 
     format::HandleId device;
     format::HandleId layout;
@@ -7607,7 +7607,7 @@ struct GetDescriptorSetLayoutBindingOffsetEXT
 
 struct GetDescriptorEXT
 {
-    using api_element = schema::vulkan::api_elements::GetDescriptorEXT;
+    using api_element = schema::vulkan::api_elements::vkGetDescriptorEXT;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDescriptorGetInfoEXT> pDescriptorInfo;
@@ -7620,7 +7620,7 @@ struct GetDescriptorEXT
 
 struct CmdBindDescriptorBuffersEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBindDescriptorBuffersEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBindDescriptorBuffersEXT;
 
     format::HandleId commandBuffer;
     uint32_t bufferCount;
@@ -7632,7 +7632,7 @@ struct CmdBindDescriptorBuffersEXT
 
 struct CmdSetDescriptorBufferOffsetsEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDescriptorBufferOffsetsEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDescriptorBufferOffsetsEXT;
 
     format::HandleId commandBuffer;
     VkPipelineBindPoint pipelineBindPoint;
@@ -7648,7 +7648,7 @@ struct CmdSetDescriptorBufferOffsetsEXT
 
 struct CmdBindDescriptorBufferEmbeddedSamplersEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBindDescriptorBufferEmbeddedSamplersEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBindDescriptorBufferEmbeddedSamplersEXT;
 
     format::HandleId commandBuffer;
     VkPipelineBindPoint pipelineBindPoint;
@@ -7661,7 +7661,7 @@ struct CmdBindDescriptorBufferEmbeddedSamplersEXT
 
 struct CmdSetFragmentShadingRateEnumNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetFragmentShadingRateEnumNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetFragmentShadingRateEnumNV;
 
     format::HandleId commandBuffer;
     VkFragmentShadingRateNV shadingRate;
@@ -7673,7 +7673,7 @@ struct CmdSetFragmentShadingRateEnumNV
 
 struct GetDeviceFaultInfoEXT
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceFaultInfoEXT;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceFaultInfoEXT;
 
     VkResult result;
     format::HandleId device;
@@ -7686,7 +7686,7 @@ struct GetDeviceFaultInfoEXT
 
 struct AcquireWinrtDisplayNV
 {
-    using api_element = schema::vulkan::api_elements::AcquireWinrtDisplayNV;
+    using api_element = schema::vulkan::api_elements::vkAcquireWinrtDisplayNV;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -7698,7 +7698,7 @@ struct AcquireWinrtDisplayNV
 
 struct GetWinrtDisplayNV
 {
-    using api_element = schema::vulkan::api_elements::GetWinrtDisplayNV;
+    using api_element = schema::vulkan::api_elements::vkGetWinrtDisplayNV;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -7711,7 +7711,7 @@ struct GetWinrtDisplayNV
 
 struct CreateDirectFBSurfaceEXT
 {
-    using api_element = schema::vulkan::api_elements::CreateDirectFBSurfaceEXT;
+    using api_element = schema::vulkan::api_elements::vkCreateDirectFBSurfaceEXT;
 
     VkResult result;
     format::HandleId instance;
@@ -7725,7 +7725,7 @@ struct CreateDirectFBSurfaceEXT
 
 struct GetPhysicalDeviceDirectFBPresentationSupportEXT
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceDirectFBPresentationSupportEXT;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceDirectFBPresentationSupportEXT;
 
     VkBool32 result;
     format::HandleId physicalDevice;
@@ -7738,7 +7738,7 @@ struct GetPhysicalDeviceDirectFBPresentationSupportEXT
 
 struct CmdSetVertexInputEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetVertexInputEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetVertexInputEXT;
 
     format::HandleId commandBuffer;
     uint32_t vertexBindingDescriptionCount;
@@ -7752,7 +7752,7 @@ struct CmdSetVertexInputEXT
 
 struct GetMemoryZirconHandleFUCHSIA
 {
-    using api_element = schema::vulkan::api_elements::GetMemoryZirconHandleFUCHSIA;
+    using api_element = schema::vulkan::api_elements::vkGetMemoryZirconHandleFUCHSIA;
 
     VkResult result;
     format::HandleId device;
@@ -7765,7 +7765,7 @@ struct GetMemoryZirconHandleFUCHSIA
 
 struct GetMemoryZirconHandlePropertiesFUCHSIA
 {
-    using api_element = schema::vulkan::api_elements::GetMemoryZirconHandlePropertiesFUCHSIA;
+    using api_element = schema::vulkan::api_elements::vkGetMemoryZirconHandlePropertiesFUCHSIA;
 
     VkResult result;
     format::HandleId device;
@@ -7779,7 +7779,7 @@ struct GetMemoryZirconHandlePropertiesFUCHSIA
 
 struct ImportSemaphoreZirconHandleFUCHSIA
 {
-    using api_element = schema::vulkan::api_elements::ImportSemaphoreZirconHandleFUCHSIA;
+    using api_element = schema::vulkan::api_elements::vkImportSemaphoreZirconHandleFUCHSIA;
 
     VkResult result;
     format::HandleId device;
@@ -7791,7 +7791,7 @@ struct ImportSemaphoreZirconHandleFUCHSIA
 
 struct GetSemaphoreZirconHandleFUCHSIA
 {
-    using api_element = schema::vulkan::api_elements::GetSemaphoreZirconHandleFUCHSIA;
+    using api_element = schema::vulkan::api_elements::vkGetSemaphoreZirconHandleFUCHSIA;
 
     VkResult result;
     format::HandleId device;
@@ -7804,7 +7804,7 @@ struct GetSemaphoreZirconHandleFUCHSIA
 
 struct CmdBindInvocationMaskHUAWEI
 {
-    using api_element = schema::vulkan::api_elements::CmdBindInvocationMaskHUAWEI;
+    using api_element = schema::vulkan::api_elements::vkCmdBindInvocationMaskHUAWEI;
 
     format::HandleId commandBuffer;
     format::HandleId imageView;
@@ -7816,7 +7816,7 @@ struct CmdBindInvocationMaskHUAWEI
 
 struct GetMemoryRemoteAddressNV
 {
-    using api_element = schema::vulkan::api_elements::GetMemoryRemoteAddressNV;
+    using api_element = schema::vulkan::api_elements::vkGetMemoryRemoteAddressNV;
 
     VkResult result;
     format::HandleId device;
@@ -7829,7 +7829,7 @@ struct GetMemoryRemoteAddressNV
 
 struct CmdSetPatchControlPointsEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetPatchControlPointsEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetPatchControlPointsEXT;
 
     format::HandleId commandBuffer;
     uint32_t patchControlPoints;
@@ -7840,7 +7840,7 @@ struct CmdSetPatchControlPointsEXT
 
 struct CmdSetRasterizerDiscardEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetRasterizerDiscardEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetRasterizerDiscardEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 rasterizerDiscardEnable;
@@ -7851,7 +7851,7 @@ struct CmdSetRasterizerDiscardEnableEXT
 
 struct CmdSetDepthBiasEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthBiasEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthBiasEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 depthBiasEnable;
@@ -7862,7 +7862,7 @@ struct CmdSetDepthBiasEnableEXT
 
 struct CmdSetLogicOpEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetLogicOpEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetLogicOpEXT;
 
     format::HandleId commandBuffer;
     VkLogicOp logicOp;
@@ -7873,7 +7873,7 @@ struct CmdSetLogicOpEXT
 
 struct CmdSetPrimitiveRestartEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetPrimitiveRestartEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetPrimitiveRestartEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 primitiveRestartEnable;
@@ -7884,7 +7884,7 @@ struct CmdSetPrimitiveRestartEnableEXT
 
 struct CreateScreenSurfaceQNX
 {
-    using api_element = schema::vulkan::api_elements::CreateScreenSurfaceQNX;
+    using api_element = schema::vulkan::api_elements::vkCreateScreenSurfaceQNX;
 
     VkResult result;
     format::HandleId instance;
@@ -7898,7 +7898,7 @@ struct CreateScreenSurfaceQNX
 
 struct GetPhysicalDeviceScreenPresentationSupportQNX
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceScreenPresentationSupportQNX;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceScreenPresentationSupportQNX;
 
     VkBool32 result;
     format::HandleId physicalDevice;
@@ -7911,7 +7911,7 @@ struct GetPhysicalDeviceScreenPresentationSupportQNX
 
 struct CmdSetColorWriteEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetColorWriteEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetColorWriteEnableEXT;
 
     format::HandleId commandBuffer;
     uint32_t attachmentCount;
@@ -7923,7 +7923,7 @@ struct CmdSetColorWriteEnableEXT
 
 struct CmdDrawMultiEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawMultiEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawMultiEXT;
 
     format::HandleId commandBuffer;
     uint32_t drawCount;
@@ -7938,7 +7938,7 @@ struct CmdDrawMultiEXT
 
 struct CmdDrawMultiIndexedEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawMultiIndexedEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawMultiIndexedEXT;
 
     format::HandleId commandBuffer;
     uint32_t drawCount;
@@ -7954,7 +7954,7 @@ struct CmdDrawMultiIndexedEXT
 
 struct CreateMicromapEXT
 {
-    using api_element = schema::vulkan::api_elements::CreateMicromapEXT;
+    using api_element = schema::vulkan::api_elements::vkCreateMicromapEXT;
 
     VkResult result;
     format::HandleId device;
@@ -7968,7 +7968,7 @@ struct CreateMicromapEXT
 
 struct DestroyMicromapEXT
 {
-    using api_element = schema::vulkan::api_elements::DestroyMicromapEXT;
+    using api_element = schema::vulkan::api_elements::vkDestroyMicromapEXT;
 
     format::HandleId device;
     format::HandleId micromap;
@@ -7980,7 +7980,7 @@ struct DestroyMicromapEXT
 
 struct CmdBuildMicromapsEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBuildMicromapsEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBuildMicromapsEXT;
 
     format::HandleId commandBuffer;
     uint32_t infoCount;
@@ -7992,7 +7992,7 @@ struct CmdBuildMicromapsEXT
 
 struct BuildMicromapsEXT
 {
-    using api_element = schema::vulkan::api_elements::BuildMicromapsEXT;
+    using api_element = schema::vulkan::api_elements::vkBuildMicromapsEXT;
 
     VkResult result;
     format::HandleId device;
@@ -8006,7 +8006,7 @@ struct BuildMicromapsEXT
 
 struct CopyMicromapEXT
 {
-    using api_element = schema::vulkan::api_elements::CopyMicromapEXT;
+    using api_element = schema::vulkan::api_elements::vkCopyMicromapEXT;
 
     VkResult result;
     format::HandleId device;
@@ -8019,7 +8019,7 @@ struct CopyMicromapEXT
 
 struct CopyMicromapToMemoryEXT
 {
-    using api_element = schema::vulkan::api_elements::CopyMicromapToMemoryEXT;
+    using api_element = schema::vulkan::api_elements::vkCopyMicromapToMemoryEXT;
 
     VkResult result;
     format::HandleId device;
@@ -8032,7 +8032,7 @@ struct CopyMicromapToMemoryEXT
 
 struct CopyMemoryToMicromapEXT
 {
-    using api_element = schema::vulkan::api_elements::CopyMemoryToMicromapEXT;
+    using api_element = schema::vulkan::api_elements::vkCopyMemoryToMicromapEXT;
 
     VkResult result;
     format::HandleId device;
@@ -8045,7 +8045,7 @@ struct CopyMemoryToMicromapEXT
 
 struct WriteMicromapsPropertiesEXT
 {
-    using api_element = schema::vulkan::api_elements::WriteMicromapsPropertiesEXT;
+    using api_element = schema::vulkan::api_elements::vkWriteMicromapsPropertiesEXT;
 
     VkResult result;
     format::HandleId device;
@@ -8062,7 +8062,7 @@ struct WriteMicromapsPropertiesEXT
 
 struct CmdCopyMicromapEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyMicromapEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyMicromapEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyMicromapInfoEXT> pInfo;
@@ -8073,7 +8073,7 @@ struct CmdCopyMicromapEXT
 
 struct CmdCopyMicromapToMemoryEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyMicromapToMemoryEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyMicromapToMemoryEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyMicromapToMemoryInfoEXT> pInfo;
@@ -8084,7 +8084,7 @@ struct CmdCopyMicromapToMemoryEXT
 
 struct CmdCopyMemoryToMicromapEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyMemoryToMicromapEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyMemoryToMicromapEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyMemoryToMicromapInfoEXT> pInfo;
@@ -8095,7 +8095,7 @@ struct CmdCopyMemoryToMicromapEXT
 
 struct CmdWriteMicromapsPropertiesEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdWriteMicromapsPropertiesEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdWriteMicromapsPropertiesEXT;
 
     format::HandleId commandBuffer;
     uint32_t micromapCount;
@@ -8110,7 +8110,7 @@ struct CmdWriteMicromapsPropertiesEXT
 
 struct GetDeviceMicromapCompatibilityEXT
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceMicromapCompatibilityEXT;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceMicromapCompatibilityEXT;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkMicromapVersionInfoEXT> pVersionInfo;
@@ -8122,7 +8122,7 @@ struct GetDeviceMicromapCompatibilityEXT
 
 struct GetMicromapBuildSizesEXT
 {
-    using api_element = schema::vulkan::api_elements::GetMicromapBuildSizesEXT;
+    using api_element = schema::vulkan::api_elements::vkGetMicromapBuildSizesEXT;
 
     format::HandleId device;
     VkAccelerationStructureBuildTypeKHR buildType;
@@ -8135,7 +8135,7 @@ struct GetMicromapBuildSizesEXT
 
 struct CmdDrawClusterHUAWEI
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawClusterHUAWEI;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawClusterHUAWEI;
 
     format::HandleId commandBuffer;
     uint32_t groupCountX;
@@ -8148,7 +8148,7 @@ struct CmdDrawClusterHUAWEI
 
 struct CmdDrawClusterIndirectHUAWEI
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawClusterIndirectHUAWEI;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawClusterIndirectHUAWEI;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -8160,7 +8160,7 @@ struct CmdDrawClusterIndirectHUAWEI
 
 struct SetDeviceMemoryPriorityEXT
 {
-    using api_element = schema::vulkan::api_elements::SetDeviceMemoryPriorityEXT;
+    using api_element = schema::vulkan::api_elements::vkSetDeviceMemoryPriorityEXT;
 
     format::HandleId device;
     format::HandleId memory;
@@ -8172,7 +8172,7 @@ struct SetDeviceMemoryPriorityEXT
 
 struct CmdSetDispatchParametersARM
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDispatchParametersARM;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDispatchParametersARM;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDispatchParametersARM> pDispatchParameters;
@@ -8183,7 +8183,7 @@ struct CmdSetDispatchParametersARM
 
 struct GetDescriptorSetLayoutHostMappingInfoVALVE
 {
-    using api_element = schema::vulkan::api_elements::GetDescriptorSetLayoutHostMappingInfoVALVE;
+    using api_element = schema::vulkan::api_elements::vkGetDescriptorSetLayoutHostMappingInfoVALVE;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDescriptorSetBindingReferenceVALVE> pBindingReference;
@@ -8195,7 +8195,7 @@ struct GetDescriptorSetLayoutHostMappingInfoVALVE
 
 struct GetDescriptorSetHostMappingVALVE
 {
-    using api_element = schema::vulkan::api_elements::GetDescriptorSetHostMappingVALVE;
+    using api_element = schema::vulkan::api_elements::vkGetDescriptorSetHostMappingVALVE;
 
     format::HandleId device;
     format::HandleId descriptorSet;
@@ -8207,7 +8207,7 @@ struct GetDescriptorSetHostMappingVALVE
 
 struct GetPipelineIndirectMemoryRequirementsNV
 {
-    using api_element = schema::vulkan::api_elements::GetPipelineIndirectMemoryRequirementsNV;
+    using api_element = schema::vulkan::api_elements::vkGetPipelineIndirectMemoryRequirementsNV;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkComputePipelineCreateInfo> pCreateInfo;
@@ -8219,7 +8219,7 @@ struct GetPipelineIndirectMemoryRequirementsNV
 
 struct CmdUpdatePipelineIndirectBufferNV
 {
-    using api_element = schema::vulkan::api_elements::CmdUpdatePipelineIndirectBufferNV;
+    using api_element = schema::vulkan::api_elements::vkCmdUpdatePipelineIndirectBufferNV;
 
     format::HandleId commandBuffer;
     VkPipelineBindPoint pipelineBindPoint;
@@ -8231,7 +8231,7 @@ struct CmdUpdatePipelineIndirectBufferNV
 
 struct GetPipelineIndirectDeviceAddressNV
 {
-    using api_element = schema::vulkan::api_elements::GetPipelineIndirectDeviceAddressNV;
+    using api_element = schema::vulkan::api_elements::vkGetPipelineIndirectDeviceAddressNV;
 
     VkDeviceAddress result;
     format::HandleId device;
@@ -8243,7 +8243,7 @@ struct GetPipelineIndirectDeviceAddressNV
 
 struct CmdSetDepthClampEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthClampEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthClampEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 depthClampEnable;
@@ -8254,7 +8254,7 @@ struct CmdSetDepthClampEnableEXT
 
 struct CmdSetPolygonModeEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetPolygonModeEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetPolygonModeEXT;
 
     format::HandleId commandBuffer;
     VkPolygonMode polygonMode;
@@ -8265,7 +8265,7 @@ struct CmdSetPolygonModeEXT
 
 struct CmdSetRasterizationSamplesEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetRasterizationSamplesEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetRasterizationSamplesEXT;
 
     format::HandleId commandBuffer;
     VkSampleCountFlagBits rasterizationSamples;
@@ -8276,7 +8276,7 @@ struct CmdSetRasterizationSamplesEXT
 
 struct CmdSetSampleMaskEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetSampleMaskEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetSampleMaskEXT;
 
     format::HandleId commandBuffer;
     VkSampleCountFlagBits samples;
@@ -8288,7 +8288,7 @@ struct CmdSetSampleMaskEXT
 
 struct CmdSetAlphaToCoverageEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetAlphaToCoverageEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetAlphaToCoverageEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 alphaToCoverageEnable;
@@ -8299,7 +8299,7 @@ struct CmdSetAlphaToCoverageEnableEXT
 
 struct CmdSetAlphaToOneEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetAlphaToOneEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetAlphaToOneEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 alphaToOneEnable;
@@ -8310,7 +8310,7 @@ struct CmdSetAlphaToOneEnableEXT
 
 struct CmdSetLogicOpEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetLogicOpEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetLogicOpEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 logicOpEnable;
@@ -8321,7 +8321,7 @@ struct CmdSetLogicOpEnableEXT
 
 struct CmdSetColorBlendEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetColorBlendEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetColorBlendEnableEXT;
 
     format::HandleId commandBuffer;
     uint32_t firstAttachment;
@@ -8334,7 +8334,7 @@ struct CmdSetColorBlendEnableEXT
 
 struct CmdSetColorBlendEquationEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetColorBlendEquationEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetColorBlendEquationEXT;
 
     format::HandleId commandBuffer;
     uint32_t firstAttachment;
@@ -8347,7 +8347,7 @@ struct CmdSetColorBlendEquationEXT
 
 struct CmdSetColorWriteMaskEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetColorWriteMaskEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetColorWriteMaskEXT;
 
     format::HandleId commandBuffer;
     uint32_t firstAttachment;
@@ -8360,7 +8360,7 @@ struct CmdSetColorWriteMaskEXT
 
 struct CmdSetTessellationDomainOriginEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetTessellationDomainOriginEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetTessellationDomainOriginEXT;
 
     format::HandleId commandBuffer;
     VkTessellationDomainOrigin domainOrigin;
@@ -8371,7 +8371,7 @@ struct CmdSetTessellationDomainOriginEXT
 
 struct CmdSetRasterizationStreamEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetRasterizationStreamEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetRasterizationStreamEXT;
 
     format::HandleId commandBuffer;
     uint32_t rasterizationStream;
@@ -8382,7 +8382,7 @@ struct CmdSetRasterizationStreamEXT
 
 struct CmdSetConservativeRasterizationModeEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetConservativeRasterizationModeEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetConservativeRasterizationModeEXT;
 
     format::HandleId commandBuffer;
     VkConservativeRasterizationModeEXT conservativeRasterizationMode;
@@ -8393,7 +8393,7 @@ struct CmdSetConservativeRasterizationModeEXT
 
 struct CmdSetExtraPrimitiveOverestimationSizeEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetExtraPrimitiveOverestimationSizeEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetExtraPrimitiveOverestimationSizeEXT;
 
     format::HandleId commandBuffer;
     float extraPrimitiveOverestimationSize;
@@ -8404,7 +8404,7 @@ struct CmdSetExtraPrimitiveOverestimationSizeEXT
 
 struct CmdSetDepthClipEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthClipEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthClipEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 depthClipEnable;
@@ -8415,7 +8415,7 @@ struct CmdSetDepthClipEnableEXT
 
 struct CmdSetSampleLocationsEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetSampleLocationsEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetSampleLocationsEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 sampleLocationsEnable;
@@ -8426,7 +8426,7 @@ struct CmdSetSampleLocationsEnableEXT
 
 struct CmdSetColorBlendAdvancedEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetColorBlendAdvancedEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetColorBlendAdvancedEXT;
 
     format::HandleId commandBuffer;
     uint32_t firstAttachment;
@@ -8439,7 +8439,7 @@ struct CmdSetColorBlendAdvancedEXT
 
 struct CmdSetProvokingVertexModeEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetProvokingVertexModeEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetProvokingVertexModeEXT;
 
     format::HandleId commandBuffer;
     VkProvokingVertexModeEXT provokingVertexMode;
@@ -8450,7 +8450,7 @@ struct CmdSetProvokingVertexModeEXT
 
 struct CmdSetLineRasterizationModeEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetLineRasterizationModeEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetLineRasterizationModeEXT;
 
     format::HandleId commandBuffer;
     VkLineRasterizationModeEXT lineRasterizationMode;
@@ -8461,7 +8461,7 @@ struct CmdSetLineRasterizationModeEXT
 
 struct CmdSetLineStippleEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetLineStippleEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetLineStippleEnableEXT;
 
     format::HandleId commandBuffer;
     VkBool32 stippledLineEnable;
@@ -8472,7 +8472,7 @@ struct CmdSetLineStippleEnableEXT
 
 struct CmdSetDepthClipNegativeOneToOneEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthClipNegativeOneToOneEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthClipNegativeOneToOneEXT;
 
     format::HandleId commandBuffer;
     VkBool32 negativeOneToOne;
@@ -8483,7 +8483,7 @@ struct CmdSetDepthClipNegativeOneToOneEXT
 
 struct CmdSetViewportWScalingEnableNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetViewportWScalingEnableNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetViewportWScalingEnableNV;
 
     format::HandleId commandBuffer;
     VkBool32 viewportWScalingEnable;
@@ -8494,7 +8494,7 @@ struct CmdSetViewportWScalingEnableNV
 
 struct CmdSetViewportSwizzleNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetViewportSwizzleNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetViewportSwizzleNV;
 
     format::HandleId commandBuffer;
     uint32_t firstViewport;
@@ -8507,7 +8507,7 @@ struct CmdSetViewportSwizzleNV
 
 struct CmdSetCoverageToColorEnableNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetCoverageToColorEnableNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetCoverageToColorEnableNV;
 
     format::HandleId commandBuffer;
     VkBool32 coverageToColorEnable;
@@ -8518,7 +8518,7 @@ struct CmdSetCoverageToColorEnableNV
 
 struct CmdSetCoverageToColorLocationNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetCoverageToColorLocationNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetCoverageToColorLocationNV;
 
     format::HandleId commandBuffer;
     uint32_t coverageToColorLocation;
@@ -8529,7 +8529,7 @@ struct CmdSetCoverageToColorLocationNV
 
 struct CmdSetCoverageModulationModeNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetCoverageModulationModeNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetCoverageModulationModeNV;
 
     format::HandleId commandBuffer;
     VkCoverageModulationModeNV coverageModulationMode;
@@ -8540,7 +8540,7 @@ struct CmdSetCoverageModulationModeNV
 
 struct CmdSetCoverageModulationTableEnableNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetCoverageModulationTableEnableNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetCoverageModulationTableEnableNV;
 
     format::HandleId commandBuffer;
     VkBool32 coverageModulationTableEnable;
@@ -8551,7 +8551,7 @@ struct CmdSetCoverageModulationTableEnableNV
 
 struct CmdSetCoverageModulationTableNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetCoverageModulationTableNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetCoverageModulationTableNV;
 
     format::HandleId commandBuffer;
     uint32_t coverageModulationTableCount;
@@ -8563,7 +8563,7 @@ struct CmdSetCoverageModulationTableNV
 
 struct CmdSetShadingRateImageEnableNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetShadingRateImageEnableNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetShadingRateImageEnableNV;
 
     format::HandleId commandBuffer;
     VkBool32 shadingRateImageEnable;
@@ -8574,7 +8574,7 @@ struct CmdSetShadingRateImageEnableNV
 
 struct CmdSetRepresentativeFragmentTestEnableNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetRepresentativeFragmentTestEnableNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetRepresentativeFragmentTestEnableNV;
 
     format::HandleId commandBuffer;
     VkBool32 representativeFragmentTestEnable;
@@ -8585,7 +8585,7 @@ struct CmdSetRepresentativeFragmentTestEnableNV
 
 struct CmdSetCoverageReductionModeNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetCoverageReductionModeNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetCoverageReductionModeNV;
 
     format::HandleId commandBuffer;
     VkCoverageReductionModeNV coverageReductionMode;
@@ -8596,7 +8596,7 @@ struct CmdSetCoverageReductionModeNV
 
 struct CreateTensorARM
 {
-    using api_element = schema::vulkan::api_elements::CreateTensorARM;
+    using api_element = schema::vulkan::api_elements::vkCreateTensorARM;
 
     VkResult result;
     format::HandleId device;
@@ -8610,7 +8610,7 @@ struct CreateTensorARM
 
 struct DestroyTensorARM
 {
-    using api_element = schema::vulkan::api_elements::DestroyTensorARM;
+    using api_element = schema::vulkan::api_elements::vkDestroyTensorARM;
 
     format::HandleId device;
     format::HandleId tensor;
@@ -8622,7 +8622,7 @@ struct DestroyTensorARM
 
 struct CreateTensorViewARM
 {
-    using api_element = schema::vulkan::api_elements::CreateTensorViewARM;
+    using api_element = schema::vulkan::api_elements::vkCreateTensorViewARM;
 
     VkResult result;
     format::HandleId device;
@@ -8636,7 +8636,7 @@ struct CreateTensorViewARM
 
 struct DestroyTensorViewARM
 {
-    using api_element = schema::vulkan::api_elements::DestroyTensorViewARM;
+    using api_element = schema::vulkan::api_elements::vkDestroyTensorViewARM;
 
     format::HandleId device;
     format::HandleId tensorView;
@@ -8648,7 +8648,7 @@ struct DestroyTensorViewARM
 
 struct GetTensorMemoryRequirementsARM
 {
-    using api_element = schema::vulkan::api_elements::GetTensorMemoryRequirementsARM;
+    using api_element = schema::vulkan::api_elements::vkGetTensorMemoryRequirementsARM;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkTensorMemoryRequirementsInfoARM> pInfo;
@@ -8660,7 +8660,7 @@ struct GetTensorMemoryRequirementsARM
 
 struct BindTensorMemoryARM
 {
-    using api_element = schema::vulkan::api_elements::BindTensorMemoryARM;
+    using api_element = schema::vulkan::api_elements::vkBindTensorMemoryARM;
 
     VkResult result;
     format::HandleId device;
@@ -8673,7 +8673,7 @@ struct BindTensorMemoryARM
 
 struct GetDeviceTensorMemoryRequirementsARM
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceTensorMemoryRequirementsARM;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceTensorMemoryRequirementsARM;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDeviceTensorMemoryRequirementsARM> pInfo;
@@ -8685,7 +8685,7 @@ struct GetDeviceTensorMemoryRequirementsARM
 
 struct CmdCopyTensorARM
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyTensorARM;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyTensorARM;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyTensorInfoARM> pCopyTensorInfo;
@@ -8696,7 +8696,7 @@ struct CmdCopyTensorARM
 
 struct GetPhysicalDeviceExternalTensorPropertiesARM
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceExternalTensorPropertiesARM;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceExternalTensorPropertiesARM;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceExternalTensorInfoARM> pExternalTensorInfo;
@@ -8708,7 +8708,7 @@ struct GetPhysicalDeviceExternalTensorPropertiesARM
 
 struct GetShaderModuleIdentifierEXT
 {
-    using api_element = schema::vulkan::api_elements::GetShaderModuleIdentifierEXT;
+    using api_element = schema::vulkan::api_elements::vkGetShaderModuleIdentifierEXT;
 
     format::HandleId device;
     format::HandleId shaderModule;
@@ -8720,7 +8720,7 @@ struct GetShaderModuleIdentifierEXT
 
 struct GetShaderModuleCreateInfoIdentifierEXT
 {
-    using api_element = schema::vulkan::api_elements::GetShaderModuleCreateInfoIdentifierEXT;
+    using api_element = schema::vulkan::api_elements::vkGetShaderModuleCreateInfoIdentifierEXT;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkShaderModuleCreateInfo> pCreateInfo;
@@ -8732,7 +8732,7 @@ struct GetShaderModuleCreateInfoIdentifierEXT
 
 struct GetPhysicalDeviceOpticalFlowImageFormatsNV
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceOpticalFlowImageFormatsNV;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceOpticalFlowImageFormatsNV;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -8746,7 +8746,7 @@ struct GetPhysicalDeviceOpticalFlowImageFormatsNV
 
 struct CreateOpticalFlowSessionNV
 {
-    using api_element = schema::vulkan::api_elements::CreateOpticalFlowSessionNV;
+    using api_element = schema::vulkan::api_elements::vkCreateOpticalFlowSessionNV;
 
     VkResult result;
     format::HandleId device;
@@ -8760,7 +8760,7 @@ struct CreateOpticalFlowSessionNV
 
 struct DestroyOpticalFlowSessionNV
 {
-    using api_element = schema::vulkan::api_elements::DestroyOpticalFlowSessionNV;
+    using api_element = schema::vulkan::api_elements::vkDestroyOpticalFlowSessionNV;
 
     format::HandleId device;
     format::HandleId session;
@@ -8772,7 +8772,7 @@ struct DestroyOpticalFlowSessionNV
 
 struct BindOpticalFlowSessionImageNV
 {
-    using api_element = schema::vulkan::api_elements::BindOpticalFlowSessionImageNV;
+    using api_element = schema::vulkan::api_elements::vkBindOpticalFlowSessionImageNV;
 
     VkResult result;
     format::HandleId device;
@@ -8787,7 +8787,7 @@ struct BindOpticalFlowSessionImageNV
 
 struct CmdOpticalFlowExecuteNV
 {
-    using api_element = schema::vulkan::api_elements::CmdOpticalFlowExecuteNV;
+    using api_element = schema::vulkan::api_elements::vkCmdOpticalFlowExecuteNV;
 
     format::HandleId commandBuffer;
     format::HandleId session;
@@ -8799,7 +8799,7 @@ struct CmdOpticalFlowExecuteNV
 
 struct AntiLagUpdateAMD
 {
-    using api_element = schema::vulkan::api_elements::AntiLagUpdateAMD;
+    using api_element = schema::vulkan::api_elements::vkAntiLagUpdateAMD;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAntiLagDataAMD> pData;
@@ -8810,7 +8810,7 @@ struct AntiLagUpdateAMD
 
 struct CreateShadersEXT
 {
-    using api_element = schema::vulkan::api_elements::CreateShadersEXT;
+    using api_element = schema::vulkan::api_elements::vkCreateShadersEXT;
 
     VkResult result;
     format::HandleId device;
@@ -8825,7 +8825,7 @@ struct CreateShadersEXT
 
 struct DestroyShaderEXT
 {
-    using api_element = schema::vulkan::api_elements::DestroyShaderEXT;
+    using api_element = schema::vulkan::api_elements::vkDestroyShaderEXT;
 
     format::HandleId device;
     format::HandleId shader;
@@ -8837,7 +8837,7 @@ struct DestroyShaderEXT
 
 struct GetShaderBinaryDataEXT
 {
-    using api_element = schema::vulkan::api_elements::GetShaderBinaryDataEXT;
+    using api_element = schema::vulkan::api_elements::vkGetShaderBinaryDataEXT;
 
     VkResult result;
     format::HandleId device;
@@ -8851,7 +8851,7 @@ struct GetShaderBinaryDataEXT
 
 struct CmdBindShadersEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBindShadersEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBindShadersEXT;
 
     format::HandleId commandBuffer;
     uint32_t stageCount;
@@ -8864,7 +8864,7 @@ struct CmdBindShadersEXT
 
 struct CmdSetDepthClampRangeEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetDepthClampRangeEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetDepthClampRangeEXT;
 
     format::HandleId commandBuffer;
     VkDepthClampModeEXT depthClampMode;
@@ -8876,7 +8876,7 @@ struct CmdSetDepthClampRangeEXT
 
 struct GetFramebufferTilePropertiesQCOM
 {
-    using api_element = schema::vulkan::api_elements::GetFramebufferTilePropertiesQCOM;
+    using api_element = schema::vulkan::api_elements::vkGetFramebufferTilePropertiesQCOM;
 
     VkResult result;
     format::HandleId device;
@@ -8890,7 +8890,7 @@ struct GetFramebufferTilePropertiesQCOM
 
 struct GetDynamicRenderingTilePropertiesQCOM
 {
-    using api_element = schema::vulkan::api_elements::GetDynamicRenderingTilePropertiesQCOM;
+    using api_element = schema::vulkan::api_elements::vkGetDynamicRenderingTilePropertiesQCOM;
 
     VkResult result;
     format::HandleId device;
@@ -8903,7 +8903,7 @@ struct GetDynamicRenderingTilePropertiesQCOM
 
 struct GetPhysicalDeviceCooperativeVectorPropertiesEXT
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceCooperativeVectorPropertiesEXT;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceCooperativeVectorPropertiesEXT;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -8916,7 +8916,7 @@ struct GetPhysicalDeviceCooperativeVectorPropertiesEXT
 
 struct GetPhysicalDeviceCooperativeVectorPropertiesNV
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceCooperativeVectorPropertiesNV;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceCooperativeVectorPropertiesNV;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -8929,7 +8929,7 @@ struct GetPhysicalDeviceCooperativeVectorPropertiesNV
 
 struct ConvertCooperativeVectorMatrixEXT
 {
-    using api_element = schema::vulkan::api_elements::ConvertCooperativeVectorMatrixEXT;
+    using api_element = schema::vulkan::api_elements::vkConvertCooperativeVectorMatrixEXT;
 
     VkResult result;
     format::HandleId device;
@@ -8941,7 +8941,7 @@ struct ConvertCooperativeVectorMatrixEXT
 
 struct ConvertCooperativeVectorMatrixNV
 {
-    using api_element = schema::vulkan::api_elements::ConvertCooperativeVectorMatrixNV;
+    using api_element = schema::vulkan::api_elements::vkConvertCooperativeVectorMatrixNV;
 
     VkResult result;
     format::HandleId device;
@@ -8953,7 +8953,7 @@ struct ConvertCooperativeVectorMatrixNV
 
 struct CmdConvertCooperativeVectorMatrixEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdConvertCooperativeVectorMatrixEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdConvertCooperativeVectorMatrixEXT;
 
     format::HandleId commandBuffer;
     uint32_t infoCount;
@@ -8965,7 +8965,7 @@ struct CmdConvertCooperativeVectorMatrixEXT
 
 struct CmdConvertCooperativeVectorMatrixNV
 {
-    using api_element = schema::vulkan::api_elements::CmdConvertCooperativeVectorMatrixNV;
+    using api_element = schema::vulkan::api_elements::vkCmdConvertCooperativeVectorMatrixNV;
 
     format::HandleId commandBuffer;
     uint32_t infoCount;
@@ -8977,7 +8977,7 @@ struct CmdConvertCooperativeVectorMatrixNV
 
 struct SetLatencySleepModeNV
 {
-    using api_element = schema::vulkan::api_elements::SetLatencySleepModeNV;
+    using api_element = schema::vulkan::api_elements::vkSetLatencySleepModeNV;
 
     VkResult result;
     format::HandleId device;
@@ -8990,7 +8990,7 @@ struct SetLatencySleepModeNV
 
 struct LatencySleepNV
 {
-    using api_element = schema::vulkan::api_elements::LatencySleepNV;
+    using api_element = schema::vulkan::api_elements::vkLatencySleepNV;
 
     VkResult result;
     format::HandleId device;
@@ -9003,7 +9003,7 @@ struct LatencySleepNV
 
 struct SetLatencyMarkerNV
 {
-    using api_element = schema::vulkan::api_elements::SetLatencyMarkerNV;
+    using api_element = schema::vulkan::api_elements::vkSetLatencyMarkerNV;
 
     format::HandleId device;
     format::HandleId swapchain;
@@ -9015,7 +9015,7 @@ struct SetLatencyMarkerNV
 
 struct GetLatencyTimingsNV
 {
-    using api_element = schema::vulkan::api_elements::GetLatencyTimingsNV;
+    using api_element = schema::vulkan::api_elements::vkGetLatencyTimingsNV;
 
     format::HandleId device;
     format::HandleId swapchain;
@@ -9027,7 +9027,7 @@ struct GetLatencyTimingsNV
 
 struct QueueNotifyOutOfBandNV
 {
-    using api_element = schema::vulkan::api_elements::QueueNotifyOutOfBandNV;
+    using api_element = schema::vulkan::api_elements::vkQueueNotifyOutOfBandNV;
 
     format::HandleId queue;
     StructPointerDecoder<Decoded_VkOutOfBandQueueTypeInfoNV> pQueueTypeInfo;
@@ -9038,7 +9038,7 @@ struct QueueNotifyOutOfBandNV
 
 struct CreateDataGraphPipelinesARM
 {
-    using api_element = schema::vulkan::api_elements::CreateDataGraphPipelinesARM;
+    using api_element = schema::vulkan::api_elements::vkCreateDataGraphPipelinesARM;
 
     VkResult result;
     format::HandleId device;
@@ -9055,7 +9055,7 @@ struct CreateDataGraphPipelinesARM
 
 struct CreateDataGraphPipelineSessionARM
 {
-    using api_element = schema::vulkan::api_elements::CreateDataGraphPipelineSessionARM;
+    using api_element = schema::vulkan::api_elements::vkCreateDataGraphPipelineSessionARM;
 
     VkResult result;
     format::HandleId device;
@@ -9069,7 +9069,7 @@ struct CreateDataGraphPipelineSessionARM
 
 struct GetDataGraphPipelineSessionBindPointRequirementsARM
 {
-    using api_element = schema::vulkan::api_elements::GetDataGraphPipelineSessionBindPointRequirementsARM;
+    using api_element = schema::vulkan::api_elements::vkGetDataGraphPipelineSessionBindPointRequirementsARM;
 
     VkResult result;
     format::HandleId device;
@@ -9083,7 +9083,7 @@ struct GetDataGraphPipelineSessionBindPointRequirementsARM
 
 struct GetDataGraphPipelineSessionMemoryRequirementsARM
 {
-    using api_element = schema::vulkan::api_elements::GetDataGraphPipelineSessionMemoryRequirementsARM;
+    using api_element = schema::vulkan::api_elements::vkGetDataGraphPipelineSessionMemoryRequirementsARM;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkDataGraphPipelineSessionMemoryRequirementsInfoARM> pInfo;
@@ -9095,7 +9095,7 @@ struct GetDataGraphPipelineSessionMemoryRequirementsARM
 
 struct BindDataGraphPipelineSessionMemoryARM
 {
-    using api_element = schema::vulkan::api_elements::BindDataGraphPipelineSessionMemoryARM;
+    using api_element = schema::vulkan::api_elements::vkBindDataGraphPipelineSessionMemoryARM;
 
     VkResult result;
     format::HandleId device;
@@ -9108,7 +9108,7 @@ struct BindDataGraphPipelineSessionMemoryARM
 
 struct DestroyDataGraphPipelineSessionARM
 {
-    using api_element = schema::vulkan::api_elements::DestroyDataGraphPipelineSessionARM;
+    using api_element = schema::vulkan::api_elements::vkDestroyDataGraphPipelineSessionARM;
 
     format::HandleId device;
     format::HandleId session;
@@ -9120,7 +9120,7 @@ struct DestroyDataGraphPipelineSessionARM
 
 struct CmdDispatchDataGraphARM
 {
-    using api_element = schema::vulkan::api_elements::CmdDispatchDataGraphARM;
+    using api_element = schema::vulkan::api_elements::vkCmdDispatchDataGraphARM;
 
     format::HandleId commandBuffer;
     format::HandleId session;
@@ -9132,7 +9132,7 @@ struct CmdDispatchDataGraphARM
 
 struct GetDataGraphPipelineAvailablePropertiesARM
 {
-    using api_element = schema::vulkan::api_elements::GetDataGraphPipelineAvailablePropertiesARM;
+    using api_element = schema::vulkan::api_elements::vkGetDataGraphPipelineAvailablePropertiesARM;
 
     VkResult result;
     format::HandleId device;
@@ -9146,7 +9146,7 @@ struct GetDataGraphPipelineAvailablePropertiesARM
 
 struct GetDataGraphPipelinePropertiesARM
 {
-    using api_element = schema::vulkan::api_elements::GetDataGraphPipelinePropertiesARM;
+    using api_element = schema::vulkan::api_elements::vkGetDataGraphPipelinePropertiesARM;
 
     VkResult result;
     format::HandleId device;
@@ -9160,7 +9160,7 @@ struct GetDataGraphPipelinePropertiesARM
 
 struct GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -9174,7 +9174,7 @@ struct GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM
 
 struct GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM;
 
     format::HandleId physicalDevice;
     StructPointerDecoder<Decoded_VkPhysicalDeviceQueueFamilyDataGraphProcessingEngineInfoARM> pQueueFamilyDataGraphProcessingEngineInfo;
@@ -9186,7 +9186,7 @@ struct GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM
 
 struct CmdSetAttachmentFeedbackLoopEnableEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetAttachmentFeedbackLoopEnableEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetAttachmentFeedbackLoopEnableEXT;
 
     format::HandleId commandBuffer;
     VkImageAspectFlags aspectMask;
@@ -9197,7 +9197,7 @@ struct CmdSetAttachmentFeedbackLoopEnableEXT
 
 struct CmdBindTileMemoryQCOM
 {
-    using api_element = schema::vulkan::api_elements::CmdBindTileMemoryQCOM;
+    using api_element = schema::vulkan::api_elements::vkCmdBindTileMemoryQCOM;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkTileMemoryBindInfoQCOM> pTileMemoryBindInfo;
@@ -9208,7 +9208,7 @@ struct CmdBindTileMemoryQCOM
 
 struct CmdDecompressMemoryEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdDecompressMemoryEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdDecompressMemoryEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkDecompressMemoryInfoEXT> pDecompressMemoryInfoEXT;
@@ -9219,7 +9219,7 @@ struct CmdDecompressMemoryEXT
 
 struct CmdDecompressMemoryIndirectCountEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdDecompressMemoryIndirectCountEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdDecompressMemoryIndirectCountEXT;
 
     format::HandleId commandBuffer;
     VkMemoryDecompressionMethodFlagsEXT decompressionMethod;
@@ -9234,7 +9234,7 @@ struct CmdDecompressMemoryIndirectCountEXT
 
 struct GetPartitionedAccelerationStructuresBuildSizesNV
 {
-    using api_element = schema::vulkan::api_elements::GetPartitionedAccelerationStructuresBuildSizesNV;
+    using api_element = schema::vulkan::api_elements::vkGetPartitionedAccelerationStructuresBuildSizesNV;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkPartitionedAccelerationStructureInstancesInputNV> pInfo;
@@ -9246,7 +9246,7 @@ struct GetPartitionedAccelerationStructuresBuildSizesNV
 
 struct CmdBuildPartitionedAccelerationStructuresNV
 {
-    using api_element = schema::vulkan::api_elements::CmdBuildPartitionedAccelerationStructuresNV;
+    using api_element = schema::vulkan::api_elements::vkCmdBuildPartitionedAccelerationStructuresNV;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBuildPartitionedAccelerationStructureInfoNV> pBuildInfo;
@@ -9257,7 +9257,7 @@ struct CmdBuildPartitionedAccelerationStructuresNV
 
 struct GetGeneratedCommandsMemoryRequirementsEXT
 {
-    using api_element = schema::vulkan::api_elements::GetGeneratedCommandsMemoryRequirementsEXT;
+    using api_element = schema::vulkan::api_elements::vkGetGeneratedCommandsMemoryRequirementsEXT;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkGeneratedCommandsMemoryRequirementsInfoEXT> pInfo;
@@ -9269,7 +9269,7 @@ struct GetGeneratedCommandsMemoryRequirementsEXT
 
 struct CmdPreprocessGeneratedCommandsEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdPreprocessGeneratedCommandsEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdPreprocessGeneratedCommandsEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkGeneratedCommandsInfoEXT> pGeneratedCommandsInfo;
@@ -9281,7 +9281,7 @@ struct CmdPreprocessGeneratedCommandsEXT
 
 struct CmdExecuteGeneratedCommandsEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdExecuteGeneratedCommandsEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdExecuteGeneratedCommandsEXT;
 
     format::HandleId commandBuffer;
     VkBool32 isPreprocessed;
@@ -9293,7 +9293,7 @@ struct CmdExecuteGeneratedCommandsEXT
 
 struct CreateIndirectCommandsLayoutEXT
 {
-    using api_element = schema::vulkan::api_elements::CreateIndirectCommandsLayoutEXT;
+    using api_element = schema::vulkan::api_elements::vkCreateIndirectCommandsLayoutEXT;
 
     VkResult result;
     format::HandleId device;
@@ -9307,7 +9307,7 @@ struct CreateIndirectCommandsLayoutEXT
 
 struct DestroyIndirectCommandsLayoutEXT
 {
-    using api_element = schema::vulkan::api_elements::DestroyIndirectCommandsLayoutEXT;
+    using api_element = schema::vulkan::api_elements::vkDestroyIndirectCommandsLayoutEXT;
 
     format::HandleId device;
     format::HandleId indirectCommandsLayout;
@@ -9319,7 +9319,7 @@ struct DestroyIndirectCommandsLayoutEXT
 
 struct CreateIndirectExecutionSetEXT
 {
-    using api_element = schema::vulkan::api_elements::CreateIndirectExecutionSetEXT;
+    using api_element = schema::vulkan::api_elements::vkCreateIndirectExecutionSetEXT;
 
     VkResult result;
     format::HandleId device;
@@ -9333,7 +9333,7 @@ struct CreateIndirectExecutionSetEXT
 
 struct DestroyIndirectExecutionSetEXT
 {
-    using api_element = schema::vulkan::api_elements::DestroyIndirectExecutionSetEXT;
+    using api_element = schema::vulkan::api_elements::vkDestroyIndirectExecutionSetEXT;
 
     format::HandleId device;
     format::HandleId indirectExecutionSet;
@@ -9345,7 +9345,7 @@ struct DestroyIndirectExecutionSetEXT
 
 struct UpdateIndirectExecutionSetPipelineEXT
 {
-    using api_element = schema::vulkan::api_elements::UpdateIndirectExecutionSetPipelineEXT;
+    using api_element = schema::vulkan::api_elements::vkUpdateIndirectExecutionSetPipelineEXT;
 
     format::HandleId device;
     format::HandleId indirectExecutionSet;
@@ -9358,7 +9358,7 @@ struct UpdateIndirectExecutionSetPipelineEXT
 
 struct UpdateIndirectExecutionSetShaderEXT
 {
-    using api_element = schema::vulkan::api_elements::UpdateIndirectExecutionSetShaderEXT;
+    using api_element = schema::vulkan::api_elements::vkUpdateIndirectExecutionSetShaderEXT;
 
     format::HandleId device;
     format::HandleId indirectExecutionSet;
@@ -9371,7 +9371,7 @@ struct UpdateIndirectExecutionSetShaderEXT
 
 struct GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -9384,7 +9384,7 @@ struct GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV
 
 struct GetMemoryMetalHandleEXT
 {
-    using api_element = schema::vulkan::api_elements::GetMemoryMetalHandleEXT;
+    using api_element = schema::vulkan::api_elements::vkGetMemoryMetalHandleEXT;
 
     VkResult result;
     format::HandleId device;
@@ -9397,7 +9397,7 @@ struct GetMemoryMetalHandleEXT
 
 struct GetMemoryMetalHandlePropertiesEXT
 {
-    using api_element = schema::vulkan::api_elements::GetMemoryMetalHandlePropertiesEXT;
+    using api_element = schema::vulkan::api_elements::vkGetMemoryMetalHandlePropertiesEXT;
 
     VkResult result;
     format::HandleId device;
@@ -9411,7 +9411,7 @@ struct GetMemoryMetalHandlePropertiesEXT
 
 struct EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM
 {
-    using api_element = schema::vulkan::api_elements::EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM;
+    using api_element = schema::vulkan::api_elements::vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -9426,7 +9426,7 @@ struct EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM
 
 struct CmdEndRendering2EXT
 {
-    using api_element = schema::vulkan::api_elements::CmdEndRendering2EXT;
+    using api_element = schema::vulkan::api_elements::vkCmdEndRendering2EXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkRenderingEndInfoKHR> pRenderingEndInfo;
@@ -9437,7 +9437,7 @@ struct CmdEndRendering2EXT
 
 struct CmdBeginCustomResolveEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdBeginCustomResolveEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdBeginCustomResolveEXT;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkBeginCustomResolveInfoEXT> pBeginCustomResolveInfo;
@@ -9448,7 +9448,7 @@ struct CmdBeginCustomResolveEXT
 
 struct GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -9464,7 +9464,7 @@ struct GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM
 
 struct GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -9478,7 +9478,7 @@ struct GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM
 
 struct CmdSetComputeOccupancyPriorityNV
 {
-    using api_element = schema::vulkan::api_elements::CmdSetComputeOccupancyPriorityNV;
+    using api_element = schema::vulkan::api_elements::vkCmdSetComputeOccupancyPriorityNV;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkComputeOccupancyPriorityParametersNV> pParameters;
@@ -9489,7 +9489,7 @@ struct CmdSetComputeOccupancyPriorityNV
 
 struct GetPhysicalDeviceCooperativeMatrixProperties2EXT
 {
-    using api_element = schema::vulkan::api_elements::GetPhysicalDeviceCooperativeMatrixProperties2EXT;
+    using api_element = schema::vulkan::api_elements::vkGetPhysicalDeviceCooperativeMatrixProperties2EXT;
 
     VkResult result;
     format::HandleId physicalDevice;
@@ -9503,7 +9503,7 @@ struct GetPhysicalDeviceCooperativeMatrixProperties2EXT
 
 struct CmdSetPrimitiveRestartIndexEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdSetPrimitiveRestartIndexEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdSetPrimitiveRestartIndexEXT;
 
     format::HandleId commandBuffer;
     uint32_t primitiveRestartIndex;
@@ -9514,7 +9514,7 @@ struct CmdSetPrimitiveRestartIndexEXT
 
 struct CreateAccelerationStructureKHR
 {
-    using api_element = schema::vulkan::api_elements::CreateAccelerationStructureKHR;
+    using api_element = schema::vulkan::api_elements::vkCreateAccelerationStructureKHR;
 
     VkResult result;
     format::HandleId device;
@@ -9528,7 +9528,7 @@ struct CreateAccelerationStructureKHR
 
 struct DestroyAccelerationStructureKHR
 {
-    using api_element = schema::vulkan::api_elements::DestroyAccelerationStructureKHR;
+    using api_element = schema::vulkan::api_elements::vkDestroyAccelerationStructureKHR;
 
     format::HandleId device;
     format::HandleId accelerationStructure;
@@ -9540,7 +9540,7 @@ struct DestroyAccelerationStructureKHR
 
 struct CmdBuildAccelerationStructuresKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdBuildAccelerationStructuresKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdBuildAccelerationStructuresKHR;
 
     format::HandleId commandBuffer;
     uint32_t infoCount;
@@ -9553,7 +9553,7 @@ struct CmdBuildAccelerationStructuresKHR
 
 struct CmdBuildAccelerationStructuresIndirectKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdBuildAccelerationStructuresIndirectKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdBuildAccelerationStructuresIndirectKHR;
 
     format::HandleId commandBuffer;
     uint32_t infoCount;
@@ -9568,7 +9568,7 @@ struct CmdBuildAccelerationStructuresIndirectKHR
 
 struct CopyAccelerationStructureToMemoryKHR
 {
-    using api_element = schema::vulkan::api_elements::CopyAccelerationStructureToMemoryKHR;
+    using api_element = schema::vulkan::api_elements::vkCopyAccelerationStructureToMemoryKHR;
 
     VkResult result;
     format::HandleId device;
@@ -9581,7 +9581,7 @@ struct CopyAccelerationStructureToMemoryKHR
 
 struct CopyMemoryToAccelerationStructureKHR
 {
-    using api_element = schema::vulkan::api_elements::CopyMemoryToAccelerationStructureKHR;
+    using api_element = schema::vulkan::api_elements::vkCopyMemoryToAccelerationStructureKHR;
 
     VkResult result;
     format::HandleId device;
@@ -9594,7 +9594,7 @@ struct CopyMemoryToAccelerationStructureKHR
 
 struct WriteAccelerationStructuresPropertiesKHR
 {
-    using api_element = schema::vulkan::api_elements::WriteAccelerationStructuresPropertiesKHR;
+    using api_element = schema::vulkan::api_elements::vkWriteAccelerationStructuresPropertiesKHR;
 
     VkResult result;
     format::HandleId device;
@@ -9611,7 +9611,7 @@ struct WriteAccelerationStructuresPropertiesKHR
 
 struct CmdCopyAccelerationStructureKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyAccelerationStructureKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyAccelerationStructureKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyAccelerationStructureInfoKHR> pInfo;
@@ -9622,7 +9622,7 @@ struct CmdCopyAccelerationStructureKHR
 
 struct CmdCopyAccelerationStructureToMemoryKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyAccelerationStructureToMemoryKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyAccelerationStructureToMemoryKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyAccelerationStructureToMemoryInfoKHR> pInfo;
@@ -9633,7 +9633,7 @@ struct CmdCopyAccelerationStructureToMemoryKHR
 
 struct CmdCopyMemoryToAccelerationStructureKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdCopyMemoryToAccelerationStructureKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdCopyMemoryToAccelerationStructureKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkCopyMemoryToAccelerationStructureInfoKHR> pInfo;
@@ -9644,7 +9644,7 @@ struct CmdCopyMemoryToAccelerationStructureKHR
 
 struct GetAccelerationStructureDeviceAddressKHR
 {
-    using api_element = schema::vulkan::api_elements::GetAccelerationStructureDeviceAddressKHR;
+    using api_element = schema::vulkan::api_elements::vkGetAccelerationStructureDeviceAddressKHR;
 
     VkDeviceAddress result;
     format::HandleId device;
@@ -9656,7 +9656,7 @@ struct GetAccelerationStructureDeviceAddressKHR
 
 struct CmdWriteAccelerationStructuresPropertiesKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdWriteAccelerationStructuresPropertiesKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdWriteAccelerationStructuresPropertiesKHR;
 
     format::HandleId commandBuffer;
     uint32_t accelerationStructureCount;
@@ -9671,7 +9671,7 @@ struct CmdWriteAccelerationStructuresPropertiesKHR
 
 struct GetDeviceAccelerationStructureCompatibilityKHR
 {
-    using api_element = schema::vulkan::api_elements::GetDeviceAccelerationStructureCompatibilityKHR;
+    using api_element = schema::vulkan::api_elements::vkGetDeviceAccelerationStructureCompatibilityKHR;
 
     format::HandleId device;
     StructPointerDecoder<Decoded_VkAccelerationStructureVersionInfoKHR> pVersionInfo;
@@ -9683,7 +9683,7 @@ struct GetDeviceAccelerationStructureCompatibilityKHR
 
 struct GetAccelerationStructureBuildSizesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetAccelerationStructureBuildSizesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetAccelerationStructureBuildSizesKHR;
 
     format::HandleId device;
     VkAccelerationStructureBuildTypeKHR buildType;
@@ -9697,7 +9697,7 @@ struct GetAccelerationStructureBuildSizesKHR
 
 struct CmdTraceRaysKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdTraceRaysKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdTraceRaysKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkStridedDeviceAddressRegionKHR> pRaygenShaderBindingTable;
@@ -9714,7 +9714,7 @@ struct CmdTraceRaysKHR
 
 struct GetRayTracingCaptureReplayShaderGroupHandlesKHR
 {
-    using api_element = schema::vulkan::api_elements::GetRayTracingCaptureReplayShaderGroupHandlesKHR;
+    using api_element = schema::vulkan::api_elements::vkGetRayTracingCaptureReplayShaderGroupHandlesKHR;
 
     VkResult result;
     format::HandleId device;
@@ -9730,7 +9730,7 @@ struct GetRayTracingCaptureReplayShaderGroupHandlesKHR
 
 struct CmdTraceRaysIndirectKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdTraceRaysIndirectKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdTraceRaysIndirectKHR;
 
     format::HandleId commandBuffer;
     StructPointerDecoder<Decoded_VkStridedDeviceAddressRegionKHR> pRaygenShaderBindingTable;
@@ -9745,7 +9745,7 @@ struct CmdTraceRaysIndirectKHR
 
 struct GetRayTracingShaderGroupStackSizeKHR
 {
-    using api_element = schema::vulkan::api_elements::GetRayTracingShaderGroupStackSizeKHR;
+    using api_element = schema::vulkan::api_elements::vkGetRayTracingShaderGroupStackSizeKHR;
 
     VkDeviceSize result;
     format::HandleId device;
@@ -9759,7 +9759,7 @@ struct GetRayTracingShaderGroupStackSizeKHR
 
 struct CmdSetRayTracingPipelineStackSizeKHR
 {
-    using api_element = schema::vulkan::api_elements::CmdSetRayTracingPipelineStackSizeKHR;
+    using api_element = schema::vulkan::api_elements::vkCmdSetRayTracingPipelineStackSizeKHR;
 
     format::HandleId commandBuffer;
     uint32_t pipelineStackSize;
@@ -9770,7 +9770,7 @@ struct CmdSetRayTracingPipelineStackSizeKHR
 
 struct CmdDrawMeshTasksEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawMeshTasksEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawMeshTasksEXT;
 
     format::HandleId commandBuffer;
     uint32_t groupCountX;
@@ -9783,7 +9783,7 @@ struct CmdDrawMeshTasksEXT
 
 struct CmdDrawMeshTasksIndirectEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawMeshTasksIndirectEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawMeshTasksIndirectEXT;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
@@ -9797,7 +9797,7 @@ struct CmdDrawMeshTasksIndirectEXT
 
 struct CmdDrawMeshTasksIndirectCountEXT
 {
-    using api_element = schema::vulkan::api_elements::CmdDrawMeshTasksIndirectCountEXT;
+    using api_element = schema::vulkan::api_elements::vkCmdDrawMeshTasksIndirectCountEXT;
 
     format::HandleId commandBuffer;
     format::HandleId buffer;
