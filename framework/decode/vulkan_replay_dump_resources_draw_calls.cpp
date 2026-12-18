@@ -2168,7 +2168,7 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
         // Range of vertices or instances read by a draw call. In case of indirect draw calls it covers all commands
         struct DrawElementRange
         {
-            void Add(uint32_t new_first, uint32_t new_count)
+            void Add(uint64_t new_first, uint64_t new_count)
             {
                 if (!new_count)
                 {
@@ -2182,13 +2182,14 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
                     return;
                 }
 
-                const uint32_t end = std::max(first + count, new_first + new_count);
+                const uint64_t end = std::max(first + count, new_first + new_count);
                 first              = std::min(first, new_first);
                 count              = end - first;
             }
 
-            uint32_t first = 0;
-            uint32_t count = 0;
+            // 64 bit so that first + count of a command cannot wrap
+            uint64_t first = 0;
+            uint64_t count = 0;
         };
 
         DrawElementRange vertices;
@@ -2306,9 +2307,12 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
             }
             else
             {
-                vertices.Add(dc_params.dc_params_union.draw.firstVertex, dc_params.dc_params_union.draw.vertexCount);
-                instances.Add(dc_params.dc_params_union.draw.firstInstance,
-                              dc_params.dc_params_union.draw.instanceCount);
+                const VkDrawIndirectCommand& params = dc_params.dc_params_union.draw;
+                if (params.vertexCount && params.instanceCount)
+                {
+                    vertices.Add(params.firstVertex, params.vertexCount);
+                    instances.Add(params.firstInstance, params.instanceCount);
+                }
             }
         }
 
@@ -2344,6 +2348,13 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
 
                 const DrawElementRange& elements =
                     binding_desc.inputRate == VK_VERTEX_INPUT_RATE_VERTEX ? vertices : instances;
+
+                // Nothing is read from this binding
+                if (!elements.count)
+                {
+                    continue;
+                }
+
                 VkDeviceSize total_size = 0;
                 VkDeviceSize binding_stride;
 
