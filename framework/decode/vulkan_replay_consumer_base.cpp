@@ -48,6 +48,7 @@
 #include "decode/vulkan_swapchain_format.h"
 #include "format/format.h"
 #include "format/format_util.h"
+#include "format/handle_id_source.h"
 #include "generated/generated_vulkan_struct_decoders.h"
 #include "generated/generated_vulkan_struct_handle_mappers.h"
 #include "generated/generated_vulkan_constant_maps.h"
@@ -1470,15 +1471,15 @@ void VulkanReplayConsumerBase::SetupForRecapture(PFN_vkGetInstanceProcAddr get_i
     // Logger is already initialized by replay, so inform capture manager not to initialize it again.
     gfxrecon::encode::CommonCaptureManager::SetInitializeLog(false);
 
-    gfxrecon::encode::CommonCaptureManager::SetDefaultUniqueIdOffset(kRecaptureHandleIdOffset);
+    format::HandleIdSource::SetupRecapture();
 #endif // GFXRECON_ENABLE_VULKAN
 }
 
 void VulkanReplayConsumerBase::PushRecaptureHandleId(const format::HandleId* id)
 {
-    if (options_.capture && id != nullptr && *id < kRecaptureHandleIdOffset)
+    if (options_.capture && id != nullptr)
     {
-        encode::CommonCaptureManager::PushUniqueId(*id);
+        format::HandleIdSource::PushRecaptureIds(std::span<const format::HandleId>(id, 1));
     }
 }
 
@@ -1486,17 +1487,8 @@ void VulkanReplayConsumerBase::PushRecaptureHandleIds(const format::HandleId* id
 {
     if (options_.capture && id_array != nullptr)
     {
-        if (id_array != nullptr)
-        {
-            for (uint64_t i = 0; i < id_count; ++i)
-            {
-                auto id = id_array[id_count - i - 1];
-                if (id != format::kNullHandleId && id < kRecaptureHandleIdOffset)
-                {
-                    encode::CommonCaptureManager::PushUniqueId(id);
-                }
-            }
-        }
+        format::HandleIdSource::PushRecaptureIds(
+            std::span<const format::HandleId>(id_array, static_cast<size_t>(id_count)));
     }
 }
 
@@ -1504,7 +1496,7 @@ void VulkanReplayConsumerBase::ClearRecaptureHandleIds()
 {
     if (options_.capture)
     {
-        encode::CommonCaptureManager::ClearUniqueIds();
+        format::HandleIdSource::ClearRecaptureIds();
     }
 }
 
