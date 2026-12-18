@@ -68,14 +68,20 @@ static VkQueue GetDeviceQueue(const graphics::VulkanDeviceTable* device_table,
 
     // callers want an ordinary queue, so prefer the unprotected combination. the map is ordered,
     // so flags 0 sorts first when it exists.
-    const VkDeviceQueueCreateFlags create_flags = family_entry->second.begin()->first;
+    const auto&                    family_queue_counts = family_entry->second;
+    const VkDeviceQueueCreateFlags create_flags        = family_queue_counts.begin()->first;
 
-    // If the queue has flags, it has to use GetDeviceQueue2 to get it.
-    if (create_flags != 0)
+    // VVL reports VUID-vkGetDeviceQueue-flags-01841 for every queue of a family that has a create info with non-zero
+    // flags, even if it includes a flags-0 create info. For such a case it should call GetDeviceQueue2.
+    // Only a family with only flags 0 can use GetDeviceQueue.
+
+    // The map is ordered, so its last key is non-zero exactly when the family has non-zero flags.
+    if (family_queue_counts.rbegin()->first != 0)
     {
-        const VkDeviceQueueInfo2 queue_info = {
-            VK_STRUCTURE_TYPE_DEVICE_QUEUE_INFO_2, nullptr, create_flags, queue_family_index, queue_index
-        };
+        VkDeviceQueueInfo2 queue_info = { VK_STRUCTURE_TYPE_DEVICE_QUEUE_INFO_2 };
+        queue_info.flags              = create_flags;
+        queue_info.queueFamilyIndex   = queue_family_index;
+        queue_info.queueIndex         = queue_index;
         device_table->GetDeviceQueue2(device_info->handle, &queue_info, &queue);
     }
     else
