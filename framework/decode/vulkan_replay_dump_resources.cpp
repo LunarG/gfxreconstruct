@@ -81,7 +81,8 @@ static std::vector<Index> RequestedExecutePositions(const VulkanReplayOptions& o
 
 // The number of commands the request dumps. A command is dumped once for each time its command buffer is dumped: at
 // each requested appearance of a primary in its vkQueueSubmit and, for a secondary, at each requested appearance in
-// each vkCmdExecuteCommands that executes it, for every appearance of the command buffer that makes that call.
+// each vkCmdExecuteCommands that executes it, for every appearance of the command buffer that makes that call. A
+// snapshot of the resources counts as a command.
 static uint64_t CountDumpedCommands(const VulkanReplayOptions& options)
 {
     const auto& rows = options.BeginCommandBufferQueueSubmit_Indices;
@@ -114,11 +115,13 @@ static uint64_t CountDumpedCommands(const VulkanReplayOptions& options)
         return row < indices.size() ? indices[row].size() : 0;
     };
 
-    uint64_t total = 0;
+    // The snapshots after a block that is not recorded in a command buffer are taken once each
+    uint64_t total = options.TopLevelResources.size();
     for (size_t i = 0; i < rows.size(); ++i)
     {
         const uint64_t commands = row_size(options.Draw_Indices, i) + row_size(options.Dispatch_Indices, i) +
-                                  row_size(options.TraceRays_Indices, i) + row_size(options.Transfer_Indices, i);
+                                  row_size(options.TraceRays_Indices, i) + row_size(options.Transfer_Indices, i) +
+                                  row_size(options.Resources_Indices, i);
 
         const auto secondary = secondary_executions.find(rows[i]);
         total += commands * (secondary != secondary_executions.end() ? secondary->second : submit_appearances(rows[i]));
@@ -133,10 +136,11 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
                                                              const graphics::InstanceDispatchTablesMap& instance_tables,
                                                              const graphics::DeviceDispatchTablesMap&   device_tables) :
     BeginCommandBufferQueueSubmit_Indices_(options.BeginCommandBufferQueueSubmit_Indices),
-    submit_positions_(options.QueueSubmit_Positions), active_contexts_(0),
-    dump_resources_before_(options.dump_resources_before), object_info_table_(object_info_table),
+    submit_positions_(options.QueueSubmit_Positions), pending_block_snapshots_(options.TopLevelResources),
+    active_contexts_(0), dump_resources_before_(options.dump_resources_before), object_info_table_(object_info_table),
     output_json_per_command(options.dump_resources_json_per_command), default_delegate_(nullptr),
     user_delegate_(nullptr), active_delegate_(nullptr), device_contexts_(device_contexts),
+    instance_tables_(instance_tables), device_tables_(device_tables),
     dump_as_build_input_buffers_(options.dump_resources_dump_build_AS_input_buffers)
 {
     capture_filename = std::filesystem::path(options.capture_filename).stem().string();
@@ -148,7 +152,7 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
     }
 
     if (options.Draw_Indices.empty() && options.Dispatch_Indices.empty() && options.TraceRays_Indices.empty() &&
-        options.Transfer_Indices.empty())
+        options.Transfer_Indices.empty() && options.Resources_Indices.empty() && options.TopLevelResources.empty())
     {
         Release();
         return;
@@ -173,13 +177,33 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
         active_delegate_->Open();
     }
 
+    // The snapshots after a block that is not recorded in a command buffer are not part of any command buffer. One
+    // context takes all of them: it has no (BeginCommandBuffer, QueueSubmit) pair and its windows have no slots.
+    if (!pending_block_snapshots_.empty())
+    {
+        auto no_slots = std::make_shared<DumpingContextWindows>(
+            nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, *object_info_table_, options);
+        block_snapshot_context_ = std::make_unique<ResourcesDumpingContext>(std::move(no_slots),
+                                                                            0,
+                                                                            0,
+                                                                            options.Resources_RequestedIds,
+                                                                            *object_info_table_,
+                                                                            options,
+                                                                            *active_delegate_,
+                                                                            compressor_.get(),
+                                                                            acceleration_structures_context_,
+                                                                            device_contexts,
+                                                                            submission_layouts_);
+    }
+
     // The windows are the only execution of a command buffer that draw calls, dispatches, trace rays or transfer
-    // commands are dumped from, and every dumped command of it is a slot. The dumping contexts own the slots of their
-    // commands.
+    // commands are dumped from, or that a snapshot of the resources is taken in, and every dumped command of it is a
+    // slot. The dumping contexts own the slots of their commands.
     const auto create_windows = [&](const CommandIndices* draw_indices,
                                     const CommandIndices* dispatch_indices,
                                     const CommandIndices* trace_rays_indices,
                                     const CommandIndices* transfer_indices,
+                                    const CommandIndices* resources_indices,
                                     size_t                dump_args_row,
                                     decode::Index         bcb_index,
                                     decode::Index         qs_index) {
@@ -189,6 +213,7 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
                                                                       dispatch_indices,
                                                                       trace_rays_indices,
                                                                       transfer_indices,
+                                                                      resources_indices,
                                                                       renderpass_indices,
                                                                       *object_info_table,
                                                                       options);
@@ -246,6 +271,23 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
             transfer_contexts_.emplace(std::make_pair(bcb_index, qs_index), transfer_context);
         };
 
+    const auto create_resources_context =
+        [&](const std::shared_ptr<DumpingContextWindows>& windows, decode::Index bcb_index, decode::Index qs_index) {
+            auto resources_context = std::make_shared<ResourcesDumpingContext>(windows,
+                                                                               bcb_index,
+                                                                               qs_index,
+                                                                               options.Resources_RequestedIds,
+                                                                               *object_info_table_,
+                                                                               options,
+                                                                               *active_delegate_,
+                                                                               compressor_.get(),
+                                                                               acceleration_structures_context_,
+                                                                               device_contexts,
+                                                                               submission_layouts_);
+            windows->SetSlotOwner(WindowSlot::Kind::kResources, resources_context);
+            resources_contexts_.emplace(std::make_pair(bcb_index, qs_index), resources_context);
+        };
+
     for (size_t i = 0; i < BeginCommandBufferQueueSubmit_Indices_.size(); ++i)
     {
         const decode::Index qs_index  = BeginCommandBufferQueueSubmit_Indices_[i].second;
@@ -273,10 +315,22 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
         const CommandIndices* transfer_indices =
             (has_transfer && !state_setup) ? &options.Transfer_Indices[i] : nullptr;
 
-        if (has_draw || has_dispatch || transfer_indices != nullptr)
+        // The snapshots taken inside the command buffer are slots too
+        const CommandIndices* resources_indices =
+            (i < options.Resources_Indices.size() && options.Resources_Indices[i].size() && !state_setup)
+                ? &options.Resources_Indices[i]
+                : nullptr;
+
+        if (has_draw || has_dispatch || transfer_indices != nullptr || resources_indices != nullptr)
         {
-            const std::shared_ptr<DumpingContextWindows> windows = create_windows(
-                draw_indices, dispatch_indices, trace_rays_indices, transfer_indices, i, bcb_index, qs_index);
+            const std::shared_ptr<DumpingContextWindows> windows = create_windows(draw_indices,
+                                                                                  dispatch_indices,
+                                                                                  trace_rays_indices,
+                                                                                  transfer_indices,
+                                                                                  resources_indices,
+                                                                                  i,
+                                                                                  bcb_index,
+                                                                                  qs_index);
 
             if (has_draw)
             {
@@ -291,6 +345,11 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
             if (transfer_indices != nullptr)
             {
                 create_transfer_context(windows, bcb_index, qs_index);
+            }
+
+            if (resources_indices != nullptr)
+            {
+                create_resources_context(windows, bcb_index, qs_index);
             }
         }
 
@@ -360,7 +419,8 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
                 // that primary will not have windows created. Create them now.
                 if (primary_windows == nullptr)
                 {
-                    primary_windows = create_windows(nullptr, nullptr, nullptr, nullptr, i, bcb_index, qs_index);
+                    primary_windows =
+                        create_windows(nullptr, nullptr, nullptr, nullptr, nullptr, i, bcb_index, qs_index);
                 }
 
                 // The slots of the secondary become slots of the primary, which is the one submitted and dumped. So
@@ -382,6 +442,12 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
                     !primary_windows->HasSlotOwner(WindowSlot::Kind::kTransfer))
                 {
                     create_transfer_context(primary_windows, bcb_index, qs_index);
+                }
+
+                if (secondary_windows->HasSlotOwner(WindowSlot::Kind::kResources) &&
+                    !primary_windows->HasSlotOwner(WindowSlot::Kind::kResources))
+                {
+                    create_resources_context(primary_windows, bcb_index, qs_index);
                 }
 
                 // One assignment for each appearance of the secondary that is dumped in this call: every execution
@@ -461,7 +527,19 @@ void VulkanReplayDumpResourcesBase::Release()
     draw_call_contexts_.clear();
     dispatch_ray_contexts_.clear();
     transfer_contexts_.clear();
+    resources_contexts_.clear();
     dumping_context_windows_.clear();
+    submission_layouts_.clear();
+
+    // Whatever is still pending by now is not going to be dumped: the replay ended, or failed, before its block
+    for (const DumpResourcesResourceRequest& snapshot : pending_block_snapshots_)
+    {
+        GFXRECON_LOG_ERROR("Dump resources: the Resources snapshot requested after block index %" PRIu64
+                           " was not taken.",
+                           snapshot.index);
+    }
+    pending_block_snapshots_.clear();
+    block_snapshot_context_.reset();
     state_setup_transfer_context_.reset();
     cb_bcb_map_.clear();
     BeginCommandBufferQueueSubmit_Indices_.clear();
@@ -607,6 +685,50 @@ VulkanReplayDumpResourcesBase::FindTransferContexts(uint64_t bcb_id)
     return contexts;
 }
 
+std::vector<std::shared_ptr<ResourcesDumpingContext>>
+VulkanReplayDumpResourcesBase::FindResourcesContexts(VkCommandBuffer original_command_buffer)
+{
+    const auto begin_entry = cb_bcb_map_.find(original_command_buffer);
+    if (begin_entry == cb_bcb_map_.end())
+    {
+        return {};
+    }
+
+    return FindResourcesContexts(begin_entry->second);
+}
+
+std::vector<std::shared_ptr<ResourcesDumpingContext>>
+VulkanReplayDumpResourcesBase::FindResourcesContexts(uint64_t bcb_id)
+{
+    std::vector<std::shared_ptr<ResourcesDumpingContext>> contexts;
+
+    for (auto it = resources_contexts_.begin(); it != resources_contexts_.end(); ++it)
+    {
+        if (it->first.first == bcb_id)
+        {
+            contexts.push_back(it->second);
+        }
+    }
+
+    return contexts;
+}
+
+const VulkanCommandBufferInfo*
+VulkanReplayDumpResourcesBase::FindCommandBufferInfo(VkCommandBuffer command_buffer) const
+{
+    // The table is keyed by capture ID. This is only used where a snapshot of the resources needs the image layouts
+    // of a command buffer that nothing is dumped from.
+    const VulkanCommandBufferInfo* found = nullptr;
+    object_info_table_->VisitVkCommandBufferInfo([&](const VulkanCommandBufferInfo* command_buffer_info) {
+        if (command_buffer_info->handle == command_buffer)
+        {
+            found = command_buffer_info;
+        }
+    });
+
+    return found;
+}
+
 template <typename MapOfContexts>
 void VulkanReplayDumpResourcesBase::ReleaseDumpingContexts(MapOfContexts& contexts, decode::Index qs_index)
 {
@@ -624,6 +746,7 @@ void VulkanReplayDumpResourcesBase::ReleaseDumpingContexts(decode::Index qs_inde
     ReleaseDumpingContexts(dispatch_ray_contexts_, qs_index);
     ReleaseDumpingContexts(dumping_context_windows_, qs_index);
     ReleaseDumpingContexts(transfer_contexts_, qs_index);
+    ReleaseDumpingContexts(resources_contexts_, qs_index);
 
     BeginCommandBufferQueueSubmit_Indices_.erase(
         std::remove_if(
@@ -632,8 +755,9 @@ void VulkanReplayDumpResourcesBase::ReleaseDumpingContexts(decode::Index qs_inde
             [qs_index](const BeginCmdBufQueueSubmitPair& index_pair) { return index_pair.second == qs_index; }),
         BeginCommandBufferQueueSubmit_Indices_.end());
 
-    // Once all submissions are complete release resources
-    if (BeginCommandBufferQueueSubmit_Indices_.empty())
+    // Once all submissions are complete, and no snapshot after a block outside of the command buffers is left to
+    // take, release resources
+    if (IsDone())
     {
         GFXRECON_ASSERT(!active_contexts_);
         Release();
@@ -699,9 +823,22 @@ VkResult VulkanReplayDumpResourcesBase::BeginCommandBuffer(uint64_t             
         }
     }
 
+    const std::vector<std::shared_ptr<ResourcesDumpingContext>> resources_contexts = FindResourcesContexts(bcb_index);
+    for (const auto& resources_context : resources_contexts)
+    {
+        VkResult res = resources_context->BeginCommandBuffer(original_command_buffer_info, device_table, inst_table);
+        if (res != VK_SUCCESS)
+        {
+            GFXRECON_LOG_ERROR("Beginning command buffer for dumping resources snapshots failed (%s).",
+                               util::ToString<VkResult>(res).c_str())
+            return res;
+        }
+    }
+
     if (!windows_contexts.empty() || !transf_contexts.empty())
     {
-        active_contexts_ += windows_contexts.size() + dr_contexts.size() + dc_contexts.size() + transf_contexts.size();
+        active_contexts_ += windows_contexts.size() + dr_contexts.size() + dc_contexts.size() + transf_contexts.size() +
+                            resources_contexts.size();
         cb_bcb_map_[original_command_buffer_info->handle] = bcb_index;
     }
 
@@ -2054,6 +2191,26 @@ VkResult VulkanReplayDumpResourcesBase::QueueSubmit2(std::span<const VkSubmitInf
         return std::binary_search(positions->second.begin(), positions->second.end(), SubmitPosition(si, cb));
     };
 
+    // The replay updates the layouts it tracks for the images once the whole submission is done. A snapshot of the
+    // resources reads the images in between, so it needs the layouts that each command buffer of the submission
+    // which has already run left them in.
+    submission_layouts_.clear();
+    const bool has_snapshots       = std::any_of(resources_contexts_.begin(),
+                                           resources_contexts_.end(),
+                                           [qs_index](const auto& entry) { return entry.first.second == qs_index; });
+    const auto command_buffer_done = [this, has_snapshots](VkCommandBuffer command_buffer) {
+        if (!has_snapshots)
+        {
+            return;
+        }
+
+        const VulkanCommandBufferInfo* command_buffer_info = FindCommandBufferInfo(command_buffer);
+        if (command_buffer_info != nullptr)
+        {
+            MergeImageLayoutOverlay(submission_layouts_, command_buffer_info->image_layout_barriers);
+        }
+    };
+
     const size_t submit_count = submit_infos.size();
     for (size_t si = 0; si < submit_count; ++si)
     {
@@ -2126,6 +2283,7 @@ VkResult VulkanReplayDumpResourcesBase::QueueSubmit2(std::span<const VkSubmitInf
             if (windows == nullptr)
             {
                 submit_cbs.push_back(original);
+                command_buffer_done(command_buffer);
                 continue;
             }
 
@@ -2136,6 +2294,7 @@ VkResult VulkanReplayDumpResourcesBase::QueueSubmit2(std::span<const VkSubmitInf
             if (!must_dump_appearance(bcb_index, static_cast<uint32_t>(si), cb, first_appearance))
             {
                 submit_cbs.push_back(original);
+                command_buffer_done(command_buffer);
                 continue;
             }
 
@@ -2149,6 +2308,8 @@ VkResult VulkanReplayDumpResourcesBase::QueueSubmit2(std::span<const VkSubmitInf
             res = windows->SubmitAndDump(
                 queue_info->handle, modified_submit_info, static_cast<Index>(si), static_cast<Index>(cb));
             CHECK_VK_ERROR(res, "SubmitAndDump")
+
+            command_buffer_done(command_buffer);
 
             // The semaphores have been used up by the submission. Don't use them again.
             modified_submit_info.waitSemaphoreInfoCount   = 0;
@@ -2204,6 +2365,8 @@ VkResult VulkanReplayDumpResourcesBase::QueueSubmit2(std::span<const VkSubmitInf
         active_delegate_->DumpEnd();
     }
 
+    submission_layouts_.clear();
+
     ReleaseDumpingContexts(qs_index);
 
     return VK_SUCCESS;
@@ -2251,6 +2414,13 @@ void VulkanReplayDumpResourcesBase::ResetCommandBuffer(VkCommandBuffer original_
     for (const auto& transf_context : transf_contexts)
     {
         transf_context->Release();
+    }
+
+    const std::vector<std::shared_ptr<ResourcesDumpingContext>> resources_contexts =
+        FindResourcesContexts(original_command_buffer);
+    for (const auto& resources_context : resources_contexts)
+    {
+        resources_context->Release();
     }
 }
 
@@ -2416,6 +2586,24 @@ void VulkanReplayDumpResourcesBase::OverrideCmdExecuteCommands(const ApiCallInfo
 
         std::vector<SecondaryExecution> secondaries_to_execute = primary_windows->SecondariesToExecute(call_info.index);
 
+        // A snapshot of the resources taken inside one of the secondaries needs the layouts that the secondaries
+        // executed before it leave images in
+        const std::shared_ptr<ResourcesDumpingContext> resources_context =
+            std::static_pointer_cast<ResourcesDumpingContext>(
+                primary_windows->GetSlotOwner(WindowSlot::Kind::kResources));
+        const auto secondary_executed = [this, &resources_context](VkCommandBuffer secondary) {
+            if (resources_context == nullptr)
+            {
+                return;
+            }
+
+            const VulkanCommandBufferInfo* secondary_info = FindCommandBufferInfo(secondary);
+            if (secondary_info != nullptr)
+            {
+                resources_context->AfterExecutedSecondary(secondary_info->image_layout_barriers);
+            }
+        };
+
         // The windows of the secondaries run in the primary's windows of the slots that were merged for this
         // vkCmdExecuteCommands. When a command requested before it was never replayed, the primary is still at the
         // window of that command, which stays open until the command buffer ends, and nothing more is dumped from
@@ -2479,6 +2667,7 @@ void VulkanReplayDumpResourcesBase::OverrideCmdExecuteCommands(const ApiCallInfo
                     }
 
                     primary_windows->UpdateSecondaries(*secondary_to_execute, call_info.index, i);
+                    secondary_executed(pCommandBuffers[i]);
 
                     // All primaries have been finalized. Nothing else to do
                     if (finalized_primaries == primary_last - primary_first)
@@ -2495,6 +2684,8 @@ void VulkanReplayDumpResourcesBase::OverrideCmdExecuteCommands(const ApiCallInfo
                     {
                         func(*(primary_first + finalized_primaries), 1, &pCommandBuffers[i]);
                     }
+
+                    secondary_executed(pCommandBuffers[i]);
                 }
             }
 
@@ -3406,6 +3597,145 @@ void VulkanReplayDumpResourcesBase::OverrideCmdWriteAccelerationStructuresProper
                  queryPool->handle,
                  firstQuery);
         });
+    }
+}
+
+void VulkanReplayDumpResourcesBase::AfterCommand(Index index, VkCommandBuffer original_command_buffer)
+{
+    // Called for every command of every command buffer that is recorded while dumping
+    if (resources_contexts_.empty())
+    {
+        return;
+    }
+
+    const auto begin_entry = cb_bcb_map_.find(original_command_buffer);
+    if (begin_entry == cb_bcb_map_.end())
+    {
+        return;
+    }
+
+    for (const auto& [bcb_qs_pair, resources_context] : resources_contexts_)
+    {
+        if (bcb_qs_pair.first == begin_entry->second)
+        {
+            resources_context->AfterCommand(index);
+        }
+    }
+}
+
+void VulkanReplayDumpResourcesBase::BeforeExecuteCommands(VkCommandBuffer original_command_buffer)
+{
+    if (resources_contexts_.empty() || !IsRecording())
+    {
+        return;
+    }
+
+    const std::vector<std::shared_ptr<ResourcesDumpingContext>> resources_contexts =
+        FindResourcesContexts(original_command_buffer);
+    for (const auto& resources_context : resources_contexts)
+    {
+        resources_context->BeforeExecuteCommands();
+    }
+}
+
+void VulkanReplayDumpResourcesBase::ProcessBlockBoundary(Index next_block_index)
+{
+    // The snapshots are sorted by block index
+    if (pending_block_snapshots_.empty() || pending_block_snapshots_.front().index >= next_block_index)
+    {
+        return;
+    }
+
+    GFXRECON_ASSERT(block_snapshot_context_ != nullptr);
+    GFXRECON_ASSERT(active_delegate_ != nullptr);
+    if (block_snapshot_context_ == nullptr || active_delegate_ == nullptr)
+    {
+        pending_block_snapshots_.clear();
+        return;
+    }
+
+    // The devices that exist at this point, and what to call them with
+    std::vector<ResourcesSnapshotDevice> devices;
+    object_info_table_->VisitVkDeviceInfo([&](const VulkanDeviceInfo* device_info) {
+        if (device_info->handle == VK_NULL_HANDLE)
+        {
+            return;
+        }
+
+        const auto device_table = device_tables_.find(graphics::GetVulkanDispatchKey(device_info->handle));
+        const VulkanPhysicalDeviceInfo* physical_device_info =
+            object_info_table_->GetVkPhysicalDeviceInfo(device_info->parent_id);
+        if (device_table == device_tables_.end() || physical_device_info == nullptr)
+        {
+            return;
+        }
+
+        const auto instance_table = instance_tables_.find(graphics::GetVulkanDispatchKey(physical_device_info->handle));
+        if (instance_table == instance_tables_.end())
+        {
+            return;
+        }
+
+        devices.push_back(
+            { device_info, graphics::VulkanInjectedDeviceCalls(&device_table->second), &instance_table->second });
+    });
+    std::sort(devices.begin(), devices.end(), [](const ResourcesSnapshotDevice& a, const ResourcesSnapshotDevice& b) {
+        return a.device_info->capture_id < b.device_info->capture_id;
+    });
+
+    DumpResourcesProgress::Announce();
+
+    while (!pending_block_snapshots_.empty() && pending_block_snapshots_.front().index < next_block_index)
+    {
+        const DumpResourcesResourceRequest snapshot = std::move(pending_block_snapshots_.front());
+        pending_block_snapshots_.erase(pending_block_snapshots_.begin());
+
+        // There is no command buffer to wait for here: the snapshot shows the resources once everything that was
+        // submitted up to this block has executed.
+        for (const ResourcesSnapshotDevice& device : devices)
+        {
+            auto           injected = device.device_table.Open();
+            const VkResult res      = injected->DeviceWaitIdle(device.device_info->handle);
+            if (res != VK_SUCCESS)
+            {
+                GFXRECON_LOG_ERROR("Dump resources: DeviceWaitIdle failed with %s before the snapshot after block "
+                                   "index %" PRIu64,
+                                   util::ToString<VkResult>(res).c_str(),
+                                   snapshot.index);
+            }
+        }
+
+        if (!output_json_per_command)
+        {
+            active_delegate_->DumpStart();
+        }
+
+        const VkResult res = block_snapshot_context_->DumpBlockSnapshot(snapshot.index, snapshot.ids, devices);
+
+        if (!output_json_per_command)
+        {
+            active_delegate_->DumpEnd();
+        }
+
+        if (res != VK_SUCCESS)
+        {
+            GFXRECON_LOG_ERROR("Dumping the resources snapshot after block index %" PRIu64 " failed (%s)",
+                               snapshot.index,
+                               util::ToString<VkResult>(res).c_str());
+            Release();
+            return;
+        }
+
+        DumpResourcesProgress::Advance();
+    }
+
+    block_snapshot_context_->ResetDumpedResources();
+
+    // Once everything that was requested has been dumped release resources
+    if (IsDone())
+    {
+        GFXRECON_ASSERT(!active_contexts_);
+        Release();
     }
 }
 

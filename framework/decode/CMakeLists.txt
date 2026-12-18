@@ -280,6 +280,8 @@ target_sources(gfxrecon_decode
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_delegate_dumped_resources.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_transfer.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_transfer.cpp
+                    ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_snapshot.h
+                    ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_snapshot.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_json.h
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_replay_dump_resources_json.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/vulkan_resource_allocator.h

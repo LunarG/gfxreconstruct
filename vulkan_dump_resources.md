@@ -10,9 +10,10 @@
     1. [Structure](#structure)
     2. [Rules](#rules)
     3. [Position](#position)
-    4. [Examples](#examples)
-    5. [Culling dumped descriptors](#culling-dumped-descriptors)
-    6. [Dumping options](#dumping-options)
+    4. [Resource snapshots](#resource-snapshots)
+    5. [Examples](#examples)
+    6. [Culling dumped descriptors](#culling-dumped-descriptors)
+    7. [Dumping options](#dumping-options)
 5. [Running](#running)
 6. [Output](#output)
     1. [Json file output](#json-file-output)
@@ -29,6 +30,9 @@ GFXReconstruct can dump the resources used by selected commands while it replays
 * **Descriptors**: the images and buffers that any shader stage reads as descriptor bindings.
 * **Acceleration structures** and the input buffers used to build them.
 * **Transfer targets**: the destination resources of copy, blit and build commands.
+
+It can also dump a **resource snapshot**: every buffer, image and acceleration structure that exists at a chosen
+point of the capture (see [Resource snapshots](#resource-snapshots)).
 
 Images are written as `bmp` or `png` files, and everything else is written as binary files.
 
@@ -130,9 +134,12 @@ buffer contains its render pass ranges, its lists of commands to dump, and the `
 run secondaries. Each secondary is again a command buffer node.
 
 ```
-QueueSubmits[] → CommandBuffers[] → RenderPasses, Draw, Dispatch, TraceRays, Transfer
+QueueSubmits[] → CommandBuffers[] → RenderPasses, Draw, Dispatch, TraceRays, Transfer, Resources
                                   → ExecuteCommands[] → CommandBuffers[] → ...
 ```
+
+What does not belong to a command buffer is listed at the top level, next to `QueueSubmits`: the meta commands of
+a state-setup block (`StateSetup`) and the resource snapshots taken between command buffers (`Resources`).
 
 **Top level**
 
@@ -140,9 +147,9 @@ QueueSubmits[] → CommandBuffers[] → RenderPasses, Draw, Dispatch, TraceRays,
 |---|---|---|---|
 | `SchemaVersion` | string `"<major>.<minor>"` | Yes | Format version. The current version is `"1.0"` |
 | `DumpingOptions` | object | No | See [Dumping options](#dumping-options) |
-| `QueueSubmits` | `[QueueSubmit]` | Yes, unless only `StateSetup` is given | |
+| `QueueSubmits` | `[QueueSubmit]` | Yes, unless only `StateSetup` or `Resources` is given | |
 | `StateSetup` | `{ "Transfer": [Command] }` | No | Meta commands in a trimmed capture's state-setup block |
-| `Resources` | `[Resource]` | No | Not implemented yet |
+| `Resources` | `[Resource]` | No | [Resource snapshots](#resource-snapshots) after blocks that are not recorded in a command buffer |
 
 **QueueSubmit**
 
@@ -160,7 +167,7 @@ QueueSubmits[] → CommandBuffers[] → RenderPasses, Draw, Dispatch, TraceRays,
 | `Draw`, `Dispatch`, `TraceRays`, `Transfer` | `[Command]` | No | Commands to dump |
 | `ExecuteCommands` | `[ExecuteCommands]` | No | |
 | `Position` | see [Position](#position) | No | Which appearances of the command buffer to dump. The default is the first one |
-| `Resources` | `[Resource]` | No | Not implemented yet |
+| `Resources` | `[Resource]` | No | [Resource snapshots](#resource-snapshots) after commands of this command buffer |
 
 **ExecuteCommands**
 
@@ -177,12 +184,21 @@ QueueSubmits[] → CommandBuffers[] → RenderPasses, Draw, Dispatch, TraceRays,
 | `Descriptors` | `[{Set, Binding, ArrayIndex, SubresourceRange}]` | No | See [Culling dumped descriptors](#culling-dumped-descriptors) |
 | `DumpingOptions` | object | No | Per-command options. Not implemented yet |
 
+**Resource**: either a plain block index, or an object:
+
+| Key | Type | Required | Meaning |
+|---|---|---|---|
+| `Index` | index | Yes | Block index the snapshot is taken after |
+| `IDs` | `[id \| {Id, SubresourceRange}]` | No | Object IDs of the buffers, images and acceleration structures to dump. Without it, every live resource is dumped |
+| `DumpingOptions` | object | No | Per-snapshot options. Not implemented yet |
+
 ### Rules
 
 * Block indices are unsigned integers. The parser sorts lists, so write them in any order.
 * No duplicates:
   * A block index may appear only once in a list, and in only one of the `Draw` / `Dispatch` / `TraceRays` /
-    `Transfer` lists of a command buffer.
+    `Transfer` lists of a command buffer. It may also be in the `Resources` list, to take a snapshot right after
+    a command that is dumped.
   * A command buffer may appear only once under each `QueueSubmit` or `ExecuteCommands`. To dump it at several
     of its appearances there, give it a [`Position`](#position) list.
   * A `vkQueueSubmit` index may appear in only one `QueueSubmits` entry.
@@ -196,8 +212,8 @@ QueueSubmits[] → CommandBuffers[] → RenderPasses, Draw, Dispatch, TraceRays,
 * A file with a top-level `BeginCommandBuffer` key is read as the [legacy format](#appendix-legacy-input-json-format).
   You can't mix the two formats.
 
-> **Not implemented yet:** `Resources` and per-command `DumpingOptions` are part of the format, but the replayer
-> rejects them with an error, so a request is never silently dumped differently from how it was written.
+> **Not implemented yet:** `DumpingOptions` inside a command or a resource snapshot is part of the format, but the
+> replayer rejects it with an error, so a request is never silently dumped differently from how it was written.
 
 ### Position
 
@@ -223,6 +239,106 @@ All indices start at 0.
 A `Position` can only be checked while the capture is replayed. If the command buffer is not at a requested position
 of the `vkQueueSubmit` or of the `vkCmdExecuteCommands`, the replayer logs an error and dumps nothing for that
 position. The other positions of the request are still dumped.
+
+### Resource snapshots
+
+A resource snapshot dumps all live buffers, images and acceleration structures that exist right after a block index
+of the capture. It does not matter which command wrote a resource, or whether any command of the request uses it.
+
+A snapshot is requested with the block index it is taken after, in one of two places:
+
+| Listed in | `Index` is | The snapshot is taken |
+|---|---|---|
+| `Resources` of a `CommandBuffer` | A `vkCmd*` call recorded in that command buffer, outside of a render pass instance | When the command buffer is executed by the `vkQueueSubmit` it is listed under, right after that command |
+| Top-level `Resources` | A block that is not recorded in a command buffer: `vkQueueSubmit`, `vkWaitForFences`, `vkQueuePresentKHR`, `vkUnmapMemory`, ... | When the replay has finished that block and everything submitted so far has executed |
+
+**Inside a command buffer**
+
+* The index can be any command of the command buffer that is outside a render pass instance, including one that
+  is dumped as `Dispatch`, `TraceRays` or `Transfer`. The snapshot then shows the resources right after that
+  command.
+* A snapshot inside a secondary goes in the secondary's node, under the `ExecuteCommands` entry of the
+  `vkCmdExecuteCommands` that runs it, like the commands of a secondary.
+* [`Position`](#position) and a list of `QueueSubmit` indices apply to snapshots as they do to commands: there is
+  one snapshot for each execution that is dumped.
+* A command inside a render pass instance (between `vkCmdBeginRenderPass` and `vkCmdEndRenderPass`, or
+  `vkCmdBeginRendering` and `vkCmdEndRendering`, or anywhere in a secondary that inherits one) cannot be used. That
+  rules out every draw call. The replayer logs an error, and neither that snapshot nor anything requested after it
+  from the same command buffer is dumped. The `vkCmdEndRenderPass` or `vkCmdEndRendering` call itself is outside,
+  and can be used: a snapshot there shows the attachments as the render pass instance leaves them.
+
+**At the top level**
+
+* The resources hold what has *executed* by that point. A command buffer that is recorded but not submitted yet
+  has changed nothing.
+* The replayer waits for the device to be idle before it reads the resources.
+
+**What is dumped**
+
+* Without `IDs`, every live buffer, image and acceleration structure of the device. An application can have
+  thousands of them, and the dump can be very large. Use `IDs` to select the ones you need.
+* With `IDs`, only the listed objects. An ID is the object ID of a `VkBuffer`, `VkImage` or
+  `VkAccelerationStructureKHR`, as `gfxrecon-convert` prints it.
+* A buffer is dumped whole.
+* An image is dumped like the images of the commands: its first mip level and array layer, or all of them with
+  `DumpAllImageSubresources`. To select subresources of one image, write its `IDs` entry as an object with a
+  `SubresourceRange` (same keys as in [Culling dumped descriptors](#culling-dumped-descriptors)).
+* `DumpBeforeCommand` does not apply: a snapshot is always taken after its block.
+
+**What is skipped.** A resource that cannot be read is left out, and the [output json](#json-file-output) lists it
+with the reason:
+
+| Reason | Applies to |
+|---|---|
+| `mixed subresource layouts` | An image whose mip levels, array layers or aspects are in different layouts at that point |
+| `undefined layout`, `preinitialized layout` | An image that has not been given a layout it can be read in |
+| `no memory bound`, `sparse binding` | A buffer or image without memory, or with sparse memory bindings |
+| `memory was freed` | A buffer or image that still exists, but the memory it was bound to has been freed |
+| `buffer was destroyed or its memory was freed` | An acceleration structure that still exists, but the buffer it is stored in, or the memory of that buffer, does not |
+| `transient attachment` | An image created with `VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT` |
+| `swapchain image` | A swapchain image, when the replay does not use the virtual swapchain |
+| `format not supported`, `multisampled image cannot be resolved`, ... | An image the replay device cannot read |
+| `not a live buffer, image or acceleration structure at this point` | An entry of `IDs` |
+
+Example: buffers `75` and `76` right after the `vkCmdCopyBuffer` at `258` (which is also dumped as a transfer
+command), every resource right after the command at `262`, and every resource once the `vkWaitForFences` at `271`
+has returned:
+
+```json
+{
+    "SchemaVersion": "1.0",
+    "QueueSubmits": [
+        {
+            "Index": 270,
+            "CommandBuffers": [
+                {
+                    "Index": 250,
+                    "Transfer": [ 258 ],
+                    "Resources": [ { "Index": 258, "IDs": [ 75, 76 ] }, 262 ]
+                }
+            ]
+        }
+    ],
+    "Resources": [ 271 ]
+}
+```
+
+Only the second mip level of image `80`, and buffer `75`:
+
+```json
+{
+    "SchemaVersion": "1.0",
+    "Resources": [
+        {
+            "Index": 271,
+            "IDs": [
+                75,
+                { "Id": 80, "SubresourceRange": { "AspectMask": "VK_IMAGE_ASPECT_COLOR_BIT", "BaseMipLevel": 1, "LevelCount": 1 } }
+            ]
+        }
+    ]
+}
+```
 
 ### Examples
 
@@ -602,12 +718,15 @@ The file contains:
    buffers, and the descriptors.
 4. **`transferCommands`**: for each transfer command, the command type (`cmdType`), its block index (`cmdIndex`),
    the parameters and the destination resources.
+5. **`resourceSnapshots`**: for each [resource snapshot](#resource-snapshots), the block index it was taken after
+   (`index`), the dumped `buffers`, `images` and `accelerationStructures`, and the resources that were `skipped`,
+   each with its object `id`, its `type` and the `reason`.
 
 Every command entry says which execution of the command it describes:
 
 | Key | Meaning |
 |---|---|
-| `drawIndex`, `dispatchIndex`, `traceRaysIndex` or `cmdIndex` | Block index of the command |
+| `drawIndex`, `dispatchIndex`, `traceRaysIndex`, `cmdIndex` or `index` | Block index of the command, or of the block a snapshot was taken after |
 | `beginCommandBufferIndex`, `queueSubmitIndex` | Block indices of the `vkBeginCommandBuffer` of the submitted command buffer and of the `vkQueueSubmit`. For a command dumped from a secondary this is the **primary** that executes it |
 | `queueSubmitPosition` | `[si, cb]`: where the command buffer is in the submission, as in [Position](#position). Not written for state-setup meta commands |
 | `executeCommandsIndex`, `executeCommandsPosition` | Only for a command dumped from a secondary: the block index of the `vkCmdExecuteCommands` that executed it, and the index of the secondary in that call's `pCommandBuffers`. Entries of commands recorded in the primary itself, and of state-setup meta commands, have neither |
@@ -615,11 +734,16 @@ Every command entry says which execution of the command it describes:
 A command that is dumped several times, at several positions or from a secondary that is executed several times, has
 one entry for each execution.
 
+A resource snapshot taken inside a command buffer has the same keys. One requested at the top level only has its
+`index`: it is not part of a submission.
+
 With `JsonOutputPerCommand`, each file is named after the same values:
 `DrawCall_<index>_qs_<qs>_si_<si>_cb_<cb>_bcb_<bcb>_dr.json`, and likewise `Dispatch_`, `TraceRays_` and
 `transfer_`. For a command dumped from a secondary, `_ec_<ec>_ecp_<n>` follows the `bcb` part, with the values of
 `executeCommandsIndex` and `executeCommandsPosition`. The file of a state-setup meta command has no
-`_si_<si>_cb_<cb>` part, and its `qs` and `bcb` are 0: `transfer_<index>_qs_0_bcb_0_dr.json`.
+`_si_<si>_cb_<cb>` part, and its `qs` and `bcb` are 0: `transfer_<index>_qs_0_bcb_0_dr.json`. A resource snapshot
+gets a `resources_<index>_...` file named the same way, or just `resources_<index>_dr.json` when it was requested
+at the top level.
 
 Abbreviated example:
 
@@ -725,6 +849,40 @@ Abbreviated example:
         ]
       }
     }
+  ],
+  "resourceSnapshots": [
+    {
+      "index": 258,
+      "beginCommandBufferIndex": 250,
+      "queueSubmitIndex": 270,
+      "queueSubmitPosition": [ 0, 0 ],
+      "buffers": [
+        { "bufferId": 75, "offset": 0, "size": 256, "file": "buffer_<hash>.bin" }
+      ],
+      "images": [
+        {
+          "imageId": 80,
+          "format": "VK_FORMAT_R8G8B8A8_UNORM",
+          "extent": [ 16, 16, 1 ],
+          "imageType": "VK_IMAGE_TYPE_2D",
+          "levels": 2,
+          "layers": 1,
+          "sampleCount": 1,
+          "layout": "VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL",
+          "subresources": [
+            { "aspect": "COLOR", "dimensions": [ 16, 16, 1 ], "mipLevel": 0, "arrayLayer": 0, "depth": 0, "file": "image_<hash>.bmp" }
+          ]
+        }
+      ],
+      "skipped": [
+        { "id": 91, "type": "image", "reason": "mixed subresource layouts" }
+      ]
+    }
+  ]
+},
+{
+  "resourceSnapshots": [
+    { "index": 271, "buffers": [ ... ], "images": [ ... ] }
   ]
 }
 ]

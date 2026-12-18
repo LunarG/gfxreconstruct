@@ -62,6 +62,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyBuffer(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyBuffer;
         OverrideCmdCopyBuffer(call_info, func, commandBuffer, srcBuffer, dstBuffer, regionCount, pRegions);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -81,6 +82,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyImage(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyImage;
         OverrideCmdCopyImage(call_info, func, commandBuffer, srcImage, srcImageLayout, dstImage, dstImageLayout, regionCount, pRegions);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -99,6 +101,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyBufferToImage(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyBufferToImage;
         OverrideCmdCopyBufferToImage(call_info, func, commandBuffer, srcBuffer, dstImage, dstImageLayout, regionCount, pRegions);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -117,6 +120,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyImageToBuffer(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyImageToBuffer;
         OverrideCmdCopyImageToBuffer(call_info, func, commandBuffer, srcImage, srcImageLayout, dstBuffer, regionCount, pRegions);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -141,6 +145,7 @@ void VulkanReplayDumpResources::Process_vkCmdUpdateBuffer(
                 func(windows->GetWorkCommandBuffer(), dstBuffer, dstOffset, dataSize, pData);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -165,6 +170,7 @@ void VulkanReplayDumpResources::Process_vkCmdFillBuffer(
                 func(windows->GetWorkCommandBuffer(), dstBuffer, dstOffset, size, data);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -194,6 +200,7 @@ void VulkanReplayDumpResources::Process_vkCmdPipelineBarrier(
                 func(windows->GetWorkCommandBuffer(), srcStageMask, dstStageMask, dependencyFlags, memoryBarrierCount, pMemoryBarriers, bufferMemoryBarrierCount, pBufferMemoryBarriers, imageMemoryBarrierCount, pImageMemoryBarriers);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -210,6 +217,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginQuery(
         auto injected = device_table.Open();
         const auto func = injected->CmdBeginQuery;
         OverrideCmdBeginQuery(call_info, func, commandBuffer, queryPool, query, flags);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -225,6 +233,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndQuery(
         auto injected = device_table.Open();
         const auto func = injected->CmdEndQuery;
         OverrideCmdEndQuery(call_info, func, commandBuffer, queryPool, query);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -241,6 +250,7 @@ void VulkanReplayDumpResources::Process_vkCmdResetQueryPool(
         auto injected = device_table.Open();
         const auto func = injected->CmdResetQueryPool;
         OverrideCmdResetQueryPool(call_info, func, commandBuffer, queryPool, firstQuery, queryCount);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -257,6 +267,7 @@ void VulkanReplayDumpResources::Process_vkCmdWriteTimestamp(
         auto injected = device_table.Open();
         const auto func = injected->CmdWriteTimestamp;
         OverrideCmdWriteTimestamp(call_info, func, commandBuffer, pipelineStage, queryPool, query);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -277,6 +288,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyQueryPoolResults(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyQueryPoolResults;
         OverrideCmdCopyQueryPoolResults(call_info, func, commandBuffer, queryPool, firstQuery, queryCount, dstBuffer, dstOffset, stride, flags);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -292,6 +304,7 @@ void VulkanReplayDumpResources::Process_vkCmdExecuteCommands(
         auto injected = device_table.Open();
         const auto func = injected->CmdExecuteCommands;
         OverrideCmdExecuteCommands(call_info, func, commandBuffer, commandBufferCount, pCommandBuffers);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -307,6 +320,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindPipeline(
         auto injected = device_table.Open();
         const auto func = injected->CmdBindPipeline;
         OverrideCmdBindPipeline(call_info, func, commandBuffer, pipelineBindPoint, pipeline);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -327,6 +341,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindDescriptorSets(
         auto injected = device_table.Open();
         const auto func = injected->CmdBindDescriptorSets;
         OverrideCmdBindDescriptorSets(call_info, func, commandBuffer, pipelineBindPoint, layout, firstSet, descriptorSetCount, pDescriptorSets->GetPointer(), dynamicOffsetCount, pDynamicOffsets);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -352,6 +367,7 @@ void VulkanReplayDumpResources::Process_vkCmdClearColorImage(
                 func(windows->GetWorkCommandBuffer(), image, imageLayout, pColor, rangeCount, pRanges);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -368,6 +384,7 @@ void VulkanReplayDumpResources::Process_vkCmdDispatch(
         auto injected = device_table.Open();
         const auto func = injected->CmdDispatch;
         OverrideCmdDispatch(call_info, func, commandBuffer, groupCountX, groupCountY, groupCountZ);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -383,6 +400,7 @@ void VulkanReplayDumpResources::Process_vkCmdDispatchIndirect(
         auto injected = device_table.Open();
         const auto func = injected->CmdDispatchIndirect;
         OverrideCmdDispatchIndirect(call_info, func, commandBuffer, buffer, offset);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -405,6 +423,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetEvent(
                 func(windows->GetWorkCommandBuffer(), event, stageMask);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -427,6 +446,7 @@ void VulkanReplayDumpResources::Process_vkCmdResetEvent(
                 func(windows->GetWorkCommandBuffer(), event, stageMask);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -457,6 +477,7 @@ void VulkanReplayDumpResources::Process_vkCmdWaitEvents(
                 func(windows->GetWorkCommandBuffer(), eventCount, pEvents, srcStageMask, dstStageMask, memoryBarrierCount, pMemoryBarriers, bufferMemoryBarrierCount, pBufferMemoryBarriers, imageMemoryBarrierCount, pImageMemoryBarriers);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -487,6 +508,7 @@ void VulkanReplayDumpResources::Process_vkCmdPushConstants(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -515,6 +537,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetViewport(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -543,6 +566,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetScissor(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -569,6 +593,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetLineWidth(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -597,6 +622,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthBias(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -623,6 +649,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetBlendConstants(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -650,6 +677,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthBounds(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -677,6 +705,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetStencilCompareMask(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -704,6 +733,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetStencilWriteMask(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -731,6 +761,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetStencilReference(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -747,6 +778,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindIndexBuffer(
         auto injected = device_table.Open();
         const auto func = injected->CmdBindIndexBuffer;
         OverrideCmdBindIndexBuffer(call_info, func, commandBuffer, buffer, offset, indexType);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -764,6 +796,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindVertexBuffers(
         auto injected = device_table.Open();
         const auto func = injected->CmdBindVertexBuffers;
         OverrideCmdBindVertexBuffers(call_info, func, commandBuffer, firstBinding, bindingCount, pBuffers->GetPointer(), pOffsets);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -781,6 +814,7 @@ void VulkanReplayDumpResources::Process_vkCmdDraw(
         auto injected = device_table.Open();
         const auto func = injected->CmdDraw;
         OverrideCmdDraw(call_info, func, commandBuffer, vertexCount, instanceCount, firstVertex, firstInstance);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -799,6 +833,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndexed(
         auto injected = device_table.Open();
         const auto func = injected->CmdDrawIndexed;
         OverrideCmdDrawIndexed(call_info, func, commandBuffer, indexCount, instanceCount, firstIndex, vertexOffset, firstInstance);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -816,6 +851,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndirect(
         auto injected = device_table.Open();
         const auto func = injected->CmdDrawIndirect;
         OverrideCmdDrawIndirect(call_info, func, commandBuffer, buffer, offset, drawCount, stride);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -833,6 +869,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndexedIndirect(
         auto injected = device_table.Open();
         const auto func = injected->CmdDrawIndexedIndirect;
         OverrideCmdDrawIndexedIndirect(call_info, func, commandBuffer, buffer, offset, drawCount, stride);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -853,6 +890,7 @@ void VulkanReplayDumpResources::Process_vkCmdBlitImage(
         auto injected = device_table.Open();
         const auto func = injected->CmdBlitImage;
         OverrideCmdBlitImage(call_info, func, commandBuffer, srcImage, srcImageLayout, dstImage, dstImageLayout, regionCount, pRegions, filter);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -878,6 +916,7 @@ void VulkanReplayDumpResources::Process_vkCmdClearDepthStencilImage(
                 func(windows->GetWorkCommandBuffer(), image, imageLayout, pDepthStencil, rangeCount, pRanges);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -902,6 +941,7 @@ void VulkanReplayDumpResources::Process_vkCmdClearAttachments(
                 func(windows->GetWorkCommandBuffer(), attachmentCount, pAttachments, rectCount, pRects);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -928,6 +968,7 @@ void VulkanReplayDumpResources::Process_vkCmdResolveImage(
                 func(windows->GetWorkCommandBuffer(), srcImage, srcImageLayout, dstImage, dstImageLayout, regionCount, pRegions);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -943,6 +984,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginRenderPass(
         auto injected = device_table.Open();
         const auto func = injected->CmdBeginRenderPass;
         OverrideCmdBeginRenderPass(call_info, func, commandBuffer, pRenderPassBegin, contents);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -957,6 +999,7 @@ void VulkanReplayDumpResources::Process_vkCmdNextSubpass(
         auto injected = device_table.Open();
         const auto func = injected->CmdNextSubpass;
         OverrideCmdNextSubpass(call_info, func, commandBuffer, contents);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -970,6 +1013,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndRenderPass(
         auto injected = device_table.Open();
         const auto func = injected->CmdEndRenderPass;
         OverrideCmdEndRenderPass(call_info, func, commandBuffer);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -996,6 +1040,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDeviceMask(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1022,6 +1067,7 @@ void VulkanReplayDumpResources::Process_vkCmdDispatchBase(
                 func(windows->GetWorkCommandBuffer(), baseGroupX, baseGroupY, baseGroupZ, groupCountX, groupCountY, groupCountZ);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1041,6 +1087,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndirectCount(
         auto injected = device_table.Open();
         const auto func = injected->CmdDrawIndirectCount;
         OverrideCmdDrawIndirectCount(call_info, func, commandBuffer, buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1060,6 +1107,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndexedIndirectCount(
         auto injected = device_table.Open();
         const auto func = injected->CmdDrawIndexedIndirectCount;
         OverrideCmdDrawIndexedIndirectCount(call_info, func, commandBuffer, buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1075,6 +1123,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginRenderPass2(
         auto injected = device_table.Open();
         const auto func = injected->CmdBeginRenderPass2;
         OverrideCmdBeginRenderPass2(call_info, func, commandBuffer, pRenderPassBegin, pSubpassBeginInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1090,6 +1139,7 @@ void VulkanReplayDumpResources::Process_vkCmdNextSubpass2(
         auto injected = device_table.Open();
         const auto func = injected->CmdNextSubpass2;
         OverrideCmdNextSubpass2(call_info, func, commandBuffer, pSubpassBeginInfo, pSubpassEndInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1104,6 +1154,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndRenderPass2(
         auto injected = device_table.Open();
         const auto func = injected->CmdEndRenderPass2;
         OverrideCmdEndRenderPass2(call_info, func, commandBuffer, pSubpassEndInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1125,6 +1176,7 @@ void VulkanReplayDumpResources::Process_vkCmdPipelineBarrier2(
                 func(windows->GetWorkCommandBuffer(), pDependencyInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1141,6 +1193,7 @@ void VulkanReplayDumpResources::Process_vkCmdWriteTimestamp2(
         auto injected = device_table.Open();
         const auto func = injected->CmdWriteTimestamp2;
         OverrideCmdWriteTimestamp2(call_info, func, commandBuffer, stage, queryPool, query);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1155,6 +1208,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyBuffer2(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyBuffer2;
         OverrideCmdCopyBuffer2(call_info, func, commandBuffer, pCopyBufferInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1169,6 +1223,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyImage2(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyImage2;
         OverrideCmdCopyImage2(call_info, func, commandBuffer, pCopyImageInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1183,6 +1238,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyBufferToImage2(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyBufferToImage2;
         OverrideCmdCopyBufferToImage2(call_info, func, commandBuffer, pCopyBufferToImageInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1197,6 +1253,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyImageToBuffer2(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyImageToBuffer2;
         OverrideCmdCopyImageToBuffer2(call_info, func, commandBuffer, pCopyImageToBufferInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1219,6 +1276,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetEvent2(
                 func(windows->GetWorkCommandBuffer(), event, pDependencyInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1241,6 +1299,7 @@ void VulkanReplayDumpResources::Process_vkCmdResetEvent2(
                 func(windows->GetWorkCommandBuffer(), event, stageMask);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1264,6 +1323,7 @@ void VulkanReplayDumpResources::Process_vkCmdWaitEvents2(
                 func(windows->GetWorkCommandBuffer(), eventCount, pEvents, pDependencyInfos);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1278,6 +1338,7 @@ void VulkanReplayDumpResources::Process_vkCmdBlitImage2(
         auto injected = device_table.Open();
         const auto func = injected->CmdBlitImage2;
         OverrideCmdBlitImage2(call_info, func, commandBuffer, pBlitImageInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1299,6 +1360,7 @@ void VulkanReplayDumpResources::Process_vkCmdResolveImage2(
                 func(windows->GetWorkCommandBuffer(), pResolveImageInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1313,6 +1375,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginRendering(
         auto injected = device_table.Open();
         const auto func = injected->CmdBeginRendering;
         OverrideCmdBeginRendering(call_info, func, commandBuffer, pRenderingInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1326,6 +1389,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndRendering(
         auto injected = device_table.Open();
         const auto func = injected->CmdEndRendering;
         OverrideCmdEndRendering(call_info, func, commandBuffer);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1352,6 +1416,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetCullMode(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1378,6 +1443,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetFrontFace(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1404,6 +1470,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetPrimitiveTopology(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1431,6 +1498,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetViewportWithCount(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1458,6 +1526,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetScissorWithCount(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1477,6 +1546,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindVertexBuffers2(
         auto injected = device_table.Open();
         const auto func = injected->CmdBindVertexBuffers2;
         OverrideCmdBindVertexBuffers2(call_info, func, commandBuffer, firstBinding, bindingCount, pBuffers->GetPointer(), pOffsets, pSizes, pStrides);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1503,6 +1573,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthTestEnable(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1529,6 +1600,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthWriteEnable(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1555,6 +1627,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthCompareOp(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1581,6 +1654,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthBoundsTestEnable(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1607,6 +1681,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetStencilTestEnable(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1637,6 +1712,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetStencilOp(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1663,6 +1739,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetRasterizerDiscardEnable(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1689,6 +1766,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthBiasEnable(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1715,6 +1793,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetPrimitiveRestartEnable(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1733,6 +1812,7 @@ void VulkanReplayDumpResources::Process_vkCmdPushDescriptorSet(
         auto injected = device_table.Open();
         const auto func = injected->CmdPushDescriptorSet;
         OverrideCmdPushDescriptorSet(call_info, func, commandBuffer, pipelineBindPoint, layout, set, descriptorWriteCount, pDescriptorWrites);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1762,6 +1842,7 @@ void VulkanReplayDumpResources::Process_vkCmdPushDescriptorSetWithTemplate(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1776,6 +1857,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindDescriptorSets2(
         auto injected = device_table.Open();
         const auto func = injected->CmdBindDescriptorSets2;
         OverrideCmdBindDescriptorSets2(call_info, func, commandBuffer, pBindDescriptorSetsInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1802,6 +1884,7 @@ void VulkanReplayDumpResources::Process_vkCmdPushConstants2(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1816,6 +1899,7 @@ void VulkanReplayDumpResources::Process_vkCmdPushDescriptorSet2(
         auto injected = device_table.Open();
         const auto func = injected->CmdPushDescriptorSet2;
         OverrideCmdPushDescriptorSet2(call_info, func, commandBuffer, pPushDescriptorSetInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1842,6 +1926,7 @@ void VulkanReplayDumpResources::Process_vkCmdPushDescriptorSetWithTemplate2(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1869,6 +1954,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetLineStipple(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1898,6 +1984,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindIndexBuffer2(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1912,6 +1999,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetRenderingAttachmentLocations(
         auto injected = device_table.Open();
         const auto func = injected->CmdSetRenderingAttachmentLocations;
         OverrideCmdSetRenderingAttachmentLocations(call_info, func, commandBuffer, pLocationInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1926,6 +2014,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetRenderingInputAttachmentIndices(
         auto injected = device_table.Open();
         const auto func = injected->CmdSetRenderingInputAttachmentIndices;
         OverrideCmdSetRenderingInputAttachmentIndices(call_info, func, commandBuffer, pInputAttachmentIndexInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1947,6 +2036,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginVideoCodingKHR(
                 func(windows->GetWorkCommandBuffer(), pBeginInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1968,6 +2058,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndVideoCodingKHR(
                 func(windows->GetWorkCommandBuffer(), pEndCodingInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -1989,6 +2080,7 @@ void VulkanReplayDumpResources::Process_vkCmdControlVideoCodingKHR(
                 func(windows->GetWorkCommandBuffer(), pCodingControlInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2010,6 +2102,7 @@ void VulkanReplayDumpResources::Process_vkCmdDecodeVideoKHR(
                 func(windows->GetWorkCommandBuffer(), pDecodeInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2024,6 +2117,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginRenderingKHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdBeginRenderingKHR;
         OverrideCmdBeginRenderingKHR(call_info, func, commandBuffer, pRenderingInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2037,6 +2131,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndRenderingKHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdEndRenderingKHR;
         OverrideCmdEndRenderingKHR(call_info, func, commandBuffer);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2063,6 +2158,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDeviceMaskKHR(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2089,6 +2185,7 @@ void VulkanReplayDumpResources::Process_vkCmdDispatchBaseKHR(
                 func(windows->GetWorkCommandBuffer(), baseGroupX, baseGroupY, baseGroupZ, groupCountX, groupCountY, groupCountZ);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2107,6 +2204,7 @@ void VulkanReplayDumpResources::Process_vkCmdPushDescriptorSetKHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdPushDescriptorSetKHR;
         OverrideCmdPushDescriptorSetKHR(call_info, func, commandBuffer, pipelineBindPoint, layout, set, descriptorWriteCount, pDescriptorWrites);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2136,6 +2234,7 @@ void VulkanReplayDumpResources::Process_vkCmdPushDescriptorSetWithTemplateKHR(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2151,6 +2250,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginRenderPass2KHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdBeginRenderPass2KHR;
         OverrideCmdBeginRenderPass2(call_info, func, commandBuffer, pRenderPassBegin, pSubpassBeginInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2166,6 +2266,7 @@ void VulkanReplayDumpResources::Process_vkCmdNextSubpass2KHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdNextSubpass2KHR;
         OverrideCmdNextSubpass2(call_info, func, commandBuffer, pSubpassBeginInfo, pSubpassEndInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2180,6 +2281,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndRenderPass2KHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdEndRenderPass2KHR;
         OverrideCmdEndRenderPass2(call_info, func, commandBuffer, pSubpassEndInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2199,6 +2301,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndirectCountKHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdDrawIndirectCountKHR;
         OverrideCmdDrawIndirectCountKHR(call_info, func, commandBuffer, buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2218,6 +2321,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndexedIndirectCountKHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdDrawIndexedIndirectCountKHR;
         OverrideCmdDrawIndexedIndirectCountKHR(call_info, func, commandBuffer, buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2245,6 +2349,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetFragmentShadingRateKHR(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2259,6 +2364,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetRenderingAttachmentLocationsKHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdSetRenderingAttachmentLocationsKHR;
         OverrideCmdSetRenderingAttachmentLocations(call_info, func, commandBuffer, pLocationInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2273,6 +2379,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetRenderingInputAttachmentIndicesK
         auto injected = device_table.Open();
         const auto func = injected->CmdSetRenderingInputAttachmentIndicesKHR;
         OverrideCmdSetRenderingInputAttachmentIndices(call_info, func, commandBuffer, pInputAttachmentIndexInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2294,6 +2401,7 @@ void VulkanReplayDumpResources::Process_vkCmdEncodeVideoKHR(
                 func(windows->GetWorkCommandBuffer(), pEncodeInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2316,6 +2424,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetEvent2KHR(
                 func(windows->GetWorkCommandBuffer(), event, pDependencyInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2338,6 +2447,7 @@ void VulkanReplayDumpResources::Process_vkCmdResetEvent2KHR(
                 func(windows->GetWorkCommandBuffer(), event, stageMask);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2361,6 +2471,7 @@ void VulkanReplayDumpResources::Process_vkCmdWaitEvents2KHR(
                 func(windows->GetWorkCommandBuffer(), eventCount, pEvents, pDependencyInfos);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2382,6 +2493,7 @@ void VulkanReplayDumpResources::Process_vkCmdPipelineBarrier2KHR(
                 func(windows->GetWorkCommandBuffer(), pDependencyInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2398,6 +2510,7 @@ void VulkanReplayDumpResources::Process_vkCmdWriteTimestamp2KHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdWriteTimestamp2KHR;
         OverrideCmdWriteTimestamp2KHR(call_info, func, commandBuffer, stage, queryPool, query);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2424,6 +2537,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindIndexBuffer3KHR(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2452,6 +2566,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindVertexBuffers3KHR(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2473,6 +2588,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndirect2KHR(
                 func(windows->GetWorkCommandBuffer(), pInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2494,6 +2610,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndexedIndirect2KHR(
                 func(windows->GetWorkCommandBuffer(), pInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2515,6 +2632,7 @@ void VulkanReplayDumpResources::Process_vkCmdDispatchIndirect2KHR(
                 func(windows->GetWorkCommandBuffer(), pInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2536,6 +2654,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyMemoryKHR(
                 func(windows->GetWorkCommandBuffer(), pCopyMemoryInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2557,6 +2676,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyMemoryToImageKHR(
                 func(windows->GetWorkCommandBuffer(), pCopyMemoryInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2578,6 +2698,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyImageToMemoryKHR(
                 func(windows->GetWorkCommandBuffer(), pCopyMemoryInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2602,6 +2723,7 @@ void VulkanReplayDumpResources::Process_vkCmdUpdateMemoryKHR(
                 func(windows->GetWorkCommandBuffer(), pDstRange, dstFlags, dataSize, pData);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2625,6 +2747,7 @@ void VulkanReplayDumpResources::Process_vkCmdFillMemoryKHR(
                 func(windows->GetWorkCommandBuffer(), pDstRange, dstFlags, data);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2644,6 +2767,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyQueryPoolResultsToMemoryKHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyQueryPoolResultsToMemoryKHR;
         OverrideCmdCopyQueryPoolResultsToMemoryKHR(call_info, func, commandBuffer, queryPool, firstQuery, queryCount, pDstRange, dstFlags, queryResultFlags);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2665,6 +2789,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndirectCount2KHR(
                 func(windows->GetWorkCommandBuffer(), pInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2686,6 +2811,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndexedIndirectCount2KHR(
                 func(windows->GetWorkCommandBuffer(), pInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2712,6 +2838,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginConditionalRendering2EXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2740,6 +2867,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindTransformFeedbackBuffers2EXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2763,6 +2891,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginTransformFeedback2EXT(
                 func(windows->GetWorkCommandBuffer(), firstCounterRange, counterRangeCount, pCounterInfos);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2786,6 +2915,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndTransformFeedback2EXT(
                 func(windows->GetWorkCommandBuffer(), firstCounterRange, counterRangeCount, pCounterInfos);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2811,6 +2941,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndirectByteCount2EXT(
                 func(windows->GetWorkCommandBuffer(), instanceCount, firstInstance, pCounterInfo, counterOffset, vertexStride);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2832,6 +2963,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawMeshTasksIndirect2EXT(
                 func(windows->GetWorkCommandBuffer(), pInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2853,6 +2985,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawMeshTasksIndirectCount2EXT(
                 func(windows->GetWorkCommandBuffer(), pInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2874,6 +3007,7 @@ void VulkanReplayDumpResources::Process_vkCmdWriteMarkerToMemoryAMD(
                 func(windows->GetWorkCommandBuffer(), pInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2888,6 +3022,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyBuffer2KHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyBuffer2KHR;
         OverrideCmdCopyBuffer2KHR(call_info, func, commandBuffer, pCopyBufferInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2902,6 +3037,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyImage2KHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyImage2KHR;
         OverrideCmdCopyImage2KHR(call_info, func, commandBuffer, pCopyImageInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2916,6 +3052,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyBufferToImage2KHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyBufferToImage2KHR;
         OverrideCmdCopyBufferToImage2KHR(call_info, func, commandBuffer, pCopyBufferToImageInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2930,6 +3067,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyImageToBuffer2KHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyImageToBuffer2KHR;
         OverrideCmdCopyImageToBuffer2KHR(call_info, func, commandBuffer, pCopyImageToBufferInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2944,6 +3082,7 @@ void VulkanReplayDumpResources::Process_vkCmdBlitImage2KHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdBlitImage2KHR;
         OverrideCmdBlitImage2KHR(call_info, func, commandBuffer, pBlitImageInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2965,6 +3104,7 @@ void VulkanReplayDumpResources::Process_vkCmdResolveImage2KHR(
                 func(windows->GetWorkCommandBuffer(), pResolveImageInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2979,6 +3119,7 @@ void VulkanReplayDumpResources::Process_vkCmdTraceRaysIndirect2KHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdTraceRaysIndirect2KHR;
         OverrideCmdTraceRaysIndirect2KHR(call_info, func, commandBuffer, indirectDeviceAddress);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -2996,6 +3137,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindIndexBuffer2KHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdBindIndexBuffer2KHR;
         OverrideCmdBindIndexBuffer2KHR(call_info, func, commandBuffer, buffer, offset, size, indexType);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3023,6 +3165,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetLineStippleKHR(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3037,6 +3180,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindDescriptorSets2KHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdBindDescriptorSets2KHR;
         OverrideCmdBindDescriptorSets2(call_info, func, commandBuffer, pBindDescriptorSetsInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3063,6 +3207,7 @@ void VulkanReplayDumpResources::Process_vkCmdPushConstants2KHR(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3077,6 +3222,7 @@ void VulkanReplayDumpResources::Process_vkCmdPushDescriptorSet2KHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdPushDescriptorSet2KHR;
         OverrideCmdPushDescriptorSet2KHR(call_info, func, commandBuffer, pPushDescriptorSetInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3103,6 +3249,7 @@ void VulkanReplayDumpResources::Process_vkCmdPushDescriptorSetWithTemplate2KHR(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3129,6 +3276,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDescriptorBufferOffsets2EXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3155,6 +3303,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindDescriptorBufferEmbeddedSampler
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3176,6 +3325,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyMemoryIndirectKHR(
                 func(windows->GetWorkCommandBuffer(), pCopyMemoryIndirectInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3197,6 +3347,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyMemoryToImageIndirectKHR(
                 func(windows->GetWorkCommandBuffer(), pCopyMemoryToImageIndirectInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3211,6 +3362,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndRendering2KHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdEndRendering2KHR;
         OverrideCmdEndRendering2KHR(call_info, func, commandBuffer, pRenderingEndInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3237,6 +3389,7 @@ void VulkanReplayDumpResources::Process_vkCmdDebugMarkerBeginEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3262,6 +3415,7 @@ void VulkanReplayDumpResources::Process_vkCmdDebugMarkerEndEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3288,6 +3442,7 @@ void VulkanReplayDumpResources::Process_vkCmdDebugMarkerInsertEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3318,6 +3473,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindTransformFeedbackBuffersEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3342,6 +3498,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginTransformFeedbackEXT(
                 func(windows->GetWorkCommandBuffer(), firstCounterBuffer, counterBufferCount, pCounterBuffers, pCounterBufferOffsets);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3366,6 +3523,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndTransformFeedbackEXT(
                 func(windows->GetWorkCommandBuffer(), firstCounterBuffer, counterBufferCount, pCounterBuffers, pCounterBufferOffsets);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3383,6 +3541,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginQueryIndexedEXT(
         auto injected = device_table.Open();
         const auto func = injected->CmdBeginQueryIndexedEXT;
         OverrideCmdBeginQueryIndexedEXT(call_info, func, commandBuffer, queryPool, query, flags, index);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3399,6 +3558,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndQueryIndexedEXT(
         auto injected = device_table.Open();
         const auto func = injected->CmdEndQueryIndexedEXT;
         OverrideCmdEndQueryIndexedEXT(call_info, func, commandBuffer, queryPool, query, index);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3418,6 +3578,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndirectByteCountEXT(
         auto injected = device_table.Open();
         const auto func = injected->CmdDrawIndirectByteCountEXT;
         OverrideCmdDrawIndirectByteCountEXT(call_info, func, commandBuffer, instanceCount, firstInstance, counterBuffer, counterBufferOffset, counterOffset, vertexStride);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3437,6 +3598,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndirectCountAMD(
         auto injected = device_table.Open();
         const auto func = injected->CmdDrawIndirectCountAMD;
         OverrideCmdDrawIndirectCountAMD(call_info, func, commandBuffer, buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3456,6 +3618,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawIndexedIndirectCountAMD(
         auto injected = device_table.Open();
         const auto func = injected->CmdDrawIndexedIndirectCountAMD;
         OverrideCmdDrawIndexedIndirectCountAMD(call_info, func, commandBuffer, buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3482,6 +3645,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginConditionalRenderingEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3507,6 +3671,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndConditionalRenderingEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3535,6 +3700,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetViewportWScalingNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3563,6 +3729,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDiscardRectangleEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3589,6 +3756,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDiscardRectangleEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3615,6 +3783,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDiscardRectangleModeEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3641,6 +3810,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginDebugUtilsLabelEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3666,6 +3836,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndDebugUtilsLabelEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3692,6 +3863,7 @@ void VulkanReplayDumpResources::Process_vkCmdInsertDebugUtilsLabelEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3714,6 +3886,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginGpaSessionAMD(
                 func(windows->GetWorkCommandBuffer(), gpaSession);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3736,6 +3909,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndGpaSessionAMD(
                 func(windows->GetWorkCommandBuffer(), gpaSession);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3760,6 +3934,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginGpaSampleAMD(
                 func(windows->GetWorkCommandBuffer(), gpaSession, pGpaSampleBeginInfo, pSampleID);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3782,6 +3957,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndGpaSampleAMD(
                 func(windows->GetWorkCommandBuffer(), gpaSession, sampleID);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3803,6 +3979,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyGpaSessionResultsAMD(
                 func(windows->GetWorkCommandBuffer(), gpaSession);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3829,6 +4006,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindSamplerHeapEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3855,6 +4033,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindResourceHeapEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3881,6 +4060,7 @@ void VulkanReplayDumpResources::Process_vkCmdPushDataEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3907,6 +4087,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetSampleLocationsEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3934,6 +4115,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindShadingRateImageNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3962,6 +4144,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetViewportShadingRatePaletteNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -3990,6 +4173,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetCoarseSampleOrderNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4018,6 +4202,7 @@ void VulkanReplayDumpResources::Process_vkCmdBuildAccelerationStructureNV(
                 func(windows->GetWorkCommandBuffer(), pInfo, instanceData, instanceOffset, update, dst, src, scratch, scratchOffset);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4041,6 +4226,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyAccelerationStructureNV(
                 func(windows->GetWorkCommandBuffer(), dst, src, mode);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4075,6 +4261,7 @@ void VulkanReplayDumpResources::Process_vkCmdTraceRaysNV(
                 func(windows->GetWorkCommandBuffer(), raygenShaderBindingTableBuffer, raygenShaderBindingOffset, missShaderBindingTableBuffer, missShaderBindingOffset, missShaderBindingStride, hitShaderBindingTableBuffer, hitShaderBindingOffset, hitShaderBindingStride, callableShaderBindingTableBuffer, callableShaderBindingOffset, callableShaderBindingStride, width, height, depth);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4093,6 +4280,7 @@ void VulkanReplayDumpResources::Process_vkCmdWriteAccelerationStructuresProperti
         auto injected = device_table.Open();
         const auto func = injected->CmdWriteAccelerationStructuresPropertiesNV;
         OverrideCmdWriteAccelerationStructuresPropertiesNV(call_info, func, commandBuffer, accelerationStructureCount, pAccelerationStructures->GetPointer(), queryType, queryPool, firstQuery);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4117,6 +4305,7 @@ void VulkanReplayDumpResources::Process_vkCmdWriteBufferMarkerAMD(
                 func(windows->GetWorkCommandBuffer(), pipelineStage, dstBuffer, dstOffset, marker);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4141,6 +4330,7 @@ void VulkanReplayDumpResources::Process_vkCmdWriteBufferMarker2AMD(
                 func(windows->GetWorkCommandBuffer(), stage, dstBuffer, dstOffset, marker);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4163,6 +4353,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawMeshTasksNV(
                 func(windows->GetWorkCommandBuffer(), taskCount, firstTask);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4187,6 +4378,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawMeshTasksIndirectNV(
                 func(windows->GetWorkCommandBuffer(), buffer, offset, drawCount, stride);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4213,6 +4405,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawMeshTasksIndirectCountNV(
                 func(windows->GetWorkCommandBuffer(), buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4241,6 +4434,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetExclusiveScissorEnableNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4269,6 +4463,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetExclusiveScissorNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4290,6 +4485,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetCheckpointNV(
                 func(windows->GetWorkCommandBuffer(), pCheckpointMarker);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4312,6 +4508,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetPerformanceMarkerINTEL(
                 func(windows->GetWorkCommandBuffer(), pMarkerInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4334,6 +4531,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetPerformanceStreamMarkerINTEL(
                 func(windows->GetWorkCommandBuffer(), pMarkerInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4356,6 +4554,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetPerformanceOverrideINTEL(
                 func(windows->GetWorkCommandBuffer(), pOverrideInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4383,6 +4582,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetLineStippleEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4409,6 +4609,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetCullModeEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4435,6 +4636,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetFrontFaceEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4461,6 +4663,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetPrimitiveTopologyEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4488,6 +4691,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetViewportWithCountEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4515,6 +4719,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetScissorWithCountEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4534,6 +4739,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindVertexBuffers2EXT(
         auto injected = device_table.Open();
         const auto func = injected->CmdBindVertexBuffers2EXT;
         OverrideCmdBindVertexBuffers2EXT(call_info, func, commandBuffer, firstBinding, bindingCount, pBuffers->GetPointer(), pOffsets, pSizes, pStrides);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4560,6 +4766,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthTestEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4586,6 +4793,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthWriteEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4612,6 +4820,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthCompareOpEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4638,6 +4847,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthBoundsTestEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4664,6 +4874,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetStencilTestEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4694,6 +4905,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetStencilOpEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4715,6 +4927,7 @@ void VulkanReplayDumpResources::Process_vkCmdPreprocessGeneratedCommandsNV(
                 func(windows->GetWorkCommandBuffer(), pGeneratedCommandsInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4737,6 +4950,7 @@ void VulkanReplayDumpResources::Process_vkCmdExecuteGeneratedCommandsNV(
                 func(windows->GetWorkCommandBuffer(), isPreprocessed, pGeneratedCommandsInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4765,6 +4979,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindPipelineShaderGroupNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4791,6 +5006,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthBias2EXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4812,6 +5028,7 @@ void VulkanReplayDumpResources::Process_vkCmdDispatchTileQCOM(
                 func(windows->GetWorkCommandBuffer(), pDispatchTileInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4833,6 +5050,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginPerTileExecutionQCOM(
                 func(windows->GetWorkCommandBuffer(), pPerTileBeginInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4854,6 +5072,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndPerTileExecutionQCOM(
                 func(windows->GetWorkCommandBuffer(), pPerTileEndInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4881,6 +5100,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindDescriptorBuffersEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4912,6 +5132,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDescriptorBufferOffsetsEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4940,6 +5161,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindDescriptorBufferEmbeddedSampler
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4967,6 +5189,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetFragmentShadingRateEnumNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -4984,6 +5207,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetVertexInputEXT(
         auto injected = device_table.Open();
         const auto func = injected->CmdSetVertexInputEXT;
         OverrideCmdSetVertexInputEXT(call_info, func, commandBuffer, vertexBindingDescriptionCount, pVertexBindingDescriptions, vertexAttributeDescriptionCount, pVertexAttributeDescriptions);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5011,6 +5235,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindInvocationMaskHUAWEI(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5037,6 +5262,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetPatchControlPointsEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5063,6 +5289,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetRasterizerDiscardEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5089,6 +5316,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthBiasEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5115,6 +5343,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetLogicOpEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5141,6 +5370,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetPrimitiveRestartEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5168,6 +5398,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetColorWriteEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5193,6 +5424,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawMultiEXT(
                 func(windows->GetWorkCommandBuffer(), drawCount, pVertexInfo, instanceCount, firstInstance, stride);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5219,6 +5451,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawMultiIndexedEXT(
                 func(windows->GetWorkCommandBuffer(), drawCount, pIndexInfo, instanceCount, firstInstance, stride, pVertexOffset);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5241,6 +5474,7 @@ void VulkanReplayDumpResources::Process_vkCmdBuildMicromapsEXT(
                 func(windows->GetWorkCommandBuffer(), infoCount, pInfos);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5262,6 +5496,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyMicromapEXT(
                 func(windows->GetWorkCommandBuffer(), pInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5283,6 +5518,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyMicromapToMemoryEXT(
                 func(windows->GetWorkCommandBuffer(), pInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5304,6 +5540,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyMemoryToMicromapEXT(
                 func(windows->GetWorkCommandBuffer(), pInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5322,6 +5559,7 @@ void VulkanReplayDumpResources::Process_vkCmdWriteMicromapsPropertiesEXT(
         auto injected = device_table.Open();
         const auto func = injected->CmdWriteMicromapsPropertiesEXT;
         OverrideCmdWriteMicromapsPropertiesEXT(call_info, func, commandBuffer, micromapCount, pMicromaps->GetPointer(), queryType, queryPool, firstQuery);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5345,6 +5583,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawClusterHUAWEI(
                 func(windows->GetWorkCommandBuffer(), groupCountX, groupCountY, groupCountZ);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5367,6 +5606,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawClusterIndirectHUAWEI(
                 func(windows->GetWorkCommandBuffer(), buffer, offset);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5393,6 +5633,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDispatchParametersARM(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5415,6 +5656,7 @@ void VulkanReplayDumpResources::Process_vkCmdUpdatePipelineIndirectBufferNV(
                 func(windows->GetWorkCommandBuffer(), pipelineBindPoint, pipeline);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5441,6 +5683,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthClampEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5467,6 +5710,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetPolygonModeEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5493,6 +5737,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetRasterizationSamplesEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5520,6 +5765,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetSampleMaskEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5546,6 +5792,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetAlphaToCoverageEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5572,6 +5819,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetAlphaToOneEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5598,6 +5846,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetLogicOpEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5626,6 +5875,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetColorBlendEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5654,6 +5904,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetColorBlendEquationEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5682,6 +5933,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetColorWriteMaskEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5708,6 +5960,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetTessellationDomainOriginEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5734,6 +5987,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetRasterizationStreamEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5760,6 +6014,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetConservativeRasterizationModeEXT
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5786,6 +6041,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetExtraPrimitiveOverestimationSize
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5812,6 +6068,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthClipEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5838,6 +6095,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetSampleLocationsEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5866,6 +6124,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetColorBlendAdvancedEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5892,6 +6151,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetProvokingVertexModeEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5918,6 +6178,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetLineRasterizationModeEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5944,6 +6205,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetLineStippleEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5970,6 +6232,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthClipNegativeOneToOneEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -5996,6 +6259,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetViewportWScalingEnableNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6024,6 +6288,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetViewportSwizzleNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6050,6 +6315,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetCoverageToColorEnableNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6076,6 +6342,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetCoverageToColorLocationNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6102,6 +6369,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetCoverageModulationModeNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6128,6 +6396,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetCoverageModulationTableEnableNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6155,6 +6424,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetCoverageModulationTableNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6181,6 +6451,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetShadingRateImageEnableNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6207,6 +6478,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetRepresentativeFragmentTestEnable
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6233,6 +6505,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetCoverageReductionModeNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6254,6 +6527,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyTensorARM(
                 func(windows->GetWorkCommandBuffer(), pCopyTensorInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6276,6 +6550,7 @@ void VulkanReplayDumpResources::Process_vkCmdOpticalFlowExecuteNV(
                 func(windows->GetWorkCommandBuffer(), session, pExecuteInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6304,6 +6579,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindShadersEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6331,6 +6607,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetDepthClampRangeEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6353,6 +6630,7 @@ void VulkanReplayDumpResources::Process_vkCmdConvertCooperativeVectorMatrixEXT(
                 func(windows->GetWorkCommandBuffer(), infoCount, pInfos);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6375,6 +6653,7 @@ void VulkanReplayDumpResources::Process_vkCmdConvertCooperativeVectorMatrixNV(
                 func(windows->GetWorkCommandBuffer(), infoCount, pInfos);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6397,6 +6676,7 @@ void VulkanReplayDumpResources::Process_vkCmdDispatchDataGraphARM(
                 func(windows->GetWorkCommandBuffer(), session, pInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6423,6 +6703,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetAttachmentFeedbackLoopEnableEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6449,6 +6730,7 @@ void VulkanReplayDumpResources::Process_vkCmdBindTileMemoryQCOM(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6470,6 +6752,7 @@ void VulkanReplayDumpResources::Process_vkCmdDecompressMemoryEXT(
                 func(windows->GetWorkCommandBuffer(), pDecompressMemoryInfoEXT);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6495,6 +6778,7 @@ void VulkanReplayDumpResources::Process_vkCmdDecompressMemoryIndirectCountEXT(
                 func(windows->GetWorkCommandBuffer(), decompressionMethod, indirectCommandsAddress, indirectCommandsCountAddress, maxDecompressionCount, stride);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6516,6 +6800,7 @@ void VulkanReplayDumpResources::Process_vkCmdBuildPartitionedAccelerationStructu
                 func(windows->GetWorkCommandBuffer(), pBuildInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6538,6 +6823,7 @@ void VulkanReplayDumpResources::Process_vkCmdPreprocessGeneratedCommandsEXT(
                 func(windows->GetWorkCommandBuffer(), pGeneratedCommandsInfo, stateCommandBuffer);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6560,6 +6846,7 @@ void VulkanReplayDumpResources::Process_vkCmdExecuteGeneratedCommandsEXT(
                 func(windows->GetWorkCommandBuffer(), isPreprocessed, pGeneratedCommandsInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6574,6 +6861,7 @@ void VulkanReplayDumpResources::Process_vkCmdEndRendering2EXT(
         auto injected = device_table.Open();
         const auto func = injected->CmdEndRendering2EXT;
         OverrideCmdEndRendering2KHR(call_info, func, commandBuffer, pRenderingEndInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6595,6 +6883,7 @@ void VulkanReplayDumpResources::Process_vkCmdBeginCustomResolveEXT(
                 func(windows->GetWorkCommandBuffer(), pBeginCustomResolveInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6621,6 +6910,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetComputeOccupancyPriorityNV(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6647,6 +6937,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetPrimitiveRestartIndexEXT(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6663,6 +6954,7 @@ void VulkanReplayDumpResources::Process_vkCmdBuildAccelerationStructuresKHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdBuildAccelerationStructuresKHR;
         OverrideCmdBuildAccelerationStructuresKHR(call_info, func, commandBuffer, infoCount, pInfos, ppBuildRangeInfos);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6688,6 +6980,7 @@ void VulkanReplayDumpResources::Process_vkCmdBuildAccelerationStructuresIndirect
                 func(windows->GetWorkCommandBuffer(), infoCount, pInfos, pIndirectDeviceAddresses, pIndirectStrides, ppMaxPrimitiveCounts);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6702,6 +6995,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyAccelerationStructureKHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdCopyAccelerationStructureKHR;
         OverrideCmdCopyAccelerationStructureKHR(call_info, func, commandBuffer, pInfo);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6723,6 +7017,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyAccelerationStructureToMemoryKH
                 func(windows->GetWorkCommandBuffer(), pInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6744,6 +7039,7 @@ void VulkanReplayDumpResources::Process_vkCmdCopyMemoryToAccelerationStructureKH
                 func(windows->GetWorkCommandBuffer(), pInfo);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6762,6 +7058,7 @@ void VulkanReplayDumpResources::Process_vkCmdWriteAccelerationStructuresProperti
         auto injected = device_table.Open();
         const auto func = injected->CmdWriteAccelerationStructuresPropertiesKHR;
         OverrideCmdWriteAccelerationStructuresPropertiesKHR(call_info, func, commandBuffer, accelerationStructureCount, pAccelerationStructures->GetPointer(), queryType, queryPool, firstQuery);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6782,6 +7079,7 @@ void VulkanReplayDumpResources::Process_vkCmdTraceRaysKHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdTraceRaysKHR;
         OverrideCmdTraceRaysKHR(call_info, func, commandBuffer, pRaygenShaderBindingTable, pMissShaderBindingTable, pHitShaderBindingTable, pCallableShaderBindingTable, width, height, depth);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6800,6 +7098,7 @@ void VulkanReplayDumpResources::Process_vkCmdTraceRaysIndirectKHR(
         auto injected = device_table.Open();
         const auto func = injected->CmdTraceRaysIndirectKHR;
         OverrideCmdTraceRaysIndirectKHR(call_info, func, commandBuffer, pRaygenShaderBindingTable, pMissShaderBindingTable, pHitShaderBindingTable, pCallableShaderBindingTable, indirectDeviceAddress);
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6826,6 +7125,7 @@ void VulkanReplayDumpResources::Process_vkCmdSetRayTracingPipelineStackSizeKHR(
                 }
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6849,6 +7149,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawMeshTasksEXT(
                 func(windows->GetWorkCommandBuffer(), groupCountX, groupCountY, groupCountZ);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6873,6 +7174,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawMeshTasksIndirectEXT(
                 func(windows->GetWorkCommandBuffer(), buffer, offset, drawCount, stride);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 
@@ -6899,6 +7201,7 @@ void VulkanReplayDumpResources::Process_vkCmdDrawMeshTasksIndirectCountEXT(
                 func(windows->GetWorkCommandBuffer(), buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride);
             }
         }
+        AfterCommand(call_info.index, commandBuffer);
     }
 }
 

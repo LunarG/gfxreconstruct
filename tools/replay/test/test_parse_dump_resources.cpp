@@ -804,13 +804,13 @@ TEST_CASE("tree: SchemaVersion is required, recorded and tolerates a newer minor
 TEST_CASE("tree: features the replayer does not support yet are rejected", "[vdr-parse][tree]")
 {
     const char* unsupported[] = {
-        // Resources at the top level and inside a command buffer
-        R"({ "SchemaVersion": "1.0", "Resources": [ 2001 ] })",
-        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ { "Index": 1000, "Transfer": [ 1008 ],
-             "Resources": [ { "Index": 1008, "IDs": [ 75, { "Id": 76, "SubresourceRange": { "AspectMask": "VK_IMAGE_ASPECT_COLOR_BIT" } } ] } ] } ] } ] })",
         // per-command DumpingOptions (example 4.8)
         R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 315, "CommandBuffers": [ { "Index": 301, "RenderPasses": [ [ 302, 313 ] ],
              "Draw": [ 307, { "Index": 308, "DumpingOptions": { "Scale": 0.5, "DumpVertexIndexBuffer": true } } ] } ] } ] })",
+        // per-snapshot DumpingOptions, at the top level and inside a command buffer
+        R"({ "SchemaVersion": "1.0", "Resources": [ { "Index": 2001, "DumpingOptions": { "Scale": 0.5 } } ] })",
+        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ { "Index": 1000,
+             "Resources": [ { "Index": 1008, "DumpingOptions": { "ImageFormat": "png" } } ] } ] } ] })",
     };
 
     for (const char* text : unsupported)
@@ -822,13 +822,134 @@ TEST_CASE("tree: features the replayer does not support yet are rejected", "[vdr
         REQUIRE(r.options.BeginCommandBufferQueueSubmit_Indices.empty());
         REQUIRE(r.options.QueueSubmit_Positions.empty());
         REQUIRE(r.options.ExecuteCommands_Positions.empty());
+        REQUIRE(r.options.Resources_Indices.empty());
+        REQUIRE(r.options.Resources_RequestedIds.empty());
+        REQUIRE(r.options.TopLevelResources.empty());
     }
 
-    // An empty per-command DumpingOptions object changes nothing and is accepted.
+    // An empty per-command or per-snapshot DumpingOptions object changes nothing and is accepted.
     const auto empty_options =
         Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 315, "CommandBuffers": [ { "Index": 301,
         "RenderPasses": [ [ 302, 313 ] ], "Draw": [ { "Index": 308, "DumpingOptions": { } } ] } ] } ] })");
     REQUIRE(empty_options.ok);
+
+    const auto empty_snapshot_options =
+        Parse(R"({ "SchemaVersion": "1.0", "Resources": [ { "Index": 2001, "DumpingOptions": { } } ] })");
+    REQUIRE(empty_snapshot_options.ok);
+}
+
+TEST_CASE("tree: Resources at the top level", "[vdr-parse][tree]")
+{
+    // Nothing but snapshots after blocks that are not recorded in a command buffer: there are no rows at all.
+    const auto r = Parse(R"({ "SchemaVersion": "1.0",
+        "Resources": [ 2005, { "Index": 2001, "IDs": [ 75, { "Id": 80, "SubresourceRange": {
+            "AspectMask": "VK_IMAGE_ASPECT_COLOR_BIT", "BaseMipLevel": 1, "LevelCount": 2 } } ] } ] })");
+    REQUIRE(r.ok);
+    REQUIRE(r.options.dumping_resources);
+    REQUIRE(r.options.BeginCommandBufferQueueSubmit_Indices.empty());
+    REQUIRE(r.options.Resources_Indices.empty());
+    REQUIRE(r.options.Resources_RequestedIds.empty());
+
+    // Sorted by block index
+    const auto& snapshots = r.options.TopLevelResources;
+    REQUIRE(snapshots.size() == 2);
+    REQUIRE(snapshots[0].index == 2001);
+    REQUIRE(snapshots[0].ids.size() == 2);
+    REQUIRE(snapshots[0].ids[0].id == 75);
+    REQUIRE_FALSE(snapshots[0].ids[0].subresource_range.has_value());
+    REQUIRE(snapshots[0].ids[1].id == 80);
+    REQUIRE(snapshots[0].ids[1].subresource_range.has_value());
+    REQUIRE(snapshots[0].ids[1].subresource_range->aspect_mask == VK_IMAGE_ASPECT_COLOR_BIT);
+    REQUIRE(snapshots[0].ids[1].subresource_range->base_mip_level == 1);
+    REQUIRE(snapshots[0].ids[1].subresource_range->level_count == 2);
+    REQUIRE(snapshots[1].index == 2005);
+    REQUIRE(snapshots[1].ids.empty());
+}
+
+TEST_CASE("tree: Resources inside command buffers", "[vdr-parse][tree]")
+{
+    // Example 4.2 of the schema proposal: a snapshot at the index of a dumped transfer command, restricted to two
+    // buffers, one more in a secondary and one at the top level.
+    const auto r = Parse(R"({
+      "SchemaVersion": "1.0",
+      "QueueSubmits": [ {
+        "Index": [ 2000, 2002 ],
+        "CommandBuffers": [ {
+          "Index": 1000,
+          "Transfer":  [ 1004, 1008 ],
+          "ExecuteCommands": [
+            { "Index": 1037, "CommandBuffers": [ { "Index": 400, "Resources": [ 403 ] } ] }
+          ],
+          "Resources": [ 1012, { "Index": 1008, "IDs": [ 75, 76 ] } ]
+        } ]
+      } ],
+      "Resources": [ 2001 ]
+    })");
+    REQUIRE(r.ok);
+    REQUIRE(r.options.dumping_resources);
+
+    const Pairs pairs{ { 1000, 2000 }, { 400, 2000 }, { 1000, 2002 }, { 400, 2002 } };
+    REQUIRE(r.options.BeginCommandBufferQueueSubmit_Indices == pairs);
+    REQUIRE(r.options.Transfer_Indices == Rows{ { 1004, 1008 }, {}, { 1004, 1008 }, {} });
+    REQUIRE(r.options.Resources_Indices == Rows{ { 1008, 1012 }, { 403 }, { 1008, 1012 }, { 403 } });
+
+    // Only the restricted snapshot has an entry, one for each queue submit it is dumped in
+    REQUIRE(r.options.Resources_RequestedIds.size() == 2);
+    for (const Index qs : { Index(2000), Index(2002) })
+    {
+        const auto entry = r.options.Resources_RequestedIds.find(decode::CommandLocation(1000, qs, 1008));
+        REQUIRE(entry != r.options.Resources_RequestedIds.end());
+        REQUIRE(entry->second.size() == 2);
+        REQUIRE(entry->second[0].id == 75);
+        REQUIRE(entry->second[1].id == 76);
+    }
+
+    REQUIRE(r.options.TopLevelResources.size() == 1);
+    REQUIRE(r.options.TopLevelResources[0].index == 2001);
+
+    // A command buffer that requests nothing but snapshots gets a row
+    const auto only_snapshots = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 315,
+        "CommandBuffers": [ { "Index": 301, "Resources": [ 305 ] } ] } ] })");
+    REQUIRE(only_snapshots.ok);
+    REQUIRE(only_snapshots.options.BeginCommandBufferQueueSubmit_Indices == Pairs{ { 301, 315 } });
+    REQUIRE(only_snapshots.options.Resources_Indices == Rows{ { 305 } });
+    REQUIRE(only_snapshots.options.Draw_Indices.empty());
+    REQUIRE(only_snapshots.options.Transfer_Indices.empty());
+    REQUIRE(only_snapshots.options.TopLevelResources.empty());
+
+    // A request without snapshots has none of the three
+    const auto no_snapshots = Parse(kTreeExample42);
+    REQUIRE(no_snapshots.ok);
+    REQUIRE(no_snapshots.options.Resources_Indices.empty());
+    REQUIRE(no_snapshots.options.Resources_RequestedIds.empty());
+    REQUIRE(no_snapshots.options.TopLevelResources.empty());
+}
+
+TEST_CASE("tree: malformed Resources are rejected", "[vdr-parse][tree]")
+{
+    const char* malformed[] = {
+        // the same block twice
+        R"({ "SchemaVersion": "1.0", "Resources": [ 2001, { "Index": 2001 } ] })",
+        // the same object twice in a snapshot
+        R"({ "SchemaVersion": "1.0", "Resources": [ { "Index": 2001, "IDs": [ 75, { "Id": 75 } ] } ] })",
+        // not a list
+        R"({ "SchemaVersion": "1.0", "Resources": 2001 })",
+        // unknown key
+        R"({ "SchemaVersion": "1.0", "Resources": [ { "Index": 2001, "Ids": [ 75 ] } ] })",
+        // an object without its block index
+        R"({ "SchemaVersion": "1.0", "Resources": [ { "IDs": [ 75 ] } ] })",
+        // options that can only be set at the top level
+        R"({ "SchemaVersion": "1.0", "Resources": [ { "Index": 2001, "DumpingOptions": { "DumpBeforeCommand": true } } ] })",
+    };
+
+    for (const char* text : malformed)
+    {
+        INFO(text);
+        const auto r = Parse(text);
+        REQUIRE_FALSE(r.ok);
+        REQUIRE_FALSE(r.options.dumping_resources);
+        REQUIRE(r.options.TopLevelResources.empty());
+    }
 }
 
 TEST_CASE("tree: malformed requests are rejected", "[vdr-parse][tree]")

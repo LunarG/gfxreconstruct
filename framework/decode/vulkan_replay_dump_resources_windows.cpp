@@ -48,6 +48,7 @@ DumpingContextWindows::DumpingContextWindows(const CommandIndices*      draw_ind
                                              const CommandIndices*      dispatch_indices,
                                              const CommandIndices*      trace_rays_indices,
                                              const CommandIndices*      transfer_indices,
+                                             const CommandIndices*      resources_indices,
                                              const RenderPassIndices*   renderpass_indices,
                                              CommonObjectInfoTable&     object_info_table,
                                              const VulkanReplayOptions& options) :
@@ -56,7 +57,8 @@ DumpingContextWindows::DumpingContextWindows(const CommandIndices*      draw_ind
     command_buffer_level_(DumpResourcesCommandBufferLevel::kPrimary), object_info_table_(object_info_table)
 {
     // Every dumped command of the command buffer is a slot, in block index order. Each kind's indices are sorted
-    // (the dump args parser checks that), so the four rows are merged.
+    // (the dump args parser checks that), so the rows are merged. A snapshot is taken after its command, so when
+    // that command is dumped too the slot of the snapshot comes second.
     const auto append_slots = [this](const CommandIndices* indices, WindowSlot::Kind kind) {
         if (indices != nullptr)
         {
@@ -70,7 +72,15 @@ DumpingContextWindows::DumpingContextWindows(const CommandIndices*      draw_ind
     append_slots(dispatch_indices, WindowSlot::Kind::kDispatch);
     append_slots(trace_rays_indices, WindowSlot::Kind::kTraceRays);
     append_slots(transfer_indices, WindowSlot::Kind::kTransfer);
-    std::sort(slots_.begin(), slots_.end(), [](const WindowSlot& a, const WindowSlot& b) { return a.index < b.index; });
+    append_slots(resources_indices, WindowSlot::Kind::kResources);
+    std::sort(slots_.begin(), slots_.end(), [](const WindowSlot& a, const WindowSlot& b) {
+        if (a.index != b.index)
+        {
+            return a.index < b.index;
+        }
+
+        return (a.kind != WindowSlot::Kind::kResources) && (b.kind == WindowSlot::Kind::kResources);
+    });
 
     const size_t n_cmd_buffs = options_.dump_resources_before ? 2 * slots_.size() : slots_.size();
     command_buffers_.resize(n_cmd_buffs, VK_NULL_HANDLE);
@@ -1541,6 +1551,8 @@ static const char* WindowSlotKindToString(WindowSlot::Kind kind)
             return "TraceRays";
         case WindowSlot::Kind::kTransfer:
             return "Transfer";
+        case WindowSlot::Kind::kResources:
+            return "Resources";
         default:
             return "Unknown";
     }

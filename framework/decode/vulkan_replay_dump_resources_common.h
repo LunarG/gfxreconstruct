@@ -121,6 +121,14 @@ ImageDumpResult CanDumpImage(const graphics::VulkanInstanceTable*              i
                              const graphics::VulkanDeviceVersionExtensionInfo& device_version_extension_info,
                              const graphics::VulkanQueueFamilyFlags&           queue_family_flags);
 
+// The memory of a resource can be freed while the resource still exists, as long as the resource is not used after
+// that. Returns true if this is the case for a resource that was bound to the memory with the given capture ID.
+// Pass kNullHandleId for a resource with no known memory. In this case it returns false.
+bool IsMemoryFreed(const CommonObjectInfoTable& object_info_table, format::HandleId memory_id);
+
+// Same for the memory of the buffer an acceleration structure is stored in. Also true if that buffer was destroyed.
+bool IsMemoryFreed(const CommonObjectInfoTable& object_info_table, const VulkanAccelerationStructureKHRInfo& as_info);
+
 // Fetch image from the GPU into host memory
 VkResult DumpImage(DumpedImage&                               dumped_image,
                    VkImageLayout                              layout,

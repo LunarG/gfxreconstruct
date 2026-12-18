@@ -138,6 +138,7 @@ struct WindowSlot
         kDispatch,
         kTraceRays,
         kTransfer,
+        kResources,
         kKindCount
     };
 
@@ -217,11 +218,13 @@ class DumpingContextWindows
     static constexpr uint32_t kNeverUsed = std::numeric_limits<uint32_t>::max();
 
     // draw_indices, dispatch_indices, trace_rays_indices and transfer_indices are the commands dumped from the
-    // command buffer; each one is a slot. Any of them can be null.
+    // command buffer, and resources_indices the commands a snapshot of the live resources is taken after; each one
+    // is a slot. Any of them can be null.
     DumpingContextWindows(const CommandIndices*      draw_indices,
                           const CommandIndices*      dispatch_indices,
                           const CommandIndices*      trace_rays_indices,
                           const CommandIndices*      transfer_indices,
+                          const CommandIndices*      resources_indices,
                           const RenderPassIndices*   rp_indices,
                           CommonObjectInfoTable&     object_info_table,
                           const VulkanReplayOptions& options);

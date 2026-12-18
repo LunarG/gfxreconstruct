@@ -335,6 +335,14 @@ VulkanReplayConsumerBase::~VulkanReplayConsumerBase()
     // Idle all devices before destroying other resources.
     VulkanReplayConsumerBase::WaitDevicesIdle();
 
+    // No block follows the last one that was replayed: take the snapshots of the resources that were requested after
+    // it, while the per-device replay resources they use still exist. A snapshot requested after a block that the
+    // replay never got to is not taken.
+    if (options_.dumping_resources && resource_dumper_ != nullptr && resource_dumper_->HasPendingBlockSnapshots())
+    {
+        resource_dumper_->ProcessBlockBoundary(block_index_ + 1);
+    }
+
     // free per-device replay resources: replacers, command buffer utils, frame warm up, injected timeline semaphores
     device_contexts_.clear();
 
@@ -6564,6 +6572,13 @@ void VulkanReplayConsumerBase::OverrideCmdExecuteCommands(PFN_vkCmdExecuteComman
     VkCommandBuffer  command_buffer  = in_commandBuffer->handle;
     VkCommandBuffer* command_buffers = pCommandBuffers->GetHandlePointer();
 
+    // A snapshot of the resources taken inside one of the secondaries needs the image layouts of this command buffer
+    // as they are before the layouts of the secondaries are merged into them below
+    if (options_.dumping_resources && resource_dumper_ != nullptr)
+    {
+        resource_dumper_->BeforeExecuteCommands(command_buffer);
+    }
+
     // collect information from secondary command-buffers
     for (uint32_t i = 0; i < commandBufferCount; ++i)
     {
@@ -7064,7 +7079,11 @@ VkResult VulkanReplayConsumerBase::OverrideBindBufferMemory(PFN_vkBindBufferMemo
                                                   memory_info->allocator_data,
                                                   &buffer_info->memory_property_flags);
 
-    if ((result != VK_SUCCESS) && (original_result == VK_SUCCESS))
+    if (result == VK_SUCCESS)
+    {
+        buffer_info->memory_id = memory_info->capture_id;
+    }
+    else if (original_result == VK_SUCCESS)
     {
         // When bind fails at replay, but succeeded at capture, check for memory incompatibilities and recommend
         // enabling memory translation.
@@ -7133,6 +7152,7 @@ VkResult VulkanReplayConsumerBase::OverrideBindBufferMemory2(
             if (buffer_info != nullptr)
             {
                 buffer_info->memory_property_flags = memory_property_flags[i];
+                buffer_info->memory_id             = replay_bind_meta_infos[i].memory;
             }
         }
     }
@@ -7171,7 +7191,11 @@ VkResult VulkanReplayConsumerBase::OverrideBindImageMemory(PFN_vkBindImageMemory
                                                  memory_info->allocator_data,
                                                  &image_info->memory_property_flags);
 
-    if ((result != VK_SUCCESS) && (original_result == VK_SUCCESS))
+    if (result == VK_SUCCESS)
+    {
+        image_info->memory_id = memory_info->capture_id;
+    }
+    else if (original_result == VK_SUCCESS)
     {
         // When bind fails at replay, but succeeded at capture, check for memory incompatibilities and recommend
         // enabling memory translation.
@@ -7254,6 +7278,7 @@ VkResult VulkanReplayConsumerBase::OverrideBindImageMemory2(
             if (image_info != nullptr)
             {
                 image_info->memory_property_flags = memory_property_flags[i];
+                image_info->memory_id             = replay_bind_meta_infos[i].memory;
             }
         }
     }
@@ -11048,6 +11073,7 @@ VkResult VulkanReplayConsumerBase::OverrideCreateAccelerationStructureKHR(
     acceleration_structure_info->capture_id = capture_id;
     acceleration_structure_info->type       = replay_create_info->type;
     acceleration_structure_info->buffer     = replay_create_info->buffer;
+    acceleration_structure_info->buffer_id  = pCreateInfo->GetMetaStructPointer()->buffer;
     acceleration_structure_info->offset     = replay_create_info->offset;
     acceleration_structure_info->size       = replay_create_info->size;
 
@@ -11116,6 +11142,61 @@ VkResult VulkanReplayConsumerBase::OverrideCreateAccelerationStructureKHR(
     // track newly created acceleration-structure
     acceleration_structure_info->handle = replay_accel_struct ? *replay_accel_struct : VK_NULL_HANDLE;
     GetDeviceAddressTracker(device_info).TrackAccelerationStructure(acceleration_structure_info);
+    return result;
+}
+
+VkResult VulkanReplayConsumerBase::OverrideCreateAccelerationStructure2KHR(
+    PFN_vkCreateAccelerationStructure2KHR                                      func,
+    VkResult                                                                   original_result,
+    const VulkanDeviceInfo*                                                    device_info,
+    const StructPointerDecoder<Decoded_VkAccelerationStructureCreateInfo2KHR>* pCreateInfo,
+    const StructPointerDecoder<Decoded_VkAllocationCallbacks>*                 pAllocator,
+    HandlePointerDecoder<VkAccelerationStructureKHR>*                          pAccelerationStructureKHR)
+{
+    GFXRECON_UNREFERENCED_PARAMETER(original_result);
+
+    GFXRECON_ASSERT(device_info != nullptr && pCreateInfo != nullptr && pAccelerationStructureKHR != nullptr &&
+                    !pAccelerationStructureKHR->IsNull() && pAccelerationStructureKHR->GetHandlePointer() != nullptr);
+
+    const VkAccelerationStructureCreateInfo2KHR* replay_create_info = pCreateInfo->GetPointer();
+
+    auto* acceleration_structure_info =
+        reinterpret_cast<VulkanAccelerationStructureKHRInfo*>(pAccelerationStructureKHR->GetConsumerData(0));
+    GFXRECON_ASSERT(acceleration_structure_info != nullptr);
+    acceleration_structure_info->capture_id = *pAccelerationStructureKHR->GetPointer();
+    acceleration_structure_info->type       = replay_create_info->type;
+    acceleration_structure_info->size       = replay_create_info->addressRange.size;
+
+    VkAccelerationStructureCreateInfo2KHR modified_create_info = *replay_create_info;
+
+    // Keep track of the associated buffer. The create info only has a device address, so find the buffer from that
+    auto&                   address_tracker = GetDeviceAddressTracker(device_info);
+    size_t                  buffer_offset   = 0;
+    const VulkanBufferInfo* buffer_info =
+        address_tracker.GetBufferByCaptureDeviceAddress(replay_create_info->addressRange.address, &buffer_offset);
+    if (buffer_info != nullptr)
+    {
+        acceleration_structure_info->buffer    = buffer_info->handle;
+        acceleration_structure_info->buffer_id = buffer_info->capture_id;
+        acceleration_structure_info->offset    = buffer_offset;
+
+        // The buffer can have a different address in replay, for example with -m rebind
+        if (buffer_info->replay_address != 0)
+        {
+            acceleration_structure_info->capture_address = replay_create_info->addressRange.address;
+            acceleration_structure_info->replay_address  = buffer_info->replay_address + buffer_offset;
+            modified_create_info.addressRange.address    = acceleration_structure_info->replay_address;
+        }
+    }
+
+    VkAccelerationStructureKHR* replay_accel_struct = pAccelerationStructureKHR->GetHandlePointer();
+    const VkResult              result =
+        func(device_info->handle, &modified_create_info, GetAllocationCallbacks(pAllocator), replay_accel_struct);
+
+    // The address replacer needs to find the acceleration structure when it is built
+    acceleration_structure_info->handle = *replay_accel_struct;
+    address_tracker.TrackAccelerationStructure(acceleration_structure_info);
+
     return result;
 }
 
@@ -12567,6 +12648,22 @@ void VulkanReplayConsumerBase::OverrideCmdEndRendering(PFN_vkCmdEndRendering    
     GFXRECON_ASSERT(command_buffer_info != nullptr);
     command_buffer_info->in_rendering_scope = false;
     func(command_buffer_info->handle);
+
+    if (options_.isolate_render_passes)
+    {
+        VulkanDeviceInfo* device_info = GetObjectInfoTable().GetVkDeviceInfo(command_buffer_info->parent_id);
+        GetDeviceCommandBufferUtil(device_info).SplitCommandBuffer(command_buffer_info);
+    }
+}
+
+void VulkanReplayConsumerBase::OverrideCmdEndRendering2(
+    PFN_vkCmdEndRendering2KHR                            func,
+    VulkanCommandBufferInfo*                             command_buffer_info,
+    StructPointerDecoder<Decoded_VkRenderingEndInfoKHR>* pRenderingEndInfo)
+{
+    GFXRECON_ASSERT(command_buffer_info != nullptr);
+    command_buffer_info->in_rendering_scope = false;
+    func(command_buffer_info->handle, pRenderingEndInfo->GetPointer());
 
     if (options_.isolate_render_passes)
     {
@@ -15656,6 +15753,13 @@ void VulkanReplayConsumerBase::SetCurrentBlockIndex(uint64_t block_index)
 
     // poll main-dispatch-queue at beginning of new blocks
     main_thread_queue_.poll();
+
+    // Every block before this one has been replayed: take the snapshots of the resources that were requested after
+    // one of them and are not taken inside a command buffer
+    if (options_.dumping_resources && resource_dumper_ != nullptr && resource_dumper_->HasPendingBlockSnapshots())
+    {
+        resource_dumper_->ProcessBlockBoundary(block_index);
+    }
 }
 
 void VulkanReplayConsumerBase::SetCurrentFrameNumber(uint64_t frame_number)

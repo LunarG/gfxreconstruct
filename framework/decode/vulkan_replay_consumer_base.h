@@ -1387,6 +1387,14 @@ class VulkanReplayConsumerBase : public VulkanConsumer, public AnnotationHandler
         const StructPointerDecoder<Decoded_VkAllocationCallbacks>*                pAllocator,
         HandlePointerDecoder<VkAccelerationStructureKHR>*                         pAccelerationStructureKHR);
 
+    VkResult OverrideCreateAccelerationStructure2KHR(
+        PFN_vkCreateAccelerationStructure2KHR                                      func,
+        VkResult                                                                   original_result,
+        const VulkanDeviceInfo*                                                    device_info,
+        const StructPointerDecoder<Decoded_VkAccelerationStructureCreateInfo2KHR>* pCreateInfo,
+        const StructPointerDecoder<Decoded_VkAllocationCallbacks>*                 pAllocator,
+        HandlePointerDecoder<VkAccelerationStructureKHR>*                          pAccelerationStructureKHR);
+
     void OverrideDestroyAccelerationStructureKHR(PFN_vkDestroyAccelerationStructureKHR     func,
                                                  const VulkanDeviceInfo*                   device_info,
                                                  const VulkanAccelerationStructureKHRInfo* acceleration_structure_info,
@@ -1596,6 +1604,11 @@ class VulkanReplayConsumerBase : public VulkanConsumer, public AnnotationHandler
                                    StructPointerDecoder<Decoded_VkRenderingInfo>* rendering_info_decoder);
 
     void OverrideCmdEndRendering(PFN_vkCmdEndRendering func, VulkanCommandBufferInfo* command_buffer_info);
+
+    // Used for both vkCmdEndRendering2KHR and vkCmdEndRendering2EXT
+    void OverrideCmdEndRendering2(PFN_vkCmdEndRendering2KHR                            func,
+                                  VulkanCommandBufferInfo*                             command_buffer_info,
+                                  StructPointerDecoder<Decoded_VkRenderingEndInfoKHR>* pRenderingEndInfo);
 
     void
     OverrideCmdTraceRaysKHR(PFN_vkCmdTraceRaysKHR                                          func,

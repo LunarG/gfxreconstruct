@@ -257,16 +257,21 @@ never written to disk.
 `producer` is `dumpResources`. The only other key is the dr.json array name for
 the command type (`drawCallCommands`, `dispatchCommands`, `traceRaysCommands` or
 `transferCommands`). It holds one object shaped like the command's dr.json
-entry and built by the same code, but holding only what concerns this file:
+entry and built by the same code, but holding only what concerns this file. A
+file of a resource snapshot is described the same way under `resourceSnapshots`,
+with the snapshot in the place of the command:
 
 - The command's header: its indices and, for draws, dispatches and trace rays,
   a `parameters` object holding only the command type (`drawCallType`,
   `dispatchType` or `traceRaysType`). The call's arguments are in dr.json and
-  the per-command JSON.
+  the per-command JSON. A snapshot's header is its `index`, the block it is
+  taken after, followed by the command buffer's indices when it is taken inside
+  one.
 - The chain of elements from the command down to the file, such as a render
-  target and one of its subresources, a descriptor, or a transfer region. Each
-  array on the chain holds just the file's element. Context on the way is kept,
-  such as an image's format or a transfer command's source and destination.
+  target and one of its subresources, a descriptor, a transfer region, or a
+  snapshot's image and one of its subresources. Each array on the chain holds
+  just the file's element. Context on the way is kept, such as an image's
+  format or a transfer command's source and destination.
 
 Elements carry the keys dr.json gives them, which identify them:
 
@@ -278,6 +283,8 @@ Elements carry the keys dr.json gives them, which identify them:
 - Transfer regions, acceleration structure builds and build inputs: their
   parameters, such as a build's `dstAccelerationStructure` or a BLAS's
   `BlasId`.
+- Snapshot resources: `bufferId`, `imageId` or `accelerationStructureId`, under
+  `buffers`, `images` or `accelerationStructures`.
 
 Two elements of one command that match in every key, such as identical copy
 regions, are told apart only by matching the message `name` against the file

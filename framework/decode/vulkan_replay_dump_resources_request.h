@@ -271,6 +271,10 @@ struct DumpResourcesResourceRequest
     bool operator==(const DumpResourcesResourceRequest& other) const = default;
 };
 
+// The objects a snapshot taken inside a command buffer is restricted to, keyed by the (BeginCommandBuffer,
+// QueueSubmit, command) location of the snapshot. A snapshot without an entry dumps every live resource.
+using ResourcesRequestedIds = std::map<CommandLocation, std::vector<DumpResourcesResourceId>>;
+
 struct DumpResourcesExecuteCommandsRequest;
 
 // A primary command buffer under a QueueSubmit, or a secondary under an ExecuteCommands.

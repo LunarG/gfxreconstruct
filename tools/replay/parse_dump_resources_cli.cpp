@@ -110,6 +110,7 @@ static bool CheckIndicesForErrors(const gfxrecon::decode::VulkanReplayOptions& v
         { "TraceRays", vulkan_replay_options.TraceRays_Indices.size() },
         { "ExecuteCommands", vulkan_replay_options.ExecuteCommands_Indices.size() },
         { "Transfer", vulkan_replay_options.Transfer_Indices.size() },
+        { "Resources", vulkan_replay_options.Resources_Indices.size() },
     };
 
     for (const auto& [name, count] : row_counts)
@@ -385,6 +386,9 @@ static void ClearDumpResourcesRequest(decode::VulkanReplayOptions& vulkan_replay
     vulkan_replay_options.TraceRaysSubresources.clear();
     vulkan_replay_options.Transfer_Indices.clear();
     vulkan_replay_options.TransferSubresources.clear();
+    vulkan_replay_options.Resources_Indices.clear();
+    vulkan_replay_options.Resources_RequestedIds.clear();
+    vulkan_replay_options.TopLevelResources.clear();
     vulkan_replay_options.ExecuteCommands_Indices.clear();
     vulkan_replay_options.QueueSubmit_Positions.clear();
     vulkan_replay_options.ExecuteCommands_Positions.clear();
@@ -1397,16 +1401,32 @@ static decode::DumpResourcesResourceRequest ParseResource(const json& value, con
                     Fail(id_path, "must be a capture object ID or an object { \"Id\", \"SubresourceRange\" }");
                 }
 
+                // An object is dumped once per snapshot
+                const auto same_id = std::find_if(
+                    resource.ids.begin(), resource.ids.end(), [&entry](const decode::DumpResourcesResourceId& other) {
+                        return other.id == entry.id;
+                    });
+                if (same_id != resource.ids.end())
+                {
+                    Fail(ids_path, "lists object ID " + std::to_string(entry.id) + " twice");
+                }
+
                 resource.ids.push_back(std::move(entry));
             }
         }
 
+        // Parse per snapshot dumping options but warn as unsupported for now
         if (value.contains(decode::kDumpResourcesRequestDumpingOptions))
         {
             const std::string options_path = FormatKeyPath(path, decode::kDumpResourcesRequestDumpingOptions);
             resource.dumping_options =
                 ParseDumpingOptions(value[decode::kDumpResourcesRequestDumpingOptions], options_path, true);
             RejectTopLevelOnlyOptions(resource.dumping_options, options_path);
+
+            if (!resource.dumping_options.Empty())
+            {
+                Unsupported(options_path, "per-snapshot DumpingOptions are not supported by the replayer yet");
+            }
         }
     }
     else
@@ -1437,12 +1457,6 @@ static std::vector<decode::DumpResourcesResourceRequest> ParseResourceList(const
     if (dup != resources.end())
     {
         Fail(path, "lists block index " + std::to_string(dup->index) + " twice");
-    }
-
-    // Warn as unsupported for now
-    if (!resources.empty())
-    {
-        Unsupported(path, "Resources are not supported by the replayer yet");
     }
 
     return resources;
@@ -1854,6 +1868,18 @@ static size_t AddRow(const decode::DumpResourcesCommandBufferRequest& cb,
     StoreDescriptors(cb.trace_rays, bcb, qs, options.TraceRaysSubresources);
     StoreDescriptors(cb.transfers, bcb, qs, options.TransferSubresources);
 
+    // The snapshots of the command buffer. A snapshot that names no object dumps every live resource.
+    decode::CommandIndices& snapshot_indices = options.Resources_Indices.emplace_back();
+    snapshot_indices.reserve(cb.resources.size());
+    for (const decode::DumpResourcesResourceRequest& snapshot : cb.resources)
+    {
+        snapshot_indices.push_back(snapshot.index);
+        if (!snapshot.ids.empty())
+        {
+            options.Resources_RequestedIds[decode::CommandLocation(bcb, qs, snapshot.index)] = snapshot.ids;
+        }
+    }
+
     return options.BeginCommandBufferQueueSubmit_Indices.size() - 1;
 }
 
@@ -1994,11 +2020,15 @@ static void LowerTreeRequest(const decode::DumpResourcesRequest& request, decode
         AddRow(state_setup, 0, 0, options);
     }
 
+    // The snapshots after a block that is not recorded in a command buffer belong to no row
+    options.TopLevelResources = request.resources;
+
     // A typed array without a single entry must be absent, not a list of empty rows.
     ClearIfAllRowsEmpty(options.Draw_Indices);
     ClearIfAllRowsEmpty(options.Dispatch_Indices);
     ClearIfAllRowsEmpty(options.TraceRays_Indices);
     ClearIfAllRowsEmpty(options.Transfer_Indices);
+    ClearIfAllRowsEmpty(options.Resources_Indices);
     ClearIfAllRowsEmpty(options.RenderPass_Indices);
     ClearIfAllRowsEmpty(options.ExecuteCommands_Indices);
 }

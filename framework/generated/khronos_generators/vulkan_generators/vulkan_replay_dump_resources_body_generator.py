@@ -126,6 +126,13 @@ class VulkanReplayDumpResourcesBodyGenerator(
         )
         return scoped or name.startswith(('vkCmdBind', 'vkCmdSet', 'vkCmdPush'))
 
+    # Every command ends by telling the base that it has been recorded: a "Resources" snapshot can be requested after
+    # any command of a command buffer, whether the command itself is dumped or not.
+    def make_after_command_call(self, name, values):
+        if not name.startswith('vkCmd'):
+            return ''
+        return '        AfterCommand(call_info.index, {});\n'.format(values[0].name)
+
     def make_consumer_func_body(self, api_data, return_type, name, values):
         """
         Method override.
@@ -161,6 +168,7 @@ class VulkanReplayDumpResourcesBodyGenerator(
                 body += '                ' + ('func(windows->GetWorkCommandBuffer(), ' + call_expr)[:-2] + ');\n'
             body += '            }\n'
             body += '        }\n'
+            body += self.make_after_command_call(name, values)
             body += '    }\n'
         else:
             override_call_expr = 'call_info, func, '
@@ -181,6 +189,7 @@ class VulkanReplayDumpResourcesBodyGenerator(
             body += '        auto injected = device_table.Open();\n'
             body += '        const auto func = injected->{};\n'.format(name[2:])
             body += '        {}({});\n'.format(self.DUMP_RESOURCES_OVERRIDES[name], override_call_expr)
+            body += self.make_after_command_call(name, values)
             body += '    }\n'
 
 
