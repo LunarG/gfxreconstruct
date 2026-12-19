@@ -45,7 +45,7 @@
 #include "decode/vulkan_rebind_allocator.h"
 #include "decode/vulkan_remap_allocator.h"
 #include "decode/vulkan_resource_tracking_consumer.h"
-#include "generated/generated_vulkan_decoder.h"
+#include "decode/vulkan_decoder.h"
 #include "util/platform.h"
 #include "util/strings.h"
 

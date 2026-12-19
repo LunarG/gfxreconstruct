@@ -33,7 +33,10 @@ GFXRECON_BEGIN_NAMESPACE(encode)
 // Unions.
 void EncodeStruct(ParameterEncoder* encoder, const VkClearColorValue& value);
 void EncodeStruct(ParameterEncoder* encoder, const VkClearValue& value);
-void EncodeStruct(ParameterEncoder* encoder, const VkPipelineExecutableStatisticValueKHR& value);
+// Called by the schema-driven encode of VkPipelineExecutableStatisticKHR. It ignores format.
+void EncodeUnion(ParameterEncoder*                            encoder,
+                 const VkPipelineExecutableStatisticValueKHR& value,
+                 VkPipelineExecutableStatisticFormatKHR       format);
 void EncodeStruct(ParameterEncoder* encoder, const VkDeviceOrHostAddressKHR& value);
 void EncodeStruct(ParameterEncoder* encoder, const VkDeviceOrHostAddressConstKHR& value);
 

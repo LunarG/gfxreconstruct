@@ -24,7 +24,7 @@
 
 #include "decode/file_processor.h"
 #include "decode/vulkan_detection_consumer.h"
-#include "generated/generated_vulkan_decoder.h"
+#include "decode/vulkan_decoder.h"
 
 #if ENABLE_OPENXR_SUPPORT
 #include "decode/openxr_detection_consumer.h"
