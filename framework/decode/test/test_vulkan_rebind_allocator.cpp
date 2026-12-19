@@ -267,6 +267,32 @@ VKAPI_ATTR void VKAPI_CALL FakeGetBufferMemoryRequirements(VkDevice,
     requirements->memoryTypeBits = g_fake->memory_type_bits;
 }
 
+VKAPI_ATTR void VKAPI_CALL FakeGetImageSparseMemoryRequirements(VkDevice,
+                                                                VkImage,
+                                                                uint32_t*                        count,
+                                                                VkSparseImageMemoryRequirements* requirements)
+{
+    *count = 2;
+    if (requirements != nullptr)
+    {
+        requirements[0].formatProperties = { VK_IMAGE_ASPECT_METADATA_BIT, { 1, 1, 1 }, 0 };
+        requirements[1].formatProperties = { VK_IMAGE_ASPECT_COLOR_BIT,
+                                             { 16, 24, 1 },
+                                             VK_SPARSE_IMAGE_FORMAT_NONSTANDARD_BLOCK_SIZE_BIT };
+    }
+}
+
+VKAPI_ATTR VkResult VKAPI_CALL FakeQueueBindSparse(VkQueue, uint32_t, const VkBindSparseInfo* infos, VkFence)
+{
+    const auto& image = infos[0].pImageBinds[0];
+    for (uint32_t i = 0; i < image.bindCount; ++i)
+    {
+        const auto& bind = image.pBinds[i];
+        g_fake->binds.push_back({ VK_HANDLE_TO_UINT64(image.image), bind.memory, bind.memoryOffset });
+    }
+    return VK_SUCCESS;
+}
+
 VKAPI_ATTR void VKAPI_CALL FakeGetImageMemoryRequirements(VkDevice, VkImage, VkMemoryRequirements* requirements)
 {
     requirements->size           = g_fake->image_size;
@@ -400,6 +426,8 @@ class RebindFixture
         instance_table_.GetPhysicalDeviceMemoryProperties      = FakeGetPhysicalDeviceMemoryProperties;
         instance_table_.GetPhysicalDeviceQueueFamilyProperties = FakeGetPhysicalDeviceQueueFamilyProperties;
 
+        device_table_.GetImageSparseMemoryRequirements = FakeGetImageSparseMemoryRequirements;
+        device_table_.QueueBindSparse                  = FakeQueueBindSparse;
         device_table_.AllocateMemory                  = FakeAllocateMemory;
         device_table_.FreeMemory                      = FakeFreeMemory;
         device_table_.CreateBuffer                    = FakeCreateBuffer;
@@ -470,9 +498,11 @@ class RebindFixture
     VkImage CreateImage(VkImageTiling      tiling,
                         VkImageUsageFlags  usage,
                         ResourceData*      data,
-                        const VkDeviceSize capture_size = kImageSize)
+                        const VkDeviceSize capture_size = kImageSize,
+                        VkImageCreateFlags flags        = 0)
     {
         VkImageCreateInfo info{ VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO };
+        info.flags       = flags;
         info.imageType   = VK_IMAGE_TYPE_2D;
         info.format      = VK_FORMAT_R8G8B8A8_UNORM;
         info.extent      = { 64, 64, 1 };
@@ -598,6 +628,56 @@ class RebindFixture
 };
 
 } // namespace
+
+TEST_CASE("Rebind sizes sparse image allocations by the number of blocks covered", "[rebind]")
+{
+    RebindFixture           fixture;
+    ResourceData            image_data = 0;
+    VkImage                 image      = fixture.CreateImage(VK_IMAGE_TILING_OPTIMAL,
+                                        VK_IMAGE_USAGE_SAMPLED_BIT,
+                                        &image_data,
+                                        kImageSize,
+                                        VK_IMAGE_CREATE_SPARSE_BINDING_BIT | VK_IMAGE_CREATE_SPARSE_RESIDENCY_BIT);
+    MemoryData              memory_data[3]{};
+    VkSparseImageMemoryBind binds[3]{};
+    for (uint32_t i = 0; i < 3; ++i)
+    {
+        binds[i].memory                 = fixture.AllocateMemory(kImageSize, kCaptureDeviceLocal, &memory_data[i]);
+        binds[i].subresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    }
+    binds[0].extent = { 16, 24, 1 };
+    binds[1].offset = { 16, 24, 0 };
+    binds[1].extent = { 32, 40, 1 };
+    binds[2].offset = { 48, 0, 0 };
+    binds[2].extent = { 16, 24, 1 };
+
+    VkSparseImageMemoryBindInfo image_info{ image, 3, binds };
+    VkBindSparseInfo            info{ VK_STRUCTURE_TYPE_BIND_SPARSE_INFO };
+    info.imageBindCount = 1;
+    info.pImageBinds    = &image_info;
+    VkMemoryPropertyFlags properties[3]{};
+    REQUIRE(fixture.allocator().QueueBindSparse(fixture.fake().NewHandle<VkQueue>(),
+                                                1,
+                                                &info,
+                                                VK_NULL_HANDLE,
+                                                nullptr,
+                                                nullptr,
+                                                nullptr,
+                                                nullptr,
+                                                nullptr,
+                                                nullptr,
+                                                &image_data,
+                                                memory_data,
+                                                properties) == VK_SUCCESS);
+
+    // The three allocations are packed into a fresh VMA block.
+    const auto& replay = fixture.fake().binds;
+    REQUIRE(replay.size() == 3);
+    REQUIRE(replay[0].memory == replay[1].memory);
+    REQUIRE(replay[1].memory == replay[2].memory);
+    CHECK(replay[1].offset - replay[0].offset == kImageAlignment);
+    CHECK(replay[2].offset - replay[1].offset == 4 * kImageAlignment);
+}
 
 TEST_CASE("Rebind translates the captured memory type to a replay memory type", "[rebind]")
 {
