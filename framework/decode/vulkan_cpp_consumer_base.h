@@ -461,6 +461,9 @@ class VulkanCppConsumerBase : public VulkanConsumer
     std::unordered_map<uint64_t, VulkanCppAndroidMemoryInfo>              android_memory_id_map_;
     std::unordered_map<format::HandleId, std::queue<std::string>>         next_image_map_;
     std::unordered_map<void*, std::string>                                ptr_map_;
+    // Count variable from the first vkGetSwapchainImagesKHR call, keyed by swapchain so the
+    // image-fill call can reuse it. &args.pSwapchainImageCount is not stable across calls.
+    std::unordered_map<format::HandleId, std::string>                     swapchain_image_count_map_;
     std::unordered_map<uint64_t, std::string>                             struct_map_; // hash -> name
     uint32_t                                                              window_width_;
     uint32_t                                                              window_height_;
