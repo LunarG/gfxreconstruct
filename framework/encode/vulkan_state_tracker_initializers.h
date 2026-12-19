@@ -232,6 +232,7 @@ inline void InitializeState<VkDevice, vulkan_wrappers::EventWrapper, VkEventCrea
     wrapper->create_call_id    = create_call_id;
     wrapper->create_parameters = std::move(create_parameters);
 
+    wrapper->flags  = create_info->flags;
     wrapper->device = vulkan_wrappers::GetWrapper<vulkan_wrappers::DeviceWrapper>(parent_handle);
 }
 

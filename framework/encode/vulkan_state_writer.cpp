@@ -482,6 +482,12 @@ void VulkanStateWriter::WriteEventState(const VulkanStateTable& state_table)
         // Write event creation call.
         WriteFunctionCall(wrapper->create_call_id, wrapper->create_parameters.get());
 
+        // Device-only events cannot be queried or signaled from the host.
+        if ((wrapper->flags & VK_EVENT_CREATE_DEVICE_ONLY_BIT) != 0)
+        {
+            return;
+        }
+
         // Check and set signaled state if necessary.
         const vulkan_wrappers::DeviceWrapper* device_wrapper = wrapper->device;
         assert(device_wrapper != nullptr);
