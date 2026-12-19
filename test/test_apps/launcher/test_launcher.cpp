@@ -49,6 +49,7 @@
 #include <transform_feedback_byte_count_app.h>
 #include <dump_resources_position_app.h>
 #include <dump_resources_snapshot_app.h>
+#include <dump_resources_vertex_ranges_app.h>
 #ifdef VK_USE_PLATFORM_ANDROID_KHR
 #include <ahb_app.h>
 #endif
@@ -113,6 +114,7 @@ static const char* kAppNames[] = {
     "dump-resources-position-secondary-dispatch",
     "dump-resources-position-secondary-transfer",
     "dump-resources-snapshot",
+    "dump-resources-vertex-ranges",
 #ifdef __linux__
     "external-memory-fd-export",
     "external-memory-fd-import",
@@ -318,6 +320,10 @@ CreateTestApp(std::unique_ptr<gfxrecon::application::Application> application,
     else if (app_name == "dump-resources-snapshot")
     {
         app = std::make_unique<gfxrecon::test_app::dump_resources_snapshot::App>();
+    }
+    else if (app_name == "dump-resources-vertex-ranges")
+    {
+        app = std::make_unique<gfxrecon::test_app::dump_resources_vertex_ranges::App>();
     }
 #ifdef __linux__
     else if (app_name == "external-memory-fd-export")
