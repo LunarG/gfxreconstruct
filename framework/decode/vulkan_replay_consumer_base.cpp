@@ -9219,6 +9219,8 @@ static void DropUnsupportedPresentId2Flags(const VulkanDeviceInfo*              
     }
 }
 
+static constexpr uint32_t kReplayPresentTimingQueueSize = 16;
+
 VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
     PFN_vkCreateSwapchainKHR                                      func,
     VkResult                                                      original_result,
@@ -9490,6 +9492,25 @@ VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
                                                 GetAllocationCallbacks(pAllocator),
                                                 pSwapchain,
                                                 GetInjectedDeviceCalls(device_info->handle));
+
+        // Trimmed captures may omit the queue size set before capture started.
+        if (loading_trim_state_ && (result == VK_SUCCESS) && (*replay_swapchain != VK_NULL_HANDLE) &&
+            (options_.swapchain_option != util::SwapchainOption::kOffscreen) &&
+            ((modified_create_info.flags & VK_SWAPCHAIN_CREATE_PRESENT_TIMING_BIT_EXT) != 0))
+        {
+            auto device_table = GetInjectedDeviceCalls(device_info->handle);
+            auto injected     = device_table.Open();
+            if (injected->SetSwapchainPresentTimingQueueSizeEXT != nullptr)
+            {
+                const VkResult timing_result = injected->SetSwapchainPresentTimingQueueSizeEXT(
+                    device_info->handle, *replay_swapchain, kReplayPresentTimingQueueSize);
+                if (timing_result != VK_SUCCESS)
+                {
+                    GFXRECON_LOG_WARNING("Failed to initialize the present timing queue: %d",
+                                         static_cast<int>(timing_result));
+                }
+            }
+        }
     }
     else
     {
@@ -10026,8 +10047,6 @@ VkResult VulkanReplayConsumerBase::OverrideAcquireNextImage2KHR(
 
     return result;
 }
-
-static constexpr uint32_t kReplayPresentTimingQueueSize = 16;
 
 static VkResult DrainPastPresentationTimingEXT(PFN_vkGetPastPresentationTimingEXT     func,
                                                VkDevice                               device,
