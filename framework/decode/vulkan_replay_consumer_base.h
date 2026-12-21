@@ -2373,12 +2373,6 @@ class VulkanReplayConsumerBase : public VulkanConsumer, public AnnotationHandler
     void ReleaseDeviceResources(const VulkanDeviceInfo* device_info);
 
   private:
-    struct HardwareBufferInfo
-    {
-        format::HandleId memory_id;
-        AHardwareBuffer* hardware_buffer;
-    };
-
     struct HardwareBufferPlaneInfo
     {
         uint64_t capture_offset;
@@ -2396,8 +2390,10 @@ class VulkanReplayConsumerBase : public VulkanConsumer, public AnnotationHandler
         std::vector<HardwareBufferPlaneInfo> plane_info;
     };
 
-    typedef std::unordered_map<uint64_t, HardwareBufferInfo>               HardwareBufferMap;
     typedef std::unordered_map<format::HandleId, HardwareBufferMemoryInfo> HardwareBufferMemoryMap;
+
+    /// @return The AHardwareBuffer that `buffer_id` resolves to.
+    AHardwareBuffer* GetHardwareBuffer(uint64_t buffer_id) const;
 
     /**
      * @brief   SkipPipelineCreationForCompileRequired will check 'original_result' and return true,
@@ -2469,7 +2465,6 @@ class VulkanReplayConsumerBase : public VulkanConsumer, public AnnotationHandler
     bool                                                                     loading_trim_state_;
     bool                                                                     replaying_trimmed_capture_;
     SwapchainImageTracker                                                    swapchain_image_tracker_;
-    HardwareBufferMap                                                        hardware_buffers_;
     HardwareBufferMemoryMap                                                  hardware_buffer_memory_info_;
     std::unique_ptr<ScreenshotController>                                    screenshot_controller_;
     // Declared after the controller: its destructor closes the JSON with the controller's frame count.
@@ -2576,6 +2571,9 @@ class VulkanReplayConsumerBase : public VulkanConsumer, public AnnotationHandler
 
     std::unordered_map<format::HandleId, TrackedPipelineCache> tracked_pipeline_caches_;
     std::unordered_map<VkPipeline, format::HandleId>           pipeline_cache_correspondances_;
+
+    // AHardwareBuffer id -> memory id of the create command of the buffer.
+    std::unordered_map<uint64_t, format::HandleId> hardware_buffers_;
 
     bool            LoadPipelineCacheFromFile(format::HandleId id, std::vector<uint8_t>& cache_data);
     void            SavePipelineCachesToFile();

@@ -801,9 +801,7 @@ void VulkanReplayConsumerBase::ProcessCreateHardwareBufferCommand(
     int              result = AHardwareBuffer_allocate(&desc, &buffer);
     if ((result == 0) && (buffer != nullptr))
     {
-        HardwareBufferInfo& ahb_info = hardware_buffers_[buffer_id];
-        ahb_info.memory_id           = memory_id;
-        ahb_info.hardware_buffer     = buffer;
+        hardware_buffers_[buffer_id] = memory_id;
 
         result = -1;
 
@@ -920,8 +918,12 @@ void VulkanReplayConsumerBase::ProcessDestroyHardwareBufferCommand(uint64_t buff
     auto entry = hardware_buffers_.find(buffer_id);
     if (entry != hardware_buffers_.end())
     {
-        AHardwareBuffer_release(entry->second.hardware_buffer);
-        hardware_buffer_memory_info_.erase(entry->second.memory_id);
+        auto memory_info = hardware_buffer_memory_info_.find(entry->second);
+        if (memory_info != hardware_buffer_memory_info_.end())
+        {
+            AHardwareBuffer_release(memory_info->second.hardware_buffer);
+            hardware_buffer_memory_info_.erase(memory_info);
+        }
         hardware_buffers_.erase(entry);
     }
     else
@@ -932,6 +934,18 @@ void VulkanReplayConsumerBase::ProcessDestroyHardwareBufferCommand(uint64_t buff
 #else
     GFXRECON_UNREFERENCED_PARAMETER(buffer_id);
 #endif
+}
+
+AHardwareBuffer* VulkanReplayConsumerBase::GetHardwareBuffer(uint64_t buffer_id) const
+{
+    auto entry = hardware_buffers_.find(buffer_id);
+    if (entry == hardware_buffers_.end())
+    {
+        return nullptr;
+    }
+
+    auto memory_info = hardware_buffer_memory_info_.find(entry->second);
+    return (memory_info != hardware_buffer_memory_info_.end()) ? memory_info->second.hardware_buffer : nullptr;
 }
 
 void VulkanReplayConsumerBase::ProcessSetDevicePropertiesCommand(format::HandleId physical_device_id,
@@ -1606,10 +1620,10 @@ void* VulkanReplayConsumerBase::PreProcessExternalObject(uint64_t          objec
     else if (call_id == format::ApiCallId::ApiCall_vkGetAndroidHardwareBufferPropertiesANDROID)
     {
         // Get the hardware buffer from the decoded buffer id.
-        auto entry = hardware_buffers_.find(object_id);
-        if (entry != hardware_buffers_.end())
+        AHardwareBuffer* hardware_buffer = GetHardwareBuffer(object_id);
+        if (hardware_buffer != nullptr)
         {
-            object = entry->second.hardware_buffer;
+            object = hardware_buffer;
         }
         else
         {
@@ -2535,10 +2549,10 @@ void VulkanReplayConsumerBase::ProcessImportAndroidHardwareBufferInfo(
                 reinterpret_cast<const Decoded_VkImportAndroidHardwareBufferInfoANDROID*>(meta_header);
 
             // Get the hardware buffer from the Decoded_VkImportAndroidHardwareBufferInfoANDROID buffer id.
-            auto entry = hardware_buffers_.find(import_ahb_info->buffer);
-            if (entry != hardware_buffers_.end())
+            AHardwareBuffer* hardware_buffer = GetHardwareBuffer(import_ahb_info->buffer);
+            if (hardware_buffer != nullptr)
             {
-                import_ahb_info->decoded_value->buffer = entry->second.hardware_buffer;
+                import_ahb_info->decoded_value->buffer = hardware_buffer;
             }
             else
             {

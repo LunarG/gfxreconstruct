@@ -401,8 +401,11 @@ class VulkanReplayFrameLoopConsumer : public VulkanReplayFrameLoopConsumerBase
   private:
     graphics::FrameLoopInfo& frame_loop_info_;
 
-    /// Tracks the lifetime of descriptor sets, to decide which allocations and frees each iteration replays.
+    /// Tracks the lifetime of descriptor sets, and of AHardwareBuffers by the memory id of their create command, to
+    /// decide which allocations and frees each iteration replays.
     FrameLoopLifetimeTracker lifetime_tracker_;
+
+    std::unordered_map<uint64_t, format::HandleId> loop_start_hardware_buffers_;
 
     VulkanDecoder* decoder_ = nullptr;
 
@@ -426,9 +429,6 @@ class VulkanReplayFrameLoopConsumer : public VulkanReplayFrameLoopConsumerBase
 
     // Support for vkAcquireProfilingLockKHR/vkReleaseProfilingLockKHR
     std::unordered_map<format::HandleId, bool> profilingLockState;
-
-    // AHardwareBuffer ids created within the loop range.
-    std::unordered_set<uint64_t> allocated_loop_hardware_buffers_;
 };
 
 GFXRECON_END_NAMESPACE(decode)

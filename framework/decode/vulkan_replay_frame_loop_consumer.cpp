@@ -513,33 +513,32 @@ void VulkanReplayFrameLoopConsumer::ProcessCreateHardwareBufferCommand(
     uint32_t                                            layers,
     const std::vector<format::HardwareBufferPlaneInfo>& plane_info)
 {
-    if (!frame_loop_info_.IsLooping() || !allocated_loop_hardware_buffers_.contains(buffer_id))
+    if (frame_loop_info_.IsLooping() &&
+        lifetime_tracker_.OnAllocate(std::span<const format::HandleId>(&memory_id, 1)).IsSkipped())
     {
-        VulkanReplayFrameLoopConsumerBase::ProcessCreateHardwareBufferCommand(
-            device_id, memory_id, buffer_id, format, width, height, stride, usage, layers, plane_info);
-
-        if (frame_loop_info_.IsLooping())
-        {
-            allocated_loop_hardware_buffers_.insert(buffer_id);
-        }
+        // An earlier iteration created this buffer, and it is still alive.
+        hardware_buffers_[buffer_id] = memory_id;
+        return;
     }
+
+    VulkanReplayFrameLoopConsumerBase::ProcessCreateHardwareBufferCommand(
+        device_id, memory_id, buffer_id, format, width, height, stride, usage, layers, plane_info);
 }
 
 void VulkanReplayFrameLoopConsumer::ProcessDestroyHardwareBufferCommand(uint64_t buffer_id)
 {
-    if (!frame_loop_info_.IsLooping())
+    // A destroy command refers to the last create command with its buffer id.
+    auto entry = hardware_buffers_.find(buffer_id);
+
+    if (frame_loop_info_.IsLooping() && (entry != hardware_buffers_.end()) &&
+        lifetime_tracker_.OnFree(std::span<const format::HandleId>(&entry->second, 1)).IsSkipped())
     {
-        VulkanReplayFrameLoopConsumerBase::ProcessDestroyHardwareBufferCommand(buffer_id);
+        // The buffer was created before the loop, and only the final iteration destroys it.
+        hardware_buffers_.erase(entry);
+        return;
     }
-    else if (allocated_loop_hardware_buffers_.contains(buffer_id))
-    {
-        VulkanReplayFrameLoopConsumerBase::ProcessDestroyHardwareBufferCommand(buffer_id);
-        allocated_loop_hardware_buffers_.erase(buffer_id);
-    }
-    else if (frame_loop_info_.IsFinalIteration())
-    {
-        VulkanReplayFrameLoopConsumerBase::ProcessDestroyHardwareBufferCommand(buffer_id);
-    }
+
+    VulkanReplayFrameLoopConsumerBase::ProcessDestroyHardwareBufferCommand(buffer_id);
 }
 
 void VulkanReplayFrameLoopConsumer::Process_vkCreateBuffer(const ApiCallInfo& call_info, args::CreateBuffer& args)
@@ -683,6 +682,8 @@ void VulkanReplayFrameLoopConsumer::StartLooping()
     TrackSemaphoreStates();
 
     RecordBufferStates();
+
+    loop_start_hardware_buffers_ = hardware_buffers_;
 }
 
 void VulkanReplayFrameLoopConsumer::TrackFenceStates()
@@ -2349,6 +2350,8 @@ void VulkanReplayFrameLoopConsumer::FixupDeviceObjects(format::HandleId device)
     FixupDeviceFences(device);
     FixupDeviceBuffers(device);
     GetSemaphoreTracking(device).FixupSemaphores();
+
+    hardware_buffers_ = loop_start_hardware_buffers_;
 }
 
 void VulkanReplayFrameLoopConsumer::Process_vkQueueBindSparse(const ApiCallInfo& call_info, args::QueueBindSparse& args)
