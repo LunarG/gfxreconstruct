@@ -6824,7 +6824,6 @@ VkResult VulkanReplayConsumerBase::OverrideAllocateMemory(
                         alloc_flags_info->flags |= VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_CAPTURE_REPLAY_BIT;
                     }
                 }
-                break;
             }
             else if (current_struct->sType == VK_STRUCTURE_TYPE_IMPORT_MEMORY_HOST_POINTER_INFO_EXT)
             {
