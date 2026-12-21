@@ -220,7 +220,8 @@ struct FenceWrapper : public HandleWrapper<VkFence>
 
 struct EventWrapper : public HandleWrapper<VkEvent>
 {
-    DeviceWrapper* device{ nullptr };
+    DeviceWrapper*     device{ nullptr };
+    VkEventCreateFlags flags{ 0 };
 };
 
 struct DescriptorSetWrapper;
