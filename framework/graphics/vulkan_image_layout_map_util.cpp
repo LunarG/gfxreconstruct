@@ -31,7 +31,8 @@ GFXRECON_BEGIN_NAMESPACE(graphics)
 
 bool IsRestorableLayout(VkImageLayout layout)
 {
-    return (layout != VK_IMAGE_LAYOUT_UNDEFINED) && (layout != VK_IMAGE_LAYOUT_PREINITIALIZED);
+    return (layout != VK_IMAGE_LAYOUT_UNDEFINED) && (layout != VK_IMAGE_LAYOUT_PREINITIALIZED) &&
+           (layout != VK_IMAGE_LAYOUT_ZERO_INITIALIZED_EXT);
 }
 
 VkImageMemoryBarrier MakeLayoutRestoreBarrier(VkImage                        image,

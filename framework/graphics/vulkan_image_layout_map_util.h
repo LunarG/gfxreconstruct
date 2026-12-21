@@ -35,8 +35,8 @@
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(graphics)
 
-// Returns true if a subresource can be transitioned back to `layout`. VK_IMAGE_LAYOUT_UNDEFINED and
-// VK_IMAGE_LAYOUT_PREINITIALIZED can only be transitioned away from.
+// Returns true if a subresource can be transitioned back to `layout`. VK_IMAGE_LAYOUT_UNDEFINED,
+// VK_IMAGE_LAYOUT_PREINITIALIZED and VK_IMAGE_LAYOUT_ZERO_INITIALIZED_EXT can only be transitioned away from.
 bool IsRestorableLayout(VkImageLayout layout);
 
 // Builds an image layout transition barrier that makes all prior memory accesses available and visible.
