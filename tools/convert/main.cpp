@@ -352,7 +352,10 @@ int main(int argc, const char** argv)
                 }
             }
 
-            file_processor.InitializeFrameProcessing();
+            // A reader thread reads and decompresses the next blocks while this thread converts the current ones.
+            gfxrecon::decode::file_processor::FrameProcessingParams params;
+            params.async = true;
+            file_processor.InitializeFrameProcessing(params);
 
             // Pre-frame blocks go to the initial stream. Each loop iteration then completes one frame,
             // which the detection check, frame range, and file-per-frame logic below rely on.
