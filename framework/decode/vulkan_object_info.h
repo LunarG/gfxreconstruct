@@ -662,6 +662,9 @@ struct VulkanDescriptorUpdateTemplateInfo : public VulkanObjectInfo<VkDescriptor
 {
     std::vector<VkDescriptorType>                descriptor_image_types;
     std::vector<VkDescriptorUpdateTemplateEntry> entries;
+
+    // Used only by push descriptor templates
+    VkPipelineBindPoint pipeline_bind_point{ VK_PIPELINE_BIND_POINT_MAX_ENUM };
 };
 
 struct VulkanDisplayKHRInfo : public VulkanObjectInfo<VkDisplayKHR>

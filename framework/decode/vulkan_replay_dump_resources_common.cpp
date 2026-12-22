@@ -1292,7 +1292,12 @@ void CullDescriptors(const CommonObjectInfoTable&             object_info_table_
                             // If descriptor tuple is valid, validate the requested image sub resources
                             if (valid_array_index)
                             {
-                                const auto&            img_desc_info = desc_array_entry->second;
+                                const auto& img_desc_info = desc_array_entry->second;
+                                if (img_desc_info.image_view_info == nullptr)
+                                {
+                                    continue;
+                                }
+
                                 const VulkanImageInfo* image_info =
                                     object_info_table_.GetVkImageInfo(img_desc_info.image_view_info->image_id);
                                 if (image_info == nullptr)

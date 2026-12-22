@@ -273,6 +273,25 @@ void DispatchTraceRaysDumpingContext::PushDescriptorSet(
     }
 }
 
+void DispatchTraceRaysDumpingContext::PushDescriptorSetWithTemplate(
+    const VulkanDescriptorUpdateTemplateInfo* template_info, uint32_t set, const DescriptorUpdateTemplateDecoder* data)
+{
+    const VkPipelineBindPoint bind_point = template_info->pipeline_bind_point;
+    if (bind_point != VK_PIPELINE_BIND_POINT_COMPUTE && bind_point != VK_PIPELINE_BIND_POINT_RAY_TRACING_KHR)
+    {
+        return;
+    }
+
+    auto& bound_descriptor_set = bind_point == VK_PIPELINE_BIND_POINT_COMPUTE ? bound_descriptor_sets_compute_[set]
+                                                                              : bound_descriptor_sets_ray_tracing_[set];
+
+    HandleDescriptorUpdateWithTemplate(object_info_table_,
+                                       template_info,
+                                       data,
+                                       &bound_descriptor_set,
+                                       PipelineBindPointToShaderStageFlags(bind_point));
+}
+
 void DispatchTraceRaysDumpingContext::BindDescriptorSets(
     VkPipelineBindPoint                                pipeline_bind_point,
     uint32_t                                           first_set,
@@ -1471,6 +1490,10 @@ VkResult DispatchTraceRaysDumpingContext::DumpDescriptors(const DumpedResourceBa
                 const auto buf_desc_info_entry = desc_binding.texel_buffer_view_info.find(desc_tuple.array_index);
                 GFXRECON_ASSERT(buf_desc_info_entry != desc_binding.texel_buffer_view_info.end());
                 const auto buf_desc_info = buf_desc_info_entry->second;
+                if (buf_desc_info == nullptr)
+                {
+                    continue;
+                }
 
                 const VulkanBufferInfo* buffer_info = object_info_table_.GetVkBufferInfo(buf_desc_info->buffer_id);
                 if (buffer_info == nullptr)

@@ -153,6 +153,10 @@ class DrawCallsDumpingContext : public DumpingContextBase
                            uint32_t                                                  descriptor_write_count,
                            const StructPointerDecoder<Decoded_VkWriteDescriptorSet>* p_descriptor_writes);
 
+    void PushDescriptorSetWithTemplate(const VulkanDescriptorUpdateTemplateInfo* template_info,
+                                       uint32_t                                  set,
+                                       const DescriptorUpdateTemplateDecoder*    data);
+
     void BindPipeline(VkPipelineBindPoint bind_point, const VulkanPipelineInfo* pipeline);
 
     // Also allocates the auxiliary command buffer and fence
