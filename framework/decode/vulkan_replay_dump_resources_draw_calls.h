@@ -221,13 +221,14 @@ class DrawCallsDumpingContext : public DumpingContextBase
     using RenderPassContext = DumpingContextWindows::RenderPassContext;
 
     // Closes the window of a draw call slot: the clone taking work is ended and the next one takes over. Called
-    // after each dumped draw call and, with --dump-resources-before, before it as well. dc_params is the finalized
-    // draw call; it is null for a before command.
-    void FinalizeWindow(DrawCallParams* dc_params = nullptr);
+    // after each dumped draw call and, with --dump-resources-before, before it as well. command_options are the
+    // options of the draw call the window belongs to. dc_params is the finalized draw call; it is null for a before
+    // command.
+    void FinalizeWindow(const DumpResourcesCommandOptions& command_options, DrawCallParams* dc_params = nullptr);
 
     // With --dump-resources-before, closes the window that ends right before a dumped draw call, so that the render
     // targets can be dumped before the draw call
-    void FinalizeBeforeWindow();
+    void FinalizeBeforeWindow(Index dc_index);
 
     // The draw call contexts of the secondaries this context's command buffer executes
     std::vector<std::shared_ptr<DrawCallsDumpingContext>> GetSecondaryContexts() const;
@@ -286,7 +287,9 @@ class DrawCallsDumpingContext : public DumpingContextBase
 
     VkResult FetchDrawIndirectParams(DrawCallParams& dc_params);
 
-    VkResult RevertRenderTargetImageLayouts(VkQueue queue, const WindowSlot& slot);
+    VkResult RevertRenderTargetImageLayouts(VkQueue                            queue,
+                                            const WindowSlot&                  slot,
+                                            const DumpResourcesCommandOptions& command_options);
 
     CommandImageSubresource      dc_subresources_;
     const VulkanPipelineInfo*    bound_gr_pipeline_;
@@ -754,6 +757,9 @@ class DrawCallsDumpingContext : public DumpingContextBase
         // Relevant only for secondary command buffers
         DumpResourcesCommandBufferLevel command_buffer_level;
 
+        // The options this draw call is dumped with
+        DumpResourcesCommandOptions options;
+
         DumpedResourcesInfo dumped_resources;
     };
 
@@ -793,6 +799,16 @@ class DrawCallsDumpingContext : public DumpingContextBase
         std::map<DescriptorLocation, DumpedImage>                 image_descriptors;
         std::map<DescriptorLocation, DumpedBuffer>                buffer_descriptors;
         std::map<DescriptorLocation, DumpedAccelerationStructure> acceleration_structures;
+
+        // The options the descriptors above were dumped with. A draw call with different options can't use them
+        DumpResourcesCommandOptions options;
+
+        void Clear()
+        {
+            image_descriptors.clear();
+            buffer_descriptors.clear();
+            acceleration_structures.clear();
+        }
     };
 
     // Keyed by the render pass context a draw call was recorded in (nullptr for uncorrelated draw calls)
@@ -810,7 +826,9 @@ class DrawCallsDumpingContext : public DumpingContextBase
 
     // Records, into the clone taking work, the transition of the render targets that are going to be dumped into
     // VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL. RevertRenderTargetImageLayouts undoes it once the window was dumped.
-    void TransitionRenderTargetLayouts(const RenderPassContext& renderpass_context);
+    // Which render targets are dumped depends on the options of the draw call the window belongs to.
+    void TransitionRenderTargetLayouts(const RenderPassContext&           renderpass_context,
+                                       const DumpResourcesCommandOptions& command_options);
 
     void SnapshotState(DrawCallParams& dc_params);
 

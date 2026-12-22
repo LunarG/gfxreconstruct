@@ -266,7 +266,8 @@ with the snapshot in the place of the command:
   `dispatchType` or `traceRaysType`). The call's arguments are in dr.json and
   the per-command JSON. A snapshot's header is its `index`, the block it is
   taken after, followed by the command buffer's indices when it is taken inside
-  one.
+  one. A command or snapshot that was dumped with options of its own also has
+  the `DumpResourcesOptions` object of its dr.json entry in its header.
 - The chain of elements from the command down to the file, such as a render
   target and one of its subresources, a descriptor, a transfer region, or a
   snapshot's image and one of its subresources. Each array on the chain holds
@@ -311,7 +312,9 @@ Some facts dr.json keeps outside the entry are not repeated:
   JSON also names it.
 - Scaled size: an image with `scaleFailed` is unscaled. Otherwise its width and
   height are `max(1, floor(dimension * scale))`, depth is unchanged, and mip
-  levels are derived from the scaled base extent.
+  levels are derived from the scaled base extent. The scale is the `Scale` of
+  the `DumpResourcesOptions` in the command's header when it has one, otherwise
+  the one of the input JSON's top-level options.
 
 A controller that relies on any of these should set the option explicitly, so a
 change to replay's defaults cannot move it.

@@ -221,6 +221,7 @@ struct DumpedImage
         image_info          = other.image_info;
         scaling_failed      = other.scaling_failed;
         dumped_raw          = other.dumped_raw;
+        separate_alpha      = other.separate_alpha;
         dumped_format       = other.dumped_format;
         can_dump            = other.can_dump;
         dumped_subresources = other.dumped_subresources;
@@ -231,7 +232,12 @@ struct DumpedImage
     const VulkanImageInfo* image_info;
     bool                   scaling_failed;
     bool                   dumped_raw;
-    VkFormat               dumped_format;
+
+    // True if the image was dumped with the DumpSeparateAlpha option. In this case the alpha channel of each
+    // subresource is in a file of its own, if the format has one and the image was not dumped raw.
+    bool separate_alpha{ false };
+
+    VkFormat dumped_format;
 
     // Scaling is done with vkCmdBlitImage. It is possible that an implementation does not supporting blit for some
     // specific formats. In these cases, since we can't scale the images with BlitImage, we dump them in their original
