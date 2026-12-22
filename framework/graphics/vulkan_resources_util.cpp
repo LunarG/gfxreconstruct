@@ -1796,18 +1796,54 @@ void VulkanResourcesUtil::CopyBuffer(VkCommandBuffer command_buffer,
                                  nullptr);
 }
 
-VkQueue VulkanResourcesUtil::GetQueue(uint32_t queue_family_index, uint32_t queue_index)
+VkQueue VulkanResourcesUtil::GetQueue(const VulkanDeviceTable*      device_table,
+                                      VkDevice                      device,
+                                      const VulkanQueueFamilyFlags& families,
+                                      uint32_t                      queue_family_index,
+                                      uint32_t                      queue_index)
 {
+    const auto family_entry = families.queue_family_queue_counts.find(queue_family_index);
+    GFXRECON_ASSERT(family_entry != families.queue_family_queue_counts.end());
+
+    if (family_entry == families.queue_family_queue_counts.end() || family_entry->second.empty())
+    {
+        GFXRECON_LOG_ERROR("No queues were created for queue-family %u, returning a null queue.", queue_family_index);
+        return VK_NULL_HANDLE;
+    }
+
+    // The keys are the create flags of the family in ascending order.
+    const auto&                    family_queue_counts = family_entry->second;
+    const VkDeviceQueueCreateFlags flags_smallest      = family_queue_counts.begin()->first;
+    const VkDeviceQueueCreateFlags flags_largest       = family_queue_counts.rbegin()->first;
+
     VkQueue queue = VK_NULL_HANDLE;
 
+    if (flags_largest == 0)
+    {
+        device_table->GetDeviceQueue(device, queue_family_index, queue_index, &queue);
+    }
+    else
+    {
+        VkDeviceQueueInfo2 queue_info = { VK_STRUCTURE_TYPE_DEVICE_QUEUE_INFO_2 };
+        queue_info.flags              = flags_smallest;
+        queue_info.queueFamilyIndex   = queue_family_index;
+        queue_info.queueIndex         = queue_index;
+        device_table->GetDeviceQueue2(device, &queue_info, &queue);
+    }
+
+    return queue;
+}
+
+VkQueue VulkanResourcesUtil::GetQueue(uint32_t queue_family_index, uint32_t queue_index)
+{
     if (queue_family_index == VK_QUEUE_FAMILY_IGNORED)
     {
         GFXRECON_LOG_ERROR("No queue family that is suitable for a resource memory snapshot is enabled on the device");
-        return queue;
+        return VK_NULL_HANDLE;
     }
 
-    auto injected = device_table_.Open();
-    injected->GetDeviceQueue(device_, queue_family_index, queue_index, &queue);
+    auto          injected = device_table_.Open();
+    const VkQueue queue = GetQueue(injected.GetTable(), device_, queue_family_flags_, queue_family_index, queue_index);
 
     if (queue != VK_NULL_HANDLE)
     {

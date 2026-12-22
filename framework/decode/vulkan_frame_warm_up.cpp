@@ -23,7 +23,6 @@
 
 #include "vulkan_frame_warm_up.h"
 
-#include "decoder_util.h"
 #include "generated/generated_vulkan_enum_to_string.h"
 #include "graphics/vulkan_device_util.h"
 #include "graphics/vulkan_resources_util.h"
@@ -64,7 +63,8 @@ VulkanFrameWarmUp::VulkanFrameWarmUp(const VulkanDeviceInfo*                    
         }
     }
 
-    queue_ = GetDeviceQueue(injected.GetTable(), device_info, queue_family_index, 0);
+    queue_ = graphics::VulkanResourcesUtil::GetQueue(
+        injected.GetTable(), device_info->handle, device_info->enabled_queue_family_flags, queue_family_index, 0);
     GFXRECON_ASSERT(queue_ != VK_NULL_HANDLE);
 
     VkCommandPoolCreateInfo cmd_pool_info = { VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO };

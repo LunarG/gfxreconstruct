@@ -24,7 +24,7 @@
 #include "decode/vulkan_object_info.h"
 
 #include "decode/copy_shaders.h"
-#include "decode/decoder_util.h"
+#include "graphics/vulkan_resources_util.h"
 #include "graphics/vulkan_util.h"
 #include "util/platform.h"
 #include "util/alignment_utils.h"
@@ -418,7 +418,11 @@ VkResult VulkanResourceInitializer::GetCommandExecObjects(uint32_t queue_family_
 
             if (result == VK_SUCCESS)
             {
-                VkQueue queue = GetDeviceQueue(injected.GetTable(), device_info_, queue_family_index, 0);
+                VkQueue queue = graphics::VulkanResourcesUtil::GetQueue(injected.GetTable(),
+                                                                        device_info_->handle,
+                                                                        device_info_->enabled_queue_family_flags,
+                                                                        queue_family_index,
+                                                                        0);
                 command_exec_objects_.emplace(queue_family_index,
                                               CommandExecObjects{ queue, command_pool, *command_buffer, false });
             }

@@ -350,6 +350,13 @@ class VulkanResourcesUtil
                         const graphics::VulkanDevicePropertyFeatureInfo&  physical_device_features_info,
                         const graphics::VulkanDeviceVersionExtensionInfo& device_version_extension_info);
 
+    /// Gets a queue for work that the caller adds to the device.
+    static VkQueue GetQueue(const VulkanDeviceTable*      device_table,
+                            VkDevice                      device,
+                            const VulkanQueueFamilyFlags& families,
+                            uint32_t                      queue_family_index,
+                            uint32_t                      queue_index);
+
   private:
     struct StagingMemoryContext
     {
