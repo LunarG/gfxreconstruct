@@ -573,9 +573,10 @@ static bool CanRestoreImage(const VkImageCreateInfo* create_info)
     return true;
 }
 
-// These usages only let the device read from an image. Any other usage is assumed to be writable.
+// Any usage other than these is assumed to let the device write to an image.
 static bool CanWriteImage(const VkImageCreateInfo* create_info)
 {
+    // These usages only let the device read from an image.
     constexpr VkImageUsageFlags2KHR kReadOnlyUsage =
         VK_IMAGE_USAGE_2_TRANSFER_SRC_BIT_KHR | VK_IMAGE_USAGE_2_SAMPLED_BIT_KHR |
         VK_IMAGE_USAGE_2_INPUT_ATTACHMENT_BIT_KHR | VK_IMAGE_USAGE_2_FRAGMENT_SHADING_RATE_ATTACHMENT_BIT_KHR |
@@ -585,7 +586,10 @@ static bool CanWriteImage(const VkImageCreateInfo* create_info)
         VK_IMAGE_USAGE_2_VIDEO_ENCODE_QUANTIZATION_DELTA_MAP_BIT_KHR |
         VK_IMAGE_USAGE_2_VIDEO_ENCODE_EMPHASIS_MAP_BIT_KHR;
 
-    return (GetImageUsage(create_info) & ~kReadOnlyUsage) != 0;
+    // Transfer writes are tracked by the commands that record them instead. See TrackImageWrite().
+    constexpr VkImageUsageFlags2KHR kCommandTrackedUsage = VK_IMAGE_USAGE_2_TRANSFER_DST_BIT_KHR;
+
+    return (GetImageUsage(create_info) & ~(kReadOnlyUsage | kCommandTrackedUsage)) != 0;
 }
 
 void VulkanReplayFrameLoopConsumer::Process_vkCreateImage(const ApiCallInfo& call_info, args::CreateImage& args)
@@ -1133,6 +1137,10 @@ void VulkanReplayFrameLoopConsumer::Process_vkBeginCommandBuffer(const ApiCallIn
 {
     VulkanReplayConsumer::Process_vkBeginCommandBuffer(call_info, args);
 
+    // Beginning a command buffer implicitly resets it
+    command_buffer_modified_images_.erase(args.commandBuffer);
+    command_buffer_executed_secondaries_.erase(args.commandBuffer);
+
     if (frame_loop_info_.IsLooping())
     {
         VulkanCommandBufferInfo* cb_info = GetObjectInfoTable().GetVkCommandBufferInfo(args.commandBuffer);
@@ -1170,6 +1178,60 @@ void VulkanReplayFrameLoopConsumer::Process_vkBeginCommandBuffer(const ApiCallIn
             cb_info->recorded_query_ops.push_back({ info->capture_id, 0, pool_size, false });
         });
     }
+}
+
+void VulkanReplayFrameLoopConsumer::Process_vkCmdExecuteCommands(const ApiCallInfo&        call_info,
+                                                                 args::CmdExecuteCommands& args)
+{
+    VulkanReplayFrameLoopConsumerBase::Process_vkCmdExecuteCommands(call_info, args);
+
+    const format::HandleId* secondary_ids = args.pCommandBuffers.GetPointer();
+    if (secondary_ids == nullptr)
+    {
+        return;
+    }
+
+    std::unordered_set<format::HandleId>& secondaries = command_buffer_executed_secondaries_[args.commandBuffer];
+    for (size_t i = 0; i < args.pCommandBuffers.GetLength(); ++i)
+    {
+        if (secondary_ids[i] != format::kNullHandleId)
+        {
+            secondaries.insert(secondary_ids[i]);
+        }
+    }
+}
+
+std::unordered_set<format::HandleId> VulkanReplayFrameLoopConsumer::GetExecutedCommandBufferIds(
+    const std::vector<format::HandleId>& command_buffer_ids) const
+{
+    std::vector<format::HandleId>        pending_ids(command_buffer_ids.begin(), command_buffer_ids.end());
+    std::unordered_set<format::HandleId> visited_ids;
+    while (!pending_ids.empty())
+    {
+        const format::HandleId command_buffer_id = pending_ids.back();
+        pending_ids.pop_back();
+        if (!visited_ids.insert(command_buffer_id).second)
+        {
+            continue;
+        }
+
+        auto secondaries_it = command_buffer_executed_secondaries_.find(command_buffer_id);
+        if (secondaries_it != command_buffer_executed_secondaries_.end())
+        {
+            pending_ids.insert(pending_ids.end(), secondaries_it->second.begin(), secondaries_it->second.end());
+        }
+    }
+    return visited_ids;
+}
+
+void VulkanReplayFrameLoopConsumer::TrackImageWrite(format::HandleId commandBuffer, format::HandleId image)
+{
+    if (image == format::kNullHandleId)
+    {
+        return;
+    }
+
+    command_buffer_modified_images_[commandBuffer].insert(image);
 }
 
 void VulkanReplayFrameLoopConsumer::Process_vkResetDescriptorPool(const ApiCallInfo&         call_info,
@@ -1937,6 +1999,59 @@ void VulkanReplayFrameLoopConsumer::TrackImageStates()
     }
 }
 
+void VulkanReplayFrameLoopConsumer::ShadowImageWrites(const std::vector<format::HandleId>& command_buffer_ids)
+{
+    // The calls that save the state of the loop are not calls of the application.
+    util::MarkInjectedCommandsHelper injected_commands_scope;
+
+    CommonObjectInfoTable& table = GetObjectInfoTable();
+
+    std::unordered_set<format::HandleId>                                seen_image_ids;
+    std::unordered_map<format::HandleId, std::vector<format::HandleId>> device_images;
+    for (format::HandleId command_buffer_id : GetExecutedCommandBufferIds(command_buffer_ids))
+    {
+        auto it = command_buffer_modified_images_.find(command_buffer_id);
+        if (it == command_buffer_modified_images_.end())
+        {
+            continue;
+        }
+
+        for (format::HandleId image_id : it->second)
+        {
+            if (!seen_image_ids.insert(image_id).second)
+            {
+                continue;
+            }
+
+            const VulkanImageInfo* image_info = table.GetVkImageInfo(image_id);
+            if (image_info == nullptr || image_info->handle == VK_NULL_HANDLE)
+            {
+                continue;
+            }
+
+            // An image should never outlive the device that created it in the object info table.
+            GFXRECON_ASSERT(table.GetVkDeviceInfo(image_info->parent_id) != nullptr);
+
+            if (CanSnapshotImageContents(image_info))
+            {
+                device_images[image_info->parent_id].push_back(image_id);
+            }
+        }
+
+        command_buffer_modified_images_.erase(it);
+    }
+
+    for (const auto& [device_id, image_ids] : device_images)
+    {
+        // Without tracking, the device had no images at the start of the loop range to restore.
+        auto tracking_it = per_device_image_tracking_.find(device_id);
+        if (tracking_it != per_device_image_tracking_.end())
+        {
+            tracking_it->second.ShadowImages(image_ids);
+        }
+    }
+}
+
 void VulkanReplayFrameLoopConsumer::FixupDeviceImages(format::HandleId device)
 {
     auto it = per_device_image_tracking_.find(device);
@@ -2093,7 +2208,28 @@ void VulkanReplayFrameLoopConsumer::ImageTracking::RecordInitialState(
         image_states_[image_id].initial_layouts = image_info->subresource_layouts;
     }
 
-    if (allocator_ == nullptr || restorable_image_ids.empty())
+    ShadowImages(restorable_image_ids);
+}
+
+void VulkanReplayFrameLoopConsumer::ImageTracking::ShadowImages(const std::vector<format::HandleId>& image_ids)
+{
+    if (allocator_ == nullptr)
+    {
+        return;
+    }
+
+    // An image without a recorded state did not exist at the start of the loop range, and has no contents to
+    // restore. An image is shadowed at most once, while it still holds its contents from the start of the loop range.
+    std::vector<format::HandleId> unshadowed_ids;
+    for (format::HandleId image_id : image_ids)
+    {
+        auto state_it = image_states_.find(image_id);
+        if (state_it != image_states_.end() && !state_it->second.HasShadow())
+        {
+            unshadowed_ids.push_back(image_id);
+        }
+    }
+    if (unshadowed_ids.empty())
     {
         return;
     }
@@ -2109,7 +2245,7 @@ void VulkanReplayFrameLoopConsumer::ImageTracking::RecordInitialState(
 
     std::vector<format::HandleId> recorded_ids;
 
-    for (format::HandleId image_id : restorable_image_ids)
+    for (format::HandleId image_id : unshadowed_ids)
     {
         const VulkanImageInfo* image_info = object_table_.GetVkImageInfo(image_id);
         if (image_info == nullptr || image_info->handle == VK_NULL_HANDLE)
@@ -2117,7 +2253,7 @@ void VulkanReplayFrameLoopConsumer::ImageTracking::RecordInitialState(
             continue;
         }
 
-        ImageState& state = image_states_[image_id];
+        ImageState& state = image_states_.at(image_id);
 
         BuildCopyableSubresourceRanges(image_info, state.initial_layouts, state.copyable_ranges, state.excluded_ranges);
 
@@ -2147,6 +2283,9 @@ void VulkanReplayFrameLoopConsumer::ImageTracking::RecordInitialState(
     {
         return;
     }
+
+    // Restore commands that were already built would leave out the new shadows.
+    restore_commands_ = {};
 
     // Puts every copyable subresource of each source image into VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL.
     std::vector<VkImageMemoryBarrier> pre_barriers;
@@ -2356,8 +2495,56 @@ void VulkanReplayFrameLoopConsumer::Process_vkQueueBindSparse(const ApiCallInfo&
     }
 }
 
+static std::vector<format::HandleId> GetCommandBufferIds(const StructPointerDecoder<Decoded_VkSubmitInfo>& submits)
+{
+    std::vector<format::HandleId> command_buffer_ids;
+    if (submits.IsNull() || !submits.HasData())
+    {
+        return command_buffer_ids;
+    }
+
+    for (const Decoded_VkSubmitInfo& submit : submits.GetMetaStructSpan())
+    {
+        const format::HandleId* ids = submit.pCommandBuffers.GetPointer();
+        if (ids != nullptr)
+        {
+            command_buffer_ids.insert(command_buffer_ids.end(), ids, ids + submit.pCommandBuffers.GetLength());
+        }
+    }
+    return command_buffer_ids;
+}
+
+static std::vector<format::HandleId> GetCommandBufferIds(const StructPointerDecoder<Decoded_VkSubmitInfo2>& submits)
+{
+    std::vector<format::HandleId> command_buffer_ids;
+    if (submits.IsNull() || !submits.HasData())
+    {
+        return command_buffer_ids;
+    }
+
+    for (const Decoded_VkSubmitInfo2& submit : submits.GetMetaStructSpan())
+    {
+        if (submit.pCommandBufferInfos == nullptr)
+        {
+            continue;
+        }
+
+        for (const Decoded_VkCommandBufferSubmitInfo& info : submit.pCommandBufferInfos->GetMetaStructSpan())
+        {
+            command_buffer_ids.push_back(info.commandBuffer);
+        }
+    }
+    return command_buffer_ids;
+}
+
 void VulkanReplayFrameLoopConsumer::Process_vkQueueSubmit(const ApiCallInfo& call_info, args::QueueSubmit& args)
 {
+    // Shadow before the submit runs, while the images it writes still hold their pre-write contents.
+    if (frame_loop_info_.IsFirstIteration())
+    {
+        ShadowImageWrites(GetCommandBufferIds(args.pSubmits));
+    }
+
     VulkanReplayConsumer::Process_vkQueueSubmit(call_info, args);
 
     if (frame_loop_info_.IsLooping())
@@ -2377,6 +2564,12 @@ void VulkanReplayFrameLoopConsumer::Process_vkQueueSubmit(const ApiCallInfo& cal
 
 void VulkanReplayFrameLoopConsumer::Process_vkQueueSubmit2(const ApiCallInfo& call_info, args::QueueSubmit2& args)
 {
+    // Shadow before the submit runs, while the images it writes still hold their pre-write contents.
+    if (frame_loop_info_.IsFirstIteration())
+    {
+        ShadowImageWrites(GetCommandBufferIds(args.pSubmits));
+    }
+
     VulkanReplayConsumer::Process_vkQueueSubmit2(call_info, args);
 
     if (frame_loop_info_.IsLooping())
@@ -2396,6 +2589,12 @@ void VulkanReplayFrameLoopConsumer::Process_vkQueueSubmit2(const ApiCallInfo& ca
 
 void VulkanReplayFrameLoopConsumer::Process_vkQueueSubmit2KHR(const ApiCallInfo& call_info, args::QueueSubmit2KHR& args)
 {
+    // Shadow before the submit runs, while the images it writes still hold their pre-write contents.
+    if (frame_loop_info_.IsFirstIteration())
+    {
+        ShadowImageWrites(GetCommandBufferIds(args.pSubmits));
+    }
+
     VulkanReplayConsumer::Process_vkQueueSubmit2KHR(call_info, args);
 
     if (frame_loop_info_.IsLooping())
