@@ -23,6 +23,8 @@
 #include "graphics/vulkan_semaphore_util.h"
 #include "graphics/vulkan_struct_get_pnext.h"
 
+#include <algorithm>
+
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(graphics)
 
@@ -43,11 +45,18 @@ std::vector<VulkanSemaphore> StripWaitSemaphoresUtil(T* submit_info)
 
         if (auto* timeline_info = graphics::vulkan_struct_get_pnext<VkTimelineSemaphoreSubmitInfo>(submit_info))
         {
-            GFXRECON_ASSERT(submit_info->waitSemaphoreCount == timeline_info->waitSemaphoreValueCount);
-
-            for (uint32_t s = 0; s < timeline_info->waitSemaphoreValueCount; ++s)
+            // The value count only has to match the semaphore count when a wait-semaphore is a timeline semaphore
+            // (VUID-VkSubmitInfo-pNext-03240). With only binary wait-semaphores it can be anything, so copy at most
+            // one value per wait-semaphore.
+            if (timeline_info->pWaitSemaphoreValues != nullptr)
             {
-                semaphore_wait_infos[s].timeline_value = timeline_info->pWaitSemaphoreValues[s];
+                const uint32_t value_count =
+                    std::min(submit_info->waitSemaphoreCount, timeline_info->waitSemaphoreValueCount);
+
+                for (uint32_t s = 0; s < value_count; ++s)
+                {
+                    semaphore_wait_infos[s].timeline_value = timeline_info->pWaitSemaphoreValues[s];
+                }
             }
 
             // strip out wait-semaphores from timeline_info-info
