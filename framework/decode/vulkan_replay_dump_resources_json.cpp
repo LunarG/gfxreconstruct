@@ -283,6 +283,24 @@ void VulkanReplayDumpResourcesJson::InsertBeforeBufferInfo(nlohmann::ordered_jso
     }
 }
 
+void VulkanReplayDumpResourcesJson::InsertCommandOptions(nlohmann::ordered_json&            json_entry,
+                                                         const DumpResourcesCommandOptions& command_options)
+{
+    auto& dr_options            = json_entry[kVDROptions];
+    dr_options[kVDROptionScale] = command_options.scale;
+    dr_options[kVDROptionImageFormat] =
+        command_options.dump_raw_images ? "bin" : ImageFormatToString(command_options.image_format);
+    dr_options[kVDROptionColorAttachmentIndex]                        = command_options.color_attachment_index;
+    dr_options[kVDROptionDumpDepth]                                   = command_options.dump_depth;
+    dr_options[kVDROptionDumpVertexIndexBuffer]                       = command_options.dump_vertex_index_buffer;
+    dr_options[kVDROptionDumpAllDescriptors]                          = command_options.dump_all_descriptors;
+    dr_options[kVDROptionDumpAllImageSubresources]                    = command_options.dump_all_image_subresources;
+    dr_options[kVDROptionDumpRawImages]                               = command_options.dump_raw_images;
+    dr_options[kVDROptionDumpSeparateAlpha]                           = command_options.dump_separate_alpha;
+    dr_options[kVDROptionDumpUnusedVertexBindings]                    = command_options.dump_unused_vertex_bindings;
+    dr_options[kVDROptionDumpBuildAccelerationStructuresInputBuffers] = command_options.dump_build_as_input_buffers;
+}
+
 void VulkanReplayDumpResourcesJson::InsertASBuildRangeInfo(nlohmann::ordered_json&                         json_entry,
                                                            const VkAccelerationStructureBuildRangeInfoKHR& range)
 {

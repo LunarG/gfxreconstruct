@@ -801,30 +801,247 @@ TEST_CASE("tree: SchemaVersion is required, recorded and tolerates a newer minor
     }
 }
 
-TEST_CASE("tree: features the replayer does not support yet are rejected", "[vdr-parse][tree]")
+TEST_CASE("tree: per-command DumpingOptions override the top-level ones (example 4.8)", "[vdr-parse][tree]")
 {
-    const char* unsupported[] = {
-        // per-command DumpingOptions (example 4.8)
-        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 315, "CommandBuffers": [ { "Index": 301, "RenderPasses": [ [ 302, 313 ] ],
-             "Draw": [ 307, { "Index": 308, "DumpingOptions": { "Scale": 0.5, "DumpVertexIndexBuffer": true } } ] } ] } ] })",
-        // per-snapshot DumpingOptions, at the top level and inside a command buffer
-        R"({ "SchemaVersion": "1.0", "Resources": [ { "Index": 2001, "DumpingOptions": { "Scale": 0.5 } } ] })",
-        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ { "Index": 1000,
-             "Resources": [ { "Index": 1008, "DumpingOptions": { "ImageFormat": "png" } } ] } ] } ] })",
+    const auto r = Parse(R"({
+        "SchemaVersion": "1.0",
+        "DumpingOptions": { "ImageFormat": "png", "DumpDepth": true },
+        "QueueSubmits": [ { "Index": 315, "CommandBuffers": [ { "Index": 301, "RenderPasses": [ [ 302, 313 ] ],
+            "Draw": [ 307, { "Index": 308, "DumpingOptions": { "Scale": 0.5, "DumpVertexIndexBuffer": true } }, 309 ],
+            "Dispatch": [ { "Index": 320, "DumpingOptions": { "DumpRawImages": true, "DumpDepth": false } } ],
+            "TraceRays": [ { "Index": 321,
+                             "DumpingOptions": { "DumpBuildAccelerationStructuresInputBuffers": true } } ],
+            "Transfer": [ { "Index": 322, "DumpingOptions": { "ImageFormat": "bmp" } }, 323 ] } ] } ] })");
+    REQUIRE(r.ok);
+    REQUIRE(r.options.dumping_resources);
+
+    // The top-level options are not changed by the ones of a command
+    REQUIRE(r.options.dump_resources_image_format == util::ScreenshotFormat::kPng);
+    REQUIRE(r.options.dump_resources_dump_depth);
+    REQUIRE(r.options.dump_resources_scale == 1.0f);
+    REQUIRE_FALSE(r.options.dump_resources_dump_vertex_index_buffer);
+    REQUIRE_FALSE(r.options.dump_resources_dump_raw_images);
+    REQUIRE_FALSE(r.options.dump_resources_dump_build_AS_input_buffers);
+
+    // Only the commands with options of their own have an entry
+    const auto& commands_options = r.options.CommandDumpingOptions;
+    REQUIRE(commands_options.size() == 4);
+    REQUIRE(commands_options.count(decode::CommandLocation(301, 315, 307)) == 0);
+    REQUIRE(commands_options.count(decode::CommandLocation(301, 315, 323)) == 0);
+    REQUIRE(r.options.ResourcesDumpingOptions.empty());
+
+    // The entry holds only the keys that were set on the command
+    const auto& draw_overrides = commands_options.at(decode::CommandLocation(301, 315, 308));
+    REQUIRE(draw_overrides.scale == 0.5f);
+    REQUIRE(draw_overrides.dump_vertex_index_buffer == true);
+    REQUIRE_FALSE(draw_overrides.image_format.has_value());
+    REQUIRE_FALSE(draw_overrides.dump_depth.has_value());
+
+    // A key set on the command wins. The rest are inherited from the top level
+    const decode::DumpResourcesCommandOptions draw =
+        decode::GetCommandDumpingOptions(r.options, commands_options, decode::CommandLocation(301, 315, 308));
+    REQUIRE(draw.scale == 0.5f);
+    REQUIRE(draw.dump_vertex_index_buffer);
+    REQUIRE(draw.image_format == util::ScreenshotFormat::kPng);
+    REQUIRE(draw.dump_depth);
+    REQUIRE_FALSE(draw.dump_raw_images);
+    REQUIRE_FALSE(draw.dump_build_as_input_buffers);
+    REQUIRE(draw.color_attachment_index == decode::kUnspecifiedColorAttachment);
+
+    // A command can also turn off what the top level turned on
+    const decode::DumpResourcesCommandOptions dispatch =
+        decode::GetCommandDumpingOptions(r.options, commands_options, decode::CommandLocation(301, 315, 320));
+    REQUIRE(dispatch.dump_raw_images);
+    REQUIRE_FALSE(dispatch.dump_depth);
+    REQUIRE(dispatch.image_format == util::ScreenshotFormat::kPng);
+    REQUIRE(dispatch.scale == 1.0f);
+
+    const decode::DumpResourcesCommandOptions trace_rays =
+        decode::GetCommandDumpingOptions(r.options, commands_options, decode::CommandLocation(301, 315, 321));
+    REQUIRE(trace_rays.dump_build_as_input_buffers);
+    REQUIRE(trace_rays.dump_depth);
+
+    const decode::DumpResourcesCommandOptions transfer =
+        decode::GetCommandDumpingOptions(r.options, commands_options, decode::CommandLocation(301, 315, 322));
+    REQUIRE(transfer.image_format == util::ScreenshotFormat::kBmp);
+    REQUIRE(transfer.dump_depth);
+
+    // A command without options of its own gets the top-level ones
+    const decode::DumpResourcesCommandOptions top_level = decode::GetCommandDumpingOptions(r.options);
+    REQUIRE(top_level.image_format == util::ScreenshotFormat::kPng);
+    REQUIRE(top_level.dump_depth);
+    REQUIRE(top_level.scale == 1.0f);
+    REQUIRE_FALSE(top_level.dump_vertex_index_buffer);
+    REQUIRE(decode::GetCommandDumpingOptions(r.options, commands_options, decode::CommandLocation(301, 315, 307)) ==
+            top_level);
+    REQUIRE(decode::GetCommandDumpingOptions(r.options, commands_options, decode::CommandLocation(301, 315, 323)) ==
+            top_level);
+    REQUIRE_FALSE(draw == top_level);
+
+    // The request as written is kept too
+    const auto& request_draws = r.options.dump_resources_request->queue_submits[0].command_buffers[0].draws;
+    REQUIRE(request_draws.size() == 3);
+    REQUIRE(request_draws[0].dumping_options.Empty());
+    REQUIRE(request_draws[1].dumping_options.scale == 0.5f);
+}
+
+TEST_CASE("tree: per-command DumpingOptions follow the command buffer row", "[vdr-parse][tree]")
+{
+    // One entry for each queue submit the command buffer is dumped in. The commands of a secondary are keyed by the
+    // secondary's own BeginCommandBuffer index.
+    const auto r = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": [ 2000, 2002 ], "CommandBuffers": [ {
+        "Index": 1000, "RenderPasses": [ [ 1009, 1036 ] ],
+        "Draw": [ { "Index": 1014, "DumpingOptions": { "ColorAttachmentIndex": 1 } } ],
+        "ExecuteCommands": [ { "Index": 1023, "CommandBuffers": [ { "Index": 100,
+            "Draw": [ { "Index": 105, "DumpingOptions": { "DumpDepth": true } } ] } ] } ] } ] } ] })");
+    REQUIRE(r.ok);
+
+    const auto& commands_options = r.options.CommandDumpingOptions;
+    REQUIRE(commands_options.size() == 4);
+    for (const Index qs : { Index(2000), Index(2002) })
+    {
+        REQUIRE(commands_options.at(decode::CommandLocation(1000, qs, 1014)).color_attachment_index == 1);
+        REQUIRE(commands_options.at(decode::CommandLocation(100, qs, 105)).dump_depth == true);
+        REQUIRE(commands_options.count(decode::CommandLocation(1000, qs, 105)) == 0);
+    }
+
+    // The meta commands of the state setup block have zero BeginCommandBuffer and QueueSubmit indices
+    const auto state_setup = Parse(R"({ "SchemaVersion": "1.0",
+        "StateSetup": { "Transfer": [ 266, { "Index": 267, "DumpingOptions": { "Scale": 2.0 } } ] } })");
+    REQUIRE(state_setup.ok);
+    REQUIRE(state_setup.options.CommandDumpingOptions.size() == 1);
+    REQUIRE(state_setup.options.CommandDumpingOptions.at(decode::CommandLocation(0, 0, 267)).scale == 2.0f);
+
+    // A secondary executed from several places has one row. Its commands must have the same options under each
+    const auto same = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 425, "CommandBuffers": [ {
+        "Index": 311, "RenderPasses": [ [ 327, 330 ] ],
+        "ExecuteCommands": [
+            { "Index": 328, "CommandBuffers": [ { "Index": 241,
+                "Draw": [ { "Index": 246, "DumpingOptions": { "Scale": 0.5 } } ] } ] },
+            { "Index": 329, "CommandBuffers": [ { "Index": 241,
+                "Draw": [ { "Index": 246, "DumpingOptions": { "Scale": 0.5 } } ] } ] } ] } ] } ] })");
+    REQUIRE(same.ok);
+    REQUIRE(same.options.CommandDumpingOptions.size() == 1);
+    REQUIRE(same.options.CommandDumpingOptions.at(decode::CommandLocation(241, 425, 246)).scale == 0.5f);
+
+    const auto different = Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 425, "CommandBuffers": [ {
+        "Index": 311, "RenderPasses": [ [ 327, 330 ] ],
+        "ExecuteCommands": [
+            { "Index": 328, "CommandBuffers": [ { "Index": 241,
+                "Draw": [ { "Index": 246, "DumpingOptions": { "Scale": 0.5 } } ] } ] },
+            { "Index": 329, "CommandBuffers": [ { "Index": 241, "Draw": [ 246 ] } ] } ] } ] } ] })");
+    REQUIRE_FALSE(different.ok);
+    REQUIRE(different.options.CommandDumpingOptions.empty());
+}
+
+TEST_CASE("tree: per-snapshot DumpingOptions", "[vdr-parse][tree]")
+{
+    // Block 1008 is both a dumped transfer command and a snapshot. Each has its own options
+    const auto r = Parse(R"({
+      "SchemaVersion": "1.0",
+      "DumpingOptions": { "Scale": 0.5 },
+      "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ {
+          "Index": 1000,
+          "Transfer":  [ { "Index": 1008, "DumpingOptions": { "DumpAllImageSubresources": true } } ],
+          "Resources": [ 1012, { "Index": 1008, "IDs": [ 75 ], "DumpingOptions": { "ImageFormat": "png" } } ]
+      } ] } ],
+      "Resources": [ 2005, { "Index": 2001, "DumpingOptions": { "Scale": 0.25, "DumpRawImages": true } } ]
+    })");
+    REQUIRE(r.ok);
+
+    const decode::CommandLocation location(1000, 2000, 1008);
+
+    REQUIRE(r.options.CommandDumpingOptions.size() == 1);
+    REQUIRE(r.options.CommandDumpingOptions.at(location).dump_all_image_subresources == true);
+    REQUIRE_FALSE(r.options.CommandDumpingOptions.at(location).image_format.has_value());
+
+    REQUIRE(r.options.ResourcesDumpingOptions.size() == 1);
+    REQUIRE(r.options.ResourcesDumpingOptions.at(location).image_format == util::ScreenshotFormat::kPng);
+    REQUIRE_FALSE(r.options.ResourcesDumpingOptions.at(location).dump_all_image_subresources.has_value());
+
+    const decode::DumpResourcesCommandOptions snapshot =
+        decode::GetCommandDumpingOptions(r.options, r.options.ResourcesDumpingOptions, location);
+    REQUIRE(snapshot.image_format == util::ScreenshotFormat::kPng);
+    REQUIRE(snapshot.scale == 0.5f);
+    REQUIRE_FALSE(snapshot.dump_all_image_subresources);
+
+    // The options of a snapshot that is not taken inside a command buffer stay in its own entry
+    const auto& top_level = r.options.TopLevelResources;
+    REQUIRE(top_level.size() == 2);
+    REQUIRE(top_level[0].index == 2001);
+    REQUIRE(top_level[0].dumping_options.scale == 0.25f);
+    REQUIRE(top_level[0].dumping_options.dump_raw_images == true);
+    REQUIRE(top_level[1].index == 2005);
+    REQUIRE(top_level[1].dumping_options.Empty());
+
+    const decode::DumpResourcesCommandOptions block_snapshot =
+        decode::GetCommandDumpingOptions(r.options, &top_level[0].dumping_options);
+    REQUIRE(block_snapshot.scale == 0.25f);
+    REQUIRE(block_snapshot.dump_raw_images);
+    REQUIRE(decode::GetCommandDumpingOptions(r.options, &top_level[1].dumping_options).scale == 0.5f);
+}
+
+TEST_CASE("tree: global options are rejected inside a command or a snapshot", "[vdr-parse][tree]")
+{
+    // OutputDir, DumpBeforeCommand, JsonOutputPerCommand and BinaryFileCompressionType can only be set at the top
+    // level
+    const char* global_options[] = {
+        R"("OutputDir": "out")",
+        R"("DumpBeforeCommand": true)",
+        R"("JsonOutputPerCommand": true)",
+        R"("BinaryFileCompressionType": "lz4")",
     };
 
-    for (const char* text : unsupported)
+    for (const char* option : global_options)
+    {
+        const std::string in_command =
+            std::string(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 315, "CommandBuffers": [ {
+                "Index": 301, "RenderPasses": [ [ 302, 313 ] ],
+                "Draw": [ { "Index": 308, "DumpingOptions": { "Scale": 0.5, )") +
+            option + " } } ] } ] } ] }";
+        const std::string in_snapshot =
+            std::string(R"({ "SchemaVersion": "1.0", "Resources": [ { "Index": 2001, "DumpingOptions": { )") + option +
+            " } } ] }";
+        const std::string in_command_buffer_snapshot =
+            std::string(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 2000, "CommandBuffers": [ {
+                "Index": 1000, "Resources": [ { "Index": 1008, "DumpingOptions": { )") +
+            option + " } } ] } ] } ] }";
+
+        for (const std::string& text : { in_command, in_snapshot, in_command_buffer_snapshot })
+        {
+            INFO(text);
+            const auto r = Parse(text);
+            REQUIRE_FALSE(r.ok);
+            REQUIRE_FALSE(r.options.dumping_resources);
+            REQUIRE(r.options.BeginCommandBufferQueueSubmit_Indices.empty());
+            REQUIRE(r.options.CommandDumpingOptions.empty());
+            REQUIRE(r.options.ResourcesDumpingOptions.empty());
+            REQUIRE(r.options.TopLevelResources.empty());
+        }
+
+        // The same option is fine at the top level
+        const std::string at_top_level =
+            std::string(R"({ "SchemaVersion": "1.0", "DumpingOptions": { )") + option +
+            R"( }, "QueueSubmits": [ { "Index": 315, "CommandBuffers": [ { "Index": 301, "Dispatch": [ 303 ] } ] } ] })";
+        INFO(at_top_level);
+        REQUIRE(Parse(at_top_level).ok);
+    }
+
+    // The options of a command are checked as strictly as the top-level ones
+    const char* malformed[] = {
+        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 315, "CommandBuffers": [ { "Index": 301, "Dispatch": [ { "Index": 303, "DumpingOptions": { "Sclae": 1.0 } } ] } ] } ] })",
+        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 315, "CommandBuffers": [ { "Index": 301, "Dispatch": [ { "Index": 303, "DumpingOptions": { "Scale": 0 } } ] } ] } ] })",
+        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 315, "CommandBuffers": [ { "Index": 301, "Dispatch": [ { "Index": 303, "DumpingOptions": { "DumpRawImages": 1 } } ] } ] } ] })",
+        R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 315, "CommandBuffers": [ { "Index": 301, "Dispatch": [ { "Index": 303, "DumpingOptions": [ ] } ] } ] } ] })",
+        R"({ "SchemaVersion": "1.0", "Resources": [ { "Index": 2001, "DumpingOptions": { "ImageFormat": "jpg" } } ] })",
+    };
+
+    for (const char* text : malformed)
     {
         INFO(text);
         const auto r = Parse(text);
         REQUIRE_FALSE(r.ok);
-        REQUIRE_FALSE(r.options.dumping_resources);
-        REQUIRE(r.options.BeginCommandBufferQueueSubmit_Indices.empty());
-        REQUIRE(r.options.QueueSubmit_Positions.empty());
-        REQUIRE(r.options.ExecuteCommands_Positions.empty());
-        REQUIRE(r.options.Resources_Indices.empty());
-        REQUIRE(r.options.Resources_RequestedIds.empty());
-        REQUIRE(r.options.TopLevelResources.empty());
+        REQUIRE(r.options.CommandDumpingOptions.empty());
     }
 
     // An empty per-command or per-snapshot DumpingOptions object changes nothing and is accepted.
@@ -832,10 +1049,12 @@ TEST_CASE("tree: features the replayer does not support yet are rejected", "[vdr
         Parse(R"({ "SchemaVersion": "1.0", "QueueSubmits": [ { "Index": 315, "CommandBuffers": [ { "Index": 301,
         "RenderPasses": [ [ 302, 313 ] ], "Draw": [ { "Index": 308, "DumpingOptions": { } } ] } ] } ] })");
     REQUIRE(empty_options.ok);
+    REQUIRE(empty_options.options.CommandDumpingOptions.empty());
 
     const auto empty_snapshot_options =
         Parse(R"({ "SchemaVersion": "1.0", "Resources": [ { "Index": 2001, "DumpingOptions": { } } ] })");
     REQUIRE(empty_snapshot_options.ok);
+    REQUIRE(empty_snapshot_options.options.TopLevelResources[0].dumping_options.Empty());
 }
 
 TEST_CASE("tree: Resources at the top level", "[vdr-parse][tree]")

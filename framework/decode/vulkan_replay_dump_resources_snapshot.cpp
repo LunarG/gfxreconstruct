@@ -467,7 +467,7 @@ VkResult ResourcesDumpingContext::DumpImageResource(const DumpedResourceBase&   
     }
     else
     {
-        const bool all_subresources = options_.dump_resources_dump_all_image_subresources;
+        const bool all_subresources = params.options.dump_all_image_subresources;
 
         subresource_range.aspect_mask      = graphics::GetFormatAspects(image_info->format);
         subresource_range.base_mip_level   = 0;
@@ -490,8 +490,8 @@ VkResult ResourcesDumpingContext::DumpImageResource(const DumpedResourceBase&   
 
     const VkResult res = DumpImage(dumped_image,
                                    layout,
-                                   options_.dump_resources_scale,
-                                   options_.dump_resources_dump_raw_images,
+                                   params.options.scale,
+                                   params.options.dump_raw_images,
                                    subresource_range,
                                    host_data.data,
                                    device.device_info,
@@ -562,7 +562,7 @@ VkResult ResourcesDumpingContext::DumpAccelerationStructureResource(const Dumped
         dumped_resources.dumped_snapshot_resources.emplace_back(location,
                                                                 DumpResourceType::kSnapshotAccelerationStructure,
                                                                 as_info,
-                                                                options_.dump_resources_dump_build_AS_input_buffers);
+                                                                params.options.dump_build_as_input_buffers);
     DumpedAccelerationStructure& dumped_as = std::get<DumpedAccelerationStructure>(dumped.dumped_resource);
 
     VulkanDelegateDumpResourceContext res_info(device.instance_table, device.device_table, compressor_);
@@ -685,10 +685,13 @@ VkResult ResourcesDumpingContext::DumpSnapshot(const DumpedResourceBase&        
 
 VkResult ResourcesDumpingContext::DumpBlockSnapshot(Index                                       block_index,
                                                     const std::vector<DumpResourcesResourceId>& requested_ids,
+                                                    const DumpResourcesDumpingOptions&          dumping_options,
                                                     std::span<const ResourcesSnapshotDevice>    devices)
 {
     // This is the context that has no command buffer
     GFXRECON_ASSERT(original_command_buffer_info_ == nullptr);
+
+    block_snapshot_params_.options = GetCommandDumpingOptions(options_, &dumping_options);
 
     // Both indices of the (BeginCommandBuffer, QueueSubmit) pair are zero for a snapshot that is not taken inside a
     // command buffer, and there is no submit info to index into either.
@@ -729,7 +732,8 @@ void ResourcesDumpingContext::AfterCommand(Index index)
         return;
     }
 
-    auto snapshot = std::make_shared<Snapshot>();
+    auto snapshot            = std::make_shared<Snapshot>();
+    snapshot->params.options = SnapshotOptions(index);
 
     const auto requested_ids = requested_ids_.find(CommandLocation(bcb_index_, qs_index_, index));
     if (requested_ids != requested_ids_.end() && !requested_ids->second.empty())

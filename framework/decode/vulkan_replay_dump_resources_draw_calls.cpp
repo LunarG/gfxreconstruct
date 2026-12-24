@@ -284,11 +284,12 @@ DrawCallsDumpingContext::InsertNewDrawIndirectByteCountParameters(uint64_t      
     return entry_it->second.get();
 }
 
-void DrawCallsDumpingContext::FinalizeBeforeWindow()
+void DrawCallsDumpingContext::FinalizeBeforeWindow(Index dc_index)
 {
     if (options_.dump_resources_before)
     {
-        FinalizeWindow();
+        // The parameters of the draw call are not stored yet
+        FinalizeWindow(CommandOptions(dc_index));
     }
 }
 
@@ -297,7 +298,7 @@ void DrawCallsDumpingContext::BeforeDraw(
 {
     if (MustDumpDrawCall(dc_index))
     {
-        FinalizeBeforeWindow();
+        FinalizeBeforeWindow(dc_index);
         InsertNewDrawParameters(dc_index, vertex_count, instance_count, first_vertex, first_instance);
     }
 }
@@ -311,7 +312,7 @@ void DrawCallsDumpingContext::BeforeDrawIndexed(uint64_t dc_index,
 {
     if (MustDumpDrawCall(dc_index))
     {
-        FinalizeBeforeWindow();
+        FinalizeBeforeWindow(dc_index);
         InsertNewDrawIndexedParameters(
             dc_index, index_count, instance_count, first_index, vertex_offset, first_instance);
     }
@@ -322,7 +323,7 @@ void DrawCallsDumpingContext::BeforeDrawIndirect(
 {
     if (MustDumpDrawCall(dc_index))
     {
-        FinalizeBeforeWindow();
+        FinalizeBeforeWindow(dc_index);
         InsertNewDrawIndirectParameters(dc_index, buffer_info, offset, draw_count, stride);
     }
 }
@@ -332,7 +333,7 @@ void DrawCallsDumpingContext::BeforeDrawIndexedIndirect(
 {
     if (MustDumpDrawCall(dc_index))
     {
-        FinalizeBeforeWindow();
+        FinalizeBeforeWindow(dc_index);
         InsertNewDrawIndexedIndirectParameters(dc_index, buffer_info, offset, draw_count, stride);
     }
 }
@@ -348,7 +349,7 @@ void DrawCallsDumpingContext::BeforeDrawIndirectCount(uint64_t                  
 {
     if (MustDumpDrawCall(dc_index))
     {
-        FinalizeBeforeWindow();
+        FinalizeBeforeWindow(dc_index);
         InsertNewIndirectCountParameters(dc_index,
                                          buffer_info,
                                          offset,
@@ -371,7 +372,7 @@ void DrawCallsDumpingContext::BeforeDrawIndexedIndirectCount(uint64_t           
 {
     if (MustDumpDrawCall(dc_index))
     {
-        FinalizeBeforeWindow();
+        FinalizeBeforeWindow(dc_index);
         InsertNewDrawIndexedIndirectCountParameters(dc_index,
                                                     buffer_info,
                                                     offset,
@@ -393,7 +394,7 @@ void DrawCallsDumpingContext::BeforeDrawIndirectByteCount(uint64_t              
 {
     if (MustDumpDrawCall(dc_index))
     {
-        FinalizeBeforeWindow();
+        FinalizeBeforeWindow(dc_index);
         InsertNewDrawIndirectByteCountParameters(dc_index,
                                                  instance_count,
                                                  first_instance,
@@ -411,7 +412,7 @@ void DrawCallsDumpingContext::AfterDraw(uint64_t dc_index)
         const auto dc_params_entry = draw_call_params_.find(dc_index);
         GFXRECON_ASSERT(dc_params_entry != draw_call_params_.end());
 
-        FinalizeWindow(dc_params_entry->second.get());
+        FinalizeWindow(dc_params_entry->second->options, dc_params_entry->second.get());
     }
 }
 
@@ -819,6 +820,8 @@ static void CopyVertexInputStateInfo(DrawCallsDumpingContext::DrawCallParams&   
 
 void DrawCallsDumpingContext::SnapshotState(DrawCallParams& dc_params)
 {
+    dc_params.options = CommandOptions(dc_params.draw_call_index);
+
     gfxrecon::decode::SnapshotBoundDescriptors(dc_params, bound_gr_pipeline_, bound_descriptor_sets_gr_);
 
     // Copy vertex input information
@@ -828,7 +831,8 @@ void DrawCallsDumpingContext::SnapshotState(DrawCallParams& dc_params)
     // NOTE: for indirect draws, we defer copying the indirect command-buffer until FinalizeWindow
 }
 
-void DrawCallsDumpingContext::FinalizeWindow(DrawCallsDumpingContext::DrawCallParams* dc_params)
+void DrawCallsDumpingContext::FinalizeWindow(const DumpResourcesCommandOptions&       command_options,
+                                             DrawCallsDumpingContext::DrawCallParams* dc_params)
 {
     assert(device_table_.IsValid());
 
@@ -838,7 +842,7 @@ void DrawCallsDumpingContext::FinalizeWindow(DrawCallsDumpingContext::DrawCallPa
     if (render_pass_context != nullptr)
     {
         // Transition render targets into VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL
-        TransitionRenderTargetLayouts(*render_pass_context);
+        TransitionRenderTargetLayouts(*render_pass_context, command_options);
     }
 
     if (windows_->IsPrimary())
@@ -952,7 +956,7 @@ VkResult DrawCallsDumpingContext::DumpSlot(const WindowSlot& slot,
     }
 
     // Dump vertex/index buffers. The range an indirect draw call uses depends on its fetched parameters.
-    if (options_.dump_resources_dump_vertex_index_buffer && is_last_window)
+    if (dc_params.options.dump_vertex_index_buffer && is_last_window)
     {
         res = DumpVertexIndexBuffers(window_index, dc_params, dumped_resource_base);
         if (res != VK_SUCCESS)
@@ -971,7 +975,7 @@ VkResult DrawCallsDumpingContext::DumpSlot(const WindowSlot& slot,
     }
 
     // Dump immutable resources
-    if (options_.dump_all_descriptors && is_before_command)
+    if (dc_params.options.dump_all_descriptors && is_before_command)
     {
         res = DumpDescriptors(slot, dc_params, dumped_resource_base);
         if (res != VK_SUCCESS)
@@ -992,7 +996,7 @@ VkResult DrawCallsDumpingContext::DumpSlot(const WindowSlot& slot,
         DumpResourcesProgress::Advance();
     }
 
-    res = RevertRenderTargetImageLayouts(queue, slot);
+    res = RevertRenderTargetImageLayouts(queue, slot, dc_params.options);
     if (res != VK_SUCCESS)
     {
         GFXRECON_LOG_ERROR("Reverting render target attachments layouts failed(%s)",
@@ -1009,9 +1013,7 @@ void DrawCallsDumpingContext::ResetDumpedResources()
     ResetFetchedIndirectParams();
     for (auto& rpc : render_pass_dumped_descriptors_)
     {
-        rpc.second.image_descriptors.clear();
-        rpc.second.buffer_descriptors.clear();
-        rpc.second.acceleration_structures.clear();
+        rpc.second.Clear();
     }
 
     for (auto& dc_params : draw_call_params_)
@@ -1020,7 +1022,8 @@ void DrawCallsDumpingContext::ResetDumpedResources()
     }
 }
 
-void DrawCallsDumpingContext::TransitionRenderTargetLayouts(const RenderPassContext& renderpass_context)
+void DrawCallsDumpingContext::TransitionRenderTargetLayouts(const RenderPassContext&           renderpass_context,
+                                                            const DumpResourcesCommandOptions& command_options)
 {
     VkCommandBuffer current_command_buffer = windows_->GetWorkCommandBuffer();
 
@@ -1043,8 +1046,8 @@ void DrawCallsDumpingContext::TransitionRenderTargetLayouts(const RenderPassCont
     {
         // Only the attachment that is going to be dumped needs to be transitioned. RevertRenderTargetImageLayouts
         // applies the same filter, so transitioning the rest would leave them stuck in TRANSFER_SRC_OPTIMAL.
-        if (options_.dump_resources_color_attachment_index != kUnspecifiedColorAttachment &&
-            static_cast<size_t>(options_.dump_resources_color_attachment_index) != rt)
+        if (command_options.color_attachment_index != kUnspecifiedColorAttachment &&
+            static_cast<size_t>(command_options.color_attachment_index) != rt)
         {
             continue;
         }
@@ -1063,7 +1066,7 @@ void DrawCallsDumpingContext::TransitionRenderTargetLayouts(const RenderPassCont
         attachment_img_info->intermediate_layout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
     }
 
-    if (options_.dump_resources_dump_depth && subpass_attachments.depth_att_img != nullptr)
+    if (command_options.dump_depth && subpass_attachments.depth_att_img != nullptr)
     {
         auto* depth_att              = subpass_attachments.depth_att_img;
         att_barrier.oldLayout        = subpass_attachments.depth_attachment_layout;
@@ -1092,7 +1095,9 @@ void DrawCallsDumpingContext::TransitionRenderTargetLayouts(const RenderPassCont
     }
 }
 
-VkResult DrawCallsDumpingContext::RevertRenderTargetImageLayouts(VkQueue queue, const WindowSlot& slot)
+VkResult DrawCallsDumpingContext::RevertRenderTargetImageLayouts(VkQueue                            queue,
+                                                                 const WindowSlot&                  slot,
+                                                                 const DumpResourcesCommandOptions& command_options)
 {
     if (slot.render_pass_context == nullptr)
     {
@@ -1131,8 +1136,8 @@ VkResult DrawCallsDumpingContext::RevertRenderTargetImageLayouts(VkQueue queue, 
 
     for (size_t i = 0; i < render_targets.color_att_imgs.size(); ++i)
     {
-        if (options_.dump_resources_color_attachment_index != kUnspecifiedColorAttachment &&
-            static_cast<size_t>(options_.dump_resources_color_attachment_index) != i)
+        if (command_options.color_attachment_index != kUnspecifiedColorAttachment &&
+            static_cast<size_t>(command_options.color_attachment_index) != i)
         {
             continue;
         }
@@ -1147,7 +1152,7 @@ VkResult DrawCallsDumpingContext::RevertRenderTargetImageLayouts(VkQueue queue, 
         image_info->intermediate_layout = render_targets.color_attachment_layouts[i];
     }
 
-    if (options_.dump_resources_dump_depth && render_targets.depth_att_img != nullptr)
+    if (command_options.dump_depth && render_targets.depth_att_img != nullptr)
     {
         VulkanImageInfo* image_info = render_targets.depth_att_img;
 
@@ -1286,8 +1291,8 @@ VkResult DrawCallsDumpingContext::DumpRenderTargetAttachments(const WindowSlot& 
     // Dump color attachments
     for (size_t i = 0; i < render_targets.color_att_imgs.size(); ++i)
     {
-        if (options_.dump_resources_color_attachment_index != kUnspecifiedColorAttachment &&
-            static_cast<size_t>(options_.dump_resources_color_attachment_index) != i)
+        if (dc_params.options.color_attachment_index != kUnspecifiedColorAttachment &&
+            static_cast<size_t>(dc_params.options.color_attachment_index) != i)
         {
             continue;
         }
@@ -1320,16 +1325,16 @@ VkResult DrawCallsDumpingContext::DumpRenderTargetAttachments(const WindowSlot& 
         const ImageSubresourceRanges subresource_range = {
             graphics::GetFormatAspects(image_info->format),
             0,
-            options_.dump_resources_dump_all_image_subresources ? VK_REMAINING_MIP_LEVELS : 1,
+            dc_params.options.dump_all_image_subresources ? VK_REMAINING_MIP_LEVELS : 1,
             0,
-            options_.dump_resources_dump_all_image_subresources ? VK_REMAINING_ARRAY_LAYERS : 1,
+            dc_params.options.dump_all_image_subresources ? VK_REMAINING_ARRAY_LAYERS : 1,
             0,
             REMAINING_Z_INDICES
         };
         VkResult res = DumpImage(before_command ? dumped_rt.dumped_image_before : dumped_rt.dumped_image,
                                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                                 options_.dump_resources_scale,
-                                 options_.dump_resources_dump_raw_images,
+                                 dc_params.options.scale,
+                                 dc_params.options.dump_raw_images,
                                  subresource_range,
                                  dumped_image_data.data,
                                  device_info,
@@ -1363,7 +1368,7 @@ VkResult DrawCallsDumpingContext::DumpRenderTargetAttachments(const WindowSlot& 
     }
 
     // Dump depth attachment
-    if (has_depth && options_.dump_resources_dump_depth)
+    if (has_depth && dc_params.options.dump_depth)
     {
         const VulkanImageInfo* image_info = render_targets.depth_att_img;
 
@@ -1393,16 +1398,16 @@ VkResult DrawCallsDumpingContext::DumpRenderTargetAttachments(const WindowSlot& 
             const ImageSubresourceRanges subresource_range = {
                 graphics::GetFormatAspects(image_info->format),
                 0,
-                options_.dump_resources_dump_all_image_subresources ? VK_REMAINING_MIP_LEVELS : 1,
+                dc_params.options.dump_all_image_subresources ? VK_REMAINING_MIP_LEVELS : 1,
                 0,
-                options_.dump_resources_dump_all_image_subresources ? VK_REMAINING_ARRAY_LAYERS : 1,
+                dc_params.options.dump_all_image_subresources ? VK_REMAINING_ARRAY_LAYERS : 1,
                 0,
                 REMAINING_Z_INDICES
             };
             VkResult res = DumpImage(before_command ? dumped_rt.dumped_image_before : dumped_rt.dumped_image,
                                      VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                                     options_.dump_resources_scale,
-                                     options_.dump_resources_dump_raw_images,
+                                     dc_params.options.scale,
+                                     dc_params.options.dump_raw_images,
                                      subresource_range,
                                      dumped_image_data.data,
                                      device_info,
@@ -1447,6 +1452,14 @@ VkResult DrawCallsDumpingContext::DumpDescriptors(const WindowSlot&         slot
     // Descriptors are deduplicated per render pass. Uncorrelated draw calls share the nullptr entry.
     RenderPassDumpedDescriptors& dumped_descriptors = render_pass_dumped_descriptors_[slot.render_pass_context.get()];
 
+    // The files of an earlier draw call can be used only if they were dumped with the same options. If the options
+    // of this draw call are different then we dump its descriptors again.
+    if (dumped_descriptors.options != dc_params.options)
+    {
+        dumped_descriptors.Clear();
+        dumped_descriptors.options = dc_params.options;
+    }
+
     const Index                   dc_index = dc_params.draw_call_index;
     const decode::CommandLocation command_location(bcb_index_, qs_index_, dc_index);
     const auto&                   cmd_subresources_entry = dc_subresources_.find(command_location);
@@ -1475,7 +1488,7 @@ VkResult DrawCallsDumpingContext::DumpDescriptors(const WindowSlot&         slot
                     dc_params.referenced_descriptors,
                     requested_descriptors,
                     dc_index,
-                    options_.dump_resources_dump_all_image_subresources,
+                    dc_params.options.dump_all_image_subresources,
                     descriptors_to_dump);
 
     for (const auto& [desc_tuple, img_subres_range] : descriptors_to_dump)
@@ -1540,8 +1553,8 @@ VkResult DrawCallsDumpingContext::DumpDescriptors(const WindowSlot&         slot
 
                         VkResult res = DumpImage(new_dumped_image,
                                                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                                                 options_.dump_resources_scale,
-                                                 options_.dump_resources_dump_raw_images,
+                                                 dc_params.options.scale,
+                                                 dc_params.options.dump_raw_images,
                                                  img_subres_range,
                                                  image_raw_data.data,
                                                  device_info,
@@ -1757,7 +1770,7 @@ VkResult DrawCallsDumpingContext::DumpDescriptors(const WindowSlot&         slot
                     desc_binding.desc_type,
                     desc_tuple,
                     as_info,
-                    options_.dump_resources_dump_build_AS_input_buffers);
+                    dc_params.options.dump_build_as_input_buffers);
 
                 auto&       new_dumped_as      = std::get<DumpedAccelerationStructure>(new_dumped_desc.dumped_resource);
                 const auto& dumped_descs_entry = dumped_descriptors.acceleration_structures.find(desc_tuple);
@@ -2321,7 +2334,7 @@ VkResult DrawCallsDumpingContext::DumpVertexIndexBuffers(uint64_t               
                 }
 
                 // Check if an attribute references this binding
-                if (!options_.dump_resources_dump_unused_vertex_bindings &&
+                if (!dc_params.options.dump_unused_vertex_bindings &&
                     !dc_params.vertex_input_state.IsVertexBindingReferenced(binding_index))
                 {
                     continue;
@@ -2919,7 +2932,7 @@ void DrawCallsDumpingContext::ExecuteSecondarySlot(DumpingContextBase& secondary
                                        std::forward_as_tuple(windows_->GetCurrentWindowIndex()),
                                        std::forward_as_tuple(execute_cmd_index, command_buffer_execute_index));
 
-        FinalizeWindow(new_entry->second.get());
+        FinalizeWindow(secondary_params->options, new_entry->second.get());
         entry = new_entry;
     }
     else
@@ -2930,7 +2943,7 @@ void DrawCallsDumpingContext::ExecuteSecondarySlot(DumpingContextBase& secondary
                                        std::forward_as_tuple(windows_->GetCurrentWindowIndex()),
                                        std::forward_as_tuple(execute_cmd_index, command_buffer_execute_index));
 
-        FinalizeWindow(entry->second.get());
+        FinalizeWindow(secondary_params->options, entry->second.get());
     }
 
     // Finalize the command buffer for the before case as well
@@ -2940,7 +2953,7 @@ void DrawCallsDumpingContext::ExecuteSecondarySlot(DumpingContextBase& secondary
                                        std::forward_as_tuple(windows_->GetCurrentWindowIndex()),
                                        std::forward_as_tuple(execute_cmd_index, command_buffer_execute_index));
 
-        FinalizeWindow();
+        FinalizeWindow(secondary_params->options);
     }
 }
 

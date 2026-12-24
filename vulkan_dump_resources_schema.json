@@ -276,7 +276,7 @@
                             }
                         },
                         "DumpingOptions": {
-                            "description": "Options for this command only. Part of the format, but not implemented by the replayer yet: a non-empty object is rejected.",
+                            "description": "Options for this command only. An option that is set here replaces the top-level value for this command. The other options keep the top-level value.",
                             "$ref": "#/$defs/commandDumpingOptions"
                         }
                     },
@@ -407,7 +407,7 @@
                             }
                         },
                         "DumpingOptions": {
-                            "description": "Options for this snapshot only. Part of the format, but not implemented by the replayer yet: a non-empty object is rejected.",
+                            "description": "Options for this snapshot only. An option that is set here replaces the top-level value for this snapshot. The other options keep the top-level value.",
                             "$ref": "#/$defs/commandDumpingOptions"
                         }
                     },
@@ -438,7 +438,7 @@
                     "default": "bmp"
                 },
                 "OutputDir": {
-                    "description": "Output directory. Overrides --dump-resources-dir.",
+                    "description": "Output directory. Overrides --dump-resources-dir. Top-level DumpingOptions only.",
                     "type": "string"
                 },
                 "DumpBeforeCommand": {
@@ -507,13 +507,14 @@
             "additionalProperties": false
         },
         "commandDumpingOptions": {
-            "description": "DumpingOptions of a single command or resource snapshot: the top-level options except the ones that apply to the whole run.",
+            "description": "DumpingOptions of a single command or resource snapshot: the top-level options except the ones that apply to the whole run. OutputDir, DumpBeforeCommand, JsonOutputPerCommand and BinaryFileCompressionType are not allowed here.",
             "allOf": [
                 {
                     "$ref": "#/$defs/dumpingOptions"
                 },
                 {
                     "properties": {
+                        "OutputDir": false,
                         "DumpBeforeCommand": false,
                         "JsonOutputPerCommand": false,
                         "BinaryFileCompressionType": false
