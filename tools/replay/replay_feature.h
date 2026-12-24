@@ -144,8 +144,13 @@ class ReplayFeature : public ReplayFeatureBase
     // Adds the consumer to the decoder, then adds the decoder to the file processor.
     // InitConsumer() already made a decoder of the default type. Supply decoder only to
     // replace that decoder with a different type, as the Vulkan feature does for the
-    // isolate_render_passes option.
-    void RegisterConsumerAndDecoder(graphics::FpsInfo* fps_info, std::unique_ptr<DecoderT> decoder = nullptr)
+    // isolate_render_passes option. Supply root only to give the decoder a consumer that
+    // can stand in front of the replay consumer, as the Vulkan feature does with the root
+    // of its stage graph.
+    template <typename RootT = ConsumerT>
+    void RegisterConsumerAndDecoder(graphics::FpsInfo*        fps_info,
+                                    std::unique_ptr<DecoderT> decoder = nullptr,
+                                    RootT*                    root    = nullptr)
     {
         if (decoder != nullptr)
         {
@@ -156,7 +161,14 @@ class ReplayFeature : public ReplayFeatureBase
         GFXRECON_ASSERT(decoder_ != nullptr);
 
         replay_consumer_->SetFpsInfo(fps_info);
-        decoder_->AddConsumer(replay_consumer_.get());
+        if (root != nullptr)
+        {
+            decoder_->AddConsumer(root);
+        }
+        else
+        {
+            decoder_->AddConsumer(replay_consumer_.get());
+        }
         file_processor_->AddDecoder(decoder_.get());
     }
 };
