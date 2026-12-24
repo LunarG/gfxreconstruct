@@ -23,6 +23,7 @@
 #ifndef GFXRECON_DECODE_VULKAN_CONSUMER_STAGE_BASE_H
 #define GFXRECON_DECODE_VULKAN_CONSUMER_STAGE_BASE_H
 
+#include <string>
 #include <vector>
 
 #include "util/defines.h"
@@ -38,6 +39,11 @@ GFXRECON_BEGIN_NAMESPACE(decode)
 class VulkanConsumerStageBase : public VulkanConsumer
 {
   public:
+    // The name that a stage graph file gives the stage, such as NULLOP. VulkanStageGraph::Build() sets it from the
+    // stage registry.
+    const std::string& GetName() const { return name_; }
+    void               SetName(const std::string& name) { name_ = name; }
+
     void AddNext(VulkanConsumer* next) { next_consumers_.push_back(next); }
 
     // Vulkan calls that VulkanConsumerBase declares by hand. The generator does not see them.
@@ -385,6 +391,7 @@ class VulkanConsumerStageBase : public VulkanConsumer
     }
 
   private:
+    std::string                  name_;
     std::vector<VulkanConsumer*> next_consumers_;
 };
 
