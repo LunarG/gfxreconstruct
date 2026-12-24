@@ -2285,6 +2285,9 @@ void VulkanReplayFrameLoopConsumer::ProcessFrameEndMarker(uint64_t frame_number)
 
     if (!frame_loop_info_.IsFinalIteration())
     {
+        // The frame end marker is the frame boundary, so the frame's work is done.
+        GetApplication().GetReplayEventSink()->EndFrameEarly();
+
         // The calls that restore the state of the loop are not calls of the application.
         util::MarkInjectedCommandsHelper injected_commands_scope;
 

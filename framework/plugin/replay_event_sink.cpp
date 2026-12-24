@@ -119,6 +119,8 @@ void ReplayEventSink::QueueSubmitEnd(uint64_t                              submi
 void ReplayEventSink::FrameBegin(uint64_t frame_index)
 {
     GFXRECON_ASSERT(!frame_active_);
+    // The application ends each frame, even one that ended early.
+    GFXRECON_ASSERT(!frame_ended_early_);
 
     current_frame_index_ = frame_index;
 
@@ -132,6 +134,14 @@ void ReplayEventSink::FrameBegin(uint64_t frame_index)
 
 void ReplayEventSink::FrameEnd()
 {
+    if (frame_ended_early_)
+    {
+        // EndFrameEarly() already emitted the event of this frame.
+        GFXRECON_ASSERT(!frame_active_);
+        frame_ended_early_ = false;
+        return;
+    }
+
     GFXRECON_ASSERT(frame_active_);
 
     GfxrReplayFrameEndEvent event = {};
@@ -144,6 +154,18 @@ void ReplayEventSink::FrameEnd()
     frame_active_       = false;
     first_submit_index_ = GFXR_REPLAY_INVALID_SUBMIT_INDEX;
     last_submit_index_  = GFXR_REPLAY_INVALID_SUBMIT_INDEX;
+}
+
+void ReplayEventSink::EndFrameEarly()
+{
+    // Replay can reach a frame boundary outside a frame, as when it preloads frames. There is no frame to end then.
+    if (!frame_active_)
+    {
+        return;
+    }
+
+    FrameEnd();
+    frame_ended_early_ = true;
 }
 
 void ReplayEventSink::WaitBegin(uint32_t requested_duration_ms)
