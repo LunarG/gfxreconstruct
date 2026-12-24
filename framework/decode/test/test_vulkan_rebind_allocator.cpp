@@ -111,6 +111,13 @@ struct BindRecord
     VkDeviceSize   offset{ 0 };
 };
 
+struct SparseBindRecord
+{
+    VkQueue  queue{ VK_NULL_HANDLE };
+    uint32_t bind_info_count{ 0 };
+    VkFence  fence{ VK_NULL_HANDLE };
+};
+
 // Fake Vulkan device. Records the calls it receives and answers queries from the settings below.
 struct FakeDevice
 {
@@ -123,11 +130,12 @@ struct FakeDevice
     VkDeviceSize                                                   session_memory_size{ 4096 };
     VkResult                                                       session_bind_result{ VK_SUCCESS };
 
-    std::vector<AllocateRecord> allocations;
-    std::vector<VkDeviceMemory> frees;
-    std::vector<BindRecord>     binds;
-    std::vector<VkCommandPool>  created_pools;
-    std::vector<VkCommandPool>  destroyed_pools;
+    std::vector<AllocateRecord>   allocations;
+    std::vector<VkDeviceMemory>   frees;
+    std::vector<BindRecord>       binds;
+    std::vector<SparseBindRecord> sparse_binds;
+    std::vector<VkCommandPool>    created_pools;
+    std::vector<VkCommandPool>    destroyed_pools;
 
     std::vector<VkDataGraphPipelineSessionARM>                       created_sessions;
     std::vector<VkDataGraphPipelineSessionARM>                       destroyed_sessions;
@@ -311,6 +319,15 @@ VKAPI_ATTR VkResult VKAPI_CALL FakeBindImageMemory(VkDevice, VkImage image, VkDe
     return VK_SUCCESS;
 }
 
+VKAPI_ATTR VkResult VKAPI_CALL FakeQueueBindSparse(VkQueue  queue,
+                                                   uint32_t bind_info_count,
+                                                   const VkBindSparseInfo*,
+                                                   VkFence fence)
+{
+    g_fake->sparse_binds.push_back({ queue, bind_info_count, fence });
+    return VK_SUCCESS;
+}
+
 VKAPI_ATTR VkResult VKAPI_CALL FakeCreateCommandPool(VkDevice,
                                                      const VkCommandPoolCreateInfo*,
                                                      const VkAllocationCallbacks*,
@@ -412,6 +429,7 @@ class RebindFixture
         device_table_.GetImageMemoryRequirements2KHR  = FakeGetImageMemoryRequirements2;
         device_table_.BindBufferMemory                = FakeBindBufferMemory;
         device_table_.BindImageMemory                 = FakeBindImageMemory;
+        device_table_.QueueBindSparse                 = FakeQueueBindSparse;
         device_table_.CreateCommandPool               = FakeCreateCommandPool;
         device_table_.DestroyCommandPool              = FakeDestroyCommandPool;
         device_table_.GetDeviceQueue                  = FakeGetDeviceQueue;
@@ -1406,4 +1424,33 @@ TEST_CASE("Rebind ignores captured data graph session memory binds", "[rebind]")
     CHECK(bind_properties == kUntouched);
     CHECK(fake.session_bind_calls == 1);
     CHECK(fake.allocations.size() == allocation_count);
+}
+
+TEST_CASE("Rebind submits a sparse bind without bind infos to signal its fence", "[rebind]")
+{
+    RebindFixture fixture;
+    FakeDevice&   fake = fixture.fake();
+
+    const VkQueue queue = fake.NewHandle<VkQueue>();
+    const VkFence fence = fake.NewHandle<VkFence>();
+
+    // vkQueueBindSparse allows a bindInfoCount of 0. The fence still has to reach the driver to get signaled.
+    CHECK(fixture.allocator().QueueBindSparse(queue,
+                                              0,
+                                              nullptr,
+                                              fence,
+                                              nullptr,
+                                              nullptr,
+                                              nullptr,
+                                              nullptr,
+                                              nullptr,
+                                              nullptr,
+                                              nullptr,
+                                              nullptr,
+                                              nullptr) == VK_SUCCESS);
+
+    REQUIRE(fake.sparse_binds.size() == 1);
+    CHECK(fake.sparse_binds[0].queue == queue);
+    CHECK(fake.sparse_binds[0].bind_info_count == 0);
+    CHECK(fake.sparse_binds[0].fence == fence);
 }

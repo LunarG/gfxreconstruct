@@ -3876,11 +3876,6 @@ VkResult VulkanRebindAllocator::QueueBindSparse(VkQueue                 queue,
 {
     VkResult result = VK_ERROR_INITIALIZATION_FAILED;
 
-    if (bind_info_count == 0)
-    {
-        return result;
-    }
-
     std::vector<VkBindSparseInfo> modified_bind_infos(bind_infos, bind_infos + bind_info_count);
 
     std::vector<std::vector<VkSparseBufferMemoryBindInfo>>      modified_buffer_bind_infos(bind_info_count);

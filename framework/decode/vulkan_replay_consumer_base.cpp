@@ -5817,7 +5817,7 @@ VulkanReplayConsumerBase::OverrideQueueBindSparse(PFN_vkQueueBindSparse         
                                                   const StructPointerDecoder<Decoded_VkBindSparseInfo>* pBindInfo,
                                                   const VulkanFenceInfo*                                fence_info)
 {
-    assert((queue_info != nullptr) && (pBindInfo != nullptr) && !pBindInfo->IsNull());
+    assert((queue_info != nullptr) && (pBindInfo != nullptr) && ((bindInfoCount == 0) || !pBindInfo->IsNull()));
 
     auto        result          = VK_SUCCESS;
     const auto* meta_bind_infos = pBindInfo->GetMetaStructPointer();
