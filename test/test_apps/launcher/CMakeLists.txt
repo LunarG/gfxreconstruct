@@ -66,6 +66,7 @@ set(GFXRECON_TEST_LAUNCHER_LINK_LIBRARIES
     gfxrecon-testapp-dump-resources-position
     gfxrecon-testapp-dump-resources-snapshot
     gfxrecon-testapp-dump-resources-push-descriptors
+    gfxrecon-testapp-dump-resources-vertex-ranges
 )
 
 if(CMAKE_SYSTEM_NAME MATCHES "Linux|BSD|GNU")
