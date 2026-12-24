@@ -3794,16 +3794,7 @@ void VulkanRebindAllocator::RebindSparseMemory(const T&                     orig
                 image, replay_req, requires_dedicated_allocation, prefers_dedicated_allocation);
         }
 
-        if constexpr (std::is_same_v<T, VkSparseImageMemoryBind>)
-        {
-            alloc_size = std::min(replay_req.size, mem_alloc_info->allocation_size - original_memory_bind.memoryOffset);
-        }
-
-        if (alloc_size > 0)
-        {
-            replay_req.size = alloc_size;
-        }
-
+        replay_req.size = alloc_size;
         if (capture_req.size != 0)
         {
             capture_req.size = alloc_size;
@@ -3860,6 +3851,35 @@ void VulkanRebindAllocator::RebindSparseMemory(const T&                     orig
     }
 }
 
+// A sparse image bind covers whole memory blocks, including partial blocks at mip edges.
+static VkDeviceSize SparseImageBindSize(const VkSparseImageMemoryBind&                      bind,
+                                        const std::vector<VkSparseImageMemoryRequirements>& requirements,
+                                        const VkMemoryRequirements&                         memory)
+{
+    for (const auto& req : requirements)
+    {
+        const auto& format = req.formatProperties;
+        if ((format.aspectMask & bind.subresource.aspectMask) == 0)
+        {
+            continue;
+        }
+
+        const auto& granularity = format.imageGranularity;
+        if (!granularity.width || !granularity.height || !granularity.depth)
+        {
+            return 0;
+        }
+        auto blocks = [](uint32_t extent, uint32_t block) -> VkDeviceSize {
+            return (VkDeviceSize{ extent } + block - 1) / block;
+        };
+
+        // The alignment is the byte size of one sparse block.
+        return memory.alignment * blocks(bind.extent.width, granularity.width) *
+               blocks(bind.extent.height, granularity.height) * blocks(bind.extent.depth, granularity.depth);
+    }
+    return 0;
+}
+
 VkResult VulkanRebindAllocator::QueueBindSparse(VkQueue                 queue,
                                                 uint32_t                bind_info_count,
                                                 const VkBindSparseInfo* bind_infos,
@@ -3879,6 +3899,44 @@ VkResult VulkanRebindAllocator::QueueBindSparse(VkQueue                 queue,
     if (bind_info_count == 0)
     {
         return result;
+    }
+
+    // Resolve the replay block geometry once per image bind list. Check all aspects
+    // before allocating anything so an unsupported aspect cannot leave partial allocations.
+    std::vector<VkDeviceSize>                    image_bind_sizes;
+    std::vector<VkSparseImageMemoryRequirements> requirements;
+    for (uint32_t i = 0; i < bind_info_count; ++i)
+    {
+        for (uint32_t j = 0; j < bind_infos[i].imageBindCount; ++j)
+        {
+            const auto&          info     = bind_infos[i].pImageBinds[j];
+            auto                 injected = device_table_.Open();
+            VkMemoryRequirements memory{};
+            injected->GetImageMemoryRequirements(device_, info.image, &memory);
+            uint32_t count = 0;
+            injected->GetImageSparseMemoryRequirements(device_, info.image, &count, nullptr);
+            requirements.resize(count);
+            if (count != 0)
+            {
+                injected->GetImageSparseMemoryRequirements(device_, info.image, &count, requirements.data());
+            }
+
+            for (uint32_t k = 0; k < info.bindCount; ++k)
+            {
+                VkDeviceSize size = 0;
+                if (allocator_img_mem_datas[image_bind_sizes.size()] != 0)
+                {
+                    size = SparseImageBindSize(info.pBinds[k], requirements, memory);
+                    if (size == 0)
+                    {
+                        GFXRECON_LOG_ERROR("Rebind: missing sparse image requirements for aspect mask 0x%x.",
+                                           info.pBinds[k].subresource.aspectMask);
+                        return VK_ERROR_FORMAT_NOT_SUPPORTED;
+                    }
+                }
+                image_bind_sizes.push_back(size);
+            }
+        }
     }
 
     std::vector<VkBindSparseInfo> modified_bind_infos(bind_infos, bind_infos + bind_info_count);
@@ -4003,7 +4061,7 @@ VkResult VulkanRebindAllocator::QueueBindSparse(VkQueue                 queue,
                     VK_NULL_HANDLE,
                     original_image_bind_info.image,
                     "image",
-                    0);
+                    image_bind_sizes[alc_img_mem_i]);
 
                 ++alc_img_mem_i;
             }
