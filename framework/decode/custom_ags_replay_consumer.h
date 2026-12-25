@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2022-2023 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -54,7 +54,7 @@ class AgsReplayConsumer : public AgsConsumerBase
                                        int                     agsVersion,
                                        const AGSConfiguration* config,
                                        AGSContext* const       context,
-                                       const AGSGPUInfo&       gpuInfo) override;
+                                       const AGSGPUInfo*       gpuInfo) override;
 
     virtual void Process_agsDriverExtensionsDX12_CreateDevice(
         const ApiCallInfo&                                    call_info,
@@ -86,6 +86,11 @@ class AgsReplayConsumer : public AgsConsumerBase
                                            int                       deviceIndex,
                                            int                       displayIndex,
                                            const AGSDisplaySettings* settings) override;
+
+    virtual void Process_agsGetGPUInfo(const ApiCallInfo& call_info,
+                                       AGSReturnCode      return_value,
+                                       AGSContext*        context,
+                                       const AGSGPUInfo*  gpuInfo) override;
 
     virtual void Process_agsDriverExtensionsDX12_PushMarker(const ApiCallInfo& call_info,
                                                             AGSReturnCode      return_value,

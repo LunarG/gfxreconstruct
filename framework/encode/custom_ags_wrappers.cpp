@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2022-2023 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -142,7 +142,10 @@ AMD_AGS_API AGSReturnCode agsDriverExtensionsDX12_CreateDevice(AGSContext*      
         auto ags_version = manager->GetAgsVersion();
         int  ags_major   = (ags_version >> 22) & 0x3FF;
         int  ags_minor   = (ags_version >> 12) & 0x3FF;
-        if (ags_version == AGS_CURRENT_VERSION)
+        // AGSDX12ReturnedParams layout changed in 6.2.0 and is unchanged through the current version. Newer versions
+        // are not known to share that layout.
+        if ((ags_major == AMD_AGS_VERSION_MAJOR) && (ags_minor >= 2) &&
+            (ags_version <= static_cast<int>(AGS_CURRENT_VERSION)))
         {
             CustomWrapperPreCall<format::ApiCallId::ApiCall_Ags_agsDriverExtensionsDX12_CreateDevice_6_2_0>::Dispatch(
                 manager, context, creationParams, extensionParams, returnedParams);
@@ -189,6 +192,14 @@ AMD_AGS_API AGSReturnCode agsDriverExtensionsDX12_CreateDevice(AGSContext*      
 
             CustomWrapperPostCall<format::ApiCallId::ApiCall_Ags_agsDriverExtensionsDX12_CreateDevice_6_0_1>::Dispatch(
                 manager, result, context, creationParams, extensionParams, returnedParams);
+        }
+        else
+        {
+            GFXRECON_LOG_WARNING_ONCE("The AGS version used by the application is not supported by GFXReconstruct; "
+                                      "agsDriverExtensionsDX12_CreateDevice will not be captured.");
+
+            result = manager->GetAgsDispatchTable().agsDriverExtensionsDX12_CreateDevice(
+                context, creationParams, extensionParams, returnedParams);
         }
     }
     else
@@ -369,6 +380,54 @@ AMD_AGS_API AGSReturnCode agsSetDisplayMode(AGSContext*               context,
     else
     {
         result = manager->GetAgsDispatchTable().agsSetDisplayMode(context, deviceIndex, displayIndex, settings);
+    }
+
+    manager->DecrementCallScope();
+
+    return result;
+}
+
+AMD_AGS_API AGSReturnCode agsGetGPUInfo(AGSContext* context, AGSGPUInfo* gpuInfo)
+{
+    AGSReturnCode result = AGSReturnCode::AGS_SUCCESS;
+
+    auto manager = D3D12CaptureManager::Get();
+
+    // agsGetGPUInfo was added in AGS 6.3.0, so it is not exported by older AGS runtimes.
+    if (manager->GetAgsDispatchTable().agsGetGPUInfo == nullptr)
+    {
+        GFXRECON_LOG_WARNING_ONCE("agsGetGPUInfo is not supported by the AGS runtime used by the application.");
+        return AGSReturnCode::AGS_FAILURE;
+    }
+
+    auto call_scope = manager->IncrementCallScope();
+
+    if (call_scope == 1)
+    {
+        auto force_command_serialization = D3D12CaptureManager::Get()->GetForceCommandSerialization();
+        std::shared_lock<CommonCaptureManager::ApiCallMutexT> shared_api_call_lock;
+        std::unique_lock<CommonCaptureManager::ApiCallMutexT> exclusive_api_call_lock;
+        if (force_command_serialization)
+        {
+            exclusive_api_call_lock = D3D12CaptureManager::AcquireExclusiveApiCallLock();
+        }
+        else
+        {
+            shared_api_call_lock = D3D12CaptureManager::AcquireSharedApiCallLock();
+        }
+
+        CustomWrapperPreCall<format::ApiCallId::ApiCall_Ags_agsGetGPUInfo_6_3_0>::Dispatch(manager, context, gpuInfo);
+
+        result = manager->GetAgsDispatchTable().agsGetGPUInfo(context, gpuInfo);
+
+        Encode_agsGetGPUInfo(result, context, gpuInfo);
+
+        CustomWrapperPostCall<format::ApiCallId::ApiCall_Ags_agsGetGPUInfo_6_3_0>::Dispatch(
+            manager, result, context, gpuInfo);
+    }
+    else
+    {
+        result = manager->GetAgsDispatchTable().agsGetGPUInfo(context, gpuInfo);
     }
 
     manager->DecrementCallScope();

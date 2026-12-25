@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2022-2024 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -146,7 +146,7 @@ void EncodeStruct(ParameterEncoder* encoder, const AGSDX12ReturnedParams& value)
     EncodeStruct(encoder, value.extensionsSupported);
 }
 
-void EncodeStruct(ParameterEncoder* encoder, const AGSDX12ReturnedParams::ExtensionsSupported& value)
+void EncodeStruct(ParameterEncoder* encoder, const AGSDX12ExtensionsSupported& value)
 {
     encoder->EncodeUInt32Value(value.intrinsics16);
     encoder->EncodeUInt32Value(value.intrinsics17);
@@ -296,6 +296,24 @@ void Encode_agsSetDisplayMode(
         encoder->EncodeInt32Value(deviceIndex);
         encoder->EncodeInt32Value(displayIndex);
         EncodeStruct(encoder, *settings);
+        encoder->EncodeInt32Value(result);
+        D3D12CaptureManager::Get()->EndApiCallCapture();
+    }
+}
+
+void Encode_agsGetGPUInfo(AGSReturnCode result, AGSContext* context, AGSGPUInfo* gpuInfo)
+{
+    auto encoder =
+        D3D12CaptureManager::Get()->BeginTrackedApiCallCapture(format::ApiCallId::ApiCall_Ags_agsGetGPUInfo_6_3_0);
+    if (encoder)
+    {
+        bool omit_output_data = false;
+        if (result != AGSReturnCode::AGS_SUCCESS)
+        {
+            omit_output_data = true;
+        }
+        encoder->EncodeVoidPtr(context);
+        EncodeStructPtr(encoder, gpuInfo, omit_output_data);
         encoder->EncodeInt32Value(result);
         D3D12CaptureManager::Get()->EndApiCallCapture();
     }

@@ -191,6 +191,7 @@ variations of the Visual Studio 2019 WIN32 and x64 build configurations:
 
 - 64-bit for VS 2019: `cmake . -Bbuild -G "Visual Studio 16 Win64"`
 - 32-bit for VS 2019: `cmake . -Bbuild -G "Visual Studio 16"`
+- 64-bit for VS 2022: `cmake . -Bbuild -G "Visual Studio 17 2022" -A x64`
 
 Running any of the above commands will create a Windows solution file named
 `GFXReconstruct.sln` in the build directory.
