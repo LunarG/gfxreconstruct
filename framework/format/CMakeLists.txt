@@ -37,6 +37,8 @@ target_sources(gfxrecon_format
                     ${CMAKE_CURRENT_LIST_DIR}/format_json.h
                     ${CMAKE_CURRENT_LIST_DIR}/format_util.h
                     ${CMAKE_CURRENT_LIST_DIR}/format_util.cpp
+                    ${CMAKE_CURRENT_LIST_DIR}/handle_id_source.h
+                    ${CMAKE_CURRENT_LIST_DIR}/handle_id_source.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/platform_types.h
                     ${CMAKE_CURRENT_LIST_DIR}/platform_types_d3d_overrides.h
               )
@@ -60,6 +62,7 @@ if (${RUN_TESTS})
     target_sources(gfxrecon_format_test PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}/test/main.cpp
         ${CMAKE_CURRENT_LIST_DIR}/test/api_call_log_test.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/test/handle_id_source_test.cpp
         ${CMAKE_CURRENT_LIST_DIR}/../../tools/platform_debug_helper.cpp)
     target_link_libraries(gfxrecon_format_test PRIVATE gfxrecon_format)
     if (MSVC)
