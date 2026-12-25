@@ -24,7 +24,7 @@
 
 #include "decode/vulkan_detection_consumer.h"
 #include "generated/generated_vulkan_consumer.h"
-#include "generated/generated_vulkan_decoder.h"
+#include "decode/vulkan_decoder.h"
 #include "util/api_version_info.h"
 #include "util/feature_module_registry.h"
 #include "util/file_path.h"

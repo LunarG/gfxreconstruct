@@ -39,6 +39,17 @@
   "functions-decoder": [
     "vkDeferredOperationJoinKHR"
   ],
+  "functions-all-except-schema": [
+    "vkCreateRayTracingPipelinesKHR"
+  ],
+  "functions-all-except-api-element": [
+    "vkUpdateDescriptorSetWithTemplate",
+    "vkUpdateDescriptorSetWithTemplateKHR",
+    "vkCmdPushDescriptorSetWithTemplate",
+    "vkCmdPushDescriptorSetWithTemplateKHR",
+    "vkCmdPushDescriptorSetWithTemplate2",
+    "vkCmdPushDescriptorSetWithTemplate2KHR"
+  ],
   "structures": [
     "VkBaseOutStructure",
     "VkBaseInStructure",
@@ -55,5 +66,18 @@
     "VkLayerSettingEXT",
     "VkDescriptorGetInfoEXT",
     "VkDataGraphPipelineConstantARM"
+  ],
+  "structures-deep-copy": [
+    "VkBaseInStructure",
+    "VkBaseOutStructure",
+    "VkXlibSurfaceCreateInfoKHR",
+    "VkXcbSurfaceCreateInfoKHR",
+    "VkWaylandSurfaceCreateInfoKHR",
+    "VkAndroidSurfaceCreateInfoKHR",
+    "VkImportAndroidHardwareBufferInfoANDROID",
+    "VkMetalSurfaceCreateInfoEXT",
+    "VkDirectFBSurfaceCreateInfoEXT",
+    "VkScreenSurfaceCreateInfoQNX",
+    "VkPushDescriptorSetWithTemplateInfoKHR"
   ]
 }
