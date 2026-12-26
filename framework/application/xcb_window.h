@@ -110,6 +110,8 @@ class XcbWindow : public decode::Window
 
     bool WaitForEvent(uint32_t sequence, uint32_t type);
 
+    void WaitForResize(uint32_t width, uint32_t height);
+
   private:
     struct EventInfo
     {
