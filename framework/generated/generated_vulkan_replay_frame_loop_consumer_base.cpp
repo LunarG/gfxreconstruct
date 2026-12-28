@@ -1383,6 +1383,16 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkUnmapMemory2KHR(
     VulkanReplayConsumer::Process_vkUnmapMemory2KHR(call_info, args);
 }
 
+void VulkanReplayFrameLoopConsumerBase::Process_vkCreateAccelerationStructure2KHR(
+    const ApiCallInfo&                          call_info,
+    args::CreateAccelerationStructure2KHR&      args)
+{
+    if (OnCreate(args.pAccelerationStructure))
+    {
+        VulkanReplayConsumer::Process_vkCreateAccelerationStructure2KHR(call_info, args);
+    }
+}
+
 void VulkanReplayFrameLoopConsumerBase::Process_vkCreatePipelineBinariesKHR(
     const ApiCallInfo&                          call_info,
     args::CreatePipelineBinariesKHR&            args)
@@ -1585,13 +1595,10 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyAccelerationStructureNV
     const ApiCallInfo&                          call_info,
     args::DestroyAccelerationStructureNV&       args)
 {
-    // Not fully implemented yet.
-    // Return if looping and we are not executing the last iteration.
-    if (getFrameLoopInfo().IsLooping() && !getFrameLoopInfo().IsFinalIteration())
+    if (OnDestroy(args.accelerationStructure))
     {
-        return;
+        VulkanReplayConsumer::Process_vkDestroyAccelerationStructureNV(call_info, args);
     }
-    VulkanReplayConsumer::Process_vkDestroyAccelerationStructureNV(call_info, args);
 }
 
 void VulkanReplayFrameLoopConsumerBase::Process_vkBindAccelerationStructureMemoryNV(
@@ -2317,13 +2324,10 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyAccelerationStructureKH
     const ApiCallInfo&                          call_info,
     args::DestroyAccelerationStructureKHR&      args)
 {
-    // Not fully implemented yet.
-    // Return if looping and we are not executing the last iteration.
-    if (getFrameLoopInfo().IsLooping() && !getFrameLoopInfo().IsFinalIteration())
+    if (OnDestroy(args.accelerationStructure))
     {
-        return;
+        VulkanReplayConsumer::Process_vkDestroyAccelerationStructureKHR(call_info, args);
     }
-    VulkanReplayConsumer::Process_vkDestroyAccelerationStructureKHR(call_info, args);
 }
 
 GFXRECON_END_NAMESPACE(decode)

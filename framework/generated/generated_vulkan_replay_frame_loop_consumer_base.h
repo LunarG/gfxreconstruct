@@ -403,6 +403,10 @@ class VulkanReplayFrameLoopConsumerBase : public VulkanReplayConsumer
         const ApiCallInfo&                          call_info,
         args::UnmapMemory2KHR&                      args) override;
 
+    void Process_vkCreateAccelerationStructure2KHR(
+        const ApiCallInfo&                          call_info,
+        args::CreateAccelerationStructure2KHR&      args) override;
+
     void Process_vkCreatePipelineBinariesKHR(
         const ApiCallInfo&                          call_info,
         args::CreatePipelineBinariesKHR&            args) override;
