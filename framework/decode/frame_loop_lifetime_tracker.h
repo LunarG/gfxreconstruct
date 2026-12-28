@@ -72,21 +72,16 @@ class FrameLoopLifetimeTracker
     /// @brief Tracks a replayed destroy of a pool, which frees all the handles allocated from it.
     void OnPoolDestroy(const std::unordered_set<format::HandleId>& handles);
 
-    void OnFrameEnd();
-
   private:
     graphics::FrameLoopInfo& frame_loop_info_;
 
-    /// Tracks handles that are allocated in iteration 1, fate not known yet.
-    /// These handles may either become transient (if a subsequent free occurs within the same iteration)
-    /// or persistent (if they survive beyond the current iteration).
-    std::unordered_set<format::HandleId> pending_;
+    /// Tracks handles that are allocated within the loop and not freed yet.
+    /// These handles become transient if they are freed within the first iteration.
+    /// Otherwise they outlive the iteration, and repetitions keep using them.
+    std::unordered_set<format::HandleId> persistent_;
 
     /// Tracks handles that are allocated and freed within the same loop iteration.
     std::unordered_set<format::HandleId> transient_;
-
-    /// Tracks handles that are allocated within and freed after the loop.
-    std::unordered_set<format::HandleId> persistent_;
 
     /// Tracks handles that were allocated before and freed within the loop.
     /// Destruction for these handles is deferred to the final iteration of the loop.

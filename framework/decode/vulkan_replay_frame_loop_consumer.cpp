@@ -401,72 +401,15 @@ void VulkanReplayFrameLoopConsumer::Process_vkDestroyDevice(const ApiCallInfo& c
 
 void VulkanReplayFrameLoopConsumer::Process_vkFreeMemory(const ApiCallInfo& call_info, args::FreeMemory& args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.memory is in allocatedLoopResources
-
-    // Call Process_vkFreeMemory if:
-    //    We are not looping
-    //    We are looping and args.memory is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (!OnDestroy(args.memory))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.memory))
-        VulkanReplayConsumer::Process_vkFreeMemory(call_info, args);
-
-        // Remove all boundMemory entries whose value equals args.memory
-        for (auto it = boundMemory.begin(); it != boundMemory.end();)
-        {
-            if (it->second == args.memory)
-            {
-                boundMemory.erase(it++);
-            }
-            else
-            {
-                ++it;
-            }
-        }
+        return;
     }
-    else if (allocatedLoopResources.contains(args.memory))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkFreeMemory(call_info, args);
-        allocatedLoopResources.erase(args.memory);
 
-        // Remove all boundMemory entries whose value equals args.memory
-        for (auto it = boundMemory.begin(); it != boundMemory.end();)
-        {
-            if (it->second == args.memory)
-            {
-                boundMemory.erase(it++);
-            }
-            else
-            {
-                ++it;
-            }
-        }
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkFreeMemory(call_info, args);
+    VulkanReplayConsumer::Process_vkFreeMemory(call_info, args);
 
-        // Remove all boundMemory entries whose value equals args.memory
-        for (auto it = boundMemory.begin(); it != boundMemory.end();)
-        {
-            if (it->second == args.memory)
-            {
-                boundMemory.erase(it++);
-            }
-            else
-            {
-                ++it;
-            }
-        }
-    }
+    // Objects bound to the freed memory have to be bound again.
+    std::erase_if(boundMemory, [&args](const auto& bound) { return bound.second == args.memory; });
 }
 
 // These usages only let the device read from a buffer. Any other usage is assumed to be writable.
@@ -1098,18 +1041,8 @@ void VulkanReplayFrameLoopConsumer::Process_vkCreateCommandPool(const ApiCallInf
 void VulkanReplayFrameLoopConsumer::Process_vkDestroyDescriptorPool(const ApiCallInfo&           call_info,
                                                                     args::DestroyDescriptorPool& args)
 {
-    // Call Process_vkDestroyDescriptorPool if:
-    //    We are not looping
-    //    We are looping and args.descriptorPool is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    const bool allocated_within_loop = allocatedLoopResources.contains(args.descriptorPool);
-    GFXRECON_ASSERT(getFrameLoopInfo().IsLooping() || !allocated_within_loop);
-
-    if (getFrameLoopInfo().IsLooping() && !allocated_within_loop && !getFrameLoopInfo().IsFinalIteration())
+    if (!OnDestroy(args.descriptorPool))
     {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
         return;
     }
 
@@ -1122,10 +1055,6 @@ void VulkanReplayFrameLoopConsumer::Process_vkDestroyDescriptorPool(const ApiCal
     }
 
     VulkanReplayConsumer::Process_vkDestroyDescriptorPool(call_info, args);
-
-    // A pool allocated WITHIN the loop range gets also destroyed within the same iteration.
-    // Therefore it should be allocated again by the next iteration.
-    allocatedLoopResources.erase(args.descriptorPool);
 }
 
 void VulkanReplayFrameLoopConsumer::Process_vkBeginCommandBuffer(const ApiCallInfo&        call_info,
@@ -1442,19 +1371,21 @@ void VulkanReplayFrameLoopConsumer::Process_vkCreateEvent(const ApiCallInfo& cal
 
 void VulkanReplayFrameLoopConsumer::Process_vkDestroyEvent(const ApiCallInfo& call_info, args::DestroyEvent& args)
 {
-    if (allocatedLoopResources.contains(args.event))
-    {
-        if (per_device_event_tracking_.contains(args.device))
-        {
-            EventTracking& t = per_device_event_tracking_[args.device];
-
-            // Remove event tracking struct from map if
-            // event was created and destroyed during the loop range.
-            t.initial_event_states_.erase(args.event);
-            host_visible_events_.erase(args.event);
-        }
-    }
     VulkanReplayFrameLoopConsumerBase::Process_vkDestroyEvent(call_info, args);
+
+    if (GetObjectInfoTable().GetVkEventInfo(args.event) != nullptr)
+    {
+        // The destroy is deferred, so repetitions still use the event.
+        return;
+    }
+
+    // The event no longer exists, so there is no state to restore.
+    auto event_tracking_it = per_device_event_tracking_.find(args.device);
+    if (event_tracking_it != per_device_event_tracking_.end())
+    {
+        event_tracking_it->second.initial_event_states_.erase(args.event);
+    }
+    host_visible_events_.erase(args.event);
 }
 
 void VulkanReplayFrameLoopConsumer::Process_vkCreateSemaphore(const ApiCallInfo& call_info, args::CreateSemaphore& args)
@@ -1480,21 +1411,23 @@ void VulkanReplayFrameLoopConsumer::Process_vkCreateSemaphore(const ApiCallInfo&
 void VulkanReplayFrameLoopConsumer::Process_vkDestroySemaphore(const ApiCallInfo&      call_info,
                                                                args::DestroySemaphore& args)
 {
-    if (allocatedLoopResources.contains(args.semaphore))
+    VulkanReplayFrameLoopConsumerBase::Process_vkDestroySemaphore(call_info, args);
+
+    if (GetObjectInfoTable().GetVkSemaphoreInfo(args.semaphore) != nullptr)
     {
-        // This semaphore was created and destroyed during the loop range.
-        // That means there is no cross-iteration state to reconcile.
-        auto semaphore_tracking_it = per_device_semaphore_tracking_.find(args.device);
-        if (semaphore_tracking_it != per_device_semaphore_tracking_.end())
-        {
-            auto& semaphore_tracking = semaphore_tracking_it->second;
-            semaphore_tracking.in_loop_signaled_semaphores_.erase(args.semaphore);
-            semaphore_tracking.before_loop_signaled_semaphores_.erase(args.semaphore);
-            semaphore_tracking.initial_timeline_values_.erase(args.semaphore);
-        }
+        // The destroy is deferred, so repetitions still use the semaphore.
+        return;
     }
 
-    VulkanReplayFrameLoopConsumerBase::Process_vkDestroySemaphore(call_info, args);
+    // The semaphore no longer exists, so there is no cross-iteration state to reconcile.
+    auto semaphore_tracking_it = per_device_semaphore_tracking_.find(args.device);
+    if (semaphore_tracking_it != per_device_semaphore_tracking_.end())
+    {
+        auto& semaphore_tracking = semaphore_tracking_it->second;
+        semaphore_tracking.in_loop_signaled_semaphores_.erase(args.semaphore);
+        semaphore_tracking.before_loop_signaled_semaphores_.erase(args.semaphore);
+        semaphore_tracking.initial_timeline_values_.erase(args.semaphore);
+    }
 }
 
 void VulkanReplayFrameLoopConsumer::Process_vkCreateQueryPool(const ApiCallInfo& call_info, args::CreateQueryPool& args)
@@ -1552,7 +1485,6 @@ void VulkanReplayFrameLoopConsumer::FrameBoundaryEndOfFrame(format::HandleId que
             CHECK_VK_RESULT(result, "vkDeviceWaitIdle");
 
             FixupDeviceObjects(queue_info->parent_id);
-            lifetime_tracker_.OnFrameEnd();
         }
     }
 }
@@ -2461,7 +2393,6 @@ void VulkanReplayFrameLoopConsumer::Process_vkQueuePresentKHR(const ApiCallInfo&
         CHECK_VK_RESULT(result, "vkDeviceWaitIdle");
 
         FixupDeviceObjects(queue_info->parent_id);
-        lifetime_tracker_.OnFrameEnd();
     }
 }
 
@@ -2477,7 +2408,6 @@ void VulkanReplayFrameLoopConsumer::Process_vkUnmapMemory(const ApiCallInfo& cal
     //    We are looping and this is the last iteration
     if (!getFrameLoopInfo().IsLooping())
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.memory));
         VulkanReplayConsumer::Process_vkUnmapMemory(call_info, args);
     }
     else if (mapped_loop_memory.contains(args.memory))

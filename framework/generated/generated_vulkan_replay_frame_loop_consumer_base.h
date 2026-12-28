@@ -30,6 +30,7 @@
 #ifndef  GFXRECON_GENERATED_VULKAN_REPLAY_FRAME_LOOP_CONSUMER_BASE_H
 #define  GFXRECON_GENERATED_VULKAN_REPLAY_FRAME_LOOP_CONSUMER_BASE_H
 
+#include "decode/frame_loop_lifetime_tracker.h"
 #include "decode/vulkan_replay_consumer_base.h"
 #include "util/defines.h"
 
@@ -47,8 +48,8 @@ GFXRECON_BEGIN_NAMESPACE(decode)
 class VulkanReplayFrameLoopConsumerBase : public VulkanReplayConsumer
 {
   public:
-    VulkanReplayFrameLoopConsumerBase(std::shared_ptr<application::Application> application, const VulkanReplayOptions& options) :
-        VulkanReplayConsumer(application, options)
+    VulkanReplayFrameLoopConsumerBase(std::shared_ptr<application::Application> application, const VulkanReplayOptions& options, graphics::FrameLoopInfo& frame_loop_info) :
+        VulkanReplayConsumer(application, options), lifetime_tracker_(frame_loop_info)
     {}
 
     virtual ~VulkanReplayFrameLoopConsumerBase() override { }
@@ -623,7 +624,29 @@ class VulkanReplayFrameLoopConsumerBase : public VulkanReplayConsumer
         args::DestroyAccelerationStructureKHR&      args) override;
 
     protected:
-        std::set<format::HandleId>                             allocatedLoopResources;
+        /// Tracks a call creating a single object. Returns whether the call has to be replayed.
+        template <typename T>
+        bool OnCreate(const HandlePointerDecoder<T>& object)
+        {
+            return !object.IsNull() && !lifetime_tracker_.OnAllocate(object.GetSpan()).IsSkipped();
+        }
+
+        /// Tracks a call destroying a single object. Returns whether the call has to be replayed.
+        bool OnDestroy(format::HandleId handle)
+        {
+            if (lifetime_tracker_.OnFree({ &handle, 1 }).IsSkipped())
+            {
+                return false;
+            }
+
+            // An object created again by the next iteration has to be bound to its memory again.
+            boundMemory.erase(handle);
+            return true;
+        }
+
+        /// Decides which creates and destroys each iteration replays.
+        /// Capture IDs are unique across object types, so they can share a tracker.
+        FrameLoopLifetimeTracker                               lifetime_tracker_;
         std::unordered_map<format::HandleId, format::HandleId> boundMemory;
 };
 
