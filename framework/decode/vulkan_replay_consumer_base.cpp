@@ -12054,7 +12054,7 @@ void VulkanReplayConsumerBase::OverrideCmdBindPipeline(PFN_vkCmdBindPipeline    
         {
             const auto& address_tracker  = GetDeviceAddressTracker(device_info);
             auto&       address_replacer = GetDeviceAddressReplacer(device_info);
-            address_replacer.ProcessCmdBindPipeline(command_buffer_info, address_tracker);
+            address_replacer.ProcessCmdBindPipeline(command_buffer_info, pipelineBindPoint, address_tracker);
         }
     }
 }

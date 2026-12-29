@@ -27,6 +27,7 @@
 
 #include <cstring>
 #include <memory>
+#include <unordered_set>
 #include <vector>
 
 using namespace gfxrecon;
@@ -78,6 +79,7 @@ constexpr format::HandleId kComputePipeline  = 11;
 // the replay-address of the first buffer lies in the captured range of the second
 constexpr VkDeviceAddress kCaptureAddress = 0x10000;
 constexpr VkDeviceAddress kReplayAddress  = 0x20000;
+constexpr VkDeviceSize    kBufferSize     = 0x1000;
 
 class PushConstantFixture
 {
@@ -109,30 +111,36 @@ class PushConstantFixture
         decode::VulkanBufferInfo buffer;
         buffer.handle          = format::FromHandleId<VkBuffer>(id);
         buffer.capture_id      = id;
-        buffer.size            = 0x1000;
+        buffer.size            = kBufferSize;
         buffer.capture_address = capture_address;
         buffer.replay_address  = replay_address;
         objects_.AddVkBufferInfo(std::move(buffer));
         tracker_.TrackBuffer(objects_.GetVkBufferInfo(id));
     }
 
-    //! a pipeline reading an address from push-constants at 'offset'
-    void AddPipeline(format::HandleId id, uint32_t offset)
+    //! a pipeline using provided buffer-references
+    void AddPipeline(format::HandleId id, const BufferReferenceInfo& reference)
     {
         decode::VulkanPipelineInfo pipeline;
         pipeline.handle     = format::FromHandleId<VkPipeline>(id);
         pipeline.capture_id = id;
+        pipeline.buffer_reference_infos.insert(reference);
+        objects_.AddVkPipelineInfo(std::move(pipeline));
+    }
+
+    //! a pipeline reading an address from push-constants at 'offset'
+    void AddPipeline(format::HandleId id, uint32_t offset)
+    {
         BufferReferenceInfo reference;
         reference.source        = BufferReferenceLocation::PUSH_CONSTANT_BLOCK;
         reference.buffer_offset = offset;
-        pipeline.buffer_reference_infos.insert(reference);
-        objects_.AddVkPipelineInfo(std::move(pipeline));
+        AddPipeline(id, reference);
     }
 
     void Bind(VkPipelineBindPoint bind_point, format::HandleId id)
     {
         command_buffer_.bound_pipelines[bind_point] = id;
-        replacer_->ProcessCmdBindPipeline(&command_buffer_, tracker_);
+        replacer_->ProcessCmdBindPipeline(&command_buffer_, bind_point, tracker_);
     }
 
     //! same steps as OverrideCmdPushConstants, returns the data passed on to the driver
@@ -220,6 +228,78 @@ TEST_CASE_METHOD(PushConstantFixture,
         REQUIRE(ReadAddress(data, 0) == kReplayAddress);
         Bind(VK_PIPELINE_BIND_POINT_COMPUTE, kComputePipeline);
         REQUIRE(recorded_pushes.empty());
+    }
+}
+
+TEST_CASE_METHOD(PushConstantFixture,
+                 "All elements of an address array in push-constants are mapped",
+                 "[address_replacer][push_constants]")
+{
+    BufferReferenceInfo reference;
+    reference.source        = BufferReferenceLocation::PUSH_CONSTANT_BLOCK;
+    reference.buffer_offset = 8;
+    reference.array_stride  = 16;
+    AddPipeline(kGraphicsPipeline, reference);
+    Bind(VK_PIPELINE_BIND_POINT_GRAPHICS, kGraphicsPipeline);
+
+    // elements at 8, 24, 40 and an address between them that is not part of the array
+    auto                  values  = DataWithAddress(48, 8, kCaptureAddress);
+    const VkDeviceAddress address = kCaptureAddress;
+    memcpy(values.data() + 16, &address, sizeof(address));
+    memcpy(values.data() + 24, &address, sizeof(address));
+    memcpy(values.data() + 40, &address, sizeof(address));
+
+    const auto data = Push(kGraphicsLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, values);
+    REQUIRE(ReadAddress(data, 8) == kReplayAddress);
+    REQUIRE(ReadAddress(data, 16) == kCaptureAddress);
+    REQUIRE(ReadAddress(data, 24) == kReplayAddress);
+    REQUIRE(ReadAddress(data, 40) == kReplayAddress);
+
+    // a push starting inside the array
+    const auto partial = Push(kGraphicsLayout, VK_SHADER_STAGE_VERTEX_BIT, 20, DataWithAddress(16, 4, kCaptureAddress));
+    REQUIRE(ReadAddress(partial, 4) == kReplayAddress);
+}
+
+TEST_CASE_METHOD(PushConstantFixture,
+                 "Addresses in buffers referenced by push-constants are collected",
+                 "[address_replacer][push_constants]")
+{
+    BufferReferenceInfo reference;
+    reference.source        = BufferReferenceLocation::PUSH_CONSTANT_BLOCK;
+    reference.buffer_offset = 8;
+    reference.chain         = true;
+    reference.chain_offset  = 16;
+
+    // inside a rendering-scope addresses are replaced before submit
+    command_buffer_.in_rendering_scope = true;
+    const auto values                  = DataWithAddress(16, 8, kCaptureAddress + kBufferSize - 100);
+    const auto root                    = kReplayAddress + kBufferSize - 100;
+
+    SECTION("a single address")
+    {
+        AddPipeline(kGraphicsPipeline, reference);
+        Bind(VK_PIPELINE_BIND_POINT_GRAPHICS, kGraphicsPipeline);
+        Push(kGraphicsLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, values);
+        REQUIRE(command_buffer_.addresses_to_replace == std::unordered_set<VkDeviceAddress>{ root + 16 });
+    }
+
+    SECTION("an array, up to the end of the buffer")
+    {
+        reference.chain_stride = 32;
+        AddPipeline(kGraphicsPipeline, reference);
+        Bind(VK_PIPELINE_BIND_POINT_GRAPHICS, kGraphicsPipeline);
+        Push(kGraphicsLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, values);
+        REQUIRE(command_buffer_.addresses_to_replace ==
+                std::unordered_set<VkDeviceAddress>{ root + 16, root + 48, root + 80 });
+    }
+
+    SECTION("with a pipeline bound after the push")
+    {
+        AddPipeline(kGraphicsPipeline, reference);
+        Push(kGraphicsLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, values);
+        REQUIRE(command_buffer_.addresses_to_replace.empty());
+        Bind(VK_PIPELINE_BIND_POINT_GRAPHICS, kGraphicsPipeline);
+        REQUIRE(command_buffer_.addresses_to_replace == std::unordered_set<VkDeviceAddress>{ root + 16 });
     }
 }
 

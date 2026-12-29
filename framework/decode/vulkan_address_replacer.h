@@ -24,6 +24,7 @@
 #define GFXRECON_DECODE_VULKAN_ADDRESS_REPLACER_H
 
 #include <memory>
+#include <set>
 #include <span>
 
 #include "util/linear_hashmap.h"
@@ -138,14 +139,16 @@ class VulkanAddressReplacer
      * @brief   ProcessCmdPushConstants will check and potentially correct input-parameters to 'vkCmdPushConstants',
      *          replacing any used buffer-device-addresses in-place.
      *          Addresses are mapped from the captured data tracked in 'command_buffer_info->push_constants'.
+     *          Addresses in buffers referenced by push-constants are replaced using an injected compute-dispatch,
+     *          or before submit when inside a rendering-scope.
      *
-     * @param   command_buffer_info a provided const VulkanCommandBufferInfo*, already tracking the pushed range
+     * @param   command_buffer_info a provided VulkanCommandBufferInfo*, already tracking the pushed range
      * @param   offset              data offset
      * @param   size                data size
      * @param   data                provided pointer to push-constant data
      * @param   address_tracker     const reference to a VulkanDeviceAddressTracker, used for mapping device-addresses
      */
-    void ProcessCmdPushConstants(const VulkanCommandBufferInfo*            command_buffer_info,
+    void ProcessCmdPushConstants(VulkanCommandBufferInfo*                  command_buffer_info,
                                  uint32_t                                  offset,
                                  uint32_t                                  size,
                                  void*                                     data,
@@ -158,9 +161,11 @@ class VulkanAddressReplacer
      *          Patching is achieved by injected a corrective vkCmdPushConstants into the command buffer.
      *
      * @param   command_buffer_info a provided VulkanCommandBufferInfo*
+     * @param   bind_point          bind-point of the newly bound pipeline
      * @param   address_tracker     const reference to a VulkanDeviceAddressTracker, used for mapping device-addresses
      */
     void ProcessCmdBindPipeline(VulkanCommandBufferInfo*                  command_buffer_info,
+                                VkPipelineBindPoint                       bind_point,
                                 const decode::VulkanDeviceAddressTracker& address_tracker);
 
     /**
@@ -480,6 +485,20 @@ class VulkanAddressReplacer
     [[nodiscard]] bool init_as_compact_query_pool();
 
     void update_global_hashmap(VkCommandBuffer command_buffer);
+
+    //! replace addresses in push-constant 'data' as used by a pipeline, collect addresses in referenced buffers
+    void process_push_constants(const VulkanCommandBufferInfo*    command_buffer_info,
+                                format::HandleId                  pipeline_id,
+                                uint32_t                          offset,
+                                uint32_t                          size,
+                                void*                             data,
+                                const VulkanDeviceAddressTracker& address_tracker,
+                                std::set<VkDeviceAddress>&        chain_locations) const;
+
+    //! replace addresses in buffers referenced by push-constants
+    void replace_push_constant_chains(VulkanCommandBufferInfo*          command_buffer_info,
+                                      const std::set<VkDeviceAddress>&  chain_locations,
+                                      const VulkanDeviceAddressTracker& address_tracker);
 
     //! records the replacement into command_buffer_info's command buffer and into each of clone_command_buffers
     void run_compute_replace(const VulkanCommandBufferInfo*    command_buffer_info,
