@@ -344,10 +344,10 @@ VulkanAddressReplacer::~VulkanAddressReplacer()
 }
 
 graphics::VulkanSemaphore
-VulkanAddressReplacer::UpdateBufferAddresses(const VulkanCommandBufferInfo*             command_buffer_info,
-                                             const std::span<VkDeviceAddress>           addresses_to_replace,
-                                             const decode::VulkanDeviceAddressTracker&  address_tracker,
-                                             const std::span<graphics::VulkanSemaphore> wait_semaphores)
+VulkanAddressReplacer::UpdateBufferAddresses(const VulkanCommandBufferInfo*                      command_buffer_info,
+                                             const std::span<VkDeviceAddress>                    addresses_to_replace,
+                                             const decode::VulkanDeviceAddressTracker&           address_tracker,
+                                             std::optional<std::span<graphics::VulkanSemaphore>> wait_semaphores)
 {
     if (addresses_to_replace.empty())
     {
@@ -371,7 +371,7 @@ VulkanAddressReplacer::UpdateBufferAddresses(const VulkanCommandBufferInfo*     
 
     if (command_buffer_info != nullptr)
     {
-        if (wait_semaphores.empty())
+        if (!wait_semaphores.has_value())
         {
             run_compute_replace(
                 command_buffer_info, addresses_to_replace, address_tracker, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT);
@@ -387,6 +387,8 @@ VulkanAddressReplacer::UpdateBufferAddresses(const VulkanCommandBufferInfo*     
                 return graphics::VulkanSemaphore{ VK_NULL_HANDLE };
             }
 
+            // a previous submit might still use the command-buffer
+            injected->WaitForFences(device_, 1, &submit_asset.fence, VK_TRUE, std::numeric_limits<uint64_t>::max());
             injected->ResetFences(device_, 1, &submit_asset.fence);
 
             VkCommandBufferBeginInfo command_buffer_begin_info;
@@ -402,27 +404,27 @@ VulkanAddressReplacer::UpdateBufferAddresses(const VulkanCommandBufferInfo*     
 
             injected->EndCommandBuffer(submit_asset.command_buffer);
 
-            std::vector<VkSemaphore>          semaphore_handles(wait_semaphores.size());
-            std::vector<uint64_t>             semaphore_values(wait_semaphores.size());
-            std::vector<VkPipelineStageFlags> wait_dst_stages(wait_semaphores.size(),
+            std::vector<VkSemaphore>          semaphore_handles(wait_semaphores->size());
+            std::vector<uint64_t>             semaphore_values(wait_semaphores->size());
+            std::vector<VkPipelineStageFlags> wait_dst_stages(wait_semaphores->size(),
                                                               VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT);
 
-            for (uint32_t i = 0; i < wait_semaphores.size(); ++i)
+            for (uint32_t i = 0; i < wait_semaphores->size(); ++i)
             {
-                semaphore_handles[i] = wait_semaphores[i].semaphore;
-                semaphore_values[i]  = wait_semaphores[i].timeline_value;
+                semaphore_handles[i] = (*wait_semaphores)[i].semaphore;
+                semaphore_values[i]  = (*wait_semaphores)[i].timeline_value;
             }
 
             VkTimelineSemaphoreSubmitInfo timeline_info = {};
             timeline_info.sType                         = VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO;
-            GFXRECON_NARROWING_ASSIGN(timeline_info.waitSemaphoreValueCount, wait_semaphores.size());
-            timeline_info.pWaitSemaphoreValues = wait_semaphores.empty() ? nullptr : semaphore_values.data();
+            GFXRECON_NARROWING_ASSIGN(timeline_info.waitSemaphoreValueCount, wait_semaphores->size());
+            timeline_info.pWaitSemaphoreValues = wait_semaphores->empty() ? nullptr : semaphore_values.data();
 
             VkSubmitInfo submit_info = { VK_STRUCTURE_TYPE_SUBMIT_INFO };
             submit_info.pNext        = &timeline_info;
-            GFXRECON_NARROWING_ASSIGN(submit_info.waitSemaphoreCount, wait_semaphores.size());
-            submit_info.pWaitSemaphores      = wait_semaphores.empty() ? nullptr : semaphore_handles.data();
-            submit_info.pWaitDstStageMask    = wait_semaphores.empty() ? nullptr : wait_dst_stages.data();
+            GFXRECON_NARROWING_ASSIGN(submit_info.waitSemaphoreCount, wait_semaphores->size());
+            submit_info.pWaitSemaphores      = wait_semaphores->empty() ? nullptr : semaphore_handles.data();
+            submit_info.pWaitDstStageMask    = wait_semaphores->empty() ? nullptr : wait_dst_stages.data();
             submit_info.commandBufferCount   = 1;
             submit_info.pCommandBuffers      = &submit_asset.command_buffer;
             submit_info.signalSemaphoreCount = 1;
@@ -2585,7 +2587,11 @@ void VulkanAddressReplacer::run_compute_replace(const VulkanCommandBufferInfo*  
     auto& pipeline_context_bda = pipeline_context_map_[command_buffer_info->handle].emplace_back();
 
     // init/resize/rehash hashmap storage if necessary
-    update_global_hashmap(command_buffer_info->handle);
+    if (!update_global_hashmap(command_buffer_info->handle, addresses.size()))
+    {
+        GFXRECON_LOG_ERROR("VulkanAddressReplacer: hashmap creation failed");
+        return;
+    }
 
     if (!create_buffer(pipeline_context_bda.storage_array,
                        sizeof(bda_element_t) * storage_bda_binary_.size(),
@@ -2701,26 +2707,25 @@ void VulkanAddressReplacer::run_compute_replace(const VulkanCommandBufferInfo*  
     }
 }
 
-void VulkanAddressReplacer::update_global_hashmap(VkCommandBuffer command_buffer)
+bool VulkanAddressReplacer::update_global_hashmap(VkCommandBuffer command_buffer, size_t num_addresses)
 {
-    auto injected = device_table_->Open();
-
-    // blacklist hashmap storage  >= 16 bytes * 2^12 slots (64kB)
+    // blacklist hashmap storage: a 16-byte header, followed by >= 16 bytes * 2^12 slots (64kB)
+    constexpr uint32_t hashmap_header_size   = 4 * sizeof(uint32_t);
     constexpr uint32_t hashmap_elem_size     = 2 * sizeof(VkDeviceSize);
     constexpr uint32_t hashmap_min_num_slots = 1U << 12U;
 
-    //! define a maximum load_factor and grow factor for hashmap_storage_bda_binary_
-    constexpr float max_load_factor = 0.25f;
-    constexpr float grow_factor     = 2.f;
+    // keeps the storage-size below 4GB
+    constexpr uint32_t hashmap_max_num_slots = 1U << 27U;
 
-    std::optional<buffer_context_t> previous_hashmap_storage_bda_binary;
-    std::optional<buffer_context_t> previous_hashmap_control_block;
+    // limit for growing in advance, most of the provided addresses might not require an entry
+    constexpr uint64_t hashmap_max_num_reserved_slots = 1U << 24U;
 
-    auto create_control_block = [this, hashmap_min_num_slots = hashmap_min_num_slots]() {
-        // if that buffer already existed we read back some values
-        bool init_address_blacklist = hashmap_control_block_bda_binary_.temp_buffer.handle == VK_NULL_HANDLE;
+    //! define a maximum load_factor for existing entries, a new dispatch can use up the space above that
+    constexpr uint64_t max_load_divisor     = 4;
+    constexpr uint64_t reserve_load_divisor = 2;
 
-        // init hashmap control-block
+    if (hashmap_control_block_bda_binary_.temp_buffer.handle == VK_NULL_HANDLE)
+    {
         if (!create_buffer(hashmap_control_block_bda_binary_,
                            sizeof(gpu_array_t),
                            0,
@@ -2730,148 +2735,116 @@ void VulkanAddressReplacer::update_global_hashmap(VkCommandBuffer command_buffer
         {
             return false;
         }
-        auto& hashmap_control_block = *static_cast<gpu_array_t*>(hashmap_control_block_bda_binary_.mapped_data);
+        *static_cast<gpu_array_t*>(hashmap_control_block_bda_binary_.mapped_data) = {};
+    }
 
-        if (init_address_blacklist)
-        {
-            hashmap_control_block.size     = 0;
-            hashmap_control_block.capacity = hashmap_min_num_slots;
-        }
+    // recorded dispatches refer to the control-block, it stays valid when the storage gets exchanged
+    auto& hashmap_control_block = *static_cast<gpu_array_t*>(hashmap_control_block_bda_binary_.mapped_data);
+
+    const uint64_t num_entries = hashmap_control_block.size;
+    const uint64_t num_slots =
+        std::max(num_entries * max_load_divisor,
+                 std::min((num_entries + num_addresses) * reserve_load_divisor, hashmap_max_num_reserved_slots));
+
+    uint32_t capacity = std::max(hashmap_capacity_bda_binary_, hashmap_min_num_slots);
+    while (capacity < num_slots && capacity < hashmap_max_num_slots)
+    {
+        capacity *= 2;
+    }
+
+    if (capacity == hashmap_capacity_bda_binary_)
+    {
         return true;
-    };
+    }
 
-    auto create_storage = [this, hashmap_elem_size = hashmap_elem_size](uint32_t capacity) {
-        GFXRECON_ASSERT(util::is_pow_2(capacity));
+    // global/device-mem hashmap-storage with atomic access, contains addresses which have already been replaced
+    buffer_context_t storage;
+    if (!create_buffer(storage,
+                       hashmap_header_size + size_t{ hashmap_elem_size } * capacity,
+                       VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+                       0,
+                       false,
+                       "GFXR VulkanAddressReplacer hashmap_storage_bda_binary_"))
+    {
+        // keep using an existing storage, probing is limited
+        return hashmap_capacity_bda_binary_ != 0;
+    }
 
-        // global/device-mem hashmap-storage with atomic access, contains addresses which have already been replaced
-        return create_buffer(hashmap_storage_bda_binary_,
-                             hashmap_elem_size * capacity,
-                             VK_BUFFER_USAGE_TRANSFER_DST_BIT,
-                             0,
-                             false,
-                             "GFXR VulkanAddressReplacer hashmap_storage_bda_binary_");
-    };
+    std::optional<QueueSubmitHelper> queue_submit_helper;
 
-    auto init_storage = [this, &injected, hashmap_elem_size = hashmap_elem_size](VkCommandBuffer command_buffer) {
-        injected->CmdFillBuffer(command_buffer,
-                                hashmap_storage_bda_binary_.temp_buffer.handle,
-                                0,
-                                hashmap_storage_bda_binary_.num_bytes,
-                                0);
+    if (command_buffer != submit_asset_.command_buffer)
+    {
+        if (!init_queue_assets())
+        {
+            GFXRECON_LOG_ERROR("%s(): cannot initialize a local command-buffer", __func__);
+            return false;
+        }
+
+        // reset/submit/sync command-buffer
+        queue_submit_helper =
+            QueueSubmitHelper(device_table_.get(), device_, submit_asset_.command_buffer, queue_, submit_asset_.fence);
+        command_buffer = submit_asset_.command_buffer;
+    }
+
+    auto injected = device_table_->Open();
+
+    // clear storage, write capacity to its header
+    injected->CmdFillBuffer(command_buffer, storage.temp_buffer.handle, 0, VK_WHOLE_SIZE, 0);
+    barrier(command_buffer,
+            storage.temp_buffer.handle,
+            VK_PIPELINE_STAGE_TRANSFER_BIT,
+            VK_ACCESS_TRANSFER_WRITE_BIT,
+            VK_PIPELINE_STAGE_TRANSFER_BIT,
+            VK_ACCESS_TRANSFER_WRITE_BIT);
+    injected->CmdUpdateBuffer(command_buffer, storage.temp_buffer.handle, 0, sizeof(capacity), &capacity);
+    barrier(command_buffer,
+            storage.temp_buffer.handle,
+            VK_PIPELINE_STAGE_TRANSFER_BIT,
+            VK_ACCESS_TRANSFER_WRITE_BIT,
+            VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+            VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT);
+
+    if (hashmap_capacity_bda_binary_ != 0)
+    {
+        // we need a bigger boat. this will require running a local rehashing-dispatch
+        GFXRECON_LOG_DEBUG("%s(): hashmap_storage_bda_binary_: %u entries, resize %u -> %u slots + rehashing",
+                           __func__,
+                           hashmap_control_block.size,
+                           hashmap_capacity_bda_binary_,
+                           capacity);
+
+        struct rehash_params_t
+        {
+            VkDeviceAddress storage_old = 0;
+            VkDeviceAddress storage_new = 0;
+        };
+        rehash_params_t rehash_params;
+        rehash_params.storage_old = hashmap_storage_bda_binary_.device_address;
+        rehash_params.storage_new = storage.device_address;
+
+        injected->CmdBindPipeline(command_buffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline_bda_rehash_);
+        injected->CmdPushConstants(
+            command_buffer, pipeline_layout_, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof(rehash_params_t), &rehash_params);
+        // dispatch workgroups
+        constexpr uint32_t wg_size = 32;
+        injected->CmdDispatch(command_buffer, util::div_up(hashmap_capacity_bda_binary_, wg_size), 1, 1);
         barrier(command_buffer,
-                hashmap_storage_bda_binary_.temp_buffer.handle,
-                VK_PIPELINE_STAGE_TRANSFER_BIT,
-                VK_ACCESS_TRANSFER_WRITE_BIT,
+                storage.temp_buffer.handle,
+                VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+                VK_ACCESS_SHADER_WRITE_BIT,
                 VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
                 VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT);
 
-        auto& current_control_block    = *static_cast<gpu_array_t*>(hashmap_control_block_bda_binary_.mapped_data);
-        current_control_block.capacity = hashmap_storage_bda_binary_.num_bytes / hashmap_elem_size;
-        current_control_block.storage  = hashmap_storage_bda_binary_.device_address;
-    };
-
-    // if that buffer already existed we read back some values
-    bool init_address_blacklist = hashmap_control_block_bda_binary_.temp_buffer.handle == VK_NULL_HANDLE;
-
-    if (!create_control_block())
-    {
-        GFXRECON_LOG_ERROR("VulkanAddressReplacer: hashmap_control_block_bda_binary_ creation failed");
-        return;
+        hashmap_retired_storage_bda_binary_.push_back(std::move(hashmap_storage_bda_binary_));
     }
 
-    auto prev_buffer = hashmap_storage_bda_binary_.temp_buffer.handle;
+    // submit + sync, before exchanging the storage
+    queue_submit_helper.reset();
 
-    auto& hashmap_control_block = *reinterpret_cast<gpu_array_t*>(hashmap_control_block_bda_binary_.mapped_data);
-
-    if (!create_storage(hashmap_control_block.capacity))
-    {
-        GFXRECON_LOG_ERROR("VulkanAddressReplacer: hashmap_storage_bda_binary_ creation failed");
-        return;
-    }
-
-    if (!init_address_blacklist)
-    {
-        const float load_factor =
-            static_cast<float>(hashmap_control_block.size) / static_cast<float>(hashmap_control_block.capacity);
-        if (load_factor > max_load_factor)
-        {
-            // store previous storage
-            previous_hashmap_storage_bda_binary = std::move(hashmap_storage_bda_binary_);
-            previous_hashmap_control_block      = std::move(hashmap_control_block_bda_binary_);
-
-            GFXRECON_LOG_DEBUG(
-                "%s(): hashmap_control_block_bda_binary_: %d / %d (load-factor: %.2f) -> Resize (x %.1f) + Rehashing",
-                __func__,
-                hashmap_control_block.size,
-                hashmap_control_block.capacity,
-                hashmap_control_block.size / static_cast<float>(hashmap_control_block.capacity),
-                grow_factor);
-        }
-    }
-
-    // init hashmap storage
-    if (prev_buffer != hashmap_storage_bda_binary_.temp_buffer.handle)
-    {
-        std::optional<QueueSubmitHelper> queue_submit_helper;
-
-        if (command_buffer != submit_asset_.command_buffer)
-        {
-            if (!init_queue_assets())
-            {
-                GFXRECON_LOG_ERROR("%s(): cannot initialize a local command-buffer", __func__);
-            }
-
-            // reset/submit/sync command-buffer
-            queue_submit_helper = QueueSubmitHelper(
-                device_table_.get(), device_, submit_asset_.command_buffer, queue_, submit_asset_.fence);
-            command_buffer = submit_asset_.command_buffer;
-        }
-
-        if (init_address_blacklist)
-        {
-            init_storage(command_buffer);
-        }
-        else
-        {
-            // we need a bigger boat. this will require running a local rehashing-dispatch
-            GFXRECON_ASSERT(previous_hashmap_control_block && previous_hashmap_storage_bda_binary);
-            GFXRECON_ASSERT(hashmap_control_block_bda_binary_.temp_buffer.handle == VK_NULL_HANDLE &&
-                            hashmap_storage_bda_binary_.temp_buffer.handle == VK_NULL_HANDLE);
-
-            // defer cleanup of previous control-block
-            hashmap_control_block_bda_binary_prev_ = std::move(*previous_hashmap_control_block);
-
-            const auto& previous_control_block =
-                *static_cast<gpu_array_t*>(hashmap_control_block_bda_binary_prev_.mapped_data);
-
-            // create new storage- and control-blocks
-            create_control_block();
-            create_storage(static_cast<uint32_t>(static_cast<float>(previous_control_block.capacity) * grow_factor));
-            init_storage(command_buffer);
-
-            struct rehash_params_t
-            {
-                VkDeviceAddress hashmap_old = 0;
-                VkDeviceAddress hashmap_new = 0;
-            };
-            rehash_params_t rehash_params;
-            rehash_params.hashmap_old = hashmap_control_block_bda_binary_prev_.device_address;
-            rehash_params.hashmap_new = hashmap_control_block_bda_binary_.device_address;
-
-            injected->CmdBindPipeline(
-                submit_asset_.command_buffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline_bda_rehash_);
-            injected->CmdPushConstants(submit_asset_.command_buffer,
-                                       pipeline_layout_,
-                                       VK_SHADER_STAGE_COMPUTE_BIT,
-                                       0,
-                                       sizeof(rehash_params_t),
-                                       &rehash_params);
-            // dispatch workgroups
-            constexpr uint32_t wg_size = 32;
-            injected->CmdDispatch(
-                submit_asset_.command_buffer, util::div_up(previous_control_block.capacity, wg_size), 1, 1);
-        }
-    }
+    hashmap_storage_bda_binary_   = std::move(storage);
+    hashmap_capacity_bda_binary_  = capacity;
+    hashmap_control_block.storage = hashmap_storage_bda_binary_.device_address;
+    return true;
 }
 
 GFXRECON_END_NAMESPACE(decode)
