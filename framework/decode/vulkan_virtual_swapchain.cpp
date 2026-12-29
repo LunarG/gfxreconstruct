@@ -147,6 +147,12 @@ VkFormat VulkanVirtualSwapchain::SelectImageFormat(const VulkanDeviceInfo*      
         return replay_format;
     }
 
+    // A blit between sRGB and non-sRGB formats changes the encoding of the colors.
+    if (vkuFormatIsSRGB(capture_format) != vkuFormatIsSRGB(replay_format))
+    {
+        return replay_format;
+    }
+
     const VkImageCreateFlags image_flags = ((create_info->flags & VK_SWAPCHAIN_CREATE_MUTABLE_FORMAT_BIT_KHR) ==
                                             VK_SWAPCHAIN_CREATE_MUTABLE_FORMAT_BIT_KHR)
                                                ? VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT
@@ -154,6 +160,23 @@ VkFormat VulkanVirtualSwapchain::SelectImageFormat(const VulkanDeviceInfo*      
 
     // Present blits to convert formats. These queries are not in the capture.
     util::MarkInjectedCommandsHelper mark_injected_commands_helper;
+
+    // vkCmdBlitImage needs a graphics queue.
+    uint32_t family_count = 0;
+    instance_table_->GetPhysicalDeviceQueueFamilyProperties(device_info->parent, &family_count, nullptr);
+    std::vector<VkQueueFamilyProperties> families(family_count);
+    instance_table_->GetPhysicalDeviceQueueFamilyProperties(device_info->parent, &family_count, families.data());
+
+    const auto& family_enabled = device_info->enabled_queue_family_flags.queue_family_index_enabled;
+    bool        has_graphics   = false;
+    for (uint32_t i = 0; (i < family_count) && (i < family_enabled.size()); ++i)
+    {
+        has_graphics |= family_enabled[i] && ((families[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) != 0);
+    }
+    if (!has_graphics)
+    {
+        return replay_format;
+    }
 
     const bool virtual_image_supported = graphics::VulkanResourcesUtil::IsImageSupported(
         *instance_table_,
@@ -221,6 +244,10 @@ void VulkanVirtualSwapchain::CleanSwapchainResourceData(const VulkanDeviceInfo* 
                     injected->DestroyCommandPool(device, copy_cmd_data.second.command_pool, nullptr);
                 }
                 for (const auto& semaphore : copy_cmd_data.second.semaphores)
+                {
+                    injected->DestroySemaphore(device, semaphore, nullptr);
+                }
+                for (const auto& semaphore : copy_cmd_data.second.release_semaphores)
                 {
                     injected->DestroySemaphore(device, semaphore, nullptr);
                 }
@@ -469,6 +496,39 @@ VkResult VulkanVirtualSwapchain::CreateSwapchainResourceData(const VulkanDeviceI
                     copy_cmd_data.semaphores[ii] = semaphore;
                 }
             }
+
+            // Present on this family converts the format on a graphics queue, see QueuePresentKHR.
+            const uint32_t release_count = static_cast<uint32_t>(copy_cmd_data.release_semaphores.size());
+            if ((swapchain_info->format != swapchain_resources->replay_format) &&
+                ((copy_cmd_data.queue_flags & VK_QUEUE_GRAPHICS_BIT) == 0) && (release_count < *replay_image_count))
+            {
+                copy_cmd_data.release_command_buffers.resize(*replay_image_count);
+                copy_cmd_data.release_semaphores.resize(*replay_image_count, VK_NULL_HANDLE);
+
+                VkCommandBufferAllocateInfo allocate_info = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
+                allocate_info.commandPool                 = copy_cmd_data.command_pool;
+                allocate_info.level                       = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+                allocate_info.commandBufferCount          = *replay_image_count - release_count;
+
+                result = injected->AllocateCommandBuffers(
+                    device, &allocate_info, &copy_cmd_data.release_command_buffers[release_count]);
+
+                const VkSemaphoreCreateInfo semaphore_create_info = { VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
+                for (uint32_t ii = release_count; (result == VK_SUCCESS) && (ii < *replay_image_count); ++ii)
+                {
+                    result = injected->CreateSemaphore(
+                        device, &semaphore_create_info, nullptr, &copy_cmd_data.release_semaphores[ii]);
+                }
+
+                if (result != VK_SUCCESS)
+                {
+                    GFXRECON_LOG_ERROR("Virtual swapchain failed creating format conversion resources for "
+                                       "swapchain (ID = %" PRIu64 ")",
+                                       swapchain_info->capture_id);
+                    return result;
+                }
+            }
+
             uint32_t fence_count = static_cast<uint32_t>(copy_cmd_data.fences.size());
             if (fence_count < *replay_image_count)
             {
@@ -768,8 +828,6 @@ VkResult VulkanVirtualSwapchain::GetSwapchainImagesKHR(VkResult                 
         replay_images = swapchain_resources->replay_swapchain_images.data();
     }
 
-    // TODO: Adjust the swapchain image format if the specified format is not supported by the replay device.
-
     result = func(device, swapchain, replay_image_count, replay_images);
 
     if ((result == VK_SUCCESS) && (image_count != nullptr))
@@ -895,6 +953,60 @@ VkResult VulkanVirtualSwapchain::AcquireNextImage2KHR(VkResult                  
     }
 
     return result;
+}
+
+VkResult VulkanVirtualSwapchain::SubmitImageBarriers(const graphics::VulkanInjectedDeviceCalls::Scope& injected,
+                                                     VkQueue                                           queue,
+                                                     VkCommandBuffer                                   command_buffer,
+                                                     const std::vector<VkImageMemoryBarrier>&          barriers,
+                                                     const std::vector<VkSemaphore>&                   wait_semaphores,
+                                                     const std::vector<VkSemaphore>& signal_semaphores,
+                                                     VkFence                         fence)
+{
+    const VkCommandBufferBeginInfo begin_info = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
+
+    VkResult result = injected->ResetCommandBuffer(command_buffer, 0);
+    if (result == VK_SUCCESS)
+    {
+        result = injected.BeginCommandBuffer(command_buffer, &begin_info, __func__);
+    }
+    if (result != VK_SUCCESS)
+    {
+        return result;
+    }
+
+    if (!barriers.empty())
+    {
+        injected->CmdPipelineBarrier(command_buffer,
+                                     VK_PIPELINE_STAGE_TRANSFER_BIT,
+                                     VK_PIPELINE_STAGE_TRANSFER_BIT,
+                                     0,
+                                     0,
+                                     nullptr,
+                                     0,
+                                     nullptr,
+                                     static_cast<uint32_t>(barriers.size()),
+                                     barriers.data());
+    }
+
+    result = injected->EndCommandBuffer(command_buffer);
+    if (result != VK_SUCCESS)
+    {
+        return result;
+    }
+
+    const std::vector<VkPipelineStageFlags> wait_stages(wait_semaphores.size(), VK_PIPELINE_STAGE_TRANSFER_BIT);
+
+    VkSubmitInfo submit_info         = { VK_STRUCTURE_TYPE_SUBMIT_INFO };
+    submit_info.waitSemaphoreCount   = static_cast<uint32_t>(wait_semaphores.size());
+    submit_info.pWaitSemaphores      = wait_semaphores.data();
+    submit_info.pWaitDstStageMask    = wait_stages.data();
+    submit_info.commandBufferCount   = 1;
+    submit_info.pCommandBuffers      = &command_buffer;
+    submit_info.signalSemaphoreCount = static_cast<uint32_t>(signal_semaphores.size());
+    submit_info.pSignalSemaphores    = signal_semaphores.data();
+
+    return injected->QueueSubmit(queue, 1, &submit_info, fence);
 }
 
 VkResult VulkanVirtualSwapchain::QueuePresentKHR(VkResult                                    original_result,
@@ -1030,8 +1142,25 @@ VkResult VulkanVirtualSwapchain::QueuePresentKHR(VkResult                       
             const auto& virtual_image = swapchain_resources->virtual_swapchain_images[capture_image_index];
             const auto& replay_image  = swapchain_resources->replay_swapchain_images[replay_image_index];
 
+            const VkFormat virtual_format = swapchain_info->format;
+            const VkFormat replay_format  = swapchain_resources->replay_format;
+            const bool     convert_format = (virtual_format != replay_format);
+
+            // vkCmdBlitImage needs a graphics queue. If the present queue is not one, the blit runs on another queue:
+            // release on the present queue -> blit on the graphics queue -> acquire on the present queue.
+            auto&      present_cmd_data = swapchain_resources->copy_cmd_data[queue_family_index];
+            const bool use_blit_queue = convert_format && ((present_cmd_data.queue_flags & VK_QUEUE_GRAPHICS_BIT) == 0);
+            const uint32_t copy_family = use_blit_queue ? copy_queue_family_index_[device] : queue_family_index;
+            const VkQueue  copy_queue  = use_blit_queue ? initial_copy_queue_[device] : queue;
+
+            // Images with concurrent sharing need no ownership transfer.
+            const bool transfer_ownership =
+                use_blit_queue && (swapchain_info->image_sharing_mode == VK_SHARING_MODE_EXCLUSIVE);
+            const uint32_t present_owner = transfer_ownership ? queue_family_index : VK_QUEUE_FAMILY_IGNORED;
+            const uint32_t copy_owner    = transfer_ownership ? copy_family : VK_QUEUE_FAMILY_IGNORED;
+
             // Use copy resources from the same queue index
-            auto& copy_cmd_data = swapchain_resources->copy_cmd_data[queue_family_index];
+            auto& copy_cmd_data = swapchain_resources->copy_cmd_data[copy_family];
             // Copy resources should be associated to the frames in flight, which is our real images
             auto command_buffer = copy_cmd_data.command_buffers[replay_image_index];
             auto copy_semaphore = copy_cmd_data.semaphores[replay_image_index];
@@ -1052,8 +1181,9 @@ VkResult VulkanVirtualSwapchain::QueuePresentKHR(VkResult                       
             // Only trigger a semaphore on the last copy
             if (i == swapchainCount - 1)
             {
-                signal_semaphores.push_back(copy_semaphore);
-                present_wait_semaphores.emplace_back(copy_semaphore);
+                const VkSemaphore present_semaphore = present_cmd_data.semaphores[replay_image_index];
+                signal_semaphores.push_back(present_semaphore);
+                present_wait_semaphores.emplace_back(present_semaphore);
             }
 
             result = injected->WaitForFences(device, 1, &copy_fence, VK_TRUE, ~0UL);
@@ -1071,6 +1201,65 @@ VkResult VulkanVirtualSwapchain::QueuePresentKHR(VkResult                       
             {
                 return result;
             }
+
+            initial_barrier_virtual_image.srcQueueFamilyIndex = present_owner;
+            initial_barrier_virtual_image.dstQueueFamilyIndex = copy_owner;
+            final_barrier_virtual_image.srcQueueFamilyIndex   = copy_owner;
+            final_barrier_virtual_image.dstQueueFamilyIndex   = present_owner;
+            final_barrier_swapchain_image.srcQueueFamilyIndex = copy_owner;
+            final_barrier_swapchain_image.dstQueueFamilyIndex = present_owner;
+
+            // The copy overwrites the swapchain image, so its old content needs no ownership transfer.
+            initial_barrier_swapchain_image.oldLayout =
+                transfer_ownership ? VK_IMAGE_LAYOUT_UNDEFINED : VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+
+            // The blit waits for the release on the present queue in the transfer stage.
+            const VkPipelineStageFlags initial_stage =
+                use_blit_queue ? VK_PIPELINE_STAGE_TRANSFER_BIT : VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
+
+            std::vector<VkSemaphore> acquire_signal_semaphores;
+            if (use_blit_queue)
+            {
+                const VkFence present_fence = present_cmd_data.fences[replay_image_index];
+                result                      = injected->WaitForFences(device, 1, &present_fence, VK_TRUE, ~0UL);
+                if (result != VK_SUCCESS)
+                {
+                    return result;
+                }
+                result = injected->ResetFences(device, 1, &present_fence);
+                if (result != VK_SUCCESS)
+                {
+                    return result;
+                }
+
+                std::vector<VkImageMemoryBarrier> release_barriers;
+                if (transfer_ownership)
+                {
+                    release_barriers                                = { initial_barrier_virtual_image };
+                    release_barriers[0].image                       = virtual_image.image;
+                    release_barriers[0].subresourceRange.layerCount = swapchain_info->image_array_layers;
+                    release_barriers[0].dstAccessMask               = VK_ACCESS_NONE;
+                }
+
+                const VkSemaphore release_semaphore = present_cmd_data.release_semaphores[replay_image_index];
+                result                              = SubmitImageBarriers(injected,
+                                             queue,
+                                             present_cmd_data.release_command_buffers[replay_image_index],
+                                             release_barriers,
+                                             wait_semaphores,
+                                             { release_semaphore },
+                                             VK_NULL_HANDLE);
+                if (result != VK_SUCCESS)
+                {
+                    return result;
+                }
+
+                // The acquire on the present queue signals the semaphore for present.
+                acquire_signal_semaphores = std::move(signal_semaphores);
+                wait_semaphores           = { release_semaphore };
+                signal_semaphores         = { copy_semaphore };
+            }
+
             result = injected.BeginCommandBuffer(command_buffer, &begin_info, __func__);
             if (result != VK_SUCCESS)
             {
@@ -1087,7 +1276,7 @@ VkResult VulkanVirtualSwapchain::QueuePresentKHR(VkResult                       
                 initial_barrier_swapchain_image.subresourceRange.layerCount = swapchain_info->image_array_layers;
 
                 injected->CmdPipelineBarrier(command_buffer,
-                                             VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
+                                             initial_stage,
                                              VK_PIPELINE_STAGE_TRANSFER_BIT,
                                              0,
                                              0,
@@ -1098,7 +1287,7 @@ VkResult VulkanVirtualSwapchain::QueuePresentKHR(VkResult                       
                                              &initial_barrier_virtual_image);
 
                 injected->CmdPipelineBarrier(command_buffer,
-                                             VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
+                                             initial_stage,
                                              VK_PIPELINE_STAGE_TRANSFER_BIT,
                                              0,
                                              0,
@@ -1113,12 +1302,7 @@ VkResult VulkanVirtualSwapchain::QueuePresentKHR(VkResult                       
                                              std::min(swapchain_resources->actual_extent.height, swapchain_info->height),
                                              1 };
 
-                const VkFormat virtual_format = swapchain_info->format;
-                const VkFormat replay_format  = swapchain_resources->replay_format;
-                const bool     convert_format = (virtual_format != replay_format);
-                const bool     can_blit = (copy_cmd_data.queue_flags & VK_QUEUE_GRAPHICS_BIT) == VK_QUEUE_GRAPHICS_BIT;
-
-                if (convert_format && can_blit)
+                if (convert_format)
                 {
                     // Blit converts the captured format to the replay format.
                     const VkOffset3D blit_end = { static_cast<int32_t>(image_extent.width),
@@ -1142,18 +1326,8 @@ VkResult VulkanVirtualSwapchain::QueuePresentKHR(VkResult                       
                                            &image_blit,
                                            VK_FILTER_NEAREST);
                 }
-                else if (!convert_format ||
-                         (vkuFormatCompatibilityClass(virtual_format) == vkuFormatCompatibilityClass(replay_format)))
+                else
                 {
-                    if (convert_format)
-                    {
-                        GFXRECON_LOG_WARNING_ONCE(
-                            "Virtual swapchain presents on a queue without graphics support, so it copies %s images "
-                            "into %s swapchain images without conversion. Colors may be wrong.",
-                            util::ToString<VkFormat>(virtual_format).c_str(),
-                            util::ToString<VkFormat>(replay_format).c_str());
-                    }
-
                     VkImageCopy image_copy = { subresource, offset, subresource, offset, image_extent };
 
                     // NOTE: vkCmdCopyImage works on Queues of types including Graphics, Compute
@@ -1165,14 +1339,6 @@ VkResult VulkanVirtualSwapchain::QueuePresentKHR(VkResult                       
                                            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                                            1,
                                            &image_copy);
-                }
-                else
-                {
-                    GFXRECON_LOG_WARNING_ONCE("Virtual swapchain presents on a queue without graphics support, so it "
-                                              "cannot convert %s images into %s swapchain images. The presented "
-                                              "images are not updated.",
-                                              util::ToString<VkFormat>(virtual_format).c_str(),
-                                              util::ToString<VkFormat>(replay_format).c_str());
                 }
 
                 final_barrier_virtual_image.image                         = virtual_image.image;
@@ -1213,25 +1379,43 @@ VkResult VulkanVirtualSwapchain::QueuePresentKHR(VkResult                       
 
             VkSubmitInfo submit_info       = { VK_STRUCTURE_TYPE_SUBMIT_INFO };
             submit_info.waitSemaphoreCount = static_cast<uint32_t>(wait_semaphores.size());
-            if (present_info->waitSemaphoreCount > 0)
-            {
-                submit_info.pWaitSemaphores = wait_semaphores.data();
-            }
-            else
-            {
-                submit_info.pWaitSemaphores = nullptr;
-            }
+            submit_info.pWaitSemaphores      = wait_semaphores.data();
             submit_info.pWaitDstStageMask    = &wait_stage;
             submit_info.signalSemaphoreCount = static_cast<uint32_t>(signal_semaphores.size());
             submit_info.pSignalSemaphores    = signal_semaphores.data();
             submit_info.commandBufferCount   = 1;
             submit_info.pCommandBuffers      = &command_buffer;
 
-            result = injected->QueueSubmit(queue, 1, &submit_info, copy_fence);
+            result = injected->QueueSubmit(copy_queue, 1, &submit_info, copy_fence);
 
             if (result != VK_SUCCESS)
             {
                 return result;
+            }
+
+            if (use_blit_queue)
+            {
+                std::vector<VkImageMemoryBarrier> acquire_barriers;
+                if (transfer_ownership)
+                {
+                    acquire_barriers = { final_barrier_virtual_image, final_barrier_swapchain_image };
+                    for (auto& barrier : acquire_barriers)
+                    {
+                        barrier.srcAccessMask = VK_ACCESS_NONE;
+                    }
+                }
+
+                result = SubmitImageBarriers(injected,
+                                             queue,
+                                             present_cmd_data.command_buffers[replay_image_index],
+                                             acquire_barriers,
+                                             { copy_semaphore },
+                                             acquire_signal_semaphores,
+                                             present_cmd_data.fences[replay_image_index]);
+                if (result != VK_SUCCESS)
+                {
+                    return result;
+                }
             }
         }
     }

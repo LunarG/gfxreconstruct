@@ -161,6 +161,10 @@ class VulkanVirtualSwapchain : public VulkanSwapchain
         std::vector<VkCommandBuffer> command_buffers;
         std::vector<VkFence>         fences;
         std::vector<VkSemaphore>     semaphores;
+
+        // Only for families without graphics support, when present converts the format on a graphics queue.
+        std::vector<VkCommandBuffer> release_command_buffers;
+        std::vector<VkSemaphore>     release_semaphores;
     };
 
     // Structure to track VulkanVirtualSwapchain private data specific to a particular VkSwapchainKHR handle.
@@ -206,6 +210,15 @@ class VulkanVirtualSwapchain : public VulkanSwapchain
                                       uint32_t                                image_count,
                                       VkSemaphore                             acquire_semaphore,
                                       VkFence                                 acquire_fence);
+
+    // Records the barriers, if any, into command_buffer and submits it.
+    VkResult SubmitImageBarriers(const graphics::VulkanInjectedDeviceCalls::Scope& injected,
+                                 VkQueue                                           queue,
+                                 VkCommandBuffer                                   command_buffer,
+                                 const std::vector<VkImageMemoryBarrier>&          barriers,
+                                 const std::vector<VkSemaphore>&                   wait_semaphores,
+                                 const std::vector<VkSemaphore>&                   signal_semaphores,
+                                 VkFence                                           fence);
 
     // Create an unordered map to associate the swapchain resource data with a particular Vulkan swapchain
     std::unordered_map<VkSwapchainKHR, std::unique_ptr<SwapchainResourceData>> swapchain_resources_;
