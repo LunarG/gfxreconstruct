@@ -1375,12 +1375,13 @@ VkResult VulkanVirtualSwapchain::QueuePresentKHR(VkResult                       
                 return result;
             }
 
-            VkPipelineStageFlags wait_stage = VK_PIPELINE_STAGE_TRANSFER_BIT;
+            // pWaitDstStageMask needs one entry for each wait semaphore.
+            const std::vector<VkPipelineStageFlags> wait_stages(wait_semaphores.size(), VK_PIPELINE_STAGE_TRANSFER_BIT);
 
             VkSubmitInfo submit_info       = { VK_STRUCTURE_TYPE_SUBMIT_INFO };
             submit_info.waitSemaphoreCount = static_cast<uint32_t>(wait_semaphores.size());
             submit_info.pWaitSemaphores      = wait_semaphores.data();
-            submit_info.pWaitDstStageMask    = &wait_stage;
+            submit_info.pWaitDstStageMask    = wait_stages.data();
             submit_info.signalSemaphoreCount = static_cast<uint32_t>(signal_semaphores.size());
             submit_info.pSignalSemaphores    = signal_semaphores.data();
             submit_info.commandBufferCount   = 1;
