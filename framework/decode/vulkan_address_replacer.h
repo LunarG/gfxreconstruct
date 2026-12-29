@@ -137,16 +137,15 @@ class VulkanAddressReplacer
     /**
      * @brief   ProcessCmdPushConstants will check and potentially correct input-parameters to 'vkCmdPushConstants',
      *          replacing any used buffer-device-addresses in-place.
+     *          Addresses are mapped from the captured data tracked in 'command_buffer_info->push_constants'.
      *
-     * @param   command_buffer_info a provided const VulkanCommandBufferInfo*
-     * @param   stage_flags         provided VkShaderStageFlags
+     * @param   command_buffer_info a provided const VulkanCommandBufferInfo*, already tracking the pushed range
      * @param   offset              data offset
      * @param   size                data size
      * @param   data                provided pointer to push-constant data
      * @param   address_tracker     const reference to a VulkanDeviceAddressTracker, used for mapping device-addresses
      */
     void ProcessCmdPushConstants(const VulkanCommandBufferInfo*            command_buffer_info,
-                                 VkShaderStageFlags                        stage_flags,
                                  uint32_t                                  offset,
                                  uint32_t                                  size,
                                  void*                                     data,

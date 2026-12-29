@@ -635,18 +635,35 @@ VulkanAddressReplacer::ResolveBufferAddresses(Decoded_VkSubmitInfo2&            
     return ResolveBufferAddresses(GetCommandBufferInfosFromSubmitInfo(submit_info2), address_tracker);
 }
 
+//! record all tracked push-constant ranges, each with its own layout and stages
+static void RecordPushConstants(const graphics::VulkanInjectedDeviceCalls::Scope& injected,
+                                VkCommandBuffer                                   command_buffer,
+                                const PushConstantState&                          push_constants)
+{
+    for (const auto& range : push_constants.ranges)
+    {
+        injected->CmdPushConstants(command_buffer,
+                                   range.layout,
+                                   range.stage_flags,
+                                   range.offset,
+                                   range.size,
+                                   push_constants.replay_data.data() + range.offset);
+    }
+}
+
 void VulkanAddressReplacer::ProcessCmdPushConstants(const VulkanCommandBufferInfo*            command_buffer_info,
-                                                    VkShaderStageFlags                        stage_flags,
                                                     uint32_t                                  offset,
                                                     uint32_t                                  size,
                                                     void*                                     data,
                                                     const decode::VulkanDeviceAddressTracker& address_tracker)
 {
-    GFXRECON_UNREFERENCED_PARAMETER(stage_flags);
     GFXRECON_ASSERT(command_buffer_info != nullptr && data != nullptr);
 
     const uint64_t update_start = offset;
     const uint64_t update_end   = update_start + size;
+
+    const std::vector<uint8_t>& captured_data = command_buffer_info->push_constants.captured_data;
+    GFXRECON_ASSERT(update_end <= captured_data.size());
 
     for (const auto& [bind_point, pipeline_id] : command_buffer_info->bound_pipelines)
     {
@@ -668,17 +685,21 @@ void VulkanAddressReplacer::ProcessCmdPushConstants(const VulkanCommandBufferInf
                         continue;
                     }
 
-                    // find addresses in push-constant memory and replace in-place.
-                    auto* address =
-                        reinterpret_cast<VkDeviceAddress*>(static_cast<uint8_t*>(data) + (field_offset - update_start));
+                    // find addresses in captured push-constants and replace in-place.
+                    // 'data' can already contain replay-addresses, which must not be mapped again.
+                    VkDeviceAddress capture_address = 0;
+                    memcpy(&capture_address, captured_data.data() + field_offset, sizeof(capture_address));
 
-                    auto* buffer_info = address_tracker.GetBufferByCaptureDeviceAddress(*address);
+                    auto* buffer_info = address_tracker.GetBufferByCaptureDeviceAddress(capture_address);
                     if (buffer_info != nullptr && buffer_info->replay_address != 0)
                     {
                         GFXRECON_LOG_INFO_ONCE("VulkanAddressReplacer::ProcessCmdPushConstants(): Replay is adjusting "
                                                "buffer-device-addresses in push-constants");
-                        VkDeviceAddress address_offset = *address - buffer_info->capture_address;
-                        *address                       = buffer_info->replay_address + address_offset;
+                        const VkDeviceAddress replay_address =
+                            buffer_info->replay_address + (capture_address - buffer_info->capture_address);
+                        memcpy(static_cast<uint8_t*>(data) + (field_offset - update_start),
+                               &replay_address,
+                               sizeof(replay_address));
                     }
                 }
             }
@@ -691,37 +712,33 @@ void VulkanAddressReplacer::ProcessCmdBindPipeline(VulkanCommandBufferInfo*     
 {
     GFXRECON_ASSERT(command_buffer_info != nullptr);
 
-    if (command_buffer_info->push_constant_data.empty())
+    PushConstantState& push_constants = command_buffer_info->push_constants;
+
+    if (push_constants.ranges.empty())
     {
         return;
     }
 
-    // push_constant_data may hold capture-time addresses if vkCmdPushConstants was called before any pipeline was
+    // replay_data may hold capture-time addresses if vkCmdPushConstants was called before any pipeline was
     // bound. work on a copy so we can detect whether patching actually changed anything.
-    auto push_constant_copy = command_buffer_info->push_constant_data;
+    auto push_constant_copy = push_constants.replay_data;
 
     // potentially sanitizes addresses
     ProcessCmdPushConstants(command_buffer_info,
-                            command_buffer_info->push_constant_stage_flags,
                             0,
                             static_cast<uint32_t>(push_constant_copy.size()),
                             push_constant_copy.data(),
                             address_tracker);
 
-    if (push_constant_copy != command_buffer_info->push_constant_data)
+    if (push_constant_copy != push_constants.replay_data)
     {
         GFXRECON_LOG_INFO_ONCE("VulkanAddressReplacer::ProcessCmdBindPipeline(): Replay is re-issuing "
                                "push-constants to patch buffer-device-addresses recorded before pipeline bind");
 
         auto injected = device_table_->Open();
         auto label    = device_table_->Label(injected, command_buffer_info->handle, "Address replacer");
-        injected->CmdPushConstants(command_buffer_info->handle,
-                                   command_buffer_info->push_constant_pipeline_layout,
-                                   command_buffer_info->push_constant_stage_flags,
-                                   0,
-                                   static_cast<uint32_t>(push_constant_copy.size()),
-                                   push_constant_copy.data());
-        command_buffer_info->push_constant_data = std::move(push_constant_copy);
+        push_constants.replay_data = std::move(push_constant_copy);
+        RecordPushConstants(injected, command_buffer_info->handle, push_constants);
     }
 }
 
@@ -1214,16 +1231,7 @@ void VulkanAddressReplacer::ProcessCmdTraceRays(
         }
 
         // set previous push-constant data, if any
-        if (!command_buffer_info->push_constant_data.empty())
-        {
-            injected->CmdPushConstants(
-                command_buffer_info->handle,
-                command_buffer_info->push_constant_pipeline_layout,
-                command_buffer_info->push_constant_stage_flags,
-                0,
-                GFXRECON_NARROWING_CAST(uint32_t, command_buffer_info->push_constant_data.size()),
-                command_buffer_info->push_constant_data.data());
-        }
+        RecordPushConstants(injected, command_buffer_info->handle, command_buffer_info->push_constants);
     } // !valid_sbt_alignment_ || !valid_group_handles
 }
 
@@ -2618,16 +2626,7 @@ void VulkanAddressReplacer::run_compute_replace(const VulkanCommandBufferInfo*  
         }
 
         // set previous push-constant data, if any
-        if (!command_buffer_info->push_constant_data.empty())
-        {
-            injected->CmdPushConstants(
-                command_buffer,
-                command_buffer_info->push_constant_pipeline_layout,
-                command_buffer_info->push_constant_stage_flags,
-                0,
-                GFXRECON_NARROWING_CAST(uint32_t, command_buffer_info->push_constant_data.size()),
-                command_buffer_info->push_constant_data.data());
-        }
+        RecordPushConstants(injected, command_buffer, command_buffer_info->push_constants);
     };
 
     record(command_buffer_info->handle);

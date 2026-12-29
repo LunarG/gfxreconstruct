@@ -39,6 +39,7 @@
 #include "vulkan/vulkan.h"
 
 #include <cstdint>
+#include <cstring>
 #include <memory>
 #include <map>
 #include <set>
@@ -788,6 +789,54 @@ struct VulkanCommandPoolInfo : public VulkanPoolInfo<VkCommandPool>
     VkCommandPoolCreateFlags create_flags = 0;
 };
 
+//! push-constant state of a command-buffer
+struct PushConstantState
+{
+    struct Range
+    {
+        VkPipelineLayout   layout      = VK_NULL_HANDLE;
+        VkShaderStageFlags stage_flags = 0;
+        uint32_t           offset      = 0;
+        uint32_t           size        = 0;
+    };
+
+    //! bytes as found in the capture, device-addresses are always mapped from here
+    std::vector<uint8_t> captured_data;
+
+    //! bytes as recorded at replay
+    std::vector<uint8_t> replay_data;
+
+    //! pushed ranges, oldest first
+    std::vector<Range> ranges;
+
+    void Push(const Range& range, const void* data)
+    {
+        const size_t range_end = size_t{ range.offset } + range.size;
+
+        // drop ranges that are fully overwritten
+        std::erase_if(ranges, [&range, range_end](const Range& other) {
+            return other.offset >= range.offset && size_t{ other.offset } + other.size <= range_end &&
+                   (other.stage_flags & ~range.stage_flags) == 0;
+        });
+        ranges.push_back(range);
+
+        if (captured_data.size() < range_end)
+        {
+            captured_data.resize(range_end, 0);
+            replay_data.resize(range_end, 0);
+        }
+        memcpy(captured_data.data() + range.offset, data, range.size);
+        memcpy(replay_data.data() + range.offset, data, range.size);
+    }
+
+    void Clear()
+    {
+        captured_data.clear();
+        replay_data.clear();
+        ranges.clear();
+    }
+};
+
 struct VulkanCommandBufferInfo : public VulkanPoolObjectInfo<VkCommandBuffer>
 {
     VkCommandBufferLevel level{ VK_COMMAND_BUFFER_LEVEL_PRIMARY };
@@ -821,9 +870,7 @@ struct VulkanCommandBufferInfo : public VulkanPoolObjectInfo<VkCommandBuffer>
     std::unordered_map<format::HandleId, graphics::ImageLayoutMap> image_layout_barriers;
 
     std::unordered_map<VkPipelineBindPoint, format::HandleId> bound_pipelines;
-    std::vector<uint8_t>                                      push_constant_data;
-    VkShaderStageFlags                                        push_constant_stage_flags     = 0;
-    VkPipelineLayout                                          push_constant_pipeline_layout = VK_NULL_HANDLE;
+    PushConstantState                                         push_constants;
 
     // collect buffer-device-addresses of locations to replace before submit
     std::unordered_set<VkDeviceAddress> addresses_to_replace;
