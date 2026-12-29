@@ -38,6 +38,7 @@
 
 #include "vulkan/vulkan.h"
 
+#include <compare>
 #include <cstdint>
 #include <cstring>
 #include <memory>
@@ -872,8 +873,18 @@ struct VulkanCommandBufferInfo : public VulkanPoolObjectInfo<VkCommandBuffer>
     std::unordered_map<VkPipelineBindPoint, format::HandleId> bound_pipelines;
     PushConstantState                                         push_constants;
 
+    // locations of buffer-device-addresses: 'count' locations, starting at 'first', 'stride' bytes apart
+    struct AddressRange
+    {
+        VkDeviceAddress first  = 0;
+        uint64_t        count  = 1;
+        uint32_t        stride = 0;
+
+        auto operator<=>(const AddressRange&) const = default;
+    };
+
     // collect buffer-device-addresses of locations to replace before submit
-    std::unordered_set<VkDeviceAddress> addresses_to_replace;
+    std::set<AddressRange> addresses_to_replace;
 
     // a pointer at 'offset', with more pointers at 'chain_offset' (+ n * 'stride') in the buffer it points to
     struct AddressChain

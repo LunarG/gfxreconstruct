@@ -22,12 +22,13 @@
 
 #include <catch2/catch.hpp>
 
+#include "decode/decode_allocator.h"
 #include "decode/vulkan_address_replacer.h"
 #include "format/format_util.h"
+#include "generated/generated_vulkan_struct_decoders.h"
 
 #include <cstring>
 #include <memory>
-#include <unordered_set>
 #include <vector>
 
 using namespace gfxrecon;
@@ -152,6 +153,29 @@ class PushConstantFixture
         replacer_->ProcessCmdPushConstants(&command_buffer_, offset, size, data.data(), tracker_);
         memcpy(command_buffer_.push_constants.replay_data.data() + offset, data.data(), size);
         return data;
+    }
+
+    //! all locations that would be replaced before submitting the command-buffer
+    std::vector<VkDeviceAddress> SubmitLocations()
+    {
+        constexpr format::HandleId id  = 30;
+        constexpr uint32_t attributes  = format::PointerAttributes::kIsArray | format::PointerAttributes::kHasData;
+        constexpr uint64_t num_handles = 1;
+
+        auto command_buffer       = command_buffer_;
+        command_buffer.capture_id = id;
+        objects_.AddVkCommandBufferInfo(std::move(command_buffer));
+
+        // an encoded array with one handle
+        std::vector<uint8_t> encoded(sizeof(attributes) + sizeof(num_handles) + sizeof(id));
+        memcpy(encoded.data(), &attributes, sizeof(attributes));
+        memcpy(encoded.data() + sizeof(attributes), &num_handles, sizeof(num_handles));
+        memcpy(encoded.data() + sizeof(attributes) + sizeof(num_handles), &id, sizeof(id));
+
+        decode::DecoderAllocGuard<true> guard;
+        decode::Decoded_VkSubmitInfo    submit_info;
+        submit_info.pCommandBuffers.Decode(encoded.data(), encoded.size());
+        return replacer_->ResolveBufferAddresses(submit_info, tracker_).first;
     }
 
     static std::vector<uint8_t> DataWithAddress(size_t size, size_t offset, VkDeviceAddress address)
@@ -280,7 +304,7 @@ TEST_CASE_METHOD(PushConstantFixture,
         AddPipeline(kGraphicsPipeline, reference);
         Bind(VK_PIPELINE_BIND_POINT_GRAPHICS, kGraphicsPipeline);
         Push(kGraphicsLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, values);
-        REQUIRE(command_buffer_.addresses_to_replace == std::unordered_set<VkDeviceAddress>{ root + 16 });
+        REQUIRE(SubmitLocations() == std::vector<VkDeviceAddress>{ root + 16 });
     }
 
     SECTION("an array, up to the end of the buffer")
@@ -289,8 +313,31 @@ TEST_CASE_METHOD(PushConstantFixture,
         AddPipeline(kGraphicsPipeline, reference);
         Bind(VK_PIPELINE_BIND_POINT_GRAPHICS, kGraphicsPipeline);
         Push(kGraphicsLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, values);
-        REQUIRE(command_buffer_.addresses_to_replace ==
-                std::unordered_set<VkDeviceAddress>{ root + 16, root + 48, root + 80 });
+        REQUIRE(SubmitLocations() == std::vector<VkDeviceAddress>{ root + 16, root + 48, root + 80 });
+
+        // repeated pushes don't add anything
+        Push(kGraphicsLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, values);
+        REQUIRE(command_buffer_.addresses_to_replace.size() == 1);
+    }
+
+    SECTION("overlapping arrays, every location once")
+    {
+        reference.chain_stride = 32;
+        AddPipeline(kGraphicsPipeline, reference);
+        Bind(VK_PIPELINE_BIND_POINT_GRAPHICS, kGraphicsPipeline);
+        Push(kGraphicsLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, values);
+
+        // one element further, and in between
+        Push(kGraphicsLayout,
+             VK_SHADER_STAGE_VERTEX_BIT,
+             0,
+             DataWithAddress(16, 8, kCaptureAddress + kBufferSize - 100 + 32));
+        Push(kGraphicsLayout,
+             VK_SHADER_STAGE_VERTEX_BIT,
+             0,
+             DataWithAddress(16, 8, kCaptureAddress + kBufferSize - 100 + 8));
+        REQUIRE(SubmitLocations() ==
+                std::vector<VkDeviceAddress>{ root + 16, root + 24, root + 48, root + 56, root + 80, root + 88 });
     }
 
     SECTION("with a pipeline bound after the push")
@@ -299,7 +346,7 @@ TEST_CASE_METHOD(PushConstantFixture,
         Push(kGraphicsLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, values);
         REQUIRE(command_buffer_.addresses_to_replace.empty());
         Bind(VK_PIPELINE_BIND_POINT_GRAPHICS, kGraphicsPipeline);
-        REQUIRE(command_buffer_.addresses_to_replace == std::unordered_set<VkDeviceAddress>{ root + 16 });
+        REQUIRE(SubmitLocations() == std::vector<VkDeviceAddress>{ root + 16 });
     }
 }
 

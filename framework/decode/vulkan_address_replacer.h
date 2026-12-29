@@ -490,18 +490,18 @@ class VulkanAddressReplacer
     [[nodiscard]] bool update_global_hashmap(VkCommandBuffer command_buffer, size_t num_addresses);
 
     //! replace addresses in push-constant 'data' as used by a pipeline, collect addresses in referenced buffers
-    void process_push_constants(const VulkanCommandBufferInfo*    command_buffer_info,
-                                format::HandleId                  pipeline_id,
-                                uint32_t                          offset,
-                                uint32_t                          size,
-                                void*                             data,
-                                const VulkanDeviceAddressTracker& address_tracker,
-                                std::set<VkDeviceAddress>&        chain_locations) const;
+    void process_push_constants(const VulkanCommandBufferInfo*                   command_buffer_info,
+                                format::HandleId                                 pipeline_id,
+                                uint32_t                                         offset,
+                                uint32_t                                         size,
+                                void*                                            data,
+                                const VulkanDeviceAddressTracker&                address_tracker,
+                                std::set<VulkanCommandBufferInfo::AddressRange>& chain_locations) const;
 
     //! replace addresses in buffers referenced by push-constants
-    void replace_push_constant_chains(VulkanCommandBufferInfo*          command_buffer_info,
-                                      const std::set<VkDeviceAddress>&  chain_locations,
-                                      const VulkanDeviceAddressTracker& address_tracker);
+    void replace_push_constant_chains(VulkanCommandBufferInfo*                               command_buffer_info,
+                                      const std::set<VulkanCommandBufferInfo::AddressRange>& chain_locations,
+                                      const VulkanDeviceAddressTracker&                      address_tracker);
 
     //! records the replacement into command_buffer_info's command buffer and into each of clone_command_buffers
     void run_compute_replace(const VulkanCommandBufferInfo*    command_buffer_info,

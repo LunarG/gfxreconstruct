@@ -451,6 +451,48 @@ VulkanAddressReplacer::UpdateBufferAddresses(const VulkanCommandBufferInfo*     
     return graphics::VulkanSemaphore{ VK_NULL_HANDLE };
 }
 
+//! all locations from 'first' to the end of a buffer, a stride of 0 means a single location
+static std::optional<VulkanCommandBufferInfo::AddressRange>
+MakeAddressRange(VkDeviceAddress first, VkDeviceAddress range_end, uint32_t stride)
+{
+    if (first + sizeof(VkDeviceAddress) > range_end)
+    {
+        return std::nullopt;
+    }
+    const uint64_t count = stride == 0 ? 1 : (range_end - first - sizeof(VkDeviceAddress)) / stride + 1;
+    return VulkanCommandBufferInfo::AddressRange{ first, count, stride };
+}
+
+//! expand to a sorted array without duplicates, a dispatch must not process a location more than once
+static std::vector<VkDeviceAddress>
+ExpandAddressRanges(const std::set<VulkanCommandBufferInfo::AddressRange>& address_ranges)
+{
+    size_t num_addresses = 0;
+    for (const auto& range : address_ranges)
+    {
+        num_addresses += range.count;
+    }
+
+    std::vector<VkDeviceAddress> addresses;
+    addresses.reserve(num_addresses);
+
+    for (const auto& range : address_ranges)
+    {
+        for (uint64_t i = 0; i < range.count; ++i)
+        {
+            addresses.push_back(range.first + i * range.stride);
+        }
+    }
+
+    // only required for interleaved or overlapping ranges
+    if (!std::is_sorted(addresses.begin(), addresses.end()))
+    {
+        std::sort(addresses.begin(), addresses.end());
+    }
+    addresses.erase(std::unique(addresses.begin(), addresses.end()), addresses.end());
+    return addresses;
+}
+
 void VulkanAddressReplacer::ResolveBufferAddresses(VulkanCommandBufferInfo*                  command_buffer_info,
                                                    const decode::VulkanDeviceAddressTracker& address_tracker)
 {
@@ -506,14 +548,9 @@ void VulkanAddressReplacer::ResolveBufferAddresses(VulkanCommandBufferInfo*     
                     VkDeviceAddress address   = found_buffer_info->replay_address + address_offset + chain.chain_offset;
                     VkDeviceAddress range_end = found_buffer_info->replay_address + found_buffer_info->size;
 
-                    for (; address + sizeof(VkDeviceAddress) <= range_end; address += chain.stride)
+                    if (auto address_range = MakeAddressRange(address, range_end, chain.stride))
                     {
-                        command_buffer_info->addresses_to_replace.insert(address);
-
-                        if (chain.stride == 0)
-                        {
-                            break;
-                        }
+                        command_buffer_info->addresses_to_replace.insert(*address_range);
                     }
                 }
             }
@@ -531,7 +568,7 @@ std::pair<std::vector<VkDeviceAddress>, const VulkanCommandBufferInfo*>
 VulkanAddressReplacer::ResolveBufferAddresses(std::vector<VulkanCommandBufferInfo*> command_buffers,
                                               const VulkanDeviceAddressTracker&     address_tracker)
 {
-    std::vector<VkDeviceAddress> addresses_to_replace;
+    std::set<VulkanCommandBufferInfo::AddressRange> address_ranges;
 
     // used to track lifetime of VulkanAddressReplacer internal resources
     const VulkanCommandBufferInfo* cmd_buf_info = nullptr;
@@ -544,14 +581,15 @@ VulkanAddressReplacer::ResolveBufferAddresses(std::vector<VulkanCommandBufferInf
         ResolveBufferAddresses(command_buffer_info, address_tracker);
 
         // collect buffer-device-address from all command-buffers
-        addresses_to_replace.insert(addresses_to_replace.end(),
-                                    command_buffer_info->addresses_to_replace.begin(),
-                                    command_buffer_info->addresses_to_replace.end());
+        address_ranges.insert(command_buffer_info->addresses_to_replace.begin(),
+                              command_buffer_info->addresses_to_replace.end());
         if (cmd_buf_info == nullptr)
         {
             cmd_buf_info = command_buffer_info;
         }
     }
+
+    std::vector<VkDeviceAddress> addresses_to_replace = ExpandAddressRanges(address_ranges);
 
     // drop heuristic false-positives: keep only host-visible candidates whose stored value resolves to a tracked
     // capture-address (device-local candidates are hashmap-filtered by the dispatch).
@@ -661,7 +699,7 @@ void VulkanAddressReplacer::ProcessCmdPushConstants(VulkanCommandBufferInfo*    
 {
     GFXRECON_ASSERT(command_buffer_info != nullptr && data != nullptr);
 
-    std::set<VkDeviceAddress> chain_locations;
+    std::set<VulkanCommandBufferInfo::AddressRange> chain_locations;
 
     for (const auto& [bind_point, pipeline_id] : command_buffer_info->bound_pipelines)
     {
@@ -685,8 +723,8 @@ void VulkanAddressReplacer::ProcessCmdBindPipeline(VulkanCommandBufferInfo*     
 
     // replay_data may hold capture-time addresses if vkCmdPushConstants was called before any pipeline was
     // bound. work on a copy so we can detect whether patching actually changed anything.
-    auto                      push_constant_copy = push_constants.replay_data;
-    std::set<VkDeviceAddress> chain_locations;
+    auto                                            push_constant_copy = push_constants.replay_data;
+    std::set<VulkanCommandBufferInfo::AddressRange> chain_locations;
 
     // potentially sanitizes addresses
     process_push_constants(command_buffer_info,
@@ -702,21 +740,22 @@ void VulkanAddressReplacer::ProcessCmdBindPipeline(VulkanCommandBufferInfo*     
         GFXRECON_LOG_INFO_ONCE("VulkanAddressReplacer::ProcessCmdBindPipeline(): Replay is re-issuing "
                                "push-constants to patch buffer-device-addresses recorded before pipeline bind");
 
-        auto injected = device_table_->Open();
-        auto label    = device_table_->Label(injected, command_buffer_info->handle, "Address replacer");
+        auto injected              = device_table_->Open();
+        auto label                 = device_table_->Label(injected, command_buffer_info->handle, "Address replacer");
         push_constants.replay_data = std::move(push_constant_copy);
         RecordPushConstants(injected, command_buffer_info->handle, push_constants);
     }
     replace_push_constant_chains(command_buffer_info, chain_locations, address_tracker);
 }
 
-void VulkanAddressReplacer::process_push_constants(const VulkanCommandBufferInfo*    command_buffer_info,
-                                                   format::HandleId                  pipeline_id,
-                                                   uint32_t                          offset,
-                                                   uint32_t                          size,
-                                                   void*                             data,
-                                                   const VulkanDeviceAddressTracker& address_tracker,
-                                                   std::set<VkDeviceAddress>&        chain_locations) const
+void VulkanAddressReplacer::process_push_constants(
+    const VulkanCommandBufferInfo*                   command_buffer_info,
+    format::HandleId                                 pipeline_id,
+    uint32_t                                         offset,
+    uint32_t                                         size,
+    void*                                            data,
+    const VulkanDeviceAddressTracker&                address_tracker,
+    std::set<VulkanCommandBufferInfo::AddressRange>& chain_locations) const
 {
     const uint64_t update_start = offset;
     const uint64_t update_end   = update_start + size;
@@ -761,16 +800,10 @@ void VulkanAddressReplacer::process_push_constants(const VulkanCommandBufferInfo
                         // more addresses in the buffer pointed to
                         const VkDeviceAddress range_end = buffer_info->replay_address + buffer_info->size;
 
-                        for (VkDeviceAddress location = replay_address + buffer_ref_info.chain_offset;
-                             location + sizeof(VkDeviceAddress) <= range_end;
-                             location += buffer_ref_info.chain_stride)
+                        if (auto address_range = MakeAddressRange(
+                                replay_address + buffer_ref_info.chain_offset, range_end, buffer_ref_info.chain_stride))
                         {
-                            chain_locations.insert(location);
-
-                            if (buffer_ref_info.chain_stride == 0)
-                            {
-                                break;
-                            }
+                            chain_locations.insert(*address_range);
                         }
                     }
                     else
@@ -792,9 +825,10 @@ void VulkanAddressReplacer::process_push_constants(const VulkanCommandBufferInfo
     }
 }
 
-void VulkanAddressReplacer::replace_push_constant_chains(VulkanCommandBufferInfo*          command_buffer_info,
-                                                         const std::set<VkDeviceAddress>&  chain_locations,
-                                                         const VulkanDeviceAddressTracker& address_tracker)
+void VulkanAddressReplacer::replace_push_constant_chains(
+    VulkanCommandBufferInfo*                               command_buffer_info,
+    const std::set<VulkanCommandBufferInfo::AddressRange>& chain_locations,
+    const VulkanDeviceAddressTracker&                      address_tracker)
 {
     if (command_buffer_info->in_rendering_scope)
     {
@@ -804,7 +838,7 @@ void VulkanAddressReplacer::replace_push_constant_chains(VulkanCommandBufferInfo
     else
     {
         // the addresses can be written by this command-buffer, replacing them before submit would be too early
-        std::vector<VkDeviceAddress> addresses(chain_locations.begin(), chain_locations.end());
+        std::vector<VkDeviceAddress> addresses = ExpandAddressRanges(chain_locations);
         UpdateBufferAddresses(command_buffer_info, addresses, address_tracker);
     }
 }
@@ -921,16 +955,14 @@ void VulkanAddressReplacer::ProcessCmdBindDescriptorSets(VulkanCommandBufferInfo
                     VkDeviceAddress address = buffer_info->replay_address + offset;
                     VkDeviceAddress range_end =
                         address + std::min<VkDeviceSize>(buffer_info->size - offset, desc_buffer_info.range);
-                    command_buffer_info->addresses_to_replace.insert(address);
 
-                    if (buffer_ref_info.array_stride)
+                    VulkanCommandBufferInfo::AddressRange address_range = { address };
+                    if (buffer_ref_info.array_stride != 0 && address < range_end)
                     {
-                        address += buffer_ref_info.array_stride;
-                        for (; address < range_end; address += buffer_ref_info.array_stride)
-                        {
-                            command_buffer_info->addresses_to_replace.insert(address);
-                        }
+                        address_range.count  = (range_end - address - 1) / buffer_ref_info.array_stride + 1;
+                        address_range.stride = buffer_ref_info.array_stride;
                     }
+                    command_buffer_info->addresses_to_replace.insert(address_range);
                 }
             }
         }
@@ -995,8 +1027,8 @@ void VulkanAddressReplacer::ProcessCmdBindDescriptorSets(VulkanCommandBufferInfo
 
     if (!command_buffer_info->in_rendering_scope)
     {
-        std::vector<VkDeviceAddress> addresses_to_replace(command_buffer_info->addresses_to_replace.begin(),
-                                                          command_buffer_info->addresses_to_replace.end());
+        std::vector<VkDeviceAddress> addresses_to_replace =
+            ExpandAddressRanges(command_buffer_info->addresses_to_replace);
         UpdateBufferAddresses(command_buffer_info, addresses_to_replace, address_tracker);
         command_buffer_info->addresses_to_replace.clear();
     }
@@ -2564,11 +2596,18 @@ void VulkanAddressReplacer::run_compute_replace(const VulkanCommandBufferInfo*  
     std::sort(storage_bda_binary_.begin(), storage_bda_binary_.end());
 
     std::unordered_set<VkBuffer> buffer_set;
+    const VulkanBufferInfo*      buffer_info = nullptr;
     for (const VkDeviceAddress address : addresses)
     {
+        // most addresses are in the same buffer as the previous one
+        if (buffer_info != nullptr && address >= buffer_info->replay_address &&
+            address - buffer_info->replay_address < buffer_info->size)
+        {
+            continue;
+        }
 
-        if (auto* buffer_info = address_tracker.GetBufferByReplayDeviceAddress(address);
-            buffer_info != nullptr && buffer_info->replay_address != 0)
+        buffer_info = address_tracker.GetBufferByReplayDeviceAddress(address);
+        if (buffer_info != nullptr && buffer_info->replay_address != 0)
         {
             // keep track of used handles
             buffer_set.insert(buffer_info->handle);
