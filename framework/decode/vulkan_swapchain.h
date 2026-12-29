@@ -96,6 +96,16 @@ class VulkanSwapchain
                                         HandlePointerDecoder<VkSwapchainKHR>*      swapchain,
                                         const graphics::VulkanInjectedDeviceCalls& injected_calls) = 0;
 
+    // Returns the format of the images handed to the app.
+    virtual VkFormat SelectImageFormat(const VulkanDeviceInfo*         device_info,
+                                       VkFormat                        capture_format,
+                                       const VkSwapchainCreateInfoKHR* create_info)
+    {
+        GFXRECON_UNREFERENCED_PARAMETER(device_info);
+        GFXRECON_UNREFERENCED_PARAMETER(capture_format);
+        return create_info->imageFormat;
+    }
+
     virtual void DestroySwapchainKHR(PFN_vkDestroySwapchainKHR     func,
                                      const VulkanDeviceInfo*       device_info,
                                      const VulkanSwapchainKHRInfo* swapchain_info,

@@ -9431,8 +9431,25 @@ VkResult VulkanReplayConsumerBase::OverrideCreateSwapchainKHR(
     swapchain_info->width              = modified_create_info.imageExtent.width;
     swapchain_info->height             = modified_create_info.imageExtent.height;
     swapchain_info->format             = modified_create_info.imageFormat;
+    swapchain_info->capture_format     = replay_create_info->imageFormat;
 
-    if (const auto* format_list = graphics::vulkan_struct_get_pnext<VkImageFormatListCreateInfo>(replay_create_info);
+    if ((result == VK_SUCCESS) && (swapchain_info->format != swapchain_info->capture_format))
+    {
+        // Fallback format: the app's images may keep the captured format.
+        swapchain_info->format =
+            swapchain_->SelectImageFormat(device_info, swapchain_info->capture_format, &modified_create_info);
+
+        if (swapchain_info->format != swapchain_info->capture_format)
+        {
+            GFXRECON_LOG_WARNING_ONCE("Swapchain images use %s in place of the captured %s. Render passes and "
+                                      "pipelines made for the captured format may not match them.",
+                                      util::ToString<VkFormat>(swapchain_info->format).c_str(),
+                                      util::ToString<VkFormat>(swapchain_info->capture_format).c_str());
+        }
+    }
+
+    // Use the format list of the created swapchain.
+    if (const auto* format_list = graphics::vulkan_struct_get_pnext<VkImageFormatListCreateInfo>(&modified_create_info);
         format_list != nullptr && format_list->viewFormatCount > 0)
     {
         swapchain_info->supported_view_formats.assign(format_list->pViewFormats,
@@ -12725,31 +12742,41 @@ VkResult VulkanReplayConsumerBase::OverrideCreateImageView(
         auto* swapchain_info = GetObjectInfoTable().GetVkSwapchainKHRInfo(img_info->swapchain_id);
         GFXRECON_ASSERT(swapchain_info != nullptr);
 
-        // If the CreateSwapchainKHR has VkImageFormatListCreateInfo, the swapchain could support multiple view formats.
-        // The view format doesn't have to be the same as the swapchain image format.
-        if (!swapchain_info->supported_view_formats.empty())
+        // Change the view format only when the images use a fallback format.
+        if (img_info->format != swapchain_info->capture_format)
         {
-            const auto found = std::find(swapchain_info->supported_view_formats.begin(),
-                                         swapchain_info->supported_view_formats.end(),
-                                         modified_create_info.format);
-            if (found == swapchain_info->supported_view_formats.end())
+            const bool view_is_srgb = vkuFormatIsSRGB(modified_create_info.format);
+
+            // If the CreateSwapchainKHR has VkImageFormatListCreateInfo, the swapchain could support multiple view
+            // formats. The view format doesn't have to be the same as the swapchain image format.
+            if (!swapchain_info->supported_view_formats.empty())
             {
-                modified_create_info.format = swapchain_info->supported_view_formats[0];
-            }
-        }
-        else
-        {
-            // for swapchain-images set image-view to a fallback format, avoid issues with distorted HDR/SRGB colors.
-            // when the swapchain fell back to a BGRA8 format we preserve the captured view's sRGB-ness; for any other
-            // fallback format we match the swapchain image format exactly to keep the view format-compatible.
-            if (img_info->format == VK_FORMAT_B8G8R8A8_UNORM || img_info->format == VK_FORMAT_B8G8R8A8_SRGB)
-            {
-                modified_create_info.format =
-                    vkuFormatIsSRGB(modified_create_info.format) ? VK_FORMAT_B8G8R8A8_SRGB : VK_FORMAT_B8G8R8A8_UNORM;
+                const auto& view_formats = swapchain_info->supported_view_formats;
+                if (std::find(view_formats.begin(), view_formats.end(), modified_create_info.format) ==
+                    view_formats.end())
+                {
+                    // Prefer a listed format with the sRGB-ness of the captured view.
+                    const auto same_srgb =
+                        std::find_if(view_formats.begin(), view_formats.end(), [view_is_srgb](VkFormat view_format) {
+                            return vkuFormatIsSRGB(view_format) == view_is_srgb;
+                        });
+                    modified_create_info.format = (same_srgb != view_formats.end()) ? *same_srgb : view_formats[0];
+                }
             }
             else
             {
-                modified_create_info.format = img_info->format;
+                // for swapchain-images set image-view to a fallback format, avoid issues with distorted HDR/SRGB
+                // colors. when the swapchain fell back to a BGRA8 format we preserve the captured view's sRGB-ness;
+                // for any other fallback format we match the swapchain image format exactly to keep the view
+                // format-compatible.
+                if (img_info->format == VK_FORMAT_B8G8R8A8_UNORM || img_info->format == VK_FORMAT_B8G8R8A8_SRGB)
+                {
+                    modified_create_info.format = view_is_srgb ? VK_FORMAT_B8G8R8A8_SRGB : VK_FORMAT_B8G8R8A8_UNORM;
+                }
+                else
+                {
+                    modified_create_info.format = img_info->format;
+                }
             }
         }
     }

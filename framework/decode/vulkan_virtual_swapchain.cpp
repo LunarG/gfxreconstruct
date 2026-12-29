@@ -28,6 +28,7 @@
 #include "decode/vulkan_swapchain_format.h"
 #include "decode/vulkan_temporary_objects.h"
 #include "generated/generated_vulkan_enum_to_string.h"
+#include "util/callbacks.h"
 #include "vulkan/vulkan_core.h"
 #include <cmath>
 #include <sstream>
@@ -129,8 +130,49 @@ VkResult VulkanVirtualSwapchain::CreateSwapchainKHR(VkResult                    
 
         swapchain_resources_[*replay_swapchain]->actual_extent    = modified_create_info.imageExtent;
         swapchain_resources_[*replay_swapchain]->forced_offscreen = false;
+        swapchain_resources_[*replay_swapchain]->replay_format    = modified_create_info.imageFormat;
     }
     return result;
+}
+
+VkFormat VulkanVirtualSwapchain::SelectImageFormat(const VulkanDeviceInfo*         device_info,
+                                                   VkFormat                        capture_format,
+                                                   const VkSwapchainCreateInfoKHR* create_info)
+{
+    GFXRECON_ASSERT((device_info != nullptr) && (create_info != nullptr) && (instance_table_ != nullptr));
+
+    const VkFormat replay_format = create_info->imageFormat;
+    if (capture_format == replay_format)
+    {
+        return replay_format;
+    }
+
+    const VkImageCreateFlags image_flags = ((create_info->flags & VK_SWAPCHAIN_CREATE_MUTABLE_FORMAT_BIT_KHR) ==
+                                            VK_SWAPCHAIN_CREATE_MUTABLE_FORMAT_BIT_KHR)
+                                               ? VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT
+                                               : 0;
+
+    // Present blits to convert formats. These queries are not in the capture.
+    util::MarkInjectedCommandsHelper mark_injected_commands_helper;
+
+    const bool virtual_image_supported = graphics::VulkanResourcesUtil::IsImageSupported(
+        *instance_table_,
+        device_info->parent,
+        capture_format,
+        VK_IMAGE_TYPE_2D,
+        { create_info->imageExtent.width, create_info->imageExtent.height, 1 },
+        1,
+        create_info->imageArrayLayers,
+        VK_SAMPLE_COUNT_1_BIT,
+        VK_IMAGE_TILING_OPTIMAL,
+        create_info->imageUsage | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
+        VK_FORMAT_FEATURE_BLIT_SRC_BIT,
+        image_flags);
+
+    const bool blit_dst_supported = graphics::VulkanResourcesUtil::IsFormatSupported(
+        *instance_table_, device_info->parent, replay_format, VK_IMAGE_TILING_OPTIMAL, VK_FORMAT_FEATURE_BLIT_DST_BIT);
+
+    return (virtual_image_supported && blit_dst_supported) ? capture_format : replay_format;
 }
 
 void VulkanVirtualSwapchain::CleanSwapchainResourceData(const VulkanDeviceInfo*       device_info,
@@ -353,6 +395,7 @@ VkResult VulkanVirtualSwapchain::CreateSwapchainResourceData(const VulkanDeviceI
                 };
 
                 CopyCmdData copy_cmd_data = {};
+                copy_cmd_data.queue_flags = props[queue_family_index].queueFlags;
                 result                    = injected->CreateCommandPool(
                     device, &command_pool_create_info, nullptr, &copy_cmd_data.command_pool);
                 if (result != VK_SUCCESS)
@@ -1069,17 +1112,68 @@ VkResult VulkanVirtualSwapchain::QueuePresentKHR(VkResult                       
                 VkExtent3D  image_extent = { std::min(swapchain_resources->actual_extent.width, swapchain_info->width),
                                              std::min(swapchain_resources->actual_extent.height, swapchain_info->height),
                                              1 };
-                VkImageCopy image_copy   = { subresource, offset, subresource, offset, image_extent };
 
-                // NOTE: vkCmdCopyImage works on Queues of types including Graphics, Compute
-                //       and Transfer.  So should work on any queues we get a vkQueuePresentKHR from.
-                injected->CmdCopyImage(command_buffer,
-                                       virtual_image.image,
-                                       VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                                       replay_image,
-                                       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                       1,
-                                       &image_copy);
+                const VkFormat virtual_format = swapchain_info->format;
+                const VkFormat replay_format  = swapchain_resources->replay_format;
+                const bool     convert_format = (virtual_format != replay_format);
+                const bool     can_blit = (copy_cmd_data.queue_flags & VK_QUEUE_GRAPHICS_BIT) == VK_QUEUE_GRAPHICS_BIT;
+
+                if (convert_format && can_blit)
+                {
+                    // Blit converts the captured format to the replay format.
+                    const VkOffset3D blit_end = { static_cast<int32_t>(image_extent.width),
+                                                  static_cast<int32_t>(image_extent.height),
+                                                  1 };
+
+                    VkImageBlit image_blit    = {};
+                    image_blit.srcSubresource = subresource;
+                    image_blit.srcOffsets[0]  = offset;
+                    image_blit.srcOffsets[1]  = blit_end;
+                    image_blit.dstSubresource = subresource;
+                    image_blit.dstOffsets[0]  = offset;
+                    image_blit.dstOffsets[1]  = blit_end;
+
+                    injected->CmdBlitImage(command_buffer,
+                                           virtual_image.image,
+                                           VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+                                           replay_image,
+                                           VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                                           1,
+                                           &image_blit,
+                                           VK_FILTER_NEAREST);
+                }
+                else if (!convert_format ||
+                         (vkuFormatCompatibilityClass(virtual_format) == vkuFormatCompatibilityClass(replay_format)))
+                {
+                    if (convert_format)
+                    {
+                        GFXRECON_LOG_WARNING_ONCE(
+                            "Virtual swapchain presents on a queue without graphics support, so it copies %s images "
+                            "into %s swapchain images without conversion. Colors may be wrong.",
+                            util::ToString<VkFormat>(virtual_format).c_str(),
+                            util::ToString<VkFormat>(replay_format).c_str());
+                    }
+
+                    VkImageCopy image_copy = { subresource, offset, subresource, offset, image_extent };
+
+                    // NOTE: vkCmdCopyImage works on Queues of types including Graphics, Compute
+                    //       and Transfer.  So should work on any queues we get a vkQueuePresentKHR from.
+                    injected->CmdCopyImage(command_buffer,
+                                           virtual_image.image,
+                                           VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+                                           replay_image,
+                                           VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                                           1,
+                                           &image_copy);
+                }
+                else
+                {
+                    GFXRECON_LOG_WARNING_ONCE("Virtual swapchain presents on a queue without graphics support, so it "
+                                              "cannot convert %s images into %s swapchain images. The presented "
+                                              "images are not updated.",
+                                              util::ToString<VkFormat>(virtual_format).c_str(),
+                                              util::ToString<VkFormat>(replay_format).c_str());
+                }
 
                 final_barrier_virtual_image.image                         = virtual_image.image;
                 final_barrier_virtual_image.subresourceRange.layerCount   = swapchain_info->image_array_layers;
