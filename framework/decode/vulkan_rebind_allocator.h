@@ -440,6 +440,8 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
         bool  is_host_visible{ false };
         void* mapped_pointer{ nullptr };
 
+        uint64_t last_write_id{ 0 }; // Last mapped memory write that a buffer copied to this allocation.
+
         [[nodiscard]] bool is_compatible(VkDeviceSize                   offset,
                                          const VkMemoryRequirements&    capture_req,
                                          const VkMemoryRequirements&    replay_req,
@@ -810,6 +812,7 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
     VkCommandPool                    cmd_pool_      = VK_NULL_HANDLE;
     VkQueue                          staging_queue_ = VK_NULL_HANDLE;
     uint32_t                         staging_queue_family_{};
+    uint64_t                         mapped_write_id_{ 0 }; // Counts the calls to WriteMappedMemoryRange.
 
     //! define a general minimum alignment for buffers
     uint32_t min_buffer_alignment_ = 128;

@@ -2155,11 +2155,25 @@ VkResult VulkanRebindAllocator::WriteMappedMemoryRange(MemoryData     allocator_
             VkDeviceSize write_start = memory_alloc_info->mapped_offset + offset;
             VkDeviceSize write_end   = write_start + size;
 
+            ++mapped_write_id_;
+
             // Copy to the resources that were bound to this range at capture.
             for (const auto& entry : memory_alloc_info->original_objects)
             {
+                const bool is_buffer = entry.second->object_type == VK_OBJECT_TYPE_BUFFER;
+
                 for (auto& entry_bound : entry.second->bound_memory_infos)
                 {
+                    // Buffers that share a host-visible allocation all copy the same bytes, so only the first one does.
+                    if (is_buffer && entry_bound->is_host_visible)
+                    {
+                        if (entry_bound->last_write_id == mapped_write_id_)
+                        {
+                            continue;
+                        }
+                        entry_bound->last_write_id = mapped_write_id_;
+                    }
+
                     UpdateBoundResource(entry.second, entry_bound, write_start, write_end, data);
                 }
             }
