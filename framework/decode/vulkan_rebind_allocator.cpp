@@ -71,6 +71,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <new>
 #include <unordered_set>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
@@ -2098,6 +2099,30 @@ VkResult VulkanRebindAllocator::SetDebugUtilsObjectTagEXT(VkDevice              
     return functions_.set_debug_utils_object_tag(device, tag_info);
 }
 
+VulkanRebindAllocator::ShadowBuffer VulkanRebindAllocator::AllocateShadowBuffer(size_t size)
+{
+    ShadowBuffer buffer(static_cast<uint8_t*>(std::calloc(size, 1)));
+    if (buffer == nullptr)
+    {
+        throw std::bad_alloc();
+    }
+
+#if defined(MADV_HUGEPAGE)
+    // Huge pages reduce the first-touch page faults. This is only a hint, so a failure is ignored.
+    constexpr size_t kHugePageSize = 2 * 1024 * 1024;
+    if (size >= kHugePageSize)
+    {
+        const size_t    page_size = util::platform::GetSystemPageSize();
+        const uintptr_t start     = reinterpret_cast<uintptr_t>(buffer.get());
+        const uintptr_t first     = util::platform::GetAlignedSize(start, page_size);
+        const uintptr_t last      = (start + size) / page_size * page_size;
+        madvise(reinterpret_cast<void*>(first), last - first, MADV_HUGEPAGE);
+    }
+#endif
+
+    return buffer;
+}
+
 VkResult VulkanRebindAllocator::WriteMappedMemoryRange(MemoryData     allocator_data,
                                                        uint64_t       offset,
                                                        uint64_t       size,
@@ -2116,7 +2141,7 @@ VkResult VulkanRebindAllocator::WriteMappedMemoryRange(MemoryData     allocator_
                 GFXRECON_CHECK_CONVERSION_DATA_LOSS(size_t, memory_alloc_info->allocation_size);
                 size_t allocation_size = static_cast<size_t>(memory_alloc_info->allocation_size);
 
-                memory_alloc_info->original_content = std::make_unique<uint8_t[]>(allocation_size);
+                memory_alloc_info->original_content = AllocateShadowBuffer(allocation_size);
             }
 
             // Update the reconstructed memory, which is written to memory allocations created at resource bind to
