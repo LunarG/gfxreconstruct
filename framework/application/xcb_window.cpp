@@ -27,9 +27,9 @@
 #include "util/logging.h"
 
 #include <cassert>
+#include <chrono>
 #include <cstdlib>
 #include <limits>
-#include <unistd.h>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(application)
@@ -45,6 +45,10 @@ const char kBypassCompositorName[] = "_NET_WM_BYPASS_COMPOSITOR";
 const uint16_t kConfigurePositionMask     = XCB_CONFIG_WINDOW_X | XCB_CONFIG_WINDOW_Y;
 const uint16_t kConfigureSizeMask         = XCB_CONFIG_WINDOW_WIDTH | XCB_CONFIG_WINDOW_HEIGHT;
 const uint16_t kConfigurePositionSizeMask = kConfigurePositionMask | kConfigureSizeMask;
+
+// Limits for the wait for a window resize to take effect.
+constexpr std::chrono::milliseconds kResizeTimeout{ 1000 };
+constexpr std::chrono::milliseconds kResizePollInterval{ 10 };
 
 XcbWindow::XcbWindow(XcbContext* xcb_context) :
     xcb_context_(xcb_context), width_(0), height_(0), screen_width_(std::numeric_limits<uint32_t>::max()),
@@ -246,6 +250,7 @@ void XcbWindow::SetSize(const uint32_t width, const uint32_t height)
         if ((screen_width_ == width) || (screen_height_ == height))
         {
             SetFullscreen(true);
+            WaitForResize(width, height);
         }
         else
         {
@@ -274,8 +279,7 @@ void XcbWindow::SetSize(const uint32_t width, const uint32_t height)
             }
             else
             {
-                // Sleep to ensure window resize has completed.
-                usleep(50000); // 0.05 seconds (same as vktrace)
+                WaitForResize(width, height);
             }
         }
     }
@@ -338,9 +342,6 @@ void XcbWindow::SetFullscreen(bool fullscreen)
                                     &bypass);
                 xcb.flush(connection);
             }
-
-            // Sleep to ensure window resize has completed.
-            usleep(50000); // 0.05 seconds (same as vktrace)
         }
         else
         {
@@ -519,6 +520,29 @@ bool XcbWindow::WaitForEvent(uint32_t sequence, uint32_t type)
     }
 
     return true;
+}
+
+void XcbWindow::WaitForResize(uint32_t width, uint32_t height)
+{
+    // A configure event generated before the resize can carry the sequence number of the resize request, so wait for
+    // the size itself. The window manager may refuse the size, so the wait is bounded.
+    const auto deadline    = std::chrono::steady_clock::now() + kResizeTimeout;
+    auto       application = xcb_context_->GetApplication();
+    assert(application);
+
+    while (application->IsRunning())
+    {
+        xcb_context_->ProcessEvents(false);
+
+        const bool is_requested_size = (width_ == width) && (height_ == height);
+        const bool is_screen_size    = (width_ == screen_width_) && (height_ == screen_height_);
+        if (is_requested_size || (fullscreen_ && is_screen_size) || (std::chrono::steady_clock::now() >= deadline))
+        {
+            break;
+        }
+
+        std::this_thread::sleep_for(kResizePollInterval);
+    }
 }
 
 XcbWindowFactory::XcbWindowFactory(XcbContext* xcb_context) : xcb_context_(xcb_context)
