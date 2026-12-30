@@ -68,6 +68,9 @@ class ReplayEventSink
     void FrameBegin(uint64_t frame_index);
     void FrameEnd();
 
+    // Ends the active frame before the application ends it.
+    void EndFrameEarly();
+
     void WaitBegin(uint32_t requested_duration_ms);
     void WaitEnd();
 
@@ -87,6 +90,7 @@ class ReplayEventSink
     GfxrReplayEventHeader CreateEventHeader(GfxrReplayEventType type);
 
     bool     frame_active_        = false;
+    bool     frame_ended_early_   = false;
     uint64_t current_frame_index_ = 0;
 
     uint64_t current_submit_index_ = 0;
