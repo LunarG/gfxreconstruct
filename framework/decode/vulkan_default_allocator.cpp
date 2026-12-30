@@ -1428,7 +1428,7 @@ VkResult VulkanDefaultAllocator::QueueBindSparse(VkQueue                 queue,
 {
     VkResult result = VK_ERROR_INITIALIZATION_FAILED;
 
-    if (bind_infos != nullptr)
+    if ((bind_infos != nullptr) || (bind_info_count == 0))
     {
         result = functions_.queue_bind_sparse(queue, bind_info_count, bind_infos, fence);
 
