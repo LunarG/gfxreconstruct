@@ -693,7 +693,8 @@ struct VulkanSwapchainKHRInfo : public VulkanObjectInfo<VkSwapchainKHR>
     VulkanDeviceInfo*     device_info{ nullptr };
     uint32_t              width{ 0 };
     uint32_t              height{ 0 };
-    VkFormat              format{ VK_FORMAT_UNDEFINED };
+    VkFormat              format{ VK_FORMAT_UNDEFINED };         // Format of the images handed to the application.
+    VkFormat              capture_format{ VK_FORMAT_UNDEFINED }; // imageFormat of the captured swapchain.
     std::vector<VkFormat> supported_view_formats; // Based on VkImageFormatListCreateInfo
     std::vector<VkImage>  images; // This image could be virtual or real according to if it uses VirtualSwapchain.
     std::unordered_map<uint32_t, size_t> array_counts;

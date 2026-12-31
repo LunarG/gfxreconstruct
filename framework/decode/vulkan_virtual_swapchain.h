@@ -52,6 +52,11 @@ class VulkanVirtualSwapchain : public VulkanSwapchain
                                         HandlePointerDecoder<VkSwapchainKHR>*      swapchain,
                                         const graphics::VulkanInjectedDeviceCalls& injected_calls) override;
 
+    // Keeps the captured format if supported. Present converts it.
+    VkFormat SelectImageFormat(const VulkanDeviceInfo*         device_info,
+                               VkFormat                        capture_format,
+                               const VkSwapchainCreateInfoKHR* create_info) override;
+
     virtual void DestroySwapchainKHR(PFN_vkDestroySwapchainKHR     func,
                                      const VulkanDeviceInfo*       device_info,
                                      const VulkanSwapchainKHRInfo* swapchain_info,
@@ -151,10 +156,15 @@ class VulkanVirtualSwapchain : public VulkanSwapchain
     // virtual swapchain images and copying that data to the actual swapchain images.
     struct CopyCmdData
     {
+        VkQueueFlags                 queue_flags{ 0 };
         VkCommandPool                command_pool;
         std::vector<VkCommandBuffer> command_buffers;
         std::vector<VkFence>         fences;
         std::vector<VkSemaphore>     semaphores;
+
+        // Only for families without graphics support, when present converts the format on a graphics queue.
+        std::vector<VkCommandBuffer> release_command_buffers;
+        std::vector<VkSemaphore>     release_semaphores;
     };
 
     // Structure to track VulkanVirtualSwapchain private data specific to a particular VkSwapchainKHR handle.
@@ -174,6 +184,9 @@ class VulkanVirtualSwapchain : public VulkanSwapchain
         std::vector<VkImage>      replay_swapchain_images;
 
         VkExtent2D actual_extent;
+
+        // Format of replay_swapchain_images.
+        VkFormat replay_format{ VK_FORMAT_UNDEFINED };
     };
 
     bool AddSwapchainResourceData(VkSwapchainKHR swapchain);
@@ -197,6 +210,15 @@ class VulkanVirtualSwapchain : public VulkanSwapchain
                                       uint32_t                                image_count,
                                       VkSemaphore                             acquire_semaphore,
                                       VkFence                                 acquire_fence);
+
+    // Records the barriers, if any, into command_buffer and submits it.
+    VkResult SubmitImageBarriers(const graphics::VulkanInjectedDeviceCalls::Scope& injected,
+                                 VkQueue                                           queue,
+                                 VkCommandBuffer                                   command_buffer,
+                                 const std::vector<VkImageMemoryBarrier>&          barriers,
+                                 const std::vector<VkSemaphore>&                   wait_semaphores,
+                                 const std::vector<VkSemaphore>&                   signal_semaphores,
+                                 VkFence                                           fence);
 
     // Create an unordered map to associate the swapchain resource data with a particular Vulkan swapchain
     std::unordered_map<VkSwapchainKHR, std::unique_ptr<SwapchainResourceData>> swapchain_resources_;
