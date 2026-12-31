@@ -126,9 +126,12 @@ bool VulkanFileOptimizer::ProcessMetaData(decode::ParsedBlock& parsed_block)
         }
     };
 
-    if (std::visit(filter_visitor, parsed_block.GetArgs()) != kNeedsPassthrough)
+    const VisitResult result = std::visit(filter_visitor, parsed_block.GetArgs());
+    if (result != kNeedsPassthrough)
     {
-        return FileOptimizer::ProcessMetaData(parsed_block);
+        // The filter already wrote the annotation that replaces the block.
+        ++num_removed_blocks_;
+        return result == kSuccess;
     }
 
     if (!parsed_block.Decompress(GetCompressor(), working_uncompressed_store_))

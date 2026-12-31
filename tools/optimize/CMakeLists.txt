@@ -89,10 +89,19 @@ if (${RUN_TESTS})
     add_executable(gfxrecon_optimize_test "")
     target_sources(gfxrecon_optimize_test PRIVATE
             ${CMAKE_CURRENT_LIST_DIR}/test/main.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/test/test_vulkan_file_optimizer.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/file_optimizer.cpp
             ${CMAKE_CURRENT_LIST_DIR}/vulkan_aliasing_groups.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/vulkan_file_optimizer.cpp
             ${CMAKE_CURRENT_LIST_DIR}/../platform_debug_helper.cpp)
     target_include_directories(gfxrecon_optimize_test PRIVATE ${CMAKE_CURRENT_LIST_DIR})
-    target_link_libraries(gfxrecon_optimize_test PRIVATE gfxrecon_format gfxrecon_util)
+    target_link_libraries(gfxrecon_optimize_test
+                          PRIVATE
+                              gfxrecon_decode
+                              gfxrecon_encode
+                              gfxrecon_format
+                              gfxrecon_util
+                              platform_specific)
     if (MSVC)
         # Force inclusion of "gfxrecon_disable_popup_result" variable in linking.
         # On 32-bit windows, MSVC prefixes symbols with "_" but on 64-bit windows it doesn't.
