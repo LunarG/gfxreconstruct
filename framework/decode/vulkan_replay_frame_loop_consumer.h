@@ -106,6 +106,19 @@ class VulkanReplayFrameLoopConsumer : public VulkanReplayFrameLoopConsumerBase
 
     void Process_vkFreeMemory(const ApiCallInfo& call_info, args::FreeMemory& args) override;
 
+    void ProcessCreateHardwareBufferCommand(format::HandleId                                    device_id,
+                                            format::HandleId                                    memory_id,
+                                            uint64_t                                            buffer_id,
+                                            uint32_t                                            format,
+                                            uint32_t                                            width,
+                                            uint32_t                                            height,
+                                            uint32_t                                            stride,
+                                            uint64_t                                            usage,
+                                            uint32_t                                            layers,
+                                            const std::vector<format::HardwareBufferPlaneInfo>& plane_info) override;
+
+    void ProcessDestroyHardwareBufferCommand(uint64_t buffer_id) override;
+
     virtual void StartLooping() override;
 
     // Private declarations
@@ -388,8 +401,11 @@ class VulkanReplayFrameLoopConsumer : public VulkanReplayFrameLoopConsumerBase
   private:
     graphics::FrameLoopInfo& frame_loop_info_;
 
-    /// Tracks the lifetime of descriptor sets, to decide which allocations and frees each iteration replays.
+    /// Tracks the lifetime of descriptor sets, and of AHardwareBuffers by the memory id of their create command, to
+    /// decide which allocations and frees each iteration replays.
     FrameLoopLifetimeTracker lifetime_tracker_;
+
+    std::unordered_map<uint64_t, format::HandleId> loop_start_hardware_buffers_;
 
     VulkanDecoder* decoder_ = nullptr;
 
