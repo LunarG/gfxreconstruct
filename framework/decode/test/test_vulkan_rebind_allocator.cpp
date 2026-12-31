@@ -30,6 +30,7 @@
 #include "util/logging.h"
 
 #include <algorithm>
+#include <cstring>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -92,6 +93,16 @@ VkPhysicalDeviceMemoryProperties MakeMemoryProperties(const std::vector<VkMemory
 const VkPhysicalDeviceMemoryProperties kReplayMemoryProperties = MakeMemoryProperties(
     { 0, kHostCoherent, kDeviceLocal, kDeviceLocal | kHostCoherent, kHostCached, kLazy, kProtected });
 
+// The same types, but CPU_TO_GPU memory is not coherent, so VMA passes its flushes to the device.
+const VkPhysicalDeviceMemoryProperties kReplayNonCoherentMemoryProperties =
+    MakeMemoryProperties({ 0,
+                           kHostCoherent,
+                           kDeviceLocal,
+                           kDeviceLocal | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT,
+                           kHostCached,
+                           kLazy,
+                           kProtected });
+
 const VkPhysicalDeviceMemoryProperties kCaptureMemoryProperties = MakeMemoryProperties(
     { kHostCached, kDeviceLocal, kLazy, kHostCoherent, kDeviceLocalAmd, kDeviceLocal | kHostCoherent });
 
@@ -121,21 +132,25 @@ struct SparseBindRecord
 // Fake Vulkan device. Records the calls it receives and answers queries from the settings below.
 struct FakeDevice
 {
+    VkPhysicalDeviceMemoryProperties memory_properties{ kReplayMemoryProperties };
+
     uint32_t     memory_type_bits{ kAllUnprotectedTypes };
     bool         image_requires_dedicated{ false };
     VkDeviceSize image_size{ kImageSize };           // Replay size of every image.
+    VkDeviceSize image_row_pitch{ 256 };             // Replay row pitch of every image.
     VkDeviceSize image_alignment{ kImageAlignment }; // Replay alignment of every image.
 
     std::vector<VkDataGraphPipelineSessionBindPointRequirementARM> session_bind_points;
     VkDeviceSize                                                   session_memory_size{ 4096 };
     VkResult                                                       session_bind_result{ VK_SUCCESS };
 
-    std::vector<AllocateRecord>   allocations;
-    std::vector<VkDeviceMemory>   frees;
-    std::vector<BindRecord>       binds;
-    std::vector<SparseBindRecord> sparse_binds;
-    std::vector<VkCommandPool>    created_pools;
-    std::vector<VkCommandPool>    destroyed_pools;
+    std::vector<AllocateRecord>      allocations;
+    std::vector<VkDeviceMemory>      frees;
+    std::vector<VkMappedMemoryRange> flushes;
+    std::vector<BindRecord>          binds;
+    std::vector<SparseBindRecord>    sparse_binds;
+    std::vector<VkCommandPool>       created_pools;
+    std::vector<VkCommandPool>       destroyed_pools;
 
     std::vector<VkDataGraphPipelineSessionARM>                       created_sessions;
     std::vector<VkDataGraphPipelineSessionARM>                       destroyed_sessions;
@@ -143,8 +158,9 @@ struct FakeDevice
     std::vector<VkBindDataGraphPipelineSessionMemoryInfoARM>         session_binds;
     uint32_t                                                         session_bind_calls{ 0 };
 
-    std::unordered_map<VkBuffer, VkDeviceSize> buffer_sizes;
-    uint64_t                                   next_handle{ 0x1000 };
+    std::unordered_map<VkDeviceMemory, std::vector<uint8_t>> host_memory; // Contents of every mapped memory.
+    std::unordered_map<VkBuffer, VkDeviceSize>               buffer_sizes;
+    uint64_t                                                 next_handle{ 0x1000 };
 
     template <typename T>
     T NewHandle()
@@ -203,7 +219,7 @@ VKAPI_ATTR void VKAPI_CALL FakeGetPhysicalDeviceProperties(VkPhysicalDevice, VkP
 VKAPI_ATTR void VKAPI_CALL FakeGetPhysicalDeviceMemoryProperties(VkPhysicalDevice,
                                                                  VkPhysicalDeviceMemoryProperties* properties)
 {
-    *properties = kReplayMemoryProperties;
+    *properties = g_fake->memory_properties;
 }
 
 VKAPI_ATTR void VKAPI_CALL FakeGetPhysicalDeviceQueueFamilyProperties(VkPhysicalDevice,
@@ -240,6 +256,23 @@ VKAPI_ATTR VkResult VKAPI_CALL FakeAllocateMemory(VkDevice,
 VKAPI_ATTR void VKAPI_CALL FakeFreeMemory(VkDevice, VkDeviceMemory memory, const VkAllocationCallbacks*)
 {
     g_fake->frees.push_back(memory);
+}
+
+VKAPI_ATTR VkResult VKAPI_CALL
+FakeMapMemory(VkDevice, VkDeviceMemory memory, VkDeviceSize offset, VkDeviceSize, VkMemoryMapFlags, void** data)
+{
+    auto& contents = g_fake->host_memory[memory];
+    contents.resize(g_fake->AllocationOf(memory).size);
+    *data = contents.data() + offset;
+    return VK_SUCCESS;
+}
+
+VKAPI_ATTR void VKAPI_CALL FakeUnmapMemory(VkDevice, VkDeviceMemory) {}
+
+VKAPI_ATTR VkResult VKAPI_CALL FakeFlushMappedMemoryRanges(VkDevice, uint32_t count, const VkMappedMemoryRange* ranges)
+{
+    g_fake->flushes.insert(g_fake->flushes.end(), ranges, ranges + count);
+    return VK_SUCCESS;
 }
 
 VKAPI_ATTR VkResult VKAPI_CALL FakeCreateBuffer(VkDevice,
@@ -302,6 +335,16 @@ VKAPI_ATTR void VKAPI_CALL FakeGetImageMemoryRequirements2(VkDevice,
         dedicated->requiresDedicatedAllocation = g_fake->image_requires_dedicated ? VK_TRUE : VK_FALSE;
         dedicated->prefersDedicatedAllocation  = dedicated->requiresDedicatedAllocation;
     }
+}
+
+VKAPI_ATTR void VKAPI_CALL FakeGetImageSubresourceLayout(VkDevice,
+                                                         VkImage,
+                                                         const VkImageSubresource*,
+                                                         VkSubresourceLayout* layout)
+{
+    *layout          = {};
+    layout->size     = g_fake->image_size;
+    layout->rowPitch = g_fake->image_row_pitch;
 }
 
 VKAPI_ATTR VkResult VKAPI_CALL FakeBindBufferMemory(VkDevice,
@@ -408,8 +451,11 @@ class RebindFixture
 {
   public:
     explicit RebindFixture(const std::vector<std::string>& enabled_device_extensions = {},
-                           VkPhysicalDeviceType            capture_device_type = VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
+                           VkPhysicalDeviceType            capture_device_type = VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU,
+                           const VkPhysicalDeviceMemoryProperties& memory_properties = kReplayMemoryProperties)
     {
+        fake_.memory_properties = memory_properties;
+
         gfxrecon::util::Log::Init(gfxrecon::util::LoggingSeverity::kError);
         g_fake = &fake_;
 
@@ -419,12 +465,16 @@ class RebindFixture
 
         device_table_.AllocateMemory                  = FakeAllocateMemory;
         device_table_.FreeMemory                      = FakeFreeMemory;
+        device_table_.MapMemory                       = FakeMapMemory;
+        device_table_.UnmapMemory                     = FakeUnmapMemory;
+        device_table_.FlushMappedMemoryRanges         = FakeFlushMappedMemoryRanges;
         device_table_.CreateBuffer                    = FakeCreateBuffer;
         device_table_.DestroyBuffer                   = FakeDestroyBuffer;
         device_table_.CreateImage                     = FakeCreateImage;
         device_table_.DestroyImage                    = FakeDestroyImage;
         device_table_.GetBufferMemoryRequirements     = FakeGetBufferMemoryRequirements;
         device_table_.GetImageMemoryRequirements      = FakeGetImageMemoryRequirements;
+        device_table_.GetImageSubresourceLayout       = FakeGetImageSubresourceLayout;
         device_table_.GetBufferMemoryRequirements2KHR = FakeGetBufferMemoryRequirements2;
         device_table_.GetImageMemoryRequirements2KHR  = FakeGetImageMemoryRequirements2;
         device_table_.BindBufferMemory                = FakeBindBufferMemory;
@@ -445,7 +495,7 @@ class RebindFixture
         VkPhysicalDeviceProperties replay_properties{};
         FakeGetPhysicalDeviceProperties(VK_NULL_HANDLE, &replay_properties);
         replay_device_info_.properties        = replay_properties;
-        replay_device_info_.memory_properties = kReplayMemoryProperties;
+        replay_device_info_.memory_properties = fake_.memory_properties;
 
         physical_device_info_.handle                    = fake_.NewHandle<VkPhysicalDevice>();
         physical_device_info_.parent                    = fake_.NewHandle<VkInstance>();
@@ -564,6 +614,20 @@ class RebindFixture
         sessions_.erase(std::find(sessions_.begin(), sessions_.end(), std::make_pair(session, data)));
     }
 
+    // Writes to mapped memory as a captured fill does.
+    void WriteMemory(MemoryData memory, VkDeviceSize offset, const std::vector<uint8_t>& bytes)
+    {
+        REQUIRE(allocator_.WriteMappedMemoryRange(memory, offset, bytes.size(), bytes.data()) == VK_SUCCESS);
+    }
+
+    // True if the replay memory holds the bytes at an offset from the start of the resource.
+    bool HoldsBytes(uint64_t resource, VkDeviceSize offset, const uint8_t* bytes, size_t size) const
+    {
+        const BindRecord bind     = fake_.BindOf(resource);
+        const auto&      contents = fake_.host_memory.at(bind.memory);
+        return std::memcmp(contents.data() + bind.offset + offset, bytes, size) == 0;
+    }
+
     void DestroyImage(VkImage image, ResourceData data)
     {
         allocator_.DestroyImage(image, nullptr, data);
@@ -614,6 +678,17 @@ class RebindFixture
 
     std::vector<std::pair<VkDataGraphPipelineSessionARM, ResourceData>> sessions_;
 };
+
+// Bytes that differ from their neighbours, so a copy to a wrong offset is visible.
+std::vector<uint8_t> MakePattern(size_t size, uint8_t seed)
+{
+    std::vector<uint8_t> bytes(size);
+    for (size_t i = 0; i < size; ++i)
+    {
+        bytes[i] = static_cast<uint8_t>(seed + i + (i >> 8) * 7);
+    }
+    return bytes;
+}
 
 } // namespace
 
@@ -955,6 +1030,134 @@ TEST_CASE("Rebind binds an aliased sub-range inside the aliased resource's alloc
 
     CHECK(inner_bind.memory == outer_bind.memory);
     CHECK(inner_bind.offset == outer_bind.offset + 256);
+}
+
+TEST_CASE("Rebind writes mapped memory once per allocation that buffers share", "[rebind]")
+{
+    RebindFixture fixture({}, VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU, kReplayNonCoherentMemoryProperties);
+
+    constexpr VkBufferUsageFlags kUsage       = VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT;
+    constexpr VkDeviceSize       kOtherOffset = 16384;
+
+    // Two buffers inside the outer one, and one with its own allocation.
+    ResourceData   outer_data = 0, first_data = 0, second_data = 0, other_data = 0;
+    MemoryData     memory_data = 0;
+    VkBuffer       outer       = fixture.CreateBuffer(8192, kUsage, &outer_data);
+    VkBuffer       first       = fixture.CreateBuffer(1024, kUsage, &first_data);
+    VkBuffer       second      = fixture.CreateBuffer(1024, kUsage, &second_data);
+    VkBuffer       other       = fixture.CreateBuffer(4096, kUsage, &other_data);
+    VkDeviceMemory memory      = fixture.AllocateMemory(32768, kCaptureHostCoherent, &memory_data);
+
+    auto&                 allocator       = fixture.allocator();
+    VkMemoryPropertyFlags bind_properties = 0;
+    REQUIRE(allocator.BindBufferMemory(outer, memory, 0, outer_data, memory_data, &bind_properties) == VK_SUCCESS);
+    REQUIRE(allocator.BindBufferMemory(first, memory, 1024, first_data, memory_data, &bind_properties) == VK_SUCCESS);
+    REQUIRE(allocator.BindBufferMemory(second, memory, 4096, second_data, memory_data, &bind_properties) == VK_SUCCESS);
+    REQUIRE(allocator.BindBufferMemory(other, memory, kOtherOffset, other_data, memory_data, &bind_properties) ==
+            VK_SUCCESS);
+
+    void* mapped = nullptr;
+    REQUIRE(allocator.MapMemory(memory, 0, VK_WHOLE_SIZE, 0, &mapped, memory_data) == VK_SUCCESS);
+
+    // Only the shared allocation is in range.
+    const auto shared_bytes = MakePattern(6144, 1);
+    fixture.WriteMemory(memory_data, 512, shared_bytes);
+    CHECK(fixture.fake().flushes.size() == 1);
+    CHECK(fixture.HoldsBytes(VK_HANDLE_TO_UINT64(outer), 512, shared_bytes.data(), shared_bytes.size()));
+
+    // A later write reaches both allocations, once each.
+    fixture.fake().flushes.clear();
+    const auto all_bytes = MakePattern(kOtherOffset + 4096, 101);
+    fixture.WriteMemory(memory_data, 0, all_bytes);
+    CHECK(fixture.fake().flushes.size() == 2);
+    CHECK(fixture.HoldsBytes(VK_HANDLE_TO_UINT64(outer), 0, all_bytes.data(), 8192));
+    CHECK(fixture.HoldsBytes(VK_HANDLE_TO_UINT64(first), 0, all_bytes.data() + 1024, 1024));
+    CHECK(fixture.HoldsBytes(VK_HANDLE_TO_UINT64(second), 0, all_bytes.data() + 4096, 1024));
+    CHECK(fixture.HoldsBytes(VK_HANDLE_TO_UINT64(other), 0, all_bytes.data() + kOtherOffset, 4096));
+}
+
+TEST_CASE("Rebind still writes mapped memory for an image that shares its allocation with buffers", "[rebind]")
+{
+    constexpr VkBufferUsageFlags kUsage       = VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT;
+    constexpr VkDeviceSize       kBufferSize  = 65536;
+    constexpr VkDeviceSize       kImageOffset = 16384;
+    constexpr VkDeviceSize       kSharedSize  = 16384;
+
+    RebindFixture fixture({}, VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU, kReplayNonCoherentMemoryProperties);
+    fixture.fake().image_size = kSharedSize;
+
+    ResourceData outer_data = 0, inner_data = 0, image_data = 0;
+    MemoryData   memory_data = 0;
+    VkBuffer     outer       = fixture.CreateBuffer(kBufferSize, kUsage, &outer_data);
+    VkBuffer     inner       = fixture.CreateBuffer(1024, kUsage, &inner_data);
+    VkImage image = fixture.CreateImage(VK_IMAGE_TILING_LINEAR, VK_IMAGE_USAGE_SAMPLED_BIT, &image_data, kSharedSize);
+    VkDeviceMemory memory = fixture.AllocateMemory(kBufferSize, kCaptureHostCoherent, &memory_data);
+
+    auto&                 allocator       = fixture.allocator();
+    VkMemoryPropertyFlags bind_properties = 0;
+    REQUIRE(allocator.BindBufferMemory(outer, memory, 0, outer_data, memory_data, &bind_properties) == VK_SUCCESS);
+    REQUIRE(allocator.BindBufferMemory(inner, memory, 1024, inner_data, memory_data, &bind_properties) == VK_SUCCESS);
+    REQUIRE(allocator.BindImageMemory(image, memory, kImageOffset, image_data, memory_data, &bind_properties) ==
+            VK_SUCCESS);
+    REQUIRE(fixture.fake().BindOf(VK_HANDLE_TO_UINT64(image)).memory ==
+            fixture.fake().BindOf(VK_HANDLE_TO_UINT64(outer)).memory);
+
+    void* mapped = nullptr;
+    REQUIRE(allocator.MapMemory(memory, 0, VK_WHOLE_SIZE, 0, &mapped, memory_data) == VK_SUCCESS);
+
+    // One write for the image, and one for the buffers on each side of it in the unspecified write order.
+    const auto bytes = MakePattern(kBufferSize, 1);
+    fixture.WriteMemory(memory_data, 0, bytes);
+    CHECK(fixture.fake().flushes.size() >= 2);
+    CHECK(fixture.HoldsBytes(VK_HANDLE_TO_UINT64(outer), 0, bytes.data(), kBufferSize));
+    CHECK(fixture.HoldsBytes(VK_HANDLE_TO_UINT64(image), 0, bytes.data() + kImageOffset, kSharedSize));
+}
+
+TEST_CASE("Rebind repairs buffer bytes that an image with a different row pitch overwrites", "[rebind]")
+{
+    constexpr VkBufferUsageFlags kUsage           = VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT;
+    constexpr VkDeviceSize       kBufferSize      = 65536;
+    constexpr VkDeviceSize       kImageOffset     = 32768;
+    constexpr VkDeviceSize       kCaptureRowPitch = 320;
+    constexpr VkDeviceSize       kReplayRowPitch  = 256;
+
+    RebindFixture fixture({}, VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU, kReplayNonCoherentMemoryProperties);
+    fixture.fake().image_size      = kReplayRowPitch * 64;
+    fixture.fake().image_row_pitch = kReplayRowPitch;
+
+    ResourceData outer_data = 0, first_data = 0, second_data = 0, image_data = 0;
+    MemoryData   memory_data = 0;
+    VkBuffer     outer       = fixture.CreateBuffer(kBufferSize, kUsage, &outer_data);
+    VkBuffer     first       = fixture.CreateBuffer(1024, kUsage, &first_data);
+    VkImage      image =
+        fixture.CreateImage(VK_IMAGE_TILING_LINEAR, VK_IMAGE_USAGE_SAMPLED_BIT, &image_data, kCaptureRowPitch * 64);
+    VkBuffer       second = fixture.CreateBuffer(1024, kUsage, &second_data);
+    VkDeviceMemory memory = fixture.AllocateMemory(kBufferSize, kCaptureHostCoherent, &memory_data);
+
+    auto&                    allocator = fixture.allocator();
+    const VkImageSubresource subresource{ VK_IMAGE_ASPECT_COLOR_BIT, 0, 0 };
+    VkSubresourceLayout      capture_layout{};
+    VkSubresourceLayout      replay_layout{};
+    capture_layout.rowPitch = kCaptureRowPitch;
+    allocator.GetImageSubresourceLayout(image, &subresource, &replay_layout, &capture_layout, image_data);
+    REQUIRE(replay_layout.rowPitch == kReplayRowPitch);
+
+    // Bind buffers before and after the image, so that the image is not the last one written.
+    VkMemoryPropertyFlags bind_properties = 0;
+    REQUIRE(allocator.BindBufferMemory(outer, memory, 0, outer_data, memory_data, &bind_properties) == VK_SUCCESS);
+    REQUIRE(allocator.BindBufferMemory(first, memory, 1024, first_data, memory_data, &bind_properties) == VK_SUCCESS);
+    REQUIRE(allocator.BindImageMemory(image, memory, kImageOffset, image_data, memory_data, &bind_properties) ==
+            VK_SUCCESS);
+    REQUIRE(allocator.BindBufferMemory(second, memory, 4096, second_data, memory_data, &bind_properties) == VK_SUCCESS);
+    REQUIRE(fixture.fake().BindOf(VK_HANDLE_TO_UINT64(image)).memory ==
+            fixture.fake().BindOf(VK_HANDLE_TO_UINT64(outer)).memory);
+
+    void* mapped = nullptr;
+    REQUIRE(allocator.MapMemory(memory, 0, VK_WHOLE_SIZE, 0, &mapped, memory_data) == VK_SUCCESS);
+
+    const auto bytes = MakePattern(kBufferSize, 1);
+    fixture.WriteMemory(memory_data, 0, bytes);
+    CHECK(fixture.HoldsBytes(VK_HANDLE_TO_UINT64(outer), 0, bytes.data(), kImageOffset));
 }
 
 TEST_CASE("Rebind keeps an image that grows at replay off the bytes of the buffer it aliases", "[rebind]")

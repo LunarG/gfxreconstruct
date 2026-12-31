@@ -29,6 +29,7 @@
 
 #include "vk_mem_alloc.h"
 
+#include <cstdlib>
 #include <limits>
 #include <memory>
 #include <mutex>
@@ -393,6 +394,15 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
 
     struct MemoryAllocInfo;
 
+    struct FreeDeleter
+    {
+        void operator()(uint8_t* ptr) const { std::free(ptr); }
+    };
+    using ShadowBuffer = std::unique_ptr<uint8_t[], FreeDeleter>;
+
+    // Zero-filled buffer that only commits the pages that get written.
+    static ShadowBuffer AllocateShadowBuffer(size_t size);
+
     struct SubresourceLayouts
     {
         VkImageSubresource  subresource{};
@@ -429,6 +439,8 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
 
         bool  is_host_visible{ false };
         void* mapped_pointer{ nullptr };
+
+        uint64_t last_write_id{ 0 }; // Last mapped memory write that a buffer copied to this allocation.
 
         [[nodiscard]] bool is_compatible(VkDeviceSize                   offset,
                                          const VkMemoryRequirements&    capture_req,
@@ -524,7 +536,7 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
         VmaMemoryInfo*                                   imported_mem_info{ nullptr };
         VkBuffer                                         import_dedicated_buffer{ VK_NULL_HANDLE };
         VkImage                                          import_dedicated_image{ VK_NULL_HANDLE };
-        std::unique_ptr<uint8_t[]>                       original_content;
+        ShadowBuffer                                     original_content;
         std::unordered_map<uint64_t, ResourceAllocInfo*> original_objects; // Key is object handle.
 
         std::vector<std::unique_ptr<VmaMemoryInfo>> vma_mem_infos;
@@ -800,6 +812,7 @@ class VulkanRebindAllocator : public VulkanResourceAllocator
     VkCommandPool                    cmd_pool_      = VK_NULL_HANDLE;
     VkQueue                          staging_queue_ = VK_NULL_HANDLE;
     uint32_t                         staging_queue_family_{};
+    uint64_t                         mapped_write_id_{ 0 }; // Counts the calls to WriteMappedMemoryRange.
 
     //! define a general minimum alignment for buffers
     uint32_t min_buffer_alignment_ = 128;
