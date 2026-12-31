@@ -1209,6 +1209,43 @@ class KhronosBaseGenerator(OutputGenerator):
             if not self.is_struct_black_listed(key)
         ]
 
+    # Commands that write a VkImage parameter or struct member whose name does not begin with "dst",
+    # mapped to that name.
+    IMAGE_WRITE_NAME_OVERRIDES = {
+        'vkCmdClearColorImage': 'image',
+        'vkCmdClearDepthStencilImage': 'image',
+        'vkCmdCopyMemoryToImageKHR': 'image',
+    }
+
+    def get_image_write_params(self, command):
+        """Retrieves the images that a command buffer command writes, derived from the registry.
+
+        A VkImage whose parameter or struct member name begins with "dst" is the destination
+        of a copy or write. IMAGE_WRITE_NAME_OVERRIDES lists the writes that are named otherwise.
+        Commands that do not record into a command buffer, such as the host image copies, are
+        not included.
+        """
+        values = self.all_cmd_params[command][2]
+        if not values or values[0].base_type != 'VkCommandBuffer':
+            return []
+
+        override_name = self.IMAGE_WRITE_NAME_OVERRIDES.get(command)
+
+        def is_write(name):
+            return name.startswith('dst') or name == override_name
+
+        writes = []
+        for value in values:
+            if value.base_type == 'VkImage':
+                if is_write(value.name) and not value.is_array:
+                    writes.append((value, None))
+            elif value.base_type in self.all_struct_members:
+                for member in self.all_struct_members[value.base_type]:
+                    if (member.base_type == 'VkImage' and is_write(member.name)
+                            and not member.is_array):
+                        writes.append((value, member.name))
+        return writes
+
     def get_all_filtered_cmd_names(self):
         """Retrieves a filtered list of keys from self.all_cmd_params with blacklisted items removed."""
         return [

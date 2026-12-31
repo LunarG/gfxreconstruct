@@ -61,6 +61,8 @@ class VulkanReplayFrameLoopConsumer : public VulkanReplayFrameLoopConsumerBase
 
     void Process_vkBeginCommandBuffer(const ApiCallInfo& call_info, args::BeginCommandBuffer& args) override;
 
+    void Process_vkCmdExecuteCommands(const ApiCallInfo& call_info, args::CmdExecuteCommands& args) override;
+
     void Process_vkDestroyDescriptorPool(const ApiCallInfo& call_info, args::DestroyDescriptorPool& args) override;
 
     void Process_vkResetDescriptorPool(const ApiCallInfo& call_info, args::ResetDescriptorPool& args) override;
@@ -110,6 +112,12 @@ class VulkanReplayFrameLoopConsumer : public VulkanReplayFrameLoopConsumerBase
 
     // Private declarations
   private:
+    void TrackImageWrite(format::HandleId commandBuffer, format::HandleId image) override;
+
+    /// The submitted command buffers and every secondary they execute.
+    std::unordered_set<format::HandleId>
+    GetExecutedCommandBufferIds(const std::vector<format::HandleId>& command_buffer_ids) const;
+
     struct FenceTracking
     {
         std::unordered_map<format::HandleId, bool> initial_fence_states_;
@@ -359,6 +367,10 @@ class VulkanReplayFrameLoopConsumer : public VulkanReplayFrameLoopConsumerBase
         void RecordInitialState(const std::vector<format::HandleId>& image_ids,
                                 const std::vector<format::HandleId>& restorable_image_ids);
 
+        /// Snapshots the contents of each image that does not have a shadow yet. Only images whose layouts
+        /// were recorded by RecordInitialState() can be shadowed.
+        void ShadowImages(const std::vector<format::HandleId>& image_ids);
+
         void Restore();
 
         void DestroyShadowImages();
@@ -380,6 +392,7 @@ class VulkanReplayFrameLoopConsumer : public VulkanReplayFrameLoopConsumerBase
     ImageTracking& GetImageTracking(format::HandleId device);
     bool           CanSnapshotImageContents(const VulkanImageInfo* image_info) const;
     void           TrackImageStates();
+    void           ShadowImageWrites(const std::vector<format::HandleId>& command_buffer_ids);
     void           FixupDeviceImages(format::HandleId device);
     void           ResetImageTracking();
     void           ResetImageTracking(format::HandleId device);
@@ -407,6 +420,10 @@ class VulkanReplayFrameLoopConsumer : public VulkanReplayFrameLoopConsumerBase
     std::unordered_set<format::HandleId> restorable_images_;
 
     std::unordered_map<format::HandleId, ImageTracking> per_device_image_tracking_;
+
+    std::unordered_map<format::HandleId, std::unordered_set<format::HandleId>> command_buffer_modified_images_;
+
+    std::unordered_map<format::HandleId, std::unordered_set<format::HandleId>> command_buffer_executed_secondaries_;
 
     // Support for vkMapMemory/vkUnMapMemory
     std::set<format::HandleId> mapped_loop_memory;
