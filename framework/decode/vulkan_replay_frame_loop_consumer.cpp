@@ -434,6 +434,9 @@ void VulkanReplayFrameLoopConsumer::Process_vkFreeMemory(const ApiCallInfo& call
         VulkanReplayConsumer::Process_vkFreeMemory(call_info, args);
         allocatedLoopResources.erase(args.memory);
 
+        // Freeing memory implicitly unmaps it.
+        mapped_loop_memory.erase(args.memory);
+
         // Remove all boundMemory entries whose value equals args.memory
         for (auto it = boundMemory.begin(); it != boundMemory.end();)
         {
