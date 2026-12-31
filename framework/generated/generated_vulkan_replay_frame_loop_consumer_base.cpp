@@ -38,23 +38,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateInstance(
     const ApiCallInfo&                          call_info,
     args::CreateInstance&                       args)
 {
-    // Check for null cases
-    if (args.pInstance.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pInstance.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pInstance))
     {
         VulkanReplayConsumer::Process_vkCreateInstance(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -62,41 +48,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyInstance(
     const ApiCallInfo&                          call_info,
     args::DestroyInstance&                      args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.instance is in allocatedLoopResources
-
-    // Call Process_vkDestroyInstance if:
-    //    We are not looping
-    //    We are looping and args.instance is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.instance))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.instance))
         VulkanReplayConsumer::Process_vkDestroyInstance(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.instance);
-    }
-    else if (allocatedLoopResources.contains(args.instance))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyInstance(call_info, args);
-        allocatedLoopResources.erase(args.instance);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.instance);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyInstance(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.instance);
     }
 }
 
@@ -104,23 +58,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDevice(
     const ApiCallInfo&                          call_info,
     args::CreateDevice&                         args)
 {
-    // Check for null cases
-    if (args.pDevice.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pDevice.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pDevice))
     {
         VulkanReplayConsumer::Process_vkCreateDevice(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -128,41 +68,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyDevice(
     const ApiCallInfo&                          call_info,
     args::DestroyDevice&                        args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.device is in allocatedLoopResources
-
-    // Call Process_vkDestroyDevice if:
-    //    We are not looping
-    //    We are looping and args.device is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.device))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.device))
         VulkanReplayConsumer::Process_vkDestroyDevice(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.device);
-    }
-    else if (allocatedLoopResources.contains(args.device))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyDevice(call_info, args);
-        allocatedLoopResources.erase(args.device);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.device);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyDevice(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.device);
     }
 }
 
@@ -170,23 +78,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkAllocateMemory(
     const ApiCallInfo&                          call_info,
     args::AllocateMemory&                       args)
 {
-    // Check for null cases
-    if (args.pMemory.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pMemory.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pMemory))
     {
         VulkanReplayConsumer::Process_vkAllocateMemory(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -263,23 +157,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateFence(
     const ApiCallInfo&                          call_info,
     args::CreateFence&                          args)
 {
-    // Check for null cases
-    if (args.pFence.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pFence.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pFence))
     {
         VulkanReplayConsumer::Process_vkCreateFence(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -287,41 +167,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyFence(
     const ApiCallInfo&                          call_info,
     args::DestroyFence&                         args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.fence is in allocatedLoopResources
-
-    // Call Process_vkDestroyFence if:
-    //    We are not looping
-    //    We are looping and args.fence is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.fence))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.fence))
         VulkanReplayConsumer::Process_vkDestroyFence(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.fence);
-    }
-    else if (allocatedLoopResources.contains(args.fence))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyFence(call_info, args);
-        allocatedLoopResources.erase(args.fence);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.fence);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyFence(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.fence);
     }
 }
 
@@ -329,23 +177,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateSemaphore(
     const ApiCallInfo&                          call_info,
     args::CreateSemaphore&                      args)
 {
-    // Check for null cases
-    if (args.pSemaphore.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSemaphore.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSemaphore))
     {
         VulkanReplayConsumer::Process_vkCreateSemaphore(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -353,41 +187,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroySemaphore(
     const ApiCallInfo&                          call_info,
     args::DestroySemaphore&                     args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.semaphore is in allocatedLoopResources
-
-    // Call Process_vkDestroySemaphore if:
-    //    We are not looping
-    //    We are looping and args.semaphore is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.semaphore))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.semaphore))
         VulkanReplayConsumer::Process_vkDestroySemaphore(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.semaphore);
-    }
-    else if (allocatedLoopResources.contains(args.semaphore))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroySemaphore(call_info, args);
-        allocatedLoopResources.erase(args.semaphore);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.semaphore);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroySemaphore(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.semaphore);
     }
 }
 
@@ -395,23 +197,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateQueryPool(
     const ApiCallInfo&                          call_info,
     args::CreateQueryPool&                      args)
 {
-    // Check for null cases
-    if (args.pQueryPool.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pQueryPool.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pQueryPool))
     {
         VulkanReplayConsumer::Process_vkCreateQueryPool(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -419,41 +207,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyQueryPool(
     const ApiCallInfo&                          call_info,
     args::DestroyQueryPool&                     args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.queryPool is in allocatedLoopResources
-
-    // Call Process_vkDestroyQueryPool if:
-    //    We are not looping
-    //    We are looping and args.queryPool is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.queryPool))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.queryPool))
         VulkanReplayConsumer::Process_vkDestroyQueryPool(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.queryPool);
-    }
-    else if (allocatedLoopResources.contains(args.queryPool))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyQueryPool(call_info, args);
-        allocatedLoopResources.erase(args.queryPool);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.queryPool);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyQueryPool(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.queryPool);
     }
 }
 
@@ -461,23 +217,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateBuffer(
     const ApiCallInfo&                          call_info,
     args::CreateBuffer&                         args)
 {
-    // Check for null cases
-    if (args.pBuffer.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pBuffer.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pBuffer))
     {
         VulkanReplayConsumer::Process_vkCreateBuffer(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -485,41 +227,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyBuffer(
     const ApiCallInfo&                          call_info,
     args::DestroyBuffer&                        args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.buffer is in allocatedLoopResources
-
-    // Call Process_vkDestroyBuffer if:
-    //    We are not looping
-    //    We are looping and args.buffer is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.buffer))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.buffer))
         VulkanReplayConsumer::Process_vkDestroyBuffer(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.buffer);
-    }
-    else if (allocatedLoopResources.contains(args.buffer))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyBuffer(call_info, args);
-        allocatedLoopResources.erase(args.buffer);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.buffer);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyBuffer(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.buffer);
     }
 }
 
@@ -527,23 +237,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateImage(
     const ApiCallInfo&                          call_info,
     args::CreateImage&                          args)
 {
-    // Check for null cases
-    if (args.pImage.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pImage.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pImage))
     {
         VulkanReplayConsumer::Process_vkCreateImage(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -551,41 +247,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyImage(
     const ApiCallInfo&                          call_info,
     args::DestroyImage&                         args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.image is in allocatedLoopResources
-
-    // Call Process_vkDestroyImage if:
-    //    We are not looping
-    //    We are looping and args.image is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.image))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.image))
         VulkanReplayConsumer::Process_vkDestroyImage(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.image);
-    }
-    else if (allocatedLoopResources.contains(args.image))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyImage(call_info, args);
-        allocatedLoopResources.erase(args.image);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.image);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyImage(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.image);
     }
 }
 
@@ -593,23 +257,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateImageView(
     const ApiCallInfo&                          call_info,
     args::CreateImageView&                      args)
 {
-    // Check for null cases
-    if (args.pView.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pView.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pView))
     {
         VulkanReplayConsumer::Process_vkCreateImageView(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -617,41 +267,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyImageView(
     const ApiCallInfo&                          call_info,
     args::DestroyImageView&                     args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.imageView is in allocatedLoopResources
-
-    // Call Process_vkDestroyImageView if:
-    //    We are not looping
-    //    We are looping and args.imageView is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.imageView))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.imageView))
         VulkanReplayConsumer::Process_vkDestroyImageView(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.imageView);
-    }
-    else if (allocatedLoopResources.contains(args.imageView))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyImageView(call_info, args);
-        allocatedLoopResources.erase(args.imageView);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.imageView);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyImageView(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.imageView);
     }
 }
 
@@ -659,41 +277,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyCommandPool(
     const ApiCallInfo&                          call_info,
     args::DestroyCommandPool&                   args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.commandPool is in allocatedLoopResources
-
-    // Call Process_vkDestroyCommandPool if:
-    //    We are not looping
-    //    We are looping and args.commandPool is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.commandPool))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.commandPool))
         VulkanReplayConsumer::Process_vkDestroyCommandPool(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.commandPool);
-    }
-    else if (allocatedLoopResources.contains(args.commandPool))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyCommandPool(call_info, args);
-        allocatedLoopResources.erase(args.commandPool);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.commandPool);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyCommandPool(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.commandPool);
     }
 }
 
@@ -727,23 +313,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateEvent(
     const ApiCallInfo&                          call_info,
     args::CreateEvent&                          args)
 {
-    // Check for null cases
-    if (args.pEvent.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pEvent.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pEvent))
     {
         VulkanReplayConsumer::Process_vkCreateEvent(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -751,41 +323,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyEvent(
     const ApiCallInfo&                          call_info,
     args::DestroyEvent&                         args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.event is in allocatedLoopResources
-
-    // Call Process_vkDestroyEvent if:
-    //    We are not looping
-    //    We are looping and args.event is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.event))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.event))
         VulkanReplayConsumer::Process_vkDestroyEvent(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.event);
-    }
-    else if (allocatedLoopResources.contains(args.event))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyEvent(call_info, args);
-        allocatedLoopResources.erase(args.event);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.event);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyEvent(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.event);
     }
 }
 
@@ -793,23 +333,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateBufferView(
     const ApiCallInfo&                          call_info,
     args::CreateBufferView&                     args)
 {
-    // Check for null cases
-    if (args.pView.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pView.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pView))
     {
         VulkanReplayConsumer::Process_vkCreateBufferView(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -817,41 +343,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyBufferView(
     const ApiCallInfo&                          call_info,
     args::DestroyBufferView&                    args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.bufferView is in allocatedLoopResources
-
-    // Call Process_vkDestroyBufferView if:
-    //    We are not looping
-    //    We are looping and args.bufferView is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.bufferView))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.bufferView))
         VulkanReplayConsumer::Process_vkDestroyBufferView(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.bufferView);
-    }
-    else if (allocatedLoopResources.contains(args.bufferView))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyBufferView(call_info, args);
-        allocatedLoopResources.erase(args.bufferView);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.bufferView);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyBufferView(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.bufferView);
     }
 }
 
@@ -859,23 +353,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateShaderModule(
     const ApiCallInfo&                          call_info,
     args::CreateShaderModule&                   args)
 {
-    // Check for null cases
-    if (args.pShaderModule.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pShaderModule.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pShaderModule))
     {
         VulkanReplayConsumer::Process_vkCreateShaderModule(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -883,41 +363,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyShaderModule(
     const ApiCallInfo&                          call_info,
     args::DestroyShaderModule&                  args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.shaderModule is in allocatedLoopResources
-
-    // Call Process_vkDestroyShaderModule if:
-    //    We are not looping
-    //    We are looping and args.shaderModule is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.shaderModule))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.shaderModule))
         VulkanReplayConsumer::Process_vkDestroyShaderModule(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.shaderModule);
-    }
-    else if (allocatedLoopResources.contains(args.shaderModule))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyShaderModule(call_info, args);
-        allocatedLoopResources.erase(args.shaderModule);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.shaderModule);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyShaderModule(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.shaderModule);
     }
 }
 
@@ -925,23 +373,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreatePipelineCache(
     const ApiCallInfo&                          call_info,
     args::CreatePipelineCache&                  args)
 {
-    // Check for null cases
-    if (args.pPipelineCache.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pPipelineCache.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pPipelineCache))
     {
         VulkanReplayConsumer::Process_vkCreatePipelineCache(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -949,41 +383,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyPipelineCache(
     const ApiCallInfo&                          call_info,
     args::DestroyPipelineCache&                 args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.pipelineCache is in allocatedLoopResources
-
-    // Call Process_vkDestroyPipelineCache if:
-    //    We are not looping
-    //    We are looping and args.pipelineCache is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.pipelineCache))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.pipelineCache))
         VulkanReplayConsumer::Process_vkDestroyPipelineCache(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.pipelineCache);
-    }
-    else if (allocatedLoopResources.contains(args.pipelineCache))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyPipelineCache(call_info, args);
-        allocatedLoopResources.erase(args.pipelineCache);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.pipelineCache);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyPipelineCache(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.pipelineCache);
     }
 }
 
@@ -1013,14 +415,7 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateComputePipelines(
 
     format::HandleId* capture_ids = args.pPipelines.GetPointerMutable();
 
-    std::vector<uint32_t> to_create;
-    for (uint32_t i = 0; i < args.createInfoCount; ++i)
-    {
-        if (!allocatedLoopResources.contains(capture_ids[i]))
-        {
-            to_create.push_back(i);
-        }
-    }
+    const std::vector<uint32_t> to_create = lifetime_tracker_.OnAllocate(args.pPipelines.GetSpan()).indices;
 
     if (to_create.empty())
     {
@@ -1032,11 +427,6 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateComputePipelines(
     {
         // Nothing pre-exists; take the normal batched path.
         VulkanReplayConsumer::Process_vkCreateComputePipelines(call_info, args);
-
-        for (uint32_t i = 0; i < args.createInfoCount; ++i)
-        {
-            allocatedLoopResources.insert(capture_ids[i]);
-        }
         return;
     }
 
@@ -1093,11 +483,7 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateComputePipelines(
         // anything other than 0.
         VkPipeline out_handle = args.pPipelines.GetHandlePointer()[0];
 
-        if (out_handle != VK_NULL_HANDLE)
-        {
-            allocatedLoopResources.insert(target_capture_id);
-        }
-        else
+        if (out_handle == VK_NULL_HANDLE)
         {
             GFXRECON_LOG_ERROR(
                 "Frame loop: failed to create VkPipeline (capture id %" PRIu64 ") during loop repetition",
@@ -1119,41 +505,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyPipeline(
     const ApiCallInfo&                          call_info,
     args::DestroyPipeline&                      args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.pipeline is in allocatedLoopResources
-
-    // Call Process_vkDestroyPipeline if:
-    //    We are not looping
-    //    We are looping and args.pipeline is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.pipeline))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.pipeline))
         VulkanReplayConsumer::Process_vkDestroyPipeline(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.pipeline);
-    }
-    else if (allocatedLoopResources.contains(args.pipeline))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyPipeline(call_info, args);
-        allocatedLoopResources.erase(args.pipeline);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.pipeline);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyPipeline(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.pipeline);
     }
 }
 
@@ -1161,23 +515,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreatePipelineLayout(
     const ApiCallInfo&                          call_info,
     args::CreatePipelineLayout&                 args)
 {
-    // Check for null cases
-    if (args.pPipelineLayout.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pPipelineLayout.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pPipelineLayout))
     {
         VulkanReplayConsumer::Process_vkCreatePipelineLayout(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -1185,41 +525,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyPipelineLayout(
     const ApiCallInfo&                          call_info,
     args::DestroyPipelineLayout&                args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.pipelineLayout is in allocatedLoopResources
-
-    // Call Process_vkDestroyPipelineLayout if:
-    //    We are not looping
-    //    We are looping and args.pipelineLayout is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.pipelineLayout))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.pipelineLayout))
         VulkanReplayConsumer::Process_vkDestroyPipelineLayout(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.pipelineLayout);
-    }
-    else if (allocatedLoopResources.contains(args.pipelineLayout))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyPipelineLayout(call_info, args);
-        allocatedLoopResources.erase(args.pipelineLayout);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.pipelineLayout);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyPipelineLayout(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.pipelineLayout);
     }
 }
 
@@ -1227,23 +535,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateSampler(
     const ApiCallInfo&                          call_info,
     args::CreateSampler&                        args)
 {
-    // Check for null cases
-    if (args.pSampler.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSampler.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSampler))
     {
         VulkanReplayConsumer::Process_vkCreateSampler(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -1251,41 +545,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroySampler(
     const ApiCallInfo&                          call_info,
     args::DestroySampler&                       args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.sampler is in allocatedLoopResources
-
-    // Call Process_vkDestroySampler if:
-    //    We are not looping
-    //    We are looping and args.sampler is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.sampler))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.sampler))
         VulkanReplayConsumer::Process_vkDestroySampler(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.sampler);
-    }
-    else if (allocatedLoopResources.contains(args.sampler))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroySampler(call_info, args);
-        allocatedLoopResources.erase(args.sampler);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.sampler);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroySampler(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.sampler);
     }
 }
 
@@ -1293,23 +555,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDescriptorSetLayout(
     const ApiCallInfo&                          call_info,
     args::CreateDescriptorSetLayout&            args)
 {
-    // Check for null cases
-    if (args.pSetLayout.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSetLayout.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSetLayout))
     {
         VulkanReplayConsumer::Process_vkCreateDescriptorSetLayout(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -1317,41 +565,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyDescriptorSetLayout(
     const ApiCallInfo&                          call_info,
     args::DestroyDescriptorSetLayout&           args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.descriptorSetLayout is in allocatedLoopResources
-
-    // Call Process_vkDestroyDescriptorSetLayout if:
-    //    We are not looping
-    //    We are looping and args.descriptorSetLayout is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.descriptorSetLayout))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.descriptorSetLayout))
         VulkanReplayConsumer::Process_vkDestroyDescriptorSetLayout(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.descriptorSetLayout);
-    }
-    else if (allocatedLoopResources.contains(args.descriptorSetLayout))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyDescriptorSetLayout(call_info, args);
-        allocatedLoopResources.erase(args.descriptorSetLayout);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.descriptorSetLayout);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyDescriptorSetLayout(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.descriptorSetLayout);
     }
 }
 
@@ -1359,23 +575,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDescriptorPool(
     const ApiCallInfo&                          call_info,
     args::CreateDescriptorPool&                 args)
 {
-    // Check for null cases
-    if (args.pDescriptorPool.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pDescriptorPool.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pDescriptorPool))
     {
         VulkanReplayConsumer::Process_vkCreateDescriptorPool(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -1392,14 +594,7 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateGraphicsPipelines(
 
     format::HandleId* capture_ids = args.pPipelines.GetPointerMutable();
 
-    std::vector<uint32_t> to_create;
-    for (uint32_t i = 0; i < args.createInfoCount; ++i)
-    {
-        if (!allocatedLoopResources.contains(capture_ids[i]))
-        {
-            to_create.push_back(i);
-        }
-    }
+    const std::vector<uint32_t> to_create = lifetime_tracker_.OnAllocate(args.pPipelines.GetSpan()).indices;
 
     if (to_create.empty())
     {
@@ -1411,11 +606,6 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateGraphicsPipelines(
     {
         // Nothing pre-exists; take the normal batched path.
         VulkanReplayConsumer::Process_vkCreateGraphicsPipelines(call_info, args);
-
-        for (uint32_t i = 0; i < args.createInfoCount; ++i)
-        {
-            allocatedLoopResources.insert(capture_ids[i]);
-        }
         return;
     }
 
@@ -1464,11 +654,7 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateGraphicsPipelines(
         // anything other than 0.
         VkPipeline out_handle = args.pPipelines.GetHandlePointer()[0];
 
-        if (out_handle != VK_NULL_HANDLE)
-        {
-            allocatedLoopResources.insert(target_capture_id);
-        }
-        else
+        if (out_handle == VK_NULL_HANDLE)
         {
             GFXRECON_LOG_ERROR(
                 "Frame loop: failed to create VkPipeline (capture id %" PRIu64 ") during loop repetition",
@@ -1488,23 +674,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateFramebuffer(
     const ApiCallInfo&                          call_info,
     args::CreateFramebuffer&                    args)
 {
-    // Check for null cases
-    if (args.pFramebuffer.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pFramebuffer.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pFramebuffer))
     {
         VulkanReplayConsumer::Process_vkCreateFramebuffer(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -1512,41 +684,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyFramebuffer(
     const ApiCallInfo&                          call_info,
     args::DestroyFramebuffer&                   args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.framebuffer is in allocatedLoopResources
-
-    // Call Process_vkDestroyFramebuffer if:
-    //    We are not looping
-    //    We are looping and args.framebuffer is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.framebuffer))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.framebuffer))
         VulkanReplayConsumer::Process_vkDestroyFramebuffer(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.framebuffer);
-    }
-    else if (allocatedLoopResources.contains(args.framebuffer))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyFramebuffer(call_info, args);
-        allocatedLoopResources.erase(args.framebuffer);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.framebuffer);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyFramebuffer(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.framebuffer);
     }
 }
 
@@ -1554,23 +694,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateRenderPass(
     const ApiCallInfo&                          call_info,
     args::CreateRenderPass&                     args)
 {
-    // Check for null cases
-    if (args.pRenderPass.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pRenderPass.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pRenderPass))
     {
         VulkanReplayConsumer::Process_vkCreateRenderPass(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -1578,41 +704,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyRenderPass(
     const ApiCallInfo&                          call_info,
     args::DestroyRenderPass&                    args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.renderPass is in allocatedLoopResources
-
-    // Call Process_vkDestroyRenderPass if:
-    //    We are not looping
-    //    We are looping and args.renderPass is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.renderPass))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.renderPass))
         VulkanReplayConsumer::Process_vkDestroyRenderPass(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.renderPass);
-    }
-    else if (allocatedLoopResources.contains(args.renderPass))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyRenderPass(call_info, args);
-        allocatedLoopResources.erase(args.renderPass);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.renderPass);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyRenderPass(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.renderPass);
     }
 }
 
@@ -1720,23 +814,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDescriptorUpdateTemplate
     const ApiCallInfo&                          call_info,
     args::CreateDescriptorUpdateTemplate&       args)
 {
-    // Check for null cases
-    if (args.pDescriptorUpdateTemplate.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pDescriptorUpdateTemplate.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pDescriptorUpdateTemplate))
     {
         VulkanReplayConsumer::Process_vkCreateDescriptorUpdateTemplate(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -1744,41 +824,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyDescriptorUpdateTemplat
     const ApiCallInfo&                          call_info,
     args::DestroyDescriptorUpdateTemplate&      args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.descriptorUpdateTemplate is in allocatedLoopResources
-
-    // Call Process_vkDestroyDescriptorUpdateTemplate if:
-    //    We are not looping
-    //    We are looping and args.descriptorUpdateTemplate is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.descriptorUpdateTemplate))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.descriptorUpdateTemplate))
         VulkanReplayConsumer::Process_vkDestroyDescriptorUpdateTemplate(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.descriptorUpdateTemplate);
-    }
-    else if (allocatedLoopResources.contains(args.descriptorUpdateTemplate))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyDescriptorUpdateTemplate(call_info, args);
-        allocatedLoopResources.erase(args.descriptorUpdateTemplate);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.descriptorUpdateTemplate);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyDescriptorUpdateTemplate(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.descriptorUpdateTemplate);
     }
 }
 
@@ -1786,23 +834,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateSamplerYcbcrConversion(
     const ApiCallInfo&                          call_info,
     args::CreateSamplerYcbcrConversion&         args)
 {
-    // Check for null cases
-    if (args.pYcbcrConversion.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pYcbcrConversion.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pYcbcrConversion))
     {
         VulkanReplayConsumer::Process_vkCreateSamplerYcbcrConversion(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -1810,41 +844,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroySamplerYcbcrConversion(
     const ApiCallInfo&                          call_info,
     args::DestroySamplerYcbcrConversion&        args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.ycbcrConversion is in allocatedLoopResources
-
-    // Call Process_vkDestroySamplerYcbcrConversion if:
-    //    We are not looping
-    //    We are looping and args.ycbcrConversion is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.ycbcrConversion))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.ycbcrConversion))
         VulkanReplayConsumer::Process_vkDestroySamplerYcbcrConversion(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.ycbcrConversion);
-    }
-    else if (allocatedLoopResources.contains(args.ycbcrConversion))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroySamplerYcbcrConversion(call_info, args);
-        allocatedLoopResources.erase(args.ycbcrConversion);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.ycbcrConversion);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroySamplerYcbcrConversion(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.ycbcrConversion);
     }
 }
 
@@ -1852,23 +854,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateRenderPass2(
     const ApiCallInfo&                          call_info,
     args::CreateRenderPass2&                    args)
 {
-    // Check for null cases
-    if (args.pRenderPass.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pRenderPass.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pRenderPass))
     {
         VulkanReplayConsumer::Process_vkCreateRenderPass2(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -1876,23 +864,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreatePrivateDataSlot(
     const ApiCallInfo&                          call_info,
     args::CreatePrivateDataSlot&                args)
 {
-    // Check for null cases
-    if (args.pPrivateDataSlot.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pPrivateDataSlot.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pPrivateDataSlot))
     {
         VulkanReplayConsumer::Process_vkCreatePrivateDataSlot(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -1900,41 +874,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyPrivateDataSlot(
     const ApiCallInfo&                          call_info,
     args::DestroyPrivateDataSlot&               args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.privateDataSlot is in allocatedLoopResources
-
-    // Call Process_vkDestroyPrivateDataSlot if:
-    //    We are not looping
-    //    We are looping and args.privateDataSlot is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.privateDataSlot))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.privateDataSlot))
         VulkanReplayConsumer::Process_vkDestroyPrivateDataSlot(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.privateDataSlot);
-    }
-    else if (allocatedLoopResources.contains(args.privateDataSlot))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyPrivateDataSlot(call_info, args);
-        allocatedLoopResources.erase(args.privateDataSlot);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.privateDataSlot);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyPrivateDataSlot(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.privateDataSlot);
     }
 }
 
@@ -1981,41 +923,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroySurfaceKHR(
     const ApiCallInfo&                          call_info,
     args::DestroySurfaceKHR&                    args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.surface is in allocatedLoopResources
-
-    // Call Process_vkDestroySurfaceKHR if:
-    //    We are not looping
-    //    We are looping and args.surface is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.surface))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.surface))
         VulkanReplayConsumer::Process_vkDestroySurfaceKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.surface);
-    }
-    else if (allocatedLoopResources.contains(args.surface))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroySurfaceKHR(call_info, args);
-        allocatedLoopResources.erase(args.surface);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.surface);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroySurfaceKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.surface);
     }
 }
 
@@ -2023,23 +933,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateSwapchainKHR(
     const ApiCallInfo&                          call_info,
     args::CreateSwapchainKHR&                   args)
 {
-    // Check for null cases
-    if (args.pSwapchain.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSwapchain.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSwapchain))
     {
         VulkanReplayConsumer::Process_vkCreateSwapchainKHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2047,41 +943,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroySwapchainKHR(
     const ApiCallInfo&                          call_info,
     args::DestroySwapchainKHR&                  args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.swapchain is in allocatedLoopResources
-
-    // Call Process_vkDestroySwapchainKHR if:
-    //    We are not looping
-    //    We are looping and args.swapchain is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.swapchain))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.swapchain))
         VulkanReplayConsumer::Process_vkDestroySwapchainKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.swapchain);
-    }
-    else if (allocatedLoopResources.contains(args.swapchain))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroySwapchainKHR(call_info, args);
-        allocatedLoopResources.erase(args.swapchain);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.swapchain);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroySwapchainKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.swapchain);
     }
 }
 
@@ -2089,23 +953,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDisplayModeKHR(
     const ApiCallInfo&                          call_info,
     args::CreateDisplayModeKHR&                 args)
 {
-    // Check for null cases
-    if (args.pMode.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pMode.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pMode))
     {
         VulkanReplayConsumer::Process_vkCreateDisplayModeKHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2113,23 +963,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDisplayPlaneSurfaceKHR(
     const ApiCallInfo&                          call_info,
     args::CreateDisplayPlaneSurfaceKHR&         args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateDisplayPlaneSurfaceKHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2146,14 +982,7 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateSharedSwapchainsKHR(
 
     format::HandleId* capture_ids = args.pSwapchains.GetPointerMutable();
 
-    std::vector<uint32_t> to_create;
-    for (uint32_t i = 0; i < args.swapchainCount; ++i)
-    {
-        if (!allocatedLoopResources.contains(capture_ids[i]))
-        {
-            to_create.push_back(i);
-        }
-    }
+    const std::vector<uint32_t> to_create = lifetime_tracker_.OnAllocate(args.pSwapchains.GetSpan()).indices;
 
     if (to_create.empty())
     {
@@ -2165,11 +994,6 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateSharedSwapchainsKHR(
     {
         // Nothing pre-exists; take the normal batched path.
         VulkanReplayConsumer::Process_vkCreateSharedSwapchainsKHR(call_info, args);
-
-        for (uint32_t i = 0; i < args.swapchainCount; ++i)
-        {
-            allocatedLoopResources.insert(capture_ids[i]);
-        }
         return;
     }
 
@@ -2218,11 +1042,7 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateSharedSwapchainsKHR(
         // anything other than 0.
         VkSwapchainKHR out_handle = args.pSwapchains.GetHandlePointer()[0];
 
-        if (out_handle != VK_NULL_HANDLE)
-        {
-            allocatedLoopResources.insert(target_capture_id);
-        }
-        else
+        if (out_handle == VK_NULL_HANDLE)
         {
             GFXRECON_LOG_ERROR(
                 "Frame loop: failed to create VkSwapchainKHR (capture id %" PRIu64 ") during loop repetition",
@@ -2242,23 +1062,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateXlibSurfaceKHR(
     const ApiCallInfo&                          call_info,
     args::CreateXlibSurfaceKHR&                 args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateXlibSurfaceKHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2266,23 +1072,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateXcbSurfaceKHR(
     const ApiCallInfo&                          call_info,
     args::CreateXcbSurfaceKHR&                  args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateXcbSurfaceKHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2290,23 +1082,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateWaylandSurfaceKHR(
     const ApiCallInfo&                          call_info,
     args::CreateWaylandSurfaceKHR&              args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateWaylandSurfaceKHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2314,23 +1092,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateAndroidSurfaceKHR(
     const ApiCallInfo&                          call_info,
     args::CreateAndroidSurfaceKHR&              args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateAndroidSurfaceKHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2338,23 +1102,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateWin32SurfaceKHR(
     const ApiCallInfo&                          call_info,
     args::CreateWin32SurfaceKHR&                args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateWin32SurfaceKHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2362,23 +1112,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateVideoSessionKHR(
     const ApiCallInfo&                          call_info,
     args::CreateVideoSessionKHR&                args)
 {
-    // Check for null cases
-    if (args.pVideoSession.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pVideoSession.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pVideoSession))
     {
         VulkanReplayConsumer::Process_vkCreateVideoSessionKHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2386,41 +1122,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyVideoSessionKHR(
     const ApiCallInfo&                          call_info,
     args::DestroyVideoSessionKHR&               args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.videoSession is in allocatedLoopResources
-
-    // Call Process_vkDestroyVideoSessionKHR if:
-    //    We are not looping
-    //    We are looping and args.videoSession is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.videoSession))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.videoSession))
         VulkanReplayConsumer::Process_vkDestroyVideoSessionKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.videoSession);
-    }
-    else if (allocatedLoopResources.contains(args.videoSession))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyVideoSessionKHR(call_info, args);
-        allocatedLoopResources.erase(args.videoSession);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.videoSession);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyVideoSessionKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.videoSession);
     }
 }
 
@@ -2441,23 +1145,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateVideoSessionParametersKH
     const ApiCallInfo&                          call_info,
     args::CreateVideoSessionParametersKHR&      args)
 {
-    // Check for null cases
-    if (args.pVideoSessionParameters.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pVideoSessionParameters.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pVideoSessionParameters))
     {
         VulkanReplayConsumer::Process_vkCreateVideoSessionParametersKHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2465,41 +1155,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyVideoSessionParametersK
     const ApiCallInfo&                          call_info,
     args::DestroyVideoSessionParametersKHR&     args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.videoSessionParameters is in allocatedLoopResources
-
-    // Call Process_vkDestroyVideoSessionParametersKHR if:
-    //    We are not looping
-    //    We are looping and args.videoSessionParameters is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.videoSessionParameters))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.videoSessionParameters))
         VulkanReplayConsumer::Process_vkDestroyVideoSessionParametersKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.videoSessionParameters);
-    }
-    else if (allocatedLoopResources.contains(args.videoSessionParameters))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyVideoSessionParametersKHR(call_info, args);
-        allocatedLoopResources.erase(args.videoSessionParameters);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.videoSessionParameters);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyVideoSessionParametersKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.videoSessionParameters);
     }
 }
 
@@ -2520,23 +1178,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDescriptorUpdateTemplate
     const ApiCallInfo&                          call_info,
     args::CreateDescriptorUpdateTemplateKHR&    args)
 {
-    // Check for null cases
-    if (args.pDescriptorUpdateTemplate.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pDescriptorUpdateTemplate.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pDescriptorUpdateTemplate))
     {
         VulkanReplayConsumer::Process_vkCreateDescriptorUpdateTemplateKHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2544,41 +1188,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyDescriptorUpdateTemplat
     const ApiCallInfo&                          call_info,
     args::DestroyDescriptorUpdateTemplateKHR&   args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.descriptorUpdateTemplate is in allocatedLoopResources
-
-    // Call Process_vkDestroyDescriptorUpdateTemplateKHR if:
-    //    We are not looping
-    //    We are looping and args.descriptorUpdateTemplate is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.descriptorUpdateTemplate))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.descriptorUpdateTemplate))
         VulkanReplayConsumer::Process_vkDestroyDescriptorUpdateTemplateKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.descriptorUpdateTemplate);
-    }
-    else if (allocatedLoopResources.contains(args.descriptorUpdateTemplate))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyDescriptorUpdateTemplateKHR(call_info, args);
-        allocatedLoopResources.erase(args.descriptorUpdateTemplate);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.descriptorUpdateTemplate);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyDescriptorUpdateTemplateKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.descriptorUpdateTemplate);
     }
 }
 
@@ -2586,23 +1198,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateRenderPass2KHR(
     const ApiCallInfo&                          call_info,
     args::CreateRenderPass2KHR&                 args)
 {
-    // Check for null cases
-    if (args.pRenderPass.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pRenderPass.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pRenderPass))
     {
         VulkanReplayConsumer::Process_vkCreateRenderPass2KHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2623,23 +1221,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateSamplerYcbcrConversionKH
     const ApiCallInfo&                          call_info,
     args::CreateSamplerYcbcrConversionKHR&      args)
 {
-    // Check for null cases
-    if (args.pYcbcrConversion.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pYcbcrConversion.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pYcbcrConversion))
     {
         VulkanReplayConsumer::Process_vkCreateSamplerYcbcrConversionKHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2647,41 +1231,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroySamplerYcbcrConversionK
     const ApiCallInfo&                          call_info,
     args::DestroySamplerYcbcrConversionKHR&     args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.ycbcrConversion is in allocatedLoopResources
-
-    // Call Process_vkDestroySamplerYcbcrConversionKHR if:
-    //    We are not looping
-    //    We are looping and args.ycbcrConversion is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.ycbcrConversion))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.ycbcrConversion))
         VulkanReplayConsumer::Process_vkDestroySamplerYcbcrConversionKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.ycbcrConversion);
-    }
-    else if (allocatedLoopResources.contains(args.ycbcrConversion))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroySamplerYcbcrConversionKHR(call_info, args);
-        allocatedLoopResources.erase(args.ycbcrConversion);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.ycbcrConversion);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroySamplerYcbcrConversionKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.ycbcrConversion);
     }
 }
 
@@ -2789,23 +1341,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDeferredOperationKHR(
     const ApiCallInfo&                          call_info,
     args::CreateDeferredOperationKHR&           args)
 {
-    // Check for null cases
-    if (args.pDeferredOperation.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pDeferredOperation.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pDeferredOperation))
     {
         VulkanReplayConsumer::Process_vkCreateDeferredOperationKHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2813,41 +1351,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyDeferredOperationKHR(
     const ApiCallInfo&                          call_info,
     args::DestroyDeferredOperationKHR&          args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.operation is in allocatedLoopResources
-
-    // Call Process_vkDestroyDeferredOperationKHR if:
-    //    We are not looping
-    //    We are looping and args.operation is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.operation))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.operation))
         VulkanReplayConsumer::Process_vkDestroyDeferredOperationKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.operation);
-    }
-    else if (allocatedLoopResources.contains(args.operation))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyDeferredOperationKHR(call_info, args);
-        allocatedLoopResources.erase(args.operation);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.operation);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyDeferredOperationKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.operation);
     }
 }
 
@@ -2877,6 +1383,16 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkUnmapMemory2KHR(
     VulkanReplayConsumer::Process_vkUnmapMemory2KHR(call_info, args);
 }
 
+void VulkanReplayFrameLoopConsumerBase::Process_vkCreateAccelerationStructure2KHR(
+    const ApiCallInfo&                          call_info,
+    args::CreateAccelerationStructure2KHR&      args)
+{
+    if (OnCreate(args.pAccelerationStructure))
+    {
+        VulkanReplayConsumer::Process_vkCreateAccelerationStructure2KHR(call_info, args);
+    }
+}
+
 void VulkanReplayFrameLoopConsumerBase::Process_vkCreatePipelineBinariesKHR(
     const ApiCallInfo&                          call_info,
     args::CreatePipelineBinariesKHR&            args)
@@ -2894,41 +1410,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyPipelineBinaryKHR(
     const ApiCallInfo&                          call_info,
     args::DestroyPipelineBinaryKHR&             args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.pipelineBinary is in allocatedLoopResources
-
-    // Call Process_vkDestroyPipelineBinaryKHR if:
-    //    We are not looping
-    //    We are looping and args.pipelineBinary is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.pipelineBinary))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.pipelineBinary))
         VulkanReplayConsumer::Process_vkDestroyPipelineBinaryKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.pipelineBinary);
-    }
-    else if (allocatedLoopResources.contains(args.pipelineBinary))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyPipelineBinaryKHR(call_info, args);
-        allocatedLoopResources.erase(args.pipelineBinary);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.pipelineBinary);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyPipelineBinaryKHR(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.pipelineBinary);
     }
 }
 
@@ -2962,23 +1446,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDebugReportCallbackEXT(
     const ApiCallInfo&                          call_info,
     args::CreateDebugReportCallbackEXT&         args)
 {
-    // Check for null cases
-    if (args.pCallback.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pCallback.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pCallback))
     {
         VulkanReplayConsumer::Process_vkCreateDebugReportCallbackEXT(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -2986,41 +1456,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyDebugReportCallbackEXT(
     const ApiCallInfo&                          call_info,
     args::DestroyDebugReportCallbackEXT&        args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.callback is in allocatedLoopResources
-
-    // Call Process_vkDestroyDebugReportCallbackEXT if:
-    //    We are not looping
-    //    We are looping and args.callback is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.callback))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.callback))
         VulkanReplayConsumer::Process_vkDestroyDebugReportCallbackEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.callback);
-    }
-    else if (allocatedLoopResources.contains(args.callback))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyDebugReportCallbackEXT(call_info, args);
-        allocatedLoopResources.erase(args.callback);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.callback);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyDebugReportCallbackEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.callback);
     }
 }
 
@@ -3028,23 +1466,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateStreamDescriptorSurfaceG
     const ApiCallInfo&                          call_info,
     args::CreateStreamDescriptorSurfaceGGP&     args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateStreamDescriptorSurfaceGGP(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3052,23 +1476,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateViSurfaceNN(
     const ApiCallInfo&                          call_info,
     args::CreateViSurfaceNN&                    args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateViSurfaceNN(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3115,23 +1525,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateIOSSurfaceMVK(
     const ApiCallInfo&                          call_info,
     args::CreateIOSSurfaceMVK&                  args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateIOSSurfaceMVK(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3139,23 +1535,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateMacOSSurfaceMVK(
     const ApiCallInfo&                          call_info,
     args::CreateMacOSSurfaceMVK&                args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateMacOSSurfaceMVK(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3163,23 +1545,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDebugUtilsMessengerEXT(
     const ApiCallInfo&                          call_info,
     args::CreateDebugUtilsMessengerEXT&         args)
 {
-    // Check for null cases
-    if (args.pMessenger.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pMessenger.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pMessenger))
     {
         VulkanReplayConsumer::Process_vkCreateDebugUtilsMessengerEXT(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3187,41 +1555,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyDebugUtilsMessengerEXT(
     const ApiCallInfo&                          call_info,
     args::DestroyDebugUtilsMessengerEXT&        args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.messenger is in allocatedLoopResources
-
-    // Call Process_vkDestroyDebugUtilsMessengerEXT if:
-    //    We are not looping
-    //    We are looping and args.messenger is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.messenger))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.messenger))
         VulkanReplayConsumer::Process_vkDestroyDebugUtilsMessengerEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.messenger);
-    }
-    else if (allocatedLoopResources.contains(args.messenger))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyDebugUtilsMessengerEXT(call_info, args);
-        allocatedLoopResources.erase(args.messenger);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.messenger);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyDebugUtilsMessengerEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.messenger);
     }
 }
 
@@ -3229,23 +1565,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateValidationCacheEXT(
     const ApiCallInfo&                          call_info,
     args::CreateValidationCacheEXT&             args)
 {
-    // Check for null cases
-    if (args.pValidationCache.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pValidationCache.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pValidationCache))
     {
         VulkanReplayConsumer::Process_vkCreateValidationCacheEXT(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3253,41 +1575,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyValidationCacheEXT(
     const ApiCallInfo&                          call_info,
     args::DestroyValidationCacheEXT&            args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.validationCache is in allocatedLoopResources
-
-    // Call Process_vkDestroyValidationCacheEXT if:
-    //    We are not looping
-    //    We are looping and args.validationCache is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.validationCache))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.validationCache))
         VulkanReplayConsumer::Process_vkDestroyValidationCacheEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.validationCache);
-    }
-    else if (allocatedLoopResources.contains(args.validationCache))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyValidationCacheEXT(call_info, args);
-        allocatedLoopResources.erase(args.validationCache);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.validationCache);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyValidationCacheEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.validationCache);
     }
 }
 
@@ -3295,23 +1585,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateAccelerationStructureNV(
     const ApiCallInfo&                          call_info,
     args::CreateAccelerationStructureNV&        args)
 {
-    // Check for null cases
-    if (args.pAccelerationStructure.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pAccelerationStructure.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pAccelerationStructure))
     {
         VulkanReplayConsumer::Process_vkCreateAccelerationStructureNV(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3319,13 +1595,10 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyAccelerationStructureNV
     const ApiCallInfo&                          call_info,
     args::DestroyAccelerationStructureNV&       args)
 {
-    // Not fully implemented yet.
-    // Return if looping and we are not executing the last iteration.
-    if (getFrameLoopInfo().IsLooping() && !getFrameLoopInfo().IsFinalIteration())
+    if (OnDestroy(args.accelerationStructure))
     {
-        return;
+        VulkanReplayConsumer::Process_vkDestroyAccelerationStructureNV(call_info, args);
     }
-    VulkanReplayConsumer::Process_vkDestroyAccelerationStructureNV(call_info, args);
 }
 
 void VulkanReplayFrameLoopConsumerBase::Process_vkBindAccelerationStructureMemoryNV(
@@ -3391,14 +1664,7 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateRayTracingPipelinesNV(
 
     format::HandleId* capture_ids = args.pPipelines.GetPointerMutable();
 
-    std::vector<uint32_t> to_create;
-    for (uint32_t i = 0; i < args.createInfoCount; ++i)
-    {
-        if (!allocatedLoopResources.contains(capture_ids[i]))
-        {
-            to_create.push_back(i);
-        }
-    }
+    const std::vector<uint32_t> to_create = lifetime_tracker_.OnAllocate(args.pPipelines.GetSpan()).indices;
 
     if (to_create.empty())
     {
@@ -3410,11 +1676,6 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateRayTracingPipelinesNV(
     {
         // Nothing pre-exists; take the normal batched path.
         VulkanReplayConsumer::Process_vkCreateRayTracingPipelinesNV(call_info, args);
-
-        for (uint32_t i = 0; i < args.createInfoCount; ++i)
-        {
-            allocatedLoopResources.insert(capture_ids[i]);
-        }
         return;
     }
 
@@ -3463,11 +1724,7 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateRayTracingPipelinesNV(
         // anything other than 0.
         VkPipeline out_handle = args.pPipelines.GetHandlePointer()[0];
 
-        if (out_handle != VK_NULL_HANDLE)
-        {
-            allocatedLoopResources.insert(target_capture_id);
-        }
-        else
+        if (out_handle == VK_NULL_HANDLE)
         {
             GFXRECON_LOG_ERROR(
                 "Frame loop: failed to create VkPipeline (capture id %" PRIu64 ") during loop repetition",
@@ -3500,23 +1757,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateImagePipeSurfaceFUCHSIA(
     const ApiCallInfo&                          call_info,
     args::CreateImagePipeSurfaceFUCHSIA&        args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateImagePipeSurfaceFUCHSIA(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3524,23 +1767,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateMetalSurfaceEXT(
     const ApiCallInfo&                          call_info,
     args::CreateMetalSurfaceEXT&                args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateMetalSurfaceEXT(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3561,23 +1790,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateHeadlessSurfaceEXT(
     const ApiCallInfo&                          call_info,
     args::CreateHeadlessSurfaceEXT&             args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateHeadlessSurfaceEXT(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3598,23 +1813,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateIndirectCommandsLayoutNV
     const ApiCallInfo&                          call_info,
     args::CreateIndirectCommandsLayoutNV&       args)
 {
-    // Check for null cases
-    if (args.pIndirectCommandsLayout.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pIndirectCommandsLayout.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pIndirectCommandsLayout))
     {
         VulkanReplayConsumer::Process_vkCreateIndirectCommandsLayoutNV(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3622,41 +1823,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyIndirectCommandsLayoutN
     const ApiCallInfo&                          call_info,
     args::DestroyIndirectCommandsLayoutNV&      args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.indirectCommandsLayout is in allocatedLoopResources
-
-    // Call Process_vkDestroyIndirectCommandsLayoutNV if:
-    //    We are not looping
-    //    We are looping and args.indirectCommandsLayout is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.indirectCommandsLayout))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.indirectCommandsLayout))
         VulkanReplayConsumer::Process_vkDestroyIndirectCommandsLayoutNV(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.indirectCommandsLayout);
-    }
-    else if (allocatedLoopResources.contains(args.indirectCommandsLayout))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyIndirectCommandsLayoutNV(call_info, args);
-        allocatedLoopResources.erase(args.indirectCommandsLayout);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.indirectCommandsLayout);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyIndirectCommandsLayoutNV(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.indirectCommandsLayout);
     }
 }
 
@@ -3664,23 +1833,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreatePrivateDataSlotEXT(
     const ApiCallInfo&                          call_info,
     args::CreatePrivateDataSlotEXT&             args)
 {
-    // Check for null cases
-    if (args.pPrivateDataSlot.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pPrivateDataSlot.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pPrivateDataSlot))
     {
         VulkanReplayConsumer::Process_vkCreatePrivateDataSlotEXT(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3688,41 +1843,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyPrivateDataSlotEXT(
     const ApiCallInfo&                          call_info,
     args::DestroyPrivateDataSlotEXT&            args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.privateDataSlot is in allocatedLoopResources
-
-    // Call Process_vkDestroyPrivateDataSlotEXT if:
-    //    We are not looping
-    //    We are looping and args.privateDataSlot is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.privateDataSlot))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.privateDataSlot))
         VulkanReplayConsumer::Process_vkDestroyPrivateDataSlotEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.privateDataSlot);
-    }
-    else if (allocatedLoopResources.contains(args.privateDataSlot))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyPrivateDataSlotEXT(call_info, args);
-        allocatedLoopResources.erase(args.privateDataSlot);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.privateDataSlot);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyPrivateDataSlotEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.privateDataSlot);
     }
 }
 
@@ -3730,23 +1853,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDirectFBSurfaceEXT(
     const ApiCallInfo&                          call_info,
     args::CreateDirectFBSurfaceEXT&             args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateDirectFBSurfaceEXT(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3754,23 +1863,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateScreenSurfaceQNX(
     const ApiCallInfo&                          call_info,
     args::CreateScreenSurfaceQNX&               args)
 {
-    // Check for null cases
-    if (args.pSurface.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSurface.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSurface))
     {
         VulkanReplayConsumer::Process_vkCreateScreenSurfaceQNX(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3778,23 +1873,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateMicromapEXT(
     const ApiCallInfo&                          call_info,
     args::CreateMicromapEXT&                    args)
 {
-    // Check for null cases
-    if (args.pMicromap.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pMicromap.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pMicromap))
     {
         VulkanReplayConsumer::Process_vkCreateMicromapEXT(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3802,41 +1883,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyMicromapEXT(
     const ApiCallInfo&                          call_info,
     args::DestroyMicromapEXT&                   args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.micromap is in allocatedLoopResources
-
-    // Call Process_vkDestroyMicromapEXT if:
-    //    We are not looping
-    //    We are looping and args.micromap is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.micromap))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.micromap))
         VulkanReplayConsumer::Process_vkDestroyMicromapEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.micromap);
-    }
-    else if (allocatedLoopResources.contains(args.micromap))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyMicromapEXT(call_info, args);
-        allocatedLoopResources.erase(args.micromap);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.micromap);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyMicromapEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.micromap);
     }
 }
 
@@ -3844,23 +1893,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateTensorARM(
     const ApiCallInfo&                          call_info,
     args::CreateTensorARM&                      args)
 {
-    // Check for null cases
-    if (args.pTensor.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pTensor.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pTensor))
     {
         VulkanReplayConsumer::Process_vkCreateTensorARM(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3868,41 +1903,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyTensorARM(
     const ApiCallInfo&                          call_info,
     args::DestroyTensorARM&                     args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.tensor is in allocatedLoopResources
-
-    // Call Process_vkDestroyTensorARM if:
-    //    We are not looping
-    //    We are looping and args.tensor is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.tensor))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.tensor))
         VulkanReplayConsumer::Process_vkDestroyTensorARM(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.tensor);
-    }
-    else if (allocatedLoopResources.contains(args.tensor))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyTensorARM(call_info, args);
-        allocatedLoopResources.erase(args.tensor);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.tensor);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyTensorARM(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.tensor);
     }
 }
 
@@ -3910,23 +1913,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateTensorViewARM(
     const ApiCallInfo&                          call_info,
     args::CreateTensorViewARM&                  args)
 {
-    // Check for null cases
-    if (args.pView.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pView.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pView))
     {
         VulkanReplayConsumer::Process_vkCreateTensorViewARM(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -3934,41 +1923,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyTensorViewARM(
     const ApiCallInfo&                          call_info,
     args::DestroyTensorViewARM&                 args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.tensorView is in allocatedLoopResources
-
-    // Call Process_vkDestroyTensorViewARM if:
-    //    We are not looping
-    //    We are looping and args.tensorView is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.tensorView))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.tensorView))
         VulkanReplayConsumer::Process_vkDestroyTensorViewARM(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.tensorView);
-    }
-    else if (allocatedLoopResources.contains(args.tensorView))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyTensorViewARM(call_info, args);
-        allocatedLoopResources.erase(args.tensorView);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.tensorView);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyTensorViewARM(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.tensorView);
     }
 }
 
@@ -4026,23 +1983,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateOpticalFlowSessionNV(
     const ApiCallInfo&                          call_info,
     args::CreateOpticalFlowSessionNV&           args)
 {
-    // Check for null cases
-    if (args.pSession.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSession.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSession))
     {
         VulkanReplayConsumer::Process_vkCreateOpticalFlowSessionNV(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -4050,41 +1993,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyOpticalFlowSessionNV(
     const ApiCallInfo&                          call_info,
     args::DestroyOpticalFlowSessionNV&          args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.session is in allocatedLoopResources
-
-    // Call Process_vkDestroyOpticalFlowSessionNV if:
-    //    We are not looping
-    //    We are looping and args.session is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.session))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.session))
         VulkanReplayConsumer::Process_vkDestroyOpticalFlowSessionNV(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.session);
-    }
-    else if (allocatedLoopResources.contains(args.session))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyOpticalFlowSessionNV(call_info, args);
-        allocatedLoopResources.erase(args.session);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.session);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyOpticalFlowSessionNV(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.session);
     }
 }
 
@@ -4114,14 +2025,7 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateShadersEXT(
 
     format::HandleId* capture_ids = args.pShaders.GetPointerMutable();
 
-    std::vector<uint32_t> to_create;
-    for (uint32_t i = 0; i < args.createInfoCount; ++i)
-    {
-        if (!allocatedLoopResources.contains(capture_ids[i]))
-        {
-            to_create.push_back(i);
-        }
-    }
+    const std::vector<uint32_t> to_create = lifetime_tracker_.OnAllocate(args.pShaders.GetSpan()).indices;
 
     if (to_create.empty())
     {
@@ -4133,11 +2037,6 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateShadersEXT(
     {
         // Nothing pre-exists; take the normal batched path.
         VulkanReplayConsumer::Process_vkCreateShadersEXT(call_info, args);
-
-        for (uint32_t i = 0; i < args.createInfoCount; ++i)
-        {
-            allocatedLoopResources.insert(capture_ids[i]);
-        }
         return;
     }
 
@@ -4186,11 +2085,7 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateShadersEXT(
         // anything other than 0.
         VkShaderEXT out_handle = args.pShaders.GetHandlePointer()[0];
 
-        if (out_handle != VK_NULL_HANDLE)
-        {
-            allocatedLoopResources.insert(target_capture_id);
-        }
-        else
+        if (out_handle == VK_NULL_HANDLE)
         {
             GFXRECON_LOG_ERROR(
                 "Frame loop: failed to create VkShaderEXT (capture id %" PRIu64 ") during loop repetition",
@@ -4210,41 +2105,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyShaderEXT(
     const ApiCallInfo&                          call_info,
     args::DestroyShaderEXT&                     args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.shader is in allocatedLoopResources
-
-    // Call Process_vkDestroyShaderEXT if:
-    //    We are not looping
-    //    We are looping and args.shader is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.shader))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.shader))
         VulkanReplayConsumer::Process_vkDestroyShaderEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.shader);
-    }
-    else if (allocatedLoopResources.contains(args.shader))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyShaderEXT(call_info, args);
-        allocatedLoopResources.erase(args.shader);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.shader);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyShaderEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.shader);
     }
 }
 
@@ -4261,14 +2124,7 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDataGraphPipelinesARM(
 
     format::HandleId* capture_ids = args.pPipelines.GetPointerMutable();
 
-    std::vector<uint32_t> to_create;
-    for (uint32_t i = 0; i < args.createInfoCount; ++i)
-    {
-        if (!allocatedLoopResources.contains(capture_ids[i]))
-        {
-            to_create.push_back(i);
-        }
-    }
+    const std::vector<uint32_t> to_create = lifetime_tracker_.OnAllocate(args.pPipelines.GetSpan()).indices;
 
     if (to_create.empty())
     {
@@ -4280,11 +2136,6 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDataGraphPipelinesARM(
     {
         // Nothing pre-exists; take the normal batched path.
         VulkanReplayConsumer::Process_vkCreateDataGraphPipelinesARM(call_info, args);
-
-        for (uint32_t i = 0; i < args.createInfoCount; ++i)
-        {
-            allocatedLoopResources.insert(capture_ids[i]);
-        }
         return;
     }
 
@@ -4333,11 +2184,7 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDataGraphPipelinesARM(
         // anything other than 0.
         VkPipeline out_handle = args.pPipelines.GetHandlePointer()[0];
 
-        if (out_handle != VK_NULL_HANDLE)
-        {
-            allocatedLoopResources.insert(target_capture_id);
-        }
-        else
+        if (out_handle == VK_NULL_HANDLE)
         {
             GFXRECON_LOG_ERROR(
                 "Frame loop: failed to create VkPipeline (capture id %" PRIu64 ") during loop repetition",
@@ -4357,23 +2204,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateDataGraphPipelineSession
     const ApiCallInfo&                          call_info,
     args::CreateDataGraphPipelineSessionARM&    args)
 {
-    // Check for null cases
-    if (args.pSession.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pSession.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pSession))
     {
         VulkanReplayConsumer::Process_vkCreateDataGraphPipelineSessionARM(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -4431,41 +2264,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyDataGraphPipelineSessio
     const ApiCallInfo&                          call_info,
     args::DestroyDataGraphPipelineSessionARM&   args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.session is in allocatedLoopResources
-
-    // Call Process_vkDestroyDataGraphPipelineSessionARM if:
-    //    We are not looping
-    //    We are looping and args.session is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.session))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.session))
         VulkanReplayConsumer::Process_vkDestroyDataGraphPipelineSessionARM(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.session);
-    }
-    else if (allocatedLoopResources.contains(args.session))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyDataGraphPipelineSessionARM(call_info, args);
-        allocatedLoopResources.erase(args.session);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.session);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyDataGraphPipelineSessionARM(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.session);
     }
 }
 
@@ -4473,23 +2274,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateIndirectCommandsLayoutEX
     const ApiCallInfo&                          call_info,
     args::CreateIndirectCommandsLayoutEXT&      args)
 {
-    // Check for null cases
-    if (args.pIndirectCommandsLayout.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pIndirectCommandsLayout.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pIndirectCommandsLayout))
     {
         VulkanReplayConsumer::Process_vkCreateIndirectCommandsLayoutEXT(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -4497,41 +2284,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyIndirectCommandsLayoutE
     const ApiCallInfo&                          call_info,
     args::DestroyIndirectCommandsLayoutEXT&     args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.indirectCommandsLayout is in allocatedLoopResources
-
-    // Call Process_vkDestroyIndirectCommandsLayoutEXT if:
-    //    We are not looping
-    //    We are looping and args.indirectCommandsLayout is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.indirectCommandsLayout))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.indirectCommandsLayout))
         VulkanReplayConsumer::Process_vkDestroyIndirectCommandsLayoutEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.indirectCommandsLayout);
-    }
-    else if (allocatedLoopResources.contains(args.indirectCommandsLayout))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyIndirectCommandsLayoutEXT(call_info, args);
-        allocatedLoopResources.erase(args.indirectCommandsLayout);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.indirectCommandsLayout);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyIndirectCommandsLayoutEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.indirectCommandsLayout);
     }
 }
 
@@ -4539,23 +2294,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateIndirectExecutionSetEXT(
     const ApiCallInfo&                          call_info,
     args::CreateIndirectExecutionSetEXT&        args)
 {
-    // Check for null cases
-    if (args.pIndirectExecutionSet.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pIndirectExecutionSet.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pIndirectExecutionSet))
     {
         VulkanReplayConsumer::Process_vkCreateIndirectExecutionSetEXT(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -4563,41 +2304,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyIndirectExecutionSetEXT
     const ApiCallInfo&                          call_info,
     args::DestroyIndirectExecutionSetEXT&       args)
 {
-    // Skip for loop iterations 1-(n-1).
-    // Skip if looping and if not final iteration
-    // Execute if args.indirectExecutionSet is in allocatedLoopResources
-
-    // Call Process_vkDestroyIndirectExecutionSetEXT if:
-    //    We are not looping
-    //    We are looping and args.indirectExecutionSet is in allocatedLoopResources
-    //    We are looping and this is the last iteration
-    if (!getFrameLoopInfo().IsLooping())
+    if (OnDestroy(args.indirectExecutionSet))
     {
-        GFXRECON_ASSERT(!allocatedLoopResources.contains(args.indirectExecutionSet))
         VulkanReplayConsumer::Process_vkDestroyIndirectExecutionSetEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.indirectExecutionSet);
-    }
-    else if (allocatedLoopResources.contains(args.indirectExecutionSet))
-    {
-        // Looping special case:
-        // This resource has been allocated WITHIN the loop range.
-        VulkanReplayConsumer::Process_vkDestroyIndirectExecutionSetEXT(call_info, args);
-        allocatedLoopResources.erase(args.indirectExecutionSet);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.indirectExecutionSet);
-    }
-    else if (getFrameLoopInfo().IsFinalIteration())
-    {
-        // Looping special case:
-        // This resource has been allocated BEFORE the loop range.
-        // Since it might still be in use during the loop range, ONLY free it in the last iteration.
-        VulkanReplayConsumer::Process_vkDestroyIndirectExecutionSetEXT(call_info, args);
-
-        // If this resource binds to memory, remove it from bound memory set
-        boundMemory.erase(args.indirectExecutionSet);
     }
 }
 
@@ -4605,23 +2314,9 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkCreateAccelerationStructureKHR
     const ApiCallInfo&                          call_info,
     args::CreateAccelerationStructureKHR&       args)
 {
-    // Check for null cases
-    if (args.pAccelerationStructure.IsNull())
-    {
-        return;
-    }
-    format::HandleId handle = *args.pAccelerationStructure.GetPointer();
-
-    // Pass the call along if we are not looping or
-    // if we are looping and the handle is not in allocatedLoopResources
-    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))
+    if (OnCreate(args.pAccelerationStructure))
     {
         VulkanReplayConsumer::Process_vkCreateAccelerationStructureKHR(call_info, args);
-        // If we are looping, save the handle in allocatedLoopResources
-        if (getFrameLoopInfo().IsLooping())
-        {
-            allocatedLoopResources.insert(handle);
-        }
     }
 }
 
@@ -4629,13 +2324,10 @@ void VulkanReplayFrameLoopConsumerBase::Process_vkDestroyAccelerationStructureKH
     const ApiCallInfo&                          call_info,
     args::DestroyAccelerationStructureKHR&      args)
 {
-    // Not fully implemented yet.
-    // Return if looping and we are not executing the last iteration.
-    if (getFrameLoopInfo().IsLooping() && !getFrameLoopInfo().IsFinalIteration())
+    if (OnDestroy(args.accelerationStructure))
     {
-        return;
+        VulkanReplayConsumer::Process_vkDestroyAccelerationStructureKHR(call_info, args);
     }
-    VulkanReplayConsumer::Process_vkDestroyAccelerationStructureKHR(call_info, args);
 }
 
 GFXRECON_END_NAMESPACE(decode)

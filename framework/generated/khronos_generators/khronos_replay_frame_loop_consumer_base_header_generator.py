@@ -53,7 +53,7 @@ class KhronosFrameLoopConsumerBaseHeaderGenerator():
                 [arg.split(' ')[-1] for arg in constructor_args.split(',')]
             )
             write(
-                '    {class_name}({}) :\n        VulkanReplayConsumer({})'.format(
+                '    {class_name}({}, graphics::FrameLoopInfo& frame_loop_info) :\n        VulkanReplayConsumer({}), lifetime_tracker_(frame_loop_info)'.format(
                     constructor_args, arg_list, class_name=class_name
                 ),
                 file=self.outFile
@@ -67,7 +67,26 @@ class KhronosFrameLoopConsumerBaseHeaderGenerator():
     def write_class_completion(self):
         write('', file=self.outFile)
         write('    protected:', file=self.outFile)
-        write('        std::set<format::HandleId>                             allocatedLoopResources;', file=self.outFile)
+        write('        /// Tracks a call creating a single object. Returns whether the call has to be replayed.', file=self.outFile)
+        write('        template <typename T>', file=self.outFile)
+        write('        bool OnCreate(const HandlePointerDecoder<T>& object)', file=self.outFile)
+        write('        {', file=self.outFile)
+        write('            return !object.IsNull() && !lifetime_tracker_.OnAllocate(object.GetSpan()).IsSkipped();', file=self.outFile)
+        write('        }\n', file=self.outFile)
+        write('        /// Tracks a call destroying a single object. Returns whether the call has to be replayed.', file=self.outFile)
+        write('        bool OnDestroy(format::HandleId handle)', file=self.outFile)
+        write('        {', file=self.outFile)
+        write('            if (lifetime_tracker_.OnFree({ &handle, 1 }).IsSkipped())', file=self.outFile)
+        write('            {', file=self.outFile)
+        write('                return false;', file=self.outFile)
+        write('            }\n', file=self.outFile)
+        write('            // An object created again by the next iteration has to be bound to its memory again.', file=self.outFile)
+        write('            boundMemory.erase(handle);', file=self.outFile)
+        write('            return true;', file=self.outFile)
+        write('        }\n', file=self.outFile)
+        write('        /// Decides which creates and destroys each iteration replays.', file=self.outFile)
+        write('        /// Capture IDs are unique across object types, so they can share a tracker.', file=self.outFile)
+        write('        FrameLoopLifetimeTracker                               lifetime_tracker_;', file=self.outFile)
         write('        std::unordered_map<format::HandleId, format::HandleId> boundMemory;', file=self.outFile)
         write('};', file=self.outFile)
 

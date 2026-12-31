@@ -43,8 +43,8 @@ class VulkanReplayFrameLoopConsumer : public VulkanReplayFrameLoopConsumerBase
     VulkanReplayFrameLoopConsumer(std::shared_ptr<application::Application> application,
                                   const VulkanReplayOptions&                options,
                                   graphics::FrameLoopInfo&                  frame_loop_info) :
-        VulkanReplayFrameLoopConsumerBase(application, options),
-        frame_loop_info_(frame_loop_info), lifetime_tracker_(frame_loop_info)
+        VulkanReplayFrameLoopConsumerBase(application, options, frame_loop_info),
+        frame_loop_info_(frame_loop_info)
     {}
 
     ~VulkanReplayFrameLoopConsumer() override;
@@ -387,9 +387,6 @@ class VulkanReplayFrameLoopConsumer : public VulkanReplayFrameLoopConsumerBase
     // Private data
   private:
     graphics::FrameLoopInfo& frame_loop_info_;
-
-    /// Tracks the lifetime of descriptor sets, to decide which allocations and frees each iteration replays.
-    FrameLoopLifetimeTracker lifetime_tracker_;
 
     VulkanDecoder* decoder_ = nullptr;
 

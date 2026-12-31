@@ -43,10 +43,8 @@ FrameLoopLifetimeTracker::CallReplay FrameLoopLifetimeTracker::OnAllocate(std::s
         }
         else if (frame_loop_info_.IsFirstIteration())
         {
-            // We do not know yet whether this handle will become:
-            // - transient (freed within the frame loop range)
-            // - or persistent (survives beyond the frame loop range).
-            pending_.insert(handle);
+            // The handle is persistent unless it gets freed within the frame loop range.
+            persistent_.insert(handle);
             replay.indices.push_back(i);
         }
         else if (transient_.count(handle) > 0)
@@ -67,9 +65,6 @@ FrameLoopLifetimeTracker::CallReplay FrameLoopLifetimeTracker::OnAllocate(std::s
 
 FrameLoopLifetimeTracker::CallReplay FrameLoopLifetimeTracker::OnFree(std::span<const format::HandleId> handles)
 {
-    // Handles should not be pending in non-first iterations.
-    GFXRECON_ASSERT(frame_loop_info_.IsFirstIteration() || pending_.empty());
-
     CallReplay replay;
     replay.handle_count = handles.size();
 
@@ -86,7 +81,7 @@ FrameLoopLifetimeTracker::CallReplay FrameLoopLifetimeTracker::OnFree(std::span<
         {
             GFXRECON_ASSERT(!frame_loop_info_.IsFinalIteration());
 
-            if (pending_.erase(handle) > 0)
+            if (persistent_.erase(handle) > 0)
             {
                 // Handle was allocated in the current iteration and is now freed.
                 transient_.insert(handle);
@@ -147,7 +142,7 @@ void FrameLoopLifetimeTracker::OnPoolDestroy(const std::unordered_set<format::Ha
 
     for (auto handle : handles)
     {
-        if ((pending_.erase(handle) > 0) || (persistent_.erase(handle) > 0))
+        if (persistent_.erase(handle) > 0)
         {
             // The handle no longer exists, so any later allocation of it has to be replayed.
             transient_.insert(handle);
@@ -156,21 +151,6 @@ void FrameLoopLifetimeTracker::OnPoolDestroy(const std::unordered_set<format::Ha
         // A handle allocated before the frame loop is now freed for real,
         // so its deferred destruction must not be replayed.
         deferred_destroy_.erase(handle);
-    }
-}
-
-void FrameLoopLifetimeTracker::OnFrameEnd()
-{
-    if (frame_loop_info_.IsFirstIteration())
-    {
-        persistent_.insert(pending_.begin(), pending_.end());
-        pending_.clear();
-    }
-    else if (frame_loop_info_.IsFinalIteration())
-    {
-        persistent_.clear();
-        transient_.clear();
-        GFXRECON_ASSERT(deferred_destroy_.empty());
     }
 }
 
