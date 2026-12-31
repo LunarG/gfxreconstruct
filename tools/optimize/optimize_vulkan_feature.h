@@ -28,7 +28,7 @@
 
 #include "decode/vulkan_detection_consumer.h"
 #include "format/format.h"
-#include "generated/generated_vulkan_decoder.h"
+#include "decode/vulkan_decoder.h"
 
 #include <memory>
 #include <string>

@@ -80,7 +80,10 @@ void EncodeStruct(ParameterEncoder* encoder, const VkClearValue& value)
     EncodeStruct(encoder, value.color);
 }
 
-void EncodeStruct(ParameterEncoder* encoder, const VkPipelineExecutableStatisticValueKHR& value)
+// The union is encoded as u64 for every format.
+void EncodeUnion(ParameterEncoder*                            encoder,
+                 const VkPipelineExecutableStatisticValueKHR& value,
+                 VkPipelineExecutableStatisticFormatKHR)
 {
     encoder->EncodeUInt64Value(value.u64);
 }

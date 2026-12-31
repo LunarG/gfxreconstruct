@@ -44,6 +44,18 @@ class DecodeAllocator
         return instance_->can_allocate_ ? instance_->allocator_.Allocate<T>(count, initialize) : nullptr;
     }
 
+    // Allocates into slot when slot is null, and returns slot. A Decoded_ wrapper's pointer member is null until the
+    // walk allocates it, or preset by the wrapper to storage it already has. Returns null as Allocate does.
+    template <typename T>
+    static T* AllocateIfNull(T*& slot)
+    {
+        if (slot == nullptr)
+        {
+            slot = Allocate<T>();
+        }
+        return slot;
+    }
+
     // End must be called to release any allocations made since last call to Begin. Currently allocated system memory
     // is re-used for future allocations.
     static void End();

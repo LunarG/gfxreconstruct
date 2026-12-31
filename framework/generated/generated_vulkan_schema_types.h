@@ -1,0 +1,11868 @@
+/*
+** Copyright (c) 2018-2023 Valve Corporation
+** Copyright (c) 2018-2026 LunarG, Inc.
+** Copyright (c) 2023 Advanced Micro Devices, Inc.
+**
+** Permission is hereby granted, free of charge, to any person obtaining a
+** copy of this software and associated documentation files (the "Software"),
+** to deal in the Software without restriction, including without limitation
+** the rights to use, copy, modify, merge, publish, distribute, sublicense,
+** and/or sell copies of the Software, and to permit persons to whom the
+** Software is furnished to do so, subject to the following conditions:
+**
+** The above copyright notice and this permission notice shall be included in
+** all copies or substantial portions of the Software.
+**
+** THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+** IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+** FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+** AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+** LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+** FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+** DEALINGS IN THE SOFTWARE.
+*/
+
+/*
+** This file is generated from the Khronos Vulkan XML API Registry.
+**
+*/
+
+#ifndef  GFXRECON_GENERATED_VULKAN_SCHEMA_TYPES_H
+#define  GFXRECON_GENERATED_VULKAN_SCHEMA_TYPES_H
+
+#include "format/platform_types.h"
+#include "schema/api_element.h"
+#include "util/defines.h"
+#include "util/type_list.h"
+
+#include "vulkan/vulkan.h"
+#include "vk_video/vulkan_video_codec_h264std.h"
+#include "vk_video/vulkan_video_codec_h264std_decode.h"
+#include "vk_video/vulkan_video_codec_h264std_encode.h"
+#include "vk_video/vulkan_video_codec_h265std.h"
+#include "vk_video/vulkan_video_codec_h265std_decode.h"
+#include "vk_video/vulkan_video_codec_h265std_encode.h"
+#include "vk_video/vulkan_video_codecs_common.h"
+
+#include <string_view>
+#include <type_traits>
+
+GFXRECON_BEGIN_NAMESPACE(gfxrecon)
+GFXRECON_BEGIN_NAMESPACE(schema)
+
+// API elements: one per type referenced by the schema. An API element carries its name, the
+// type the Vulkan headers declare (element_type) and the registry's category word for it. It
+// carries no wire type and no decoded type: those are bindings, binding::WireTypeOf and
+// binding::DecodedTypeOf.
+GFXRECON_BEGIN_NAMESPACE(vulkan)
+
+// The enumerant tables, defined in generated_vulkan_schema_enumerants.h. Each enumerated API element refers to its own.
+GFXRECON_BEGIN_NAMESPACE(enumerants)
+struct StdVideoAV1ChromaSamplePosition;
+struct StdVideoAV1ColorPrimaries;
+struct StdVideoAV1FrameRestorationType;
+struct StdVideoAV1FrameType;
+struct StdVideoAV1InterpolationFilter;
+struct StdVideoAV1Level;
+struct StdVideoAV1MatrixCoefficients;
+struct StdVideoAV1Profile;
+struct StdVideoAV1ReferenceName;
+struct StdVideoAV1TransferCharacteristics;
+struct StdVideoAV1TxMode;
+struct StdVideoDecodeH264FieldOrderCount;
+struct StdVideoH264AspectRatioIdc;
+struct StdVideoH264CabacInitIdc;
+struct StdVideoH264ChromaFormatIdc;
+struct StdVideoH264DisableDeblockingFilterIdc;
+struct StdVideoH264LevelIdc;
+struct StdVideoH264MemMgmtControlOp;
+struct StdVideoH264ModificationOfPicNumsIdc;
+struct StdVideoH264NonVclNaluType;
+struct StdVideoH264PictureType;
+struct StdVideoH264PocType;
+struct StdVideoH264ProfileIdc;
+struct StdVideoH264SliceType;
+struct StdVideoH264WeightedBipredIdc;
+struct StdVideoVP9ColorSpace;
+struct StdVideoVP9FrameType;
+struct StdVideoVP9InterpolationFilter;
+struct StdVideoVP9Level;
+struct StdVideoVP9Profile;
+struct StdVideoVP9ReferenceName;
+struct VkAccelerationStructureBuildTypeKHR;
+struct VkAccelerationStructureCompatibilityKHR;
+struct VkAccelerationStructureCreateFlagBitsKHR;
+struct VkAccelerationStructureMemoryRequirementsTypeNV;
+struct VkAccelerationStructureMotionInstanceTypeNV;
+struct VkAccelerationStructureSerializedBlockTypeKHR;
+struct VkAccelerationStructureTypeKHR;
+struct VkAccessFlagBits;
+struct VkAccessFlagBits2;
+struct VkAccessFlagBits3KHR;
+struct VkAcquireProfilingLockFlagBitsKHR;
+struct VkAddressCommandFlagBitsKHR;
+struct VkAddressCopyFlagBitsKHR;
+struct VkAntiLagModeAMD;
+struct VkAntiLagStageAMD;
+struct VkAttachmentDescriptionFlagBits;
+struct VkAttachmentLoadOp;
+struct VkAttachmentStoreOp;
+struct VkBlendFactor;
+struct VkBlendOp;
+struct VkBlendOverlapEXT;
+struct VkBlockMatchWindowCompareModeQCOM;
+struct VkBorderColor;
+struct VkBufferCreateFlagBits;
+struct VkBufferUsageFlagBits;
+struct VkBufferUsageFlagBits2;
+struct VkBuildAccelerationStructureFlagBitsKHR;
+struct VkBuildAccelerationStructureModeKHR;
+struct VkBuildMicromapFlagBitsEXT;
+struct VkBuildMicromapModeEXT;
+struct VkChromaLocation;
+struct VkCoarseSampleOrderTypeNV;
+struct VkColorComponentFlagBits;
+struct VkColorSpaceKHR;
+struct VkCommandBufferLevel;
+struct VkCommandBufferResetFlagBits;
+struct VkCommandBufferUsageFlagBits;
+struct VkCommandPoolCreateFlagBits;
+struct VkCommandPoolResetFlagBits;
+struct VkCompareOp;
+struct VkComponentSwizzle;
+struct VkComponentTypeKHR;
+struct VkCompositeAlphaFlagBitsKHR;
+struct VkConditionalRenderingFlagBitsEXT;
+struct VkConservativeRasterizationModeEXT;
+struct VkCooperativeMatrixFlagBitsEXT;
+struct VkCooperativeVectorMatrixLayoutEXT;
+struct VkCopyAccelerationStructureModeKHR;
+struct VkCopyMicromapModeEXT;
+struct VkCoverageModulationModeNV;
+struct VkCoverageReductionModeNV;
+struct VkCubicFilterWeightsQCOM;
+struct VkCullModeFlagBits;
+struct VkDataGraphModelCacheTypeQCOM;
+struct VkDataGraphOpticalFlowCreateFlagBitsARM;
+struct VkDataGraphOpticalFlowExecuteFlagBitsARM;
+struct VkDataGraphOpticalFlowGridSizeFlagBitsARM;
+struct VkDataGraphOpticalFlowImageUsageFlagBitsARM;
+struct VkDataGraphOpticalFlowPerformanceLevelARM;
+struct VkDataGraphPipelineDispatchFlagBitsARM;
+struct VkDataGraphPipelineNodeConnectionTypeARM;
+struct VkDataGraphPipelineNodeTypeARM;
+struct VkDataGraphPipelinePropertyARM;
+struct VkDataGraphPipelineSessionBindPointARM;
+struct VkDataGraphPipelineSessionBindPointTypeARM;
+struct VkDataGraphPipelineSessionCreateFlagBitsARM;
+struct VkDebugReportFlagBitsEXT;
+struct VkDebugReportObjectTypeEXT;
+struct VkDebugUtilsMessageSeverityFlagBitsEXT;
+struct VkDebugUtilsMessageTypeFlagBitsEXT;
+struct VkDefaultVertexAttributeValueKHR;
+struct VkDependencyFlagBits;
+struct VkDepthBiasRepresentationEXT;
+struct VkDepthClampModeEXT;
+struct VkDescriptorBindingFlagBits;
+struct VkDescriptorMappingSourceEXT;
+struct VkDescriptorPoolCreateFlagBits;
+struct VkDescriptorSetLayoutCreateFlagBits;
+struct VkDescriptorType;
+struct VkDescriptorUpdateTemplateType;
+struct VkDeviceAddressBindingFlagBitsEXT;
+struct VkDeviceAddressBindingTypeEXT;
+struct VkDeviceDiagnosticsConfigFlagBitsNV;
+struct VkDeviceEventTypeEXT;
+struct VkDeviceFaultAddressTypeKHR;
+struct VkDeviceFaultFlagBitsKHR;
+struct VkDeviceFaultVendorBinaryHeaderVersionKHR;
+struct VkDeviceGroupPresentModeFlagBitsKHR;
+struct VkDeviceMemoryReportEventTypeEXT;
+struct VkDeviceQueueCreateFlagBits;
+struct VkDirectDriverLoadingModeLUNARG;
+struct VkDiscardRectangleModeEXT;
+struct VkDisplacementMicromapFormatNV;
+struct VkDisplayEventTypeEXT;
+struct VkDisplayPlaneAlphaFlagBitsKHR;
+struct VkDisplayPowerStateEXT;
+struct VkDisplaySurfaceStereoTypeNV;
+struct VkDriverId;
+struct VkDynamicState;
+struct VkEventCreateFlagBits;
+struct VkExternalFenceFeatureFlagBits;
+struct VkExternalFenceHandleTypeFlagBits;
+struct VkExternalMemoryFeatureFlagBits;
+struct VkExternalMemoryFeatureFlagBitsNV;
+struct VkExternalMemoryHandleTypeFlagBits;
+struct VkExternalMemoryHandleTypeFlagBitsNV;
+struct VkExternalSemaphoreFeatureFlagBits;
+struct VkExternalSemaphoreHandleTypeFlagBits;
+struct VkFenceCreateFlagBits;
+struct VkFenceImportFlagBits;
+struct VkFilter;
+struct VkFormat;
+struct VkFormatFeatureFlagBits;
+struct VkFormatFeatureFlagBits2;
+struct VkFormatFeatureFlagBits4KHR;
+struct VkFragmentShadingRateCombinerOpKHR;
+struct VkFragmentShadingRateNV;
+struct VkFragmentShadingRateTypeNV;
+struct VkFrameBoundaryFlagBitsEXT;
+struct VkFramebufferCreateFlagBits;
+struct VkFrontFace;
+struct VkFullScreenExclusiveEXT;
+struct VkGeometryFlagBitsKHR;
+struct VkGeometryInstanceFlagBitsKHR;
+struct VkGeometryTypeKHR;
+struct VkGpaDeviceClockModeAMD;
+struct VkGpaPerfBlockAMD;
+struct VkGpaSampleTypeAMD;
+struct VkGpaSqShaderStageFlagBitsAMD;
+struct VkGraphicsPipelineLibraryFlagBitsEXT;
+struct VkHdrSmpteSt209450PowerPreferenceGOOGLE;
+struct VkHostImageCopyFlagBits;
+struct VkImageAspectFlagBits;
+struct VkImageCompressionFixedRateFlagBitsEXT;
+struct VkImageCompressionFlagBitsEXT;
+struct VkImageCreateFlagBits;
+struct VkImageCreateFlagBits2KHR;
+struct VkImageLayout;
+struct VkImageTiling;
+struct VkImageTilingControlEXT;
+struct VkImageType;
+struct VkImageUsageFlagBits;
+struct VkImageUsageFlagBits2KHR;
+struct VkImageViewCreateFlagBits;
+struct VkImageViewType;
+struct VkIndexType;
+struct VkIndirectCommandsInputModeFlagBitsEXT;
+struct VkIndirectCommandsLayoutUsageFlagBitsEXT;
+struct VkIndirectCommandsLayoutUsageFlagBitsNV;
+struct VkIndirectCommandsTokenTypeEXT;
+struct VkIndirectCommandsTokenTypeNV;
+struct VkIndirectExecutionSetInfoTypeEXT;
+struct VkIndirectStateFlagBitsNV;
+struct VkInstanceCreateFlagBits;
+struct VkInternalAllocationType;
+struct VkLatencyMarkerNV;
+struct VkLayerSettingTypeEXT;
+struct VkLayeredDriverUnderlyingApiMSFT;
+struct VkLineRasterizationMode;
+struct VkLogicOp;
+struct VkMemoryAllocateFlagBits;
+struct VkMemoryDecompressionMethodFlagBitsEXT;
+struct VkMemoryHeapFlagBits;
+struct VkMemoryMapFlagBits;
+struct VkMemoryOverallocationBehaviorAMD;
+struct VkMemoryPropertyFlagBits;
+struct VkMemoryUnmapFlagBits;
+struct VkMicromapCreateFlagBitsEXT;
+struct VkMicromapTypeEXT;
+struct VkNeuralAcceleratorStatisticsModeARM;
+struct VkObjectType;
+struct VkOpacityMicromapFormatKHR;
+struct VkOpacityMicromapSpecialIndexKHR;
+struct VkOpticalFlowExecuteFlagBitsNV;
+struct VkOpticalFlowGridSizeFlagBitsNV;
+struct VkOpticalFlowPerformanceLevelNV;
+struct VkOpticalFlowSessionBindingPointNV;
+struct VkOpticalFlowSessionCreateFlagBitsNV;
+struct VkOpticalFlowUsageFlagBitsNV;
+struct VkOutOfBandQueueTypeNV;
+struct VkPartitionedAccelerationStructureInstanceFlagBitsNV;
+struct VkPartitionedAccelerationStructureOpTypeNV;
+struct VkPastPresentationTimingFlagBitsEXT;
+struct VkPeerMemoryFeatureFlagBits;
+struct VkPerfHintTypeQCOM;
+struct VkPerformanceConfigurationTypeINTEL;
+struct VkPerformanceCounterDescriptionFlagBitsKHR;
+struct VkPerformanceCounterScopeKHR;
+struct VkPerformanceCounterStorageKHR;
+struct VkPerformanceCounterUnitKHR;
+struct VkPerformanceOverrideTypeINTEL;
+struct VkPerformanceParameterTypeINTEL;
+struct VkPerformanceValueTypeINTEL;
+struct VkPhysicalDeviceDataGraphOperationTypeARM;
+struct VkPhysicalDeviceDataGraphProcessingEngineTypeARM;
+struct VkPhysicalDeviceLayeredApiKHR;
+struct VkPhysicalDeviceSchedulingControlsFlagBitsARM;
+struct VkPhysicalDeviceType;
+struct VkPipelineBindPoint;
+struct VkPipelineCacheCreateFlagBits;
+struct VkPipelineCacheHeaderVersion;
+struct VkPipelineColorBlendStateCreateFlagBits;
+struct VkPipelineCompilerControlFlagBitsAMD;
+struct VkPipelineCreateFlagBits;
+struct VkPipelineCreateFlagBits2;
+struct VkPipelineCreationFeedbackFlagBits;
+struct VkPipelineDepthStencilStateCreateFlagBits;
+struct VkPipelineExecutableStatisticFormatKHR;
+struct VkPipelineLayoutCreateFlagBits;
+struct VkPipelineRobustnessBufferBehavior;
+struct VkPipelineRobustnessImageBehavior;
+struct VkPipelineShaderStageCreateFlagBits;
+struct VkPipelineStageFlagBits;
+struct VkPipelineStageFlagBits2;
+struct VkPointClippingBehavior;
+struct VkPolygonMode;
+struct VkPresentGravityFlagBitsKHR;
+struct VkPresentModeKHR;
+struct VkPresentScalingFlagBitsKHR;
+struct VkPresentStageFlagBitsEXT;
+struct VkPresentTimingInfoFlagBitsEXT;
+struct VkPrimitiveTopology;
+struct VkPrivateDataSlotCreateFlagBits;
+struct VkProvokingVertexModeEXT;
+struct VkQueryControlFlagBits;
+struct VkQueryPipelineStatisticFlagBits;
+struct VkQueryPoolCreateFlagBits;
+struct VkQueryPoolSamplingModeINTEL;
+struct VkQueryResultFlagBits;
+struct VkQueryResultStatusKHR;
+struct VkQueryType;
+struct VkQueueFlagBits;
+struct VkQueueGlobalPriority;
+struct VkRasterizationOrderAMD;
+struct VkRayTracingInvocationReorderModeEXT;
+struct VkRayTracingLssIndexingModeNV;
+struct VkRayTracingLssPrimitiveEndCapsModeNV;
+struct VkRayTracingShaderGroupTypeKHR;
+struct VkRenderPassCreateFlagBits;
+struct VkRenderingAttachmentFlagBitsKHR;
+struct VkRenderingFlagBits;
+struct VkResolveImageFlagBitsKHR;
+struct VkResolveModeFlagBits;
+struct VkResult;
+struct VkSampleCountFlagBits;
+struct VkSamplerAddressMode;
+struct VkSamplerCreateFlagBits;
+struct VkSamplerMipmapMode;
+struct VkSamplerReductionMode;
+struct VkSamplerYcbcrModelConversion;
+struct VkSamplerYcbcrRange;
+struct VkScopeKHR;
+struct VkSemaphoreImportFlagBits;
+struct VkSemaphoreType;
+struct VkSemaphoreWaitFlagBits;
+struct VkShaderCodeTypeEXT;
+struct VkShaderCorePropertiesFlagBitsAMD;
+struct VkShaderCreateFlagBitsEXT;
+struct VkShaderFloatControlsIndependence;
+struct VkShaderGroupShaderKHR;
+struct VkShaderInfoTypeAMD;
+struct VkShaderStageFlagBits;
+struct VkShadingRatePaletteEntryNV;
+struct VkSharingMode;
+struct VkSparseImageFormatFlagBits;
+struct VkSparseMemoryBindFlagBits;
+struct VkSpirvResourceTypeFlagBitsEXT;
+struct VkStencilFaceFlagBits;
+struct VkStencilOp;
+struct VkStructureType;
+struct VkSubgroupFeatureFlagBits;
+struct VkSubmitFlagBits;
+struct VkSubpassContents;
+struct VkSubpassDescriptionFlagBits;
+struct VkSubpassMergeStatusEXT;
+struct VkSurfaceCounterFlagBitsEXT;
+struct VkSurfaceTransformFlagBitsKHR;
+struct VkSwapchainCreateFlagBitsKHR;
+struct VkSystemAllocationScope;
+struct VkTensorCreateFlagBitsARM;
+struct VkTensorTilingARM;
+struct VkTensorUsageFlagBitsARM;
+struct VkTensorViewCreateFlagBitsARM;
+struct VkTessellationDomainOrigin;
+struct VkThrottleHintTypeSEC;
+struct VkTileShadingRenderPassFlagBitsQCOM;
+struct VkTimeDomainKHR;
+struct VkToolPurposeFlagBits;
+struct VkValidationCacheHeaderVersionEXT;
+struct VkValidationCheckEXT;
+struct VkValidationFeatureDisableEXT;
+struct VkValidationFeatureEnableEXT;
+struct VkVendorId;
+struct VkVertexInputRate;
+struct VkVideoCapabilityFlagBitsKHR;
+struct VkVideoChromaSubsamplingFlagBitsKHR;
+struct VkVideoCodecOperationFlagBitsKHR;
+struct VkVideoCodingControlFlagBitsKHR;
+struct VkVideoComponentBitDepthFlagBitsKHR;
+struct VkVideoDecodeCapabilityFlagBitsKHR;
+struct VkVideoDecodeH264PictureLayoutFlagBitsKHR;
+struct VkVideoDecodeUsageFlagBitsKHR;
+struct VkVideoEncodeAV1CapabilityFlagBitsKHR;
+struct VkVideoEncodeAV1PredictionModeKHR;
+struct VkVideoEncodeAV1RateControlFlagBitsKHR;
+struct VkVideoEncodeAV1RateControlGroupKHR;
+struct VkVideoEncodeAV1StdFlagBitsKHR;
+struct VkVideoEncodeAV1SuperblockSizeFlagBitsKHR;
+struct VkVideoEncodeCapabilityFlagBitsKHR;
+struct VkVideoEncodeContentFlagBitsKHR;
+struct VkVideoEncodeFeedbackFlagBitsKHR;
+struct VkVideoEncodeFlagBitsKHR;
+struct VkVideoEncodeH264CapabilityFlagBitsKHR;
+struct VkVideoEncodeH264RateControlFlagBitsKHR;
+struct VkVideoEncodeH264StdFlagBitsKHR;
+struct VkVideoEncodeH265CtbSizeFlagBitsKHR;
+struct VkVideoEncodeIntraRefreshModeFlagBitsKHR;
+struct VkVideoEncodePerPartitionFeedbackFlagBitsKHR;
+struct VkVideoEncodeRateControlModeFlagBitsKHR;
+struct VkVideoEncodeRgbChromaOffsetFlagBitsVALVE;
+struct VkVideoEncodeRgbModelConversionFlagBitsVALVE;
+struct VkVideoEncodeRgbRangeCompressionFlagBitsVALVE;
+struct VkVideoEncodeTuningModeKHR;
+struct VkVideoEncodeUsageFlagBitsKHR;
+struct VkVideoSessionCreateFlagBitsKHR;
+struct VkVideoSessionParametersCreateFlagBitsKHR;
+struct VkViewportCoordinateSwizzleNV;
+struct EmptyBitvalues;
+struct EmptyBitvalues64;
+GFXRECON_END_NAMESPACE(enumerants)
+
+GFXRECON_BEGIN_NAMESPACE(api_elements)
+// Platform typedefs (platform_types.json and REPLACE_TYPE in vulkan_base_generator.py): a typedef
+// whose replaceWith adds a star is a deref_ element for the type it points at, with the typedef as
+// source_type; any other keeps the platform header's name and type. The category is Void
+// when the substituted base type is void, else the substituted type's, e.g. Scalar for DWORD.
+struct AHardwareBuffer;
+struct ANativeWindow;
+struct CAMetalLayer;
+struct Char;
+struct DWORD;
+struct Display;
+struct Double;
+struct EmptyBitvalues;
+struct EmptyBitvalues64;
+struct Float;
+struct GgpFrameToken;
+struct GgpStreamDescriptor;
+struct IDirectFB;
+struct IDirectFBSurface;
+struct Int;
+struct Int16;
+struct Int32;
+struct Int64;
+struct Int8;
+struct PFN_vkAllocationFunction;
+struct PFN_vkDebugReportCallbackEXT;
+struct PFN_vkDebugUtilsMessengerCallbackEXT;
+struct PFN_vkDeviceMemoryReportCallbackEXT;
+struct PFN_vkFreeFunction;
+struct PFN_vkGetInstanceProcAddrLUNARG;
+struct PFN_vkInternalAllocationNotification;
+struct PFN_vkInternalFreeNotification;
+struct PFN_vkReallocationFunction;
+struct RROutput;
+struct SECURITY_ATTRIBUTES;
+struct SizeT;
+struct StdVideoAV1CDEF;
+struct StdVideoAV1ChromaSamplePosition;
+struct StdVideoAV1ColorConfig;
+struct StdVideoAV1ColorConfigFlags;
+struct StdVideoAV1ColorPrimaries;
+struct StdVideoAV1FilmGrain;
+struct StdVideoAV1FilmGrainFlags;
+struct StdVideoAV1FrameRestorationType;
+struct StdVideoAV1FrameType;
+struct StdVideoAV1GlobalMotion;
+struct StdVideoAV1InterpolationFilter;
+struct StdVideoAV1Level;
+struct StdVideoAV1LoopFilter;
+struct StdVideoAV1LoopFilterFlags;
+struct StdVideoAV1LoopRestoration;
+struct StdVideoAV1MatrixCoefficients;
+struct StdVideoAV1Profile;
+struct StdVideoAV1Quantization;
+struct StdVideoAV1QuantizationFlags;
+struct StdVideoAV1ReferenceName;
+struct StdVideoAV1Segmentation;
+struct StdVideoAV1SequenceHeader;
+struct StdVideoAV1SequenceHeaderFlags;
+struct StdVideoAV1TileInfo;
+struct StdVideoAV1TileInfoFlags;
+struct StdVideoAV1TimingInfo;
+struct StdVideoAV1TimingInfoFlags;
+struct StdVideoAV1TransferCharacteristics;
+struct StdVideoAV1TxMode;
+struct StdVideoDecodeAV1PictureInfo;
+struct StdVideoDecodeAV1PictureInfoFlags;
+struct StdVideoDecodeAV1ReferenceInfo;
+struct StdVideoDecodeAV1ReferenceInfoFlags;
+struct StdVideoDecodeH264FieldOrderCount;
+struct StdVideoDecodeH264PictureInfo;
+struct StdVideoDecodeH264PictureInfoFlags;
+struct StdVideoDecodeH264ReferenceInfo;
+struct StdVideoDecodeH264ReferenceInfoFlags;
+struct StdVideoDecodeVP9PictureInfo;
+struct StdVideoDecodeVP9PictureInfoFlags;
+struct StdVideoEncodeAV1DecoderModelInfo;
+struct StdVideoEncodeAV1ExtensionHeader;
+struct StdVideoEncodeAV1OperatingPointInfo;
+struct StdVideoEncodeAV1OperatingPointInfoFlags;
+struct StdVideoEncodeAV1PictureInfo;
+struct StdVideoEncodeAV1PictureInfoFlags;
+struct StdVideoEncodeAV1ReferenceInfo;
+struct StdVideoEncodeAV1ReferenceInfoFlags;
+struct StdVideoEncodeH264PictureInfo;
+struct StdVideoEncodeH264PictureInfoFlags;
+struct StdVideoEncodeH264RefListModEntry;
+struct StdVideoEncodeH264RefPicMarkingEntry;
+struct StdVideoEncodeH264ReferenceInfo;
+struct StdVideoEncodeH264ReferenceInfoFlags;
+struct StdVideoEncodeH264ReferenceListsInfo;
+struct StdVideoEncodeH264ReferenceListsInfoFlags;
+struct StdVideoEncodeH264SliceHeader;
+struct StdVideoEncodeH264SliceHeaderFlags;
+struct StdVideoEncodeH264WeightTable;
+struct StdVideoEncodeH264WeightTableFlags;
+struct StdVideoH264AspectRatioIdc;
+struct StdVideoH264CabacInitIdc;
+struct StdVideoH264ChromaFormatIdc;
+struct StdVideoH264DisableDeblockingFilterIdc;
+struct StdVideoH264HrdParameters;
+struct StdVideoH264LevelIdc;
+struct StdVideoH264MemMgmtControlOp;
+struct StdVideoH264ModificationOfPicNumsIdc;
+struct StdVideoH264NonVclNaluType;
+struct StdVideoH264PictureParameterSet;
+struct StdVideoH264PictureType;
+struct StdVideoH264PocType;
+struct StdVideoH264PpsFlags;
+struct StdVideoH264ProfileIdc;
+struct StdVideoH264ScalingLists;
+struct StdVideoH264SequenceParameterSet;
+struct StdVideoH264SequenceParameterSetVui;
+struct StdVideoH264SliceType;
+struct StdVideoH264SpsFlags;
+struct StdVideoH264SpsVuiFlags;
+struct StdVideoH264WeightedBipredIdc;
+struct StdVideoVP9ColorConfig;
+struct StdVideoVP9ColorConfigFlags;
+struct StdVideoVP9ColorSpace;
+struct StdVideoVP9FrameType;
+struct StdVideoVP9InterpolationFilter;
+struct StdVideoVP9Level;
+struct StdVideoVP9LoopFilter;
+struct StdVideoVP9LoopFilterFlags;
+struct StdVideoVP9Profile;
+struct StdVideoVP9ReferenceName;
+struct StdVideoVP9Segmentation;
+struct StdVideoVP9SegmentationFlags;
+struct UInt16;
+struct UInt32;
+struct UInt64;
+struct UInt8;
+struct VisualID;
+struct VkAabbPositionsKHR;
+struct VkAccelerationStructureBuildGeometryInfoKHR;
+struct VkAccelerationStructureBuildRangeInfoKHR;
+struct VkAccelerationStructureBuildSizesInfoKHR;
+struct VkAccelerationStructureBuildTypeKHR;
+struct VkAccelerationStructureCaptureDescriptorDataInfoEXT;
+struct VkAccelerationStructureCompatibilityKHR;
+struct VkAccelerationStructureCreateFlagBitsKHR;
+struct VkAccelerationStructureCreateFlagsKHR;
+struct VkAccelerationStructureCreateInfo2KHR;
+struct VkAccelerationStructureCreateInfoKHR;
+struct VkAccelerationStructureCreateInfoNV;
+struct VkAccelerationStructureDeviceAddressInfoKHR;
+struct VkAccelerationStructureGeometryAabbsDataKHR;
+struct VkAccelerationStructureGeometryDataKHR;
+struct VkAccelerationStructureGeometryInstancesDataKHR;
+struct VkAccelerationStructureGeometryKHR;
+struct VkAccelerationStructureGeometryLinearSweptSpheresDataNV;
+struct VkAccelerationStructureGeometryMicromapDataKHR;
+struct VkAccelerationStructureGeometryMotionTrianglesDataNV;
+struct VkAccelerationStructureGeometrySpheresDataNV;
+struct VkAccelerationStructureGeometryTrianglesDataKHR;
+struct VkAccelerationStructureInfoNV;
+struct VkAccelerationStructureInstanceKHR;
+struct VkAccelerationStructureKHR;
+struct VkAccelerationStructureMatrixMotionInstanceNV;
+struct VkAccelerationStructureMemoryRequirementsInfoNV;
+struct VkAccelerationStructureMemoryRequirementsTypeNV;
+struct VkAccelerationStructureMotionInfoFlagsNV;
+struct VkAccelerationStructureMotionInfoNV;
+struct VkAccelerationStructureMotionInstanceDataNV;
+struct VkAccelerationStructureMotionInstanceFlagsNV;
+struct VkAccelerationStructureMotionInstanceNV;
+struct VkAccelerationStructureMotionInstanceTypeNV;
+struct VkAccelerationStructureNV;
+struct VkAccelerationStructureSRTMotionInstanceNV;
+struct VkAccelerationStructureSerializedBlockTypeKHR;
+struct VkAccelerationStructureTrianglesDisplacementMicromapNV;
+struct VkAccelerationStructureTrianglesOpacityMicromapEXT;
+struct VkAccelerationStructureTrianglesOpacityMicromapKHR;
+struct VkAccelerationStructureTypeKHR;
+struct VkAccelerationStructureVersionInfoKHR;
+struct VkAccessFlagBits;
+struct VkAccessFlagBits2;
+struct VkAccessFlagBits3KHR;
+struct VkAccessFlags;
+struct VkAccessFlags2;
+struct VkAccessFlags3KHR;
+struct VkAcquireNextImageInfoKHR;
+struct VkAcquireProfilingLockFlagBitsKHR;
+struct VkAcquireProfilingLockFlagsKHR;
+struct VkAcquireProfilingLockInfoKHR;
+struct VkAddressCommandFlagBitsKHR;
+struct VkAddressCommandFlagsKHR;
+struct VkAddressCopyFlagBitsKHR;
+struct VkAddressCopyFlagsKHR;
+struct VkAllocationCallbacks;
+struct VkAmigoProfilingSubmitInfoSEC;
+struct VkAndroidHardwareBufferFormatProperties2ANDROID;
+struct VkAndroidHardwareBufferFormatPropertiesANDROID;
+struct VkAndroidHardwareBufferFormatResolvePropertiesANDROID;
+struct VkAndroidHardwareBufferPropertiesANDROID;
+struct VkAndroidHardwareBufferUsageANDROID;
+struct VkAndroidSurfaceCreateFlagsKHR;
+struct VkAndroidSurfaceCreateInfoKHR;
+struct VkAntiLagDataAMD;
+struct VkAntiLagModeAMD;
+struct VkAntiLagPresentationInfoAMD;
+struct VkAntiLagStageAMD;
+struct VkApplicationInfo;
+struct VkAttachmentDescription;
+struct VkAttachmentDescription2;
+struct VkAttachmentDescriptionFlagBits;
+struct VkAttachmentDescriptionFlags;
+struct VkAttachmentDescriptionStencilLayout;
+struct VkAttachmentFeedbackLoopInfoEXT;
+struct VkAttachmentLoadOp;
+struct VkAttachmentReference;
+struct VkAttachmentReference2;
+struct VkAttachmentReferenceStencilLayout;
+struct VkAttachmentSampleCountInfoAMD;
+struct VkAttachmentSampleLocationsEXT;
+struct VkAttachmentStoreOp;
+struct VkBaseInStructure;
+struct VkBaseOutStructure;
+struct VkBeginCustomResolveInfoEXT;
+struct VkBindAccelerationStructureMemoryInfoNV;
+struct VkBindBufferMemoryDeviceGroupInfo;
+struct VkBindBufferMemoryInfo;
+struct VkBindDataGraphPipelineSessionMemoryInfoARM;
+struct VkBindDescriptorBufferEmbeddedSamplersInfoEXT;
+struct VkBindDescriptorSetsInfo;
+struct VkBindHeapInfoEXT;
+struct VkBindImageMemoryDeviceGroupInfo;
+struct VkBindImageMemoryInfo;
+struct VkBindImageMemorySwapchainInfoKHR;
+struct VkBindImagePlaneMemoryInfo;
+struct VkBindIndexBuffer3InfoKHR;
+struct VkBindIndexBufferIndirectCommandEXT;
+struct VkBindIndexBufferIndirectCommandNV;
+struct VkBindMemoryStatus;
+struct VkBindPipelineIndirectCommandNV;
+struct VkBindShaderGroupIndirectCommandNV;
+struct VkBindSparseInfo;
+struct VkBindTensorMemoryInfoARM;
+struct VkBindTransformFeedbackBuffer2InfoEXT;
+struct VkBindVertexBuffer3InfoKHR;
+struct VkBindVertexBufferIndirectCommandEXT;
+struct VkBindVertexBufferIndirectCommandNV;
+struct VkBindVideoSessionMemoryInfoKHR;
+struct VkBlendFactor;
+struct VkBlendOp;
+struct VkBlendOverlapEXT;
+struct VkBlitImageCubicWeightsInfoQCOM;
+struct VkBlitImageInfo2;
+struct VkBlockMatchWindowCompareModeQCOM;
+struct VkBool32;
+struct VkBorderColor;
+struct VkBuffer;
+struct VkBufferCaptureDescriptorDataInfoEXT;
+struct VkBufferCopy;
+struct VkBufferCopy2;
+struct VkBufferCreateFlagBits;
+struct VkBufferCreateFlags;
+struct VkBufferCreateInfo;
+struct VkBufferDeviceAddressAlignmentAllocateInfoVALVE;
+struct VkBufferDeviceAddressCreateInfoEXT;
+struct VkBufferDeviceAddressInfo;
+struct VkBufferImageCopy;
+struct VkBufferImageCopy2;
+struct VkBufferMemoryBarrier;
+struct VkBufferMemoryBarrier2;
+struct VkBufferMemoryRequirementsInfo2;
+struct VkBufferOpaqueCaptureAddressCreateInfo;
+struct VkBufferUsageFlagBits;
+struct VkBufferUsageFlagBits2;
+struct VkBufferUsageFlags;
+struct VkBufferUsageFlags2;
+struct VkBufferUsageFlags2CreateInfo;
+struct VkBufferView;
+struct VkBufferViewCreateFlags;
+struct VkBufferViewCreateInfo;
+struct VkBuildAccelerationStructureFlagBitsKHR;
+struct VkBuildAccelerationStructureFlagsKHR;
+struct VkBuildAccelerationStructureModeKHR;
+struct VkBuildMicromapFlagBitsEXT;
+struct VkBuildMicromapFlagsEXT;
+struct VkBuildMicromapModeEXT;
+struct VkBuildPartitionedAccelerationStructureIndirectCommandNV;
+struct VkBuildPartitionedAccelerationStructureInfoNV;
+struct VkCalibratedTimestampInfoKHR;
+struct VkCheckpointData2NV;
+struct VkCheckpointDataNV;
+struct VkChromaLocation;
+struct VkClearAttachment;
+struct VkClearColorValue;
+struct VkClearDepthStencilValue;
+struct VkClearRect;
+struct VkClearValue;
+struct VkCoarseSampleLocationNV;
+struct VkCoarseSampleOrderCustomNV;
+struct VkCoarseSampleOrderTypeNV;
+struct VkColorBlendAdvancedEXT;
+struct VkColorBlendEquationEXT;
+struct VkColorComponentFlagBits;
+struct VkColorComponentFlags;
+struct VkColorSpaceKHR;
+struct VkCommandBuffer;
+struct VkCommandBufferAllocateInfo;
+struct VkCommandBufferBeginInfo;
+struct VkCommandBufferInheritanceConditionalRenderingInfoEXT;
+struct VkCommandBufferInheritanceDescriptorHeapInfoEXT;
+struct VkCommandBufferInheritanceInfo;
+struct VkCommandBufferInheritanceRenderPassTransformInfoQCOM;
+struct VkCommandBufferInheritanceRenderingInfo;
+struct VkCommandBufferInheritanceViewportScissorInfoNV;
+struct VkCommandBufferLevel;
+struct VkCommandBufferResetFlagBits;
+struct VkCommandBufferResetFlags;
+struct VkCommandBufferSubmitInfo;
+struct VkCommandBufferUsageFlagBits;
+struct VkCommandBufferUsageFlags;
+struct VkCommandPool;
+struct VkCommandPoolCreateFlagBits;
+struct VkCommandPoolCreateFlags;
+struct VkCommandPoolCreateInfo;
+struct VkCommandPoolResetFlagBits;
+struct VkCommandPoolResetFlags;
+struct VkCommandPoolTrimFlags;
+struct VkCompareOp;
+struct VkComponentMapping;
+struct VkComponentSwizzle;
+struct VkComponentTypeKHR;
+struct VkCompositeAlphaFlagBitsKHR;
+struct VkCompositeAlphaFlagsKHR;
+struct VkComputeOccupancyPriorityParametersNV;
+struct VkComputePipelineCreateInfo;
+struct VkComputePipelineIndirectBufferInfoNV;
+struct VkConditionalRenderingBeginInfo2EXT;
+struct VkConditionalRenderingBeginInfoEXT;
+struct VkConditionalRenderingFlagBitsEXT;
+struct VkConditionalRenderingFlagsEXT;
+struct VkConformanceVersion;
+struct VkConservativeRasterizationModeEXT;
+struct VkConvertCooperativeVectorMatrixInfoEXT;
+struct VkCooperativeMatrixFlagBitsEXT;
+struct VkCooperativeMatrixFlagsEXT;
+struct VkCooperativeMatrixFlexibleDimensionsPropertiesNV;
+struct VkCooperativeMatrixProperties2EXT;
+struct VkCooperativeMatrixPropertiesKHR;
+struct VkCooperativeMatrixPropertiesNV;
+struct VkCooperativeVectorMatrixLayoutEXT;
+struct VkCooperativeVectorPropertiesEXT;
+struct VkCopyAccelerationStructureInfoKHR;
+struct VkCopyAccelerationStructureModeKHR;
+struct VkCopyAccelerationStructureToMemoryInfoKHR;
+struct VkCopyBufferInfo2;
+struct VkCopyBufferToImageInfo2;
+struct VkCopyCommandTransformInfoQCOM;
+struct VkCopyDescriptorSet;
+struct VkCopyDeviceMemoryImageInfoKHR;
+struct VkCopyDeviceMemoryInfoKHR;
+struct VkCopyImageInfo2;
+struct VkCopyImageToBufferInfo2;
+struct VkCopyImageToImageInfo;
+struct VkCopyImageToMemoryInfo;
+struct VkCopyMemoryIndirectCommandKHR;
+struct VkCopyMemoryIndirectInfoKHR;
+struct VkCopyMemoryToAccelerationStructureInfoKHR;
+struct VkCopyMemoryToImageIndirectCommandKHR;
+struct VkCopyMemoryToImageIndirectInfoKHR;
+struct VkCopyMemoryToImageInfo;
+struct VkCopyMemoryToMicromapInfoEXT;
+struct VkCopyMicromapInfoEXT;
+struct VkCopyMicromapModeEXT;
+struct VkCopyMicromapToMemoryInfoEXT;
+struct VkCopyTensorInfoARM;
+struct VkCoverageModulationModeNV;
+struct VkCoverageReductionModeNV;
+struct VkCubicFilterWeightsQCOM;
+struct VkCullModeFlagBits;
+struct VkCullModeFlags;
+struct VkCustomResolveCreateInfoEXT;
+struct VkD3D12FenceSubmitInfoKHR;
+struct VkDataGraphModelCacheTypeQCOM;
+struct VkDataGraphOpticalFlowCreateFlagBitsARM;
+struct VkDataGraphOpticalFlowCreateFlagsARM;
+struct VkDataGraphOpticalFlowExecuteFlagBitsARM;
+struct VkDataGraphOpticalFlowExecuteFlagsARM;
+struct VkDataGraphOpticalFlowGridSizeFlagBitsARM;
+struct VkDataGraphOpticalFlowGridSizeFlagsARM;
+struct VkDataGraphOpticalFlowImageFormatInfoARM;
+struct VkDataGraphOpticalFlowImageFormatPropertiesARM;
+struct VkDataGraphOpticalFlowImageUsageFlagBitsARM;
+struct VkDataGraphOpticalFlowImageUsageFlagsARM;
+struct VkDataGraphOpticalFlowPerformanceLevelARM;
+struct VkDataGraphPipelineBuiltinModelCreateInfoQCOM;
+struct VkDataGraphPipelineCompilerControlCreateInfoARM;
+struct VkDataGraphPipelineConstantARM;
+struct VkDataGraphPipelineConstantTensorSemiStructuredSparsityInfoARM;
+struct VkDataGraphPipelineCreateInfoARM;
+struct VkDataGraphPipelineDispatchFlagBitsARM;
+struct VkDataGraphPipelineDispatchFlagsARM;
+struct VkDataGraphPipelineDispatchInfoARM;
+struct VkDataGraphPipelineIdentifierCreateInfoARM;
+struct VkDataGraphPipelineInfoARM;
+struct VkDataGraphPipelineNeuralStatisticsCreateInfoARM;
+struct VkDataGraphPipelineNodeConnectionTypeARM;
+struct VkDataGraphPipelineNodeTypeARM;
+struct VkDataGraphPipelineOpticalFlowCreateInfoARM;
+struct VkDataGraphPipelineOpticalFlowDispatchInfoARM;
+struct VkDataGraphPipelinePropertyARM;
+struct VkDataGraphPipelinePropertyQueryResultARM;
+struct VkDataGraphPipelineResourceInfoARM;
+struct VkDataGraphPipelineResourceInfoImageLayoutARM;
+struct VkDataGraphPipelineSessionARM;
+struct VkDataGraphPipelineSessionBindPointARM;
+struct VkDataGraphPipelineSessionBindPointRequirementARM;
+struct VkDataGraphPipelineSessionBindPointRequirementsInfoARM;
+struct VkDataGraphPipelineSessionBindPointTypeARM;
+struct VkDataGraphPipelineSessionCreateFlagBitsARM;
+struct VkDataGraphPipelineSessionCreateFlagsARM;
+struct VkDataGraphPipelineSessionCreateInfoARM;
+struct VkDataGraphPipelineSessionMemoryRequirementsInfoARM;
+struct VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM;
+struct VkDataGraphPipelineShaderModuleCreateInfoARM;
+struct VkDataGraphPipelineSingleNodeConnectionARM;
+struct VkDataGraphPipelineSingleNodeCreateInfoARM;
+struct VkDataGraphProcessingEngineCreateInfoARM;
+struct VkDebugMarkerMarkerInfoEXT;
+struct VkDebugMarkerObjectNameInfoEXT;
+struct VkDebugMarkerObjectTagInfoEXT;
+struct VkDebugReportCallbackCreateInfoEXT;
+struct VkDebugReportCallbackEXT;
+struct VkDebugReportFlagBitsEXT;
+struct VkDebugReportFlagsEXT;
+struct VkDebugReportObjectTypeEXT;
+struct VkDebugUtilsLabelEXT;
+struct VkDebugUtilsMessageSeverityFlagBitsEXT;
+struct VkDebugUtilsMessageSeverityFlagsEXT;
+struct VkDebugUtilsMessageTypeFlagBitsEXT;
+struct VkDebugUtilsMessageTypeFlagsEXT;
+struct VkDebugUtilsMessengerCallbackDataEXT;
+struct VkDebugUtilsMessengerCallbackDataFlagsEXT;
+struct VkDebugUtilsMessengerCreateFlagsEXT;
+struct VkDebugUtilsMessengerCreateInfoEXT;
+struct VkDebugUtilsMessengerEXT;
+struct VkDebugUtilsObjectNameInfoEXT;
+struct VkDebugUtilsObjectTagInfoEXT;
+struct VkDecompressMemoryInfoEXT;
+struct VkDecompressMemoryRegionEXT;
+struct VkDedicatedAllocationBufferCreateInfoNV;
+struct VkDedicatedAllocationImageCreateInfoNV;
+struct VkDedicatedAllocationMemoryAllocateInfoNV;
+struct VkDefaultVertexAttributeValueKHR;
+struct VkDeferredOperationKHR;
+struct VkDependencyFlagBits;
+struct VkDependencyFlags;
+struct VkDependencyInfo;
+struct VkDepthBiasInfoEXT;
+struct VkDepthBiasRepresentationEXT;
+struct VkDepthBiasRepresentationInfoEXT;
+struct VkDepthClampModeEXT;
+struct VkDepthClampRangeEXT;
+struct VkDescriptorAddressInfoEXT;
+struct VkDescriptorBindingFlagBits;
+struct VkDescriptorBindingFlags;
+struct VkDescriptorBufferBindingInfoEXT;
+struct VkDescriptorBufferBindingPushDescriptorBufferHandleEXT;
+struct VkDescriptorBufferInfo;
+struct VkDescriptorDataEXT;
+struct VkDescriptorGetInfoEXT;
+struct VkDescriptorGetTensorInfoARM;
+struct VkDescriptorImageInfo;
+struct VkDescriptorMappingSourceConstantOffsetEXT;
+struct VkDescriptorMappingSourceDataEXT;
+struct VkDescriptorMappingSourceEXT;
+struct VkDescriptorMappingSourceHeapDataEXT;
+struct VkDescriptorMappingSourceIndirectAddressEXT;
+struct VkDescriptorMappingSourceIndirectIndexArrayEXT;
+struct VkDescriptorMappingSourceIndirectIndexEXT;
+struct VkDescriptorMappingSourcePushIndexEXT;
+struct VkDescriptorMappingSourceShaderRecordIndexEXT;
+struct VkDescriptorPool;
+struct VkDescriptorPoolCreateFlagBits;
+struct VkDescriptorPoolCreateFlags;
+struct VkDescriptorPoolCreateInfo;
+struct VkDescriptorPoolInlineUniformBlockCreateInfo;
+struct VkDescriptorPoolResetFlags;
+struct VkDescriptorPoolSize;
+struct VkDescriptorSet;
+struct VkDescriptorSetAllocateInfo;
+struct VkDescriptorSetAndBindingMappingEXT;
+struct VkDescriptorSetBindingReferenceVALVE;
+struct VkDescriptorSetLayout;
+struct VkDescriptorSetLayoutBinding;
+struct VkDescriptorSetLayoutBindingFlagsCreateInfo;
+struct VkDescriptorSetLayoutCreateFlagBits;
+struct VkDescriptorSetLayoutCreateFlags;
+struct VkDescriptorSetLayoutCreateInfo;
+struct VkDescriptorSetLayoutHostMappingInfoVALVE;
+struct VkDescriptorSetLayoutSupport;
+struct VkDescriptorSetVariableDescriptorCountAllocateInfo;
+struct VkDescriptorSetVariableDescriptorCountLayoutSupport;
+struct VkDescriptorType;
+struct VkDescriptorUpdateTemplate;
+struct VkDescriptorUpdateTemplateCreateFlags;
+struct VkDescriptorUpdateTemplateCreateInfo;
+struct VkDescriptorUpdateTemplateEntry;
+struct VkDescriptorUpdateTemplateType;
+struct VkDevice;
+struct VkDeviceAddress;
+struct VkDeviceAddressBindingCallbackDataEXT;
+struct VkDeviceAddressBindingFlagBitsEXT;
+struct VkDeviceAddressBindingFlagsEXT;
+struct VkDeviceAddressBindingTypeEXT;
+struct VkDeviceAddressRangeKHR;
+struct VkDeviceBufferMemoryRequirements;
+struct VkDeviceCreateFlags;
+struct VkDeviceCreateInfo;
+struct VkDeviceDeviceMemoryReportCreateInfoEXT;
+struct VkDeviceDiagnosticsConfigCreateInfoNV;
+struct VkDeviceDiagnosticsConfigFlagBitsNV;
+struct VkDeviceDiagnosticsConfigFlagsNV;
+struct VkDeviceEventInfoEXT;
+struct VkDeviceEventTypeEXT;
+struct VkDeviceFaultAddressInfoKHR;
+struct VkDeviceFaultAddressTypeKHR;
+struct VkDeviceFaultCountsEXT;
+struct VkDeviceFaultDebugInfoKHR;
+struct VkDeviceFaultFlagBitsKHR;
+struct VkDeviceFaultFlagsKHR;
+struct VkDeviceFaultInfoEXT;
+struct VkDeviceFaultInfoKHR;
+struct VkDeviceFaultShaderAbortMessageInfoKHR;
+struct VkDeviceFaultVendorBinaryHeaderVersionKHR;
+struct VkDeviceFaultVendorBinaryHeaderVersionOneKHR;
+struct VkDeviceFaultVendorInfoKHR;
+struct VkDeviceGroupBindSparseInfo;
+struct VkDeviceGroupCommandBufferBeginInfo;
+struct VkDeviceGroupDeviceCreateInfo;
+struct VkDeviceGroupPresentCapabilitiesKHR;
+struct VkDeviceGroupPresentInfoKHR;
+struct VkDeviceGroupPresentModeFlagBitsKHR;
+struct VkDeviceGroupPresentModeFlagsKHR;
+struct VkDeviceGroupRenderPassBeginInfo;
+struct VkDeviceGroupSubmitInfo;
+struct VkDeviceGroupSwapchainCreateInfoKHR;
+struct VkDeviceImageMemoryRequirements;
+struct VkDeviceImageSubresourceInfo;
+struct VkDeviceMemory;
+struct VkDeviceMemoryCopyKHR;
+struct VkDeviceMemoryImageCopyKHR;
+struct VkDeviceMemoryOpaqueCaptureAddressInfo;
+struct VkDeviceMemoryOverallocationCreateInfoAMD;
+struct VkDeviceMemoryReportCallbackDataEXT;
+struct VkDeviceMemoryReportEventTypeEXT;
+struct VkDeviceMemoryReportFlagsEXT;
+struct VkDeviceOrHostAddressConstKHR;
+struct VkDeviceOrHostAddressKHR;
+struct VkDevicePipelineBinaryInternalCacheControlKHR;
+struct VkDevicePrivateDataCreateInfo;
+struct VkDeviceQueueCreateFlagBits;
+struct VkDeviceQueueCreateFlags;
+struct VkDeviceQueueCreateInfo;
+struct VkDeviceQueueGlobalPriorityCreateInfo;
+struct VkDeviceQueueInfo2;
+struct VkDeviceQueueShaderCoreControlCreateInfoARM;
+struct VkDeviceSize;
+struct VkDeviceTensorMemoryRequirementsARM;
+struct VkDirectDriverLoadingFlagsLUNARG;
+struct VkDirectDriverLoadingInfoLUNARG;
+struct VkDirectDriverLoadingListLUNARG;
+struct VkDirectDriverLoadingModeLUNARG;
+struct VkDirectFBSurfaceCreateFlagsEXT;
+struct VkDirectFBSurfaceCreateInfoEXT;
+struct VkDiscardRectangleModeEXT;
+struct VkDispatchIndirect2InfoKHR;
+struct VkDispatchIndirectCommand;
+struct VkDispatchParametersARM;
+struct VkDispatchTileInfoQCOM;
+struct VkDisplacementMicromapFormatNV;
+struct VkDisplayEventInfoEXT;
+struct VkDisplayEventTypeEXT;
+struct VkDisplayKHR;
+struct VkDisplayModeCreateFlagsKHR;
+struct VkDisplayModeCreateInfoKHR;
+struct VkDisplayModeKHR;
+struct VkDisplayModeParametersKHR;
+struct VkDisplayModeProperties2KHR;
+struct VkDisplayModePropertiesKHR;
+struct VkDisplayModeStereoPropertiesNV;
+struct VkDisplayNativeHdrSurfaceCapabilitiesAMD;
+struct VkDisplayPlaneAlphaFlagBitsKHR;
+struct VkDisplayPlaneAlphaFlagsKHR;
+struct VkDisplayPlaneCapabilities2KHR;
+struct VkDisplayPlaneCapabilitiesKHR;
+struct VkDisplayPlaneInfo2KHR;
+struct VkDisplayPlaneProperties2KHR;
+struct VkDisplayPlanePropertiesKHR;
+struct VkDisplayPowerInfoEXT;
+struct VkDisplayPowerStateEXT;
+struct VkDisplayPresentInfoKHR;
+struct VkDisplayProperties2KHR;
+struct VkDisplayPropertiesKHR;
+struct VkDisplaySurfaceCreateFlagsKHR;
+struct VkDisplaySurfaceCreateInfoKHR;
+struct VkDisplaySurfaceStereoCreateInfoNV;
+struct VkDisplaySurfaceStereoTypeNV;
+struct VkDrawIndexedIndirectCommand;
+struct VkDrawIndirect2InfoKHR;
+struct VkDrawIndirectCommand;
+struct VkDrawIndirectCount2InfoKHR;
+struct VkDrawIndirectCountIndirectCommandEXT;
+struct VkDrawMeshTasksIndirectCommandEXT;
+struct VkDrawMeshTasksIndirectCommandNV;
+struct VkDriverId;
+struct VkDrmFormatModifierProperties2EXT;
+struct VkDrmFormatModifierPropertiesEXT;
+struct VkDrmFormatModifierPropertiesList2EXT;
+struct VkDrmFormatModifierPropertiesListEXT;
+struct VkDynamicState;
+struct VkEvent;
+struct VkEventCreateFlagBits;
+struct VkEventCreateFlags;
+struct VkEventCreateInfo;
+struct VkExportFenceCreateInfo;
+struct VkExportFenceWin32HandleInfoKHR;
+struct VkExportMemoryAllocateInfo;
+struct VkExportMemoryAllocateInfoNV;
+struct VkExportMemoryWin32HandleInfoKHR;
+struct VkExportMemoryWin32HandleInfoNV;
+struct VkExportSemaphoreCreateInfo;
+struct VkExportSemaphoreWin32HandleInfoKHR;
+struct VkExtensionProperties;
+struct VkExtent2D;
+struct VkExtent3D;
+struct VkExternalBufferProperties;
+struct VkExternalFenceFeatureFlagBits;
+struct VkExternalFenceFeatureFlags;
+struct VkExternalFenceHandleTypeFlagBits;
+struct VkExternalFenceHandleTypeFlags;
+struct VkExternalFenceProperties;
+struct VkExternalFormatANDROID;
+struct VkExternalImageFormatProperties;
+struct VkExternalImageFormatPropertiesNV;
+struct VkExternalMemoryAcquireUnmodifiedEXT;
+struct VkExternalMemoryBufferCreateInfo;
+struct VkExternalMemoryFeatureFlagBits;
+struct VkExternalMemoryFeatureFlagBitsNV;
+struct VkExternalMemoryFeatureFlags;
+struct VkExternalMemoryFeatureFlagsNV;
+struct VkExternalMemoryHandleTypeFlagBits;
+struct VkExternalMemoryHandleTypeFlagBitsNV;
+struct VkExternalMemoryHandleTypeFlags;
+struct VkExternalMemoryHandleTypeFlagsNV;
+struct VkExternalMemoryImageCreateInfo;
+struct VkExternalMemoryImageCreateInfoNV;
+struct VkExternalMemoryProperties;
+struct VkExternalMemoryTensorCreateInfoARM;
+struct VkExternalSemaphoreFeatureFlagBits;
+struct VkExternalSemaphoreFeatureFlags;
+struct VkExternalSemaphoreHandleTypeFlagBits;
+struct VkExternalSemaphoreHandleTypeFlags;
+struct VkExternalSemaphoreProperties;
+struct VkExternalTensorPropertiesARM;
+struct VkFence;
+struct VkFenceCreateFlagBits;
+struct VkFenceCreateFlags;
+struct VkFenceCreateInfo;
+struct VkFenceGetFdInfoKHR;
+struct VkFenceGetWin32HandleInfoKHR;
+struct VkFenceImportFlagBits;
+struct VkFenceImportFlags;
+struct VkFilter;
+struct VkFilterCubicImageViewImageFormatPropertiesEXT;
+struct VkFlags;
+struct VkFlags64;
+struct VkFormat;
+struct VkFormatFeatureFlagBits;
+struct VkFormatFeatureFlagBits2;
+struct VkFormatFeatureFlagBits4KHR;
+struct VkFormatFeatureFlags;
+struct VkFormatFeatureFlags2;
+struct VkFormatFeatureFlags4KHR;
+struct VkFormatProperties;
+struct VkFormatProperties2;
+struct VkFormatProperties3;
+struct VkFormatProperties4KHR;
+struct VkFragmentShadingRateAttachmentInfoKHR;
+struct VkFragmentShadingRateCombinerOpKHR;
+struct VkFragmentShadingRateNV;
+struct VkFragmentShadingRateTypeNV;
+struct VkFrameBoundaryEXT;
+struct VkFrameBoundaryFlagBitsEXT;
+struct VkFrameBoundaryFlagsEXT;
+struct VkFrameBoundaryTensorsARM;
+struct VkFramebuffer;
+struct VkFramebufferAttachmentImageInfo;
+struct VkFramebufferAttachmentsCreateInfo;
+struct VkFramebufferCreateFlagBits;
+struct VkFramebufferCreateFlags;
+struct VkFramebufferCreateInfo;
+struct VkFramebufferMixedSamplesCombinationNV;
+struct VkFrontFace;
+struct VkFullScreenExclusiveEXT;
+struct VkGeneratedCommandsInfoEXT;
+struct VkGeneratedCommandsInfoNV;
+struct VkGeneratedCommandsMemoryRequirementsInfoEXT;
+struct VkGeneratedCommandsMemoryRequirementsInfoNV;
+struct VkGeneratedCommandsPipelineInfoEXT;
+struct VkGeneratedCommandsShaderInfoEXT;
+struct VkGeometryAABBNV;
+struct VkGeometryDataNV;
+struct VkGeometryFlagBitsKHR;
+struct VkGeometryFlagsKHR;
+struct VkGeometryInstanceFlagBitsKHR;
+struct VkGeometryInstanceFlagsKHR;
+struct VkGeometryNV;
+struct VkGeometryTrianglesNV;
+struct VkGeometryTypeKHR;
+struct VkGetLatencyMarkerInfoNV;
+struct VkGpaDeviceClockModeAMD;
+struct VkGpaDeviceClockModeInfoAMD;
+struct VkGpaDeviceGetClockInfoAMD;
+struct VkGpaPerfBlockAMD;
+struct VkGpaPerfBlockPropertiesAMD;
+struct VkGpaPerfBlockPropertiesFlagsAMD;
+struct VkGpaPerfCounterAMD;
+struct VkGpaSampleBeginInfoAMD;
+struct VkGpaSampleTypeAMD;
+struct VkGpaSessionAMD;
+struct VkGpaSessionCreateInfoAMD;
+struct VkGpaSqShaderStageFlagBitsAMD;
+struct VkGpaSqShaderStageFlagsAMD;
+struct VkGraphicsPipelineCreateInfo;
+struct VkGraphicsPipelineLibraryCreateInfoEXT;
+struct VkGraphicsPipelineLibraryFlagBitsEXT;
+struct VkGraphicsPipelineLibraryFlagsEXT;
+struct VkGraphicsPipelineShaderGroupsCreateInfoNV;
+struct VkGraphicsShaderGroupCreateInfoNV;
+struct VkHdrMetadataEXT;
+struct VkHdrSmpteSt209450GOOGLE;
+struct VkHdrSmpteSt209450PowerPreferenceGOOGLE;
+struct VkHdrVividDynamicMetadataHUAWEI;
+struct VkHeadlessSurfaceCreateFlagsEXT;
+struct VkHeadlessSurfaceCreateInfoEXT;
+struct VkHostAddressRangeConstEXT;
+struct VkHostAddressRangeEXT;
+struct VkHostImageCopyDevicePerformanceQuery;
+struct VkHostImageCopyFlagBits;
+struct VkHostImageCopyFlags;
+struct VkHostImageLayoutTransitionInfo;
+struct VkIOSSurfaceCreateFlagsMVK;
+struct VkIOSSurfaceCreateInfoMVK;
+struct VkImage;
+struct VkImageAlignmentControlCreateInfoMESA;
+struct VkImageAspectFlagBits;
+struct VkImageAspectFlags;
+struct VkImageBlit;
+struct VkImageBlit2;
+struct VkImageCaptureDescriptorDataInfoEXT;
+struct VkImageCompressionControlEXT;
+struct VkImageCompressionFixedRateFlagBitsEXT;
+struct VkImageCompressionFixedRateFlagsEXT;
+struct VkImageCompressionFlagBitsEXT;
+struct VkImageCompressionFlagsEXT;
+struct VkImageCompressionPropertiesEXT;
+struct VkImageCopy;
+struct VkImageCopy2;
+struct VkImageCreateFlagBits;
+struct VkImageCreateFlagBits2KHR;
+struct VkImageCreateFlags;
+struct VkImageCreateFlags2CreateInfoKHR;
+struct VkImageCreateFlags2KHR;
+struct VkImageCreateInfo;
+struct VkImageDescriptorInfoEXT;
+struct VkImageDrmFormatModifierExplicitCreateInfoEXT;
+struct VkImageDrmFormatModifierListCreateInfoEXT;
+struct VkImageDrmFormatModifierPropertiesEXT;
+struct VkImageFormatListCreateInfo;
+struct VkImageFormatProperties;
+struct VkImageFormatProperties2;
+struct VkImageLayout;
+struct VkImageMemoryBarrier;
+struct VkImageMemoryBarrier2;
+struct VkImageMemoryRequirementsInfo2;
+struct VkImagePipeSurfaceCreateFlagsFUCHSIA;
+struct VkImagePipeSurfaceCreateInfoFUCHSIA;
+struct VkImagePlaneMemoryRequirementsInfo;
+struct VkImageResolve;
+struct VkImageResolve2;
+struct VkImageSparseMemoryRequirementsInfo2;
+struct VkImageStencilUsage2CreateInfoKHR;
+struct VkImageStencilUsageCreateInfo;
+struct VkImageSubresource;
+struct VkImageSubresource2;
+struct VkImageSubresourceLayers;
+struct VkImageSubresourceRange;
+struct VkImageSwapchainCreateInfoKHR;
+struct VkImageTiling;
+struct VkImageTilingControlCreateInfoEXT;
+struct VkImageTilingControlEXT;
+struct VkImageToMemoryCopy;
+struct VkImageType;
+struct VkImageUsageFlagBits;
+struct VkImageUsageFlagBits2KHR;
+struct VkImageUsageFlags;
+struct VkImageUsageFlags2CreateInfoKHR;
+struct VkImageUsageFlags2KHR;
+struct VkImageView;
+struct VkImageViewASTCDecodeModeEXT;
+struct VkImageViewAddressPropertiesNVX;
+struct VkImageViewCaptureDescriptorDataInfoEXT;
+struct VkImageViewCreateFlagBits;
+struct VkImageViewCreateFlags;
+struct VkImageViewCreateInfo;
+struct VkImageViewHandleInfoNVX;
+struct VkImageViewMinLodCreateInfoEXT;
+struct VkImageViewSampleWeightCreateInfoQCOM;
+struct VkImageViewSlicedCreateInfoEXT;
+struct VkImageViewType;
+struct VkImageViewUsage2CreateInfoKHR;
+struct VkImageViewUsageCreateInfo;
+struct VkImportAndroidHardwareBufferInfoANDROID;
+struct VkImportFenceFdInfoKHR;
+struct VkImportFenceWin32HandleInfoKHR;
+struct VkImportMemoryFdInfoKHR;
+struct VkImportMemoryHostPointerInfoEXT;
+struct VkImportMemoryMetalHandleInfoEXT;
+struct VkImportMemoryWin32HandleInfoKHR;
+struct VkImportMemoryWin32HandleInfoNV;
+struct VkImportMemoryZirconHandleInfoFUCHSIA;
+struct VkImportSemaphoreFdInfoKHR;
+struct VkImportSemaphoreWin32HandleInfoKHR;
+struct VkImportSemaphoreZirconHandleInfoFUCHSIA;
+struct VkIndexType;
+struct VkIndirectCommandsExecutionSetTokenEXT;
+struct VkIndirectCommandsIndexBufferTokenEXT;
+struct VkIndirectCommandsInputModeFlagBitsEXT;
+struct VkIndirectCommandsInputModeFlagsEXT;
+struct VkIndirectCommandsLayoutCreateInfoEXT;
+struct VkIndirectCommandsLayoutCreateInfoNV;
+struct VkIndirectCommandsLayoutEXT;
+struct VkIndirectCommandsLayoutNV;
+struct VkIndirectCommandsLayoutPushDataTokenNV;
+struct VkIndirectCommandsLayoutTokenEXT;
+struct VkIndirectCommandsLayoutTokenNV;
+struct VkIndirectCommandsLayoutUsageFlagBitsEXT;
+struct VkIndirectCommandsLayoutUsageFlagBitsNV;
+struct VkIndirectCommandsLayoutUsageFlagsEXT;
+struct VkIndirectCommandsLayoutUsageFlagsNV;
+struct VkIndirectCommandsPushConstantTokenEXT;
+struct VkIndirectCommandsStreamNV;
+struct VkIndirectCommandsTokenDataEXT;
+struct VkIndirectCommandsTokenTypeEXT;
+struct VkIndirectCommandsTokenTypeNV;
+struct VkIndirectCommandsVertexBufferTokenEXT;
+struct VkIndirectExecutionSetCreateInfoEXT;
+struct VkIndirectExecutionSetEXT;
+struct VkIndirectExecutionSetInfoEXT;
+struct VkIndirectExecutionSetInfoTypeEXT;
+struct VkIndirectExecutionSetPipelineInfoEXT;
+struct VkIndirectExecutionSetShaderInfoEXT;
+struct VkIndirectExecutionSetShaderLayoutInfoEXT;
+struct VkIndirectStateFlagBitsNV;
+struct VkIndirectStateFlagsNV;
+struct VkInitializePerformanceApiInfoINTEL;
+struct VkInputAttachmentAspectReference;
+struct VkInstance;
+struct VkInstanceCreateFlagBits;
+struct VkInstanceCreateFlags;
+struct VkInstanceCreateInfo;
+struct VkInternalAllocationType;
+struct VkLatencyMarkerNV;
+struct VkLatencySleepInfoNV;
+struct VkLatencySleepModeInfoNV;
+struct VkLatencySubmissionPresentIdNV;
+struct VkLatencySurfaceCapabilitiesNV;
+struct VkLatencyTimingsFrameReportNV;
+struct VkLayerProperties;
+struct VkLayerSettingEXT;
+struct VkLayerSettingTypeEXT;
+struct VkLayerSettingsCreateInfoEXT;
+struct VkLayeredDriverUnderlyingApiMSFT;
+struct VkLineRasterizationMode;
+struct VkLogicOp;
+struct VkMacOSSurfaceCreateFlagsMVK;
+struct VkMacOSSurfaceCreateInfoMVK;
+struct VkMappedMemoryRange;
+struct VkMemoryAllocateFlagBits;
+struct VkMemoryAllocateFlags;
+struct VkMemoryAllocateFlagsInfo;
+struct VkMemoryAllocateInfo;
+struct VkMemoryBarrier;
+struct VkMemoryBarrier2;
+struct VkMemoryBarrierAccessFlags3KHR;
+struct VkMemoryDecompressionMethodFlagBitsEXT;
+struct VkMemoryDecompressionMethodFlagsEXT;
+struct VkMemoryDedicatedAllocateInfo;
+struct VkMemoryDedicatedAllocateInfoTensorARM;
+struct VkMemoryDedicatedRequirements;
+struct VkMemoryFdPropertiesKHR;
+struct VkMemoryGetAndroidHardwareBufferInfoANDROID;
+struct VkMemoryGetFdInfoKHR;
+struct VkMemoryGetMetalHandleInfoEXT;
+struct VkMemoryGetRemoteAddressInfoNV;
+struct VkMemoryGetWin32HandleInfoKHR;
+struct VkMemoryGetZirconHandleInfoFUCHSIA;
+struct VkMemoryHeap;
+struct VkMemoryHeapFlagBits;
+struct VkMemoryHeapFlags;
+struct VkMemoryHostPointerPropertiesEXT;
+struct VkMemoryMapFlagBits;
+struct VkMemoryMapFlags;
+struct VkMemoryMapInfo;
+struct VkMemoryMapPlacedInfoEXT;
+struct VkMemoryMarkerInfoAMD;
+struct VkMemoryMetalHandlePropertiesEXT;
+struct VkMemoryOpaqueCaptureAddressAllocateInfo;
+struct VkMemoryOverallocationBehaviorAMD;
+struct VkMemoryPriorityAllocateInfoEXT;
+struct VkMemoryPropertyFlagBits;
+struct VkMemoryPropertyFlags;
+struct VkMemoryRangeBarrierKHR;
+struct VkMemoryRangeBarriersInfoKHR;
+struct VkMemoryRequirements;
+struct VkMemoryRequirements2;
+struct VkMemoryToImageCopy;
+struct VkMemoryType;
+struct VkMemoryUnmapFlagBits;
+struct VkMemoryUnmapFlags;
+struct VkMemoryUnmapInfo;
+struct VkMemoryWin32HandlePropertiesKHR;
+struct VkMemoryZirconHandlePropertiesFUCHSIA;
+struct VkMetalSurfaceCreateFlagsEXT;
+struct VkMetalSurfaceCreateInfoEXT;
+struct VkMicromapBuildInfoEXT;
+struct VkMicromapBuildSizesInfoEXT;
+struct VkMicromapCreateFlagBitsEXT;
+struct VkMicromapCreateFlagsEXT;
+struct VkMicromapCreateInfoEXT;
+struct VkMicromapEXT;
+struct VkMicromapTriangleKHR;
+struct VkMicromapTypeEXT;
+struct VkMicromapUsageEXT;
+struct VkMicromapUsageKHR;
+struct VkMicromapVersionInfoEXT;
+struct VkMultiDrawIndexedInfoEXT;
+struct VkMultiDrawInfoEXT;
+struct VkMultisamplePropertiesEXT;
+struct VkMultisampledRenderToSingleSampledInfoEXT;
+struct VkMultiviewPerViewAttributesInfoNVX;
+struct VkMultiviewPerViewRenderAreasRenderPassBeginInfoQCOM;
+struct VkMutableDescriptorTypeCreateInfoEXT;
+struct VkMutableDescriptorTypeListEXT;
+struct VkNeuralAcceleratorStatisticsModeARM;
+struct VkObjectType;
+struct VkOffset2D;
+struct VkOffset3D;
+struct VkOpacityMicromapFormatKHR;
+struct VkOpacityMicromapSpecialIndexKHR;
+struct VkOpaqueCaptureDataCreateInfoEXT;
+struct VkOpaqueCaptureDescriptorDataCreateInfoEXT;
+struct VkOpticalFlowExecuteFlagBitsNV;
+struct VkOpticalFlowExecuteFlagsNV;
+struct VkOpticalFlowExecuteInfoNV;
+struct VkOpticalFlowGridSizeFlagBitsNV;
+struct VkOpticalFlowGridSizeFlagsNV;
+struct VkOpticalFlowImageFormatInfoNV;
+struct VkOpticalFlowImageFormatPropertiesNV;
+struct VkOpticalFlowPerformanceLevelNV;
+struct VkOpticalFlowSessionBindingPointNV;
+struct VkOpticalFlowSessionCreateFlagBitsNV;
+struct VkOpticalFlowSessionCreateFlagsNV;
+struct VkOpticalFlowSessionCreateInfoNV;
+struct VkOpticalFlowSessionCreatePrivateDataInfoNV;
+struct VkOpticalFlowSessionNV;
+struct VkOpticalFlowUsageFlagBitsNV;
+struct VkOpticalFlowUsageFlagsNV;
+struct VkOutOfBandQueueTypeInfoNV;
+struct VkOutOfBandQueueTypeNV;
+struct VkPartitionedAccelerationStructureFlagsNV;
+struct VkPartitionedAccelerationStructureInstanceFlagBitsNV;
+struct VkPartitionedAccelerationStructureInstanceFlagsNV;
+struct VkPartitionedAccelerationStructureInstancesInputNV;
+struct VkPartitionedAccelerationStructureOpTypeNV;
+struct VkPartitionedAccelerationStructureUpdateInstanceDataNV;
+struct VkPartitionedAccelerationStructureWriteInstanceDataNV;
+struct VkPartitionedAccelerationStructureWritePartitionTranslationDataNV;
+struct VkPastPresentationTimingEXT;
+struct VkPastPresentationTimingFlagBitsEXT;
+struct VkPastPresentationTimingFlagsEXT;
+struct VkPastPresentationTimingGOOGLE;
+struct VkPastPresentationTimingInfoEXT;
+struct VkPastPresentationTimingPropertiesEXT;
+struct VkPeerMemoryFeatureFlagBits;
+struct VkPeerMemoryFeatureFlags;
+struct VkPerTileBeginInfoQCOM;
+struct VkPerTileEndInfoQCOM;
+struct VkPerfHintInfoQCOM;
+struct VkPerfHintTypeQCOM;
+struct VkPerformanceConfigurationAcquireInfoINTEL;
+struct VkPerformanceConfigurationINTEL;
+struct VkPerformanceConfigurationTypeINTEL;
+struct VkPerformanceCounterARM;
+struct VkPerformanceCounterDescriptionARM;
+struct VkPerformanceCounterDescriptionFlagBitsKHR;
+struct VkPerformanceCounterDescriptionFlagsARM;
+struct VkPerformanceCounterDescriptionFlagsKHR;
+struct VkPerformanceCounterDescriptionKHR;
+struct VkPerformanceCounterKHR;
+struct VkPerformanceCounterResultKHR;
+struct VkPerformanceCounterScopeKHR;
+struct VkPerformanceCounterStorageKHR;
+struct VkPerformanceCounterUnitKHR;
+struct VkPerformanceMarkerInfoINTEL;
+struct VkPerformanceOverrideInfoINTEL;
+struct VkPerformanceOverrideTypeINTEL;
+struct VkPerformanceParameterTypeINTEL;
+struct VkPerformanceQuerySubmitInfoKHR;
+struct VkPerformanceStreamMarkerInfoINTEL;
+struct VkPerformanceValueDataINTEL;
+struct VkPerformanceValueINTEL;
+struct VkPerformanceValueTypeINTEL;
+struct VkPhysicalDevice;
+struct VkPhysicalDevice16BitStorageFeatures;
+struct VkPhysicalDevice4444FormatsFeaturesEXT;
+struct VkPhysicalDevice8BitStorageFeatures;
+struct VkPhysicalDeviceASTCDecodeFeaturesEXT;
+struct VkPhysicalDeviceAccelerationStructureFeaturesKHR;
+struct VkPhysicalDeviceAccelerationStructurePropertiesKHR;
+struct VkPhysicalDeviceAddressBindingReportFeaturesEXT;
+struct VkPhysicalDeviceAmigoProfilingFeaturesSEC;
+struct VkPhysicalDeviceAntiLagFeaturesAMD;
+struct VkPhysicalDeviceAttachmentFeedbackLoopDynamicStateFeaturesEXT;
+struct VkPhysicalDeviceAttachmentFeedbackLoopLayoutFeaturesEXT;
+struct VkPhysicalDeviceBlendOperationAdvancedFeaturesEXT;
+struct VkPhysicalDeviceBlendOperationAdvancedPropertiesEXT;
+struct VkPhysicalDeviceBorderColorSwizzleFeaturesEXT;
+struct VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE;
+struct VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE;
+struct VkPhysicalDeviceBufferDeviceAddressFeatures;
+struct VkPhysicalDeviceBufferDeviceAddressFeaturesEXT;
+struct VkPhysicalDeviceClusterCullingShaderFeaturesHUAWEI;
+struct VkPhysicalDeviceClusterCullingShaderPropertiesHUAWEI;
+struct VkPhysicalDeviceClusterCullingShaderVrsFeaturesHUAWEI;
+struct VkPhysicalDeviceCoherentMemoryFeaturesAMD;
+struct VkPhysicalDeviceColorWriteEnableFeaturesEXT;
+struct VkPhysicalDeviceCommandBufferInheritanceFeaturesNV;
+struct VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV;
+struct VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR;
+struct VkPhysicalDeviceComputeShaderDerivativesPropertiesKHR;
+struct VkPhysicalDeviceConditionalRenderingFeaturesEXT;
+struct VkPhysicalDeviceConservativeRasterizationPropertiesEXT;
+struct VkPhysicalDeviceCooperativeMatrix2FeaturesNV;
+struct VkPhysicalDeviceCooperativeMatrix2PropertiesNV;
+struct VkPhysicalDeviceCooperativeMatrixConversionFeaturesQCOM;
+struct VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV;
+struct VkPhysicalDeviceCooperativeMatrixFeaturesKHR;
+struct VkPhysicalDeviceCooperativeMatrixFeaturesNV;
+struct VkPhysicalDeviceCooperativeMatrixInfo2EXT;
+struct VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM;
+struct VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT;
+struct VkPhysicalDeviceCooperativeMatrixPropertiesKHR;
+struct VkPhysicalDeviceCooperativeMatrixPropertiesNV;
+struct VkPhysicalDeviceCooperativeVectorFeaturesEXT;
+struct VkPhysicalDeviceCooperativeVectorFeaturesNV;
+struct VkPhysicalDeviceCooperativeVectorPropertiesEXT;
+struct VkPhysicalDeviceCopyMemoryIndirectFeaturesKHR;
+struct VkPhysicalDeviceCopyMemoryIndirectPropertiesKHR;
+struct VkPhysicalDeviceCornerSampledImageFeaturesNV;
+struct VkPhysicalDeviceCoverageReductionModeFeaturesNV;
+struct VkPhysicalDeviceCubicClampFeaturesQCOM;
+struct VkPhysicalDeviceCubicWeightsFeaturesQCOM;
+struct VkPhysicalDeviceCustomBorderColorFeaturesEXT;
+struct VkPhysicalDeviceCustomBorderColorPropertiesEXT;
+struct VkPhysicalDeviceCustomResolveFeaturesEXT;
+struct VkPhysicalDeviceDataGraphFeaturesARM;
+struct VkPhysicalDeviceDataGraphModelFeaturesQCOM;
+struct VkPhysicalDeviceDataGraphNeuralAcceleratorStatisticsFeaturesARM;
+struct VkPhysicalDeviceDataGraphOperationSupportARM;
+struct VkPhysicalDeviceDataGraphOperationTypeARM;
+struct VkPhysicalDeviceDataGraphOpticalFlowFeaturesARM;
+struct VkPhysicalDeviceDataGraphProcessingEngineARM;
+struct VkPhysicalDeviceDataGraphProcessingEngineTypeARM;
+struct VkPhysicalDeviceDedicatedAllocationImageAliasingFeaturesNV;
+struct VkPhysicalDeviceDepthBiasControlFeaturesEXT;
+struct VkPhysicalDeviceDepthClampControlFeaturesEXT;
+struct VkPhysicalDeviceDepthClampZeroOneFeaturesKHR;
+struct VkPhysicalDeviceDepthClipControlFeaturesEXT;
+struct VkPhysicalDeviceDepthClipEnableFeaturesEXT;
+struct VkPhysicalDeviceDepthStencilResolveProperties;
+struct VkPhysicalDeviceDescriptorBufferDensityMapPropertiesEXT;
+struct VkPhysicalDeviceDescriptorBufferFeaturesEXT;
+struct VkPhysicalDeviceDescriptorBufferPropertiesEXT;
+struct VkPhysicalDeviceDescriptorBufferTensorFeaturesARM;
+struct VkPhysicalDeviceDescriptorBufferTensorPropertiesARM;
+struct VkPhysicalDeviceDescriptorHeapFeaturesEXT;
+struct VkPhysicalDeviceDescriptorHeapPropertiesEXT;
+struct VkPhysicalDeviceDescriptorHeapTensorPropertiesARM;
+struct VkPhysicalDeviceDescriptorIndexingFeatures;
+struct VkPhysicalDeviceDescriptorIndexingProperties;
+struct VkPhysicalDeviceDescriptorPoolOverallocationFeaturesNV;
+struct VkPhysicalDeviceDescriptorSetHostMappingFeaturesVALVE;
+struct VkPhysicalDeviceDeviceAddressCommandsFeaturesKHR;
+struct VkPhysicalDeviceDeviceGeneratedCommandsComputeFeaturesNV;
+struct VkPhysicalDeviceDeviceGeneratedCommandsFeaturesEXT;
+struct VkPhysicalDeviceDeviceGeneratedCommandsFeaturesNV;
+struct VkPhysicalDeviceDeviceGeneratedCommandsPropertiesEXT;
+struct VkPhysicalDeviceDeviceGeneratedCommandsPropertiesNV;
+struct VkPhysicalDeviceDeviceMemoryReportFeaturesEXT;
+struct VkPhysicalDeviceDiagnosticsConfigFeaturesNV;
+struct VkPhysicalDeviceDiscardRectanglePropertiesEXT;
+struct VkPhysicalDeviceDisplacementMicromapFeaturesNV;
+struct VkPhysicalDeviceDisplacementMicromapPropertiesNV;
+struct VkPhysicalDeviceDriverProperties;
+struct VkPhysicalDeviceDrmPropertiesEXT;
+struct VkPhysicalDeviceDynamicRenderingFeatures;
+struct VkPhysicalDeviceDynamicRenderingLocalReadFeatures;
+struct VkPhysicalDeviceDynamicRenderingUnusedAttachmentsFeaturesEXT;
+struct VkPhysicalDeviceElapsedTimerQueryFeaturesQCOM;
+struct VkPhysicalDeviceExclusiveScissorFeaturesNV;
+struct VkPhysicalDeviceExtendedDynamicState2FeaturesEXT;
+struct VkPhysicalDeviceExtendedDynamicState3FeaturesEXT;
+struct VkPhysicalDeviceExtendedDynamicState3PropertiesEXT;
+struct VkPhysicalDeviceExtendedDynamicStateFeaturesEXT;
+struct VkPhysicalDeviceExtendedFlagsFeaturesKHR;
+struct VkPhysicalDeviceExtendedSparseAddressSpaceFeaturesNV;
+struct VkPhysicalDeviceExtendedSparseAddressSpacePropertiesNV;
+struct VkPhysicalDeviceExternalBufferInfo;
+struct VkPhysicalDeviceExternalFenceInfo;
+struct VkPhysicalDeviceExternalFormatResolveFeaturesANDROID;
+struct VkPhysicalDeviceExternalFormatResolvePropertiesANDROID;
+struct VkPhysicalDeviceExternalImageFormatInfo;
+struct VkPhysicalDeviceExternalMemoryHostPropertiesEXT;
+struct VkPhysicalDeviceExternalMemoryRDMAFeaturesNV;
+struct VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT;
+struct VkPhysicalDeviceExternalSemaphoreInfo;
+struct VkPhysicalDeviceExternalTensorInfoARM;
+struct VkPhysicalDeviceFaultFeaturesEXT;
+struct VkPhysicalDeviceFaultFeaturesKHR;
+struct VkPhysicalDeviceFaultPropertiesKHR;
+struct VkPhysicalDeviceFeatures;
+struct VkPhysicalDeviceFeatures2;
+struct VkPhysicalDeviceFloatControlsProperties;
+struct VkPhysicalDeviceFormatPackFeaturesARM;
+struct VkPhysicalDeviceFragmentDensityMap2FeaturesEXT;
+struct VkPhysicalDeviceFragmentDensityMap2PropertiesEXT;
+struct VkPhysicalDeviceFragmentDensityMapFeaturesEXT;
+struct VkPhysicalDeviceFragmentDensityMapLayeredFeaturesVALVE;
+struct VkPhysicalDeviceFragmentDensityMapLayeredPropertiesVALVE;
+struct VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT;
+struct VkPhysicalDeviceFragmentDensityMapOffsetPropertiesEXT;
+struct VkPhysicalDeviceFragmentDensityMapPropertiesEXT;
+struct VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR;
+struct VkPhysicalDeviceFragmentShaderBarycentricPropertiesKHR;
+struct VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT;
+struct VkPhysicalDeviceFragmentShadingRateEnumsFeaturesNV;
+struct VkPhysicalDeviceFragmentShadingRateEnumsPropertiesNV;
+struct VkPhysicalDeviceFragmentShadingRateFeaturesKHR;
+struct VkPhysicalDeviceFragmentShadingRateKHR;
+struct VkPhysicalDeviceFragmentShadingRatePropertiesKHR;
+struct VkPhysicalDeviceFrameBoundaryFeaturesEXT;
+struct VkPhysicalDeviceGlobalPriorityQueryFeatures;
+struct VkPhysicalDeviceGpaFeaturesAMD;
+struct VkPhysicalDeviceGpaProperties2AMD;
+struct VkPhysicalDeviceGpaPropertiesAMD;
+struct VkPhysicalDeviceGpaPropertiesFlagsAMD;
+struct VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT;
+struct VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT;
+struct VkPhysicalDeviceGroupProperties;
+struct VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE;
+struct VkPhysicalDeviceHdrVividFeaturesHUAWEI;
+struct VkPhysicalDeviceHostImageCopyFeatures;
+struct VkPhysicalDeviceHostImageCopyProperties;
+struct VkPhysicalDeviceHostQueryResetFeatures;
+struct VkPhysicalDeviceIDProperties;
+struct VkPhysicalDeviceImage2DViewOf3DFeaturesEXT;
+struct VkPhysicalDeviceImageAlignmentControlFeaturesMESA;
+struct VkPhysicalDeviceImageAlignmentControlPropertiesMESA;
+struct VkPhysicalDeviceImageCompressionControlFeaturesEXT;
+struct VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT;
+struct VkPhysicalDeviceImageDrmFormatModifierInfoEXT;
+struct VkPhysicalDeviceImageFormatInfo2;
+struct VkPhysicalDeviceImageProcessing2FeaturesQCOM;
+struct VkPhysicalDeviceImageProcessing2PropertiesQCOM;
+struct VkPhysicalDeviceImageProcessing3FeaturesQCOM;
+struct VkPhysicalDeviceImageProcessingFeaturesQCOM;
+struct VkPhysicalDeviceImageProcessingPropertiesQCOM;
+struct VkPhysicalDeviceImageRobustnessFeatures;
+struct VkPhysicalDeviceImageSlicedViewOf3DFeaturesEXT;
+struct VkPhysicalDeviceImageTilingControlFeaturesEXT;
+struct VkPhysicalDeviceImageViewImageFormatInfoEXT;
+struct VkPhysicalDeviceImageViewMinLodFeaturesEXT;
+struct VkPhysicalDeviceImagelessFramebufferFeatures;
+struct VkPhysicalDeviceIndexTypeUint8Features;
+struct VkPhysicalDeviceInfoPropertiesINTEL;
+struct VkPhysicalDeviceInheritedViewportScissorFeaturesNV;
+struct VkPhysicalDeviceInlineUniformBlockFeatures;
+struct VkPhysicalDeviceInlineUniformBlockProperties;
+struct VkPhysicalDeviceInternallySynchronizedQueuesFeaturesKHR;
+struct VkPhysicalDeviceInvocationMaskFeaturesHUAWEI;
+struct VkPhysicalDeviceLayeredApiKHR;
+struct VkPhysicalDeviceLayeredApiPropertiesKHR;
+struct VkPhysicalDeviceLayeredApiPropertiesListKHR;
+struct VkPhysicalDeviceLayeredApiVulkanPropertiesKHR;
+struct VkPhysicalDeviceLayeredDriverPropertiesMSFT;
+struct VkPhysicalDeviceLegacyDitheringFeaturesEXT;
+struct VkPhysicalDeviceLegacyVertexAttributesFeaturesEXT;
+struct VkPhysicalDeviceLegacyVertexAttributesPropertiesEXT;
+struct VkPhysicalDeviceLimits;
+struct VkPhysicalDeviceLineRasterizationFeatures;
+struct VkPhysicalDeviceLineRasterizationProperties;
+struct VkPhysicalDeviceLinearColorAttachmentFeaturesNV;
+struct VkPhysicalDeviceMaintenance10FeaturesKHR;
+struct VkPhysicalDeviceMaintenance10PropertiesKHR;
+struct VkPhysicalDeviceMaintenance11FeaturesKHR;
+struct VkPhysicalDeviceMaintenance12FeaturesKHR;
+struct VkPhysicalDeviceMaintenance12PropertiesKHR;
+struct VkPhysicalDeviceMaintenance3Properties;
+struct VkPhysicalDeviceMaintenance4Features;
+struct VkPhysicalDeviceMaintenance4Properties;
+struct VkPhysicalDeviceMaintenance5Features;
+struct VkPhysicalDeviceMaintenance5Properties;
+struct VkPhysicalDeviceMaintenance6Features;
+struct VkPhysicalDeviceMaintenance6Properties;
+struct VkPhysicalDeviceMaintenance7FeaturesKHR;
+struct VkPhysicalDeviceMaintenance7PropertiesKHR;
+struct VkPhysicalDeviceMaintenance8FeaturesKHR;
+struct VkPhysicalDeviceMaintenance9FeaturesKHR;
+struct VkPhysicalDeviceMaintenance9PropertiesKHR;
+struct VkPhysicalDeviceMapMemoryPlacedFeaturesEXT;
+struct VkPhysicalDeviceMapMemoryPlacedPropertiesEXT;
+struct VkPhysicalDeviceMemoryBudgetPropertiesEXT;
+struct VkPhysicalDeviceMemoryDecompressionFeaturesEXT;
+struct VkPhysicalDeviceMemoryDecompressionPropertiesEXT;
+struct VkPhysicalDeviceMemoryPriorityFeaturesEXT;
+struct VkPhysicalDeviceMemoryProperties;
+struct VkPhysicalDeviceMemoryProperties2;
+struct VkPhysicalDeviceMeshShaderFeaturesEXT;
+struct VkPhysicalDeviceMeshShaderFeaturesNV;
+struct VkPhysicalDeviceMeshShaderPropertiesEXT;
+struct VkPhysicalDeviceMeshShaderPropertiesNV;
+struct VkPhysicalDeviceMultiDrawFeaturesEXT;
+struct VkPhysicalDeviceMultiDrawPropertiesEXT;
+struct VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX;
+struct VkPhysicalDeviceMultisampledRenderToSingleSampledFeaturesEXT;
+struct VkPhysicalDeviceMultisampledRenderToSwapchainFeaturesEXT;
+struct VkPhysicalDeviceMultiviewFeatures;
+struct VkPhysicalDeviceMultiviewPerViewAttributesPropertiesNVX;
+struct VkPhysicalDeviceMultiviewPerViewRenderAreasFeaturesQCOM;
+struct VkPhysicalDeviceMultiviewPerViewViewportsFeaturesQCOM;
+struct VkPhysicalDeviceMultiviewProperties;
+struct VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT;
+struct VkPhysicalDeviceNestedCommandBufferFeaturesEXT;
+struct VkPhysicalDeviceNestedCommandBufferPropertiesEXT;
+struct VkPhysicalDeviceNonSeamlessCubeMapFeaturesEXT;
+struct VkPhysicalDeviceOpacityMicromapFeaturesEXT;
+struct VkPhysicalDeviceOpacityMicromapFeaturesKHR;
+struct VkPhysicalDeviceOpacityMicromapPropertiesEXT;
+struct VkPhysicalDeviceOpacityMicromapPropertiesKHR;
+struct VkPhysicalDeviceOpticalFlowFeaturesNV;
+struct VkPhysicalDeviceOpticalFlowPropertiesNV;
+struct VkPhysicalDevicePCIBusInfoPropertiesEXT;
+struct VkPhysicalDevicePageableDeviceLocalMemoryFeaturesEXT;
+struct VkPhysicalDevicePartitionedAccelerationStructureFeaturesNV;
+struct VkPhysicalDevicePartitionedAccelerationStructurePropertiesNV;
+struct VkPhysicalDevicePerStageDescriptorSetFeaturesNV;
+struct VkPhysicalDevicePerformanceCountersByRegionFeaturesARM;
+struct VkPhysicalDevicePerformanceCountersByRegionPropertiesARM;
+struct VkPhysicalDevicePerformanceQueryFeaturesKHR;
+struct VkPhysicalDevicePerformanceQueryPropertiesKHR;
+struct VkPhysicalDevicePipelineBinaryFeaturesKHR;
+struct VkPhysicalDevicePipelineBinaryPropertiesKHR;
+struct VkPhysicalDevicePipelineCacheIncrementalModeFeaturesSEC;
+struct VkPhysicalDevicePipelineCreationCacheControlFeatures;
+struct VkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR;
+struct VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR;
+struct VkPhysicalDevicePipelineOpacityMicromapFeaturesARM;
+struct VkPhysicalDevicePipelineProtectedAccessFeatures;
+struct VkPhysicalDevicePipelineRobustnessFeatures;
+struct VkPhysicalDevicePipelineRobustnessProperties;
+struct VkPhysicalDevicePointClippingProperties;
+struct VkPhysicalDevicePortabilitySubsetFeaturesKHR;
+struct VkPhysicalDevicePortabilitySubsetPropertiesKHR;
+struct VkPhysicalDevicePresentBarrierFeaturesNV;
+struct VkPhysicalDevicePresentId2FeaturesKHR;
+struct VkPhysicalDevicePresentIdFeaturesKHR;
+struct VkPhysicalDevicePresentMeteringFeaturesNV;
+struct VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR;
+struct VkPhysicalDevicePresentTimingFeaturesEXT;
+struct VkPhysicalDevicePresentWait2FeaturesKHR;
+struct VkPhysicalDevicePresentWaitFeaturesKHR;
+struct VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT;
+struct VkPhysicalDevicePrimitiveTopologyListRestartFeaturesEXT;
+struct VkPhysicalDevicePrimitivesGeneratedQueryFeaturesEXT;
+struct VkPhysicalDevicePrivateDataBaseHandleFeaturesNV;
+struct VkPhysicalDevicePrivateDataFeatures;
+struct VkPhysicalDeviceProperties;
+struct VkPhysicalDeviceProperties2;
+struct VkPhysicalDeviceProtectedMemoryFeatures;
+struct VkPhysicalDeviceProtectedMemoryProperties;
+struct VkPhysicalDeviceProvokingVertexFeaturesEXT;
+struct VkPhysicalDeviceProvokingVertexPropertiesEXT;
+struct VkPhysicalDevicePushConstantBankFeaturesNV;
+struct VkPhysicalDevicePushConstantBankPropertiesNV;
+struct VkPhysicalDevicePushDescriptorProperties;
+struct VkPhysicalDeviceQueueFamilyDataGraphProcessingEngineInfoARM;
+struct VkPhysicalDeviceQueuePerfHintFeaturesQCOM;
+struct VkPhysicalDeviceQueuePerfHintPropertiesQCOM;
+struct VkPhysicalDeviceRGBA10X6FormatsFeaturesEXT;
+struct VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT;
+struct VkPhysicalDeviceRawAccessChainsFeaturesNV;
+struct VkPhysicalDeviceRayQueryFeaturesKHR;
+struct VkPhysicalDeviceRayTracingInvocationReorderFeaturesEXT;
+struct VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV;
+struct VkPhysicalDeviceRayTracingInvocationReorderPropertiesEXT;
+struct VkPhysicalDeviceRayTracingInvocationReorderPropertiesNV;
+struct VkPhysicalDeviceRayTracingLinearSweptSpheresFeaturesNV;
+struct VkPhysicalDeviceRayTracingMaintenance1FeaturesKHR;
+struct VkPhysicalDeviceRayTracingMotionBlurFeaturesNV;
+struct VkPhysicalDeviceRayTracingPipelineFeaturesKHR;
+struct VkPhysicalDeviceRayTracingPipelinePropertiesKHR;
+struct VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR;
+struct VkPhysicalDeviceRayTracingPropertiesNV;
+struct VkPhysicalDeviceRayTracingValidationFeaturesNV;
+struct VkPhysicalDeviceRelaxedLineRasterizationFeaturesIMG;
+struct VkPhysicalDeviceRenderPassStripedFeaturesARM;
+struct VkPhysicalDeviceRenderPassStripedPropertiesARM;
+struct VkPhysicalDeviceRepresentativeFragmentTestFeaturesNV;
+struct VkPhysicalDeviceRobustness2FeaturesKHR;
+struct VkPhysicalDeviceRobustness2PropertiesKHR;
+struct VkPhysicalDeviceSampleLocationsPropertiesEXT;
+struct VkPhysicalDeviceSamplerFilterMinmaxProperties;
+struct VkPhysicalDeviceSamplerYcbcrConversionFeatures;
+struct VkPhysicalDeviceScalarBlockLayoutFeatures;
+struct VkPhysicalDeviceSchedulingControlsDispatchParametersPropertiesARM;
+struct VkPhysicalDeviceSchedulingControlsFeaturesARM;
+struct VkPhysicalDeviceSchedulingControlsFlagBitsARM;
+struct VkPhysicalDeviceSchedulingControlsFlagsARM;
+struct VkPhysicalDeviceSchedulingControlsPropertiesARM;
+struct VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures;
+struct VkPhysicalDeviceShader64BitIndexingFeaturesEXT;
+struct VkPhysicalDeviceShaderAbortFeaturesKHR;
+struct VkPhysicalDeviceShaderAbortPropertiesKHR;
+struct VkPhysicalDeviceShaderAtomicFloat16VectorFeaturesNV;
+struct VkPhysicalDeviceShaderAtomicFloat2FeaturesEXT;
+struct VkPhysicalDeviceShaderAtomicFloatFeaturesEXT;
+struct VkPhysicalDeviceShaderAtomicInt64Features;
+struct VkPhysicalDeviceShaderBfloat16FeaturesKHR;
+struct VkPhysicalDeviceShaderClockFeaturesKHR;
+struct VkPhysicalDeviceShaderConstantDataFeaturesKHR;
+struct VkPhysicalDeviceShaderCoreBuiltinsFeaturesARM;
+struct VkPhysicalDeviceShaderCoreBuiltinsPropertiesARM;
+struct VkPhysicalDeviceShaderCoreProperties2AMD;
+struct VkPhysicalDeviceShaderCorePropertiesAMD;
+struct VkPhysicalDeviceShaderCorePropertiesARM;
+struct VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures;
+struct VkPhysicalDeviceShaderDrawParametersFeatures;
+struct VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesAMD;
+struct VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT;
+struct VkPhysicalDeviceShaderExpectAssumeFeatures;
+struct VkPhysicalDeviceShaderFloat16Int8Features;
+struct VkPhysicalDeviceShaderFloat8FeaturesEXT;
+struct VkPhysicalDeviceShaderFloatControls2Features;
+struct VkPhysicalDeviceShaderFmaFeaturesKHR;
+struct VkPhysicalDeviceShaderImageAtomicInt64FeaturesEXT;
+struct VkPhysicalDeviceShaderImageFootprintFeaturesNV;
+struct VkPhysicalDeviceShaderIntegerDotProductFeatures;
+struct VkPhysicalDeviceShaderIntegerDotProductProperties;
+struct VkPhysicalDeviceShaderIntegerFunctions2FeaturesINTEL;
+struct VkPhysicalDeviceShaderLongVectorFeaturesEXT;
+struct VkPhysicalDeviceShaderLongVectorPropertiesEXT;
+struct VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR;
+struct VkPhysicalDeviceShaderMixedFloatDotProductFeaturesVALVE;
+struct VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT;
+struct VkPhysicalDeviceShaderModuleIdentifierPropertiesEXT;
+struct VkPhysicalDeviceShaderMultipleWaitQueuesFeaturesQCOM;
+struct VkPhysicalDeviceShaderMultipleWaitQueuesPropertiesQCOM;
+struct VkPhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT;
+struct VkPhysicalDeviceShaderObjectFeaturesEXT;
+struct VkPhysicalDeviceShaderObjectPropertiesEXT;
+struct VkPhysicalDeviceShaderQuadControlFeaturesKHR;
+struct VkPhysicalDeviceShaderRelaxedExtendedInstructionFeaturesKHR;
+struct VkPhysicalDeviceShaderReplicatedCompositesFeaturesEXT;
+struct VkPhysicalDeviceShaderSMBuiltinsFeaturesNV;
+struct VkPhysicalDeviceShaderSMBuiltinsPropertiesNV;
+struct VkPhysicalDeviceShaderSplitBarrierFeaturesEXT;
+struct VkPhysicalDeviceShaderSplitBarrierPropertiesEXT;
+struct VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures;
+struct VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT;
+struct VkPhysicalDeviceShaderSubgroupRotateFeatures;
+struct VkPhysicalDeviceShaderSubgroupUniformControlFlowFeaturesKHR;
+struct VkPhysicalDeviceShaderTerminateInvocationFeatures;
+struct VkPhysicalDeviceShaderTileImageFeaturesEXT;
+struct VkPhysicalDeviceShaderTileImagePropertiesEXT;
+struct VkPhysicalDeviceShaderUniformBufferUnsizedArrayFeaturesEXT;
+struct VkPhysicalDeviceShaderUntypedPointersFeaturesKHR;
+struct VkPhysicalDeviceShadingRateImageFeaturesNV;
+struct VkPhysicalDeviceShadingRateImagePropertiesNV;
+struct VkPhysicalDeviceSparseImageFormatInfo2;
+struct VkPhysicalDeviceSparseProperties;
+struct VkPhysicalDeviceSubgroupProperties;
+struct VkPhysicalDeviceSubgroupSizeControlFeatures;
+struct VkPhysicalDeviceSubgroupSizeControlProperties;
+struct VkPhysicalDeviceSubpassMergeFeedbackFeaturesEXT;
+struct VkPhysicalDeviceSurfaceInfo2KHR;
+struct VkPhysicalDeviceSwapchainMaintenance1FeaturesKHR;
+struct VkPhysicalDeviceSynchronization2Features;
+struct VkPhysicalDeviceTensorFeaturesARM;
+struct VkPhysicalDeviceTensorPropertiesARM;
+struct VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT;
+struct VkPhysicalDeviceTexelBufferAlignmentProperties;
+struct VkPhysicalDeviceTextureCompressionASTC3DFeaturesEXT;
+struct VkPhysicalDeviceTextureCompressionASTCHDRFeatures;
+struct VkPhysicalDeviceThrottleHintFeaturesSEC;
+struct VkPhysicalDeviceTileMemoryHeapFeaturesQCOM;
+struct VkPhysicalDeviceTileMemoryHeapPropertiesQCOM;
+struct VkPhysicalDeviceTilePropertiesFeaturesQCOM;
+struct VkPhysicalDeviceTileShadingFeaturesQCOM;
+struct VkPhysicalDeviceTileShadingPropertiesQCOM;
+struct VkPhysicalDeviceTimelineSemaphoreFeatures;
+struct VkPhysicalDeviceTimelineSemaphoreProperties;
+struct VkPhysicalDeviceToolProperties;
+struct VkPhysicalDeviceTransformFeedbackFeaturesEXT;
+struct VkPhysicalDeviceTransformFeedbackPropertiesEXT;
+struct VkPhysicalDeviceType;
+struct VkPhysicalDeviceUnifiedImageLayoutsFeaturesKHR;
+struct VkPhysicalDeviceUniformBufferStandardLayoutFeatures;
+struct VkPhysicalDeviceVariablePointersFeatures;
+struct VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT;
+struct VkPhysicalDeviceVertexAttributeDivisorFeatures;
+struct VkPhysicalDeviceVertexAttributeDivisorProperties;
+struct VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT;
+struct VkPhysicalDeviceVertexAttributeRobustnessFeaturesEXT;
+struct VkPhysicalDeviceVertexInputDynamicStateFeaturesEXT;
+struct VkPhysicalDeviceVideoDecodeVP9FeaturesKHR;
+struct VkPhysicalDeviceVideoEncodeAV1FeaturesKHR;
+struct VkPhysicalDeviceVideoEncodeFeedback2FeaturesKHR;
+struct VkPhysicalDeviceVideoEncodeIntraRefreshFeaturesKHR;
+struct VkPhysicalDeviceVideoEncodeQualityLevelInfoKHR;
+struct VkPhysicalDeviceVideoEncodeQuantizationMapFeaturesKHR;
+struct VkPhysicalDeviceVideoEncodeRgbConversionFeaturesVALVE;
+struct VkPhysicalDeviceVideoFormatInfoKHR;
+struct VkPhysicalDeviceVideoMaintenance1FeaturesKHR;
+struct VkPhysicalDeviceVulkan11Features;
+struct VkPhysicalDeviceVulkan11Properties;
+struct VkPhysicalDeviceVulkan12Features;
+struct VkPhysicalDeviceVulkan12Properties;
+struct VkPhysicalDeviceVulkan13Features;
+struct VkPhysicalDeviceVulkan13Properties;
+struct VkPhysicalDeviceVulkan14Features;
+struct VkPhysicalDeviceVulkan14Properties;
+struct VkPhysicalDeviceVulkanMemoryModelFeatures;
+struct VkPhysicalDeviceWorkgroupMemoryExplicitLayoutFeaturesKHR;
+struct VkPhysicalDeviceYcbcr2Plane444FormatsFeaturesEXT;
+struct VkPhysicalDeviceYcbcrDegammaFeaturesQCOM;
+struct VkPhysicalDeviceYcbcrImageArraysFeaturesEXT;
+struct VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV;
+struct VkPhysicalDeviceZeroInitializeDeviceMemoryFeaturesEXT;
+struct VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures;
+struct VkPipeline;
+struct VkPipelineBinaryCreateInfoKHR;
+struct VkPipelineBinaryDataInfoKHR;
+struct VkPipelineBinaryDataKHR;
+struct VkPipelineBinaryHandlesInfoKHR;
+struct VkPipelineBinaryInfoKHR;
+struct VkPipelineBinaryKHR;
+struct VkPipelineBinaryKeyKHR;
+struct VkPipelineBinaryKeysAndDataKHR;
+struct VkPipelineBindPoint;
+struct VkPipelineCache;
+struct VkPipelineCacheCreateFlagBits;
+struct VkPipelineCacheCreateFlags;
+struct VkPipelineCacheCreateInfo;
+struct VkPipelineCacheHeaderVersion;
+struct VkPipelineCacheHeaderVersionDataGraphQCOM;
+struct VkPipelineCacheHeaderVersionOne;
+struct VkPipelineColorBlendAdvancedStateCreateInfoEXT;
+struct VkPipelineColorBlendAttachmentState;
+struct VkPipelineColorBlendStateCreateFlagBits;
+struct VkPipelineColorBlendStateCreateFlags;
+struct VkPipelineColorBlendStateCreateInfo;
+struct VkPipelineColorWriteCreateInfoEXT;
+struct VkPipelineCompilerControlCreateInfoAMD;
+struct VkPipelineCompilerControlFlagBitsAMD;
+struct VkPipelineCompilerControlFlagsAMD;
+struct VkPipelineCoverageModulationStateCreateFlagsNV;
+struct VkPipelineCoverageModulationStateCreateInfoNV;
+struct VkPipelineCoverageReductionStateCreateFlagsNV;
+struct VkPipelineCoverageReductionStateCreateInfoNV;
+struct VkPipelineCoverageToColorStateCreateFlagsNV;
+struct VkPipelineCoverageToColorStateCreateInfoNV;
+struct VkPipelineCreateFlagBits;
+struct VkPipelineCreateFlagBits2;
+struct VkPipelineCreateFlags;
+struct VkPipelineCreateFlags2;
+struct VkPipelineCreateFlags2CreateInfo;
+struct VkPipelineCreateInfoKHR;
+struct VkPipelineCreationFeedback;
+struct VkPipelineCreationFeedbackCreateInfo;
+struct VkPipelineCreationFeedbackFlagBits;
+struct VkPipelineCreationFeedbackFlags;
+struct VkPipelineDepthStencilStateCreateFlagBits;
+struct VkPipelineDepthStencilStateCreateFlags;
+struct VkPipelineDepthStencilStateCreateInfo;
+struct VkPipelineDiscardRectangleStateCreateFlagsEXT;
+struct VkPipelineDiscardRectangleStateCreateInfoEXT;
+struct VkPipelineDynamicStateCreateFlags;
+struct VkPipelineDynamicStateCreateInfo;
+struct VkPipelineExecutableInfoKHR;
+struct VkPipelineExecutableInternalRepresentationKHR;
+struct VkPipelineExecutablePropertiesKHR;
+struct VkPipelineExecutableStatisticFormatKHR;
+struct VkPipelineExecutableStatisticKHR;
+struct VkPipelineExecutableStatisticValueKHR;
+struct VkPipelineFragmentDensityMapLayeredCreateInfoVALVE;
+struct VkPipelineFragmentShadingRateEnumStateCreateInfoNV;
+struct VkPipelineFragmentShadingRateStateCreateInfoKHR;
+struct VkPipelineIndirectDeviceAddressInfoNV;
+struct VkPipelineInfoKHR;
+struct VkPipelineInputAssemblyStateCreateFlags;
+struct VkPipelineInputAssemblyStateCreateInfo;
+struct VkPipelineLayout;
+struct VkPipelineLayoutCreateFlagBits;
+struct VkPipelineLayoutCreateFlags;
+struct VkPipelineLayoutCreateInfo;
+struct VkPipelineLibraryCreateInfoKHR;
+struct VkPipelineMultisampleStateCreateFlags;
+struct VkPipelineMultisampleStateCreateInfo;
+struct VkPipelineRasterizationConservativeStateCreateFlagsEXT;
+struct VkPipelineRasterizationConservativeStateCreateInfoEXT;
+struct VkPipelineRasterizationDepthClipStateCreateFlagsEXT;
+struct VkPipelineRasterizationDepthClipStateCreateInfoEXT;
+struct VkPipelineRasterizationLineStateCreateInfo;
+struct VkPipelineRasterizationProvokingVertexStateCreateInfoEXT;
+struct VkPipelineRasterizationStateCreateFlags;
+struct VkPipelineRasterizationStateCreateInfo;
+struct VkPipelineRasterizationStateRasterizationOrderAMD;
+struct VkPipelineRasterizationStateStreamCreateFlagsEXT;
+struct VkPipelineRasterizationStateStreamCreateInfoEXT;
+struct VkPipelineRenderingCreateInfo;
+struct VkPipelineRepresentativeFragmentTestStateCreateInfoNV;
+struct VkPipelineRobustnessBufferBehavior;
+struct VkPipelineRobustnessCreateInfo;
+struct VkPipelineRobustnessImageBehavior;
+struct VkPipelineSampleLocationsStateCreateInfoEXT;
+struct VkPipelineShaderStageCreateFlagBits;
+struct VkPipelineShaderStageCreateFlags;
+struct VkPipelineShaderStageCreateInfo;
+struct VkPipelineShaderStageModuleIdentifierCreateInfoEXT;
+struct VkPipelineShaderStageRequiredSubgroupSizeCreateInfo;
+struct VkPipelineStageFlagBits;
+struct VkPipelineStageFlagBits2;
+struct VkPipelineStageFlags;
+struct VkPipelineStageFlags2;
+struct VkPipelineTessellationDomainOriginStateCreateInfo;
+struct VkPipelineTessellationStateCreateFlags;
+struct VkPipelineTessellationStateCreateInfo;
+struct VkPipelineVertexInputDivisorStateCreateInfo;
+struct VkPipelineVertexInputStateCreateFlags;
+struct VkPipelineVertexInputStateCreateInfo;
+struct VkPipelineViewportCoarseSampleOrderStateCreateInfoNV;
+struct VkPipelineViewportDepthClampControlCreateInfoEXT;
+struct VkPipelineViewportDepthClipControlCreateInfoEXT;
+struct VkPipelineViewportExclusiveScissorStateCreateInfoNV;
+struct VkPipelineViewportShadingRateImageStateCreateInfoNV;
+struct VkPipelineViewportStateCreateFlags;
+struct VkPipelineViewportStateCreateInfo;
+struct VkPipelineViewportSwizzleStateCreateFlagsNV;
+struct VkPipelineViewportSwizzleStateCreateInfoNV;
+struct VkPipelineViewportWScalingStateCreateInfoNV;
+struct VkPointClippingBehavior;
+struct VkPolygonMode;
+struct VkPresentFrameTokenGGP;
+struct VkPresentGravityFlagBitsKHR;
+struct VkPresentGravityFlagsKHR;
+struct VkPresentId2KHR;
+struct VkPresentIdKHR;
+struct VkPresentInfoKHR;
+struct VkPresentModeKHR;
+struct VkPresentRegionKHR;
+struct VkPresentRegionsKHR;
+struct VkPresentScalingFlagBitsKHR;
+struct VkPresentScalingFlagsKHR;
+struct VkPresentStageFlagBitsEXT;
+struct VkPresentStageFlagsEXT;
+struct VkPresentStageTimeEXT;
+struct VkPresentTimeGOOGLE;
+struct VkPresentTimesInfoGOOGLE;
+struct VkPresentTimingInfoEXT;
+struct VkPresentTimingInfoFlagBitsEXT;
+struct VkPresentTimingInfoFlagsEXT;
+struct VkPresentTimingSurfaceCapabilitiesEXT;
+struct VkPresentTimingsInfoEXT;
+struct VkPresentWait2InfoKHR;
+struct VkPrimitiveTopology;
+struct VkPrivateDataSlot;
+struct VkPrivateDataSlotCreateFlagBits;
+struct VkPrivateDataSlotCreateFlags;
+struct VkPrivateDataSlotCreateInfo;
+struct VkProtectedSubmitInfo;
+struct VkProvokingVertexModeEXT;
+struct VkPushConstantBankInfoNV;
+struct VkPushConstantRange;
+struct VkPushConstantsInfo;
+struct VkPushDataInfoEXT;
+struct VkPushDescriptorSetInfo;
+struct VkPushDescriptorSetWithTemplateInfo;
+struct VkQueryControlFlagBits;
+struct VkQueryControlFlags;
+struct VkQueryPipelineStatisticFlagBits;
+struct VkQueryPipelineStatisticFlags;
+struct VkQueryPool;
+struct VkQueryPoolCreateFlagBits;
+struct VkQueryPoolCreateFlags;
+struct VkQueryPoolCreateInfo;
+struct VkQueryPoolPerformanceCreateInfoKHR;
+struct VkQueryPoolPerformanceQueryCreateInfoINTEL;
+struct VkQueryPoolSamplingModeINTEL;
+struct VkQueryPoolVideoEncodeFeedbackCreateInfoKHR;
+struct VkQueryPoolVideoEncodePerPartitionFeedbackCreateInfoKHR;
+struct VkQueryResultFlagBits;
+struct VkQueryResultFlags;
+struct VkQueryResultStatusKHR;
+struct VkQueryType;
+struct VkQueue;
+struct VkQueueFamilyCheckpointProperties2NV;
+struct VkQueueFamilyCheckpointPropertiesNV;
+struct VkQueueFamilyDataGraphOpticalFlowPropertiesARM;
+struct VkQueueFamilyDataGraphProcessingEnginePropertiesARM;
+struct VkQueueFamilyDataGraphPropertiesARM;
+struct VkQueueFamilyGlobalPriorityProperties;
+struct VkQueueFamilyOptimalImageTransferGranularityPropertiesKHR;
+struct VkQueueFamilyOwnershipTransferPropertiesKHR;
+struct VkQueueFamilyProperties;
+struct VkQueueFamilyProperties2;
+struct VkQueueFamilyQueryResultStatusPropertiesKHR;
+struct VkQueueFamilyVideoPropertiesKHR;
+struct VkQueueFlagBits;
+struct VkQueueFlags;
+struct VkQueueGlobalPriority;
+struct VkRasterizationOrderAMD;
+struct VkRayTracingInvocationReorderModeEXT;
+struct VkRayTracingLssIndexingModeNV;
+struct VkRayTracingLssPrimitiveEndCapsModeNV;
+struct VkRayTracingPipelineCreateInfoKHR;
+struct VkRayTracingPipelineCreateInfoNV;
+struct VkRayTracingPipelineInterfaceCreateInfoKHR;
+struct VkRayTracingShaderGroupCreateInfoKHR;
+struct VkRayTracingShaderGroupCreateInfoNV;
+struct VkRayTracingShaderGroupTypeKHR;
+struct VkRect2D;
+struct VkRectLayerKHR;
+struct VkRefreshCycleDurationGOOGLE;
+struct VkReleaseCapturedPipelineDataInfoKHR;
+struct VkReleaseSwapchainImagesInfoKHR;
+struct VkRenderPass;
+struct VkRenderPassAttachmentBeginInfo;
+struct VkRenderPassBeginInfo;
+struct VkRenderPassCreateFlagBits;
+struct VkRenderPassCreateFlags;
+struct VkRenderPassCreateInfo;
+struct VkRenderPassCreateInfo2;
+struct VkRenderPassCreationControlEXT;
+struct VkRenderPassCreationFeedbackCreateInfoEXT;
+struct VkRenderPassCreationFeedbackInfoEXT;
+struct VkRenderPassFragmentDensityMapCreateInfoEXT;
+struct VkRenderPassFragmentDensityMapOffsetEndInfoEXT;
+struct VkRenderPassInputAttachmentAspectCreateInfo;
+struct VkRenderPassMultiviewCreateInfo;
+struct VkRenderPassPerformanceCountersByRegionBeginInfoARM;
+struct VkRenderPassSampleLocationsBeginInfoEXT;
+struct VkRenderPassStripeBeginInfoARM;
+struct VkRenderPassStripeInfoARM;
+struct VkRenderPassStripeSubmitInfoARM;
+struct VkRenderPassSubpassFeedbackCreateInfoEXT;
+struct VkRenderPassSubpassFeedbackInfoEXT;
+struct VkRenderPassTileShadingCreateInfoQCOM;
+struct VkRenderPassTransformBeginInfoQCOM;
+struct VkRenderingAreaInfo;
+struct VkRenderingAttachmentFlagBitsKHR;
+struct VkRenderingAttachmentFlagsInfoKHR;
+struct VkRenderingAttachmentFlagsKHR;
+struct VkRenderingAttachmentInfo;
+struct VkRenderingAttachmentLocationInfo;
+struct VkRenderingEndInfoKHR;
+struct VkRenderingFlagBits;
+struct VkRenderingFlags;
+struct VkRenderingFragmentDensityMapAttachmentInfoEXT;
+struct VkRenderingFragmentShadingRateAttachmentInfoKHR;
+struct VkRenderingInfo;
+struct VkRenderingInputAttachmentIndexInfo;
+struct VkResolveImageFlagBitsKHR;
+struct VkResolveImageFlagsKHR;
+struct VkResolveImageInfo2;
+struct VkResolveImageModeInfoKHR;
+struct VkResolveModeFlagBits;
+struct VkResolveModeFlags;
+struct VkResourceDescriptorDataEXT;
+struct VkResourceDescriptorInfoEXT;
+struct VkResult;
+struct VkSRTDataNV;
+struct VkSampleCountFlagBits;
+struct VkSampleCountFlags;
+struct VkSampleLocationEXT;
+struct VkSampleLocationsInfoEXT;
+struct VkSampleMask;
+struct VkSampler;
+struct VkSamplerAddressMode;
+struct VkSamplerBlockMatchWindowCreateInfoQCOM;
+struct VkSamplerBorderColorComponentMappingCreateInfoEXT;
+struct VkSamplerCaptureDescriptorDataInfoEXT;
+struct VkSamplerCreateFlagBits;
+struct VkSamplerCreateFlags;
+struct VkSamplerCreateInfo;
+struct VkSamplerCubicWeightsCreateInfoQCOM;
+struct VkSamplerCustomBorderColorCreateInfoEXT;
+struct VkSamplerCustomBorderColorIndexCreateInfoEXT;
+struct VkSamplerMipmapMode;
+struct VkSamplerReductionMode;
+struct VkSamplerReductionModeCreateInfo;
+struct VkSamplerYcbcrConversion;
+struct VkSamplerYcbcrConversionCreateInfo;
+struct VkSamplerYcbcrConversionImageFormatProperties;
+struct VkSamplerYcbcrConversionInfo;
+struct VkSamplerYcbcrConversionYcbcrDegammaCreateInfoQCOM;
+struct VkSamplerYcbcrModelConversion;
+struct VkSamplerYcbcrRange;
+struct VkScopeKHR;
+struct VkScreenSurfaceCreateFlagsQNX;
+struct VkScreenSurfaceCreateInfoQNX;
+struct VkSemaphore;
+struct VkSemaphoreCreateFlags;
+struct VkSemaphoreCreateInfo;
+struct VkSemaphoreGetFdInfoKHR;
+struct VkSemaphoreGetWin32HandleInfoKHR;
+struct VkSemaphoreGetZirconHandleInfoFUCHSIA;
+struct VkSemaphoreImportFlagBits;
+struct VkSemaphoreImportFlags;
+struct VkSemaphoreSignalInfo;
+struct VkSemaphoreSubmitInfo;
+struct VkSemaphoreType;
+struct VkSemaphoreTypeCreateInfo;
+struct VkSemaphoreWaitFlagBits;
+struct VkSemaphoreWaitFlags;
+struct VkSemaphoreWaitInfo;
+struct VkSetDescriptorBufferOffsetsInfoEXT;
+struct VkSetLatencyMarkerInfoNV;
+struct VkSetPresentConfigNV;
+struct VkSetStateFlagsIndirectCommandNV;
+struct VkShaderCodeTypeEXT;
+struct VkShaderCorePropertiesFlagBitsAMD;
+struct VkShaderCorePropertiesFlagsAMD;
+struct VkShaderCreateFlagBitsEXT;
+struct VkShaderCreateFlagsEXT;
+struct VkShaderCreateInfoEXT;
+struct VkShaderDescriptorSetAndBindingMappingInfoEXT;
+struct VkShaderEXT;
+struct VkShaderFloatControlsIndependence;
+struct VkShaderGroupShaderKHR;
+struct VkShaderInfoTypeAMD;
+struct VkShaderModule;
+struct VkShaderModuleCreateFlags;
+struct VkShaderModuleCreateInfo;
+struct VkShaderModuleIdentifierEXT;
+struct VkShaderModuleValidationCacheCreateInfoEXT;
+struct VkShaderResourceUsageAMD;
+struct VkShaderStageFlagBits;
+struct VkShaderStageFlags;
+struct VkShaderStatisticsInfoAMD;
+struct VkShadingRatePaletteEntryNV;
+struct VkShadingRatePaletteNV;
+struct VkSharedPresentSurfaceCapabilities2KHR;
+struct VkSharedPresentSurfaceCapabilitiesKHR;
+struct VkSharingMode;
+struct VkSparseBufferMemoryBindInfo;
+struct VkSparseImageFormatFlagBits;
+struct VkSparseImageFormatFlags;
+struct VkSparseImageFormatProperties;
+struct VkSparseImageFormatProperties2;
+struct VkSparseImageMemoryBind;
+struct VkSparseImageMemoryBindInfo;
+struct VkSparseImageMemoryRequirements;
+struct VkSparseImageMemoryRequirements2;
+struct VkSparseImageOpaqueMemoryBindInfo;
+struct VkSparseMemoryBind;
+struct VkSparseMemoryBindFlagBits;
+struct VkSparseMemoryBindFlags;
+struct VkSpecializationInfo;
+struct VkSpecializationMapEntry;
+struct VkSpirvResourceTypeFlagBitsEXT;
+struct VkSpirvResourceTypeFlagsEXT;
+struct VkStencilFaceFlagBits;
+struct VkStencilFaceFlags;
+struct VkStencilOp;
+struct VkStencilOpState;
+struct VkStreamDescriptorSurfaceCreateFlagsGGP;
+struct VkStreamDescriptorSurfaceCreateInfoGGP;
+struct VkStridedDeviceAddressNV;
+struct VkStridedDeviceAddressRangeKHR;
+struct VkStridedDeviceAddressRegionKHR;
+struct VkStructureType;
+struct VkSubgroupFeatureFlagBits;
+struct VkSubgroupFeatureFlags;
+struct VkSubmitFlagBits;
+struct VkSubmitFlags;
+struct VkSubmitInfo;
+struct VkSubmitInfo2;
+struct VkSubpassBeginInfo;
+struct VkSubpassContents;
+struct VkSubpassDependency;
+struct VkSubpassDependency2;
+struct VkSubpassDescription;
+struct VkSubpassDescription2;
+struct VkSubpassDescriptionDepthStencilResolve;
+struct VkSubpassDescriptionFlagBits;
+struct VkSubpassDescriptionFlags;
+struct VkSubpassEndInfo;
+struct VkSubpassMergeStatusEXT;
+struct VkSubpassResolvePerformanceQueryEXT;
+struct VkSubpassSampleLocationsEXT;
+struct VkSubresourceHostMemcpySize;
+struct VkSubresourceLayout;
+struct VkSubresourceLayout2;
+struct VkSubsampledImageFormatPropertiesEXT;
+struct VkSurfaceCapabilities2EXT;
+struct VkSurfaceCapabilities2KHR;
+struct VkSurfaceCapabilitiesFullScreenExclusiveEXT;
+struct VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE;
+struct VkSurfaceCapabilitiesKHR;
+struct VkSurfaceCapabilitiesPresentBarrierNV;
+struct VkSurfaceCapabilitiesPresentId2KHR;
+struct VkSurfaceCapabilitiesPresentWait2KHR;
+struct VkSurfaceCounterFlagBitsEXT;
+struct VkSurfaceCounterFlagsEXT;
+struct VkSurfaceFormat2KHR;
+struct VkSurfaceFormatKHR;
+struct VkSurfaceFullScreenExclusiveInfoEXT;
+struct VkSurfaceFullScreenExclusiveWin32InfoEXT;
+struct VkSurfaceKHR;
+struct VkSurfacePresentModeCompatibilityKHR;
+struct VkSurfacePresentModeKHR;
+struct VkSurfacePresentScalingCapabilitiesKHR;
+struct VkSurfaceProtectedCapabilitiesKHR;
+struct VkSurfaceTransformFlagBitsKHR;
+struct VkSurfaceTransformFlagsKHR;
+struct VkSwapchainCalibratedTimestampInfoEXT;
+struct VkSwapchainCounterCreateInfoEXT;
+struct VkSwapchainCreateFlagBitsKHR;
+struct VkSwapchainCreateFlagsKHR;
+struct VkSwapchainCreateInfoKHR;
+struct VkSwapchainDisplayNativeHdrCreateInfoAMD;
+struct VkSwapchainFlagsSurfaceCapabilitiesEXT;
+struct VkSwapchainKHR;
+struct VkSwapchainLatencyCreateInfoNV;
+struct VkSwapchainPresentBarrierCreateInfoNV;
+struct VkSwapchainPresentFenceInfoKHR;
+struct VkSwapchainPresentModeInfoKHR;
+struct VkSwapchainPresentModesCreateInfoKHR;
+struct VkSwapchainPresentScalingCreateInfoKHR;
+struct VkSwapchainTimeDomainPropertiesEXT;
+struct VkSwapchainTimingPropertiesEXT;
+struct VkSystemAllocationScope;
+struct VkTensorARM;
+struct VkTensorCaptureDescriptorDataInfoARM;
+struct VkTensorCopyARM;
+struct VkTensorCreateFlagBitsARM;
+struct VkTensorCreateFlagsARM;
+struct VkTensorCreateInfoARM;
+struct VkTensorDependencyInfoARM;
+struct VkTensorDescriptionARM;
+struct VkTensorExplicitTilingFormatPropertiesARM;
+struct VkTensorFormatPropertiesARM;
+struct VkTensorMemoryBarrierARM;
+struct VkTensorMemoryRequirementsInfoARM;
+struct VkTensorRollingBackingCreateInfoARM;
+struct VkTensorTilingARM;
+struct VkTensorUsageFlagBitsARM;
+struct VkTensorUsageFlagsARM;
+struct VkTensorViewARM;
+struct VkTensorViewCaptureDescriptorDataInfoARM;
+struct VkTensorViewCreateFlagBitsARM;
+struct VkTensorViewCreateFlagsARM;
+struct VkTensorViewCreateInfoARM;
+struct VkTessellationDomainOrigin;
+struct VkTexelBufferDescriptorInfoEXT;
+struct VkTextureLODGatherFormatPropertiesAMD;
+struct VkThrottleHintSubmitInfoSEC;
+struct VkThrottleHintTypeSEC;
+struct VkTileMemoryBindInfoQCOM;
+struct VkTileMemoryRequirementsQCOM;
+struct VkTileMemorySizeInfoQCOM;
+struct VkTilePropertiesQCOM;
+struct VkTileShadingRenderPassFlagBitsQCOM;
+struct VkTileShadingRenderPassFlagsQCOM;
+struct VkTimeDomainKHR;
+struct VkTimelineSemaphoreSubmitInfo;
+struct VkToolPurposeFlagBits;
+struct VkToolPurposeFlags;
+struct VkTraceRaysIndirectCommand2KHR;
+struct VkTraceRaysIndirectCommandKHR;
+struct VkTransformMatrixKHR;
+struct VkValidationCacheCreateFlagsEXT;
+struct VkValidationCacheCreateInfoEXT;
+struct VkValidationCacheEXT;
+struct VkValidationCacheHeaderVersionEXT;
+struct VkValidationCheckEXT;
+struct VkValidationFeatureDisableEXT;
+struct VkValidationFeatureEnableEXT;
+struct VkValidationFeaturesEXT;
+struct VkValidationFlagsEXT;
+struct VkVendorId;
+struct VkVertexInputAttributeDescription;
+struct VkVertexInputAttributeDescription2EXT;
+struct VkVertexInputBindingDescription;
+struct VkVertexInputBindingDescription2EXT;
+struct VkVertexInputBindingDivisorDescription;
+struct VkVertexInputRate;
+struct VkViSurfaceCreateFlagsNN;
+struct VkViSurfaceCreateInfoNN;
+struct VkVideoBeginCodingFlagsKHR;
+struct VkVideoBeginCodingInfoKHR;
+struct VkVideoCapabilitiesKHR;
+struct VkVideoCapabilityFlagBitsKHR;
+struct VkVideoCapabilityFlagsKHR;
+struct VkVideoChromaSubsamplingFlagBitsKHR;
+struct VkVideoChromaSubsamplingFlagsKHR;
+struct VkVideoCodecOperationFlagBitsKHR;
+struct VkVideoCodecOperationFlagsKHR;
+struct VkVideoCodingControlFlagBitsKHR;
+struct VkVideoCodingControlFlagsKHR;
+struct VkVideoCodingControlInfoKHR;
+struct VkVideoComponentBitDepthFlagBitsKHR;
+struct VkVideoComponentBitDepthFlagsKHR;
+struct VkVideoDecodeAV1CapabilitiesKHR;
+struct VkVideoDecodeAV1DpbSlotInfoKHR;
+struct VkVideoDecodeAV1PictureInfoKHR;
+struct VkVideoDecodeAV1ProfileInfoKHR;
+struct VkVideoDecodeAV1SessionParametersCreateInfoKHR;
+struct VkVideoDecodeCapabilitiesKHR;
+struct VkVideoDecodeCapabilityFlagBitsKHR;
+struct VkVideoDecodeCapabilityFlagsKHR;
+struct VkVideoDecodeFlagsKHR;
+struct VkVideoDecodeH264CapabilitiesKHR;
+struct VkVideoDecodeH264DpbSlotInfoKHR;
+struct VkVideoDecodeH264PictureInfoKHR;
+struct VkVideoDecodeH264PictureLayoutFlagBitsKHR;
+struct VkVideoDecodeH264ProfileInfoKHR;
+struct VkVideoDecodeH264SessionParametersAddInfoKHR;
+struct VkVideoDecodeH264SessionParametersCreateInfoKHR;
+struct VkVideoDecodeInfoKHR;
+struct VkVideoDecodeUsageFlagBitsKHR;
+struct VkVideoDecodeUsageFlagsKHR;
+struct VkVideoDecodeUsageInfoKHR;
+struct VkVideoDecodeVP9CapabilitiesKHR;
+struct VkVideoDecodeVP9PictureInfoKHR;
+struct VkVideoDecodeVP9ProfileInfoKHR;
+struct VkVideoEncodeAV1CapabilitiesKHR;
+struct VkVideoEncodeAV1CapabilityFlagBitsKHR;
+struct VkVideoEncodeAV1CapabilityFlagsKHR;
+struct VkVideoEncodeAV1DpbSlotInfoKHR;
+struct VkVideoEncodeAV1FrameSizeKHR;
+struct VkVideoEncodeAV1GopRemainingFrameInfoKHR;
+struct VkVideoEncodeAV1PictureInfoKHR;
+struct VkVideoEncodeAV1PredictionModeKHR;
+struct VkVideoEncodeAV1ProfileInfoKHR;
+struct VkVideoEncodeAV1QIndexKHR;
+struct VkVideoEncodeAV1QualityLevelPropertiesKHR;
+struct VkVideoEncodeAV1QuantizationMapCapabilitiesKHR;
+struct VkVideoEncodeAV1RateControlFlagBitsKHR;
+struct VkVideoEncodeAV1RateControlFlagsKHR;
+struct VkVideoEncodeAV1RateControlGroupKHR;
+struct VkVideoEncodeAV1RateControlInfoKHR;
+struct VkVideoEncodeAV1RateControlLayerInfoKHR;
+struct VkVideoEncodeAV1SessionCreateInfoKHR;
+struct VkVideoEncodeAV1SessionParametersCreateInfoKHR;
+struct VkVideoEncodeAV1StdFlagBitsKHR;
+struct VkVideoEncodeAV1StdFlagsKHR;
+struct VkVideoEncodeAV1SuperblockSizeFlagBitsKHR;
+struct VkVideoEncodeAV1SuperblockSizeFlagsKHR;
+struct VkVideoEncodeCapabilitiesKHR;
+struct VkVideoEncodeCapabilityFlagBitsKHR;
+struct VkVideoEncodeCapabilityFlagsKHR;
+struct VkVideoEncodeContentFlagBitsKHR;
+struct VkVideoEncodeContentFlagsKHR;
+struct VkVideoEncodeFeedback2CapabilitiesKHR;
+struct VkVideoEncodeFeedbackFlagBitsKHR;
+struct VkVideoEncodeFeedbackFlagsKHR;
+struct VkVideoEncodeFlagBitsKHR;
+struct VkVideoEncodeFlagsKHR;
+struct VkVideoEncodeH264CapabilitiesKHR;
+struct VkVideoEncodeH264CapabilityFlagBitsKHR;
+struct VkVideoEncodeH264CapabilityFlagsKHR;
+struct VkVideoEncodeH264DpbSlotInfoKHR;
+struct VkVideoEncodeH264FrameSizeKHR;
+struct VkVideoEncodeH264GopRemainingFrameInfoKHR;
+struct VkVideoEncodeH264NaluSliceInfoKHR;
+struct VkVideoEncodeH264PictureInfoKHR;
+struct VkVideoEncodeH264ProfileInfoKHR;
+struct VkVideoEncodeH264QpKHR;
+struct VkVideoEncodeH264QualityLevelPropertiesKHR;
+struct VkVideoEncodeH264QuantizationMapCapabilitiesKHR;
+struct VkVideoEncodeH264RateControlFlagBitsKHR;
+struct VkVideoEncodeH264RateControlFlagsKHR;
+struct VkVideoEncodeH264RateControlInfoKHR;
+struct VkVideoEncodeH264RateControlLayerInfoKHR;
+struct VkVideoEncodeH264SessionCreateInfoKHR;
+struct VkVideoEncodeH264SessionParametersAddInfoKHR;
+struct VkVideoEncodeH264SessionParametersCreateInfoKHR;
+struct VkVideoEncodeH264SessionParametersFeedbackInfoKHR;
+struct VkVideoEncodeH264SessionParametersGetInfoKHR;
+struct VkVideoEncodeH264StdFlagBitsKHR;
+struct VkVideoEncodeH264StdFlagsKHR;
+struct VkVideoEncodeH265CtbSizeFlagBitsKHR;
+struct VkVideoEncodeH265CtbSizeFlagsKHR;
+struct VkVideoEncodeH265QuantizationMapCapabilitiesKHR;
+struct VkVideoEncodeInfoKHR;
+struct VkVideoEncodeIntraRefreshCapabilitiesKHR;
+struct VkVideoEncodeIntraRefreshInfoKHR;
+struct VkVideoEncodeIntraRefreshModeFlagBitsKHR;
+struct VkVideoEncodeIntraRefreshModeFlagsKHR;
+struct VkVideoEncodePerPartitionFeedbackFlagBitsKHR;
+struct VkVideoEncodePerPartitionFeedbackFlagsKHR;
+struct VkVideoEncodeProfileRgbConversionInfoVALVE;
+struct VkVideoEncodeQualityLevelInfoKHR;
+struct VkVideoEncodeQualityLevelPropertiesKHR;
+struct VkVideoEncodeQuantizationMapCapabilitiesKHR;
+struct VkVideoEncodeQuantizationMapInfoKHR;
+struct VkVideoEncodeQuantizationMapSessionParametersCreateInfoKHR;
+struct VkVideoEncodeRateControlFlagsKHR;
+struct VkVideoEncodeRateControlInfoKHR;
+struct VkVideoEncodeRateControlLayerInfoKHR;
+struct VkVideoEncodeRateControlModeFlagBitsKHR;
+struct VkVideoEncodeRateControlModeFlagsKHR;
+struct VkVideoEncodeRgbChromaOffsetFlagBitsVALVE;
+struct VkVideoEncodeRgbChromaOffsetFlagsVALVE;
+struct VkVideoEncodeRgbConversionCapabilitiesVALVE;
+struct VkVideoEncodeRgbModelConversionFlagBitsVALVE;
+struct VkVideoEncodeRgbModelConversionFlagsVALVE;
+struct VkVideoEncodeRgbRangeCompressionFlagBitsVALVE;
+struct VkVideoEncodeRgbRangeCompressionFlagsVALVE;
+struct VkVideoEncodeSessionIntraRefreshCreateInfoKHR;
+struct VkVideoEncodeSessionParametersFeedbackInfoKHR;
+struct VkVideoEncodeSessionParametersGetInfoKHR;
+struct VkVideoEncodeSessionRgbConversionCreateInfoVALVE;
+struct VkVideoEncodeTuningModeKHR;
+struct VkVideoEncodeUsageFlagBitsKHR;
+struct VkVideoEncodeUsageFlagsKHR;
+struct VkVideoEncodeUsageInfoKHR;
+struct VkVideoEndCodingFlagsKHR;
+struct VkVideoEndCodingInfoKHR;
+struct VkVideoFormatAV1QuantizationMapPropertiesKHR;
+struct VkVideoFormatH265QuantizationMapPropertiesKHR;
+struct VkVideoFormatPropertiesKHR;
+struct VkVideoFormatQuantizationMapPropertiesKHR;
+struct VkVideoInlineQueryInfoKHR;
+struct VkVideoPictureResourceInfoKHR;
+struct VkVideoProfileInfoKHR;
+struct VkVideoProfileListInfoKHR;
+struct VkVideoReferenceIntraRefreshInfoKHR;
+struct VkVideoReferenceSlotInfoKHR;
+struct VkVideoSessionCreateFlagBitsKHR;
+struct VkVideoSessionCreateFlagsKHR;
+struct VkVideoSessionCreateInfoKHR;
+struct VkVideoSessionKHR;
+struct VkVideoSessionMemoryRequirementsKHR;
+struct VkVideoSessionParametersCreateFlagBitsKHR;
+struct VkVideoSessionParametersCreateFlagsKHR;
+struct VkVideoSessionParametersCreateInfoKHR;
+struct VkVideoSessionParametersKHR;
+struct VkVideoSessionParametersUpdateInfoKHR;
+struct VkViewport;
+struct VkViewportCoordinateSwizzleNV;
+struct VkViewportSwizzleNV;
+struct VkViewportWScalingNV;
+struct VkWaylandSurfaceCreateFlagsKHR;
+struct VkWaylandSurfaceCreateInfoKHR;
+struct VkWin32KeyedMutexAcquireReleaseInfoKHR;
+struct VkWin32KeyedMutexAcquireReleaseInfoNV;
+struct VkWin32SurfaceCreateFlagsKHR;
+struct VkWin32SurfaceCreateInfoKHR;
+struct VkWriteDescriptorSet;
+struct VkWriteDescriptorSetAccelerationStructureKHR;
+struct VkWriteDescriptorSetAccelerationStructureNV;
+struct VkWriteDescriptorSetInlineUniformBlock;
+struct VkWriteDescriptorSetPartitionedAccelerationStructureNV;
+struct VkWriteDescriptorSetTensorARM;
+struct VkWriteIndirectExecutionSetPipelineEXT;
+struct VkWriteIndirectExecutionSetShaderEXT;
+struct VkXYColorEXT;
+struct VkXcbSurfaceCreateFlagsKHR;
+struct VkXcbSurfaceCreateInfoKHR;
+struct VkXlibSurfaceCreateFlagsKHR;
+struct VkXlibSurfaceCreateInfoKHR;
+struct VkYcbcrImageMipmapsImageFormatPropertiesNV;
+struct Void;
+struct Window;
+struct _screen_context;
+struct _screen_window;
+struct deref_HANDLE;
+struct deref_HINSTANCE;
+struct deref_HMONITOR;
+struct deref_HWND;
+struct deref_LPCWSTR;
+struct deref_VkRemoteAddressNV;
+struct wl_display;
+struct wl_surface;
+struct xcb_connection_t;
+struct xcb_visualid_t;
+struct xcb_window_t;
+struct zx_handle_t;
+
+struct AHardwareBuffer : ApiElementVoid<"AHardwareBuffer", ::AHardwareBuffer> { static constexpr std::string_view source_category = "basetype"; };
+struct ANativeWindow : ApiElementVoid<"ANativeWindow", ::ANativeWindow> { static constexpr std::string_view source_category = "basetype"; };
+struct CAMetalLayer : ApiElementVoid<"CAMetalLayer", ::CAMetalLayer> { static constexpr std::string_view source_category = "basetype"; };
+struct Char : ApiElementScalar<"char", char> {};
+struct DWORD : ApiElementScalar<"DWORD", ::DWORD> {};
+struct Display : ApiElementVoid<"Display", ::Display> {};
+struct Double : ApiElementScalar<"double", double> {};
+struct EmptyBitvalues : ApiElementEnum<"EmptyBitvalues", ::VkFlags, enumerants::EmptyBitvalues> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct EmptyBitvalues64 : ApiElementEnum<"EmptyBitvalues64", ::VkFlags64, enumerants::EmptyBitvalues64> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct Float : ApiElementScalar<"float", float> {};
+struct GgpFrameToken : ApiElementScalar<"GgpFrameToken", ::GgpFrameToken> {};
+struct GgpStreamDescriptor : ApiElementScalar<"GgpStreamDescriptor", ::GgpStreamDescriptor> {};
+struct IDirectFB : ApiElementVoid<"IDirectFB", ::IDirectFB> {};
+struct IDirectFBSurface : ApiElementVoid<"IDirectFBSurface", ::IDirectFBSurface> {};
+struct Int : ApiElementScalar<"int", int> {};
+struct Int16 : ApiElementScalar<"int16_t", int16_t> {};
+struct Int32 : ApiElementScalar<"int32_t", int32_t> {};
+struct Int64 : ApiElementScalar<"int64_t", int64_t> {};
+struct Int8 : ApiElementScalar<"int8_t", int8_t> {};
+struct PFN_vkAllocationFunction : ApiElementFuncpointer<"PFN_vkAllocationFunction", ::PFN_vkAllocationFunction> {};
+struct PFN_vkDebugReportCallbackEXT : ApiElementFuncpointer<"PFN_vkDebugReportCallbackEXT", ::PFN_vkDebugReportCallbackEXT> {};
+struct PFN_vkDebugUtilsMessengerCallbackEXT : ApiElementFuncpointer<"PFN_vkDebugUtilsMessengerCallbackEXT", ::PFN_vkDebugUtilsMessengerCallbackEXT> {};
+struct PFN_vkDeviceMemoryReportCallbackEXT : ApiElementFuncpointer<"PFN_vkDeviceMemoryReportCallbackEXT", ::PFN_vkDeviceMemoryReportCallbackEXT> {};
+struct PFN_vkFreeFunction : ApiElementFuncpointer<"PFN_vkFreeFunction", ::PFN_vkFreeFunction> {};
+struct PFN_vkGetInstanceProcAddrLUNARG : ApiElementFuncpointer<"PFN_vkGetInstanceProcAddrLUNARG", ::PFN_vkGetInstanceProcAddrLUNARG> {};
+struct PFN_vkInternalAllocationNotification : ApiElementFuncpointer<"PFN_vkInternalAllocationNotification", ::PFN_vkInternalAllocationNotification> {};
+struct PFN_vkInternalFreeNotification : ApiElementFuncpointer<"PFN_vkInternalFreeNotification", ::PFN_vkInternalFreeNotification> {};
+struct PFN_vkReallocationFunction : ApiElementFuncpointer<"PFN_vkReallocationFunction", ::PFN_vkReallocationFunction> {};
+struct RROutput : ApiElementScalar<"RROutput", ::RROutput> {};
+struct SECURITY_ATTRIBUTES : ApiElementStruct<"SECURITY_ATTRIBUTES", ::SECURITY_ATTRIBUTES> {};
+struct SizeT : ApiElementScalar<"size_t", size_t> {};
+struct StdVideoAV1CDEF : ApiElementStruct<"StdVideoAV1CDEF", ::StdVideoAV1CDEF> {};
+struct StdVideoAV1ChromaSamplePosition : ApiElementEnum<"StdVideoAV1ChromaSamplePosition", ::StdVideoAV1ChromaSamplePosition, enumerants::StdVideoAV1ChromaSamplePosition> {};
+struct StdVideoAV1ColorConfig : ApiElementStruct<"StdVideoAV1ColorConfig", ::StdVideoAV1ColorConfig> {};
+struct StdVideoAV1ColorConfigFlags : ApiElementStruct<"StdVideoAV1ColorConfigFlags", ::StdVideoAV1ColorConfigFlags> {};
+struct StdVideoAV1ColorPrimaries : ApiElementEnum<"StdVideoAV1ColorPrimaries", ::StdVideoAV1ColorPrimaries, enumerants::StdVideoAV1ColorPrimaries> {};
+struct StdVideoAV1FilmGrain : ApiElementStruct<"StdVideoAV1FilmGrain", ::StdVideoAV1FilmGrain> {};
+struct StdVideoAV1FilmGrainFlags : ApiElementStruct<"StdVideoAV1FilmGrainFlags", ::StdVideoAV1FilmGrainFlags> {};
+struct StdVideoAV1FrameRestorationType : ApiElementEnum<"StdVideoAV1FrameRestorationType", ::StdVideoAV1FrameRestorationType, enumerants::StdVideoAV1FrameRestorationType> {};
+struct StdVideoAV1FrameType : ApiElementEnum<"StdVideoAV1FrameType", ::StdVideoAV1FrameType, enumerants::StdVideoAV1FrameType> {};
+struct StdVideoAV1GlobalMotion : ApiElementStruct<"StdVideoAV1GlobalMotion", ::StdVideoAV1GlobalMotion> {};
+struct StdVideoAV1InterpolationFilter : ApiElementEnum<"StdVideoAV1InterpolationFilter", ::StdVideoAV1InterpolationFilter, enumerants::StdVideoAV1InterpolationFilter> {};
+struct StdVideoAV1Level : ApiElementEnum<"StdVideoAV1Level", ::StdVideoAV1Level, enumerants::StdVideoAV1Level> {};
+struct StdVideoAV1LoopFilter : ApiElementStruct<"StdVideoAV1LoopFilter", ::StdVideoAV1LoopFilter> {};
+struct StdVideoAV1LoopFilterFlags : ApiElementStruct<"StdVideoAV1LoopFilterFlags", ::StdVideoAV1LoopFilterFlags> {};
+struct StdVideoAV1LoopRestoration : ApiElementStruct<"StdVideoAV1LoopRestoration", ::StdVideoAV1LoopRestoration> {};
+struct StdVideoAV1MatrixCoefficients : ApiElementEnum<"StdVideoAV1MatrixCoefficients", ::StdVideoAV1MatrixCoefficients, enumerants::StdVideoAV1MatrixCoefficients> {};
+struct StdVideoAV1Profile : ApiElementEnum<"StdVideoAV1Profile", ::StdVideoAV1Profile, enumerants::StdVideoAV1Profile> {};
+struct StdVideoAV1Quantization : ApiElementStruct<"StdVideoAV1Quantization", ::StdVideoAV1Quantization> {};
+struct StdVideoAV1QuantizationFlags : ApiElementStruct<"StdVideoAV1QuantizationFlags", ::StdVideoAV1QuantizationFlags> {};
+struct StdVideoAV1ReferenceName : ApiElementEnum<"StdVideoAV1ReferenceName", ::StdVideoAV1ReferenceName, enumerants::StdVideoAV1ReferenceName> {};
+struct StdVideoAV1Segmentation : ApiElementStruct<"StdVideoAV1Segmentation", ::StdVideoAV1Segmentation> {};
+struct StdVideoAV1SequenceHeader : ApiElementStruct<"StdVideoAV1SequenceHeader", ::StdVideoAV1SequenceHeader> {};
+struct StdVideoAV1SequenceHeaderFlags : ApiElementStruct<"StdVideoAV1SequenceHeaderFlags", ::StdVideoAV1SequenceHeaderFlags> {};
+struct StdVideoAV1TileInfo : ApiElementStruct<"StdVideoAV1TileInfo", ::StdVideoAV1TileInfo> {};
+struct StdVideoAV1TileInfoFlags : ApiElementStruct<"StdVideoAV1TileInfoFlags", ::StdVideoAV1TileInfoFlags> {};
+struct StdVideoAV1TimingInfo : ApiElementStruct<"StdVideoAV1TimingInfo", ::StdVideoAV1TimingInfo> {};
+struct StdVideoAV1TimingInfoFlags : ApiElementStruct<"StdVideoAV1TimingInfoFlags", ::StdVideoAV1TimingInfoFlags> {};
+struct StdVideoAV1TransferCharacteristics : ApiElementEnum<"StdVideoAV1TransferCharacteristics", ::StdVideoAV1TransferCharacteristics, enumerants::StdVideoAV1TransferCharacteristics> {};
+struct StdVideoAV1TxMode : ApiElementEnum<"StdVideoAV1TxMode", ::StdVideoAV1TxMode, enumerants::StdVideoAV1TxMode> {};
+struct StdVideoDecodeAV1PictureInfo : ApiElementStruct<"StdVideoDecodeAV1PictureInfo", ::StdVideoDecodeAV1PictureInfo> {};
+struct StdVideoDecodeAV1PictureInfoFlags : ApiElementStruct<"StdVideoDecodeAV1PictureInfoFlags", ::StdVideoDecodeAV1PictureInfoFlags> {};
+struct StdVideoDecodeAV1ReferenceInfo : ApiElementStruct<"StdVideoDecodeAV1ReferenceInfo", ::StdVideoDecodeAV1ReferenceInfo> {};
+struct StdVideoDecodeAV1ReferenceInfoFlags : ApiElementStruct<"StdVideoDecodeAV1ReferenceInfoFlags", ::StdVideoDecodeAV1ReferenceInfoFlags> {};
+struct StdVideoDecodeH264FieldOrderCount : ApiElementEnum<"StdVideoDecodeH264FieldOrderCount", ::StdVideoDecodeH264FieldOrderCount, enumerants::StdVideoDecodeH264FieldOrderCount> {};
+struct StdVideoDecodeH264PictureInfo : ApiElementStruct<"StdVideoDecodeH264PictureInfo", ::StdVideoDecodeH264PictureInfo> {};
+struct StdVideoDecodeH264PictureInfoFlags : ApiElementStruct<"StdVideoDecodeH264PictureInfoFlags", ::StdVideoDecodeH264PictureInfoFlags> {};
+struct StdVideoDecodeH264ReferenceInfo : ApiElementStruct<"StdVideoDecodeH264ReferenceInfo", ::StdVideoDecodeH264ReferenceInfo> {};
+struct StdVideoDecodeH264ReferenceInfoFlags : ApiElementStruct<"StdVideoDecodeH264ReferenceInfoFlags", ::StdVideoDecodeH264ReferenceInfoFlags> {};
+struct StdVideoDecodeVP9PictureInfo : ApiElementStruct<"StdVideoDecodeVP9PictureInfo", ::StdVideoDecodeVP9PictureInfo> {};
+struct StdVideoDecodeVP9PictureInfoFlags : ApiElementStruct<"StdVideoDecodeVP9PictureInfoFlags", ::StdVideoDecodeVP9PictureInfoFlags> {};
+struct StdVideoEncodeAV1DecoderModelInfo : ApiElementStruct<"StdVideoEncodeAV1DecoderModelInfo", ::StdVideoEncodeAV1DecoderModelInfo> {};
+struct StdVideoEncodeAV1ExtensionHeader : ApiElementStruct<"StdVideoEncodeAV1ExtensionHeader", ::StdVideoEncodeAV1ExtensionHeader> {};
+struct StdVideoEncodeAV1OperatingPointInfo : ApiElementStruct<"StdVideoEncodeAV1OperatingPointInfo", ::StdVideoEncodeAV1OperatingPointInfo> {};
+struct StdVideoEncodeAV1OperatingPointInfoFlags : ApiElementStruct<"StdVideoEncodeAV1OperatingPointInfoFlags", ::StdVideoEncodeAV1OperatingPointInfoFlags> {};
+struct StdVideoEncodeAV1PictureInfo : ApiElementStruct<"StdVideoEncodeAV1PictureInfo", ::StdVideoEncodeAV1PictureInfo> {};
+struct StdVideoEncodeAV1PictureInfoFlags : ApiElementStruct<"StdVideoEncodeAV1PictureInfoFlags", ::StdVideoEncodeAV1PictureInfoFlags> {};
+struct StdVideoEncodeAV1ReferenceInfo : ApiElementStruct<"StdVideoEncodeAV1ReferenceInfo", ::StdVideoEncodeAV1ReferenceInfo> {};
+struct StdVideoEncodeAV1ReferenceInfoFlags : ApiElementStruct<"StdVideoEncodeAV1ReferenceInfoFlags", ::StdVideoEncodeAV1ReferenceInfoFlags> {};
+struct StdVideoEncodeH264PictureInfo : ApiElementStruct<"StdVideoEncodeH264PictureInfo", ::StdVideoEncodeH264PictureInfo> {};
+struct StdVideoEncodeH264PictureInfoFlags : ApiElementStruct<"StdVideoEncodeH264PictureInfoFlags", ::StdVideoEncodeH264PictureInfoFlags> {};
+struct StdVideoEncodeH264RefListModEntry : ApiElementStruct<"StdVideoEncodeH264RefListModEntry", ::StdVideoEncodeH264RefListModEntry> {};
+struct StdVideoEncodeH264RefPicMarkingEntry : ApiElementStruct<"StdVideoEncodeH264RefPicMarkingEntry", ::StdVideoEncodeH264RefPicMarkingEntry> {};
+struct StdVideoEncodeH264ReferenceInfo : ApiElementStruct<"StdVideoEncodeH264ReferenceInfo", ::StdVideoEncodeH264ReferenceInfo> {};
+struct StdVideoEncodeH264ReferenceInfoFlags : ApiElementStruct<"StdVideoEncodeH264ReferenceInfoFlags", ::StdVideoEncodeH264ReferenceInfoFlags> {};
+struct StdVideoEncodeH264ReferenceListsInfo : ApiElementStruct<"StdVideoEncodeH264ReferenceListsInfo", ::StdVideoEncodeH264ReferenceListsInfo> {};
+struct StdVideoEncodeH264ReferenceListsInfoFlags : ApiElementStruct<"StdVideoEncodeH264ReferenceListsInfoFlags", ::StdVideoEncodeH264ReferenceListsInfoFlags> {};
+struct StdVideoEncodeH264SliceHeader : ApiElementStruct<"StdVideoEncodeH264SliceHeader", ::StdVideoEncodeH264SliceHeader> {};
+struct StdVideoEncodeH264SliceHeaderFlags : ApiElementStruct<"StdVideoEncodeH264SliceHeaderFlags", ::StdVideoEncodeH264SliceHeaderFlags> {};
+struct StdVideoEncodeH264WeightTable : ApiElementStruct<"StdVideoEncodeH264WeightTable", ::StdVideoEncodeH264WeightTable> {};
+struct StdVideoEncodeH264WeightTableFlags : ApiElementStruct<"StdVideoEncodeH264WeightTableFlags", ::StdVideoEncodeH264WeightTableFlags> {};
+struct StdVideoH264AspectRatioIdc : ApiElementEnum<"StdVideoH264AspectRatioIdc", ::StdVideoH264AspectRatioIdc, enumerants::StdVideoH264AspectRatioIdc> {};
+struct StdVideoH264CabacInitIdc : ApiElementEnum<"StdVideoH264CabacInitIdc", ::StdVideoH264CabacInitIdc, enumerants::StdVideoH264CabacInitIdc> {};
+struct StdVideoH264ChromaFormatIdc : ApiElementEnum<"StdVideoH264ChromaFormatIdc", ::StdVideoH264ChromaFormatIdc, enumerants::StdVideoH264ChromaFormatIdc> {};
+struct StdVideoH264DisableDeblockingFilterIdc : ApiElementEnum<"StdVideoH264DisableDeblockingFilterIdc", ::StdVideoH264DisableDeblockingFilterIdc, enumerants::StdVideoH264DisableDeblockingFilterIdc> {};
+struct StdVideoH264HrdParameters : ApiElementStruct<"StdVideoH264HrdParameters", ::StdVideoH264HrdParameters> {};
+struct StdVideoH264LevelIdc : ApiElementEnum<"StdVideoH264LevelIdc", ::StdVideoH264LevelIdc, enumerants::StdVideoH264LevelIdc> {};
+struct StdVideoH264MemMgmtControlOp : ApiElementEnum<"StdVideoH264MemMgmtControlOp", ::StdVideoH264MemMgmtControlOp, enumerants::StdVideoH264MemMgmtControlOp> {};
+struct StdVideoH264ModificationOfPicNumsIdc : ApiElementEnum<"StdVideoH264ModificationOfPicNumsIdc", ::StdVideoH264ModificationOfPicNumsIdc, enumerants::StdVideoH264ModificationOfPicNumsIdc> {};
+struct StdVideoH264NonVclNaluType : ApiElementEnum<"StdVideoH264NonVclNaluType", ::StdVideoH264NonVclNaluType, enumerants::StdVideoH264NonVclNaluType> {};
+struct StdVideoH264PictureParameterSet : ApiElementStruct<"StdVideoH264PictureParameterSet", ::StdVideoH264PictureParameterSet> {};
+struct StdVideoH264PictureType : ApiElementEnum<"StdVideoH264PictureType", ::StdVideoH264PictureType, enumerants::StdVideoH264PictureType> {};
+struct StdVideoH264PocType : ApiElementEnum<"StdVideoH264PocType", ::StdVideoH264PocType, enumerants::StdVideoH264PocType> {};
+struct StdVideoH264PpsFlags : ApiElementStruct<"StdVideoH264PpsFlags", ::StdVideoH264PpsFlags> {};
+struct StdVideoH264ProfileIdc : ApiElementEnum<"StdVideoH264ProfileIdc", ::StdVideoH264ProfileIdc, enumerants::StdVideoH264ProfileIdc> {};
+struct StdVideoH264ScalingLists : ApiElementStruct<"StdVideoH264ScalingLists", ::StdVideoH264ScalingLists> {};
+struct StdVideoH264SequenceParameterSet : ApiElementStruct<"StdVideoH264SequenceParameterSet", ::StdVideoH264SequenceParameterSet> {};
+struct StdVideoH264SequenceParameterSetVui : ApiElementStruct<"StdVideoH264SequenceParameterSetVui", ::StdVideoH264SequenceParameterSetVui> {};
+struct StdVideoH264SliceType : ApiElementEnum<"StdVideoH264SliceType", ::StdVideoH264SliceType, enumerants::StdVideoH264SliceType> {};
+struct StdVideoH264SpsFlags : ApiElementStruct<"StdVideoH264SpsFlags", ::StdVideoH264SpsFlags> {};
+struct StdVideoH264SpsVuiFlags : ApiElementStruct<"StdVideoH264SpsVuiFlags", ::StdVideoH264SpsVuiFlags> {};
+struct StdVideoH264WeightedBipredIdc : ApiElementEnum<"StdVideoH264WeightedBipredIdc", ::StdVideoH264WeightedBipredIdc, enumerants::StdVideoH264WeightedBipredIdc> {};
+struct StdVideoVP9ColorConfig : ApiElementStruct<"StdVideoVP9ColorConfig", ::StdVideoVP9ColorConfig> {};
+struct StdVideoVP9ColorConfigFlags : ApiElementStruct<"StdVideoVP9ColorConfigFlags", ::StdVideoVP9ColorConfigFlags> {};
+struct StdVideoVP9ColorSpace : ApiElementEnum<"StdVideoVP9ColorSpace", ::StdVideoVP9ColorSpace, enumerants::StdVideoVP9ColorSpace> {};
+struct StdVideoVP9FrameType : ApiElementEnum<"StdVideoVP9FrameType", ::StdVideoVP9FrameType, enumerants::StdVideoVP9FrameType> {};
+struct StdVideoVP9InterpolationFilter : ApiElementEnum<"StdVideoVP9InterpolationFilter", ::StdVideoVP9InterpolationFilter, enumerants::StdVideoVP9InterpolationFilter> {};
+struct StdVideoVP9Level : ApiElementEnum<"StdVideoVP9Level", ::StdVideoVP9Level, enumerants::StdVideoVP9Level> {};
+struct StdVideoVP9LoopFilter : ApiElementStruct<"StdVideoVP9LoopFilter", ::StdVideoVP9LoopFilter> {};
+struct StdVideoVP9LoopFilterFlags : ApiElementStruct<"StdVideoVP9LoopFilterFlags", ::StdVideoVP9LoopFilterFlags> {};
+struct StdVideoVP9Profile : ApiElementEnum<"StdVideoVP9Profile", ::StdVideoVP9Profile, enumerants::StdVideoVP9Profile> {};
+struct StdVideoVP9ReferenceName : ApiElementEnum<"StdVideoVP9ReferenceName", ::StdVideoVP9ReferenceName, enumerants::StdVideoVP9ReferenceName> {};
+struct StdVideoVP9Segmentation : ApiElementStruct<"StdVideoVP9Segmentation", ::StdVideoVP9Segmentation> {};
+struct StdVideoVP9SegmentationFlags : ApiElementStruct<"StdVideoVP9SegmentationFlags", ::StdVideoVP9SegmentationFlags> {};
+struct UInt16 : ApiElementScalar<"uint16_t", uint16_t> {};
+struct UInt32 : ApiElementScalar<"uint32_t", uint32_t> {};
+struct UInt64 : ApiElementScalar<"uint64_t", uint64_t> {};
+struct UInt8 : ApiElementScalar<"uint8_t", uint8_t> {};
+struct VisualID : ApiElementScalar<"VisualID", ::VisualID> {};
+struct VkAabbPositionsKHR : ApiElementStruct<"VkAabbPositionsKHR", ::VkAabbPositionsKHR> {};
+struct VkAccelerationStructureBuildGeometryInfoKHR : ApiElementTypedStruct<"VkAccelerationStructureBuildGeometryInfoKHR", ::VkAccelerationStructureBuildGeometryInfoKHR, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_GEOMETRY_INFO_KHR> {};
+struct VkAccelerationStructureBuildRangeInfoKHR : ApiElementStruct<"VkAccelerationStructureBuildRangeInfoKHR", ::VkAccelerationStructureBuildRangeInfoKHR> {};
+struct VkAccelerationStructureBuildSizesInfoKHR : ApiElementTypedStruct<"VkAccelerationStructureBuildSizesInfoKHR", ::VkAccelerationStructureBuildSizesInfoKHR, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_SIZES_INFO_KHR> {};
+struct VkAccelerationStructureBuildTypeKHR : ApiElementEnum<"VkAccelerationStructureBuildTypeKHR", ::VkAccelerationStructureBuildTypeKHR, enumerants::VkAccelerationStructureBuildTypeKHR> {};
+struct VkAccelerationStructureCaptureDescriptorDataInfoEXT : ApiElementTypedStruct<"VkAccelerationStructureCaptureDescriptorDataInfoEXT", ::VkAccelerationStructureCaptureDescriptorDataInfoEXT, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CAPTURE_DESCRIPTOR_DATA_INFO_EXT> {};
+struct VkAccelerationStructureCompatibilityKHR : ApiElementEnum<"VkAccelerationStructureCompatibilityKHR", ::VkAccelerationStructureCompatibilityKHR, enumerants::VkAccelerationStructureCompatibilityKHR> {};
+struct VkAccelerationStructureCreateFlagBitsKHR : ApiElementEnum<"VkAccelerationStructureCreateFlagBitsKHR", ::VkAccelerationStructureCreateFlagBitsKHR, enumerants::VkAccelerationStructureCreateFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkAccelerationStructureCreateFlagsKHR : ApiElementBitmask<"VkAccelerationStructureCreateFlagsKHR", ::VkAccelerationStructureCreateFlagsKHR, VkFlags, VkAccelerationStructureCreateFlagBitsKHR> {};
+struct VkAccelerationStructureCreateInfo2KHR : ApiElementTypedStruct<"VkAccelerationStructureCreateInfo2KHR", ::VkAccelerationStructureCreateInfo2KHR, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_2_KHR> {};
+struct VkAccelerationStructureCreateInfoKHR : ApiElementTypedStruct<"VkAccelerationStructureCreateInfoKHR", ::VkAccelerationStructureCreateInfoKHR, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR> {};
+struct VkAccelerationStructureCreateInfoNV : ApiElementTypedStruct<"VkAccelerationStructureCreateInfoNV", ::VkAccelerationStructureCreateInfoNV, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_NV> {};
+struct VkAccelerationStructureDeviceAddressInfoKHR : ApiElementTypedStruct<"VkAccelerationStructureDeviceAddressInfoKHR", ::VkAccelerationStructureDeviceAddressInfoKHR, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR> {};
+struct VkAccelerationStructureGeometryAabbsDataKHR : ApiElementTypedStruct<"VkAccelerationStructureGeometryAabbsDataKHR", ::VkAccelerationStructureGeometryAabbsDataKHR, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_AABBS_DATA_KHR> {};
+struct VkAccelerationStructureGeometryDataKHR : ApiElementUnion<"VkAccelerationStructureGeometryDataKHR", ::VkAccelerationStructureGeometryDataKHR> {};
+struct VkAccelerationStructureGeometryInstancesDataKHR : ApiElementTypedStruct<"VkAccelerationStructureGeometryInstancesDataKHR", ::VkAccelerationStructureGeometryInstancesDataKHR, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_INSTANCES_DATA_KHR> {};
+struct VkAccelerationStructureGeometryKHR : ApiElementTypedStruct<"VkAccelerationStructureGeometryKHR", ::VkAccelerationStructureGeometryKHR, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_KHR> {};
+struct VkAccelerationStructureGeometryLinearSweptSpheresDataNV : ApiElementTypedStruct<"VkAccelerationStructureGeometryLinearSweptSpheresDataNV", ::VkAccelerationStructureGeometryLinearSweptSpheresDataNV, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_LINEAR_SWEPT_SPHERES_DATA_NV> {};
+struct VkAccelerationStructureGeometryMicromapDataKHR : ApiElementTypedStruct<"VkAccelerationStructureGeometryMicromapDataKHR", ::VkAccelerationStructureGeometryMicromapDataKHR, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_MICROMAP_DATA_KHR> {};
+struct VkAccelerationStructureGeometryMotionTrianglesDataNV : ApiElementTypedStruct<"VkAccelerationStructureGeometryMotionTrianglesDataNV", ::VkAccelerationStructureGeometryMotionTrianglesDataNV, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_MOTION_TRIANGLES_DATA_NV> {};
+struct VkAccelerationStructureGeometrySpheresDataNV : ApiElementTypedStruct<"VkAccelerationStructureGeometrySpheresDataNV", ::VkAccelerationStructureGeometrySpheresDataNV, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_SPHERES_DATA_NV> {};
+struct VkAccelerationStructureGeometryTrianglesDataKHR : ApiElementTypedStruct<"VkAccelerationStructureGeometryTrianglesDataKHR", ::VkAccelerationStructureGeometryTrianglesDataKHR, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_TRIANGLES_DATA_KHR> {};
+struct VkAccelerationStructureInfoNV : ApiElementTypedStruct<"VkAccelerationStructureInfoNV", ::VkAccelerationStructureInfoNV, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_INFO_NV> {};
+struct VkAccelerationStructureInstanceKHR : ApiElementStruct<"VkAccelerationStructureInstanceKHR", ::VkAccelerationStructureInstanceKHR> {};
+struct VkAccelerationStructureKHR : ApiElementHandle<"VkAccelerationStructureKHR", ::VkAccelerationStructureKHR> {};
+struct VkAccelerationStructureMatrixMotionInstanceNV : ApiElementStruct<"VkAccelerationStructureMatrixMotionInstanceNV", ::VkAccelerationStructureMatrixMotionInstanceNV> {};
+struct VkAccelerationStructureMemoryRequirementsInfoNV : ApiElementTypedStruct<"VkAccelerationStructureMemoryRequirementsInfoNV", ::VkAccelerationStructureMemoryRequirementsInfoNV, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_MEMORY_REQUIREMENTS_INFO_NV> {};
+struct VkAccelerationStructureMemoryRequirementsTypeNV : ApiElementEnum<"VkAccelerationStructureMemoryRequirementsTypeNV", ::VkAccelerationStructureMemoryRequirementsTypeNV, enumerants::VkAccelerationStructureMemoryRequirementsTypeNV> {};
+struct VkAccelerationStructureMotionInfoFlagsNV : ApiElementBitmask<"VkAccelerationStructureMotionInfoFlagsNV", ::VkAccelerationStructureMotionInfoFlagsNV, VkFlags, EmptyBitvalues> {};
+struct VkAccelerationStructureMotionInfoNV : ApiElementTypedStruct<"VkAccelerationStructureMotionInfoNV", ::VkAccelerationStructureMotionInfoNV, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_MOTION_INFO_NV> {};
+struct VkAccelerationStructureMotionInstanceDataNV : ApiElementUnion<"VkAccelerationStructureMotionInstanceDataNV", ::VkAccelerationStructureMotionInstanceDataNV> {};
+struct VkAccelerationStructureMotionInstanceFlagsNV : ApiElementBitmask<"VkAccelerationStructureMotionInstanceFlagsNV", ::VkAccelerationStructureMotionInstanceFlagsNV, VkFlags, EmptyBitvalues> {};
+struct VkAccelerationStructureMotionInstanceNV : ApiElementStruct<"VkAccelerationStructureMotionInstanceNV", ::VkAccelerationStructureMotionInstanceNV> {};
+struct VkAccelerationStructureMotionInstanceTypeNV : ApiElementEnum<"VkAccelerationStructureMotionInstanceTypeNV", ::VkAccelerationStructureMotionInstanceTypeNV, enumerants::VkAccelerationStructureMotionInstanceTypeNV> {};
+struct VkAccelerationStructureNV : ApiElementHandle<"VkAccelerationStructureNV", ::VkAccelerationStructureNV> {};
+struct VkAccelerationStructureSRTMotionInstanceNV : ApiElementStruct<"VkAccelerationStructureSRTMotionInstanceNV", ::VkAccelerationStructureSRTMotionInstanceNV> {};
+struct VkAccelerationStructureSerializedBlockTypeKHR : ApiElementEnum<"VkAccelerationStructureSerializedBlockTypeKHR", ::VkAccelerationStructureSerializedBlockTypeKHR, enumerants::VkAccelerationStructureSerializedBlockTypeKHR> {};
+struct VkAccelerationStructureTrianglesDisplacementMicromapNV : ApiElementTypedStruct<"VkAccelerationStructureTrianglesDisplacementMicromapNV", ::VkAccelerationStructureTrianglesDisplacementMicromapNV, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_TRIANGLES_DISPLACEMENT_MICROMAP_NV> {};
+struct VkAccelerationStructureTrianglesOpacityMicromapEXT : ApiElementTypedStruct<"VkAccelerationStructureTrianglesOpacityMicromapEXT", ::VkAccelerationStructureTrianglesOpacityMicromapEXT, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_TRIANGLES_OPACITY_MICROMAP_EXT> {};
+struct VkAccelerationStructureTrianglesOpacityMicromapKHR : ApiElementTypedStruct<"VkAccelerationStructureTrianglesOpacityMicromapKHR", ::VkAccelerationStructureTrianglesOpacityMicromapKHR, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_TRIANGLES_OPACITY_MICROMAP_KHR> {};
+struct VkAccelerationStructureTypeKHR : ApiElementEnum<"VkAccelerationStructureTypeKHR", ::VkAccelerationStructureTypeKHR, enumerants::VkAccelerationStructureTypeKHR> {};
+struct VkAccelerationStructureVersionInfoKHR : ApiElementTypedStruct<"VkAccelerationStructureVersionInfoKHR", ::VkAccelerationStructureVersionInfoKHR, VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_VERSION_INFO_KHR> {};
+struct VkAccessFlagBits : ApiElementEnum<"VkAccessFlagBits", ::VkAccessFlagBits, enumerants::VkAccessFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkAccessFlagBits2 : ApiElementEnum<"VkAccessFlagBits2", ::VkAccessFlagBits2, enumerants::VkAccessFlagBits2> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkAccessFlagBits3KHR : ApiElementEnum<"VkAccessFlagBits3KHR", ::VkAccessFlagBits3KHR, enumerants::VkAccessFlagBits3KHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkAccessFlags : ApiElementBitmask<"VkAccessFlags", ::VkAccessFlags, VkFlags, VkAccessFlagBits> {};
+struct VkAccessFlags2 : ApiElementBitmask<"VkAccessFlags2", ::VkAccessFlags2, VkFlags64, VkAccessFlagBits2> {};
+struct VkAccessFlags3KHR : ApiElementBitmask<"VkAccessFlags3KHR", ::VkAccessFlags3KHR, VkFlags64, VkAccessFlagBits3KHR> {};
+struct VkAcquireNextImageInfoKHR : ApiElementTypedStruct<"VkAcquireNextImageInfoKHR", ::VkAcquireNextImageInfoKHR, VK_STRUCTURE_TYPE_ACQUIRE_NEXT_IMAGE_INFO_KHR> {};
+struct VkAcquireProfilingLockFlagBitsKHR : ApiElementEnum<"VkAcquireProfilingLockFlagBitsKHR", ::VkAcquireProfilingLockFlagBitsKHR, enumerants::VkAcquireProfilingLockFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkAcquireProfilingLockFlagsKHR : ApiElementBitmask<"VkAcquireProfilingLockFlagsKHR", ::VkAcquireProfilingLockFlagsKHR, VkFlags, VkAcquireProfilingLockFlagBitsKHR> {};
+struct VkAcquireProfilingLockInfoKHR : ApiElementTypedStruct<"VkAcquireProfilingLockInfoKHR", ::VkAcquireProfilingLockInfoKHR, VK_STRUCTURE_TYPE_ACQUIRE_PROFILING_LOCK_INFO_KHR> {};
+struct VkAddressCommandFlagBitsKHR : ApiElementEnum<"VkAddressCommandFlagBitsKHR", ::VkAddressCommandFlagBitsKHR, enumerants::VkAddressCommandFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkAddressCommandFlagsKHR : ApiElementBitmask<"VkAddressCommandFlagsKHR", ::VkAddressCommandFlagsKHR, VkFlags, VkAddressCommandFlagBitsKHR> {};
+struct VkAddressCopyFlagBitsKHR : ApiElementEnum<"VkAddressCopyFlagBitsKHR", ::VkAddressCopyFlagBitsKHR, enumerants::VkAddressCopyFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkAddressCopyFlagsKHR : ApiElementBitmask<"VkAddressCopyFlagsKHR", ::VkAddressCopyFlagsKHR, VkFlags, VkAddressCopyFlagBitsKHR> {};
+struct VkAllocationCallbacks : ApiElementStruct<"VkAllocationCallbacks", ::VkAllocationCallbacks> {};
+struct VkAmigoProfilingSubmitInfoSEC : ApiElementTypedStruct<"VkAmigoProfilingSubmitInfoSEC", ::VkAmigoProfilingSubmitInfoSEC, VK_STRUCTURE_TYPE_AMIGO_PROFILING_SUBMIT_INFO_SEC> {};
+struct VkAndroidHardwareBufferFormatProperties2ANDROID : ApiElementTypedStruct<"VkAndroidHardwareBufferFormatProperties2ANDROID", ::VkAndroidHardwareBufferFormatProperties2ANDROID, VK_STRUCTURE_TYPE_ANDROID_HARDWARE_BUFFER_FORMAT_PROPERTIES_2_ANDROID> {};
+struct VkAndroidHardwareBufferFormatPropertiesANDROID : ApiElementTypedStruct<"VkAndroidHardwareBufferFormatPropertiesANDROID", ::VkAndroidHardwareBufferFormatPropertiesANDROID, VK_STRUCTURE_TYPE_ANDROID_HARDWARE_BUFFER_FORMAT_PROPERTIES_ANDROID> {};
+struct VkAndroidHardwareBufferFormatResolvePropertiesANDROID : ApiElementTypedStruct<"VkAndroidHardwareBufferFormatResolvePropertiesANDROID", ::VkAndroidHardwareBufferFormatResolvePropertiesANDROID, VK_STRUCTURE_TYPE_ANDROID_HARDWARE_BUFFER_FORMAT_RESOLVE_PROPERTIES_ANDROID> {};
+struct VkAndroidHardwareBufferPropertiesANDROID : ApiElementTypedStruct<"VkAndroidHardwareBufferPropertiesANDROID", ::VkAndroidHardwareBufferPropertiesANDROID, VK_STRUCTURE_TYPE_ANDROID_HARDWARE_BUFFER_PROPERTIES_ANDROID> {};
+struct VkAndroidHardwareBufferUsageANDROID : ApiElementTypedStruct<"VkAndroidHardwareBufferUsageANDROID", ::VkAndroidHardwareBufferUsageANDROID, VK_STRUCTURE_TYPE_ANDROID_HARDWARE_BUFFER_USAGE_ANDROID> {};
+struct VkAndroidSurfaceCreateFlagsKHR : ApiElementBitmask<"VkAndroidSurfaceCreateFlagsKHR", ::VkAndroidSurfaceCreateFlagsKHR, VkFlags, EmptyBitvalues> {};
+struct VkAndroidSurfaceCreateInfoKHR : ApiElementTypedStruct<"VkAndroidSurfaceCreateInfoKHR", ::VkAndroidSurfaceCreateInfoKHR, VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR> {};
+struct VkAntiLagDataAMD : ApiElementTypedStruct<"VkAntiLagDataAMD", ::VkAntiLagDataAMD, VK_STRUCTURE_TYPE_ANTI_LAG_DATA_AMD> {};
+struct VkAntiLagModeAMD : ApiElementEnum<"VkAntiLagModeAMD", ::VkAntiLagModeAMD, enumerants::VkAntiLagModeAMD> {};
+struct VkAntiLagPresentationInfoAMD : ApiElementTypedStruct<"VkAntiLagPresentationInfoAMD", ::VkAntiLagPresentationInfoAMD, VK_STRUCTURE_TYPE_ANTI_LAG_PRESENTATION_INFO_AMD> {};
+struct VkAntiLagStageAMD : ApiElementEnum<"VkAntiLagStageAMD", ::VkAntiLagStageAMD, enumerants::VkAntiLagStageAMD> {};
+struct VkApplicationInfo : ApiElementTypedStruct<"VkApplicationInfo", ::VkApplicationInfo, VK_STRUCTURE_TYPE_APPLICATION_INFO> {};
+struct VkAttachmentDescription : ApiElementStruct<"VkAttachmentDescription", ::VkAttachmentDescription> {};
+struct VkAttachmentDescription2 : ApiElementTypedStruct<"VkAttachmentDescription2", ::VkAttachmentDescription2, VK_STRUCTURE_TYPE_ATTACHMENT_DESCRIPTION_2> {};
+struct VkAttachmentDescriptionFlagBits : ApiElementEnum<"VkAttachmentDescriptionFlagBits", ::VkAttachmentDescriptionFlagBits, enumerants::VkAttachmentDescriptionFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkAttachmentDescriptionFlags : ApiElementBitmask<"VkAttachmentDescriptionFlags", ::VkAttachmentDescriptionFlags, VkFlags, VkAttachmentDescriptionFlagBits> {};
+struct VkAttachmentDescriptionStencilLayout : ApiElementTypedStruct<"VkAttachmentDescriptionStencilLayout", ::VkAttachmentDescriptionStencilLayout, VK_STRUCTURE_TYPE_ATTACHMENT_DESCRIPTION_STENCIL_LAYOUT> {};
+struct VkAttachmentFeedbackLoopInfoEXT : ApiElementTypedStruct<"VkAttachmentFeedbackLoopInfoEXT", ::VkAttachmentFeedbackLoopInfoEXT, VK_STRUCTURE_TYPE_ATTACHMENT_FEEDBACK_LOOP_INFO_EXT> {};
+struct VkAttachmentLoadOp : ApiElementEnum<"VkAttachmentLoadOp", ::VkAttachmentLoadOp, enumerants::VkAttachmentLoadOp> {};
+struct VkAttachmentReference : ApiElementStruct<"VkAttachmentReference", ::VkAttachmentReference> {};
+struct VkAttachmentReference2 : ApiElementTypedStruct<"VkAttachmentReference2", ::VkAttachmentReference2, VK_STRUCTURE_TYPE_ATTACHMENT_REFERENCE_2> {};
+struct VkAttachmentReferenceStencilLayout : ApiElementTypedStruct<"VkAttachmentReferenceStencilLayout", ::VkAttachmentReferenceStencilLayout, VK_STRUCTURE_TYPE_ATTACHMENT_REFERENCE_STENCIL_LAYOUT> {};
+struct VkAttachmentSampleCountInfoAMD : ApiElementTypedStruct<"VkAttachmentSampleCountInfoAMD", ::VkAttachmentSampleCountInfoAMD, VK_STRUCTURE_TYPE_ATTACHMENT_SAMPLE_COUNT_INFO_AMD> {};
+struct VkAttachmentSampleLocationsEXT : ApiElementStruct<"VkAttachmentSampleLocationsEXT", ::VkAttachmentSampleLocationsEXT> {};
+struct VkAttachmentStoreOp : ApiElementEnum<"VkAttachmentStoreOp", ::VkAttachmentStoreOp, enumerants::VkAttachmentStoreOp> {};
+struct VkBaseInStructure : ApiElementStruct<"VkBaseInStructure", ::VkBaseInStructure> {};
+struct VkBaseOutStructure : ApiElementStruct<"VkBaseOutStructure", ::VkBaseOutStructure> {};
+struct VkBeginCustomResolveInfoEXT : ApiElementTypedStruct<"VkBeginCustomResolveInfoEXT", ::VkBeginCustomResolveInfoEXT, VK_STRUCTURE_TYPE_BEGIN_CUSTOM_RESOLVE_INFO_EXT> {};
+struct VkBindAccelerationStructureMemoryInfoNV : ApiElementTypedStruct<"VkBindAccelerationStructureMemoryInfoNV", ::VkBindAccelerationStructureMemoryInfoNV, VK_STRUCTURE_TYPE_BIND_ACCELERATION_STRUCTURE_MEMORY_INFO_NV> {};
+struct VkBindBufferMemoryDeviceGroupInfo : ApiElementTypedStruct<"VkBindBufferMemoryDeviceGroupInfo", ::VkBindBufferMemoryDeviceGroupInfo, VK_STRUCTURE_TYPE_BIND_BUFFER_MEMORY_DEVICE_GROUP_INFO> {};
+struct VkBindBufferMemoryInfo : ApiElementTypedStruct<"VkBindBufferMemoryInfo", ::VkBindBufferMemoryInfo, VK_STRUCTURE_TYPE_BIND_BUFFER_MEMORY_INFO> {};
+struct VkBindDataGraphPipelineSessionMemoryInfoARM : ApiElementTypedStruct<"VkBindDataGraphPipelineSessionMemoryInfoARM", ::VkBindDataGraphPipelineSessionMemoryInfoARM, VK_STRUCTURE_TYPE_BIND_DATA_GRAPH_PIPELINE_SESSION_MEMORY_INFO_ARM> {};
+struct VkBindDescriptorBufferEmbeddedSamplersInfoEXT : ApiElementTypedStruct<"VkBindDescriptorBufferEmbeddedSamplersInfoEXT", ::VkBindDescriptorBufferEmbeddedSamplersInfoEXT, VK_STRUCTURE_TYPE_BIND_DESCRIPTOR_BUFFER_EMBEDDED_SAMPLERS_INFO_EXT> {};
+struct VkBindDescriptorSetsInfo : ApiElementTypedStruct<"VkBindDescriptorSetsInfo", ::VkBindDescriptorSetsInfo, VK_STRUCTURE_TYPE_BIND_DESCRIPTOR_SETS_INFO> {};
+struct VkBindHeapInfoEXT : ApiElementTypedStruct<"VkBindHeapInfoEXT", ::VkBindHeapInfoEXT, VK_STRUCTURE_TYPE_BIND_HEAP_INFO_EXT> {};
+struct VkBindImageMemoryDeviceGroupInfo : ApiElementTypedStruct<"VkBindImageMemoryDeviceGroupInfo", ::VkBindImageMemoryDeviceGroupInfo, VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_DEVICE_GROUP_INFO> {};
+struct VkBindImageMemoryInfo : ApiElementTypedStruct<"VkBindImageMemoryInfo", ::VkBindImageMemoryInfo, VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_INFO> {};
+struct VkBindImageMemorySwapchainInfoKHR : ApiElementTypedStruct<"VkBindImageMemorySwapchainInfoKHR", ::VkBindImageMemorySwapchainInfoKHR, VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_SWAPCHAIN_INFO_KHR> {};
+struct VkBindImagePlaneMemoryInfo : ApiElementTypedStruct<"VkBindImagePlaneMemoryInfo", ::VkBindImagePlaneMemoryInfo, VK_STRUCTURE_TYPE_BIND_IMAGE_PLANE_MEMORY_INFO> {};
+struct VkBindIndexBuffer3InfoKHR : ApiElementTypedStruct<"VkBindIndexBuffer3InfoKHR", ::VkBindIndexBuffer3InfoKHR, VK_STRUCTURE_TYPE_BIND_INDEX_BUFFER_3_INFO_KHR> {};
+struct VkBindIndexBufferIndirectCommandEXT : ApiElementStruct<"VkBindIndexBufferIndirectCommandEXT", ::VkBindIndexBufferIndirectCommandEXT> {};
+struct VkBindIndexBufferIndirectCommandNV : ApiElementStruct<"VkBindIndexBufferIndirectCommandNV", ::VkBindIndexBufferIndirectCommandNV> {};
+struct VkBindMemoryStatus : ApiElementTypedStruct<"VkBindMemoryStatus", ::VkBindMemoryStatus, VK_STRUCTURE_TYPE_BIND_MEMORY_STATUS> {};
+struct VkBindPipelineIndirectCommandNV : ApiElementStruct<"VkBindPipelineIndirectCommandNV", ::VkBindPipelineIndirectCommandNV> {};
+struct VkBindShaderGroupIndirectCommandNV : ApiElementStruct<"VkBindShaderGroupIndirectCommandNV", ::VkBindShaderGroupIndirectCommandNV> {};
+struct VkBindSparseInfo : ApiElementTypedStruct<"VkBindSparseInfo", ::VkBindSparseInfo, VK_STRUCTURE_TYPE_BIND_SPARSE_INFO> {};
+struct VkBindTensorMemoryInfoARM : ApiElementTypedStruct<"VkBindTensorMemoryInfoARM", ::VkBindTensorMemoryInfoARM, VK_STRUCTURE_TYPE_BIND_TENSOR_MEMORY_INFO_ARM> {};
+struct VkBindTransformFeedbackBuffer2InfoEXT : ApiElementTypedStruct<"VkBindTransformFeedbackBuffer2InfoEXT", ::VkBindTransformFeedbackBuffer2InfoEXT, VK_STRUCTURE_TYPE_BIND_TRANSFORM_FEEDBACK_BUFFER_2_INFO_EXT> {};
+struct VkBindVertexBuffer3InfoKHR : ApiElementTypedStruct<"VkBindVertexBuffer3InfoKHR", ::VkBindVertexBuffer3InfoKHR, VK_STRUCTURE_TYPE_BIND_VERTEX_BUFFER_3_INFO_KHR> {};
+struct VkBindVertexBufferIndirectCommandEXT : ApiElementStruct<"VkBindVertexBufferIndirectCommandEXT", ::VkBindVertexBufferIndirectCommandEXT> {};
+struct VkBindVertexBufferIndirectCommandNV : ApiElementStruct<"VkBindVertexBufferIndirectCommandNV", ::VkBindVertexBufferIndirectCommandNV> {};
+struct VkBindVideoSessionMemoryInfoKHR : ApiElementTypedStruct<"VkBindVideoSessionMemoryInfoKHR", ::VkBindVideoSessionMemoryInfoKHR, VK_STRUCTURE_TYPE_BIND_VIDEO_SESSION_MEMORY_INFO_KHR> {};
+struct VkBlendFactor : ApiElementEnum<"VkBlendFactor", ::VkBlendFactor, enumerants::VkBlendFactor> {};
+struct VkBlendOp : ApiElementEnum<"VkBlendOp", ::VkBlendOp, enumerants::VkBlendOp> {};
+struct VkBlendOverlapEXT : ApiElementEnum<"VkBlendOverlapEXT", ::VkBlendOverlapEXT, enumerants::VkBlendOverlapEXT> {};
+struct VkBlitImageCubicWeightsInfoQCOM : ApiElementTypedStruct<"VkBlitImageCubicWeightsInfoQCOM", ::VkBlitImageCubicWeightsInfoQCOM, VK_STRUCTURE_TYPE_BLIT_IMAGE_CUBIC_WEIGHTS_INFO_QCOM> {};
+struct VkBlitImageInfo2 : ApiElementTypedStruct<"VkBlitImageInfo2", ::VkBlitImageInfo2, VK_STRUCTURE_TYPE_BLIT_IMAGE_INFO_2> {};
+struct VkBlockMatchWindowCompareModeQCOM : ApiElementEnum<"VkBlockMatchWindowCompareModeQCOM", ::VkBlockMatchWindowCompareModeQCOM, enumerants::VkBlockMatchWindowCompareModeQCOM> {};
+struct VkBool32 : ApiElementScalar<"VkBool32", ::VkBool32> { static constexpr std::string_view source_category = "basetype"; };
+struct VkBorderColor : ApiElementEnum<"VkBorderColor", ::VkBorderColor, enumerants::VkBorderColor> {};
+struct VkBuffer : ApiElementHandle<"VkBuffer", ::VkBuffer> {};
+struct VkBufferCaptureDescriptorDataInfoEXT : ApiElementTypedStruct<"VkBufferCaptureDescriptorDataInfoEXT", ::VkBufferCaptureDescriptorDataInfoEXT, VK_STRUCTURE_TYPE_BUFFER_CAPTURE_DESCRIPTOR_DATA_INFO_EXT> {};
+struct VkBufferCopy : ApiElementStruct<"VkBufferCopy", ::VkBufferCopy> {};
+struct VkBufferCopy2 : ApiElementTypedStruct<"VkBufferCopy2", ::VkBufferCopy2, VK_STRUCTURE_TYPE_BUFFER_COPY_2> {};
+struct VkBufferCreateFlagBits : ApiElementEnum<"VkBufferCreateFlagBits", ::VkBufferCreateFlagBits, enumerants::VkBufferCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkBufferCreateFlags : ApiElementBitmask<"VkBufferCreateFlags", ::VkBufferCreateFlags, VkFlags, VkBufferCreateFlagBits> {};
+struct VkBufferCreateInfo : ApiElementTypedStruct<"VkBufferCreateInfo", ::VkBufferCreateInfo, VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO> {};
+struct VkBufferDeviceAddressAlignmentAllocateInfoVALVE : ApiElementTypedStruct<"VkBufferDeviceAddressAlignmentAllocateInfoVALVE", ::VkBufferDeviceAddressAlignmentAllocateInfoVALVE, VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE> {};
+struct VkBufferDeviceAddressCreateInfoEXT : ApiElementTypedStruct<"VkBufferDeviceAddressCreateInfoEXT", ::VkBufferDeviceAddressCreateInfoEXT, VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_CREATE_INFO_EXT> {};
+struct VkBufferDeviceAddressInfo : ApiElementTypedStruct<"VkBufferDeviceAddressInfo", ::VkBufferDeviceAddressInfo, VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO> {};
+struct VkBufferImageCopy : ApiElementStruct<"VkBufferImageCopy", ::VkBufferImageCopy> {};
+struct VkBufferImageCopy2 : ApiElementTypedStruct<"VkBufferImageCopy2", ::VkBufferImageCopy2, VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2> {};
+struct VkBufferMemoryBarrier : ApiElementTypedStruct<"VkBufferMemoryBarrier", ::VkBufferMemoryBarrier, VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER> {};
+struct VkBufferMemoryBarrier2 : ApiElementTypedStruct<"VkBufferMemoryBarrier2", ::VkBufferMemoryBarrier2, VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2> {};
+struct VkBufferMemoryRequirementsInfo2 : ApiElementTypedStruct<"VkBufferMemoryRequirementsInfo2", ::VkBufferMemoryRequirementsInfo2, VK_STRUCTURE_TYPE_BUFFER_MEMORY_REQUIREMENTS_INFO_2> {};
+struct VkBufferOpaqueCaptureAddressCreateInfo : ApiElementTypedStruct<"VkBufferOpaqueCaptureAddressCreateInfo", ::VkBufferOpaqueCaptureAddressCreateInfo, VK_STRUCTURE_TYPE_BUFFER_OPAQUE_CAPTURE_ADDRESS_CREATE_INFO> {};
+struct VkBufferUsageFlagBits : ApiElementEnum<"VkBufferUsageFlagBits", ::VkBufferUsageFlagBits, enumerants::VkBufferUsageFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkBufferUsageFlagBits2 : ApiElementEnum<"VkBufferUsageFlagBits2", ::VkBufferUsageFlagBits2, enumerants::VkBufferUsageFlagBits2> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkBufferUsageFlags : ApiElementBitmask<"VkBufferUsageFlags", ::VkBufferUsageFlags, VkFlags, VkBufferUsageFlagBits> {};
+struct VkBufferUsageFlags2 : ApiElementBitmask<"VkBufferUsageFlags2", ::VkBufferUsageFlags2, VkFlags64, VkBufferUsageFlagBits2> {};
+struct VkBufferUsageFlags2CreateInfo : ApiElementTypedStruct<"VkBufferUsageFlags2CreateInfo", ::VkBufferUsageFlags2CreateInfo, VK_STRUCTURE_TYPE_BUFFER_USAGE_FLAGS_2_CREATE_INFO> {};
+struct VkBufferView : ApiElementHandle<"VkBufferView", ::VkBufferView> {};
+struct VkBufferViewCreateFlags : ApiElementBitmask<"VkBufferViewCreateFlags", ::VkBufferViewCreateFlags, VkFlags, EmptyBitvalues> {};
+struct VkBufferViewCreateInfo : ApiElementTypedStruct<"VkBufferViewCreateInfo", ::VkBufferViewCreateInfo, VK_STRUCTURE_TYPE_BUFFER_VIEW_CREATE_INFO> {};
+struct VkBuildAccelerationStructureFlagBitsKHR : ApiElementEnum<"VkBuildAccelerationStructureFlagBitsKHR", ::VkBuildAccelerationStructureFlagBitsKHR, enumerants::VkBuildAccelerationStructureFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkBuildAccelerationStructureFlagsKHR : ApiElementBitmask<"VkBuildAccelerationStructureFlagsKHR", ::VkBuildAccelerationStructureFlagsKHR, VkFlags, VkBuildAccelerationStructureFlagBitsKHR> {};
+struct VkBuildAccelerationStructureModeKHR : ApiElementEnum<"VkBuildAccelerationStructureModeKHR", ::VkBuildAccelerationStructureModeKHR, enumerants::VkBuildAccelerationStructureModeKHR> {};
+struct VkBuildMicromapFlagBitsEXT : ApiElementEnum<"VkBuildMicromapFlagBitsEXT", ::VkBuildMicromapFlagBitsEXT, enumerants::VkBuildMicromapFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkBuildMicromapFlagsEXT : ApiElementBitmask<"VkBuildMicromapFlagsEXT", ::VkBuildMicromapFlagsEXT, VkFlags, VkBuildMicromapFlagBitsEXT> {};
+struct VkBuildMicromapModeEXT : ApiElementEnum<"VkBuildMicromapModeEXT", ::VkBuildMicromapModeEXT, enumerants::VkBuildMicromapModeEXT> {};
+struct VkBuildPartitionedAccelerationStructureIndirectCommandNV : ApiElementStruct<"VkBuildPartitionedAccelerationStructureIndirectCommandNV", ::VkBuildPartitionedAccelerationStructureIndirectCommandNV> {};
+struct VkBuildPartitionedAccelerationStructureInfoNV : ApiElementTypedStruct<"VkBuildPartitionedAccelerationStructureInfoNV", ::VkBuildPartitionedAccelerationStructureInfoNV, VK_STRUCTURE_TYPE_BUILD_PARTITIONED_ACCELERATION_STRUCTURE_INFO_NV> {};
+struct VkCalibratedTimestampInfoKHR : ApiElementTypedStruct<"VkCalibratedTimestampInfoKHR", ::VkCalibratedTimestampInfoKHR, VK_STRUCTURE_TYPE_CALIBRATED_TIMESTAMP_INFO_KHR> {};
+struct VkCheckpointData2NV : ApiElementTypedStruct<"VkCheckpointData2NV", ::VkCheckpointData2NV, VK_STRUCTURE_TYPE_CHECKPOINT_DATA_2_NV> {};
+struct VkCheckpointDataNV : ApiElementTypedStruct<"VkCheckpointDataNV", ::VkCheckpointDataNV, VK_STRUCTURE_TYPE_CHECKPOINT_DATA_NV> {};
+struct VkChromaLocation : ApiElementEnum<"VkChromaLocation", ::VkChromaLocation, enumerants::VkChromaLocation> {};
+struct VkClearAttachment : ApiElementStruct<"VkClearAttachment", ::VkClearAttachment> {};
+struct VkClearColorValue : ApiElementUnion<"VkClearColorValue", ::VkClearColorValue> {};
+struct VkClearDepthStencilValue : ApiElementStruct<"VkClearDepthStencilValue", ::VkClearDepthStencilValue> {};
+struct VkClearRect : ApiElementStruct<"VkClearRect", ::VkClearRect> {};
+struct VkClearValue : ApiElementUnion<"VkClearValue", ::VkClearValue> {};
+struct VkCoarseSampleLocationNV : ApiElementStruct<"VkCoarseSampleLocationNV", ::VkCoarseSampleLocationNV> {};
+struct VkCoarseSampleOrderCustomNV : ApiElementStruct<"VkCoarseSampleOrderCustomNV", ::VkCoarseSampleOrderCustomNV> {};
+struct VkCoarseSampleOrderTypeNV : ApiElementEnum<"VkCoarseSampleOrderTypeNV", ::VkCoarseSampleOrderTypeNV, enumerants::VkCoarseSampleOrderTypeNV> {};
+struct VkColorBlendAdvancedEXT : ApiElementStruct<"VkColorBlendAdvancedEXT", ::VkColorBlendAdvancedEXT> {};
+struct VkColorBlendEquationEXT : ApiElementStruct<"VkColorBlendEquationEXT", ::VkColorBlendEquationEXT> {};
+struct VkColorComponentFlagBits : ApiElementEnum<"VkColorComponentFlagBits", ::VkColorComponentFlagBits, enumerants::VkColorComponentFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkColorComponentFlags : ApiElementBitmask<"VkColorComponentFlags", ::VkColorComponentFlags, VkFlags, VkColorComponentFlagBits> {};
+struct VkColorSpaceKHR : ApiElementEnum<"VkColorSpaceKHR", ::VkColorSpaceKHR, enumerants::VkColorSpaceKHR> {};
+struct VkCommandBuffer : ApiElementHandle<"VkCommandBuffer", ::VkCommandBuffer> {};
+struct VkCommandBufferAllocateInfo : ApiElementTypedStruct<"VkCommandBufferAllocateInfo", ::VkCommandBufferAllocateInfo, VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO> {};
+struct VkCommandBufferBeginInfo : ApiElementTypedStruct<"VkCommandBufferBeginInfo", ::VkCommandBufferBeginInfo, VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO> {};
+struct VkCommandBufferInheritanceConditionalRenderingInfoEXT : ApiElementTypedStruct<"VkCommandBufferInheritanceConditionalRenderingInfoEXT", ::VkCommandBufferInheritanceConditionalRenderingInfoEXT, VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_CONDITIONAL_RENDERING_INFO_EXT> {};
+struct VkCommandBufferInheritanceDescriptorHeapInfoEXT : ApiElementTypedStruct<"VkCommandBufferInheritanceDescriptorHeapInfoEXT", ::VkCommandBufferInheritanceDescriptorHeapInfoEXT, VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_DESCRIPTOR_HEAP_INFO_EXT> {};
+struct VkCommandBufferInheritanceInfo : ApiElementTypedStruct<"VkCommandBufferInheritanceInfo", ::VkCommandBufferInheritanceInfo, VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_INFO> {};
+struct VkCommandBufferInheritanceRenderPassTransformInfoQCOM : ApiElementTypedStruct<"VkCommandBufferInheritanceRenderPassTransformInfoQCOM", ::VkCommandBufferInheritanceRenderPassTransformInfoQCOM, VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_RENDER_PASS_TRANSFORM_INFO_QCOM> {};
+struct VkCommandBufferInheritanceRenderingInfo : ApiElementTypedStruct<"VkCommandBufferInheritanceRenderingInfo", ::VkCommandBufferInheritanceRenderingInfo, VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_RENDERING_INFO> {};
+struct VkCommandBufferInheritanceViewportScissorInfoNV : ApiElementTypedStruct<"VkCommandBufferInheritanceViewportScissorInfoNV", ::VkCommandBufferInheritanceViewportScissorInfoNV, VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_VIEWPORT_SCISSOR_INFO_NV> {};
+struct VkCommandBufferLevel : ApiElementEnum<"VkCommandBufferLevel", ::VkCommandBufferLevel, enumerants::VkCommandBufferLevel> {};
+struct VkCommandBufferResetFlagBits : ApiElementEnum<"VkCommandBufferResetFlagBits", ::VkCommandBufferResetFlagBits, enumerants::VkCommandBufferResetFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkCommandBufferResetFlags : ApiElementBitmask<"VkCommandBufferResetFlags", ::VkCommandBufferResetFlags, VkFlags, VkCommandBufferResetFlagBits> {};
+struct VkCommandBufferSubmitInfo : ApiElementTypedStruct<"VkCommandBufferSubmitInfo", ::VkCommandBufferSubmitInfo, VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO> {};
+struct VkCommandBufferUsageFlagBits : ApiElementEnum<"VkCommandBufferUsageFlagBits", ::VkCommandBufferUsageFlagBits, enumerants::VkCommandBufferUsageFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkCommandBufferUsageFlags : ApiElementBitmask<"VkCommandBufferUsageFlags", ::VkCommandBufferUsageFlags, VkFlags, VkCommandBufferUsageFlagBits> {};
+struct VkCommandPool : ApiElementHandle<"VkCommandPool", ::VkCommandPool> {};
+struct VkCommandPoolCreateFlagBits : ApiElementEnum<"VkCommandPoolCreateFlagBits", ::VkCommandPoolCreateFlagBits, enumerants::VkCommandPoolCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkCommandPoolCreateFlags : ApiElementBitmask<"VkCommandPoolCreateFlags", ::VkCommandPoolCreateFlags, VkFlags, VkCommandPoolCreateFlagBits> {};
+struct VkCommandPoolCreateInfo : ApiElementTypedStruct<"VkCommandPoolCreateInfo", ::VkCommandPoolCreateInfo, VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO> {};
+struct VkCommandPoolResetFlagBits : ApiElementEnum<"VkCommandPoolResetFlagBits", ::VkCommandPoolResetFlagBits, enumerants::VkCommandPoolResetFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkCommandPoolResetFlags : ApiElementBitmask<"VkCommandPoolResetFlags", ::VkCommandPoolResetFlags, VkFlags, VkCommandPoolResetFlagBits> {};
+struct VkCommandPoolTrimFlags : ApiElementBitmask<"VkCommandPoolTrimFlags", ::VkCommandPoolTrimFlags, VkFlags, EmptyBitvalues> {};
+struct VkCompareOp : ApiElementEnum<"VkCompareOp", ::VkCompareOp, enumerants::VkCompareOp> {};
+struct VkComponentMapping : ApiElementStruct<"VkComponentMapping", ::VkComponentMapping> {};
+struct VkComponentSwizzle : ApiElementEnum<"VkComponentSwizzle", ::VkComponentSwizzle, enumerants::VkComponentSwizzle> {};
+struct VkComponentTypeKHR : ApiElementEnum<"VkComponentTypeKHR", ::VkComponentTypeKHR, enumerants::VkComponentTypeKHR> {};
+struct VkCompositeAlphaFlagBitsKHR : ApiElementEnum<"VkCompositeAlphaFlagBitsKHR", ::VkCompositeAlphaFlagBitsKHR, enumerants::VkCompositeAlphaFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkCompositeAlphaFlagsKHR : ApiElementBitmask<"VkCompositeAlphaFlagsKHR", ::VkCompositeAlphaFlagsKHR, VkFlags, VkCompositeAlphaFlagBitsKHR> {};
+struct VkComputeOccupancyPriorityParametersNV : ApiElementTypedStruct<"VkComputeOccupancyPriorityParametersNV", ::VkComputeOccupancyPriorityParametersNV, VK_STRUCTURE_TYPE_COMPUTE_OCCUPANCY_PRIORITY_PARAMETERS_NV> {};
+struct VkComputePipelineCreateInfo : ApiElementTypedStruct<"VkComputePipelineCreateInfo", ::VkComputePipelineCreateInfo, VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO> {};
+struct VkComputePipelineIndirectBufferInfoNV : ApiElementTypedStruct<"VkComputePipelineIndirectBufferInfoNV", ::VkComputePipelineIndirectBufferInfoNV, VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_INDIRECT_BUFFER_INFO_NV> {};
+struct VkConditionalRenderingBeginInfo2EXT : ApiElementTypedStruct<"VkConditionalRenderingBeginInfo2EXT", ::VkConditionalRenderingBeginInfo2EXT, VK_STRUCTURE_TYPE_CONDITIONAL_RENDERING_BEGIN_INFO_2_EXT> {};
+struct VkConditionalRenderingBeginInfoEXT : ApiElementTypedStruct<"VkConditionalRenderingBeginInfoEXT", ::VkConditionalRenderingBeginInfoEXT, VK_STRUCTURE_TYPE_CONDITIONAL_RENDERING_BEGIN_INFO_EXT> {};
+struct VkConditionalRenderingFlagBitsEXT : ApiElementEnum<"VkConditionalRenderingFlagBitsEXT", ::VkConditionalRenderingFlagBitsEXT, enumerants::VkConditionalRenderingFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkConditionalRenderingFlagsEXT : ApiElementBitmask<"VkConditionalRenderingFlagsEXT", ::VkConditionalRenderingFlagsEXT, VkFlags, VkConditionalRenderingFlagBitsEXT> {};
+struct VkConformanceVersion : ApiElementStruct<"VkConformanceVersion", ::VkConformanceVersion> {};
+struct VkConservativeRasterizationModeEXT : ApiElementEnum<"VkConservativeRasterizationModeEXT", ::VkConservativeRasterizationModeEXT, enumerants::VkConservativeRasterizationModeEXT> {};
+struct VkConvertCooperativeVectorMatrixInfoEXT : ApiElementTypedStruct<"VkConvertCooperativeVectorMatrixInfoEXT", ::VkConvertCooperativeVectorMatrixInfoEXT, VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT> {};
+struct VkCooperativeMatrixFlagBitsEXT : ApiElementEnum<"VkCooperativeMatrixFlagBitsEXT", ::VkCooperativeMatrixFlagBitsEXT, enumerants::VkCooperativeMatrixFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkCooperativeMatrixFlagsEXT : ApiElementBitmask<"VkCooperativeMatrixFlagsEXT", ::VkCooperativeMatrixFlagsEXT, VkFlags, VkCooperativeMatrixFlagBitsEXT> {};
+struct VkCooperativeMatrixFlexibleDimensionsPropertiesNV : ApiElementTypedStruct<"VkCooperativeMatrixFlexibleDimensionsPropertiesNV", ::VkCooperativeMatrixFlexibleDimensionsPropertiesNV, VK_STRUCTURE_TYPE_COOPERATIVE_MATRIX_FLEXIBLE_DIMENSIONS_PROPERTIES_NV> {};
+struct VkCooperativeMatrixProperties2EXT : ApiElementTypedStruct<"VkCooperativeMatrixProperties2EXT", ::VkCooperativeMatrixProperties2EXT, VK_STRUCTURE_TYPE_COOPERATIVE_MATRIX_PROPERTIES_2_EXT> {};
+struct VkCooperativeMatrixPropertiesKHR : ApiElementTypedStruct<"VkCooperativeMatrixPropertiesKHR", ::VkCooperativeMatrixPropertiesKHR, VK_STRUCTURE_TYPE_COOPERATIVE_MATRIX_PROPERTIES_KHR> {};
+struct VkCooperativeMatrixPropertiesNV : ApiElementTypedStruct<"VkCooperativeMatrixPropertiesNV", ::VkCooperativeMatrixPropertiesNV, VK_STRUCTURE_TYPE_COOPERATIVE_MATRIX_PROPERTIES_NV> {};
+struct VkCooperativeVectorMatrixLayoutEXT : ApiElementEnum<"VkCooperativeVectorMatrixLayoutEXT", ::VkCooperativeVectorMatrixLayoutEXT, enumerants::VkCooperativeVectorMatrixLayoutEXT> {};
+struct VkCooperativeVectorPropertiesEXT : ApiElementTypedStruct<"VkCooperativeVectorPropertiesEXT", ::VkCooperativeVectorPropertiesEXT, VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT> {};
+struct VkCopyAccelerationStructureInfoKHR : ApiElementTypedStruct<"VkCopyAccelerationStructureInfoKHR", ::VkCopyAccelerationStructureInfoKHR, VK_STRUCTURE_TYPE_COPY_ACCELERATION_STRUCTURE_INFO_KHR> {};
+struct VkCopyAccelerationStructureModeKHR : ApiElementEnum<"VkCopyAccelerationStructureModeKHR", ::VkCopyAccelerationStructureModeKHR, enumerants::VkCopyAccelerationStructureModeKHR> {};
+struct VkCopyAccelerationStructureToMemoryInfoKHR : ApiElementTypedStruct<"VkCopyAccelerationStructureToMemoryInfoKHR", ::VkCopyAccelerationStructureToMemoryInfoKHR, VK_STRUCTURE_TYPE_COPY_ACCELERATION_STRUCTURE_TO_MEMORY_INFO_KHR> {};
+struct VkCopyBufferInfo2 : ApiElementTypedStruct<"VkCopyBufferInfo2", ::VkCopyBufferInfo2, VK_STRUCTURE_TYPE_COPY_BUFFER_INFO_2> {};
+struct VkCopyBufferToImageInfo2 : ApiElementTypedStruct<"VkCopyBufferToImageInfo2", ::VkCopyBufferToImageInfo2, VK_STRUCTURE_TYPE_COPY_BUFFER_TO_IMAGE_INFO_2> {};
+struct VkCopyCommandTransformInfoQCOM : ApiElementTypedStruct<"VkCopyCommandTransformInfoQCOM", ::VkCopyCommandTransformInfoQCOM, VK_STRUCTURE_TYPE_COPY_COMMAND_TRANSFORM_INFO_QCOM> {};
+struct VkCopyDescriptorSet : ApiElementTypedStruct<"VkCopyDescriptorSet", ::VkCopyDescriptorSet, VK_STRUCTURE_TYPE_COPY_DESCRIPTOR_SET> {};
+struct VkCopyDeviceMemoryImageInfoKHR : ApiElementTypedStruct<"VkCopyDeviceMemoryImageInfoKHR", ::VkCopyDeviceMemoryImageInfoKHR, VK_STRUCTURE_TYPE_COPY_DEVICE_MEMORY_IMAGE_INFO_KHR> {};
+struct VkCopyDeviceMemoryInfoKHR : ApiElementTypedStruct<"VkCopyDeviceMemoryInfoKHR", ::VkCopyDeviceMemoryInfoKHR, VK_STRUCTURE_TYPE_COPY_DEVICE_MEMORY_INFO_KHR> {};
+struct VkCopyImageInfo2 : ApiElementTypedStruct<"VkCopyImageInfo2", ::VkCopyImageInfo2, VK_STRUCTURE_TYPE_COPY_IMAGE_INFO_2> {};
+struct VkCopyImageToBufferInfo2 : ApiElementTypedStruct<"VkCopyImageToBufferInfo2", ::VkCopyImageToBufferInfo2, VK_STRUCTURE_TYPE_COPY_IMAGE_TO_BUFFER_INFO_2> {};
+struct VkCopyImageToImageInfo : ApiElementTypedStruct<"VkCopyImageToImageInfo", ::VkCopyImageToImageInfo, VK_STRUCTURE_TYPE_COPY_IMAGE_TO_IMAGE_INFO> {};
+struct VkCopyImageToMemoryInfo : ApiElementTypedStruct<"VkCopyImageToMemoryInfo", ::VkCopyImageToMemoryInfo, VK_STRUCTURE_TYPE_COPY_IMAGE_TO_MEMORY_INFO> {};
+struct VkCopyMemoryIndirectCommandKHR : ApiElementStruct<"VkCopyMemoryIndirectCommandKHR", ::VkCopyMemoryIndirectCommandKHR> {};
+struct VkCopyMemoryIndirectInfoKHR : ApiElementTypedStruct<"VkCopyMemoryIndirectInfoKHR", ::VkCopyMemoryIndirectInfoKHR, VK_STRUCTURE_TYPE_COPY_MEMORY_INDIRECT_INFO_KHR> {};
+struct VkCopyMemoryToAccelerationStructureInfoKHR : ApiElementTypedStruct<"VkCopyMemoryToAccelerationStructureInfoKHR", ::VkCopyMemoryToAccelerationStructureInfoKHR, VK_STRUCTURE_TYPE_COPY_MEMORY_TO_ACCELERATION_STRUCTURE_INFO_KHR> {};
+struct VkCopyMemoryToImageIndirectCommandKHR : ApiElementStruct<"VkCopyMemoryToImageIndirectCommandKHR", ::VkCopyMemoryToImageIndirectCommandKHR> {};
+struct VkCopyMemoryToImageIndirectInfoKHR : ApiElementTypedStruct<"VkCopyMemoryToImageIndirectInfoKHR", ::VkCopyMemoryToImageIndirectInfoKHR, VK_STRUCTURE_TYPE_COPY_MEMORY_TO_IMAGE_INDIRECT_INFO_KHR> {};
+struct VkCopyMemoryToImageInfo : ApiElementTypedStruct<"VkCopyMemoryToImageInfo", ::VkCopyMemoryToImageInfo, VK_STRUCTURE_TYPE_COPY_MEMORY_TO_IMAGE_INFO> {};
+struct VkCopyMemoryToMicromapInfoEXT : ApiElementTypedStruct<"VkCopyMemoryToMicromapInfoEXT", ::VkCopyMemoryToMicromapInfoEXT, VK_STRUCTURE_TYPE_COPY_MEMORY_TO_MICROMAP_INFO_EXT> {};
+struct VkCopyMicromapInfoEXT : ApiElementTypedStruct<"VkCopyMicromapInfoEXT", ::VkCopyMicromapInfoEXT, VK_STRUCTURE_TYPE_COPY_MICROMAP_INFO_EXT> {};
+struct VkCopyMicromapModeEXT : ApiElementEnum<"VkCopyMicromapModeEXT", ::VkCopyMicromapModeEXT, enumerants::VkCopyMicromapModeEXT> {};
+struct VkCopyMicromapToMemoryInfoEXT : ApiElementTypedStruct<"VkCopyMicromapToMemoryInfoEXT", ::VkCopyMicromapToMemoryInfoEXT, VK_STRUCTURE_TYPE_COPY_MICROMAP_TO_MEMORY_INFO_EXT> {};
+struct VkCopyTensorInfoARM : ApiElementTypedStruct<"VkCopyTensorInfoARM", ::VkCopyTensorInfoARM, VK_STRUCTURE_TYPE_COPY_TENSOR_INFO_ARM> {};
+struct VkCoverageModulationModeNV : ApiElementEnum<"VkCoverageModulationModeNV", ::VkCoverageModulationModeNV, enumerants::VkCoverageModulationModeNV> {};
+struct VkCoverageReductionModeNV : ApiElementEnum<"VkCoverageReductionModeNV", ::VkCoverageReductionModeNV, enumerants::VkCoverageReductionModeNV> {};
+struct VkCubicFilterWeightsQCOM : ApiElementEnum<"VkCubicFilterWeightsQCOM", ::VkCubicFilterWeightsQCOM, enumerants::VkCubicFilterWeightsQCOM> {};
+struct VkCullModeFlagBits : ApiElementEnum<"VkCullModeFlagBits", ::VkCullModeFlagBits, enumerants::VkCullModeFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkCullModeFlags : ApiElementBitmask<"VkCullModeFlags", ::VkCullModeFlags, VkFlags, VkCullModeFlagBits> {};
+struct VkCustomResolveCreateInfoEXT : ApiElementTypedStruct<"VkCustomResolveCreateInfoEXT", ::VkCustomResolveCreateInfoEXT, VK_STRUCTURE_TYPE_CUSTOM_RESOLVE_CREATE_INFO_EXT> {};
+struct VkD3D12FenceSubmitInfoKHR : ApiElementTypedStruct<"VkD3D12FenceSubmitInfoKHR", ::VkD3D12FenceSubmitInfoKHR, VK_STRUCTURE_TYPE_D3D12_FENCE_SUBMIT_INFO_KHR> {};
+struct VkDataGraphModelCacheTypeQCOM : ApiElementEnum<"VkDataGraphModelCacheTypeQCOM", ::VkDataGraphModelCacheTypeQCOM, enumerants::VkDataGraphModelCacheTypeQCOM> {};
+struct VkDataGraphOpticalFlowCreateFlagBitsARM : ApiElementEnum<"VkDataGraphOpticalFlowCreateFlagBitsARM", ::VkDataGraphOpticalFlowCreateFlagBitsARM, enumerants::VkDataGraphOpticalFlowCreateFlagBitsARM> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDataGraphOpticalFlowCreateFlagsARM : ApiElementBitmask<"VkDataGraphOpticalFlowCreateFlagsARM", ::VkDataGraphOpticalFlowCreateFlagsARM, VkFlags, VkDataGraphOpticalFlowCreateFlagBitsARM> {};
+struct VkDataGraphOpticalFlowExecuteFlagBitsARM : ApiElementEnum<"VkDataGraphOpticalFlowExecuteFlagBitsARM", ::VkDataGraphOpticalFlowExecuteFlagBitsARM, enumerants::VkDataGraphOpticalFlowExecuteFlagBitsARM> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDataGraphOpticalFlowExecuteFlagsARM : ApiElementBitmask<"VkDataGraphOpticalFlowExecuteFlagsARM", ::VkDataGraphOpticalFlowExecuteFlagsARM, VkFlags, VkDataGraphOpticalFlowExecuteFlagBitsARM> {};
+struct VkDataGraphOpticalFlowGridSizeFlagBitsARM : ApiElementEnum<"VkDataGraphOpticalFlowGridSizeFlagBitsARM", ::VkDataGraphOpticalFlowGridSizeFlagBitsARM, enumerants::VkDataGraphOpticalFlowGridSizeFlagBitsARM> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDataGraphOpticalFlowGridSizeFlagsARM : ApiElementBitmask<"VkDataGraphOpticalFlowGridSizeFlagsARM", ::VkDataGraphOpticalFlowGridSizeFlagsARM, VkFlags, VkDataGraphOpticalFlowGridSizeFlagBitsARM> {};
+struct VkDataGraphOpticalFlowImageFormatInfoARM : ApiElementTypedStruct<"VkDataGraphOpticalFlowImageFormatInfoARM", ::VkDataGraphOpticalFlowImageFormatInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_OPTICAL_FLOW_IMAGE_FORMAT_INFO_ARM> {};
+struct VkDataGraphOpticalFlowImageFormatPropertiesARM : ApiElementTypedStruct<"VkDataGraphOpticalFlowImageFormatPropertiesARM", ::VkDataGraphOpticalFlowImageFormatPropertiesARM, VK_STRUCTURE_TYPE_DATA_GRAPH_OPTICAL_FLOW_IMAGE_FORMAT_PROPERTIES_ARM> {};
+struct VkDataGraphOpticalFlowImageUsageFlagBitsARM : ApiElementEnum<"VkDataGraphOpticalFlowImageUsageFlagBitsARM", ::VkDataGraphOpticalFlowImageUsageFlagBitsARM, enumerants::VkDataGraphOpticalFlowImageUsageFlagBitsARM> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDataGraphOpticalFlowImageUsageFlagsARM : ApiElementBitmask<"VkDataGraphOpticalFlowImageUsageFlagsARM", ::VkDataGraphOpticalFlowImageUsageFlagsARM, VkFlags, VkDataGraphOpticalFlowImageUsageFlagBitsARM> {};
+struct VkDataGraphOpticalFlowPerformanceLevelARM : ApiElementEnum<"VkDataGraphOpticalFlowPerformanceLevelARM", ::VkDataGraphOpticalFlowPerformanceLevelARM, enumerants::VkDataGraphOpticalFlowPerformanceLevelARM> {};
+struct VkDataGraphPipelineBuiltinModelCreateInfoQCOM : ApiElementTypedStruct<"VkDataGraphPipelineBuiltinModelCreateInfoQCOM", ::VkDataGraphPipelineBuiltinModelCreateInfoQCOM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_BUILTIN_MODEL_CREATE_INFO_QCOM> {};
+struct VkDataGraphPipelineCompilerControlCreateInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineCompilerControlCreateInfoARM", ::VkDataGraphPipelineCompilerControlCreateInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_COMPILER_CONTROL_CREATE_INFO_ARM> {};
+struct VkDataGraphPipelineConstantARM : ApiElementTypedStruct<"VkDataGraphPipelineConstantARM", ::VkDataGraphPipelineConstantARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_CONSTANT_ARM> {};
+struct VkDataGraphPipelineConstantTensorSemiStructuredSparsityInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineConstantTensorSemiStructuredSparsityInfoARM", ::VkDataGraphPipelineConstantTensorSemiStructuredSparsityInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_CONSTANT_TENSOR_SEMI_STRUCTURED_SPARSITY_INFO_ARM> {};
+struct VkDataGraphPipelineCreateInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineCreateInfoARM", ::VkDataGraphPipelineCreateInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_CREATE_INFO_ARM> {};
+struct VkDataGraphPipelineDispatchFlagBitsARM : ApiElementEnum<"VkDataGraphPipelineDispatchFlagBitsARM", ::VkDataGraphPipelineDispatchFlagBitsARM, enumerants::VkDataGraphPipelineDispatchFlagBitsARM> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDataGraphPipelineDispatchFlagsARM : ApiElementBitmask<"VkDataGraphPipelineDispatchFlagsARM", ::VkDataGraphPipelineDispatchFlagsARM, VkFlags64, VkDataGraphPipelineDispatchFlagBitsARM> {};
+struct VkDataGraphPipelineDispatchInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineDispatchInfoARM", ::VkDataGraphPipelineDispatchInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_DISPATCH_INFO_ARM> {};
+struct VkDataGraphPipelineIdentifierCreateInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineIdentifierCreateInfoARM", ::VkDataGraphPipelineIdentifierCreateInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_IDENTIFIER_CREATE_INFO_ARM> {};
+struct VkDataGraphPipelineInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineInfoARM", ::VkDataGraphPipelineInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_INFO_ARM> {};
+struct VkDataGraphPipelineNeuralStatisticsCreateInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineNeuralStatisticsCreateInfoARM", ::VkDataGraphPipelineNeuralStatisticsCreateInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_NEURAL_STATISTICS_CREATE_INFO_ARM> {};
+struct VkDataGraphPipelineNodeConnectionTypeARM : ApiElementEnum<"VkDataGraphPipelineNodeConnectionTypeARM", ::VkDataGraphPipelineNodeConnectionTypeARM, enumerants::VkDataGraphPipelineNodeConnectionTypeARM> {};
+struct VkDataGraphPipelineNodeTypeARM : ApiElementEnum<"VkDataGraphPipelineNodeTypeARM", ::VkDataGraphPipelineNodeTypeARM, enumerants::VkDataGraphPipelineNodeTypeARM> {};
+struct VkDataGraphPipelineOpticalFlowCreateInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineOpticalFlowCreateInfoARM", ::VkDataGraphPipelineOpticalFlowCreateInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_OPTICAL_FLOW_CREATE_INFO_ARM> {};
+struct VkDataGraphPipelineOpticalFlowDispatchInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineOpticalFlowDispatchInfoARM", ::VkDataGraphPipelineOpticalFlowDispatchInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_OPTICAL_FLOW_DISPATCH_INFO_ARM> {};
+struct VkDataGraphPipelinePropertyARM : ApiElementEnum<"VkDataGraphPipelinePropertyARM", ::VkDataGraphPipelinePropertyARM, enumerants::VkDataGraphPipelinePropertyARM> {};
+struct VkDataGraphPipelinePropertyQueryResultARM : ApiElementTypedStruct<"VkDataGraphPipelinePropertyQueryResultARM", ::VkDataGraphPipelinePropertyQueryResultARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_PROPERTY_QUERY_RESULT_ARM> {};
+struct VkDataGraphPipelineResourceInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineResourceInfoARM", ::VkDataGraphPipelineResourceInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_RESOURCE_INFO_ARM> {};
+struct VkDataGraphPipelineResourceInfoImageLayoutARM : ApiElementTypedStruct<"VkDataGraphPipelineResourceInfoImageLayoutARM", ::VkDataGraphPipelineResourceInfoImageLayoutARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_RESOURCE_INFO_IMAGE_LAYOUT_ARM> {};
+struct VkDataGraphPipelineSessionARM : ApiElementHandle<"VkDataGraphPipelineSessionARM", ::VkDataGraphPipelineSessionARM> {};
+struct VkDataGraphPipelineSessionBindPointARM : ApiElementEnum<"VkDataGraphPipelineSessionBindPointARM", ::VkDataGraphPipelineSessionBindPointARM, enumerants::VkDataGraphPipelineSessionBindPointARM> {};
+struct VkDataGraphPipelineSessionBindPointRequirementARM : ApiElementTypedStruct<"VkDataGraphPipelineSessionBindPointRequirementARM", ::VkDataGraphPipelineSessionBindPointRequirementARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_SESSION_BIND_POINT_REQUIREMENT_ARM> {};
+struct VkDataGraphPipelineSessionBindPointRequirementsInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineSessionBindPointRequirementsInfoARM", ::VkDataGraphPipelineSessionBindPointRequirementsInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_SESSION_BIND_POINT_REQUIREMENTS_INFO_ARM> {};
+struct VkDataGraphPipelineSessionBindPointTypeARM : ApiElementEnum<"VkDataGraphPipelineSessionBindPointTypeARM", ::VkDataGraphPipelineSessionBindPointTypeARM, enumerants::VkDataGraphPipelineSessionBindPointTypeARM> {};
+struct VkDataGraphPipelineSessionCreateFlagBitsARM : ApiElementEnum<"VkDataGraphPipelineSessionCreateFlagBitsARM", ::VkDataGraphPipelineSessionCreateFlagBitsARM, enumerants::VkDataGraphPipelineSessionCreateFlagBitsARM> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDataGraphPipelineSessionCreateFlagsARM : ApiElementBitmask<"VkDataGraphPipelineSessionCreateFlagsARM", ::VkDataGraphPipelineSessionCreateFlagsARM, VkFlags64, VkDataGraphPipelineSessionCreateFlagBitsARM> {};
+struct VkDataGraphPipelineSessionCreateInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineSessionCreateInfoARM", ::VkDataGraphPipelineSessionCreateInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_SESSION_CREATE_INFO_ARM> {};
+struct VkDataGraphPipelineSessionMemoryRequirementsInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineSessionMemoryRequirementsInfoARM", ::VkDataGraphPipelineSessionMemoryRequirementsInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_SESSION_MEMORY_REQUIREMENTS_INFO_ARM> {};
+struct VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM", ::VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_SESSION_NEURAL_STATISTICS_CREATE_INFO_ARM> {};
+struct VkDataGraphPipelineShaderModuleCreateInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineShaderModuleCreateInfoARM", ::VkDataGraphPipelineShaderModuleCreateInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_SHADER_MODULE_CREATE_INFO_ARM> {};
+struct VkDataGraphPipelineSingleNodeConnectionARM : ApiElementTypedStruct<"VkDataGraphPipelineSingleNodeConnectionARM", ::VkDataGraphPipelineSingleNodeConnectionARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_SINGLE_NODE_CONNECTION_ARM> {};
+struct VkDataGraphPipelineSingleNodeCreateInfoARM : ApiElementTypedStruct<"VkDataGraphPipelineSingleNodeCreateInfoARM", ::VkDataGraphPipelineSingleNodeCreateInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PIPELINE_SINGLE_NODE_CREATE_INFO_ARM> {};
+struct VkDataGraphProcessingEngineCreateInfoARM : ApiElementTypedStruct<"VkDataGraphProcessingEngineCreateInfoARM", ::VkDataGraphProcessingEngineCreateInfoARM, VK_STRUCTURE_TYPE_DATA_GRAPH_PROCESSING_ENGINE_CREATE_INFO_ARM> {};
+struct VkDebugMarkerMarkerInfoEXT : ApiElementTypedStruct<"VkDebugMarkerMarkerInfoEXT", ::VkDebugMarkerMarkerInfoEXT, VK_STRUCTURE_TYPE_DEBUG_MARKER_MARKER_INFO_EXT> {};
+struct VkDebugMarkerObjectNameInfoEXT : ApiElementTypedStruct<"VkDebugMarkerObjectNameInfoEXT", ::VkDebugMarkerObjectNameInfoEXT, VK_STRUCTURE_TYPE_DEBUG_MARKER_OBJECT_NAME_INFO_EXT> {};
+struct VkDebugMarkerObjectTagInfoEXT : ApiElementTypedStruct<"VkDebugMarkerObjectTagInfoEXT", ::VkDebugMarkerObjectTagInfoEXT, VK_STRUCTURE_TYPE_DEBUG_MARKER_OBJECT_TAG_INFO_EXT> {};
+struct VkDebugReportCallbackCreateInfoEXT : ApiElementTypedStruct<"VkDebugReportCallbackCreateInfoEXT", ::VkDebugReportCallbackCreateInfoEXT, VK_STRUCTURE_TYPE_DEBUG_REPORT_CALLBACK_CREATE_INFO_EXT> {};
+struct VkDebugReportCallbackEXT : ApiElementHandle<"VkDebugReportCallbackEXT", ::VkDebugReportCallbackEXT> {};
+struct VkDebugReportFlagBitsEXT : ApiElementEnum<"VkDebugReportFlagBitsEXT", ::VkDebugReportFlagBitsEXT, enumerants::VkDebugReportFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDebugReportFlagsEXT : ApiElementBitmask<"VkDebugReportFlagsEXT", ::VkDebugReportFlagsEXT, VkFlags, VkDebugReportFlagBitsEXT> {};
+struct VkDebugReportObjectTypeEXT : ApiElementEnum<"VkDebugReportObjectTypeEXT", ::VkDebugReportObjectTypeEXT, enumerants::VkDebugReportObjectTypeEXT> {};
+struct VkDebugUtilsLabelEXT : ApiElementTypedStruct<"VkDebugUtilsLabelEXT", ::VkDebugUtilsLabelEXT, VK_STRUCTURE_TYPE_DEBUG_UTILS_LABEL_EXT> {};
+struct VkDebugUtilsMessageSeverityFlagBitsEXT : ApiElementEnum<"VkDebugUtilsMessageSeverityFlagBitsEXT", ::VkDebugUtilsMessageSeverityFlagBitsEXT, enumerants::VkDebugUtilsMessageSeverityFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDebugUtilsMessageSeverityFlagsEXT : ApiElementBitmask<"VkDebugUtilsMessageSeverityFlagsEXT", ::VkDebugUtilsMessageSeverityFlagsEXT, VkFlags, VkDebugUtilsMessageSeverityFlagBitsEXT> {};
+struct VkDebugUtilsMessageTypeFlagBitsEXT : ApiElementEnum<"VkDebugUtilsMessageTypeFlagBitsEXT", ::VkDebugUtilsMessageTypeFlagBitsEXT, enumerants::VkDebugUtilsMessageTypeFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDebugUtilsMessageTypeFlagsEXT : ApiElementBitmask<"VkDebugUtilsMessageTypeFlagsEXT", ::VkDebugUtilsMessageTypeFlagsEXT, VkFlags, VkDebugUtilsMessageTypeFlagBitsEXT> {};
+struct VkDebugUtilsMessengerCallbackDataEXT : ApiElementTypedStruct<"VkDebugUtilsMessengerCallbackDataEXT", ::VkDebugUtilsMessengerCallbackDataEXT, VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CALLBACK_DATA_EXT> {};
+struct VkDebugUtilsMessengerCallbackDataFlagsEXT : ApiElementBitmask<"VkDebugUtilsMessengerCallbackDataFlagsEXT", ::VkDebugUtilsMessengerCallbackDataFlagsEXT, VkFlags, EmptyBitvalues> {};
+struct VkDebugUtilsMessengerCreateFlagsEXT : ApiElementBitmask<"VkDebugUtilsMessengerCreateFlagsEXT", ::VkDebugUtilsMessengerCreateFlagsEXT, VkFlags, EmptyBitvalues> {};
+struct VkDebugUtilsMessengerCreateInfoEXT : ApiElementTypedStruct<"VkDebugUtilsMessengerCreateInfoEXT", ::VkDebugUtilsMessengerCreateInfoEXT, VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT> {};
+struct VkDebugUtilsMessengerEXT : ApiElementHandle<"VkDebugUtilsMessengerEXT", ::VkDebugUtilsMessengerEXT> {};
+struct VkDebugUtilsObjectNameInfoEXT : ApiElementTypedStruct<"VkDebugUtilsObjectNameInfoEXT", ::VkDebugUtilsObjectNameInfoEXT, VK_STRUCTURE_TYPE_DEBUG_UTILS_OBJECT_NAME_INFO_EXT> {};
+struct VkDebugUtilsObjectTagInfoEXT : ApiElementTypedStruct<"VkDebugUtilsObjectTagInfoEXT", ::VkDebugUtilsObjectTagInfoEXT, VK_STRUCTURE_TYPE_DEBUG_UTILS_OBJECT_TAG_INFO_EXT> {};
+struct VkDecompressMemoryInfoEXT : ApiElementTypedStruct<"VkDecompressMemoryInfoEXT", ::VkDecompressMemoryInfoEXT, VK_STRUCTURE_TYPE_DECOMPRESS_MEMORY_INFO_EXT> {};
+struct VkDecompressMemoryRegionEXT : ApiElementStruct<"VkDecompressMemoryRegionEXT", ::VkDecompressMemoryRegionEXT> {};
+struct VkDedicatedAllocationBufferCreateInfoNV : ApiElementTypedStruct<"VkDedicatedAllocationBufferCreateInfoNV", ::VkDedicatedAllocationBufferCreateInfoNV, VK_STRUCTURE_TYPE_DEDICATED_ALLOCATION_BUFFER_CREATE_INFO_NV> {};
+struct VkDedicatedAllocationImageCreateInfoNV : ApiElementTypedStruct<"VkDedicatedAllocationImageCreateInfoNV", ::VkDedicatedAllocationImageCreateInfoNV, VK_STRUCTURE_TYPE_DEDICATED_ALLOCATION_IMAGE_CREATE_INFO_NV> {};
+struct VkDedicatedAllocationMemoryAllocateInfoNV : ApiElementTypedStruct<"VkDedicatedAllocationMemoryAllocateInfoNV", ::VkDedicatedAllocationMemoryAllocateInfoNV, VK_STRUCTURE_TYPE_DEDICATED_ALLOCATION_MEMORY_ALLOCATE_INFO_NV> {};
+struct VkDefaultVertexAttributeValueKHR : ApiElementEnum<"VkDefaultVertexAttributeValueKHR", ::VkDefaultVertexAttributeValueKHR, enumerants::VkDefaultVertexAttributeValueKHR> {};
+struct VkDeferredOperationKHR : ApiElementHandle<"VkDeferredOperationKHR", ::VkDeferredOperationKHR> {};
+struct VkDependencyFlagBits : ApiElementEnum<"VkDependencyFlagBits", ::VkDependencyFlagBits, enumerants::VkDependencyFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDependencyFlags : ApiElementBitmask<"VkDependencyFlags", ::VkDependencyFlags, VkFlags, VkDependencyFlagBits> {};
+struct VkDependencyInfo : ApiElementTypedStruct<"VkDependencyInfo", ::VkDependencyInfo, VK_STRUCTURE_TYPE_DEPENDENCY_INFO> {};
+struct VkDepthBiasInfoEXT : ApiElementTypedStruct<"VkDepthBiasInfoEXT", ::VkDepthBiasInfoEXT, VK_STRUCTURE_TYPE_DEPTH_BIAS_INFO_EXT> {};
+struct VkDepthBiasRepresentationEXT : ApiElementEnum<"VkDepthBiasRepresentationEXT", ::VkDepthBiasRepresentationEXT, enumerants::VkDepthBiasRepresentationEXT> {};
+struct VkDepthBiasRepresentationInfoEXT : ApiElementTypedStruct<"VkDepthBiasRepresentationInfoEXT", ::VkDepthBiasRepresentationInfoEXT, VK_STRUCTURE_TYPE_DEPTH_BIAS_REPRESENTATION_INFO_EXT> {};
+struct VkDepthClampModeEXT : ApiElementEnum<"VkDepthClampModeEXT", ::VkDepthClampModeEXT, enumerants::VkDepthClampModeEXT> {};
+struct VkDepthClampRangeEXT : ApiElementStruct<"VkDepthClampRangeEXT", ::VkDepthClampRangeEXT> {};
+struct VkDescriptorAddressInfoEXT : ApiElementTypedStruct<"VkDescriptorAddressInfoEXT", ::VkDescriptorAddressInfoEXT, VK_STRUCTURE_TYPE_DESCRIPTOR_ADDRESS_INFO_EXT> {};
+struct VkDescriptorBindingFlagBits : ApiElementEnum<"VkDescriptorBindingFlagBits", ::VkDescriptorBindingFlagBits, enumerants::VkDescriptorBindingFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDescriptorBindingFlags : ApiElementBitmask<"VkDescriptorBindingFlags", ::VkDescriptorBindingFlags, VkFlags, VkDescriptorBindingFlagBits> {};
+struct VkDescriptorBufferBindingInfoEXT : ApiElementTypedStruct<"VkDescriptorBufferBindingInfoEXT", ::VkDescriptorBufferBindingInfoEXT, VK_STRUCTURE_TYPE_DESCRIPTOR_BUFFER_BINDING_INFO_EXT> {};
+struct VkDescriptorBufferBindingPushDescriptorBufferHandleEXT : ApiElementTypedStruct<"VkDescriptorBufferBindingPushDescriptorBufferHandleEXT", ::VkDescriptorBufferBindingPushDescriptorBufferHandleEXT, VK_STRUCTURE_TYPE_DESCRIPTOR_BUFFER_BINDING_PUSH_DESCRIPTOR_BUFFER_HANDLE_EXT> {};
+struct VkDescriptorBufferInfo : ApiElementStruct<"VkDescriptorBufferInfo", ::VkDescriptorBufferInfo> {};
+struct VkDescriptorDataEXT : ApiElementUnion<"VkDescriptorDataEXT", ::VkDescriptorDataEXT> {};
+struct VkDescriptorGetInfoEXT : ApiElementTypedStruct<"VkDescriptorGetInfoEXT", ::VkDescriptorGetInfoEXT, VK_STRUCTURE_TYPE_DESCRIPTOR_GET_INFO_EXT> {};
+struct VkDescriptorGetTensorInfoARM : ApiElementTypedStruct<"VkDescriptorGetTensorInfoARM", ::VkDescriptorGetTensorInfoARM, VK_STRUCTURE_TYPE_DESCRIPTOR_GET_TENSOR_INFO_ARM> {};
+struct VkDescriptorImageInfo : ApiElementStruct<"VkDescriptorImageInfo", ::VkDescriptorImageInfo> {};
+struct VkDescriptorMappingSourceConstantOffsetEXT : ApiElementStruct<"VkDescriptorMappingSourceConstantOffsetEXT", ::VkDescriptorMappingSourceConstantOffsetEXT> {};
+struct VkDescriptorMappingSourceDataEXT : ApiElementUnion<"VkDescriptorMappingSourceDataEXT", ::VkDescriptorMappingSourceDataEXT> {};
+struct VkDescriptorMappingSourceEXT : ApiElementEnum<"VkDescriptorMappingSourceEXT", ::VkDescriptorMappingSourceEXT, enumerants::VkDescriptorMappingSourceEXT> {};
+struct VkDescriptorMappingSourceHeapDataEXT : ApiElementStruct<"VkDescriptorMappingSourceHeapDataEXT", ::VkDescriptorMappingSourceHeapDataEXT> {};
+struct VkDescriptorMappingSourceIndirectAddressEXT : ApiElementStruct<"VkDescriptorMappingSourceIndirectAddressEXT", ::VkDescriptorMappingSourceIndirectAddressEXT> {};
+struct VkDescriptorMappingSourceIndirectIndexArrayEXT : ApiElementStruct<"VkDescriptorMappingSourceIndirectIndexArrayEXT", ::VkDescriptorMappingSourceIndirectIndexArrayEXT> {};
+struct VkDescriptorMappingSourceIndirectIndexEXT : ApiElementStruct<"VkDescriptorMappingSourceIndirectIndexEXT", ::VkDescriptorMappingSourceIndirectIndexEXT> {};
+struct VkDescriptorMappingSourcePushIndexEXT : ApiElementStruct<"VkDescriptorMappingSourcePushIndexEXT", ::VkDescriptorMappingSourcePushIndexEXT> {};
+struct VkDescriptorMappingSourceShaderRecordIndexEXT : ApiElementStruct<"VkDescriptorMappingSourceShaderRecordIndexEXT", ::VkDescriptorMappingSourceShaderRecordIndexEXT> {};
+struct VkDescriptorPool : ApiElementHandle<"VkDescriptorPool", ::VkDescriptorPool> {};
+struct VkDescriptorPoolCreateFlagBits : ApiElementEnum<"VkDescriptorPoolCreateFlagBits", ::VkDescriptorPoolCreateFlagBits, enumerants::VkDescriptorPoolCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDescriptorPoolCreateFlags : ApiElementBitmask<"VkDescriptorPoolCreateFlags", ::VkDescriptorPoolCreateFlags, VkFlags, VkDescriptorPoolCreateFlagBits> {};
+struct VkDescriptorPoolCreateInfo : ApiElementTypedStruct<"VkDescriptorPoolCreateInfo", ::VkDescriptorPoolCreateInfo, VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO> {};
+struct VkDescriptorPoolInlineUniformBlockCreateInfo : ApiElementTypedStruct<"VkDescriptorPoolInlineUniformBlockCreateInfo", ::VkDescriptorPoolInlineUniformBlockCreateInfo, VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_INLINE_UNIFORM_BLOCK_CREATE_INFO> {};
+struct VkDescriptorPoolResetFlags : ApiElementBitmask<"VkDescriptorPoolResetFlags", ::VkDescriptorPoolResetFlags, VkFlags, EmptyBitvalues> {};
+struct VkDescriptorPoolSize : ApiElementStruct<"VkDescriptorPoolSize", ::VkDescriptorPoolSize> {};
+struct VkDescriptorSet : ApiElementHandle<"VkDescriptorSet", ::VkDescriptorSet> {};
+struct VkDescriptorSetAllocateInfo : ApiElementTypedStruct<"VkDescriptorSetAllocateInfo", ::VkDescriptorSetAllocateInfo, VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO> {};
+struct VkDescriptorSetAndBindingMappingEXT : ApiElementTypedStruct<"VkDescriptorSetAndBindingMappingEXT", ::VkDescriptorSetAndBindingMappingEXT, VK_STRUCTURE_TYPE_DESCRIPTOR_SET_AND_BINDING_MAPPING_EXT> {};
+struct VkDescriptorSetBindingReferenceVALVE : ApiElementTypedStruct<"VkDescriptorSetBindingReferenceVALVE", ::VkDescriptorSetBindingReferenceVALVE, VK_STRUCTURE_TYPE_DESCRIPTOR_SET_BINDING_REFERENCE_VALVE> {};
+struct VkDescriptorSetLayout : ApiElementHandle<"VkDescriptorSetLayout", ::VkDescriptorSetLayout> {};
+struct VkDescriptorSetLayoutBinding : ApiElementStruct<"VkDescriptorSetLayoutBinding", ::VkDescriptorSetLayoutBinding> {};
+struct VkDescriptorSetLayoutBindingFlagsCreateInfo : ApiElementTypedStruct<"VkDescriptorSetLayoutBindingFlagsCreateInfo", ::VkDescriptorSetLayoutBindingFlagsCreateInfo, VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_BINDING_FLAGS_CREATE_INFO> {};
+struct VkDescriptorSetLayoutCreateFlagBits : ApiElementEnum<"VkDescriptorSetLayoutCreateFlagBits", ::VkDescriptorSetLayoutCreateFlagBits, enumerants::VkDescriptorSetLayoutCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDescriptorSetLayoutCreateFlags : ApiElementBitmask<"VkDescriptorSetLayoutCreateFlags", ::VkDescriptorSetLayoutCreateFlags, VkFlags, VkDescriptorSetLayoutCreateFlagBits> {};
+struct VkDescriptorSetLayoutCreateInfo : ApiElementTypedStruct<"VkDescriptorSetLayoutCreateInfo", ::VkDescriptorSetLayoutCreateInfo, VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO> {};
+struct VkDescriptorSetLayoutHostMappingInfoVALVE : ApiElementTypedStruct<"VkDescriptorSetLayoutHostMappingInfoVALVE", ::VkDescriptorSetLayoutHostMappingInfoVALVE, VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_HOST_MAPPING_INFO_VALVE> {};
+struct VkDescriptorSetLayoutSupport : ApiElementTypedStruct<"VkDescriptorSetLayoutSupport", ::VkDescriptorSetLayoutSupport, VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_SUPPORT> {};
+struct VkDescriptorSetVariableDescriptorCountAllocateInfo : ApiElementTypedStruct<"VkDescriptorSetVariableDescriptorCountAllocateInfo", ::VkDescriptorSetVariableDescriptorCountAllocateInfo, VK_STRUCTURE_TYPE_DESCRIPTOR_SET_VARIABLE_DESCRIPTOR_COUNT_ALLOCATE_INFO> {};
+struct VkDescriptorSetVariableDescriptorCountLayoutSupport : ApiElementTypedStruct<"VkDescriptorSetVariableDescriptorCountLayoutSupport", ::VkDescriptorSetVariableDescriptorCountLayoutSupport, VK_STRUCTURE_TYPE_DESCRIPTOR_SET_VARIABLE_DESCRIPTOR_COUNT_LAYOUT_SUPPORT> {};
+struct VkDescriptorType : ApiElementEnum<"VkDescriptorType", ::VkDescriptorType, enumerants::VkDescriptorType> {};
+struct VkDescriptorUpdateTemplate : ApiElementHandle<"VkDescriptorUpdateTemplate", ::VkDescriptorUpdateTemplate> {};
+struct VkDescriptorUpdateTemplateCreateFlags : ApiElementBitmask<"VkDescriptorUpdateTemplateCreateFlags", ::VkDescriptorUpdateTemplateCreateFlags, VkFlags, EmptyBitvalues> {};
+struct VkDescriptorUpdateTemplateCreateInfo : ApiElementTypedStruct<"VkDescriptorUpdateTemplateCreateInfo", ::VkDescriptorUpdateTemplateCreateInfo, VK_STRUCTURE_TYPE_DESCRIPTOR_UPDATE_TEMPLATE_CREATE_INFO> {};
+struct VkDescriptorUpdateTemplateEntry : ApiElementStruct<"VkDescriptorUpdateTemplateEntry", ::VkDescriptorUpdateTemplateEntry> {};
+struct VkDescriptorUpdateTemplateType : ApiElementEnum<"VkDescriptorUpdateTemplateType", ::VkDescriptorUpdateTemplateType, enumerants::VkDescriptorUpdateTemplateType> {};
+struct VkDevice : ApiElementHandle<"VkDevice", ::VkDevice> {};
+struct VkDeviceAddress : ApiElementScalar<"VkDeviceAddress", ::VkDeviceAddress> { static constexpr std::string_view source_category = "basetype"; };
+struct VkDeviceAddressBindingCallbackDataEXT : ApiElementTypedStruct<"VkDeviceAddressBindingCallbackDataEXT", ::VkDeviceAddressBindingCallbackDataEXT, VK_STRUCTURE_TYPE_DEVICE_ADDRESS_BINDING_CALLBACK_DATA_EXT> {};
+struct VkDeviceAddressBindingFlagBitsEXT : ApiElementEnum<"VkDeviceAddressBindingFlagBitsEXT", ::VkDeviceAddressBindingFlagBitsEXT, enumerants::VkDeviceAddressBindingFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDeviceAddressBindingFlagsEXT : ApiElementBitmask<"VkDeviceAddressBindingFlagsEXT", ::VkDeviceAddressBindingFlagsEXT, VkFlags, VkDeviceAddressBindingFlagBitsEXT> {};
+struct VkDeviceAddressBindingTypeEXT : ApiElementEnum<"VkDeviceAddressBindingTypeEXT", ::VkDeviceAddressBindingTypeEXT, enumerants::VkDeviceAddressBindingTypeEXT> {};
+struct VkDeviceAddressRangeKHR : ApiElementStruct<"VkDeviceAddressRangeKHR", ::VkDeviceAddressRangeKHR> {};
+struct VkDeviceBufferMemoryRequirements : ApiElementTypedStruct<"VkDeviceBufferMemoryRequirements", ::VkDeviceBufferMemoryRequirements, VK_STRUCTURE_TYPE_DEVICE_BUFFER_MEMORY_REQUIREMENTS> {};
+struct VkDeviceCreateFlags : ApiElementBitmask<"VkDeviceCreateFlags", ::VkDeviceCreateFlags, VkFlags, EmptyBitvalues> {};
+struct VkDeviceCreateInfo : ApiElementTypedStruct<"VkDeviceCreateInfo", ::VkDeviceCreateInfo, VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO> {};
+struct VkDeviceDeviceMemoryReportCreateInfoEXT : ApiElementTypedStruct<"VkDeviceDeviceMemoryReportCreateInfoEXT", ::VkDeviceDeviceMemoryReportCreateInfoEXT, VK_STRUCTURE_TYPE_DEVICE_DEVICE_MEMORY_REPORT_CREATE_INFO_EXT> {};
+struct VkDeviceDiagnosticsConfigCreateInfoNV : ApiElementTypedStruct<"VkDeviceDiagnosticsConfigCreateInfoNV", ::VkDeviceDiagnosticsConfigCreateInfoNV, VK_STRUCTURE_TYPE_DEVICE_DIAGNOSTICS_CONFIG_CREATE_INFO_NV> {};
+struct VkDeviceDiagnosticsConfigFlagBitsNV : ApiElementEnum<"VkDeviceDiagnosticsConfigFlagBitsNV", ::VkDeviceDiagnosticsConfigFlagBitsNV, enumerants::VkDeviceDiagnosticsConfigFlagBitsNV> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDeviceDiagnosticsConfigFlagsNV : ApiElementBitmask<"VkDeviceDiagnosticsConfigFlagsNV", ::VkDeviceDiagnosticsConfigFlagsNV, VkFlags, VkDeviceDiagnosticsConfigFlagBitsNV> {};
+struct VkDeviceEventInfoEXT : ApiElementTypedStruct<"VkDeviceEventInfoEXT", ::VkDeviceEventInfoEXT, VK_STRUCTURE_TYPE_DEVICE_EVENT_INFO_EXT> {};
+struct VkDeviceEventTypeEXT : ApiElementEnum<"VkDeviceEventTypeEXT", ::VkDeviceEventTypeEXT, enumerants::VkDeviceEventTypeEXT> {};
+struct VkDeviceFaultAddressInfoKHR : ApiElementStruct<"VkDeviceFaultAddressInfoKHR", ::VkDeviceFaultAddressInfoKHR> {};
+struct VkDeviceFaultAddressTypeKHR : ApiElementEnum<"VkDeviceFaultAddressTypeKHR", ::VkDeviceFaultAddressTypeKHR, enumerants::VkDeviceFaultAddressTypeKHR> {};
+struct VkDeviceFaultCountsEXT : ApiElementTypedStruct<"VkDeviceFaultCountsEXT", ::VkDeviceFaultCountsEXT, VK_STRUCTURE_TYPE_DEVICE_FAULT_COUNTS_EXT> {};
+struct VkDeviceFaultDebugInfoKHR : ApiElementTypedStruct<"VkDeviceFaultDebugInfoKHR", ::VkDeviceFaultDebugInfoKHR, VK_STRUCTURE_TYPE_DEVICE_FAULT_DEBUG_INFO_KHR> {};
+struct VkDeviceFaultFlagBitsKHR : ApiElementEnum<"VkDeviceFaultFlagBitsKHR", ::VkDeviceFaultFlagBitsKHR, enumerants::VkDeviceFaultFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDeviceFaultFlagsKHR : ApiElementBitmask<"VkDeviceFaultFlagsKHR", ::VkDeviceFaultFlagsKHR, VkFlags, VkDeviceFaultFlagBitsKHR> {};
+struct VkDeviceFaultInfoEXT : ApiElementTypedStruct<"VkDeviceFaultInfoEXT", ::VkDeviceFaultInfoEXT, VK_STRUCTURE_TYPE_DEVICE_FAULT_INFO_EXT> {};
+struct VkDeviceFaultInfoKHR : ApiElementTypedStruct<"VkDeviceFaultInfoKHR", ::VkDeviceFaultInfoKHR, VK_STRUCTURE_TYPE_DEVICE_FAULT_INFO_KHR> {};
+struct VkDeviceFaultShaderAbortMessageInfoKHR : ApiElementTypedStruct<"VkDeviceFaultShaderAbortMessageInfoKHR", ::VkDeviceFaultShaderAbortMessageInfoKHR, VK_STRUCTURE_TYPE_DEVICE_FAULT_SHADER_ABORT_MESSAGE_INFO_KHR> {};
+struct VkDeviceFaultVendorBinaryHeaderVersionKHR : ApiElementEnum<"VkDeviceFaultVendorBinaryHeaderVersionKHR", ::VkDeviceFaultVendorBinaryHeaderVersionKHR, enumerants::VkDeviceFaultVendorBinaryHeaderVersionKHR> {};
+struct VkDeviceFaultVendorBinaryHeaderVersionOneKHR : ApiElementStruct<"VkDeviceFaultVendorBinaryHeaderVersionOneKHR", ::VkDeviceFaultVendorBinaryHeaderVersionOneKHR> {};
+struct VkDeviceFaultVendorInfoKHR : ApiElementStruct<"VkDeviceFaultVendorInfoKHR", ::VkDeviceFaultVendorInfoKHR> {};
+struct VkDeviceGroupBindSparseInfo : ApiElementTypedStruct<"VkDeviceGroupBindSparseInfo", ::VkDeviceGroupBindSparseInfo, VK_STRUCTURE_TYPE_DEVICE_GROUP_BIND_SPARSE_INFO> {};
+struct VkDeviceGroupCommandBufferBeginInfo : ApiElementTypedStruct<"VkDeviceGroupCommandBufferBeginInfo", ::VkDeviceGroupCommandBufferBeginInfo, VK_STRUCTURE_TYPE_DEVICE_GROUP_COMMAND_BUFFER_BEGIN_INFO> {};
+struct VkDeviceGroupDeviceCreateInfo : ApiElementTypedStruct<"VkDeviceGroupDeviceCreateInfo", ::VkDeviceGroupDeviceCreateInfo, VK_STRUCTURE_TYPE_DEVICE_GROUP_DEVICE_CREATE_INFO> {};
+struct VkDeviceGroupPresentCapabilitiesKHR : ApiElementTypedStruct<"VkDeviceGroupPresentCapabilitiesKHR", ::VkDeviceGroupPresentCapabilitiesKHR, VK_STRUCTURE_TYPE_DEVICE_GROUP_PRESENT_CAPABILITIES_KHR> {};
+struct VkDeviceGroupPresentInfoKHR : ApiElementTypedStruct<"VkDeviceGroupPresentInfoKHR", ::VkDeviceGroupPresentInfoKHR, VK_STRUCTURE_TYPE_DEVICE_GROUP_PRESENT_INFO_KHR> {};
+struct VkDeviceGroupPresentModeFlagBitsKHR : ApiElementEnum<"VkDeviceGroupPresentModeFlagBitsKHR", ::VkDeviceGroupPresentModeFlagBitsKHR, enumerants::VkDeviceGroupPresentModeFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDeviceGroupPresentModeFlagsKHR : ApiElementBitmask<"VkDeviceGroupPresentModeFlagsKHR", ::VkDeviceGroupPresentModeFlagsKHR, VkFlags, VkDeviceGroupPresentModeFlagBitsKHR> {};
+struct VkDeviceGroupRenderPassBeginInfo : ApiElementTypedStruct<"VkDeviceGroupRenderPassBeginInfo", ::VkDeviceGroupRenderPassBeginInfo, VK_STRUCTURE_TYPE_DEVICE_GROUP_RENDER_PASS_BEGIN_INFO> {};
+struct VkDeviceGroupSubmitInfo : ApiElementTypedStruct<"VkDeviceGroupSubmitInfo", ::VkDeviceGroupSubmitInfo, VK_STRUCTURE_TYPE_DEVICE_GROUP_SUBMIT_INFO> {};
+struct VkDeviceGroupSwapchainCreateInfoKHR : ApiElementTypedStruct<"VkDeviceGroupSwapchainCreateInfoKHR", ::VkDeviceGroupSwapchainCreateInfoKHR, VK_STRUCTURE_TYPE_DEVICE_GROUP_SWAPCHAIN_CREATE_INFO_KHR> {};
+struct VkDeviceImageMemoryRequirements : ApiElementTypedStruct<"VkDeviceImageMemoryRequirements", ::VkDeviceImageMemoryRequirements, VK_STRUCTURE_TYPE_DEVICE_IMAGE_MEMORY_REQUIREMENTS> {};
+struct VkDeviceImageSubresourceInfo : ApiElementTypedStruct<"VkDeviceImageSubresourceInfo", ::VkDeviceImageSubresourceInfo, VK_STRUCTURE_TYPE_DEVICE_IMAGE_SUBRESOURCE_INFO> {};
+struct VkDeviceMemory : ApiElementHandle<"VkDeviceMemory", ::VkDeviceMemory> {};
+struct VkDeviceMemoryCopyKHR : ApiElementTypedStruct<"VkDeviceMemoryCopyKHR", ::VkDeviceMemoryCopyKHR, VK_STRUCTURE_TYPE_DEVICE_MEMORY_COPY_KHR> {};
+struct VkDeviceMemoryImageCopyKHR : ApiElementTypedStruct<"VkDeviceMemoryImageCopyKHR", ::VkDeviceMemoryImageCopyKHR, VK_STRUCTURE_TYPE_DEVICE_MEMORY_IMAGE_COPY_KHR> {};
+struct VkDeviceMemoryOpaqueCaptureAddressInfo : ApiElementTypedStruct<"VkDeviceMemoryOpaqueCaptureAddressInfo", ::VkDeviceMemoryOpaqueCaptureAddressInfo, VK_STRUCTURE_TYPE_DEVICE_MEMORY_OPAQUE_CAPTURE_ADDRESS_INFO> {};
+struct VkDeviceMemoryOverallocationCreateInfoAMD : ApiElementTypedStruct<"VkDeviceMemoryOverallocationCreateInfoAMD", ::VkDeviceMemoryOverallocationCreateInfoAMD, VK_STRUCTURE_TYPE_DEVICE_MEMORY_OVERALLOCATION_CREATE_INFO_AMD> {};
+struct VkDeviceMemoryReportCallbackDataEXT : ApiElementTypedStruct<"VkDeviceMemoryReportCallbackDataEXT", ::VkDeviceMemoryReportCallbackDataEXT, VK_STRUCTURE_TYPE_DEVICE_MEMORY_REPORT_CALLBACK_DATA_EXT> {};
+struct VkDeviceMemoryReportEventTypeEXT : ApiElementEnum<"VkDeviceMemoryReportEventTypeEXT", ::VkDeviceMemoryReportEventTypeEXT, enumerants::VkDeviceMemoryReportEventTypeEXT> {};
+struct VkDeviceMemoryReportFlagsEXT : ApiElementBitmask<"VkDeviceMemoryReportFlagsEXT", ::VkDeviceMemoryReportFlagsEXT, VkFlags, EmptyBitvalues> {};
+struct VkDeviceOrHostAddressConstKHR : ApiElementUnion<"VkDeviceOrHostAddressConstKHR", ::VkDeviceOrHostAddressConstKHR> {};
+struct VkDeviceOrHostAddressKHR : ApiElementUnion<"VkDeviceOrHostAddressKHR", ::VkDeviceOrHostAddressKHR> {};
+struct VkDevicePipelineBinaryInternalCacheControlKHR : ApiElementTypedStruct<"VkDevicePipelineBinaryInternalCacheControlKHR", ::VkDevicePipelineBinaryInternalCacheControlKHR, VK_STRUCTURE_TYPE_DEVICE_PIPELINE_BINARY_INTERNAL_CACHE_CONTROL_KHR> {};
+struct VkDevicePrivateDataCreateInfo : ApiElementTypedStruct<"VkDevicePrivateDataCreateInfo", ::VkDevicePrivateDataCreateInfo, VK_STRUCTURE_TYPE_DEVICE_PRIVATE_DATA_CREATE_INFO> {};
+struct VkDeviceQueueCreateFlagBits : ApiElementEnum<"VkDeviceQueueCreateFlagBits", ::VkDeviceQueueCreateFlagBits, enumerants::VkDeviceQueueCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDeviceQueueCreateFlags : ApiElementBitmask<"VkDeviceQueueCreateFlags", ::VkDeviceQueueCreateFlags, VkFlags, VkDeviceQueueCreateFlagBits> {};
+struct VkDeviceQueueCreateInfo : ApiElementTypedStruct<"VkDeviceQueueCreateInfo", ::VkDeviceQueueCreateInfo, VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO> {};
+struct VkDeviceQueueGlobalPriorityCreateInfo : ApiElementTypedStruct<"VkDeviceQueueGlobalPriorityCreateInfo", ::VkDeviceQueueGlobalPriorityCreateInfo, VK_STRUCTURE_TYPE_DEVICE_QUEUE_GLOBAL_PRIORITY_CREATE_INFO> {};
+struct VkDeviceQueueInfo2 : ApiElementTypedStruct<"VkDeviceQueueInfo2", ::VkDeviceQueueInfo2, VK_STRUCTURE_TYPE_DEVICE_QUEUE_INFO_2> {};
+struct VkDeviceQueueShaderCoreControlCreateInfoARM : ApiElementTypedStruct<"VkDeviceQueueShaderCoreControlCreateInfoARM", ::VkDeviceQueueShaderCoreControlCreateInfoARM, VK_STRUCTURE_TYPE_DEVICE_QUEUE_SHADER_CORE_CONTROL_CREATE_INFO_ARM> {};
+struct VkDeviceSize : ApiElementScalar<"VkDeviceSize", ::VkDeviceSize> { static constexpr std::string_view source_category = "basetype"; };
+struct VkDeviceTensorMemoryRequirementsARM : ApiElementTypedStruct<"VkDeviceTensorMemoryRequirementsARM", ::VkDeviceTensorMemoryRequirementsARM, VK_STRUCTURE_TYPE_DEVICE_TENSOR_MEMORY_REQUIREMENTS_ARM> {};
+struct VkDirectDriverLoadingFlagsLUNARG : ApiElementBitmask<"VkDirectDriverLoadingFlagsLUNARG", ::VkDirectDriverLoadingFlagsLUNARG, VkFlags, EmptyBitvalues> {};
+struct VkDirectDriverLoadingInfoLUNARG : ApiElementTypedStruct<"VkDirectDriverLoadingInfoLUNARG", ::VkDirectDriverLoadingInfoLUNARG, VK_STRUCTURE_TYPE_DIRECT_DRIVER_LOADING_INFO_LUNARG> {};
+struct VkDirectDriverLoadingListLUNARG : ApiElementTypedStruct<"VkDirectDriverLoadingListLUNARG", ::VkDirectDriverLoadingListLUNARG, VK_STRUCTURE_TYPE_DIRECT_DRIVER_LOADING_LIST_LUNARG> {};
+struct VkDirectDriverLoadingModeLUNARG : ApiElementEnum<"VkDirectDriverLoadingModeLUNARG", ::VkDirectDriverLoadingModeLUNARG, enumerants::VkDirectDriverLoadingModeLUNARG> {};
+struct VkDirectFBSurfaceCreateFlagsEXT : ApiElementBitmask<"VkDirectFBSurfaceCreateFlagsEXT", ::VkDirectFBSurfaceCreateFlagsEXT, VkFlags, EmptyBitvalues> {};
+struct VkDirectFBSurfaceCreateInfoEXT : ApiElementTypedStruct<"VkDirectFBSurfaceCreateInfoEXT", ::VkDirectFBSurfaceCreateInfoEXT, VK_STRUCTURE_TYPE_DIRECTFB_SURFACE_CREATE_INFO_EXT> {};
+struct VkDiscardRectangleModeEXT : ApiElementEnum<"VkDiscardRectangleModeEXT", ::VkDiscardRectangleModeEXT, enumerants::VkDiscardRectangleModeEXT> {};
+struct VkDispatchIndirect2InfoKHR : ApiElementTypedStruct<"VkDispatchIndirect2InfoKHR", ::VkDispatchIndirect2InfoKHR, VK_STRUCTURE_TYPE_DISPATCH_INDIRECT_2_INFO_KHR> {};
+struct VkDispatchIndirectCommand : ApiElementStruct<"VkDispatchIndirectCommand", ::VkDispatchIndirectCommand> {};
+struct VkDispatchParametersARM : ApiElementTypedStruct<"VkDispatchParametersARM", ::VkDispatchParametersARM, VK_STRUCTURE_TYPE_DISPATCH_PARAMETERS_ARM> {};
+struct VkDispatchTileInfoQCOM : ApiElementTypedStruct<"VkDispatchTileInfoQCOM", ::VkDispatchTileInfoQCOM, VK_STRUCTURE_TYPE_DISPATCH_TILE_INFO_QCOM> {};
+struct VkDisplacementMicromapFormatNV : ApiElementEnum<"VkDisplacementMicromapFormatNV", ::VkDisplacementMicromapFormatNV, enumerants::VkDisplacementMicromapFormatNV> {};
+struct VkDisplayEventInfoEXT : ApiElementTypedStruct<"VkDisplayEventInfoEXT", ::VkDisplayEventInfoEXT, VK_STRUCTURE_TYPE_DISPLAY_EVENT_INFO_EXT> {};
+struct VkDisplayEventTypeEXT : ApiElementEnum<"VkDisplayEventTypeEXT", ::VkDisplayEventTypeEXT, enumerants::VkDisplayEventTypeEXT> {};
+struct VkDisplayKHR : ApiElementHandle<"VkDisplayKHR", ::VkDisplayKHR> {};
+struct VkDisplayModeCreateFlagsKHR : ApiElementBitmask<"VkDisplayModeCreateFlagsKHR", ::VkDisplayModeCreateFlagsKHR, VkFlags, EmptyBitvalues> {};
+struct VkDisplayModeCreateInfoKHR : ApiElementTypedStruct<"VkDisplayModeCreateInfoKHR", ::VkDisplayModeCreateInfoKHR, VK_STRUCTURE_TYPE_DISPLAY_MODE_CREATE_INFO_KHR> {};
+struct VkDisplayModeKHR : ApiElementHandle<"VkDisplayModeKHR", ::VkDisplayModeKHR> {};
+struct VkDisplayModeParametersKHR : ApiElementStruct<"VkDisplayModeParametersKHR", ::VkDisplayModeParametersKHR> {};
+struct VkDisplayModeProperties2KHR : ApiElementTypedStruct<"VkDisplayModeProperties2KHR", ::VkDisplayModeProperties2KHR, VK_STRUCTURE_TYPE_DISPLAY_MODE_PROPERTIES_2_KHR> {};
+struct VkDisplayModePropertiesKHR : ApiElementStruct<"VkDisplayModePropertiesKHR", ::VkDisplayModePropertiesKHR> {};
+struct VkDisplayModeStereoPropertiesNV : ApiElementTypedStruct<"VkDisplayModeStereoPropertiesNV", ::VkDisplayModeStereoPropertiesNV, VK_STRUCTURE_TYPE_DISPLAY_MODE_STEREO_PROPERTIES_NV> {};
+struct VkDisplayNativeHdrSurfaceCapabilitiesAMD : ApiElementTypedStruct<"VkDisplayNativeHdrSurfaceCapabilitiesAMD", ::VkDisplayNativeHdrSurfaceCapabilitiesAMD, VK_STRUCTURE_TYPE_DISPLAY_NATIVE_HDR_SURFACE_CAPABILITIES_AMD> {};
+struct VkDisplayPlaneAlphaFlagBitsKHR : ApiElementEnum<"VkDisplayPlaneAlphaFlagBitsKHR", ::VkDisplayPlaneAlphaFlagBitsKHR, enumerants::VkDisplayPlaneAlphaFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkDisplayPlaneAlphaFlagsKHR : ApiElementBitmask<"VkDisplayPlaneAlphaFlagsKHR", ::VkDisplayPlaneAlphaFlagsKHR, VkFlags, VkDisplayPlaneAlphaFlagBitsKHR> {};
+struct VkDisplayPlaneCapabilities2KHR : ApiElementTypedStruct<"VkDisplayPlaneCapabilities2KHR", ::VkDisplayPlaneCapabilities2KHR, VK_STRUCTURE_TYPE_DISPLAY_PLANE_CAPABILITIES_2_KHR> {};
+struct VkDisplayPlaneCapabilitiesKHR : ApiElementStruct<"VkDisplayPlaneCapabilitiesKHR", ::VkDisplayPlaneCapabilitiesKHR> {};
+struct VkDisplayPlaneInfo2KHR : ApiElementTypedStruct<"VkDisplayPlaneInfo2KHR", ::VkDisplayPlaneInfo2KHR, VK_STRUCTURE_TYPE_DISPLAY_PLANE_INFO_2_KHR> {};
+struct VkDisplayPlaneProperties2KHR : ApiElementTypedStruct<"VkDisplayPlaneProperties2KHR", ::VkDisplayPlaneProperties2KHR, VK_STRUCTURE_TYPE_DISPLAY_PLANE_PROPERTIES_2_KHR> {};
+struct VkDisplayPlanePropertiesKHR : ApiElementStruct<"VkDisplayPlanePropertiesKHR", ::VkDisplayPlanePropertiesKHR> {};
+struct VkDisplayPowerInfoEXT : ApiElementTypedStruct<"VkDisplayPowerInfoEXT", ::VkDisplayPowerInfoEXT, VK_STRUCTURE_TYPE_DISPLAY_POWER_INFO_EXT> {};
+struct VkDisplayPowerStateEXT : ApiElementEnum<"VkDisplayPowerStateEXT", ::VkDisplayPowerStateEXT, enumerants::VkDisplayPowerStateEXT> {};
+struct VkDisplayPresentInfoKHR : ApiElementTypedStruct<"VkDisplayPresentInfoKHR", ::VkDisplayPresentInfoKHR, VK_STRUCTURE_TYPE_DISPLAY_PRESENT_INFO_KHR> {};
+struct VkDisplayProperties2KHR : ApiElementTypedStruct<"VkDisplayProperties2KHR", ::VkDisplayProperties2KHR, VK_STRUCTURE_TYPE_DISPLAY_PROPERTIES_2_KHR> {};
+struct VkDisplayPropertiesKHR : ApiElementStruct<"VkDisplayPropertiesKHR", ::VkDisplayPropertiesKHR> {};
+struct VkDisplaySurfaceCreateFlagsKHR : ApiElementBitmask<"VkDisplaySurfaceCreateFlagsKHR", ::VkDisplaySurfaceCreateFlagsKHR, VkFlags, EmptyBitvalues> {};
+struct VkDisplaySurfaceCreateInfoKHR : ApiElementTypedStruct<"VkDisplaySurfaceCreateInfoKHR", ::VkDisplaySurfaceCreateInfoKHR, VK_STRUCTURE_TYPE_DISPLAY_SURFACE_CREATE_INFO_KHR> {};
+struct VkDisplaySurfaceStereoCreateInfoNV : ApiElementTypedStruct<"VkDisplaySurfaceStereoCreateInfoNV", ::VkDisplaySurfaceStereoCreateInfoNV, VK_STRUCTURE_TYPE_DISPLAY_SURFACE_STEREO_CREATE_INFO_NV> {};
+struct VkDisplaySurfaceStereoTypeNV : ApiElementEnum<"VkDisplaySurfaceStereoTypeNV", ::VkDisplaySurfaceStereoTypeNV, enumerants::VkDisplaySurfaceStereoTypeNV> {};
+struct VkDrawIndexedIndirectCommand : ApiElementStruct<"VkDrawIndexedIndirectCommand", ::VkDrawIndexedIndirectCommand> {};
+struct VkDrawIndirect2InfoKHR : ApiElementTypedStruct<"VkDrawIndirect2InfoKHR", ::VkDrawIndirect2InfoKHR, VK_STRUCTURE_TYPE_DRAW_INDIRECT_2_INFO_KHR> {};
+struct VkDrawIndirectCommand : ApiElementStruct<"VkDrawIndirectCommand", ::VkDrawIndirectCommand> {};
+struct VkDrawIndirectCount2InfoKHR : ApiElementTypedStruct<"VkDrawIndirectCount2InfoKHR", ::VkDrawIndirectCount2InfoKHR, VK_STRUCTURE_TYPE_DRAW_INDIRECT_COUNT_2_INFO_KHR> {};
+struct VkDrawIndirectCountIndirectCommandEXT : ApiElementStruct<"VkDrawIndirectCountIndirectCommandEXT", ::VkDrawIndirectCountIndirectCommandEXT> {};
+struct VkDrawMeshTasksIndirectCommandEXT : ApiElementStruct<"VkDrawMeshTasksIndirectCommandEXT", ::VkDrawMeshTasksIndirectCommandEXT> {};
+struct VkDrawMeshTasksIndirectCommandNV : ApiElementStruct<"VkDrawMeshTasksIndirectCommandNV", ::VkDrawMeshTasksIndirectCommandNV> {};
+struct VkDriverId : ApiElementEnum<"VkDriverId", ::VkDriverId, enumerants::VkDriverId> {};
+struct VkDrmFormatModifierProperties2EXT : ApiElementStruct<"VkDrmFormatModifierProperties2EXT", ::VkDrmFormatModifierProperties2EXT> {};
+struct VkDrmFormatModifierPropertiesEXT : ApiElementStruct<"VkDrmFormatModifierPropertiesEXT", ::VkDrmFormatModifierPropertiesEXT> {};
+struct VkDrmFormatModifierPropertiesList2EXT : ApiElementTypedStruct<"VkDrmFormatModifierPropertiesList2EXT", ::VkDrmFormatModifierPropertiesList2EXT, VK_STRUCTURE_TYPE_DRM_FORMAT_MODIFIER_PROPERTIES_LIST_2_EXT> {};
+struct VkDrmFormatModifierPropertiesListEXT : ApiElementTypedStruct<"VkDrmFormatModifierPropertiesListEXT", ::VkDrmFormatModifierPropertiesListEXT, VK_STRUCTURE_TYPE_DRM_FORMAT_MODIFIER_PROPERTIES_LIST_EXT> {};
+struct VkDynamicState : ApiElementEnum<"VkDynamicState", ::VkDynamicState, enumerants::VkDynamicState> {};
+struct VkEvent : ApiElementHandle<"VkEvent", ::VkEvent> {};
+struct VkEventCreateFlagBits : ApiElementEnum<"VkEventCreateFlagBits", ::VkEventCreateFlagBits, enumerants::VkEventCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkEventCreateFlags : ApiElementBitmask<"VkEventCreateFlags", ::VkEventCreateFlags, VkFlags, VkEventCreateFlagBits> {};
+struct VkEventCreateInfo : ApiElementTypedStruct<"VkEventCreateInfo", ::VkEventCreateInfo, VK_STRUCTURE_TYPE_EVENT_CREATE_INFO> {};
+struct VkExportFenceCreateInfo : ApiElementTypedStruct<"VkExportFenceCreateInfo", ::VkExportFenceCreateInfo, VK_STRUCTURE_TYPE_EXPORT_FENCE_CREATE_INFO> {};
+struct VkExportFenceWin32HandleInfoKHR : ApiElementTypedStruct<"VkExportFenceWin32HandleInfoKHR", ::VkExportFenceWin32HandleInfoKHR, VK_STRUCTURE_TYPE_EXPORT_FENCE_WIN32_HANDLE_INFO_KHR> {};
+struct VkExportMemoryAllocateInfo : ApiElementTypedStruct<"VkExportMemoryAllocateInfo", ::VkExportMemoryAllocateInfo, VK_STRUCTURE_TYPE_EXPORT_MEMORY_ALLOCATE_INFO> {};
+struct VkExportMemoryAllocateInfoNV : ApiElementTypedStruct<"VkExportMemoryAllocateInfoNV", ::VkExportMemoryAllocateInfoNV, VK_STRUCTURE_TYPE_EXPORT_MEMORY_ALLOCATE_INFO_NV> {};
+struct VkExportMemoryWin32HandleInfoKHR : ApiElementTypedStruct<"VkExportMemoryWin32HandleInfoKHR", ::VkExportMemoryWin32HandleInfoKHR, VK_STRUCTURE_TYPE_EXPORT_MEMORY_WIN32_HANDLE_INFO_KHR> {};
+struct VkExportMemoryWin32HandleInfoNV : ApiElementTypedStruct<"VkExportMemoryWin32HandleInfoNV", ::VkExportMemoryWin32HandleInfoNV, VK_STRUCTURE_TYPE_EXPORT_MEMORY_WIN32_HANDLE_INFO_NV> {};
+struct VkExportSemaphoreCreateInfo : ApiElementTypedStruct<"VkExportSemaphoreCreateInfo", ::VkExportSemaphoreCreateInfo, VK_STRUCTURE_TYPE_EXPORT_SEMAPHORE_CREATE_INFO> {};
+struct VkExportSemaphoreWin32HandleInfoKHR : ApiElementTypedStruct<"VkExportSemaphoreWin32HandleInfoKHR", ::VkExportSemaphoreWin32HandleInfoKHR, VK_STRUCTURE_TYPE_EXPORT_SEMAPHORE_WIN32_HANDLE_INFO_KHR> {};
+struct VkExtensionProperties : ApiElementStruct<"VkExtensionProperties", ::VkExtensionProperties> {};
+struct VkExtent2D : ApiElementStruct<"VkExtent2D", ::VkExtent2D> {};
+struct VkExtent3D : ApiElementStruct<"VkExtent3D", ::VkExtent3D> {};
+struct VkExternalBufferProperties : ApiElementTypedStruct<"VkExternalBufferProperties", ::VkExternalBufferProperties, VK_STRUCTURE_TYPE_EXTERNAL_BUFFER_PROPERTIES> {};
+struct VkExternalFenceFeatureFlagBits : ApiElementEnum<"VkExternalFenceFeatureFlagBits", ::VkExternalFenceFeatureFlagBits, enumerants::VkExternalFenceFeatureFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkExternalFenceFeatureFlags : ApiElementBitmask<"VkExternalFenceFeatureFlags", ::VkExternalFenceFeatureFlags, VkFlags, VkExternalFenceFeatureFlagBits> {};
+struct VkExternalFenceHandleTypeFlagBits : ApiElementEnum<"VkExternalFenceHandleTypeFlagBits", ::VkExternalFenceHandleTypeFlagBits, enumerants::VkExternalFenceHandleTypeFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkExternalFenceHandleTypeFlags : ApiElementBitmask<"VkExternalFenceHandleTypeFlags", ::VkExternalFenceHandleTypeFlags, VkFlags, VkExternalFenceHandleTypeFlagBits> {};
+struct VkExternalFenceProperties : ApiElementTypedStruct<"VkExternalFenceProperties", ::VkExternalFenceProperties, VK_STRUCTURE_TYPE_EXTERNAL_FENCE_PROPERTIES> {};
+struct VkExternalFormatANDROID : ApiElementTypedStruct<"VkExternalFormatANDROID", ::VkExternalFormatANDROID, VK_STRUCTURE_TYPE_EXTERNAL_FORMAT_ANDROID> {};
+struct VkExternalImageFormatProperties : ApiElementTypedStruct<"VkExternalImageFormatProperties", ::VkExternalImageFormatProperties, VK_STRUCTURE_TYPE_EXTERNAL_IMAGE_FORMAT_PROPERTIES> {};
+struct VkExternalImageFormatPropertiesNV : ApiElementStruct<"VkExternalImageFormatPropertiesNV", ::VkExternalImageFormatPropertiesNV> {};
+struct VkExternalMemoryAcquireUnmodifiedEXT : ApiElementTypedStruct<"VkExternalMemoryAcquireUnmodifiedEXT", ::VkExternalMemoryAcquireUnmodifiedEXT, VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_ACQUIRE_UNMODIFIED_EXT> {};
+struct VkExternalMemoryBufferCreateInfo : ApiElementTypedStruct<"VkExternalMemoryBufferCreateInfo", ::VkExternalMemoryBufferCreateInfo, VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_BUFFER_CREATE_INFO> {};
+struct VkExternalMemoryFeatureFlagBits : ApiElementEnum<"VkExternalMemoryFeatureFlagBits", ::VkExternalMemoryFeatureFlagBits, enumerants::VkExternalMemoryFeatureFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkExternalMemoryFeatureFlagBitsNV : ApiElementEnum<"VkExternalMemoryFeatureFlagBitsNV", ::VkExternalMemoryFeatureFlagBitsNV, enumerants::VkExternalMemoryFeatureFlagBitsNV> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkExternalMemoryFeatureFlags : ApiElementBitmask<"VkExternalMemoryFeatureFlags", ::VkExternalMemoryFeatureFlags, VkFlags, VkExternalMemoryFeatureFlagBits> {};
+struct VkExternalMemoryFeatureFlagsNV : ApiElementBitmask<"VkExternalMemoryFeatureFlagsNV", ::VkExternalMemoryFeatureFlagsNV, VkFlags, VkExternalMemoryFeatureFlagBitsNV> {};
+struct VkExternalMemoryHandleTypeFlagBits : ApiElementEnum<"VkExternalMemoryHandleTypeFlagBits", ::VkExternalMemoryHandleTypeFlagBits, enumerants::VkExternalMemoryHandleTypeFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkExternalMemoryHandleTypeFlagBitsNV : ApiElementEnum<"VkExternalMemoryHandleTypeFlagBitsNV", ::VkExternalMemoryHandleTypeFlagBitsNV, enumerants::VkExternalMemoryHandleTypeFlagBitsNV> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkExternalMemoryHandleTypeFlags : ApiElementBitmask<"VkExternalMemoryHandleTypeFlags", ::VkExternalMemoryHandleTypeFlags, VkFlags, VkExternalMemoryHandleTypeFlagBits> {};
+struct VkExternalMemoryHandleTypeFlagsNV : ApiElementBitmask<"VkExternalMemoryHandleTypeFlagsNV", ::VkExternalMemoryHandleTypeFlagsNV, VkFlags, VkExternalMemoryHandleTypeFlagBitsNV> {};
+struct VkExternalMemoryImageCreateInfo : ApiElementTypedStruct<"VkExternalMemoryImageCreateInfo", ::VkExternalMemoryImageCreateInfo, VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_IMAGE_CREATE_INFO> {};
+struct VkExternalMemoryImageCreateInfoNV : ApiElementTypedStruct<"VkExternalMemoryImageCreateInfoNV", ::VkExternalMemoryImageCreateInfoNV, VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_IMAGE_CREATE_INFO_NV> {};
+struct VkExternalMemoryProperties : ApiElementStruct<"VkExternalMemoryProperties", ::VkExternalMemoryProperties> {};
+struct VkExternalMemoryTensorCreateInfoARM : ApiElementTypedStruct<"VkExternalMemoryTensorCreateInfoARM", ::VkExternalMemoryTensorCreateInfoARM, VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_TENSOR_CREATE_INFO_ARM> {};
+struct VkExternalSemaphoreFeatureFlagBits : ApiElementEnum<"VkExternalSemaphoreFeatureFlagBits", ::VkExternalSemaphoreFeatureFlagBits, enumerants::VkExternalSemaphoreFeatureFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkExternalSemaphoreFeatureFlags : ApiElementBitmask<"VkExternalSemaphoreFeatureFlags", ::VkExternalSemaphoreFeatureFlags, VkFlags, VkExternalSemaphoreFeatureFlagBits> {};
+struct VkExternalSemaphoreHandleTypeFlagBits : ApiElementEnum<"VkExternalSemaphoreHandleTypeFlagBits", ::VkExternalSemaphoreHandleTypeFlagBits, enumerants::VkExternalSemaphoreHandleTypeFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkExternalSemaphoreHandleTypeFlags : ApiElementBitmask<"VkExternalSemaphoreHandleTypeFlags", ::VkExternalSemaphoreHandleTypeFlags, VkFlags, VkExternalSemaphoreHandleTypeFlagBits> {};
+struct VkExternalSemaphoreProperties : ApiElementTypedStruct<"VkExternalSemaphoreProperties", ::VkExternalSemaphoreProperties, VK_STRUCTURE_TYPE_EXTERNAL_SEMAPHORE_PROPERTIES> {};
+struct VkExternalTensorPropertiesARM : ApiElementTypedStruct<"VkExternalTensorPropertiesARM", ::VkExternalTensorPropertiesARM, VK_STRUCTURE_TYPE_EXTERNAL_TENSOR_PROPERTIES_ARM> {};
+struct VkFence : ApiElementHandle<"VkFence", ::VkFence> {};
+struct VkFenceCreateFlagBits : ApiElementEnum<"VkFenceCreateFlagBits", ::VkFenceCreateFlagBits, enumerants::VkFenceCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkFenceCreateFlags : ApiElementBitmask<"VkFenceCreateFlags", ::VkFenceCreateFlags, VkFlags, VkFenceCreateFlagBits> {};
+struct VkFenceCreateInfo : ApiElementTypedStruct<"VkFenceCreateInfo", ::VkFenceCreateInfo, VK_STRUCTURE_TYPE_FENCE_CREATE_INFO> {};
+struct VkFenceGetFdInfoKHR : ApiElementTypedStruct<"VkFenceGetFdInfoKHR", ::VkFenceGetFdInfoKHR, VK_STRUCTURE_TYPE_FENCE_GET_FD_INFO_KHR> {};
+struct VkFenceGetWin32HandleInfoKHR : ApiElementTypedStruct<"VkFenceGetWin32HandleInfoKHR", ::VkFenceGetWin32HandleInfoKHR, VK_STRUCTURE_TYPE_FENCE_GET_WIN32_HANDLE_INFO_KHR> {};
+struct VkFenceImportFlagBits : ApiElementEnum<"VkFenceImportFlagBits", ::VkFenceImportFlagBits, enumerants::VkFenceImportFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkFenceImportFlags : ApiElementBitmask<"VkFenceImportFlags", ::VkFenceImportFlags, VkFlags, VkFenceImportFlagBits> {};
+struct VkFilter : ApiElementEnum<"VkFilter", ::VkFilter, enumerants::VkFilter> {};
+struct VkFilterCubicImageViewImageFormatPropertiesEXT : ApiElementTypedStruct<"VkFilterCubicImageViewImageFormatPropertiesEXT", ::VkFilterCubicImageViewImageFormatPropertiesEXT, VK_STRUCTURE_TYPE_FILTER_CUBIC_IMAGE_VIEW_IMAGE_FORMAT_PROPERTIES_EXT> {};
+struct VkFlags : ApiElementScalar<"VkFlags", ::VkFlags> { static constexpr std::string_view source_category = "basetype"; };
+struct VkFlags64 : ApiElementScalar<"VkFlags64", ::VkFlags64> { static constexpr std::string_view source_category = "basetype"; };
+struct VkFormat : ApiElementEnum<"VkFormat", ::VkFormat, enumerants::VkFormat> {};
+struct VkFormatFeatureFlagBits : ApiElementEnum<"VkFormatFeatureFlagBits", ::VkFormatFeatureFlagBits, enumerants::VkFormatFeatureFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkFormatFeatureFlagBits2 : ApiElementEnum<"VkFormatFeatureFlagBits2", ::VkFormatFeatureFlagBits2, enumerants::VkFormatFeatureFlagBits2> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkFormatFeatureFlagBits4KHR : ApiElementEnum<"VkFormatFeatureFlagBits4KHR", ::VkFormatFeatureFlagBits4KHR, enumerants::VkFormatFeatureFlagBits4KHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkFormatFeatureFlags : ApiElementBitmask<"VkFormatFeatureFlags", ::VkFormatFeatureFlags, VkFlags, VkFormatFeatureFlagBits> {};
+struct VkFormatFeatureFlags2 : ApiElementBitmask<"VkFormatFeatureFlags2", ::VkFormatFeatureFlags2, VkFlags64, VkFormatFeatureFlagBits2> {};
+struct VkFormatFeatureFlags4KHR : ApiElementBitmask<"VkFormatFeatureFlags4KHR", ::VkFormatFeatureFlags4KHR, VkFlags64, VkFormatFeatureFlagBits4KHR> {};
+struct VkFormatProperties : ApiElementStruct<"VkFormatProperties", ::VkFormatProperties> {};
+struct VkFormatProperties2 : ApiElementTypedStruct<"VkFormatProperties2", ::VkFormatProperties2, VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_2> {};
+struct VkFormatProperties3 : ApiElementTypedStruct<"VkFormatProperties3", ::VkFormatProperties3, VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_3> {};
+struct VkFormatProperties4KHR : ApiElementTypedStruct<"VkFormatProperties4KHR", ::VkFormatProperties4KHR, VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_4_KHR> {};
+struct VkFragmentShadingRateAttachmentInfoKHR : ApiElementTypedStruct<"VkFragmentShadingRateAttachmentInfoKHR", ::VkFragmentShadingRateAttachmentInfoKHR, VK_STRUCTURE_TYPE_FRAGMENT_SHADING_RATE_ATTACHMENT_INFO_KHR> {};
+struct VkFragmentShadingRateCombinerOpKHR : ApiElementEnum<"VkFragmentShadingRateCombinerOpKHR", ::VkFragmentShadingRateCombinerOpKHR, enumerants::VkFragmentShadingRateCombinerOpKHR> {};
+struct VkFragmentShadingRateNV : ApiElementEnum<"VkFragmentShadingRateNV", ::VkFragmentShadingRateNV, enumerants::VkFragmentShadingRateNV> {};
+struct VkFragmentShadingRateTypeNV : ApiElementEnum<"VkFragmentShadingRateTypeNV", ::VkFragmentShadingRateTypeNV, enumerants::VkFragmentShadingRateTypeNV> {};
+struct VkFrameBoundaryEXT : ApiElementTypedStruct<"VkFrameBoundaryEXT", ::VkFrameBoundaryEXT, VK_STRUCTURE_TYPE_FRAME_BOUNDARY_EXT> {};
+struct VkFrameBoundaryFlagBitsEXT : ApiElementEnum<"VkFrameBoundaryFlagBitsEXT", ::VkFrameBoundaryFlagBitsEXT, enumerants::VkFrameBoundaryFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkFrameBoundaryFlagsEXT : ApiElementBitmask<"VkFrameBoundaryFlagsEXT", ::VkFrameBoundaryFlagsEXT, VkFlags, VkFrameBoundaryFlagBitsEXT> {};
+struct VkFrameBoundaryTensorsARM : ApiElementTypedStruct<"VkFrameBoundaryTensorsARM", ::VkFrameBoundaryTensorsARM, VK_STRUCTURE_TYPE_FRAME_BOUNDARY_TENSORS_ARM> {};
+struct VkFramebuffer : ApiElementHandle<"VkFramebuffer", ::VkFramebuffer> {};
+struct VkFramebufferAttachmentImageInfo : ApiElementTypedStruct<"VkFramebufferAttachmentImageInfo", ::VkFramebufferAttachmentImageInfo, VK_STRUCTURE_TYPE_FRAMEBUFFER_ATTACHMENT_IMAGE_INFO> {};
+struct VkFramebufferAttachmentsCreateInfo : ApiElementTypedStruct<"VkFramebufferAttachmentsCreateInfo", ::VkFramebufferAttachmentsCreateInfo, VK_STRUCTURE_TYPE_FRAMEBUFFER_ATTACHMENTS_CREATE_INFO> {};
+struct VkFramebufferCreateFlagBits : ApiElementEnum<"VkFramebufferCreateFlagBits", ::VkFramebufferCreateFlagBits, enumerants::VkFramebufferCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkFramebufferCreateFlags : ApiElementBitmask<"VkFramebufferCreateFlags", ::VkFramebufferCreateFlags, VkFlags, VkFramebufferCreateFlagBits> {};
+struct VkFramebufferCreateInfo : ApiElementTypedStruct<"VkFramebufferCreateInfo", ::VkFramebufferCreateInfo, VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO> {};
+struct VkFramebufferMixedSamplesCombinationNV : ApiElementTypedStruct<"VkFramebufferMixedSamplesCombinationNV", ::VkFramebufferMixedSamplesCombinationNV, VK_STRUCTURE_TYPE_FRAMEBUFFER_MIXED_SAMPLES_COMBINATION_NV> {};
+struct VkFrontFace : ApiElementEnum<"VkFrontFace", ::VkFrontFace, enumerants::VkFrontFace> {};
+struct VkFullScreenExclusiveEXT : ApiElementEnum<"VkFullScreenExclusiveEXT", ::VkFullScreenExclusiveEXT, enumerants::VkFullScreenExclusiveEXT> {};
+struct VkGeneratedCommandsInfoEXT : ApiElementTypedStruct<"VkGeneratedCommandsInfoEXT", ::VkGeneratedCommandsInfoEXT, VK_STRUCTURE_TYPE_GENERATED_COMMANDS_INFO_EXT> {};
+struct VkGeneratedCommandsInfoNV : ApiElementTypedStruct<"VkGeneratedCommandsInfoNV", ::VkGeneratedCommandsInfoNV, VK_STRUCTURE_TYPE_GENERATED_COMMANDS_INFO_NV> {};
+struct VkGeneratedCommandsMemoryRequirementsInfoEXT : ApiElementTypedStruct<"VkGeneratedCommandsMemoryRequirementsInfoEXT", ::VkGeneratedCommandsMemoryRequirementsInfoEXT, VK_STRUCTURE_TYPE_GENERATED_COMMANDS_MEMORY_REQUIREMENTS_INFO_EXT> {};
+struct VkGeneratedCommandsMemoryRequirementsInfoNV : ApiElementTypedStruct<"VkGeneratedCommandsMemoryRequirementsInfoNV", ::VkGeneratedCommandsMemoryRequirementsInfoNV, VK_STRUCTURE_TYPE_GENERATED_COMMANDS_MEMORY_REQUIREMENTS_INFO_NV> {};
+struct VkGeneratedCommandsPipelineInfoEXT : ApiElementTypedStruct<"VkGeneratedCommandsPipelineInfoEXT", ::VkGeneratedCommandsPipelineInfoEXT, VK_STRUCTURE_TYPE_GENERATED_COMMANDS_PIPELINE_INFO_EXT> {};
+struct VkGeneratedCommandsShaderInfoEXT : ApiElementTypedStruct<"VkGeneratedCommandsShaderInfoEXT", ::VkGeneratedCommandsShaderInfoEXT, VK_STRUCTURE_TYPE_GENERATED_COMMANDS_SHADER_INFO_EXT> {};
+struct VkGeometryAABBNV : ApiElementTypedStruct<"VkGeometryAABBNV", ::VkGeometryAABBNV, VK_STRUCTURE_TYPE_GEOMETRY_AABB_NV> {};
+struct VkGeometryDataNV : ApiElementStruct<"VkGeometryDataNV", ::VkGeometryDataNV> {};
+struct VkGeometryFlagBitsKHR : ApiElementEnum<"VkGeometryFlagBitsKHR", ::VkGeometryFlagBitsKHR, enumerants::VkGeometryFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkGeometryFlagsKHR : ApiElementBitmask<"VkGeometryFlagsKHR", ::VkGeometryFlagsKHR, VkFlags, VkGeometryFlagBitsKHR> {};
+struct VkGeometryInstanceFlagBitsKHR : ApiElementEnum<"VkGeometryInstanceFlagBitsKHR", ::VkGeometryInstanceFlagBitsKHR, enumerants::VkGeometryInstanceFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkGeometryInstanceFlagsKHR : ApiElementBitmask<"VkGeometryInstanceFlagsKHR", ::VkGeometryInstanceFlagsKHR, VkFlags, VkGeometryInstanceFlagBitsKHR> {};
+struct VkGeometryNV : ApiElementTypedStruct<"VkGeometryNV", ::VkGeometryNV, VK_STRUCTURE_TYPE_GEOMETRY_NV> {};
+struct VkGeometryTrianglesNV : ApiElementTypedStruct<"VkGeometryTrianglesNV", ::VkGeometryTrianglesNV, VK_STRUCTURE_TYPE_GEOMETRY_TRIANGLES_NV> {};
+struct VkGeometryTypeKHR : ApiElementEnum<"VkGeometryTypeKHR", ::VkGeometryTypeKHR, enumerants::VkGeometryTypeKHR> {};
+struct VkGetLatencyMarkerInfoNV : ApiElementTypedStruct<"VkGetLatencyMarkerInfoNV", ::VkGetLatencyMarkerInfoNV, VK_STRUCTURE_TYPE_GET_LATENCY_MARKER_INFO_NV> {};
+struct VkGpaDeviceClockModeAMD : ApiElementEnum<"VkGpaDeviceClockModeAMD", ::VkGpaDeviceClockModeAMD, enumerants::VkGpaDeviceClockModeAMD> {};
+struct VkGpaDeviceClockModeInfoAMD : ApiElementTypedStruct<"VkGpaDeviceClockModeInfoAMD", ::VkGpaDeviceClockModeInfoAMD, VK_STRUCTURE_TYPE_GPA_DEVICE_CLOCK_MODE_INFO_AMD> {};
+struct VkGpaDeviceGetClockInfoAMD : ApiElementTypedStruct<"VkGpaDeviceGetClockInfoAMD", ::VkGpaDeviceGetClockInfoAMD, VK_STRUCTURE_TYPE_GPA_DEVICE_GET_CLOCK_INFO_AMD> {};
+struct VkGpaPerfBlockAMD : ApiElementEnum<"VkGpaPerfBlockAMD", ::VkGpaPerfBlockAMD, enumerants::VkGpaPerfBlockAMD> {};
+struct VkGpaPerfBlockPropertiesAMD : ApiElementStruct<"VkGpaPerfBlockPropertiesAMD", ::VkGpaPerfBlockPropertiesAMD> {};
+struct VkGpaPerfBlockPropertiesFlagsAMD : ApiElementBitmask<"VkGpaPerfBlockPropertiesFlagsAMD", ::VkGpaPerfBlockPropertiesFlagsAMD, VkFlags, EmptyBitvalues> {};
+struct VkGpaPerfCounterAMD : ApiElementStruct<"VkGpaPerfCounterAMD", ::VkGpaPerfCounterAMD> {};
+struct VkGpaSampleBeginInfoAMD : ApiElementTypedStruct<"VkGpaSampleBeginInfoAMD", ::VkGpaSampleBeginInfoAMD, VK_STRUCTURE_TYPE_GPA_SAMPLE_BEGIN_INFO_AMD> {};
+struct VkGpaSampleTypeAMD : ApiElementEnum<"VkGpaSampleTypeAMD", ::VkGpaSampleTypeAMD, enumerants::VkGpaSampleTypeAMD> {};
+struct VkGpaSessionAMD : ApiElementHandle<"VkGpaSessionAMD", ::VkGpaSessionAMD> {};
+struct VkGpaSessionCreateInfoAMD : ApiElementTypedStruct<"VkGpaSessionCreateInfoAMD", ::VkGpaSessionCreateInfoAMD, VK_STRUCTURE_TYPE_GPA_SESSION_CREATE_INFO_AMD> {};
+struct VkGpaSqShaderStageFlagBitsAMD : ApiElementEnum<"VkGpaSqShaderStageFlagBitsAMD", ::VkGpaSqShaderStageFlagBitsAMD, enumerants::VkGpaSqShaderStageFlagBitsAMD> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkGpaSqShaderStageFlagsAMD : ApiElementBitmask<"VkGpaSqShaderStageFlagsAMD", ::VkGpaSqShaderStageFlagsAMD, VkFlags, VkGpaSqShaderStageFlagBitsAMD> {};
+struct VkGraphicsPipelineCreateInfo : ApiElementTypedStruct<"VkGraphicsPipelineCreateInfo", ::VkGraphicsPipelineCreateInfo, VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO> {};
+struct VkGraphicsPipelineLibraryCreateInfoEXT : ApiElementTypedStruct<"VkGraphicsPipelineLibraryCreateInfoEXT", ::VkGraphicsPipelineLibraryCreateInfoEXT, VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_LIBRARY_CREATE_INFO_EXT> {};
+struct VkGraphicsPipelineLibraryFlagBitsEXT : ApiElementEnum<"VkGraphicsPipelineLibraryFlagBitsEXT", ::VkGraphicsPipelineLibraryFlagBitsEXT, enumerants::VkGraphicsPipelineLibraryFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkGraphicsPipelineLibraryFlagsEXT : ApiElementBitmask<"VkGraphicsPipelineLibraryFlagsEXT", ::VkGraphicsPipelineLibraryFlagsEXT, VkFlags, VkGraphicsPipelineLibraryFlagBitsEXT> {};
+struct VkGraphicsPipelineShaderGroupsCreateInfoNV : ApiElementTypedStruct<"VkGraphicsPipelineShaderGroupsCreateInfoNV", ::VkGraphicsPipelineShaderGroupsCreateInfoNV, VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_SHADER_GROUPS_CREATE_INFO_NV> {};
+struct VkGraphicsShaderGroupCreateInfoNV : ApiElementTypedStruct<"VkGraphicsShaderGroupCreateInfoNV", ::VkGraphicsShaderGroupCreateInfoNV, VK_STRUCTURE_TYPE_GRAPHICS_SHADER_GROUP_CREATE_INFO_NV> {};
+struct VkHdrMetadataEXT : ApiElementTypedStruct<"VkHdrMetadataEXT", ::VkHdrMetadataEXT, VK_STRUCTURE_TYPE_HDR_METADATA_EXT> {};
+struct VkHdrSmpteSt209450GOOGLE : ApiElementTypedStruct<"VkHdrSmpteSt209450GOOGLE", ::VkHdrSmpteSt209450GOOGLE, VK_STRUCTURE_TYPE_HDR_SMPTE_ST_209450_GOOGLE> {};
+struct VkHdrSmpteSt209450PowerPreferenceGOOGLE : ApiElementEnum<"VkHdrSmpteSt209450PowerPreferenceGOOGLE", ::VkHdrSmpteSt209450PowerPreferenceGOOGLE, enumerants::VkHdrSmpteSt209450PowerPreferenceGOOGLE> {};
+struct VkHdrVividDynamicMetadataHUAWEI : ApiElementTypedStruct<"VkHdrVividDynamicMetadataHUAWEI", ::VkHdrVividDynamicMetadataHUAWEI, VK_STRUCTURE_TYPE_HDR_VIVID_DYNAMIC_METADATA_HUAWEI> {};
+struct VkHeadlessSurfaceCreateFlagsEXT : ApiElementBitmask<"VkHeadlessSurfaceCreateFlagsEXT", ::VkHeadlessSurfaceCreateFlagsEXT, VkFlags, EmptyBitvalues> {};
+struct VkHeadlessSurfaceCreateInfoEXT : ApiElementTypedStruct<"VkHeadlessSurfaceCreateInfoEXT", ::VkHeadlessSurfaceCreateInfoEXT, VK_STRUCTURE_TYPE_HEADLESS_SURFACE_CREATE_INFO_EXT> {};
+struct VkHostAddressRangeConstEXT : ApiElementStruct<"VkHostAddressRangeConstEXT", ::VkHostAddressRangeConstEXT> {};
+struct VkHostAddressRangeEXT : ApiElementStruct<"VkHostAddressRangeEXT", ::VkHostAddressRangeEXT> {};
+struct VkHostImageCopyDevicePerformanceQuery : ApiElementTypedStruct<"VkHostImageCopyDevicePerformanceQuery", ::VkHostImageCopyDevicePerformanceQuery, VK_STRUCTURE_TYPE_HOST_IMAGE_COPY_DEVICE_PERFORMANCE_QUERY> {};
+struct VkHostImageCopyFlagBits : ApiElementEnum<"VkHostImageCopyFlagBits", ::VkHostImageCopyFlagBits, enumerants::VkHostImageCopyFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkHostImageCopyFlags : ApiElementBitmask<"VkHostImageCopyFlags", ::VkHostImageCopyFlags, VkFlags, VkHostImageCopyFlagBits> {};
+struct VkHostImageLayoutTransitionInfo : ApiElementTypedStruct<"VkHostImageLayoutTransitionInfo", ::VkHostImageLayoutTransitionInfo, VK_STRUCTURE_TYPE_HOST_IMAGE_LAYOUT_TRANSITION_INFO> {};
+struct VkIOSSurfaceCreateFlagsMVK : ApiElementBitmask<"VkIOSSurfaceCreateFlagsMVK", ::VkIOSSurfaceCreateFlagsMVK, VkFlags, EmptyBitvalues> {};
+struct VkIOSSurfaceCreateInfoMVK : ApiElementTypedStruct<"VkIOSSurfaceCreateInfoMVK", ::VkIOSSurfaceCreateInfoMVK, VK_STRUCTURE_TYPE_IOS_SURFACE_CREATE_INFO_MVK> {};
+struct VkImage : ApiElementHandle<"VkImage", ::VkImage> {};
+struct VkImageAlignmentControlCreateInfoMESA : ApiElementTypedStruct<"VkImageAlignmentControlCreateInfoMESA", ::VkImageAlignmentControlCreateInfoMESA, VK_STRUCTURE_TYPE_IMAGE_ALIGNMENT_CONTROL_CREATE_INFO_MESA> {};
+struct VkImageAspectFlagBits : ApiElementEnum<"VkImageAspectFlagBits", ::VkImageAspectFlagBits, enumerants::VkImageAspectFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkImageAspectFlags : ApiElementBitmask<"VkImageAspectFlags", ::VkImageAspectFlags, VkFlags, VkImageAspectFlagBits> {};
+struct VkImageBlit : ApiElementStruct<"VkImageBlit", ::VkImageBlit> {};
+struct VkImageBlit2 : ApiElementTypedStruct<"VkImageBlit2", ::VkImageBlit2, VK_STRUCTURE_TYPE_IMAGE_BLIT_2> {};
+struct VkImageCaptureDescriptorDataInfoEXT : ApiElementTypedStruct<"VkImageCaptureDescriptorDataInfoEXT", ::VkImageCaptureDescriptorDataInfoEXT, VK_STRUCTURE_TYPE_IMAGE_CAPTURE_DESCRIPTOR_DATA_INFO_EXT> {};
+struct VkImageCompressionControlEXT : ApiElementTypedStruct<"VkImageCompressionControlEXT", ::VkImageCompressionControlEXT, VK_STRUCTURE_TYPE_IMAGE_COMPRESSION_CONTROL_EXT> {};
+struct VkImageCompressionFixedRateFlagBitsEXT : ApiElementEnum<"VkImageCompressionFixedRateFlagBitsEXT", ::VkImageCompressionFixedRateFlagBitsEXT, enumerants::VkImageCompressionFixedRateFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkImageCompressionFixedRateFlagsEXT : ApiElementBitmask<"VkImageCompressionFixedRateFlagsEXT", ::VkImageCompressionFixedRateFlagsEXT, VkFlags, VkImageCompressionFixedRateFlagBitsEXT> {};
+struct VkImageCompressionFlagBitsEXT : ApiElementEnum<"VkImageCompressionFlagBitsEXT", ::VkImageCompressionFlagBitsEXT, enumerants::VkImageCompressionFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkImageCompressionFlagsEXT : ApiElementBitmask<"VkImageCompressionFlagsEXT", ::VkImageCompressionFlagsEXT, VkFlags, VkImageCompressionFlagBitsEXT> {};
+struct VkImageCompressionPropertiesEXT : ApiElementTypedStruct<"VkImageCompressionPropertiesEXT", ::VkImageCompressionPropertiesEXT, VK_STRUCTURE_TYPE_IMAGE_COMPRESSION_PROPERTIES_EXT> {};
+struct VkImageCopy : ApiElementStruct<"VkImageCopy", ::VkImageCopy> {};
+struct VkImageCopy2 : ApiElementTypedStruct<"VkImageCopy2", ::VkImageCopy2, VK_STRUCTURE_TYPE_IMAGE_COPY_2> {};
+struct VkImageCreateFlagBits : ApiElementEnum<"VkImageCreateFlagBits", ::VkImageCreateFlagBits, enumerants::VkImageCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkImageCreateFlagBits2KHR : ApiElementEnum<"VkImageCreateFlagBits2KHR", ::VkImageCreateFlagBits2KHR, enumerants::VkImageCreateFlagBits2KHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkImageCreateFlags : ApiElementBitmask<"VkImageCreateFlags", ::VkImageCreateFlags, VkFlags, VkImageCreateFlagBits> {};
+struct VkImageCreateFlags2CreateInfoKHR : ApiElementTypedStruct<"VkImageCreateFlags2CreateInfoKHR", ::VkImageCreateFlags2CreateInfoKHR, VK_STRUCTURE_TYPE_IMAGE_CREATE_FLAGS_2_CREATE_INFO_KHR> {};
+struct VkImageCreateFlags2KHR : ApiElementBitmask<"VkImageCreateFlags2KHR", ::VkImageCreateFlags2KHR, VkFlags64, VkImageCreateFlagBits2KHR> {};
+struct VkImageCreateInfo : ApiElementTypedStruct<"VkImageCreateInfo", ::VkImageCreateInfo, VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO> {};
+struct VkImageDescriptorInfoEXT : ApiElementTypedStruct<"VkImageDescriptorInfoEXT", ::VkImageDescriptorInfoEXT, VK_STRUCTURE_TYPE_IMAGE_DESCRIPTOR_INFO_EXT> {};
+struct VkImageDrmFormatModifierExplicitCreateInfoEXT : ApiElementTypedStruct<"VkImageDrmFormatModifierExplicitCreateInfoEXT", ::VkImageDrmFormatModifierExplicitCreateInfoEXT, VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_EXPLICIT_CREATE_INFO_EXT> {};
+struct VkImageDrmFormatModifierListCreateInfoEXT : ApiElementTypedStruct<"VkImageDrmFormatModifierListCreateInfoEXT", ::VkImageDrmFormatModifierListCreateInfoEXT, VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_LIST_CREATE_INFO_EXT> {};
+struct VkImageDrmFormatModifierPropertiesEXT : ApiElementTypedStruct<"VkImageDrmFormatModifierPropertiesEXT", ::VkImageDrmFormatModifierPropertiesEXT, VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_PROPERTIES_EXT> {};
+struct VkImageFormatListCreateInfo : ApiElementTypedStruct<"VkImageFormatListCreateInfo", ::VkImageFormatListCreateInfo, VK_STRUCTURE_TYPE_IMAGE_FORMAT_LIST_CREATE_INFO> {};
+struct VkImageFormatProperties : ApiElementStruct<"VkImageFormatProperties", ::VkImageFormatProperties> {};
+struct VkImageFormatProperties2 : ApiElementTypedStruct<"VkImageFormatProperties2", ::VkImageFormatProperties2, VK_STRUCTURE_TYPE_IMAGE_FORMAT_PROPERTIES_2> {};
+struct VkImageLayout : ApiElementEnum<"VkImageLayout", ::VkImageLayout, enumerants::VkImageLayout> {};
+struct VkImageMemoryBarrier : ApiElementTypedStruct<"VkImageMemoryBarrier", ::VkImageMemoryBarrier, VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER> {};
+struct VkImageMemoryBarrier2 : ApiElementTypedStruct<"VkImageMemoryBarrier2", ::VkImageMemoryBarrier2, VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2> {};
+struct VkImageMemoryRequirementsInfo2 : ApiElementTypedStruct<"VkImageMemoryRequirementsInfo2", ::VkImageMemoryRequirementsInfo2, VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2> {};
+struct VkImagePipeSurfaceCreateFlagsFUCHSIA : ApiElementBitmask<"VkImagePipeSurfaceCreateFlagsFUCHSIA", ::VkImagePipeSurfaceCreateFlagsFUCHSIA, VkFlags, EmptyBitvalues> {};
+struct VkImagePipeSurfaceCreateInfoFUCHSIA : ApiElementTypedStruct<"VkImagePipeSurfaceCreateInfoFUCHSIA", ::VkImagePipeSurfaceCreateInfoFUCHSIA, VK_STRUCTURE_TYPE_IMAGEPIPE_SURFACE_CREATE_INFO_FUCHSIA> {};
+struct VkImagePlaneMemoryRequirementsInfo : ApiElementTypedStruct<"VkImagePlaneMemoryRequirementsInfo", ::VkImagePlaneMemoryRequirementsInfo, VK_STRUCTURE_TYPE_IMAGE_PLANE_MEMORY_REQUIREMENTS_INFO> {};
+struct VkImageResolve : ApiElementStruct<"VkImageResolve", ::VkImageResolve> {};
+struct VkImageResolve2 : ApiElementTypedStruct<"VkImageResolve2", ::VkImageResolve2, VK_STRUCTURE_TYPE_IMAGE_RESOLVE_2> {};
+struct VkImageSparseMemoryRequirementsInfo2 : ApiElementTypedStruct<"VkImageSparseMemoryRequirementsInfo2", ::VkImageSparseMemoryRequirementsInfo2, VK_STRUCTURE_TYPE_IMAGE_SPARSE_MEMORY_REQUIREMENTS_INFO_2> {};
+struct VkImageStencilUsage2CreateInfoKHR : ApiElementTypedStruct<"VkImageStencilUsage2CreateInfoKHR", ::VkImageStencilUsage2CreateInfoKHR, VK_STRUCTURE_TYPE_IMAGE_STENCIL_USAGE_2_CREATE_INFO_KHR> {};
+struct VkImageStencilUsageCreateInfo : ApiElementTypedStruct<"VkImageStencilUsageCreateInfo", ::VkImageStencilUsageCreateInfo, VK_STRUCTURE_TYPE_IMAGE_STENCIL_USAGE_CREATE_INFO> {};
+struct VkImageSubresource : ApiElementStruct<"VkImageSubresource", ::VkImageSubresource> {};
+struct VkImageSubresource2 : ApiElementTypedStruct<"VkImageSubresource2", ::VkImageSubresource2, VK_STRUCTURE_TYPE_IMAGE_SUBRESOURCE_2> {};
+struct VkImageSubresourceLayers : ApiElementStruct<"VkImageSubresourceLayers", ::VkImageSubresourceLayers> {};
+struct VkImageSubresourceRange : ApiElementStruct<"VkImageSubresourceRange", ::VkImageSubresourceRange> {};
+struct VkImageSwapchainCreateInfoKHR : ApiElementTypedStruct<"VkImageSwapchainCreateInfoKHR", ::VkImageSwapchainCreateInfoKHR, VK_STRUCTURE_TYPE_IMAGE_SWAPCHAIN_CREATE_INFO_KHR> {};
+struct VkImageTiling : ApiElementEnum<"VkImageTiling", ::VkImageTiling, enumerants::VkImageTiling> {};
+struct VkImageTilingControlCreateInfoEXT : ApiElementTypedStruct<"VkImageTilingControlCreateInfoEXT", ::VkImageTilingControlCreateInfoEXT, VK_STRUCTURE_TYPE_IMAGE_TILING_CONTROL_CREATE_INFO_EXT> {};
+struct VkImageTilingControlEXT : ApiElementEnum<"VkImageTilingControlEXT", ::VkImageTilingControlEXT, enumerants::VkImageTilingControlEXT> {};
+struct VkImageToMemoryCopy : ApiElementTypedStruct<"VkImageToMemoryCopy", ::VkImageToMemoryCopy, VK_STRUCTURE_TYPE_IMAGE_TO_MEMORY_COPY> {};
+struct VkImageType : ApiElementEnum<"VkImageType", ::VkImageType, enumerants::VkImageType> {};
+struct VkImageUsageFlagBits : ApiElementEnum<"VkImageUsageFlagBits", ::VkImageUsageFlagBits, enumerants::VkImageUsageFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkImageUsageFlagBits2KHR : ApiElementEnum<"VkImageUsageFlagBits2KHR", ::VkImageUsageFlagBits2KHR, enumerants::VkImageUsageFlagBits2KHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkImageUsageFlags : ApiElementBitmask<"VkImageUsageFlags", ::VkImageUsageFlags, VkFlags, VkImageUsageFlagBits> {};
+struct VkImageUsageFlags2CreateInfoKHR : ApiElementTypedStruct<"VkImageUsageFlags2CreateInfoKHR", ::VkImageUsageFlags2CreateInfoKHR, VK_STRUCTURE_TYPE_IMAGE_USAGE_FLAGS_2_CREATE_INFO_KHR> {};
+struct VkImageUsageFlags2KHR : ApiElementBitmask<"VkImageUsageFlags2KHR", ::VkImageUsageFlags2KHR, VkFlags64, VkImageUsageFlagBits2KHR> {};
+struct VkImageView : ApiElementHandle<"VkImageView", ::VkImageView> {};
+struct VkImageViewASTCDecodeModeEXT : ApiElementTypedStruct<"VkImageViewASTCDecodeModeEXT", ::VkImageViewASTCDecodeModeEXT, VK_STRUCTURE_TYPE_IMAGE_VIEW_ASTC_DECODE_MODE_EXT> {};
+struct VkImageViewAddressPropertiesNVX : ApiElementTypedStruct<"VkImageViewAddressPropertiesNVX", ::VkImageViewAddressPropertiesNVX, VK_STRUCTURE_TYPE_IMAGE_VIEW_ADDRESS_PROPERTIES_NVX> {};
+struct VkImageViewCaptureDescriptorDataInfoEXT : ApiElementTypedStruct<"VkImageViewCaptureDescriptorDataInfoEXT", ::VkImageViewCaptureDescriptorDataInfoEXT, VK_STRUCTURE_TYPE_IMAGE_VIEW_CAPTURE_DESCRIPTOR_DATA_INFO_EXT> {};
+struct VkImageViewCreateFlagBits : ApiElementEnum<"VkImageViewCreateFlagBits", ::VkImageViewCreateFlagBits, enumerants::VkImageViewCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkImageViewCreateFlags : ApiElementBitmask<"VkImageViewCreateFlags", ::VkImageViewCreateFlags, VkFlags, VkImageViewCreateFlagBits> {};
+struct VkImageViewCreateInfo : ApiElementTypedStruct<"VkImageViewCreateInfo", ::VkImageViewCreateInfo, VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO> {};
+struct VkImageViewHandleInfoNVX : ApiElementTypedStruct<"VkImageViewHandleInfoNVX", ::VkImageViewHandleInfoNVX, VK_STRUCTURE_TYPE_IMAGE_VIEW_HANDLE_INFO_NVX> {};
+struct VkImageViewMinLodCreateInfoEXT : ApiElementTypedStruct<"VkImageViewMinLodCreateInfoEXT", ::VkImageViewMinLodCreateInfoEXT, VK_STRUCTURE_TYPE_IMAGE_VIEW_MIN_LOD_CREATE_INFO_EXT> {};
+struct VkImageViewSampleWeightCreateInfoQCOM : ApiElementTypedStruct<"VkImageViewSampleWeightCreateInfoQCOM", ::VkImageViewSampleWeightCreateInfoQCOM, VK_STRUCTURE_TYPE_IMAGE_VIEW_SAMPLE_WEIGHT_CREATE_INFO_QCOM> {};
+struct VkImageViewSlicedCreateInfoEXT : ApiElementTypedStruct<"VkImageViewSlicedCreateInfoEXT", ::VkImageViewSlicedCreateInfoEXT, VK_STRUCTURE_TYPE_IMAGE_VIEW_SLICED_CREATE_INFO_EXT> {};
+struct VkImageViewType : ApiElementEnum<"VkImageViewType", ::VkImageViewType, enumerants::VkImageViewType> {};
+struct VkImageViewUsage2CreateInfoKHR : ApiElementTypedStruct<"VkImageViewUsage2CreateInfoKHR", ::VkImageViewUsage2CreateInfoKHR, VK_STRUCTURE_TYPE_IMAGE_VIEW_USAGE_2_CREATE_INFO_KHR> {};
+struct VkImageViewUsageCreateInfo : ApiElementTypedStruct<"VkImageViewUsageCreateInfo", ::VkImageViewUsageCreateInfo, VK_STRUCTURE_TYPE_IMAGE_VIEW_USAGE_CREATE_INFO> {};
+struct VkImportAndroidHardwareBufferInfoANDROID : ApiElementTypedStruct<"VkImportAndroidHardwareBufferInfoANDROID", ::VkImportAndroidHardwareBufferInfoANDROID, VK_STRUCTURE_TYPE_IMPORT_ANDROID_HARDWARE_BUFFER_INFO_ANDROID> {};
+struct VkImportFenceFdInfoKHR : ApiElementTypedStruct<"VkImportFenceFdInfoKHR", ::VkImportFenceFdInfoKHR, VK_STRUCTURE_TYPE_IMPORT_FENCE_FD_INFO_KHR> {};
+struct VkImportFenceWin32HandleInfoKHR : ApiElementTypedStruct<"VkImportFenceWin32HandleInfoKHR", ::VkImportFenceWin32HandleInfoKHR, VK_STRUCTURE_TYPE_IMPORT_FENCE_WIN32_HANDLE_INFO_KHR> {};
+struct VkImportMemoryFdInfoKHR : ApiElementTypedStruct<"VkImportMemoryFdInfoKHR", ::VkImportMemoryFdInfoKHR, VK_STRUCTURE_TYPE_IMPORT_MEMORY_FD_INFO_KHR> {};
+struct VkImportMemoryHostPointerInfoEXT : ApiElementTypedStruct<"VkImportMemoryHostPointerInfoEXT", ::VkImportMemoryHostPointerInfoEXT, VK_STRUCTURE_TYPE_IMPORT_MEMORY_HOST_POINTER_INFO_EXT> {};
+struct VkImportMemoryMetalHandleInfoEXT : ApiElementTypedStruct<"VkImportMemoryMetalHandleInfoEXT", ::VkImportMemoryMetalHandleInfoEXT, VK_STRUCTURE_TYPE_IMPORT_MEMORY_METAL_HANDLE_INFO_EXT> {};
+struct VkImportMemoryWin32HandleInfoKHR : ApiElementTypedStruct<"VkImportMemoryWin32HandleInfoKHR", ::VkImportMemoryWin32HandleInfoKHR, VK_STRUCTURE_TYPE_IMPORT_MEMORY_WIN32_HANDLE_INFO_KHR> {};
+struct VkImportMemoryWin32HandleInfoNV : ApiElementTypedStruct<"VkImportMemoryWin32HandleInfoNV", ::VkImportMemoryWin32HandleInfoNV, VK_STRUCTURE_TYPE_IMPORT_MEMORY_WIN32_HANDLE_INFO_NV> {};
+struct VkImportMemoryZirconHandleInfoFUCHSIA : ApiElementTypedStruct<"VkImportMemoryZirconHandleInfoFUCHSIA", ::VkImportMemoryZirconHandleInfoFUCHSIA, VK_STRUCTURE_TYPE_IMPORT_MEMORY_ZIRCON_HANDLE_INFO_FUCHSIA> {};
+struct VkImportSemaphoreFdInfoKHR : ApiElementTypedStruct<"VkImportSemaphoreFdInfoKHR", ::VkImportSemaphoreFdInfoKHR, VK_STRUCTURE_TYPE_IMPORT_SEMAPHORE_FD_INFO_KHR> {};
+struct VkImportSemaphoreWin32HandleInfoKHR : ApiElementTypedStruct<"VkImportSemaphoreWin32HandleInfoKHR", ::VkImportSemaphoreWin32HandleInfoKHR, VK_STRUCTURE_TYPE_IMPORT_SEMAPHORE_WIN32_HANDLE_INFO_KHR> {};
+struct VkImportSemaphoreZirconHandleInfoFUCHSIA : ApiElementTypedStruct<"VkImportSemaphoreZirconHandleInfoFUCHSIA", ::VkImportSemaphoreZirconHandleInfoFUCHSIA, VK_STRUCTURE_TYPE_IMPORT_SEMAPHORE_ZIRCON_HANDLE_INFO_FUCHSIA> {};
+struct VkIndexType : ApiElementEnum<"VkIndexType", ::VkIndexType, enumerants::VkIndexType> {};
+struct VkIndirectCommandsExecutionSetTokenEXT : ApiElementStruct<"VkIndirectCommandsExecutionSetTokenEXT", ::VkIndirectCommandsExecutionSetTokenEXT> {};
+struct VkIndirectCommandsIndexBufferTokenEXT : ApiElementStruct<"VkIndirectCommandsIndexBufferTokenEXT", ::VkIndirectCommandsIndexBufferTokenEXT> {};
+struct VkIndirectCommandsInputModeFlagBitsEXT : ApiElementEnum<"VkIndirectCommandsInputModeFlagBitsEXT", ::VkIndirectCommandsInputModeFlagBitsEXT, enumerants::VkIndirectCommandsInputModeFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkIndirectCommandsInputModeFlagsEXT : ApiElementBitmask<"VkIndirectCommandsInputModeFlagsEXT", ::VkIndirectCommandsInputModeFlagsEXT, VkFlags, VkIndirectCommandsInputModeFlagBitsEXT> {};
+struct VkIndirectCommandsLayoutCreateInfoEXT : ApiElementTypedStruct<"VkIndirectCommandsLayoutCreateInfoEXT", ::VkIndirectCommandsLayoutCreateInfoEXT, VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_CREATE_INFO_EXT> {};
+struct VkIndirectCommandsLayoutCreateInfoNV : ApiElementTypedStruct<"VkIndirectCommandsLayoutCreateInfoNV", ::VkIndirectCommandsLayoutCreateInfoNV, VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_CREATE_INFO_NV> {};
+struct VkIndirectCommandsLayoutEXT : ApiElementHandle<"VkIndirectCommandsLayoutEXT", ::VkIndirectCommandsLayoutEXT> {};
+struct VkIndirectCommandsLayoutNV : ApiElementHandle<"VkIndirectCommandsLayoutNV", ::VkIndirectCommandsLayoutNV> {};
+struct VkIndirectCommandsLayoutPushDataTokenNV : ApiElementTypedStruct<"VkIndirectCommandsLayoutPushDataTokenNV", ::VkIndirectCommandsLayoutPushDataTokenNV, VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_PUSH_DATA_TOKEN_NV> {};
+struct VkIndirectCommandsLayoutTokenEXT : ApiElementTypedStruct<"VkIndirectCommandsLayoutTokenEXT", ::VkIndirectCommandsLayoutTokenEXT, VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_TOKEN_EXT> {};
+struct VkIndirectCommandsLayoutTokenNV : ApiElementTypedStruct<"VkIndirectCommandsLayoutTokenNV", ::VkIndirectCommandsLayoutTokenNV, VK_STRUCTURE_TYPE_INDIRECT_COMMANDS_LAYOUT_TOKEN_NV> {};
+struct VkIndirectCommandsLayoutUsageFlagBitsEXT : ApiElementEnum<"VkIndirectCommandsLayoutUsageFlagBitsEXT", ::VkIndirectCommandsLayoutUsageFlagBitsEXT, enumerants::VkIndirectCommandsLayoutUsageFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkIndirectCommandsLayoutUsageFlagBitsNV : ApiElementEnum<"VkIndirectCommandsLayoutUsageFlagBitsNV", ::VkIndirectCommandsLayoutUsageFlagBitsNV, enumerants::VkIndirectCommandsLayoutUsageFlagBitsNV> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkIndirectCommandsLayoutUsageFlagsEXT : ApiElementBitmask<"VkIndirectCommandsLayoutUsageFlagsEXT", ::VkIndirectCommandsLayoutUsageFlagsEXT, VkFlags, VkIndirectCommandsLayoutUsageFlagBitsEXT> {};
+struct VkIndirectCommandsLayoutUsageFlagsNV : ApiElementBitmask<"VkIndirectCommandsLayoutUsageFlagsNV", ::VkIndirectCommandsLayoutUsageFlagsNV, VkFlags, VkIndirectCommandsLayoutUsageFlagBitsNV> {};
+struct VkIndirectCommandsPushConstantTokenEXT : ApiElementStruct<"VkIndirectCommandsPushConstantTokenEXT", ::VkIndirectCommandsPushConstantTokenEXT> {};
+struct VkIndirectCommandsStreamNV : ApiElementStruct<"VkIndirectCommandsStreamNV", ::VkIndirectCommandsStreamNV> {};
+struct VkIndirectCommandsTokenDataEXT : ApiElementUnion<"VkIndirectCommandsTokenDataEXT", ::VkIndirectCommandsTokenDataEXT> {};
+struct VkIndirectCommandsTokenTypeEXT : ApiElementEnum<"VkIndirectCommandsTokenTypeEXT", ::VkIndirectCommandsTokenTypeEXT, enumerants::VkIndirectCommandsTokenTypeEXT> {};
+struct VkIndirectCommandsTokenTypeNV : ApiElementEnum<"VkIndirectCommandsTokenTypeNV", ::VkIndirectCommandsTokenTypeNV, enumerants::VkIndirectCommandsTokenTypeNV> {};
+struct VkIndirectCommandsVertexBufferTokenEXT : ApiElementStruct<"VkIndirectCommandsVertexBufferTokenEXT", ::VkIndirectCommandsVertexBufferTokenEXT> {};
+struct VkIndirectExecutionSetCreateInfoEXT : ApiElementTypedStruct<"VkIndirectExecutionSetCreateInfoEXT", ::VkIndirectExecutionSetCreateInfoEXT, VK_STRUCTURE_TYPE_INDIRECT_EXECUTION_SET_CREATE_INFO_EXT> {};
+struct VkIndirectExecutionSetEXT : ApiElementHandle<"VkIndirectExecutionSetEXT", ::VkIndirectExecutionSetEXT> {};
+struct VkIndirectExecutionSetInfoEXT : ApiElementUnion<"VkIndirectExecutionSetInfoEXT", ::VkIndirectExecutionSetInfoEXT> {};
+struct VkIndirectExecutionSetInfoTypeEXT : ApiElementEnum<"VkIndirectExecutionSetInfoTypeEXT", ::VkIndirectExecutionSetInfoTypeEXT, enumerants::VkIndirectExecutionSetInfoTypeEXT> {};
+struct VkIndirectExecutionSetPipelineInfoEXT : ApiElementTypedStruct<"VkIndirectExecutionSetPipelineInfoEXT", ::VkIndirectExecutionSetPipelineInfoEXT, VK_STRUCTURE_TYPE_INDIRECT_EXECUTION_SET_PIPELINE_INFO_EXT> {};
+struct VkIndirectExecutionSetShaderInfoEXT : ApiElementTypedStruct<"VkIndirectExecutionSetShaderInfoEXT", ::VkIndirectExecutionSetShaderInfoEXT, VK_STRUCTURE_TYPE_INDIRECT_EXECUTION_SET_SHADER_INFO_EXT> {};
+struct VkIndirectExecutionSetShaderLayoutInfoEXT : ApiElementTypedStruct<"VkIndirectExecutionSetShaderLayoutInfoEXT", ::VkIndirectExecutionSetShaderLayoutInfoEXT, VK_STRUCTURE_TYPE_INDIRECT_EXECUTION_SET_SHADER_LAYOUT_INFO_EXT> {};
+struct VkIndirectStateFlagBitsNV : ApiElementEnum<"VkIndirectStateFlagBitsNV", ::VkIndirectStateFlagBitsNV, enumerants::VkIndirectStateFlagBitsNV> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkIndirectStateFlagsNV : ApiElementBitmask<"VkIndirectStateFlagsNV", ::VkIndirectStateFlagsNV, VkFlags, VkIndirectStateFlagBitsNV> {};
+struct VkInitializePerformanceApiInfoINTEL : ApiElementTypedStruct<"VkInitializePerformanceApiInfoINTEL", ::VkInitializePerformanceApiInfoINTEL, VK_STRUCTURE_TYPE_INITIALIZE_PERFORMANCE_API_INFO_INTEL> {};
+struct VkInputAttachmentAspectReference : ApiElementStruct<"VkInputAttachmentAspectReference", ::VkInputAttachmentAspectReference> {};
+struct VkInstance : ApiElementHandle<"VkInstance", ::VkInstance> {};
+struct VkInstanceCreateFlagBits : ApiElementEnum<"VkInstanceCreateFlagBits", ::VkInstanceCreateFlagBits, enumerants::VkInstanceCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkInstanceCreateFlags : ApiElementBitmask<"VkInstanceCreateFlags", ::VkInstanceCreateFlags, VkFlags, VkInstanceCreateFlagBits> {};
+struct VkInstanceCreateInfo : ApiElementTypedStruct<"VkInstanceCreateInfo", ::VkInstanceCreateInfo, VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO> {};
+struct VkInternalAllocationType : ApiElementEnum<"VkInternalAllocationType", ::VkInternalAllocationType, enumerants::VkInternalAllocationType> {};
+struct VkLatencyMarkerNV : ApiElementEnum<"VkLatencyMarkerNV", ::VkLatencyMarkerNV, enumerants::VkLatencyMarkerNV> {};
+struct VkLatencySleepInfoNV : ApiElementTypedStruct<"VkLatencySleepInfoNV", ::VkLatencySleepInfoNV, VK_STRUCTURE_TYPE_LATENCY_SLEEP_INFO_NV> {};
+struct VkLatencySleepModeInfoNV : ApiElementTypedStruct<"VkLatencySleepModeInfoNV", ::VkLatencySleepModeInfoNV, VK_STRUCTURE_TYPE_LATENCY_SLEEP_MODE_INFO_NV> {};
+struct VkLatencySubmissionPresentIdNV : ApiElementTypedStruct<"VkLatencySubmissionPresentIdNV", ::VkLatencySubmissionPresentIdNV, VK_STRUCTURE_TYPE_LATENCY_SUBMISSION_PRESENT_ID_NV> {};
+struct VkLatencySurfaceCapabilitiesNV : ApiElementTypedStruct<"VkLatencySurfaceCapabilitiesNV", ::VkLatencySurfaceCapabilitiesNV, VK_STRUCTURE_TYPE_LATENCY_SURFACE_CAPABILITIES_NV> {};
+struct VkLatencyTimingsFrameReportNV : ApiElementTypedStruct<"VkLatencyTimingsFrameReportNV", ::VkLatencyTimingsFrameReportNV, VK_STRUCTURE_TYPE_LATENCY_TIMINGS_FRAME_REPORT_NV> {};
+struct VkLayerProperties : ApiElementStruct<"VkLayerProperties", ::VkLayerProperties> {};
+struct VkLayerSettingEXT : ApiElementStruct<"VkLayerSettingEXT", ::VkLayerSettingEXT> {};
+struct VkLayerSettingTypeEXT : ApiElementEnum<"VkLayerSettingTypeEXT", ::VkLayerSettingTypeEXT, enumerants::VkLayerSettingTypeEXT> {};
+struct VkLayerSettingsCreateInfoEXT : ApiElementTypedStruct<"VkLayerSettingsCreateInfoEXT", ::VkLayerSettingsCreateInfoEXT, VK_STRUCTURE_TYPE_LAYER_SETTINGS_CREATE_INFO_EXT> {};
+struct VkLayeredDriverUnderlyingApiMSFT : ApiElementEnum<"VkLayeredDriverUnderlyingApiMSFT", ::VkLayeredDriverUnderlyingApiMSFT, enumerants::VkLayeredDriverUnderlyingApiMSFT> {};
+struct VkLineRasterizationMode : ApiElementEnum<"VkLineRasterizationMode", ::VkLineRasterizationMode, enumerants::VkLineRasterizationMode> {};
+struct VkLogicOp : ApiElementEnum<"VkLogicOp", ::VkLogicOp, enumerants::VkLogicOp> {};
+struct VkMacOSSurfaceCreateFlagsMVK : ApiElementBitmask<"VkMacOSSurfaceCreateFlagsMVK", ::VkMacOSSurfaceCreateFlagsMVK, VkFlags, EmptyBitvalues> {};
+struct VkMacOSSurfaceCreateInfoMVK : ApiElementTypedStruct<"VkMacOSSurfaceCreateInfoMVK", ::VkMacOSSurfaceCreateInfoMVK, VK_STRUCTURE_TYPE_MACOS_SURFACE_CREATE_INFO_MVK> {};
+struct VkMappedMemoryRange : ApiElementTypedStruct<"VkMappedMemoryRange", ::VkMappedMemoryRange, VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE> {};
+struct VkMemoryAllocateFlagBits : ApiElementEnum<"VkMemoryAllocateFlagBits", ::VkMemoryAllocateFlagBits, enumerants::VkMemoryAllocateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkMemoryAllocateFlags : ApiElementBitmask<"VkMemoryAllocateFlags", ::VkMemoryAllocateFlags, VkFlags, VkMemoryAllocateFlagBits> {};
+struct VkMemoryAllocateFlagsInfo : ApiElementTypedStruct<"VkMemoryAllocateFlagsInfo", ::VkMemoryAllocateFlagsInfo, VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_FLAGS_INFO> {};
+struct VkMemoryAllocateInfo : ApiElementTypedStruct<"VkMemoryAllocateInfo", ::VkMemoryAllocateInfo, VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO> {};
+struct VkMemoryBarrier : ApiElementTypedStruct<"VkMemoryBarrier", ::VkMemoryBarrier, VK_STRUCTURE_TYPE_MEMORY_BARRIER> {};
+struct VkMemoryBarrier2 : ApiElementTypedStruct<"VkMemoryBarrier2", ::VkMemoryBarrier2, VK_STRUCTURE_TYPE_MEMORY_BARRIER_2> {};
+struct VkMemoryBarrierAccessFlags3KHR : ApiElementTypedStruct<"VkMemoryBarrierAccessFlags3KHR", ::VkMemoryBarrierAccessFlags3KHR, VK_STRUCTURE_TYPE_MEMORY_BARRIER_ACCESS_FLAGS_3_KHR> {};
+struct VkMemoryDecompressionMethodFlagBitsEXT : ApiElementEnum<"VkMemoryDecompressionMethodFlagBitsEXT", ::VkMemoryDecompressionMethodFlagBitsEXT, enumerants::VkMemoryDecompressionMethodFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkMemoryDecompressionMethodFlagsEXT : ApiElementBitmask<"VkMemoryDecompressionMethodFlagsEXT", ::VkMemoryDecompressionMethodFlagsEXT, VkFlags64, VkMemoryDecompressionMethodFlagBitsEXT> {};
+struct VkMemoryDedicatedAllocateInfo : ApiElementTypedStruct<"VkMemoryDedicatedAllocateInfo", ::VkMemoryDedicatedAllocateInfo, VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO> {};
+struct VkMemoryDedicatedAllocateInfoTensorARM : ApiElementTypedStruct<"VkMemoryDedicatedAllocateInfoTensorARM", ::VkMemoryDedicatedAllocateInfoTensorARM, VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO_TENSOR_ARM> {};
+struct VkMemoryDedicatedRequirements : ApiElementTypedStruct<"VkMemoryDedicatedRequirements", ::VkMemoryDedicatedRequirements, VK_STRUCTURE_TYPE_MEMORY_DEDICATED_REQUIREMENTS> {};
+struct VkMemoryFdPropertiesKHR : ApiElementTypedStruct<"VkMemoryFdPropertiesKHR", ::VkMemoryFdPropertiesKHR, VK_STRUCTURE_TYPE_MEMORY_FD_PROPERTIES_KHR> {};
+struct VkMemoryGetAndroidHardwareBufferInfoANDROID : ApiElementTypedStruct<"VkMemoryGetAndroidHardwareBufferInfoANDROID", ::VkMemoryGetAndroidHardwareBufferInfoANDROID, VK_STRUCTURE_TYPE_MEMORY_GET_ANDROID_HARDWARE_BUFFER_INFO_ANDROID> {};
+struct VkMemoryGetFdInfoKHR : ApiElementTypedStruct<"VkMemoryGetFdInfoKHR", ::VkMemoryGetFdInfoKHR, VK_STRUCTURE_TYPE_MEMORY_GET_FD_INFO_KHR> {};
+struct VkMemoryGetMetalHandleInfoEXT : ApiElementTypedStruct<"VkMemoryGetMetalHandleInfoEXT", ::VkMemoryGetMetalHandleInfoEXT, VK_STRUCTURE_TYPE_MEMORY_GET_METAL_HANDLE_INFO_EXT> {};
+struct VkMemoryGetRemoteAddressInfoNV : ApiElementTypedStruct<"VkMemoryGetRemoteAddressInfoNV", ::VkMemoryGetRemoteAddressInfoNV, VK_STRUCTURE_TYPE_MEMORY_GET_REMOTE_ADDRESS_INFO_NV> {};
+struct VkMemoryGetWin32HandleInfoKHR : ApiElementTypedStruct<"VkMemoryGetWin32HandleInfoKHR", ::VkMemoryGetWin32HandleInfoKHR, VK_STRUCTURE_TYPE_MEMORY_GET_WIN32_HANDLE_INFO_KHR> {};
+struct VkMemoryGetZirconHandleInfoFUCHSIA : ApiElementTypedStruct<"VkMemoryGetZirconHandleInfoFUCHSIA", ::VkMemoryGetZirconHandleInfoFUCHSIA, VK_STRUCTURE_TYPE_MEMORY_GET_ZIRCON_HANDLE_INFO_FUCHSIA> {};
+struct VkMemoryHeap : ApiElementStruct<"VkMemoryHeap", ::VkMemoryHeap> {};
+struct VkMemoryHeapFlagBits : ApiElementEnum<"VkMemoryHeapFlagBits", ::VkMemoryHeapFlagBits, enumerants::VkMemoryHeapFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkMemoryHeapFlags : ApiElementBitmask<"VkMemoryHeapFlags", ::VkMemoryHeapFlags, VkFlags, VkMemoryHeapFlagBits> {};
+struct VkMemoryHostPointerPropertiesEXT : ApiElementTypedStruct<"VkMemoryHostPointerPropertiesEXT", ::VkMemoryHostPointerPropertiesEXT, VK_STRUCTURE_TYPE_MEMORY_HOST_POINTER_PROPERTIES_EXT> {};
+struct VkMemoryMapFlagBits : ApiElementEnum<"VkMemoryMapFlagBits", ::VkMemoryMapFlagBits, enumerants::VkMemoryMapFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkMemoryMapFlags : ApiElementBitmask<"VkMemoryMapFlags", ::VkMemoryMapFlags, VkFlags, VkMemoryMapFlagBits> {};
+struct VkMemoryMapInfo : ApiElementTypedStruct<"VkMemoryMapInfo", ::VkMemoryMapInfo, VK_STRUCTURE_TYPE_MEMORY_MAP_INFO> {};
+struct VkMemoryMapPlacedInfoEXT : ApiElementTypedStruct<"VkMemoryMapPlacedInfoEXT", ::VkMemoryMapPlacedInfoEXT, VK_STRUCTURE_TYPE_MEMORY_MAP_PLACED_INFO_EXT> {};
+struct VkMemoryMarkerInfoAMD : ApiElementTypedStruct<"VkMemoryMarkerInfoAMD", ::VkMemoryMarkerInfoAMD, VK_STRUCTURE_TYPE_MEMORY_MARKER_INFO_AMD> {};
+struct VkMemoryMetalHandlePropertiesEXT : ApiElementTypedStruct<"VkMemoryMetalHandlePropertiesEXT", ::VkMemoryMetalHandlePropertiesEXT, VK_STRUCTURE_TYPE_MEMORY_METAL_HANDLE_PROPERTIES_EXT> {};
+struct VkMemoryOpaqueCaptureAddressAllocateInfo : ApiElementTypedStruct<"VkMemoryOpaqueCaptureAddressAllocateInfo", ::VkMemoryOpaqueCaptureAddressAllocateInfo, VK_STRUCTURE_TYPE_MEMORY_OPAQUE_CAPTURE_ADDRESS_ALLOCATE_INFO> {};
+struct VkMemoryOverallocationBehaviorAMD : ApiElementEnum<"VkMemoryOverallocationBehaviorAMD", ::VkMemoryOverallocationBehaviorAMD, enumerants::VkMemoryOverallocationBehaviorAMD> {};
+struct VkMemoryPriorityAllocateInfoEXT : ApiElementTypedStruct<"VkMemoryPriorityAllocateInfoEXT", ::VkMemoryPriorityAllocateInfoEXT, VK_STRUCTURE_TYPE_MEMORY_PRIORITY_ALLOCATE_INFO_EXT> {};
+struct VkMemoryPropertyFlagBits : ApiElementEnum<"VkMemoryPropertyFlagBits", ::VkMemoryPropertyFlagBits, enumerants::VkMemoryPropertyFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkMemoryPropertyFlags : ApiElementBitmask<"VkMemoryPropertyFlags", ::VkMemoryPropertyFlags, VkFlags, VkMemoryPropertyFlagBits> {};
+struct VkMemoryRangeBarrierKHR : ApiElementTypedStruct<"VkMemoryRangeBarrierKHR", ::VkMemoryRangeBarrierKHR, VK_STRUCTURE_TYPE_MEMORY_RANGE_BARRIER_KHR> {};
+struct VkMemoryRangeBarriersInfoKHR : ApiElementTypedStruct<"VkMemoryRangeBarriersInfoKHR", ::VkMemoryRangeBarriersInfoKHR, VK_STRUCTURE_TYPE_MEMORY_RANGE_BARRIERS_INFO_KHR> {};
+struct VkMemoryRequirements : ApiElementStruct<"VkMemoryRequirements", ::VkMemoryRequirements> {};
+struct VkMemoryRequirements2 : ApiElementTypedStruct<"VkMemoryRequirements2", ::VkMemoryRequirements2, VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2> {};
+struct VkMemoryToImageCopy : ApiElementTypedStruct<"VkMemoryToImageCopy", ::VkMemoryToImageCopy, VK_STRUCTURE_TYPE_MEMORY_TO_IMAGE_COPY> {};
+struct VkMemoryType : ApiElementStruct<"VkMemoryType", ::VkMemoryType> {};
+struct VkMemoryUnmapFlagBits : ApiElementEnum<"VkMemoryUnmapFlagBits", ::VkMemoryUnmapFlagBits, enumerants::VkMemoryUnmapFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkMemoryUnmapFlags : ApiElementBitmask<"VkMemoryUnmapFlags", ::VkMemoryUnmapFlags, VkFlags, VkMemoryUnmapFlagBits> {};
+struct VkMemoryUnmapInfo : ApiElementTypedStruct<"VkMemoryUnmapInfo", ::VkMemoryUnmapInfo, VK_STRUCTURE_TYPE_MEMORY_UNMAP_INFO> {};
+struct VkMemoryWin32HandlePropertiesKHR : ApiElementTypedStruct<"VkMemoryWin32HandlePropertiesKHR", ::VkMemoryWin32HandlePropertiesKHR, VK_STRUCTURE_TYPE_MEMORY_WIN32_HANDLE_PROPERTIES_KHR> {};
+struct VkMemoryZirconHandlePropertiesFUCHSIA : ApiElementTypedStruct<"VkMemoryZirconHandlePropertiesFUCHSIA", ::VkMemoryZirconHandlePropertiesFUCHSIA, VK_STRUCTURE_TYPE_MEMORY_ZIRCON_HANDLE_PROPERTIES_FUCHSIA> {};
+struct VkMetalSurfaceCreateFlagsEXT : ApiElementBitmask<"VkMetalSurfaceCreateFlagsEXT", ::VkMetalSurfaceCreateFlagsEXT, VkFlags, EmptyBitvalues> {};
+struct VkMetalSurfaceCreateInfoEXT : ApiElementTypedStruct<"VkMetalSurfaceCreateInfoEXT", ::VkMetalSurfaceCreateInfoEXT, VK_STRUCTURE_TYPE_METAL_SURFACE_CREATE_INFO_EXT> {};
+struct VkMicromapBuildInfoEXT : ApiElementTypedStruct<"VkMicromapBuildInfoEXT", ::VkMicromapBuildInfoEXT, VK_STRUCTURE_TYPE_MICROMAP_BUILD_INFO_EXT> {};
+struct VkMicromapBuildSizesInfoEXT : ApiElementTypedStruct<"VkMicromapBuildSizesInfoEXT", ::VkMicromapBuildSizesInfoEXT, VK_STRUCTURE_TYPE_MICROMAP_BUILD_SIZES_INFO_EXT> {};
+struct VkMicromapCreateFlagBitsEXT : ApiElementEnum<"VkMicromapCreateFlagBitsEXT", ::VkMicromapCreateFlagBitsEXT, enumerants::VkMicromapCreateFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkMicromapCreateFlagsEXT : ApiElementBitmask<"VkMicromapCreateFlagsEXT", ::VkMicromapCreateFlagsEXT, VkFlags, VkMicromapCreateFlagBitsEXT> {};
+struct VkMicromapCreateInfoEXT : ApiElementTypedStruct<"VkMicromapCreateInfoEXT", ::VkMicromapCreateInfoEXT, VK_STRUCTURE_TYPE_MICROMAP_CREATE_INFO_EXT> {};
+struct VkMicromapEXT : ApiElementHandle<"VkMicromapEXT", ::VkMicromapEXT> {};
+struct VkMicromapTriangleKHR : ApiElementStruct<"VkMicromapTriangleKHR", ::VkMicromapTriangleKHR> {};
+struct VkMicromapTypeEXT : ApiElementEnum<"VkMicromapTypeEXT", ::VkMicromapTypeEXT, enumerants::VkMicromapTypeEXT> {};
+struct VkMicromapUsageEXT : ApiElementStruct<"VkMicromapUsageEXT", ::VkMicromapUsageEXT> {};
+struct VkMicromapUsageKHR : ApiElementStruct<"VkMicromapUsageKHR", ::VkMicromapUsageKHR> {};
+struct VkMicromapVersionInfoEXT : ApiElementTypedStruct<"VkMicromapVersionInfoEXT", ::VkMicromapVersionInfoEXT, VK_STRUCTURE_TYPE_MICROMAP_VERSION_INFO_EXT> {};
+struct VkMultiDrawIndexedInfoEXT : ApiElementStruct<"VkMultiDrawIndexedInfoEXT", ::VkMultiDrawIndexedInfoEXT> {};
+struct VkMultiDrawInfoEXT : ApiElementStruct<"VkMultiDrawInfoEXT", ::VkMultiDrawInfoEXT> {};
+struct VkMultisamplePropertiesEXT : ApiElementTypedStruct<"VkMultisamplePropertiesEXT", ::VkMultisamplePropertiesEXT, VK_STRUCTURE_TYPE_MULTISAMPLE_PROPERTIES_EXT> {};
+struct VkMultisampledRenderToSingleSampledInfoEXT : ApiElementTypedStruct<"VkMultisampledRenderToSingleSampledInfoEXT", ::VkMultisampledRenderToSingleSampledInfoEXT, VK_STRUCTURE_TYPE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_INFO_EXT> {};
+struct VkMultiviewPerViewAttributesInfoNVX : ApiElementTypedStruct<"VkMultiviewPerViewAttributesInfoNVX", ::VkMultiviewPerViewAttributesInfoNVX, VK_STRUCTURE_TYPE_MULTIVIEW_PER_VIEW_ATTRIBUTES_INFO_NVX> {};
+struct VkMultiviewPerViewRenderAreasRenderPassBeginInfoQCOM : ApiElementTypedStruct<"VkMultiviewPerViewRenderAreasRenderPassBeginInfoQCOM", ::VkMultiviewPerViewRenderAreasRenderPassBeginInfoQCOM, VK_STRUCTURE_TYPE_MULTIVIEW_PER_VIEW_RENDER_AREAS_RENDER_PASS_BEGIN_INFO_QCOM> {};
+struct VkMutableDescriptorTypeCreateInfoEXT : ApiElementTypedStruct<"VkMutableDescriptorTypeCreateInfoEXT", ::VkMutableDescriptorTypeCreateInfoEXT, VK_STRUCTURE_TYPE_MUTABLE_DESCRIPTOR_TYPE_CREATE_INFO_EXT> {};
+struct VkMutableDescriptorTypeListEXT : ApiElementStruct<"VkMutableDescriptorTypeListEXT", ::VkMutableDescriptorTypeListEXT> {};
+struct VkNeuralAcceleratorStatisticsModeARM : ApiElementEnum<"VkNeuralAcceleratorStatisticsModeARM", ::VkNeuralAcceleratorStatisticsModeARM, enumerants::VkNeuralAcceleratorStatisticsModeARM> {};
+struct VkObjectType : ApiElementEnum<"VkObjectType", ::VkObjectType, enumerants::VkObjectType> {};
+struct VkOffset2D : ApiElementStruct<"VkOffset2D", ::VkOffset2D> {};
+struct VkOffset3D : ApiElementStruct<"VkOffset3D", ::VkOffset3D> {};
+struct VkOpacityMicromapFormatKHR : ApiElementEnum<"VkOpacityMicromapFormatKHR", ::VkOpacityMicromapFormatKHR, enumerants::VkOpacityMicromapFormatKHR> {};
+struct VkOpacityMicromapSpecialIndexKHR : ApiElementEnum<"VkOpacityMicromapSpecialIndexKHR", ::VkOpacityMicromapSpecialIndexKHR, enumerants::VkOpacityMicromapSpecialIndexKHR> {};
+struct VkOpaqueCaptureDataCreateInfoEXT : ApiElementTypedStruct<"VkOpaqueCaptureDataCreateInfoEXT", ::VkOpaqueCaptureDataCreateInfoEXT, VK_STRUCTURE_TYPE_OPAQUE_CAPTURE_DATA_CREATE_INFO_EXT> {};
+struct VkOpaqueCaptureDescriptorDataCreateInfoEXT : ApiElementTypedStruct<"VkOpaqueCaptureDescriptorDataCreateInfoEXT", ::VkOpaqueCaptureDescriptorDataCreateInfoEXT, VK_STRUCTURE_TYPE_OPAQUE_CAPTURE_DESCRIPTOR_DATA_CREATE_INFO_EXT> {};
+struct VkOpticalFlowExecuteFlagBitsNV : ApiElementEnum<"VkOpticalFlowExecuteFlagBitsNV", ::VkOpticalFlowExecuteFlagBitsNV, enumerants::VkOpticalFlowExecuteFlagBitsNV> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkOpticalFlowExecuteFlagsNV : ApiElementBitmask<"VkOpticalFlowExecuteFlagsNV", ::VkOpticalFlowExecuteFlagsNV, VkFlags, VkOpticalFlowExecuteFlagBitsNV> {};
+struct VkOpticalFlowExecuteInfoNV : ApiElementTypedStruct<"VkOpticalFlowExecuteInfoNV", ::VkOpticalFlowExecuteInfoNV, VK_STRUCTURE_TYPE_OPTICAL_FLOW_EXECUTE_INFO_NV> {};
+struct VkOpticalFlowGridSizeFlagBitsNV : ApiElementEnum<"VkOpticalFlowGridSizeFlagBitsNV", ::VkOpticalFlowGridSizeFlagBitsNV, enumerants::VkOpticalFlowGridSizeFlagBitsNV> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkOpticalFlowGridSizeFlagsNV : ApiElementBitmask<"VkOpticalFlowGridSizeFlagsNV", ::VkOpticalFlowGridSizeFlagsNV, VkFlags, VkOpticalFlowGridSizeFlagBitsNV> {};
+struct VkOpticalFlowImageFormatInfoNV : ApiElementTypedStruct<"VkOpticalFlowImageFormatInfoNV", ::VkOpticalFlowImageFormatInfoNV, VK_STRUCTURE_TYPE_OPTICAL_FLOW_IMAGE_FORMAT_INFO_NV> {};
+struct VkOpticalFlowImageFormatPropertiesNV : ApiElementTypedStruct<"VkOpticalFlowImageFormatPropertiesNV", ::VkOpticalFlowImageFormatPropertiesNV, VK_STRUCTURE_TYPE_OPTICAL_FLOW_IMAGE_FORMAT_PROPERTIES_NV> {};
+struct VkOpticalFlowPerformanceLevelNV : ApiElementEnum<"VkOpticalFlowPerformanceLevelNV", ::VkOpticalFlowPerformanceLevelNV, enumerants::VkOpticalFlowPerformanceLevelNV> {};
+struct VkOpticalFlowSessionBindingPointNV : ApiElementEnum<"VkOpticalFlowSessionBindingPointNV", ::VkOpticalFlowSessionBindingPointNV, enumerants::VkOpticalFlowSessionBindingPointNV> {};
+struct VkOpticalFlowSessionCreateFlagBitsNV : ApiElementEnum<"VkOpticalFlowSessionCreateFlagBitsNV", ::VkOpticalFlowSessionCreateFlagBitsNV, enumerants::VkOpticalFlowSessionCreateFlagBitsNV> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkOpticalFlowSessionCreateFlagsNV : ApiElementBitmask<"VkOpticalFlowSessionCreateFlagsNV", ::VkOpticalFlowSessionCreateFlagsNV, VkFlags, VkOpticalFlowSessionCreateFlagBitsNV> {};
+struct VkOpticalFlowSessionCreateInfoNV : ApiElementTypedStruct<"VkOpticalFlowSessionCreateInfoNV", ::VkOpticalFlowSessionCreateInfoNV, VK_STRUCTURE_TYPE_OPTICAL_FLOW_SESSION_CREATE_INFO_NV> {};
+struct VkOpticalFlowSessionCreatePrivateDataInfoNV : ApiElementTypedStruct<"VkOpticalFlowSessionCreatePrivateDataInfoNV", ::VkOpticalFlowSessionCreatePrivateDataInfoNV, VK_STRUCTURE_TYPE_OPTICAL_FLOW_SESSION_CREATE_PRIVATE_DATA_INFO_NV> {};
+struct VkOpticalFlowSessionNV : ApiElementHandle<"VkOpticalFlowSessionNV", ::VkOpticalFlowSessionNV> {};
+struct VkOpticalFlowUsageFlagBitsNV : ApiElementEnum<"VkOpticalFlowUsageFlagBitsNV", ::VkOpticalFlowUsageFlagBitsNV, enumerants::VkOpticalFlowUsageFlagBitsNV> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkOpticalFlowUsageFlagsNV : ApiElementBitmask<"VkOpticalFlowUsageFlagsNV", ::VkOpticalFlowUsageFlagsNV, VkFlags, VkOpticalFlowUsageFlagBitsNV> {};
+struct VkOutOfBandQueueTypeInfoNV : ApiElementTypedStruct<"VkOutOfBandQueueTypeInfoNV", ::VkOutOfBandQueueTypeInfoNV, VK_STRUCTURE_TYPE_OUT_OF_BAND_QUEUE_TYPE_INFO_NV> {};
+struct VkOutOfBandQueueTypeNV : ApiElementEnum<"VkOutOfBandQueueTypeNV", ::VkOutOfBandQueueTypeNV, enumerants::VkOutOfBandQueueTypeNV> {};
+struct VkPartitionedAccelerationStructureFlagsNV : ApiElementTypedStruct<"VkPartitionedAccelerationStructureFlagsNV", ::VkPartitionedAccelerationStructureFlagsNV, VK_STRUCTURE_TYPE_PARTITIONED_ACCELERATION_STRUCTURE_FLAGS_NV> {};
+struct VkPartitionedAccelerationStructureInstanceFlagBitsNV : ApiElementEnum<"VkPartitionedAccelerationStructureInstanceFlagBitsNV", ::VkPartitionedAccelerationStructureInstanceFlagBitsNV, enumerants::VkPartitionedAccelerationStructureInstanceFlagBitsNV> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPartitionedAccelerationStructureInstanceFlagsNV : ApiElementBitmask<"VkPartitionedAccelerationStructureInstanceFlagsNV", ::VkPartitionedAccelerationStructureInstanceFlagsNV, VkFlags, VkPartitionedAccelerationStructureInstanceFlagBitsNV> {};
+struct VkPartitionedAccelerationStructureInstancesInputNV : ApiElementTypedStruct<"VkPartitionedAccelerationStructureInstancesInputNV", ::VkPartitionedAccelerationStructureInstancesInputNV, VK_STRUCTURE_TYPE_PARTITIONED_ACCELERATION_STRUCTURE_INSTANCES_INPUT_NV> {};
+struct VkPartitionedAccelerationStructureOpTypeNV : ApiElementEnum<"VkPartitionedAccelerationStructureOpTypeNV", ::VkPartitionedAccelerationStructureOpTypeNV, enumerants::VkPartitionedAccelerationStructureOpTypeNV> {};
+struct VkPartitionedAccelerationStructureUpdateInstanceDataNV : ApiElementStruct<"VkPartitionedAccelerationStructureUpdateInstanceDataNV", ::VkPartitionedAccelerationStructureUpdateInstanceDataNV> {};
+struct VkPartitionedAccelerationStructureWriteInstanceDataNV : ApiElementStruct<"VkPartitionedAccelerationStructureWriteInstanceDataNV", ::VkPartitionedAccelerationStructureWriteInstanceDataNV> {};
+struct VkPartitionedAccelerationStructureWritePartitionTranslationDataNV : ApiElementStruct<"VkPartitionedAccelerationStructureWritePartitionTranslationDataNV", ::VkPartitionedAccelerationStructureWritePartitionTranslationDataNV> {};
+struct VkPastPresentationTimingEXT : ApiElementTypedStruct<"VkPastPresentationTimingEXT", ::VkPastPresentationTimingEXT, VK_STRUCTURE_TYPE_PAST_PRESENTATION_TIMING_EXT> {};
+struct VkPastPresentationTimingFlagBitsEXT : ApiElementEnum<"VkPastPresentationTimingFlagBitsEXT", ::VkPastPresentationTimingFlagBitsEXT, enumerants::VkPastPresentationTimingFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPastPresentationTimingFlagsEXT : ApiElementBitmask<"VkPastPresentationTimingFlagsEXT", ::VkPastPresentationTimingFlagsEXT, VkFlags, VkPastPresentationTimingFlagBitsEXT> {};
+struct VkPastPresentationTimingGOOGLE : ApiElementStruct<"VkPastPresentationTimingGOOGLE", ::VkPastPresentationTimingGOOGLE> {};
+struct VkPastPresentationTimingInfoEXT : ApiElementTypedStruct<"VkPastPresentationTimingInfoEXT", ::VkPastPresentationTimingInfoEXT, VK_STRUCTURE_TYPE_PAST_PRESENTATION_TIMING_INFO_EXT> {};
+struct VkPastPresentationTimingPropertiesEXT : ApiElementTypedStruct<"VkPastPresentationTimingPropertiesEXT", ::VkPastPresentationTimingPropertiesEXT, VK_STRUCTURE_TYPE_PAST_PRESENTATION_TIMING_PROPERTIES_EXT> {};
+struct VkPeerMemoryFeatureFlagBits : ApiElementEnum<"VkPeerMemoryFeatureFlagBits", ::VkPeerMemoryFeatureFlagBits, enumerants::VkPeerMemoryFeatureFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPeerMemoryFeatureFlags : ApiElementBitmask<"VkPeerMemoryFeatureFlags", ::VkPeerMemoryFeatureFlags, VkFlags, VkPeerMemoryFeatureFlagBits> {};
+struct VkPerTileBeginInfoQCOM : ApiElementTypedStruct<"VkPerTileBeginInfoQCOM", ::VkPerTileBeginInfoQCOM, VK_STRUCTURE_TYPE_PER_TILE_BEGIN_INFO_QCOM> {};
+struct VkPerTileEndInfoQCOM : ApiElementTypedStruct<"VkPerTileEndInfoQCOM", ::VkPerTileEndInfoQCOM, VK_STRUCTURE_TYPE_PER_TILE_END_INFO_QCOM> {};
+struct VkPerfHintInfoQCOM : ApiElementTypedStruct<"VkPerfHintInfoQCOM", ::VkPerfHintInfoQCOM, VK_STRUCTURE_TYPE_PERF_HINT_INFO_QCOM> {};
+struct VkPerfHintTypeQCOM : ApiElementEnum<"VkPerfHintTypeQCOM", ::VkPerfHintTypeQCOM, enumerants::VkPerfHintTypeQCOM> {};
+struct VkPerformanceConfigurationAcquireInfoINTEL : ApiElementTypedStruct<"VkPerformanceConfigurationAcquireInfoINTEL", ::VkPerformanceConfigurationAcquireInfoINTEL, VK_STRUCTURE_TYPE_PERFORMANCE_CONFIGURATION_ACQUIRE_INFO_INTEL> {};
+struct VkPerformanceConfigurationINTEL : ApiElementHandle<"VkPerformanceConfigurationINTEL", ::VkPerformanceConfigurationINTEL> {};
+struct VkPerformanceConfigurationTypeINTEL : ApiElementEnum<"VkPerformanceConfigurationTypeINTEL", ::VkPerformanceConfigurationTypeINTEL, enumerants::VkPerformanceConfigurationTypeINTEL> {};
+struct VkPerformanceCounterARM : ApiElementTypedStruct<"VkPerformanceCounterARM", ::VkPerformanceCounterARM, VK_STRUCTURE_TYPE_PERFORMANCE_COUNTER_ARM> {};
+struct VkPerformanceCounterDescriptionARM : ApiElementTypedStruct<"VkPerformanceCounterDescriptionARM", ::VkPerformanceCounterDescriptionARM, VK_STRUCTURE_TYPE_PERFORMANCE_COUNTER_DESCRIPTION_ARM> {};
+struct VkPerformanceCounterDescriptionFlagBitsKHR : ApiElementEnum<"VkPerformanceCounterDescriptionFlagBitsKHR", ::VkPerformanceCounterDescriptionFlagBitsKHR, enumerants::VkPerformanceCounterDescriptionFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPerformanceCounterDescriptionFlagsARM : ApiElementBitmask<"VkPerformanceCounterDescriptionFlagsARM", ::VkPerformanceCounterDescriptionFlagsARM, VkFlags, EmptyBitvalues> {};
+struct VkPerformanceCounterDescriptionFlagsKHR : ApiElementBitmask<"VkPerformanceCounterDescriptionFlagsKHR", ::VkPerformanceCounterDescriptionFlagsKHR, VkFlags, VkPerformanceCounterDescriptionFlagBitsKHR> {};
+struct VkPerformanceCounterDescriptionKHR : ApiElementTypedStruct<"VkPerformanceCounterDescriptionKHR", ::VkPerformanceCounterDescriptionKHR, VK_STRUCTURE_TYPE_PERFORMANCE_COUNTER_DESCRIPTION_KHR> {};
+struct VkPerformanceCounterKHR : ApiElementTypedStruct<"VkPerformanceCounterKHR", ::VkPerformanceCounterKHR, VK_STRUCTURE_TYPE_PERFORMANCE_COUNTER_KHR> {};
+struct VkPerformanceCounterResultKHR : ApiElementUnion<"VkPerformanceCounterResultKHR", ::VkPerformanceCounterResultKHR> {};
+struct VkPerformanceCounterScopeKHR : ApiElementEnum<"VkPerformanceCounterScopeKHR", ::VkPerformanceCounterScopeKHR, enumerants::VkPerformanceCounterScopeKHR> {};
+struct VkPerformanceCounterStorageKHR : ApiElementEnum<"VkPerformanceCounterStorageKHR", ::VkPerformanceCounterStorageKHR, enumerants::VkPerformanceCounterStorageKHR> {};
+struct VkPerformanceCounterUnitKHR : ApiElementEnum<"VkPerformanceCounterUnitKHR", ::VkPerformanceCounterUnitKHR, enumerants::VkPerformanceCounterUnitKHR> {};
+struct VkPerformanceMarkerInfoINTEL : ApiElementTypedStruct<"VkPerformanceMarkerInfoINTEL", ::VkPerformanceMarkerInfoINTEL, VK_STRUCTURE_TYPE_PERFORMANCE_MARKER_INFO_INTEL> {};
+struct VkPerformanceOverrideInfoINTEL : ApiElementTypedStruct<"VkPerformanceOverrideInfoINTEL", ::VkPerformanceOverrideInfoINTEL, VK_STRUCTURE_TYPE_PERFORMANCE_OVERRIDE_INFO_INTEL> {};
+struct VkPerformanceOverrideTypeINTEL : ApiElementEnum<"VkPerformanceOverrideTypeINTEL", ::VkPerformanceOverrideTypeINTEL, enumerants::VkPerformanceOverrideTypeINTEL> {};
+struct VkPerformanceParameterTypeINTEL : ApiElementEnum<"VkPerformanceParameterTypeINTEL", ::VkPerformanceParameterTypeINTEL, enumerants::VkPerformanceParameterTypeINTEL> {};
+struct VkPerformanceQuerySubmitInfoKHR : ApiElementTypedStruct<"VkPerformanceQuerySubmitInfoKHR", ::VkPerformanceQuerySubmitInfoKHR, VK_STRUCTURE_TYPE_PERFORMANCE_QUERY_SUBMIT_INFO_KHR> {};
+struct VkPerformanceStreamMarkerInfoINTEL : ApiElementTypedStruct<"VkPerformanceStreamMarkerInfoINTEL", ::VkPerformanceStreamMarkerInfoINTEL, VK_STRUCTURE_TYPE_PERFORMANCE_STREAM_MARKER_INFO_INTEL> {};
+struct VkPerformanceValueDataINTEL : ApiElementUnion<"VkPerformanceValueDataINTEL", ::VkPerformanceValueDataINTEL> {};
+struct VkPerformanceValueINTEL : ApiElementStruct<"VkPerformanceValueINTEL", ::VkPerformanceValueINTEL> {};
+struct VkPerformanceValueTypeINTEL : ApiElementEnum<"VkPerformanceValueTypeINTEL", ::VkPerformanceValueTypeINTEL, enumerants::VkPerformanceValueTypeINTEL> {};
+struct VkPhysicalDevice : ApiElementHandle<"VkPhysicalDevice", ::VkPhysicalDevice> {};
+struct VkPhysicalDevice16BitStorageFeatures : ApiElementTypedStruct<"VkPhysicalDevice16BitStorageFeatures", ::VkPhysicalDevice16BitStorageFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_16BIT_STORAGE_FEATURES> {};
+struct VkPhysicalDevice4444FormatsFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDevice4444FormatsFeaturesEXT", ::VkPhysicalDevice4444FormatsFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_4444_FORMATS_FEATURES_EXT> {};
+struct VkPhysicalDevice8BitStorageFeatures : ApiElementTypedStruct<"VkPhysicalDevice8BitStorageFeatures", ::VkPhysicalDevice8BitStorageFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_8BIT_STORAGE_FEATURES> {};
+struct VkPhysicalDeviceASTCDecodeFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceASTCDecodeFeaturesEXT", ::VkPhysicalDeviceASTCDecodeFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ASTC_DECODE_FEATURES_EXT> {};
+struct VkPhysicalDeviceAccelerationStructureFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceAccelerationStructureFeaturesKHR", ::VkPhysicalDeviceAccelerationStructureFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR> {};
+struct VkPhysicalDeviceAccelerationStructurePropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceAccelerationStructurePropertiesKHR", ::VkPhysicalDeviceAccelerationStructurePropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceAddressBindingReportFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceAddressBindingReportFeaturesEXT", ::VkPhysicalDeviceAddressBindingReportFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ADDRESS_BINDING_REPORT_FEATURES_EXT> {};
+struct VkPhysicalDeviceAmigoProfilingFeaturesSEC : ApiElementTypedStruct<"VkPhysicalDeviceAmigoProfilingFeaturesSEC", ::VkPhysicalDeviceAmigoProfilingFeaturesSEC, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_AMIGO_PROFILING_FEATURES_SEC> {};
+struct VkPhysicalDeviceAntiLagFeaturesAMD : ApiElementTypedStruct<"VkPhysicalDeviceAntiLagFeaturesAMD", ::VkPhysicalDeviceAntiLagFeaturesAMD, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ANTI_LAG_FEATURES_AMD> {};
+struct VkPhysicalDeviceAttachmentFeedbackLoopDynamicStateFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceAttachmentFeedbackLoopDynamicStateFeaturesEXT", ::VkPhysicalDeviceAttachmentFeedbackLoopDynamicStateFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ATTACHMENT_FEEDBACK_LOOP_DYNAMIC_STATE_FEATURES_EXT> {};
+struct VkPhysicalDeviceAttachmentFeedbackLoopLayoutFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceAttachmentFeedbackLoopLayoutFeaturesEXT", ::VkPhysicalDeviceAttachmentFeedbackLoopLayoutFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ATTACHMENT_FEEDBACK_LOOP_LAYOUT_FEATURES_EXT> {};
+struct VkPhysicalDeviceBlendOperationAdvancedFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceBlendOperationAdvancedFeaturesEXT", ::VkPhysicalDeviceBlendOperationAdvancedFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BLEND_OPERATION_ADVANCED_FEATURES_EXT> {};
+struct VkPhysicalDeviceBlendOperationAdvancedPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceBlendOperationAdvancedPropertiesEXT", ::VkPhysicalDeviceBlendOperationAdvancedPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BLEND_OPERATION_ADVANCED_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceBorderColorSwizzleFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceBorderColorSwizzleFeaturesEXT", ::VkPhysicalDeviceBorderColorSwizzleFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BORDER_COLOR_SWIZZLE_FEATURES_EXT> {};
+struct VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE : ApiElementTypedStruct<"VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE", ::VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_ALLOCATION_ALIGNMENT_FEATURES_VALVE> {};
+struct VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE : ApiElementTypedStruct<"VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE", ::VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_ALLOCATION_ALIGNMENT_PROPERTIES_VALVE> {};
+struct VkPhysicalDeviceBufferDeviceAddressFeatures : ApiElementTypedStruct<"VkPhysicalDeviceBufferDeviceAddressFeatures", ::VkPhysicalDeviceBufferDeviceAddressFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_FEATURES> {};
+struct VkPhysicalDeviceBufferDeviceAddressFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceBufferDeviceAddressFeaturesEXT", ::VkPhysicalDeviceBufferDeviceAddressFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_FEATURES_EXT> {};
+struct VkPhysicalDeviceClusterCullingShaderFeaturesHUAWEI : ApiElementTypedStruct<"VkPhysicalDeviceClusterCullingShaderFeaturesHUAWEI", ::VkPhysicalDeviceClusterCullingShaderFeaturesHUAWEI, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CLUSTER_CULLING_SHADER_FEATURES_HUAWEI> {};
+struct VkPhysicalDeviceClusterCullingShaderPropertiesHUAWEI : ApiElementTypedStruct<"VkPhysicalDeviceClusterCullingShaderPropertiesHUAWEI", ::VkPhysicalDeviceClusterCullingShaderPropertiesHUAWEI, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CLUSTER_CULLING_SHADER_PROPERTIES_HUAWEI> {};
+struct VkPhysicalDeviceClusterCullingShaderVrsFeaturesHUAWEI : ApiElementTypedStruct<"VkPhysicalDeviceClusterCullingShaderVrsFeaturesHUAWEI", ::VkPhysicalDeviceClusterCullingShaderVrsFeaturesHUAWEI, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CLUSTER_CULLING_SHADER_VRS_FEATURES_HUAWEI> {};
+struct VkPhysicalDeviceCoherentMemoryFeaturesAMD : ApiElementTypedStruct<"VkPhysicalDeviceCoherentMemoryFeaturesAMD", ::VkPhysicalDeviceCoherentMemoryFeaturesAMD, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COHERENT_MEMORY_FEATURES_AMD> {};
+struct VkPhysicalDeviceColorWriteEnableFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceColorWriteEnableFeaturesEXT", ::VkPhysicalDeviceColorWriteEnableFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COLOR_WRITE_ENABLE_FEATURES_EXT> {};
+struct VkPhysicalDeviceCommandBufferInheritanceFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceCommandBufferInheritanceFeaturesNV", ::VkPhysicalDeviceCommandBufferInheritanceFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMMAND_BUFFER_INHERITANCE_FEATURES_NV> {};
+struct VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV", ::VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMPUTE_OCCUPANCY_PRIORITY_FEATURES_NV> {};
+struct VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR", ::VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMPUTE_SHADER_DERIVATIVES_FEATURES_KHR> {};
+struct VkPhysicalDeviceComputeShaderDerivativesPropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceComputeShaderDerivativesPropertiesKHR", ::VkPhysicalDeviceComputeShaderDerivativesPropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMPUTE_SHADER_DERIVATIVES_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceConditionalRenderingFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceConditionalRenderingFeaturesEXT", ::VkPhysicalDeviceConditionalRenderingFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CONDITIONAL_RENDERING_FEATURES_EXT> {};
+struct VkPhysicalDeviceConservativeRasterizationPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceConservativeRasterizationPropertiesEXT", ::VkPhysicalDeviceConservativeRasterizationPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CONSERVATIVE_RASTERIZATION_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceCooperativeMatrix2FeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceCooperativeMatrix2FeaturesNV", ::VkPhysicalDeviceCooperativeMatrix2FeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_2_FEATURES_NV> {};
+struct VkPhysicalDeviceCooperativeMatrix2PropertiesNV : ApiElementTypedStruct<"VkPhysicalDeviceCooperativeMatrix2PropertiesNV", ::VkPhysicalDeviceCooperativeMatrix2PropertiesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_2_PROPERTIES_NV> {};
+struct VkPhysicalDeviceCooperativeMatrixConversionFeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceCooperativeMatrixConversionFeaturesQCOM", ::VkPhysicalDeviceCooperativeMatrixConversionFeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_CONVERSION_FEATURES_QCOM> {};
+struct VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV", ::VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_DECODE_VECTOR_FEATURES_NV> {};
+struct VkPhysicalDeviceCooperativeMatrixFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceCooperativeMatrixFeaturesKHR", ::VkPhysicalDeviceCooperativeMatrixFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_FEATURES_KHR> {};
+struct VkPhysicalDeviceCooperativeMatrixFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceCooperativeMatrixFeaturesNV", ::VkPhysicalDeviceCooperativeMatrixFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_FEATURES_NV> {};
+struct VkPhysicalDeviceCooperativeMatrixInfo2EXT : ApiElementTypedStruct<"VkPhysicalDeviceCooperativeMatrixInfo2EXT", ::VkPhysicalDeviceCooperativeMatrixInfo2EXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_INFO_2_EXT> {};
+struct VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM : ApiElementTypedStruct<"VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM", ::VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_LAYOUTS_FEATURES_ARM> {};
+struct VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT", ::VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_MAINTENANCE_1_FEATURES_EXT> {};
+struct VkPhysicalDeviceCooperativeMatrixPropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceCooperativeMatrixPropertiesKHR", ::VkPhysicalDeviceCooperativeMatrixPropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceCooperativeMatrixPropertiesNV : ApiElementTypedStruct<"VkPhysicalDeviceCooperativeMatrixPropertiesNV", ::VkPhysicalDeviceCooperativeMatrixPropertiesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_PROPERTIES_NV> {};
+struct VkPhysicalDeviceCooperativeVectorFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceCooperativeVectorFeaturesEXT", ::VkPhysicalDeviceCooperativeVectorFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT> {};
+struct VkPhysicalDeviceCooperativeVectorFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceCooperativeVectorFeaturesNV", ::VkPhysicalDeviceCooperativeVectorFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_NV> {};
+struct VkPhysicalDeviceCooperativeVectorPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceCooperativeVectorPropertiesEXT", ::VkPhysicalDeviceCooperativeVectorPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceCopyMemoryIndirectFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceCopyMemoryIndirectFeaturesKHR", ::VkPhysicalDeviceCopyMemoryIndirectFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COPY_MEMORY_INDIRECT_FEATURES_KHR> {};
+struct VkPhysicalDeviceCopyMemoryIndirectPropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceCopyMemoryIndirectPropertiesKHR", ::VkPhysicalDeviceCopyMemoryIndirectPropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COPY_MEMORY_INDIRECT_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceCornerSampledImageFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceCornerSampledImageFeaturesNV", ::VkPhysicalDeviceCornerSampledImageFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CORNER_SAMPLED_IMAGE_FEATURES_NV> {};
+struct VkPhysicalDeviceCoverageReductionModeFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceCoverageReductionModeFeaturesNV", ::VkPhysicalDeviceCoverageReductionModeFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COVERAGE_REDUCTION_MODE_FEATURES_NV> {};
+struct VkPhysicalDeviceCubicClampFeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceCubicClampFeaturesQCOM", ::VkPhysicalDeviceCubicClampFeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUBIC_CLAMP_FEATURES_QCOM> {};
+struct VkPhysicalDeviceCubicWeightsFeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceCubicWeightsFeaturesQCOM", ::VkPhysicalDeviceCubicWeightsFeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUBIC_WEIGHTS_FEATURES_QCOM> {};
+struct VkPhysicalDeviceCustomBorderColorFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceCustomBorderColorFeaturesEXT", ::VkPhysicalDeviceCustomBorderColorFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUSTOM_BORDER_COLOR_FEATURES_EXT> {};
+struct VkPhysicalDeviceCustomBorderColorPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceCustomBorderColorPropertiesEXT", ::VkPhysicalDeviceCustomBorderColorPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUSTOM_BORDER_COLOR_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceCustomResolveFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceCustomResolveFeaturesEXT", ::VkPhysicalDeviceCustomResolveFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUSTOM_RESOLVE_FEATURES_EXT> {};
+struct VkPhysicalDeviceDataGraphFeaturesARM : ApiElementTypedStruct<"VkPhysicalDeviceDataGraphFeaturesARM", ::VkPhysicalDeviceDataGraphFeaturesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DATA_GRAPH_FEATURES_ARM> {};
+struct VkPhysicalDeviceDataGraphModelFeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceDataGraphModelFeaturesQCOM", ::VkPhysicalDeviceDataGraphModelFeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DATA_GRAPH_MODEL_FEATURES_QCOM> {};
+struct VkPhysicalDeviceDataGraphNeuralAcceleratorStatisticsFeaturesARM : ApiElementTypedStruct<"VkPhysicalDeviceDataGraphNeuralAcceleratorStatisticsFeaturesARM", ::VkPhysicalDeviceDataGraphNeuralAcceleratorStatisticsFeaturesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DATA_GRAPH_NEURAL_ACCELERATOR_STATISTICS_FEATURES_ARM> {};
+struct VkPhysicalDeviceDataGraphOperationSupportARM : ApiElementStruct<"VkPhysicalDeviceDataGraphOperationSupportARM", ::VkPhysicalDeviceDataGraphOperationSupportARM> {};
+struct VkPhysicalDeviceDataGraphOperationTypeARM : ApiElementEnum<"VkPhysicalDeviceDataGraphOperationTypeARM", ::VkPhysicalDeviceDataGraphOperationTypeARM, enumerants::VkPhysicalDeviceDataGraphOperationTypeARM> {};
+struct VkPhysicalDeviceDataGraphOpticalFlowFeaturesARM : ApiElementTypedStruct<"VkPhysicalDeviceDataGraphOpticalFlowFeaturesARM", ::VkPhysicalDeviceDataGraphOpticalFlowFeaturesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DATA_GRAPH_OPTICAL_FLOW_FEATURES_ARM> {};
+struct VkPhysicalDeviceDataGraphProcessingEngineARM : ApiElementStruct<"VkPhysicalDeviceDataGraphProcessingEngineARM", ::VkPhysicalDeviceDataGraphProcessingEngineARM> {};
+struct VkPhysicalDeviceDataGraphProcessingEngineTypeARM : ApiElementEnum<"VkPhysicalDeviceDataGraphProcessingEngineTypeARM", ::VkPhysicalDeviceDataGraphProcessingEngineTypeARM, enumerants::VkPhysicalDeviceDataGraphProcessingEngineTypeARM> {};
+struct VkPhysicalDeviceDedicatedAllocationImageAliasingFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceDedicatedAllocationImageAliasingFeaturesNV", ::VkPhysicalDeviceDedicatedAllocationImageAliasingFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEDICATED_ALLOCATION_IMAGE_ALIASING_FEATURES_NV> {};
+struct VkPhysicalDeviceDepthBiasControlFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDepthBiasControlFeaturesEXT", ::VkPhysicalDeviceDepthBiasControlFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_BIAS_CONTROL_FEATURES_EXT> {};
+struct VkPhysicalDeviceDepthClampControlFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDepthClampControlFeaturesEXT", ::VkPhysicalDeviceDepthClampControlFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_CLAMP_CONTROL_FEATURES_EXT> {};
+struct VkPhysicalDeviceDepthClampZeroOneFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceDepthClampZeroOneFeaturesKHR", ::VkPhysicalDeviceDepthClampZeroOneFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_CLAMP_ZERO_ONE_FEATURES_KHR> {};
+struct VkPhysicalDeviceDepthClipControlFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDepthClipControlFeaturesEXT", ::VkPhysicalDeviceDepthClipControlFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_CLIP_CONTROL_FEATURES_EXT> {};
+struct VkPhysicalDeviceDepthClipEnableFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDepthClipEnableFeaturesEXT", ::VkPhysicalDeviceDepthClipEnableFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_CLIP_ENABLE_FEATURES_EXT> {};
+struct VkPhysicalDeviceDepthStencilResolveProperties : ApiElementTypedStruct<"VkPhysicalDeviceDepthStencilResolveProperties", ::VkPhysicalDeviceDepthStencilResolveProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEPTH_STENCIL_RESOLVE_PROPERTIES> {};
+struct VkPhysicalDeviceDescriptorBufferDensityMapPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDescriptorBufferDensityMapPropertiesEXT", ::VkPhysicalDeviceDescriptorBufferDensityMapPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_BUFFER_DENSITY_MAP_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceDescriptorBufferFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDescriptorBufferFeaturesEXT", ::VkPhysicalDeviceDescriptorBufferFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_BUFFER_FEATURES_EXT> {};
+struct VkPhysicalDeviceDescriptorBufferPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDescriptorBufferPropertiesEXT", ::VkPhysicalDeviceDescriptorBufferPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_BUFFER_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceDescriptorBufferTensorFeaturesARM : ApiElementTypedStruct<"VkPhysicalDeviceDescriptorBufferTensorFeaturesARM", ::VkPhysicalDeviceDescriptorBufferTensorFeaturesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_BUFFER_TENSOR_FEATURES_ARM> {};
+struct VkPhysicalDeviceDescriptorBufferTensorPropertiesARM : ApiElementTypedStruct<"VkPhysicalDeviceDescriptorBufferTensorPropertiesARM", ::VkPhysicalDeviceDescriptorBufferTensorPropertiesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_BUFFER_TENSOR_PROPERTIES_ARM> {};
+struct VkPhysicalDeviceDescriptorHeapFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDescriptorHeapFeaturesEXT", ::VkPhysicalDeviceDescriptorHeapFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_FEATURES_EXT> {};
+struct VkPhysicalDeviceDescriptorHeapPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDescriptorHeapPropertiesEXT", ::VkPhysicalDeviceDescriptorHeapPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceDescriptorHeapTensorPropertiesARM : ApiElementTypedStruct<"VkPhysicalDeviceDescriptorHeapTensorPropertiesARM", ::VkPhysicalDeviceDescriptorHeapTensorPropertiesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_TENSOR_PROPERTIES_ARM> {};
+struct VkPhysicalDeviceDescriptorIndexingFeatures : ApiElementTypedStruct<"VkPhysicalDeviceDescriptorIndexingFeatures", ::VkPhysicalDeviceDescriptorIndexingFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES> {};
+struct VkPhysicalDeviceDescriptorIndexingProperties : ApiElementTypedStruct<"VkPhysicalDeviceDescriptorIndexingProperties", ::VkPhysicalDeviceDescriptorIndexingProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_PROPERTIES> {};
+struct VkPhysicalDeviceDescriptorPoolOverallocationFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceDescriptorPoolOverallocationFeaturesNV", ::VkPhysicalDeviceDescriptorPoolOverallocationFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_POOL_OVERALLOCATION_FEATURES_NV> {};
+struct VkPhysicalDeviceDescriptorSetHostMappingFeaturesVALVE : ApiElementTypedStruct<"VkPhysicalDeviceDescriptorSetHostMappingFeaturesVALVE", ::VkPhysicalDeviceDescriptorSetHostMappingFeaturesVALVE, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_SET_HOST_MAPPING_FEATURES_VALVE> {};
+struct VkPhysicalDeviceDeviceAddressCommandsFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceDeviceAddressCommandsFeaturesKHR", ::VkPhysicalDeviceDeviceAddressCommandsFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_ADDRESS_COMMANDS_FEATURES_KHR> {};
+struct VkPhysicalDeviceDeviceGeneratedCommandsComputeFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceDeviceGeneratedCommandsComputeFeaturesNV", ::VkPhysicalDeviceDeviceGeneratedCommandsComputeFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_GENERATED_COMMANDS_COMPUTE_FEATURES_NV> {};
+struct VkPhysicalDeviceDeviceGeneratedCommandsFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDeviceGeneratedCommandsFeaturesEXT", ::VkPhysicalDeviceDeviceGeneratedCommandsFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_GENERATED_COMMANDS_FEATURES_EXT> {};
+struct VkPhysicalDeviceDeviceGeneratedCommandsFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceDeviceGeneratedCommandsFeaturesNV", ::VkPhysicalDeviceDeviceGeneratedCommandsFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_GENERATED_COMMANDS_FEATURES_NV> {};
+struct VkPhysicalDeviceDeviceGeneratedCommandsPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDeviceGeneratedCommandsPropertiesEXT", ::VkPhysicalDeviceDeviceGeneratedCommandsPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_GENERATED_COMMANDS_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceDeviceGeneratedCommandsPropertiesNV : ApiElementTypedStruct<"VkPhysicalDeviceDeviceGeneratedCommandsPropertiesNV", ::VkPhysicalDeviceDeviceGeneratedCommandsPropertiesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_GENERATED_COMMANDS_PROPERTIES_NV> {};
+struct VkPhysicalDeviceDeviceMemoryReportFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDeviceMemoryReportFeaturesEXT", ::VkPhysicalDeviceDeviceMemoryReportFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_MEMORY_REPORT_FEATURES_EXT> {};
+struct VkPhysicalDeviceDiagnosticsConfigFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceDiagnosticsConfigFeaturesNV", ::VkPhysicalDeviceDiagnosticsConfigFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DIAGNOSTICS_CONFIG_FEATURES_NV> {};
+struct VkPhysicalDeviceDiscardRectanglePropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDiscardRectanglePropertiesEXT", ::VkPhysicalDeviceDiscardRectanglePropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DISCARD_RECTANGLE_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceDisplacementMicromapFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceDisplacementMicromapFeaturesNV", ::VkPhysicalDeviceDisplacementMicromapFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DISPLACEMENT_MICROMAP_FEATURES_NV> {};
+struct VkPhysicalDeviceDisplacementMicromapPropertiesNV : ApiElementTypedStruct<"VkPhysicalDeviceDisplacementMicromapPropertiesNV", ::VkPhysicalDeviceDisplacementMicromapPropertiesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DISPLACEMENT_MICROMAP_PROPERTIES_NV> {};
+struct VkPhysicalDeviceDriverProperties : ApiElementTypedStruct<"VkPhysicalDeviceDriverProperties", ::VkPhysicalDeviceDriverProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES> {};
+struct VkPhysicalDeviceDrmPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDrmPropertiesEXT", ::VkPhysicalDeviceDrmPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRM_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceDynamicRenderingFeatures : ApiElementTypedStruct<"VkPhysicalDeviceDynamicRenderingFeatures", ::VkPhysicalDeviceDynamicRenderingFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_FEATURES> {};
+struct VkPhysicalDeviceDynamicRenderingLocalReadFeatures : ApiElementTypedStruct<"VkPhysicalDeviceDynamicRenderingLocalReadFeatures", ::VkPhysicalDeviceDynamicRenderingLocalReadFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_LOCAL_READ_FEATURES> {};
+struct VkPhysicalDeviceDynamicRenderingUnusedAttachmentsFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceDynamicRenderingUnusedAttachmentsFeaturesEXT", ::VkPhysicalDeviceDynamicRenderingUnusedAttachmentsFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_UNUSED_ATTACHMENTS_FEATURES_EXT> {};
+struct VkPhysicalDeviceElapsedTimerQueryFeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceElapsedTimerQueryFeaturesQCOM", ::VkPhysicalDeviceElapsedTimerQueryFeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ELAPSED_TIMER_QUERY_FEATURES_QCOM> {};
+struct VkPhysicalDeviceExclusiveScissorFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceExclusiveScissorFeaturesNV", ::VkPhysicalDeviceExclusiveScissorFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXCLUSIVE_SCISSOR_FEATURES_NV> {};
+struct VkPhysicalDeviceExtendedDynamicState2FeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceExtendedDynamicState2FeaturesEXT", ::VkPhysicalDeviceExtendedDynamicState2FeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_2_FEATURES_EXT> {};
+struct VkPhysicalDeviceExtendedDynamicState3FeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceExtendedDynamicState3FeaturesEXT", ::VkPhysicalDeviceExtendedDynamicState3FeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_FEATURES_EXT> {};
+struct VkPhysicalDeviceExtendedDynamicState3PropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceExtendedDynamicState3PropertiesEXT", ::VkPhysicalDeviceExtendedDynamicState3PropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceExtendedDynamicStateFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceExtendedDynamicStateFeaturesEXT", ::VkPhysicalDeviceExtendedDynamicStateFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT> {};
+struct VkPhysicalDeviceExtendedFlagsFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceExtendedFlagsFeaturesKHR", ::VkPhysicalDeviceExtendedFlagsFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_FLAGS_FEATURES_KHR> {};
+struct VkPhysicalDeviceExtendedSparseAddressSpaceFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceExtendedSparseAddressSpaceFeaturesNV", ::VkPhysicalDeviceExtendedSparseAddressSpaceFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_SPARSE_ADDRESS_SPACE_FEATURES_NV> {};
+struct VkPhysicalDeviceExtendedSparseAddressSpacePropertiesNV : ApiElementTypedStruct<"VkPhysicalDeviceExtendedSparseAddressSpacePropertiesNV", ::VkPhysicalDeviceExtendedSparseAddressSpacePropertiesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_SPARSE_ADDRESS_SPACE_PROPERTIES_NV> {};
+struct VkPhysicalDeviceExternalBufferInfo : ApiElementTypedStruct<"VkPhysicalDeviceExternalBufferInfo", ::VkPhysicalDeviceExternalBufferInfo, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_BUFFER_INFO> {};
+struct VkPhysicalDeviceExternalFenceInfo : ApiElementTypedStruct<"VkPhysicalDeviceExternalFenceInfo", ::VkPhysicalDeviceExternalFenceInfo, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_FENCE_INFO> {};
+struct VkPhysicalDeviceExternalFormatResolveFeaturesANDROID : ApiElementTypedStruct<"VkPhysicalDeviceExternalFormatResolveFeaturesANDROID", ::VkPhysicalDeviceExternalFormatResolveFeaturesANDROID, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_FORMAT_RESOLVE_FEATURES_ANDROID> {};
+struct VkPhysicalDeviceExternalFormatResolvePropertiesANDROID : ApiElementTypedStruct<"VkPhysicalDeviceExternalFormatResolvePropertiesANDROID", ::VkPhysicalDeviceExternalFormatResolvePropertiesANDROID, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_FORMAT_RESOLVE_PROPERTIES_ANDROID> {};
+struct VkPhysicalDeviceExternalImageFormatInfo : ApiElementTypedStruct<"VkPhysicalDeviceExternalImageFormatInfo", ::VkPhysicalDeviceExternalImageFormatInfo, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_IMAGE_FORMAT_INFO> {};
+struct VkPhysicalDeviceExternalMemoryHostPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceExternalMemoryHostPropertiesEXT", ::VkPhysicalDeviceExternalMemoryHostPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_MEMORY_HOST_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceExternalMemoryRDMAFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceExternalMemoryRDMAFeaturesNV", ::VkPhysicalDeviceExternalMemoryRDMAFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_MEMORY_RDMA_FEATURES_NV> {};
+struct VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT", ::VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT> {};
+struct VkPhysicalDeviceExternalSemaphoreInfo : ApiElementTypedStruct<"VkPhysicalDeviceExternalSemaphoreInfo", ::VkPhysicalDeviceExternalSemaphoreInfo, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_INFO> {};
+struct VkPhysicalDeviceExternalTensorInfoARM : ApiElementTypedStruct<"VkPhysicalDeviceExternalTensorInfoARM", ::VkPhysicalDeviceExternalTensorInfoARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_TENSOR_INFO_ARM> {};
+struct VkPhysicalDeviceFaultFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceFaultFeaturesEXT", ::VkPhysicalDeviceFaultFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FAULT_FEATURES_EXT> {};
+struct VkPhysicalDeviceFaultFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceFaultFeaturesKHR", ::VkPhysicalDeviceFaultFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FAULT_FEATURES_KHR> {};
+struct VkPhysicalDeviceFaultPropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceFaultPropertiesKHR", ::VkPhysicalDeviceFaultPropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FAULT_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceFeatures : ApiElementStruct<"VkPhysicalDeviceFeatures", ::VkPhysicalDeviceFeatures> {};
+struct VkPhysicalDeviceFeatures2 : ApiElementTypedStruct<"VkPhysicalDeviceFeatures2", ::VkPhysicalDeviceFeatures2, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2> {};
+struct VkPhysicalDeviceFloatControlsProperties : ApiElementTypedStruct<"VkPhysicalDeviceFloatControlsProperties", ::VkPhysicalDeviceFloatControlsProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FLOAT_CONTROLS_PROPERTIES> {};
+struct VkPhysicalDeviceFormatPackFeaturesARM : ApiElementTypedStruct<"VkPhysicalDeviceFormatPackFeaturesARM", ::VkPhysicalDeviceFormatPackFeaturesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FORMAT_PACK_FEATURES_ARM> {};
+struct VkPhysicalDeviceFragmentDensityMap2FeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceFragmentDensityMap2FeaturesEXT", ::VkPhysicalDeviceFragmentDensityMap2FeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_2_FEATURES_EXT> {};
+struct VkPhysicalDeviceFragmentDensityMap2PropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceFragmentDensityMap2PropertiesEXT", ::VkPhysicalDeviceFragmentDensityMap2PropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_2_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceFragmentDensityMapFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceFragmentDensityMapFeaturesEXT", ::VkPhysicalDeviceFragmentDensityMapFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_FEATURES_EXT> {};
+struct VkPhysicalDeviceFragmentDensityMapLayeredFeaturesVALVE : ApiElementTypedStruct<"VkPhysicalDeviceFragmentDensityMapLayeredFeaturesVALVE", ::VkPhysicalDeviceFragmentDensityMapLayeredFeaturesVALVE, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_LAYERED_FEATURES_VALVE> {};
+struct VkPhysicalDeviceFragmentDensityMapLayeredPropertiesVALVE : ApiElementTypedStruct<"VkPhysicalDeviceFragmentDensityMapLayeredPropertiesVALVE", ::VkPhysicalDeviceFragmentDensityMapLayeredPropertiesVALVE, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_LAYERED_PROPERTIES_VALVE> {};
+struct VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT", ::VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_OFFSET_FEATURES_EXT> {};
+struct VkPhysicalDeviceFragmentDensityMapOffsetPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceFragmentDensityMapOffsetPropertiesEXT", ::VkPhysicalDeviceFragmentDensityMapOffsetPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_OFFSET_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceFragmentDensityMapPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceFragmentDensityMapPropertiesEXT", ::VkPhysicalDeviceFragmentDensityMapPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_DENSITY_MAP_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR", ::VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADER_BARYCENTRIC_FEATURES_KHR> {};
+struct VkPhysicalDeviceFragmentShaderBarycentricPropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceFragmentShaderBarycentricPropertiesKHR", ::VkPhysicalDeviceFragmentShaderBarycentricPropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADER_BARYCENTRIC_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT", ::VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADER_INTERLOCK_FEATURES_EXT> {};
+struct VkPhysicalDeviceFragmentShadingRateEnumsFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceFragmentShadingRateEnumsFeaturesNV", ::VkPhysicalDeviceFragmentShadingRateEnumsFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_ENUMS_FEATURES_NV> {};
+struct VkPhysicalDeviceFragmentShadingRateEnumsPropertiesNV : ApiElementTypedStruct<"VkPhysicalDeviceFragmentShadingRateEnumsPropertiesNV", ::VkPhysicalDeviceFragmentShadingRateEnumsPropertiesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_ENUMS_PROPERTIES_NV> {};
+struct VkPhysicalDeviceFragmentShadingRateFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceFragmentShadingRateFeaturesKHR", ::VkPhysicalDeviceFragmentShadingRateFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_FEATURES_KHR> {};
+struct VkPhysicalDeviceFragmentShadingRateKHR : ApiElementTypedStruct<"VkPhysicalDeviceFragmentShadingRateKHR", ::VkPhysicalDeviceFragmentShadingRateKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_KHR> {};
+struct VkPhysicalDeviceFragmentShadingRatePropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceFragmentShadingRatePropertiesKHR", ::VkPhysicalDeviceFragmentShadingRatePropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceFrameBoundaryFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceFrameBoundaryFeaturesEXT", ::VkPhysicalDeviceFrameBoundaryFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAME_BOUNDARY_FEATURES_EXT> {};
+struct VkPhysicalDeviceGlobalPriorityQueryFeatures : ApiElementTypedStruct<"VkPhysicalDeviceGlobalPriorityQueryFeatures", ::VkPhysicalDeviceGlobalPriorityQueryFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GLOBAL_PRIORITY_QUERY_FEATURES> {};
+struct VkPhysicalDeviceGpaFeaturesAMD : ApiElementTypedStruct<"VkPhysicalDeviceGpaFeaturesAMD", ::VkPhysicalDeviceGpaFeaturesAMD, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GPA_FEATURES_AMD> {};
+struct VkPhysicalDeviceGpaProperties2AMD : ApiElementTypedStruct<"VkPhysicalDeviceGpaProperties2AMD", ::VkPhysicalDeviceGpaProperties2AMD, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GPA_PROPERTIES_2_AMD> {};
+struct VkPhysicalDeviceGpaPropertiesAMD : ApiElementTypedStruct<"VkPhysicalDeviceGpaPropertiesAMD", ::VkPhysicalDeviceGpaPropertiesAMD, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GPA_PROPERTIES_AMD> {};
+struct VkPhysicalDeviceGpaPropertiesFlagsAMD : ApiElementBitmask<"VkPhysicalDeviceGpaPropertiesFlagsAMD", ::VkPhysicalDeviceGpaPropertiesFlagsAMD, VkFlags, EmptyBitvalues> {};
+struct VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT", ::VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GRAPHICS_PIPELINE_LIBRARY_FEATURES_EXT> {};
+struct VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT", ::VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GRAPHICS_PIPELINE_LIBRARY_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceGroupProperties : ApiElementTypedStruct<"VkPhysicalDeviceGroupProperties", ::VkPhysicalDeviceGroupProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GROUP_PROPERTIES> {};
+struct VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE : ApiElementTypedStruct<"VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE", ::VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE> {};
+struct VkPhysicalDeviceHdrVividFeaturesHUAWEI : ApiElementTypedStruct<"VkPhysicalDeviceHdrVividFeaturesHUAWEI", ::VkPhysicalDeviceHdrVividFeaturesHUAWEI, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_VIVID_FEATURES_HUAWEI> {};
+struct VkPhysicalDeviceHostImageCopyFeatures : ApiElementTypedStruct<"VkPhysicalDeviceHostImageCopyFeatures", ::VkPhysicalDeviceHostImageCopyFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_IMAGE_COPY_FEATURES> {};
+struct VkPhysicalDeviceHostImageCopyProperties : ApiElementTypedStruct<"VkPhysicalDeviceHostImageCopyProperties", ::VkPhysicalDeviceHostImageCopyProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_IMAGE_COPY_PROPERTIES> {};
+struct VkPhysicalDeviceHostQueryResetFeatures : ApiElementTypedStruct<"VkPhysicalDeviceHostQueryResetFeatures", ::VkPhysicalDeviceHostQueryResetFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_QUERY_RESET_FEATURES> {};
+struct VkPhysicalDeviceIDProperties : ApiElementTypedStruct<"VkPhysicalDeviceIDProperties", ::VkPhysicalDeviceIDProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ID_PROPERTIES> {};
+struct VkPhysicalDeviceImage2DViewOf3DFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceImage2DViewOf3DFeaturesEXT", ::VkPhysicalDeviceImage2DViewOf3DFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_2D_VIEW_OF_3D_FEATURES_EXT> {};
+struct VkPhysicalDeviceImageAlignmentControlFeaturesMESA : ApiElementTypedStruct<"VkPhysicalDeviceImageAlignmentControlFeaturesMESA", ::VkPhysicalDeviceImageAlignmentControlFeaturesMESA, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_ALIGNMENT_CONTROL_FEATURES_MESA> {};
+struct VkPhysicalDeviceImageAlignmentControlPropertiesMESA : ApiElementTypedStruct<"VkPhysicalDeviceImageAlignmentControlPropertiesMESA", ::VkPhysicalDeviceImageAlignmentControlPropertiesMESA, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_ALIGNMENT_CONTROL_PROPERTIES_MESA> {};
+struct VkPhysicalDeviceImageCompressionControlFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceImageCompressionControlFeaturesEXT", ::VkPhysicalDeviceImageCompressionControlFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_COMPRESSION_CONTROL_FEATURES_EXT> {};
+struct VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT", ::VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_COMPRESSION_CONTROL_SWAPCHAIN_FEATURES_EXT> {};
+struct VkPhysicalDeviceImageDrmFormatModifierInfoEXT : ApiElementTypedStruct<"VkPhysicalDeviceImageDrmFormatModifierInfoEXT", ::VkPhysicalDeviceImageDrmFormatModifierInfoEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_DRM_FORMAT_MODIFIER_INFO_EXT> {};
+struct VkPhysicalDeviceImageFormatInfo2 : ApiElementTypedStruct<"VkPhysicalDeviceImageFormatInfo2", ::VkPhysicalDeviceImageFormatInfo2, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_FORMAT_INFO_2> {};
+struct VkPhysicalDeviceImageProcessing2FeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceImageProcessing2FeaturesQCOM", ::VkPhysicalDeviceImageProcessing2FeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_PROCESSING_2_FEATURES_QCOM> {};
+struct VkPhysicalDeviceImageProcessing2PropertiesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceImageProcessing2PropertiesQCOM", ::VkPhysicalDeviceImageProcessing2PropertiesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_PROCESSING_2_PROPERTIES_QCOM> {};
+struct VkPhysicalDeviceImageProcessing3FeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceImageProcessing3FeaturesQCOM", ::VkPhysicalDeviceImageProcessing3FeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_PROCESSING_3_FEATURES_QCOM> {};
+struct VkPhysicalDeviceImageProcessingFeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceImageProcessingFeaturesQCOM", ::VkPhysicalDeviceImageProcessingFeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_PROCESSING_FEATURES_QCOM> {};
+struct VkPhysicalDeviceImageProcessingPropertiesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceImageProcessingPropertiesQCOM", ::VkPhysicalDeviceImageProcessingPropertiesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_PROCESSING_PROPERTIES_QCOM> {};
+struct VkPhysicalDeviceImageRobustnessFeatures : ApiElementTypedStruct<"VkPhysicalDeviceImageRobustnessFeatures", ::VkPhysicalDeviceImageRobustnessFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_ROBUSTNESS_FEATURES> {};
+struct VkPhysicalDeviceImageSlicedViewOf3DFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceImageSlicedViewOf3DFeaturesEXT", ::VkPhysicalDeviceImageSlicedViewOf3DFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_SLICED_VIEW_OF_3D_FEATURES_EXT> {};
+struct VkPhysicalDeviceImageTilingControlFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceImageTilingControlFeaturesEXT", ::VkPhysicalDeviceImageTilingControlFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_TILING_CONTROL_FEATURES_EXT> {};
+struct VkPhysicalDeviceImageViewImageFormatInfoEXT : ApiElementTypedStruct<"VkPhysicalDeviceImageViewImageFormatInfoEXT", ::VkPhysicalDeviceImageViewImageFormatInfoEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_VIEW_IMAGE_FORMAT_INFO_EXT> {};
+struct VkPhysicalDeviceImageViewMinLodFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceImageViewMinLodFeaturesEXT", ::VkPhysicalDeviceImageViewMinLodFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_VIEW_MIN_LOD_FEATURES_EXT> {};
+struct VkPhysicalDeviceImagelessFramebufferFeatures : ApiElementTypedStruct<"VkPhysicalDeviceImagelessFramebufferFeatures", ::VkPhysicalDeviceImagelessFramebufferFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGELESS_FRAMEBUFFER_FEATURES> {};
+struct VkPhysicalDeviceIndexTypeUint8Features : ApiElementTypedStruct<"VkPhysicalDeviceIndexTypeUint8Features", ::VkPhysicalDeviceIndexTypeUint8Features, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INDEX_TYPE_UINT8_FEATURES> {};
+struct VkPhysicalDeviceInfoPropertiesINTEL : ApiElementTypedStruct<"VkPhysicalDeviceInfoPropertiesINTEL", ::VkPhysicalDeviceInfoPropertiesINTEL, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INFO_PROPERTIES_INTEL> {};
+struct VkPhysicalDeviceInheritedViewportScissorFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceInheritedViewportScissorFeaturesNV", ::VkPhysicalDeviceInheritedViewportScissorFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INHERITED_VIEWPORT_SCISSOR_FEATURES_NV> {};
+struct VkPhysicalDeviceInlineUniformBlockFeatures : ApiElementTypedStruct<"VkPhysicalDeviceInlineUniformBlockFeatures", ::VkPhysicalDeviceInlineUniformBlockFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INLINE_UNIFORM_BLOCK_FEATURES> {};
+struct VkPhysicalDeviceInlineUniformBlockProperties : ApiElementTypedStruct<"VkPhysicalDeviceInlineUniformBlockProperties", ::VkPhysicalDeviceInlineUniformBlockProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INLINE_UNIFORM_BLOCK_PROPERTIES> {};
+struct VkPhysicalDeviceInternallySynchronizedQueuesFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceInternallySynchronizedQueuesFeaturesKHR", ::VkPhysicalDeviceInternallySynchronizedQueuesFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INTERNALLY_SYNCHRONIZED_QUEUES_FEATURES_KHR> {};
+struct VkPhysicalDeviceInvocationMaskFeaturesHUAWEI : ApiElementTypedStruct<"VkPhysicalDeviceInvocationMaskFeaturesHUAWEI", ::VkPhysicalDeviceInvocationMaskFeaturesHUAWEI, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INVOCATION_MASK_FEATURES_HUAWEI> {};
+struct VkPhysicalDeviceLayeredApiKHR : ApiElementEnum<"VkPhysicalDeviceLayeredApiKHR", ::VkPhysicalDeviceLayeredApiKHR, enumerants::VkPhysicalDeviceLayeredApiKHR> {};
+struct VkPhysicalDeviceLayeredApiPropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceLayeredApiPropertiesKHR", ::VkPhysicalDeviceLayeredApiPropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LAYERED_API_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceLayeredApiPropertiesListKHR : ApiElementTypedStruct<"VkPhysicalDeviceLayeredApiPropertiesListKHR", ::VkPhysicalDeviceLayeredApiPropertiesListKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LAYERED_API_PROPERTIES_LIST_KHR> {};
+struct VkPhysicalDeviceLayeredApiVulkanPropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceLayeredApiVulkanPropertiesKHR", ::VkPhysicalDeviceLayeredApiVulkanPropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LAYERED_API_VULKAN_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceLayeredDriverPropertiesMSFT : ApiElementTypedStruct<"VkPhysicalDeviceLayeredDriverPropertiesMSFT", ::VkPhysicalDeviceLayeredDriverPropertiesMSFT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LAYERED_DRIVER_PROPERTIES_MSFT> {};
+struct VkPhysicalDeviceLegacyDitheringFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceLegacyDitheringFeaturesEXT", ::VkPhysicalDeviceLegacyDitheringFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LEGACY_DITHERING_FEATURES_EXT> {};
+struct VkPhysicalDeviceLegacyVertexAttributesFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceLegacyVertexAttributesFeaturesEXT", ::VkPhysicalDeviceLegacyVertexAttributesFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LEGACY_VERTEX_ATTRIBUTES_FEATURES_EXT> {};
+struct VkPhysicalDeviceLegacyVertexAttributesPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceLegacyVertexAttributesPropertiesEXT", ::VkPhysicalDeviceLegacyVertexAttributesPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LEGACY_VERTEX_ATTRIBUTES_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceLimits : ApiElementStruct<"VkPhysicalDeviceLimits", ::VkPhysicalDeviceLimits> {};
+struct VkPhysicalDeviceLineRasterizationFeatures : ApiElementTypedStruct<"VkPhysicalDeviceLineRasterizationFeatures", ::VkPhysicalDeviceLineRasterizationFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LINE_RASTERIZATION_FEATURES> {};
+struct VkPhysicalDeviceLineRasterizationProperties : ApiElementTypedStruct<"VkPhysicalDeviceLineRasterizationProperties", ::VkPhysicalDeviceLineRasterizationProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LINE_RASTERIZATION_PROPERTIES> {};
+struct VkPhysicalDeviceLinearColorAttachmentFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceLinearColorAttachmentFeaturesNV", ::VkPhysicalDeviceLinearColorAttachmentFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LINEAR_COLOR_ATTACHMENT_FEATURES_NV> {};
+struct VkPhysicalDeviceMaintenance10FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance10FeaturesKHR", ::VkPhysicalDeviceMaintenance10FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_10_FEATURES_KHR> {};
+struct VkPhysicalDeviceMaintenance10PropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance10PropertiesKHR", ::VkPhysicalDeviceMaintenance10PropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_10_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceMaintenance11FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance11FeaturesKHR", ::VkPhysicalDeviceMaintenance11FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_11_FEATURES_KHR> {};
+struct VkPhysicalDeviceMaintenance12FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance12FeaturesKHR", ::VkPhysicalDeviceMaintenance12FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_FEATURES_KHR> {};
+struct VkPhysicalDeviceMaintenance12PropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance12PropertiesKHR", ::VkPhysicalDeviceMaintenance12PropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_12_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceMaintenance3Properties : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance3Properties", ::VkPhysicalDeviceMaintenance3Properties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_3_PROPERTIES> {};
+struct VkPhysicalDeviceMaintenance4Features : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance4Features", ::VkPhysicalDeviceMaintenance4Features, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_4_FEATURES> {};
+struct VkPhysicalDeviceMaintenance4Properties : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance4Properties", ::VkPhysicalDeviceMaintenance4Properties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_4_PROPERTIES> {};
+struct VkPhysicalDeviceMaintenance5Features : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance5Features", ::VkPhysicalDeviceMaintenance5Features, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_5_FEATURES> {};
+struct VkPhysicalDeviceMaintenance5Properties : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance5Properties", ::VkPhysicalDeviceMaintenance5Properties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_5_PROPERTIES> {};
+struct VkPhysicalDeviceMaintenance6Features : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance6Features", ::VkPhysicalDeviceMaintenance6Features, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_6_FEATURES> {};
+struct VkPhysicalDeviceMaintenance6Properties : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance6Properties", ::VkPhysicalDeviceMaintenance6Properties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_6_PROPERTIES> {};
+struct VkPhysicalDeviceMaintenance7FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance7FeaturesKHR", ::VkPhysicalDeviceMaintenance7FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_7_FEATURES_KHR> {};
+struct VkPhysicalDeviceMaintenance7PropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance7PropertiesKHR", ::VkPhysicalDeviceMaintenance7PropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_7_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceMaintenance8FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance8FeaturesKHR", ::VkPhysicalDeviceMaintenance8FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_8_FEATURES_KHR> {};
+struct VkPhysicalDeviceMaintenance9FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance9FeaturesKHR", ::VkPhysicalDeviceMaintenance9FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_9_FEATURES_KHR> {};
+struct VkPhysicalDeviceMaintenance9PropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceMaintenance9PropertiesKHR", ::VkPhysicalDeviceMaintenance9PropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_9_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceMapMemoryPlacedFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceMapMemoryPlacedFeaturesEXT", ::VkPhysicalDeviceMapMemoryPlacedFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAP_MEMORY_PLACED_FEATURES_EXT> {};
+struct VkPhysicalDeviceMapMemoryPlacedPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceMapMemoryPlacedPropertiesEXT", ::VkPhysicalDeviceMapMemoryPlacedPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAP_MEMORY_PLACED_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceMemoryBudgetPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceMemoryBudgetPropertiesEXT", ::VkPhysicalDeviceMemoryBudgetPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_BUDGET_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceMemoryDecompressionFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceMemoryDecompressionFeaturesEXT", ::VkPhysicalDeviceMemoryDecompressionFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_DECOMPRESSION_FEATURES_EXT> {};
+struct VkPhysicalDeviceMemoryDecompressionPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceMemoryDecompressionPropertiesEXT", ::VkPhysicalDeviceMemoryDecompressionPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_DECOMPRESSION_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceMemoryPriorityFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceMemoryPriorityFeaturesEXT", ::VkPhysicalDeviceMemoryPriorityFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PRIORITY_FEATURES_EXT> {};
+struct VkPhysicalDeviceMemoryProperties : ApiElementStruct<"VkPhysicalDeviceMemoryProperties", ::VkPhysicalDeviceMemoryProperties> {};
+struct VkPhysicalDeviceMemoryProperties2 : ApiElementTypedStruct<"VkPhysicalDeviceMemoryProperties2", ::VkPhysicalDeviceMemoryProperties2, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2> {};
+struct VkPhysicalDeviceMeshShaderFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceMeshShaderFeaturesEXT", ::VkPhysicalDeviceMeshShaderFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MESH_SHADER_FEATURES_EXT> {};
+struct VkPhysicalDeviceMeshShaderFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceMeshShaderFeaturesNV", ::VkPhysicalDeviceMeshShaderFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MESH_SHADER_FEATURES_NV> {};
+struct VkPhysicalDeviceMeshShaderPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceMeshShaderPropertiesEXT", ::VkPhysicalDeviceMeshShaderPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MESH_SHADER_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceMeshShaderPropertiesNV : ApiElementTypedStruct<"VkPhysicalDeviceMeshShaderPropertiesNV", ::VkPhysicalDeviceMeshShaderPropertiesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MESH_SHADER_PROPERTIES_NV> {};
+struct VkPhysicalDeviceMultiDrawFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceMultiDrawFeaturesEXT", ::VkPhysicalDeviceMultiDrawFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_DRAW_FEATURES_EXT> {};
+struct VkPhysicalDeviceMultiDrawPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceMultiDrawPropertiesEXT", ::VkPhysicalDeviceMultiDrawPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_DRAW_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX : ApiElementTypedStruct<"VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX", ::VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTI_LEVEL_ACCELERATION_STRUCTURE_FEATURES_AMDX> {};
+struct VkPhysicalDeviceMultisampledRenderToSingleSampledFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceMultisampledRenderToSingleSampledFeaturesEXT", ::VkPhysicalDeviceMultisampledRenderToSingleSampledFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_FEATURES_EXT> {};
+struct VkPhysicalDeviceMultisampledRenderToSwapchainFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceMultisampledRenderToSwapchainFeaturesEXT", ::VkPhysicalDeviceMultisampledRenderToSwapchainFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTISAMPLED_RENDER_TO_SWAPCHAIN_FEATURES_EXT> {};
+struct VkPhysicalDeviceMultiviewFeatures : ApiElementTypedStruct<"VkPhysicalDeviceMultiviewFeatures", ::VkPhysicalDeviceMultiviewFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_FEATURES> {};
+struct VkPhysicalDeviceMultiviewPerViewAttributesPropertiesNVX : ApiElementTypedStruct<"VkPhysicalDeviceMultiviewPerViewAttributesPropertiesNVX", ::VkPhysicalDeviceMultiviewPerViewAttributesPropertiesNVX, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_PER_VIEW_ATTRIBUTES_PROPERTIES_NVX> {};
+struct VkPhysicalDeviceMultiviewPerViewRenderAreasFeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceMultiviewPerViewRenderAreasFeaturesQCOM", ::VkPhysicalDeviceMultiviewPerViewRenderAreasFeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_PER_VIEW_RENDER_AREAS_FEATURES_QCOM> {};
+struct VkPhysicalDeviceMultiviewPerViewViewportsFeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceMultiviewPerViewViewportsFeaturesQCOM", ::VkPhysicalDeviceMultiviewPerViewViewportsFeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_PER_VIEW_VIEWPORTS_FEATURES_QCOM> {};
+struct VkPhysicalDeviceMultiviewProperties : ApiElementTypedStruct<"VkPhysicalDeviceMultiviewProperties", ::VkPhysicalDeviceMultiviewProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_PROPERTIES> {};
+struct VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT", ::VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MUTABLE_DESCRIPTOR_TYPE_FEATURES_EXT> {};
+struct VkPhysicalDeviceNestedCommandBufferFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceNestedCommandBufferFeaturesEXT", ::VkPhysicalDeviceNestedCommandBufferFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_NESTED_COMMAND_BUFFER_FEATURES_EXT> {};
+struct VkPhysicalDeviceNestedCommandBufferPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceNestedCommandBufferPropertiesEXT", ::VkPhysicalDeviceNestedCommandBufferPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_NESTED_COMMAND_BUFFER_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceNonSeamlessCubeMapFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceNonSeamlessCubeMapFeaturesEXT", ::VkPhysicalDeviceNonSeamlessCubeMapFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_NON_SEAMLESS_CUBE_MAP_FEATURES_EXT> {};
+struct VkPhysicalDeviceOpacityMicromapFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceOpacityMicromapFeaturesEXT", ::VkPhysicalDeviceOpacityMicromapFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_OPACITY_MICROMAP_FEATURES_EXT> {};
+struct VkPhysicalDeviceOpacityMicromapFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceOpacityMicromapFeaturesKHR", ::VkPhysicalDeviceOpacityMicromapFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_OPACITY_MICROMAP_FEATURES_KHR> {};
+struct VkPhysicalDeviceOpacityMicromapPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceOpacityMicromapPropertiesEXT", ::VkPhysicalDeviceOpacityMicromapPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_OPACITY_MICROMAP_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceOpacityMicromapPropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceOpacityMicromapPropertiesKHR", ::VkPhysicalDeviceOpacityMicromapPropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_OPACITY_MICROMAP_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceOpticalFlowFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceOpticalFlowFeaturesNV", ::VkPhysicalDeviceOpticalFlowFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_OPTICAL_FLOW_FEATURES_NV> {};
+struct VkPhysicalDeviceOpticalFlowPropertiesNV : ApiElementTypedStruct<"VkPhysicalDeviceOpticalFlowPropertiesNV", ::VkPhysicalDeviceOpticalFlowPropertiesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_OPTICAL_FLOW_PROPERTIES_NV> {};
+struct VkPhysicalDevicePCIBusInfoPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDevicePCIBusInfoPropertiesEXT", ::VkPhysicalDevicePCIBusInfoPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PCI_BUS_INFO_PROPERTIES_EXT> {};
+struct VkPhysicalDevicePageableDeviceLocalMemoryFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDevicePageableDeviceLocalMemoryFeaturesEXT", ::VkPhysicalDevicePageableDeviceLocalMemoryFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PAGEABLE_DEVICE_LOCAL_MEMORY_FEATURES_EXT> {};
+struct VkPhysicalDevicePartitionedAccelerationStructureFeaturesNV : ApiElementTypedStruct<"VkPhysicalDevicePartitionedAccelerationStructureFeaturesNV", ::VkPhysicalDevicePartitionedAccelerationStructureFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PARTITIONED_ACCELERATION_STRUCTURE_FEATURES_NV> {};
+struct VkPhysicalDevicePartitionedAccelerationStructurePropertiesNV : ApiElementTypedStruct<"VkPhysicalDevicePartitionedAccelerationStructurePropertiesNV", ::VkPhysicalDevicePartitionedAccelerationStructurePropertiesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PARTITIONED_ACCELERATION_STRUCTURE_PROPERTIES_NV> {};
+struct VkPhysicalDevicePerStageDescriptorSetFeaturesNV : ApiElementTypedStruct<"VkPhysicalDevicePerStageDescriptorSetFeaturesNV", ::VkPhysicalDevicePerStageDescriptorSetFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PER_STAGE_DESCRIPTOR_SET_FEATURES_NV> {};
+struct VkPhysicalDevicePerformanceCountersByRegionFeaturesARM : ApiElementTypedStruct<"VkPhysicalDevicePerformanceCountersByRegionFeaturesARM", ::VkPhysicalDevicePerformanceCountersByRegionFeaturesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PERFORMANCE_COUNTERS_BY_REGION_FEATURES_ARM> {};
+struct VkPhysicalDevicePerformanceCountersByRegionPropertiesARM : ApiElementTypedStruct<"VkPhysicalDevicePerformanceCountersByRegionPropertiesARM", ::VkPhysicalDevicePerformanceCountersByRegionPropertiesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PERFORMANCE_COUNTERS_BY_REGION_PROPERTIES_ARM> {};
+struct VkPhysicalDevicePerformanceQueryFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDevicePerformanceQueryFeaturesKHR", ::VkPhysicalDevicePerformanceQueryFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PERFORMANCE_QUERY_FEATURES_KHR> {};
+struct VkPhysicalDevicePerformanceQueryPropertiesKHR : ApiElementTypedStruct<"VkPhysicalDevicePerformanceQueryPropertiesKHR", ::VkPhysicalDevicePerformanceQueryPropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PERFORMANCE_QUERY_PROPERTIES_KHR> {};
+struct VkPhysicalDevicePipelineBinaryFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDevicePipelineBinaryFeaturesKHR", ::VkPhysicalDevicePipelineBinaryFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_BINARY_FEATURES_KHR> {};
+struct VkPhysicalDevicePipelineBinaryPropertiesKHR : ApiElementTypedStruct<"VkPhysicalDevicePipelineBinaryPropertiesKHR", ::VkPhysicalDevicePipelineBinaryPropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_BINARY_PROPERTIES_KHR> {};
+struct VkPhysicalDevicePipelineCacheIncrementalModeFeaturesSEC : ApiElementTypedStruct<"VkPhysicalDevicePipelineCacheIncrementalModeFeaturesSEC", ::VkPhysicalDevicePipelineCacheIncrementalModeFeaturesSEC, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_CACHE_INCREMENTAL_MODE_FEATURES_SEC> {};
+struct VkPhysicalDevicePipelineCreationCacheControlFeatures : ApiElementTypedStruct<"VkPhysicalDevicePipelineCreationCacheControlFeatures", ::VkPhysicalDevicePipelineCreationCacheControlFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_CREATION_CACHE_CONTROL_FEATURES> {};
+struct VkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR", ::VkPhysicalDevicePipelineExecutablePropertiesFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_EXECUTABLE_PROPERTIES_FEATURES_KHR> {};
+struct VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR", ::VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_LIBRARY_GROUP_HANDLES_FEATURES_KHR> {};
+struct VkPhysicalDevicePipelineOpacityMicromapFeaturesARM : ApiElementTypedStruct<"VkPhysicalDevicePipelineOpacityMicromapFeaturesARM", ::VkPhysicalDevicePipelineOpacityMicromapFeaturesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_OPACITY_MICROMAP_FEATURES_ARM> {};
+struct VkPhysicalDevicePipelineProtectedAccessFeatures : ApiElementTypedStruct<"VkPhysicalDevicePipelineProtectedAccessFeatures", ::VkPhysicalDevicePipelineProtectedAccessFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_PROTECTED_ACCESS_FEATURES> {};
+struct VkPhysicalDevicePipelineRobustnessFeatures : ApiElementTypedStruct<"VkPhysicalDevicePipelineRobustnessFeatures", ::VkPhysicalDevicePipelineRobustnessFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_ROBUSTNESS_FEATURES> {};
+struct VkPhysicalDevicePipelineRobustnessProperties : ApiElementTypedStruct<"VkPhysicalDevicePipelineRobustnessProperties", ::VkPhysicalDevicePipelineRobustnessProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_ROBUSTNESS_PROPERTIES> {};
+struct VkPhysicalDevicePointClippingProperties : ApiElementTypedStruct<"VkPhysicalDevicePointClippingProperties", ::VkPhysicalDevicePointClippingProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_POINT_CLIPPING_PROPERTIES> {};
+struct VkPhysicalDevicePortabilitySubsetFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDevicePortabilitySubsetFeaturesKHR", ::VkPhysicalDevicePortabilitySubsetFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR> {};
+struct VkPhysicalDevicePortabilitySubsetPropertiesKHR : ApiElementTypedStruct<"VkPhysicalDevicePortabilitySubsetPropertiesKHR", ::VkPhysicalDevicePortabilitySubsetPropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR> {};
+struct VkPhysicalDevicePresentBarrierFeaturesNV : ApiElementTypedStruct<"VkPhysicalDevicePresentBarrierFeaturesNV", ::VkPhysicalDevicePresentBarrierFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_BARRIER_FEATURES_NV> {};
+struct VkPhysicalDevicePresentId2FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDevicePresentId2FeaturesKHR", ::VkPhysicalDevicePresentId2FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_ID_2_FEATURES_KHR> {};
+struct VkPhysicalDevicePresentIdFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDevicePresentIdFeaturesKHR", ::VkPhysicalDevicePresentIdFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_ID_FEATURES_KHR> {};
+struct VkPhysicalDevicePresentMeteringFeaturesNV : ApiElementTypedStruct<"VkPhysicalDevicePresentMeteringFeaturesNV", ::VkPhysicalDevicePresentMeteringFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_METERING_FEATURES_NV> {};
+struct VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR", ::VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_MODE_FIFO_LATEST_READY_FEATURES_KHR> {};
+struct VkPhysicalDevicePresentTimingFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDevicePresentTimingFeaturesEXT", ::VkPhysicalDevicePresentTimingFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_TIMING_FEATURES_EXT> {};
+struct VkPhysicalDevicePresentWait2FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDevicePresentWait2FeaturesKHR", ::VkPhysicalDevicePresentWait2FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_WAIT_2_FEATURES_KHR> {};
+struct VkPhysicalDevicePresentWaitFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDevicePresentWaitFeaturesKHR", ::VkPhysicalDevicePresentWaitFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_WAIT_FEATURES_KHR> {};
+struct VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT", ::VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT> {};
+struct VkPhysicalDevicePrimitiveTopologyListRestartFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDevicePrimitiveTopologyListRestartFeaturesEXT", ::VkPhysicalDevicePrimitiveTopologyListRestartFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_TOPOLOGY_LIST_RESTART_FEATURES_EXT> {};
+struct VkPhysicalDevicePrimitivesGeneratedQueryFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDevicePrimitivesGeneratedQueryFeaturesEXT", ::VkPhysicalDevicePrimitivesGeneratedQueryFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVES_GENERATED_QUERY_FEATURES_EXT> {};
+struct VkPhysicalDevicePrivateDataBaseHandleFeaturesNV : ApiElementTypedStruct<"VkPhysicalDevicePrivateDataBaseHandleFeaturesNV", ::VkPhysicalDevicePrivateDataBaseHandleFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIVATE_DATA_BASE_HANDLE_FEATURES_NV> {};
+struct VkPhysicalDevicePrivateDataFeatures : ApiElementTypedStruct<"VkPhysicalDevicePrivateDataFeatures", ::VkPhysicalDevicePrivateDataFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIVATE_DATA_FEATURES> {};
+struct VkPhysicalDeviceProperties : ApiElementStruct<"VkPhysicalDeviceProperties", ::VkPhysicalDeviceProperties> {};
+struct VkPhysicalDeviceProperties2 : ApiElementTypedStruct<"VkPhysicalDeviceProperties2", ::VkPhysicalDeviceProperties2, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2> {};
+struct VkPhysicalDeviceProtectedMemoryFeatures : ApiElementTypedStruct<"VkPhysicalDeviceProtectedMemoryFeatures", ::VkPhysicalDeviceProtectedMemoryFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROTECTED_MEMORY_FEATURES> {};
+struct VkPhysicalDeviceProtectedMemoryProperties : ApiElementTypedStruct<"VkPhysicalDeviceProtectedMemoryProperties", ::VkPhysicalDeviceProtectedMemoryProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROTECTED_MEMORY_PROPERTIES> {};
+struct VkPhysicalDeviceProvokingVertexFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceProvokingVertexFeaturesEXT", ::VkPhysicalDeviceProvokingVertexFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROVOKING_VERTEX_FEATURES_EXT> {};
+struct VkPhysicalDeviceProvokingVertexPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceProvokingVertexPropertiesEXT", ::VkPhysicalDeviceProvokingVertexPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROVOKING_VERTEX_PROPERTIES_EXT> {};
+struct VkPhysicalDevicePushConstantBankFeaturesNV : ApiElementTypedStruct<"VkPhysicalDevicePushConstantBankFeaturesNV", ::VkPhysicalDevicePushConstantBankFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PUSH_CONSTANT_BANK_FEATURES_NV> {};
+struct VkPhysicalDevicePushConstantBankPropertiesNV : ApiElementTypedStruct<"VkPhysicalDevicePushConstantBankPropertiesNV", ::VkPhysicalDevicePushConstantBankPropertiesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PUSH_CONSTANT_BANK_PROPERTIES_NV> {};
+struct VkPhysicalDevicePushDescriptorProperties : ApiElementTypedStruct<"VkPhysicalDevicePushDescriptorProperties", ::VkPhysicalDevicePushDescriptorProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PUSH_DESCRIPTOR_PROPERTIES> {};
+struct VkPhysicalDeviceQueueFamilyDataGraphProcessingEngineInfoARM : ApiElementTypedStruct<"VkPhysicalDeviceQueueFamilyDataGraphProcessingEngineInfoARM", ::VkPhysicalDeviceQueueFamilyDataGraphProcessingEngineInfoARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_QUEUE_FAMILY_DATA_GRAPH_PROCESSING_ENGINE_INFO_ARM> {};
+struct VkPhysicalDeviceQueuePerfHintFeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceQueuePerfHintFeaturesQCOM", ::VkPhysicalDeviceQueuePerfHintFeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_QUEUE_PERF_HINT_FEATURES_QCOM> {};
+struct VkPhysicalDeviceQueuePerfHintPropertiesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceQueuePerfHintPropertiesQCOM", ::VkPhysicalDeviceQueuePerfHintPropertiesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_QUEUE_PERF_HINT_PROPERTIES_QCOM> {};
+struct VkPhysicalDeviceRGBA10X6FormatsFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceRGBA10X6FormatsFeaturesEXT", ::VkPhysicalDeviceRGBA10X6FormatsFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RGBA10X6_FORMATS_FEATURES_EXT> {};
+struct VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT", ::VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RASTERIZATION_ORDER_ATTACHMENT_ACCESS_FEATURES_EXT> {};
+struct VkPhysicalDeviceRawAccessChainsFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceRawAccessChainsFeaturesNV", ::VkPhysicalDeviceRawAccessChainsFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAW_ACCESS_CHAINS_FEATURES_NV> {};
+struct VkPhysicalDeviceRayQueryFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceRayQueryFeaturesKHR", ::VkPhysicalDeviceRayQueryFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR> {};
+struct VkPhysicalDeviceRayTracingInvocationReorderFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceRayTracingInvocationReorderFeaturesEXT", ::VkPhysicalDeviceRayTracingInvocationReorderFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_INVOCATION_REORDER_FEATURES_EXT> {};
+struct VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV", ::VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_INVOCATION_REORDER_FEATURES_NV> {};
+struct VkPhysicalDeviceRayTracingInvocationReorderPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceRayTracingInvocationReorderPropertiesEXT", ::VkPhysicalDeviceRayTracingInvocationReorderPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_INVOCATION_REORDER_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceRayTracingInvocationReorderPropertiesNV : ApiElementTypedStruct<"VkPhysicalDeviceRayTracingInvocationReorderPropertiesNV", ::VkPhysicalDeviceRayTracingInvocationReorderPropertiesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_INVOCATION_REORDER_PROPERTIES_NV> {};
+struct VkPhysicalDeviceRayTracingLinearSweptSpheresFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceRayTracingLinearSweptSpheresFeaturesNV", ::VkPhysicalDeviceRayTracingLinearSweptSpheresFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_LINEAR_SWEPT_SPHERES_FEATURES_NV> {};
+struct VkPhysicalDeviceRayTracingMaintenance1FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceRayTracingMaintenance1FeaturesKHR", ::VkPhysicalDeviceRayTracingMaintenance1FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_MAINTENANCE_1_FEATURES_KHR> {};
+struct VkPhysicalDeviceRayTracingMotionBlurFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceRayTracingMotionBlurFeaturesNV", ::VkPhysicalDeviceRayTracingMotionBlurFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_MOTION_BLUR_FEATURES_NV> {};
+struct VkPhysicalDeviceRayTracingPipelineFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceRayTracingPipelineFeaturesKHR", ::VkPhysicalDeviceRayTracingPipelineFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_PIPELINE_FEATURES_KHR> {};
+struct VkPhysicalDeviceRayTracingPipelinePropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceRayTracingPipelinePropertiesKHR", ::VkPhysicalDeviceRayTracingPipelinePropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_PIPELINE_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR", ::VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_POSITION_FETCH_FEATURES_KHR> {};
+struct VkPhysicalDeviceRayTracingPropertiesNV : ApiElementTypedStruct<"VkPhysicalDeviceRayTracingPropertiesNV", ::VkPhysicalDeviceRayTracingPropertiesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_PROPERTIES_NV> {};
+struct VkPhysicalDeviceRayTracingValidationFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceRayTracingValidationFeaturesNV", ::VkPhysicalDeviceRayTracingValidationFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_VALIDATION_FEATURES_NV> {};
+struct VkPhysicalDeviceRelaxedLineRasterizationFeaturesIMG : ApiElementTypedStruct<"VkPhysicalDeviceRelaxedLineRasterizationFeaturesIMG", ::VkPhysicalDeviceRelaxedLineRasterizationFeaturesIMG, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RELAXED_LINE_RASTERIZATION_FEATURES_IMG> {};
+struct VkPhysicalDeviceRenderPassStripedFeaturesARM : ApiElementTypedStruct<"VkPhysicalDeviceRenderPassStripedFeaturesARM", ::VkPhysicalDeviceRenderPassStripedFeaturesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RENDER_PASS_STRIPED_FEATURES_ARM> {};
+struct VkPhysicalDeviceRenderPassStripedPropertiesARM : ApiElementTypedStruct<"VkPhysicalDeviceRenderPassStripedPropertiesARM", ::VkPhysicalDeviceRenderPassStripedPropertiesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RENDER_PASS_STRIPED_PROPERTIES_ARM> {};
+struct VkPhysicalDeviceRepresentativeFragmentTestFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceRepresentativeFragmentTestFeaturesNV", ::VkPhysicalDeviceRepresentativeFragmentTestFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_REPRESENTATIVE_FRAGMENT_TEST_FEATURES_NV> {};
+struct VkPhysicalDeviceRobustness2FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceRobustness2FeaturesKHR", ::VkPhysicalDeviceRobustness2FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_FEATURES_KHR> {};
+struct VkPhysicalDeviceRobustness2PropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceRobustness2PropertiesKHR", ::VkPhysicalDeviceRobustness2PropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceSampleLocationsPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceSampleLocationsPropertiesEXT", ::VkPhysicalDeviceSampleLocationsPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SAMPLE_LOCATIONS_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceSamplerFilterMinmaxProperties : ApiElementTypedStruct<"VkPhysicalDeviceSamplerFilterMinmaxProperties", ::VkPhysicalDeviceSamplerFilterMinmaxProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SAMPLER_FILTER_MINMAX_PROPERTIES> {};
+struct VkPhysicalDeviceSamplerYcbcrConversionFeatures : ApiElementTypedStruct<"VkPhysicalDeviceSamplerYcbcrConversionFeatures", ::VkPhysicalDeviceSamplerYcbcrConversionFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SAMPLER_YCBCR_CONVERSION_FEATURES> {};
+struct VkPhysicalDeviceScalarBlockLayoutFeatures : ApiElementTypedStruct<"VkPhysicalDeviceScalarBlockLayoutFeatures", ::VkPhysicalDeviceScalarBlockLayoutFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SCALAR_BLOCK_LAYOUT_FEATURES> {};
+struct VkPhysicalDeviceSchedulingControlsDispatchParametersPropertiesARM : ApiElementTypedStruct<"VkPhysicalDeviceSchedulingControlsDispatchParametersPropertiesARM", ::VkPhysicalDeviceSchedulingControlsDispatchParametersPropertiesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SCHEDULING_CONTROLS_DISPATCH_PARAMETERS_PROPERTIES_ARM> {};
+struct VkPhysicalDeviceSchedulingControlsFeaturesARM : ApiElementTypedStruct<"VkPhysicalDeviceSchedulingControlsFeaturesARM", ::VkPhysicalDeviceSchedulingControlsFeaturesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SCHEDULING_CONTROLS_FEATURES_ARM> {};
+struct VkPhysicalDeviceSchedulingControlsFlagBitsARM : ApiElementEnum<"VkPhysicalDeviceSchedulingControlsFlagBitsARM", ::VkPhysicalDeviceSchedulingControlsFlagBitsARM, enumerants::VkPhysicalDeviceSchedulingControlsFlagBitsARM> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPhysicalDeviceSchedulingControlsFlagsARM : ApiElementBitmask<"VkPhysicalDeviceSchedulingControlsFlagsARM", ::VkPhysicalDeviceSchedulingControlsFlagsARM, VkFlags64, VkPhysicalDeviceSchedulingControlsFlagBitsARM> {};
+struct VkPhysicalDeviceSchedulingControlsPropertiesARM : ApiElementTypedStruct<"VkPhysicalDeviceSchedulingControlsPropertiesARM", ::VkPhysicalDeviceSchedulingControlsPropertiesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SCHEDULING_CONTROLS_PROPERTIES_ARM> {};
+struct VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures : ApiElementTypedStruct<"VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures", ::VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SEPARATE_DEPTH_STENCIL_LAYOUTS_FEATURES> {};
+struct VkPhysicalDeviceShader64BitIndexingFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShader64BitIndexingFeaturesEXT", ::VkPhysicalDeviceShader64BitIndexingFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_64_BIT_INDEXING_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderAbortFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceShaderAbortFeaturesKHR", ::VkPhysicalDeviceShaderAbortFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ABORT_FEATURES_KHR> {};
+struct VkPhysicalDeviceShaderAbortPropertiesKHR : ApiElementTypedStruct<"VkPhysicalDeviceShaderAbortPropertiesKHR", ::VkPhysicalDeviceShaderAbortPropertiesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ABORT_PROPERTIES_KHR> {};
+struct VkPhysicalDeviceShaderAtomicFloat16VectorFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceShaderAtomicFloat16VectorFeaturesNV", ::VkPhysicalDeviceShaderAtomicFloat16VectorFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_FLOAT16_VECTOR_FEATURES_NV> {};
+struct VkPhysicalDeviceShaderAtomicFloat2FeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderAtomicFloat2FeaturesEXT", ::VkPhysicalDeviceShaderAtomicFloat2FeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_FLOAT_2_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderAtomicFloatFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderAtomicFloatFeaturesEXT", ::VkPhysicalDeviceShaderAtomicFloatFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_FLOAT_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderAtomicInt64Features : ApiElementTypedStruct<"VkPhysicalDeviceShaderAtomicInt64Features", ::VkPhysicalDeviceShaderAtomicInt64Features, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_INT64_FEATURES> {};
+struct VkPhysicalDeviceShaderBfloat16FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceShaderBfloat16FeaturesKHR", ::VkPhysicalDeviceShaderBfloat16FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_BFLOAT16_FEATURES_KHR> {};
+struct VkPhysicalDeviceShaderClockFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceShaderClockFeaturesKHR", ::VkPhysicalDeviceShaderClockFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CLOCK_FEATURES_KHR> {};
+struct VkPhysicalDeviceShaderConstantDataFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceShaderConstantDataFeaturesKHR", ::VkPhysicalDeviceShaderConstantDataFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CONSTANT_DATA_FEATURES_KHR> {};
+struct VkPhysicalDeviceShaderCoreBuiltinsFeaturesARM : ApiElementTypedStruct<"VkPhysicalDeviceShaderCoreBuiltinsFeaturesARM", ::VkPhysicalDeviceShaderCoreBuiltinsFeaturesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CORE_BUILTINS_FEATURES_ARM> {};
+struct VkPhysicalDeviceShaderCoreBuiltinsPropertiesARM : ApiElementTypedStruct<"VkPhysicalDeviceShaderCoreBuiltinsPropertiesARM", ::VkPhysicalDeviceShaderCoreBuiltinsPropertiesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CORE_BUILTINS_PROPERTIES_ARM> {};
+struct VkPhysicalDeviceShaderCoreProperties2AMD : ApiElementTypedStruct<"VkPhysicalDeviceShaderCoreProperties2AMD", ::VkPhysicalDeviceShaderCoreProperties2AMD, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CORE_PROPERTIES_2_AMD> {};
+struct VkPhysicalDeviceShaderCorePropertiesAMD : ApiElementTypedStruct<"VkPhysicalDeviceShaderCorePropertiesAMD", ::VkPhysicalDeviceShaderCorePropertiesAMD, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CORE_PROPERTIES_AMD> {};
+struct VkPhysicalDeviceShaderCorePropertiesARM : ApiElementTypedStruct<"VkPhysicalDeviceShaderCorePropertiesARM", ::VkPhysicalDeviceShaderCorePropertiesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CORE_PROPERTIES_ARM> {};
+struct VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures : ApiElementTypedStruct<"VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures", ::VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_DEMOTE_TO_HELPER_INVOCATION_FEATURES> {};
+struct VkPhysicalDeviceShaderDrawParametersFeatures : ApiElementTypedStruct<"VkPhysicalDeviceShaderDrawParametersFeatures", ::VkPhysicalDeviceShaderDrawParametersFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_DRAW_PARAMETERS_FEATURES> {};
+struct VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesAMD : ApiElementTypedStruct<"VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesAMD", ::VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesAMD, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_AMD> {};
+struct VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT", ::VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderExpectAssumeFeatures : ApiElementTypedStruct<"VkPhysicalDeviceShaderExpectAssumeFeatures", ::VkPhysicalDeviceShaderExpectAssumeFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EXPECT_ASSUME_FEATURES> {};
+struct VkPhysicalDeviceShaderFloat16Int8Features : ApiElementTypedStruct<"VkPhysicalDeviceShaderFloat16Int8Features", ::VkPhysicalDeviceShaderFloat16Int8Features, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES> {};
+struct VkPhysicalDeviceShaderFloat8FeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderFloat8FeaturesEXT", ::VkPhysicalDeviceShaderFloat8FeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT8_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderFloatControls2Features : ApiElementTypedStruct<"VkPhysicalDeviceShaderFloatControls2Features", ::VkPhysicalDeviceShaderFloatControls2Features, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT_CONTROLS_2_FEATURES> {};
+struct VkPhysicalDeviceShaderFmaFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceShaderFmaFeaturesKHR", ::VkPhysicalDeviceShaderFmaFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FMA_FEATURES_KHR> {};
+struct VkPhysicalDeviceShaderImageAtomicInt64FeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderImageAtomicInt64FeaturesEXT", ::VkPhysicalDeviceShaderImageAtomicInt64FeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_IMAGE_ATOMIC_INT64_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderImageFootprintFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceShaderImageFootprintFeaturesNV", ::VkPhysicalDeviceShaderImageFootprintFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_IMAGE_FOOTPRINT_FEATURES_NV> {};
+struct VkPhysicalDeviceShaderIntegerDotProductFeatures : ApiElementTypedStruct<"VkPhysicalDeviceShaderIntegerDotProductFeatures", ::VkPhysicalDeviceShaderIntegerDotProductFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_INTEGER_DOT_PRODUCT_FEATURES> {};
+struct VkPhysicalDeviceShaderIntegerDotProductProperties : ApiElementTypedStruct<"VkPhysicalDeviceShaderIntegerDotProductProperties", ::VkPhysicalDeviceShaderIntegerDotProductProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_INTEGER_DOT_PRODUCT_PROPERTIES> {};
+struct VkPhysicalDeviceShaderIntegerFunctions2FeaturesINTEL : ApiElementTypedStruct<"VkPhysicalDeviceShaderIntegerFunctions2FeaturesINTEL", ::VkPhysicalDeviceShaderIntegerFunctions2FeaturesINTEL, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_INTEGER_FUNCTIONS_2_FEATURES_INTEL> {};
+struct VkPhysicalDeviceShaderLongVectorFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderLongVectorFeaturesEXT", ::VkPhysicalDeviceShaderLongVectorFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_LONG_VECTOR_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderLongVectorPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderLongVectorPropertiesEXT", ::VkPhysicalDeviceShaderLongVectorPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_LONG_VECTOR_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR", ::VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MAXIMAL_RECONVERGENCE_FEATURES_KHR> {};
+struct VkPhysicalDeviceShaderMixedFloatDotProductFeaturesVALVE : ApiElementTypedStruct<"VkPhysicalDeviceShaderMixedFloatDotProductFeaturesVALVE", ::VkPhysicalDeviceShaderMixedFloatDotProductFeaturesVALVE, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MIXED_FLOAT_DOT_PRODUCT_FEATURES_VALVE> {};
+struct VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT", ::VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MODULE_IDENTIFIER_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderModuleIdentifierPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderModuleIdentifierPropertiesEXT", ::VkPhysicalDeviceShaderModuleIdentifierPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MODULE_IDENTIFIER_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceShaderMultipleWaitQueuesFeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceShaderMultipleWaitQueuesFeaturesQCOM", ::VkPhysicalDeviceShaderMultipleWaitQueuesFeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MULTIPLE_WAIT_QUEUES_FEATURES_QCOM> {};
+struct VkPhysicalDeviceShaderMultipleWaitQueuesPropertiesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceShaderMultipleWaitQueuesPropertiesQCOM", ::VkPhysicalDeviceShaderMultipleWaitQueuesPropertiesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MULTIPLE_WAIT_QUEUES_PROPERTIES_QCOM> {};
+struct VkPhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT", ::VkPhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_OCP_MICROSCALING_TYPES_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderObjectFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderObjectFeaturesEXT", ::VkPhysicalDeviceShaderObjectFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_OBJECT_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderObjectPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderObjectPropertiesEXT", ::VkPhysicalDeviceShaderObjectPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_OBJECT_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceShaderQuadControlFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceShaderQuadControlFeaturesKHR", ::VkPhysicalDeviceShaderQuadControlFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_QUAD_CONTROL_FEATURES_KHR> {};
+struct VkPhysicalDeviceShaderRelaxedExtendedInstructionFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceShaderRelaxedExtendedInstructionFeaturesKHR", ::VkPhysicalDeviceShaderRelaxedExtendedInstructionFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_RELAXED_EXTENDED_INSTRUCTION_FEATURES_KHR> {};
+struct VkPhysicalDeviceShaderReplicatedCompositesFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderReplicatedCompositesFeaturesEXT", ::VkPhysicalDeviceShaderReplicatedCompositesFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_REPLICATED_COMPOSITES_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderSMBuiltinsFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceShaderSMBuiltinsFeaturesNV", ::VkPhysicalDeviceShaderSMBuiltinsFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SM_BUILTINS_FEATURES_NV> {};
+struct VkPhysicalDeviceShaderSMBuiltinsPropertiesNV : ApiElementTypedStruct<"VkPhysicalDeviceShaderSMBuiltinsPropertiesNV", ::VkPhysicalDeviceShaderSMBuiltinsPropertiesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SM_BUILTINS_PROPERTIES_NV> {};
+struct VkPhysicalDeviceShaderSplitBarrierFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderSplitBarrierFeaturesEXT", ::VkPhysicalDeviceShaderSplitBarrierFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SPLIT_BARRIER_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderSplitBarrierPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderSplitBarrierPropertiesEXT", ::VkPhysicalDeviceShaderSplitBarrierPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SPLIT_BARRIER_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures : ApiElementTypedStruct<"VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures", ::VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SUBGROUP_EXTENDED_TYPES_FEATURES> {};
+struct VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT", ::VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SUBGROUP_PARTITIONED_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderSubgroupRotateFeatures : ApiElementTypedStruct<"VkPhysicalDeviceShaderSubgroupRotateFeatures", ::VkPhysicalDeviceShaderSubgroupRotateFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SUBGROUP_ROTATE_FEATURES> {};
+struct VkPhysicalDeviceShaderSubgroupUniformControlFlowFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceShaderSubgroupUniformControlFlowFeaturesKHR", ::VkPhysicalDeviceShaderSubgroupUniformControlFlowFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SUBGROUP_UNIFORM_CONTROL_FLOW_FEATURES_KHR> {};
+struct VkPhysicalDeviceShaderTerminateInvocationFeatures : ApiElementTypedStruct<"VkPhysicalDeviceShaderTerminateInvocationFeatures", ::VkPhysicalDeviceShaderTerminateInvocationFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_TERMINATE_INVOCATION_FEATURES> {};
+struct VkPhysicalDeviceShaderTileImageFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderTileImageFeaturesEXT", ::VkPhysicalDeviceShaderTileImageFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_TILE_IMAGE_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderTileImagePropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderTileImagePropertiesEXT", ::VkPhysicalDeviceShaderTileImagePropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_TILE_IMAGE_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceShaderUniformBufferUnsizedArrayFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceShaderUniformBufferUnsizedArrayFeaturesEXT", ::VkPhysicalDeviceShaderUniformBufferUnsizedArrayFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_UNIFORM_BUFFER_UNSIZED_ARRAY_FEATURES_EXT> {};
+struct VkPhysicalDeviceShaderUntypedPointersFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceShaderUntypedPointersFeaturesKHR", ::VkPhysicalDeviceShaderUntypedPointersFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_UNTYPED_POINTERS_FEATURES_KHR> {};
+struct VkPhysicalDeviceShadingRateImageFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceShadingRateImageFeaturesNV", ::VkPhysicalDeviceShadingRateImageFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADING_RATE_IMAGE_FEATURES_NV> {};
+struct VkPhysicalDeviceShadingRateImagePropertiesNV : ApiElementTypedStruct<"VkPhysicalDeviceShadingRateImagePropertiesNV", ::VkPhysicalDeviceShadingRateImagePropertiesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADING_RATE_IMAGE_PROPERTIES_NV> {};
+struct VkPhysicalDeviceSparseImageFormatInfo2 : ApiElementTypedStruct<"VkPhysicalDeviceSparseImageFormatInfo2", ::VkPhysicalDeviceSparseImageFormatInfo2, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SPARSE_IMAGE_FORMAT_INFO_2> {};
+struct VkPhysicalDeviceSparseProperties : ApiElementStruct<"VkPhysicalDeviceSparseProperties", ::VkPhysicalDeviceSparseProperties> {};
+struct VkPhysicalDeviceSubgroupProperties : ApiElementTypedStruct<"VkPhysicalDeviceSubgroupProperties", ::VkPhysicalDeviceSubgroupProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_PROPERTIES> {};
+struct VkPhysicalDeviceSubgroupSizeControlFeatures : ApiElementTypedStruct<"VkPhysicalDeviceSubgroupSizeControlFeatures", ::VkPhysicalDeviceSubgroupSizeControlFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_SIZE_CONTROL_FEATURES> {};
+struct VkPhysicalDeviceSubgroupSizeControlProperties : ApiElementTypedStruct<"VkPhysicalDeviceSubgroupSizeControlProperties", ::VkPhysicalDeviceSubgroupSizeControlProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_SIZE_CONTROL_PROPERTIES> {};
+struct VkPhysicalDeviceSubpassMergeFeedbackFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceSubpassMergeFeedbackFeaturesEXT", ::VkPhysicalDeviceSubpassMergeFeedbackFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBPASS_MERGE_FEEDBACK_FEATURES_EXT> {};
+struct VkPhysicalDeviceSurfaceInfo2KHR : ApiElementTypedStruct<"VkPhysicalDeviceSurfaceInfo2KHR", ::VkPhysicalDeviceSurfaceInfo2KHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SURFACE_INFO_2_KHR> {};
+struct VkPhysicalDeviceSwapchainMaintenance1FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceSwapchainMaintenance1FeaturesKHR", ::VkPhysicalDeviceSwapchainMaintenance1FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SWAPCHAIN_MAINTENANCE_1_FEATURES_KHR> {};
+struct VkPhysicalDeviceSynchronization2Features : ApiElementTypedStruct<"VkPhysicalDeviceSynchronization2Features", ::VkPhysicalDeviceSynchronization2Features, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES> {};
+struct VkPhysicalDeviceTensorFeaturesARM : ApiElementTypedStruct<"VkPhysicalDeviceTensorFeaturesARM", ::VkPhysicalDeviceTensorFeaturesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TENSOR_FEATURES_ARM> {};
+struct VkPhysicalDeviceTensorPropertiesARM : ApiElementTypedStruct<"VkPhysicalDeviceTensorPropertiesARM", ::VkPhysicalDeviceTensorPropertiesARM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TENSOR_PROPERTIES_ARM> {};
+struct VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT", ::VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TEXEL_BUFFER_ALIGNMENT_FEATURES_EXT> {};
+struct VkPhysicalDeviceTexelBufferAlignmentProperties : ApiElementTypedStruct<"VkPhysicalDeviceTexelBufferAlignmentProperties", ::VkPhysicalDeviceTexelBufferAlignmentProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TEXEL_BUFFER_ALIGNMENT_PROPERTIES> {};
+struct VkPhysicalDeviceTextureCompressionASTC3DFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceTextureCompressionASTC3DFeaturesEXT", ::VkPhysicalDeviceTextureCompressionASTC3DFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TEXTURE_COMPRESSION_ASTC_3D_FEATURES_EXT> {};
+struct VkPhysicalDeviceTextureCompressionASTCHDRFeatures : ApiElementTypedStruct<"VkPhysicalDeviceTextureCompressionASTCHDRFeatures", ::VkPhysicalDeviceTextureCompressionASTCHDRFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TEXTURE_COMPRESSION_ASTC_HDR_FEATURES> {};
+struct VkPhysicalDeviceThrottleHintFeaturesSEC : ApiElementTypedStruct<"VkPhysicalDeviceThrottleHintFeaturesSEC", ::VkPhysicalDeviceThrottleHintFeaturesSEC, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_THROTTLE_HINT_FEATURES_SEC> {};
+struct VkPhysicalDeviceTileMemoryHeapFeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceTileMemoryHeapFeaturesQCOM", ::VkPhysicalDeviceTileMemoryHeapFeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TILE_MEMORY_HEAP_FEATURES_QCOM> {};
+struct VkPhysicalDeviceTileMemoryHeapPropertiesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceTileMemoryHeapPropertiesQCOM", ::VkPhysicalDeviceTileMemoryHeapPropertiesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TILE_MEMORY_HEAP_PROPERTIES_QCOM> {};
+struct VkPhysicalDeviceTilePropertiesFeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceTilePropertiesFeaturesQCOM", ::VkPhysicalDeviceTilePropertiesFeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TILE_PROPERTIES_FEATURES_QCOM> {};
+struct VkPhysicalDeviceTileShadingFeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceTileShadingFeaturesQCOM", ::VkPhysicalDeviceTileShadingFeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TILE_SHADING_FEATURES_QCOM> {};
+struct VkPhysicalDeviceTileShadingPropertiesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceTileShadingPropertiesQCOM", ::VkPhysicalDeviceTileShadingPropertiesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TILE_SHADING_PROPERTIES_QCOM> {};
+struct VkPhysicalDeviceTimelineSemaphoreFeatures : ApiElementTypedStruct<"VkPhysicalDeviceTimelineSemaphoreFeatures", ::VkPhysicalDeviceTimelineSemaphoreFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES> {};
+struct VkPhysicalDeviceTimelineSemaphoreProperties : ApiElementTypedStruct<"VkPhysicalDeviceTimelineSemaphoreProperties", ::VkPhysicalDeviceTimelineSemaphoreProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_PROPERTIES> {};
+struct VkPhysicalDeviceToolProperties : ApiElementTypedStruct<"VkPhysicalDeviceToolProperties", ::VkPhysicalDeviceToolProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TOOL_PROPERTIES> {};
+struct VkPhysicalDeviceTransformFeedbackFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceTransformFeedbackFeaturesEXT", ::VkPhysicalDeviceTransformFeedbackFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TRANSFORM_FEEDBACK_FEATURES_EXT> {};
+struct VkPhysicalDeviceTransformFeedbackPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceTransformFeedbackPropertiesEXT", ::VkPhysicalDeviceTransformFeedbackPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TRANSFORM_FEEDBACK_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceType : ApiElementEnum<"VkPhysicalDeviceType", ::VkPhysicalDeviceType, enumerants::VkPhysicalDeviceType> {};
+struct VkPhysicalDeviceUnifiedImageLayoutsFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceUnifiedImageLayoutsFeaturesKHR", ::VkPhysicalDeviceUnifiedImageLayoutsFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_UNIFIED_IMAGE_LAYOUTS_FEATURES_KHR> {};
+struct VkPhysicalDeviceUniformBufferStandardLayoutFeatures : ApiElementTypedStruct<"VkPhysicalDeviceUniformBufferStandardLayoutFeatures", ::VkPhysicalDeviceUniformBufferStandardLayoutFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_UNIFORM_BUFFER_STANDARD_LAYOUT_FEATURES> {};
+struct VkPhysicalDeviceVariablePointersFeatures : ApiElementTypedStruct<"VkPhysicalDeviceVariablePointersFeatures", ::VkPhysicalDeviceVariablePointersFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VARIABLE_POINTERS_FEATURES> {};
+struct VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT", ::VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ADDRESS_BINDING_UNRESTRICTED_FEATURES_EXT> {};
+struct VkPhysicalDeviceVertexAttributeDivisorFeatures : ApiElementTypedStruct<"VkPhysicalDeviceVertexAttributeDivisorFeatures", ::VkPhysicalDeviceVertexAttributeDivisorFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ATTRIBUTE_DIVISOR_FEATURES> {};
+struct VkPhysicalDeviceVertexAttributeDivisorProperties : ApiElementTypedStruct<"VkPhysicalDeviceVertexAttributeDivisorProperties", ::VkPhysicalDeviceVertexAttributeDivisorProperties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ATTRIBUTE_DIVISOR_PROPERTIES> {};
+struct VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT : ApiElementTypedStruct<"VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT", ::VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ATTRIBUTE_DIVISOR_PROPERTIES_EXT> {};
+struct VkPhysicalDeviceVertexAttributeRobustnessFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceVertexAttributeRobustnessFeaturesEXT", ::VkPhysicalDeviceVertexAttributeRobustnessFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ATTRIBUTE_ROBUSTNESS_FEATURES_EXT> {};
+struct VkPhysicalDeviceVertexInputDynamicStateFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceVertexInputDynamicStateFeaturesEXT", ::VkPhysicalDeviceVertexInputDynamicStateFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_INPUT_DYNAMIC_STATE_FEATURES_EXT> {};
+struct VkPhysicalDeviceVideoDecodeVP9FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceVideoDecodeVP9FeaturesKHR", ::VkPhysicalDeviceVideoDecodeVP9FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_DECODE_VP9_FEATURES_KHR> {};
+struct VkPhysicalDeviceVideoEncodeAV1FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceVideoEncodeAV1FeaturesKHR", ::VkPhysicalDeviceVideoEncodeAV1FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_AV1_FEATURES_KHR> {};
+struct VkPhysicalDeviceVideoEncodeFeedback2FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceVideoEncodeFeedback2FeaturesKHR", ::VkPhysicalDeviceVideoEncodeFeedback2FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_FEEDBACK_2_FEATURES_KHR> {};
+struct VkPhysicalDeviceVideoEncodeIntraRefreshFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceVideoEncodeIntraRefreshFeaturesKHR", ::VkPhysicalDeviceVideoEncodeIntraRefreshFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_INTRA_REFRESH_FEATURES_KHR> {};
+struct VkPhysicalDeviceVideoEncodeQualityLevelInfoKHR : ApiElementTypedStruct<"VkPhysicalDeviceVideoEncodeQualityLevelInfoKHR", ::VkPhysicalDeviceVideoEncodeQualityLevelInfoKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_QUALITY_LEVEL_INFO_KHR> {};
+struct VkPhysicalDeviceVideoEncodeQuantizationMapFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceVideoEncodeQuantizationMapFeaturesKHR", ::VkPhysicalDeviceVideoEncodeQuantizationMapFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_QUANTIZATION_MAP_FEATURES_KHR> {};
+struct VkPhysicalDeviceVideoEncodeRgbConversionFeaturesVALVE : ApiElementTypedStruct<"VkPhysicalDeviceVideoEncodeRgbConversionFeaturesVALVE", ::VkPhysicalDeviceVideoEncodeRgbConversionFeaturesVALVE, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_RGB_CONVERSION_FEATURES_VALVE> {};
+struct VkPhysicalDeviceVideoFormatInfoKHR : ApiElementTypedStruct<"VkPhysicalDeviceVideoFormatInfoKHR", ::VkPhysicalDeviceVideoFormatInfoKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_FORMAT_INFO_KHR> {};
+struct VkPhysicalDeviceVideoMaintenance1FeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceVideoMaintenance1FeaturesKHR", ::VkPhysicalDeviceVideoMaintenance1FeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_MAINTENANCE_1_FEATURES_KHR> {};
+struct VkPhysicalDeviceVulkan11Features : ApiElementTypedStruct<"VkPhysicalDeviceVulkan11Features", ::VkPhysicalDeviceVulkan11Features, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES> {};
+struct VkPhysicalDeviceVulkan11Properties : ApiElementTypedStruct<"VkPhysicalDeviceVulkan11Properties", ::VkPhysicalDeviceVulkan11Properties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_PROPERTIES> {};
+struct VkPhysicalDeviceVulkan12Features : ApiElementTypedStruct<"VkPhysicalDeviceVulkan12Features", ::VkPhysicalDeviceVulkan12Features, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES> {};
+struct VkPhysicalDeviceVulkan12Properties : ApiElementTypedStruct<"VkPhysicalDeviceVulkan12Properties", ::VkPhysicalDeviceVulkan12Properties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_PROPERTIES> {};
+struct VkPhysicalDeviceVulkan13Features : ApiElementTypedStruct<"VkPhysicalDeviceVulkan13Features", ::VkPhysicalDeviceVulkan13Features, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES> {};
+struct VkPhysicalDeviceVulkan13Properties : ApiElementTypedStruct<"VkPhysicalDeviceVulkan13Properties", ::VkPhysicalDeviceVulkan13Properties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_PROPERTIES> {};
+struct VkPhysicalDeviceVulkan14Features : ApiElementTypedStruct<"VkPhysicalDeviceVulkan14Features", ::VkPhysicalDeviceVulkan14Features, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES> {};
+struct VkPhysicalDeviceVulkan14Properties : ApiElementTypedStruct<"VkPhysicalDeviceVulkan14Properties", ::VkPhysicalDeviceVulkan14Properties, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_PROPERTIES> {};
+struct VkPhysicalDeviceVulkanMemoryModelFeatures : ApiElementTypedStruct<"VkPhysicalDeviceVulkanMemoryModelFeatures", ::VkPhysicalDeviceVulkanMemoryModelFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_MEMORY_MODEL_FEATURES> {};
+struct VkPhysicalDeviceWorkgroupMemoryExplicitLayoutFeaturesKHR : ApiElementTypedStruct<"VkPhysicalDeviceWorkgroupMemoryExplicitLayoutFeaturesKHR", ::VkPhysicalDeviceWorkgroupMemoryExplicitLayoutFeaturesKHR, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_WORKGROUP_MEMORY_EXPLICIT_LAYOUT_FEATURES_KHR> {};
+struct VkPhysicalDeviceYcbcr2Plane444FormatsFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceYcbcr2Plane444FormatsFeaturesEXT", ::VkPhysicalDeviceYcbcr2Plane444FormatsFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_2_PLANE_444_FORMATS_FEATURES_EXT> {};
+struct VkPhysicalDeviceYcbcrDegammaFeaturesQCOM : ApiElementTypedStruct<"VkPhysicalDeviceYcbcrDegammaFeaturesQCOM", ::VkPhysicalDeviceYcbcrDegammaFeaturesQCOM, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_DEGAMMA_FEATURES_QCOM> {};
+struct VkPhysicalDeviceYcbcrImageArraysFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceYcbcrImageArraysFeaturesEXT", ::VkPhysicalDeviceYcbcrImageArraysFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_ARRAYS_FEATURES_EXT> {};
+struct VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV : ApiElementTypedStruct<"VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV", ::VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV> {};
+struct VkPhysicalDeviceZeroInitializeDeviceMemoryFeaturesEXT : ApiElementTypedStruct<"VkPhysicalDeviceZeroInitializeDeviceMemoryFeaturesEXT", ::VkPhysicalDeviceZeroInitializeDeviceMemoryFeaturesEXT, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ZERO_INITIALIZE_DEVICE_MEMORY_FEATURES_EXT> {};
+struct VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures : ApiElementTypedStruct<"VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures", ::VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ZERO_INITIALIZE_WORKGROUP_MEMORY_FEATURES> {};
+struct VkPipeline : ApiElementHandle<"VkPipeline", ::VkPipeline> {};
+struct VkPipelineBinaryCreateInfoKHR : ApiElementTypedStruct<"VkPipelineBinaryCreateInfoKHR", ::VkPipelineBinaryCreateInfoKHR, VK_STRUCTURE_TYPE_PIPELINE_BINARY_CREATE_INFO_KHR> {};
+struct VkPipelineBinaryDataInfoKHR : ApiElementTypedStruct<"VkPipelineBinaryDataInfoKHR", ::VkPipelineBinaryDataInfoKHR, VK_STRUCTURE_TYPE_PIPELINE_BINARY_DATA_INFO_KHR> {};
+struct VkPipelineBinaryDataKHR : ApiElementStruct<"VkPipelineBinaryDataKHR", ::VkPipelineBinaryDataKHR> {};
+struct VkPipelineBinaryHandlesInfoKHR : ApiElementTypedStruct<"VkPipelineBinaryHandlesInfoKHR", ::VkPipelineBinaryHandlesInfoKHR, VK_STRUCTURE_TYPE_PIPELINE_BINARY_HANDLES_INFO_KHR> {};
+struct VkPipelineBinaryInfoKHR : ApiElementTypedStruct<"VkPipelineBinaryInfoKHR", ::VkPipelineBinaryInfoKHR, VK_STRUCTURE_TYPE_PIPELINE_BINARY_INFO_KHR> {};
+struct VkPipelineBinaryKHR : ApiElementHandle<"VkPipelineBinaryKHR", ::VkPipelineBinaryKHR> {};
+struct VkPipelineBinaryKeyKHR : ApiElementTypedStruct<"VkPipelineBinaryKeyKHR", ::VkPipelineBinaryKeyKHR, VK_STRUCTURE_TYPE_PIPELINE_BINARY_KEY_KHR> {};
+struct VkPipelineBinaryKeysAndDataKHR : ApiElementStruct<"VkPipelineBinaryKeysAndDataKHR", ::VkPipelineBinaryKeysAndDataKHR> {};
+struct VkPipelineBindPoint : ApiElementEnum<"VkPipelineBindPoint", ::VkPipelineBindPoint, enumerants::VkPipelineBindPoint> {};
+struct VkPipelineCache : ApiElementHandle<"VkPipelineCache", ::VkPipelineCache> {};
+struct VkPipelineCacheCreateFlagBits : ApiElementEnum<"VkPipelineCacheCreateFlagBits", ::VkPipelineCacheCreateFlagBits, enumerants::VkPipelineCacheCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPipelineCacheCreateFlags : ApiElementBitmask<"VkPipelineCacheCreateFlags", ::VkPipelineCacheCreateFlags, VkFlags, VkPipelineCacheCreateFlagBits> {};
+struct VkPipelineCacheCreateInfo : ApiElementTypedStruct<"VkPipelineCacheCreateInfo", ::VkPipelineCacheCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO> {};
+struct VkPipelineCacheHeaderVersion : ApiElementEnum<"VkPipelineCacheHeaderVersion", ::VkPipelineCacheHeaderVersion, enumerants::VkPipelineCacheHeaderVersion> {};
+struct VkPipelineCacheHeaderVersionDataGraphQCOM : ApiElementStruct<"VkPipelineCacheHeaderVersionDataGraphQCOM", ::VkPipelineCacheHeaderVersionDataGraphQCOM> {};
+struct VkPipelineCacheHeaderVersionOne : ApiElementStruct<"VkPipelineCacheHeaderVersionOne", ::VkPipelineCacheHeaderVersionOne> {};
+struct VkPipelineColorBlendAdvancedStateCreateInfoEXT : ApiElementTypedStruct<"VkPipelineColorBlendAdvancedStateCreateInfoEXT", ::VkPipelineColorBlendAdvancedStateCreateInfoEXT, VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_ADVANCED_STATE_CREATE_INFO_EXT> {};
+struct VkPipelineColorBlendAttachmentState : ApiElementStruct<"VkPipelineColorBlendAttachmentState", ::VkPipelineColorBlendAttachmentState> {};
+struct VkPipelineColorBlendStateCreateFlagBits : ApiElementEnum<"VkPipelineColorBlendStateCreateFlagBits", ::VkPipelineColorBlendStateCreateFlagBits, enumerants::VkPipelineColorBlendStateCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPipelineColorBlendStateCreateFlags : ApiElementBitmask<"VkPipelineColorBlendStateCreateFlags", ::VkPipelineColorBlendStateCreateFlags, VkFlags, VkPipelineColorBlendStateCreateFlagBits> {};
+struct VkPipelineColorBlendStateCreateInfo : ApiElementTypedStruct<"VkPipelineColorBlendStateCreateInfo", ::VkPipelineColorBlendStateCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO> {};
+struct VkPipelineColorWriteCreateInfoEXT : ApiElementTypedStruct<"VkPipelineColorWriteCreateInfoEXT", ::VkPipelineColorWriteCreateInfoEXT, VK_STRUCTURE_TYPE_PIPELINE_COLOR_WRITE_CREATE_INFO_EXT> {};
+struct VkPipelineCompilerControlCreateInfoAMD : ApiElementTypedStruct<"VkPipelineCompilerControlCreateInfoAMD", ::VkPipelineCompilerControlCreateInfoAMD, VK_STRUCTURE_TYPE_PIPELINE_COMPILER_CONTROL_CREATE_INFO_AMD> {};
+struct VkPipelineCompilerControlFlagBitsAMD : ApiElementEnum<"VkPipelineCompilerControlFlagBitsAMD", ::VkPipelineCompilerControlFlagBitsAMD, enumerants::VkPipelineCompilerControlFlagBitsAMD> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPipelineCompilerControlFlagsAMD : ApiElementBitmask<"VkPipelineCompilerControlFlagsAMD", ::VkPipelineCompilerControlFlagsAMD, VkFlags, VkPipelineCompilerControlFlagBitsAMD> {};
+struct VkPipelineCoverageModulationStateCreateFlagsNV : ApiElementBitmask<"VkPipelineCoverageModulationStateCreateFlagsNV", ::VkPipelineCoverageModulationStateCreateFlagsNV, VkFlags, EmptyBitvalues> {};
+struct VkPipelineCoverageModulationStateCreateInfoNV : ApiElementTypedStruct<"VkPipelineCoverageModulationStateCreateInfoNV", ::VkPipelineCoverageModulationStateCreateInfoNV, VK_STRUCTURE_TYPE_PIPELINE_COVERAGE_MODULATION_STATE_CREATE_INFO_NV> {};
+struct VkPipelineCoverageReductionStateCreateFlagsNV : ApiElementBitmask<"VkPipelineCoverageReductionStateCreateFlagsNV", ::VkPipelineCoverageReductionStateCreateFlagsNV, VkFlags, EmptyBitvalues> {};
+struct VkPipelineCoverageReductionStateCreateInfoNV : ApiElementTypedStruct<"VkPipelineCoverageReductionStateCreateInfoNV", ::VkPipelineCoverageReductionStateCreateInfoNV, VK_STRUCTURE_TYPE_PIPELINE_COVERAGE_REDUCTION_STATE_CREATE_INFO_NV> {};
+struct VkPipelineCoverageToColorStateCreateFlagsNV : ApiElementBitmask<"VkPipelineCoverageToColorStateCreateFlagsNV", ::VkPipelineCoverageToColorStateCreateFlagsNV, VkFlags, EmptyBitvalues> {};
+struct VkPipelineCoverageToColorStateCreateInfoNV : ApiElementTypedStruct<"VkPipelineCoverageToColorStateCreateInfoNV", ::VkPipelineCoverageToColorStateCreateInfoNV, VK_STRUCTURE_TYPE_PIPELINE_COVERAGE_TO_COLOR_STATE_CREATE_INFO_NV> {};
+struct VkPipelineCreateFlagBits : ApiElementEnum<"VkPipelineCreateFlagBits", ::VkPipelineCreateFlagBits, enumerants::VkPipelineCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPipelineCreateFlagBits2 : ApiElementEnum<"VkPipelineCreateFlagBits2", ::VkPipelineCreateFlagBits2, enumerants::VkPipelineCreateFlagBits2> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPipelineCreateFlags : ApiElementBitmask<"VkPipelineCreateFlags", ::VkPipelineCreateFlags, VkFlags, VkPipelineCreateFlagBits> {};
+struct VkPipelineCreateFlags2 : ApiElementBitmask<"VkPipelineCreateFlags2", ::VkPipelineCreateFlags2, VkFlags64, VkPipelineCreateFlagBits2> {};
+struct VkPipelineCreateFlags2CreateInfo : ApiElementTypedStruct<"VkPipelineCreateFlags2CreateInfo", ::VkPipelineCreateFlags2CreateInfo, VK_STRUCTURE_TYPE_PIPELINE_CREATE_FLAGS_2_CREATE_INFO> {};
+struct VkPipelineCreateInfoKHR : ApiElementTypedStruct<"VkPipelineCreateInfoKHR", ::VkPipelineCreateInfoKHR, VK_STRUCTURE_TYPE_PIPELINE_CREATE_INFO_KHR> {};
+struct VkPipelineCreationFeedback : ApiElementStruct<"VkPipelineCreationFeedback", ::VkPipelineCreationFeedback> {};
+struct VkPipelineCreationFeedbackCreateInfo : ApiElementTypedStruct<"VkPipelineCreationFeedbackCreateInfo", ::VkPipelineCreationFeedbackCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_CREATION_FEEDBACK_CREATE_INFO> {};
+struct VkPipelineCreationFeedbackFlagBits : ApiElementEnum<"VkPipelineCreationFeedbackFlagBits", ::VkPipelineCreationFeedbackFlagBits, enumerants::VkPipelineCreationFeedbackFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPipelineCreationFeedbackFlags : ApiElementBitmask<"VkPipelineCreationFeedbackFlags", ::VkPipelineCreationFeedbackFlags, VkFlags, VkPipelineCreationFeedbackFlagBits> {};
+struct VkPipelineDepthStencilStateCreateFlagBits : ApiElementEnum<"VkPipelineDepthStencilStateCreateFlagBits", ::VkPipelineDepthStencilStateCreateFlagBits, enumerants::VkPipelineDepthStencilStateCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPipelineDepthStencilStateCreateFlags : ApiElementBitmask<"VkPipelineDepthStencilStateCreateFlags", ::VkPipelineDepthStencilStateCreateFlags, VkFlags, VkPipelineDepthStencilStateCreateFlagBits> {};
+struct VkPipelineDepthStencilStateCreateInfo : ApiElementTypedStruct<"VkPipelineDepthStencilStateCreateInfo", ::VkPipelineDepthStencilStateCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO> {};
+struct VkPipelineDiscardRectangleStateCreateFlagsEXT : ApiElementBitmask<"VkPipelineDiscardRectangleStateCreateFlagsEXT", ::VkPipelineDiscardRectangleStateCreateFlagsEXT, VkFlags, EmptyBitvalues> {};
+struct VkPipelineDiscardRectangleStateCreateInfoEXT : ApiElementTypedStruct<"VkPipelineDiscardRectangleStateCreateInfoEXT", ::VkPipelineDiscardRectangleStateCreateInfoEXT, VK_STRUCTURE_TYPE_PIPELINE_DISCARD_RECTANGLE_STATE_CREATE_INFO_EXT> {};
+struct VkPipelineDynamicStateCreateFlags : ApiElementBitmask<"VkPipelineDynamicStateCreateFlags", ::VkPipelineDynamicStateCreateFlags, VkFlags, EmptyBitvalues> {};
+struct VkPipelineDynamicStateCreateInfo : ApiElementTypedStruct<"VkPipelineDynamicStateCreateInfo", ::VkPipelineDynamicStateCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO> {};
+struct VkPipelineExecutableInfoKHR : ApiElementTypedStruct<"VkPipelineExecutableInfoKHR", ::VkPipelineExecutableInfoKHR, VK_STRUCTURE_TYPE_PIPELINE_EXECUTABLE_INFO_KHR> {};
+struct VkPipelineExecutableInternalRepresentationKHR : ApiElementTypedStruct<"VkPipelineExecutableInternalRepresentationKHR", ::VkPipelineExecutableInternalRepresentationKHR, VK_STRUCTURE_TYPE_PIPELINE_EXECUTABLE_INTERNAL_REPRESENTATION_KHR> {};
+struct VkPipelineExecutablePropertiesKHR : ApiElementTypedStruct<"VkPipelineExecutablePropertiesKHR", ::VkPipelineExecutablePropertiesKHR, VK_STRUCTURE_TYPE_PIPELINE_EXECUTABLE_PROPERTIES_KHR> {};
+struct VkPipelineExecutableStatisticFormatKHR : ApiElementEnum<"VkPipelineExecutableStatisticFormatKHR", ::VkPipelineExecutableStatisticFormatKHR, enumerants::VkPipelineExecutableStatisticFormatKHR> {};
+struct VkPipelineExecutableStatisticKHR : ApiElementTypedStruct<"VkPipelineExecutableStatisticKHR", ::VkPipelineExecutableStatisticKHR, VK_STRUCTURE_TYPE_PIPELINE_EXECUTABLE_STATISTIC_KHR> {};
+struct VkPipelineExecutableStatisticValueKHR : ApiElementUnion<"VkPipelineExecutableStatisticValueKHR", ::VkPipelineExecutableStatisticValueKHR> {};
+struct VkPipelineFragmentDensityMapLayeredCreateInfoVALVE : ApiElementTypedStruct<"VkPipelineFragmentDensityMapLayeredCreateInfoVALVE", ::VkPipelineFragmentDensityMapLayeredCreateInfoVALVE, VK_STRUCTURE_TYPE_PIPELINE_FRAGMENT_DENSITY_MAP_LAYERED_CREATE_INFO_VALVE> {};
+struct VkPipelineFragmentShadingRateEnumStateCreateInfoNV : ApiElementTypedStruct<"VkPipelineFragmentShadingRateEnumStateCreateInfoNV", ::VkPipelineFragmentShadingRateEnumStateCreateInfoNV, VK_STRUCTURE_TYPE_PIPELINE_FRAGMENT_SHADING_RATE_ENUM_STATE_CREATE_INFO_NV> {};
+struct VkPipelineFragmentShadingRateStateCreateInfoKHR : ApiElementTypedStruct<"VkPipelineFragmentShadingRateStateCreateInfoKHR", ::VkPipelineFragmentShadingRateStateCreateInfoKHR, VK_STRUCTURE_TYPE_PIPELINE_FRAGMENT_SHADING_RATE_STATE_CREATE_INFO_KHR> {};
+struct VkPipelineIndirectDeviceAddressInfoNV : ApiElementTypedStruct<"VkPipelineIndirectDeviceAddressInfoNV", ::VkPipelineIndirectDeviceAddressInfoNV, VK_STRUCTURE_TYPE_PIPELINE_INDIRECT_DEVICE_ADDRESS_INFO_NV> {};
+struct VkPipelineInfoKHR : ApiElementTypedStruct<"VkPipelineInfoKHR", ::VkPipelineInfoKHR, VK_STRUCTURE_TYPE_PIPELINE_INFO_KHR> {};
+struct VkPipelineInputAssemblyStateCreateFlags : ApiElementBitmask<"VkPipelineInputAssemblyStateCreateFlags", ::VkPipelineInputAssemblyStateCreateFlags, VkFlags, EmptyBitvalues> {};
+struct VkPipelineInputAssemblyStateCreateInfo : ApiElementTypedStruct<"VkPipelineInputAssemblyStateCreateInfo", ::VkPipelineInputAssemblyStateCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO> {};
+struct VkPipelineLayout : ApiElementHandle<"VkPipelineLayout", ::VkPipelineLayout> {};
+struct VkPipelineLayoutCreateFlagBits : ApiElementEnum<"VkPipelineLayoutCreateFlagBits", ::VkPipelineLayoutCreateFlagBits, enumerants::VkPipelineLayoutCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPipelineLayoutCreateFlags : ApiElementBitmask<"VkPipelineLayoutCreateFlags", ::VkPipelineLayoutCreateFlags, VkFlags, VkPipelineLayoutCreateFlagBits> {};
+struct VkPipelineLayoutCreateInfo : ApiElementTypedStruct<"VkPipelineLayoutCreateInfo", ::VkPipelineLayoutCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO> {};
+struct VkPipelineLibraryCreateInfoKHR : ApiElementTypedStruct<"VkPipelineLibraryCreateInfoKHR", ::VkPipelineLibraryCreateInfoKHR, VK_STRUCTURE_TYPE_PIPELINE_LIBRARY_CREATE_INFO_KHR> {};
+struct VkPipelineMultisampleStateCreateFlags : ApiElementBitmask<"VkPipelineMultisampleStateCreateFlags", ::VkPipelineMultisampleStateCreateFlags, VkFlags, EmptyBitvalues> {};
+struct VkPipelineMultisampleStateCreateInfo : ApiElementTypedStruct<"VkPipelineMultisampleStateCreateInfo", ::VkPipelineMultisampleStateCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO> {};
+struct VkPipelineRasterizationConservativeStateCreateFlagsEXT : ApiElementBitmask<"VkPipelineRasterizationConservativeStateCreateFlagsEXT", ::VkPipelineRasterizationConservativeStateCreateFlagsEXT, VkFlags, EmptyBitvalues> {};
+struct VkPipelineRasterizationConservativeStateCreateInfoEXT : ApiElementTypedStruct<"VkPipelineRasterizationConservativeStateCreateInfoEXT", ::VkPipelineRasterizationConservativeStateCreateInfoEXT, VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_CONSERVATIVE_STATE_CREATE_INFO_EXT> {};
+struct VkPipelineRasterizationDepthClipStateCreateFlagsEXT : ApiElementBitmask<"VkPipelineRasterizationDepthClipStateCreateFlagsEXT", ::VkPipelineRasterizationDepthClipStateCreateFlagsEXT, VkFlags, EmptyBitvalues> {};
+struct VkPipelineRasterizationDepthClipStateCreateInfoEXT : ApiElementTypedStruct<"VkPipelineRasterizationDepthClipStateCreateInfoEXT", ::VkPipelineRasterizationDepthClipStateCreateInfoEXT, VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_DEPTH_CLIP_STATE_CREATE_INFO_EXT> {};
+struct VkPipelineRasterizationLineStateCreateInfo : ApiElementTypedStruct<"VkPipelineRasterizationLineStateCreateInfo", ::VkPipelineRasterizationLineStateCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_LINE_STATE_CREATE_INFO> {};
+struct VkPipelineRasterizationProvokingVertexStateCreateInfoEXT : ApiElementTypedStruct<"VkPipelineRasterizationProvokingVertexStateCreateInfoEXT", ::VkPipelineRasterizationProvokingVertexStateCreateInfoEXT, VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_PROVOKING_VERTEX_STATE_CREATE_INFO_EXT> {};
+struct VkPipelineRasterizationStateCreateFlags : ApiElementBitmask<"VkPipelineRasterizationStateCreateFlags", ::VkPipelineRasterizationStateCreateFlags, VkFlags, EmptyBitvalues> {};
+struct VkPipelineRasterizationStateCreateInfo : ApiElementTypedStruct<"VkPipelineRasterizationStateCreateInfo", ::VkPipelineRasterizationStateCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO> {};
+struct VkPipelineRasterizationStateRasterizationOrderAMD : ApiElementTypedStruct<"VkPipelineRasterizationStateRasterizationOrderAMD", ::VkPipelineRasterizationStateRasterizationOrderAMD, VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_RASTERIZATION_ORDER_AMD> {};
+struct VkPipelineRasterizationStateStreamCreateFlagsEXT : ApiElementBitmask<"VkPipelineRasterizationStateStreamCreateFlagsEXT", ::VkPipelineRasterizationStateStreamCreateFlagsEXT, VkFlags, EmptyBitvalues> {};
+struct VkPipelineRasterizationStateStreamCreateInfoEXT : ApiElementTypedStruct<"VkPipelineRasterizationStateStreamCreateInfoEXT", ::VkPipelineRasterizationStateStreamCreateInfoEXT, VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_STREAM_CREATE_INFO_EXT> {};
+struct VkPipelineRenderingCreateInfo : ApiElementTypedStruct<"VkPipelineRenderingCreateInfo", ::VkPipelineRenderingCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO> {};
+struct VkPipelineRepresentativeFragmentTestStateCreateInfoNV : ApiElementTypedStruct<"VkPipelineRepresentativeFragmentTestStateCreateInfoNV", ::VkPipelineRepresentativeFragmentTestStateCreateInfoNV, VK_STRUCTURE_TYPE_PIPELINE_REPRESENTATIVE_FRAGMENT_TEST_STATE_CREATE_INFO_NV> {};
+struct VkPipelineRobustnessBufferBehavior : ApiElementEnum<"VkPipelineRobustnessBufferBehavior", ::VkPipelineRobustnessBufferBehavior, enumerants::VkPipelineRobustnessBufferBehavior> {};
+struct VkPipelineRobustnessCreateInfo : ApiElementTypedStruct<"VkPipelineRobustnessCreateInfo", ::VkPipelineRobustnessCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_ROBUSTNESS_CREATE_INFO> {};
+struct VkPipelineRobustnessImageBehavior : ApiElementEnum<"VkPipelineRobustnessImageBehavior", ::VkPipelineRobustnessImageBehavior, enumerants::VkPipelineRobustnessImageBehavior> {};
+struct VkPipelineSampleLocationsStateCreateInfoEXT : ApiElementTypedStruct<"VkPipelineSampleLocationsStateCreateInfoEXT", ::VkPipelineSampleLocationsStateCreateInfoEXT, VK_STRUCTURE_TYPE_PIPELINE_SAMPLE_LOCATIONS_STATE_CREATE_INFO_EXT> {};
+struct VkPipelineShaderStageCreateFlagBits : ApiElementEnum<"VkPipelineShaderStageCreateFlagBits", ::VkPipelineShaderStageCreateFlagBits, enumerants::VkPipelineShaderStageCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPipelineShaderStageCreateFlags : ApiElementBitmask<"VkPipelineShaderStageCreateFlags", ::VkPipelineShaderStageCreateFlags, VkFlags, VkPipelineShaderStageCreateFlagBits> {};
+struct VkPipelineShaderStageCreateInfo : ApiElementTypedStruct<"VkPipelineShaderStageCreateInfo", ::VkPipelineShaderStageCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO> {};
+struct VkPipelineShaderStageModuleIdentifierCreateInfoEXT : ApiElementTypedStruct<"VkPipelineShaderStageModuleIdentifierCreateInfoEXT", ::VkPipelineShaderStageModuleIdentifierCreateInfoEXT, VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_MODULE_IDENTIFIER_CREATE_INFO_EXT> {};
+struct VkPipelineShaderStageRequiredSubgroupSizeCreateInfo : ApiElementTypedStruct<"VkPipelineShaderStageRequiredSubgroupSizeCreateInfo", ::VkPipelineShaderStageRequiredSubgroupSizeCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_REQUIRED_SUBGROUP_SIZE_CREATE_INFO> {};
+struct VkPipelineStageFlagBits : ApiElementEnum<"VkPipelineStageFlagBits", ::VkPipelineStageFlagBits, enumerants::VkPipelineStageFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPipelineStageFlagBits2 : ApiElementEnum<"VkPipelineStageFlagBits2", ::VkPipelineStageFlagBits2, enumerants::VkPipelineStageFlagBits2> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPipelineStageFlags : ApiElementBitmask<"VkPipelineStageFlags", ::VkPipelineStageFlags, VkFlags, VkPipelineStageFlagBits> {};
+struct VkPipelineStageFlags2 : ApiElementBitmask<"VkPipelineStageFlags2", ::VkPipelineStageFlags2, VkFlags64, VkPipelineStageFlagBits2> {};
+struct VkPipelineTessellationDomainOriginStateCreateInfo : ApiElementTypedStruct<"VkPipelineTessellationDomainOriginStateCreateInfo", ::VkPipelineTessellationDomainOriginStateCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_TESSELLATION_DOMAIN_ORIGIN_STATE_CREATE_INFO> {};
+struct VkPipelineTessellationStateCreateFlags : ApiElementBitmask<"VkPipelineTessellationStateCreateFlags", ::VkPipelineTessellationStateCreateFlags, VkFlags, EmptyBitvalues> {};
+struct VkPipelineTessellationStateCreateInfo : ApiElementTypedStruct<"VkPipelineTessellationStateCreateInfo", ::VkPipelineTessellationStateCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_TESSELLATION_STATE_CREATE_INFO> {};
+struct VkPipelineVertexInputDivisorStateCreateInfo : ApiElementTypedStruct<"VkPipelineVertexInputDivisorStateCreateInfo", ::VkPipelineVertexInputDivisorStateCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_DIVISOR_STATE_CREATE_INFO> {};
+struct VkPipelineVertexInputStateCreateFlags : ApiElementBitmask<"VkPipelineVertexInputStateCreateFlags", ::VkPipelineVertexInputStateCreateFlags, VkFlags, EmptyBitvalues> {};
+struct VkPipelineVertexInputStateCreateInfo : ApiElementTypedStruct<"VkPipelineVertexInputStateCreateInfo", ::VkPipelineVertexInputStateCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO> {};
+struct VkPipelineViewportCoarseSampleOrderStateCreateInfoNV : ApiElementTypedStruct<"VkPipelineViewportCoarseSampleOrderStateCreateInfoNV", ::VkPipelineViewportCoarseSampleOrderStateCreateInfoNV, VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_COARSE_SAMPLE_ORDER_STATE_CREATE_INFO_NV> {};
+struct VkPipelineViewportDepthClampControlCreateInfoEXT : ApiElementTypedStruct<"VkPipelineViewportDepthClampControlCreateInfoEXT", ::VkPipelineViewportDepthClampControlCreateInfoEXT, VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_DEPTH_CLAMP_CONTROL_CREATE_INFO_EXT> {};
+struct VkPipelineViewportDepthClipControlCreateInfoEXT : ApiElementTypedStruct<"VkPipelineViewportDepthClipControlCreateInfoEXT", ::VkPipelineViewportDepthClipControlCreateInfoEXT, VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_DEPTH_CLIP_CONTROL_CREATE_INFO_EXT> {};
+struct VkPipelineViewportExclusiveScissorStateCreateInfoNV : ApiElementTypedStruct<"VkPipelineViewportExclusiveScissorStateCreateInfoNV", ::VkPipelineViewportExclusiveScissorStateCreateInfoNV, VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_EXCLUSIVE_SCISSOR_STATE_CREATE_INFO_NV> {};
+struct VkPipelineViewportShadingRateImageStateCreateInfoNV : ApiElementTypedStruct<"VkPipelineViewportShadingRateImageStateCreateInfoNV", ::VkPipelineViewportShadingRateImageStateCreateInfoNV, VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_SHADING_RATE_IMAGE_STATE_CREATE_INFO_NV> {};
+struct VkPipelineViewportStateCreateFlags : ApiElementBitmask<"VkPipelineViewportStateCreateFlags", ::VkPipelineViewportStateCreateFlags, VkFlags, EmptyBitvalues> {};
+struct VkPipelineViewportStateCreateInfo : ApiElementTypedStruct<"VkPipelineViewportStateCreateInfo", ::VkPipelineViewportStateCreateInfo, VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO> {};
+struct VkPipelineViewportSwizzleStateCreateFlagsNV : ApiElementBitmask<"VkPipelineViewportSwizzleStateCreateFlagsNV", ::VkPipelineViewportSwizzleStateCreateFlagsNV, VkFlags, EmptyBitvalues> {};
+struct VkPipelineViewportSwizzleStateCreateInfoNV : ApiElementTypedStruct<"VkPipelineViewportSwizzleStateCreateInfoNV", ::VkPipelineViewportSwizzleStateCreateInfoNV, VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_SWIZZLE_STATE_CREATE_INFO_NV> {};
+struct VkPipelineViewportWScalingStateCreateInfoNV : ApiElementTypedStruct<"VkPipelineViewportWScalingStateCreateInfoNV", ::VkPipelineViewportWScalingStateCreateInfoNV, VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_W_SCALING_STATE_CREATE_INFO_NV> {};
+struct VkPointClippingBehavior : ApiElementEnum<"VkPointClippingBehavior", ::VkPointClippingBehavior, enumerants::VkPointClippingBehavior> {};
+struct VkPolygonMode : ApiElementEnum<"VkPolygonMode", ::VkPolygonMode, enumerants::VkPolygonMode> {};
+struct VkPresentFrameTokenGGP : ApiElementTypedStruct<"VkPresentFrameTokenGGP", ::VkPresentFrameTokenGGP, VK_STRUCTURE_TYPE_PRESENT_FRAME_TOKEN_GGP> {};
+struct VkPresentGravityFlagBitsKHR : ApiElementEnum<"VkPresentGravityFlagBitsKHR", ::VkPresentGravityFlagBitsKHR, enumerants::VkPresentGravityFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPresentGravityFlagsKHR : ApiElementBitmask<"VkPresentGravityFlagsKHR", ::VkPresentGravityFlagsKHR, VkFlags, VkPresentGravityFlagBitsKHR> {};
+struct VkPresentId2KHR : ApiElementTypedStruct<"VkPresentId2KHR", ::VkPresentId2KHR, VK_STRUCTURE_TYPE_PRESENT_ID_2_KHR> {};
+struct VkPresentIdKHR : ApiElementTypedStruct<"VkPresentIdKHR", ::VkPresentIdKHR, VK_STRUCTURE_TYPE_PRESENT_ID_KHR> {};
+struct VkPresentInfoKHR : ApiElementTypedStruct<"VkPresentInfoKHR", ::VkPresentInfoKHR, VK_STRUCTURE_TYPE_PRESENT_INFO_KHR> {};
+struct VkPresentModeKHR : ApiElementEnum<"VkPresentModeKHR", ::VkPresentModeKHR, enumerants::VkPresentModeKHR> {};
+struct VkPresentRegionKHR : ApiElementStruct<"VkPresentRegionKHR", ::VkPresentRegionKHR> {};
+struct VkPresentRegionsKHR : ApiElementTypedStruct<"VkPresentRegionsKHR", ::VkPresentRegionsKHR, VK_STRUCTURE_TYPE_PRESENT_REGIONS_KHR> {};
+struct VkPresentScalingFlagBitsKHR : ApiElementEnum<"VkPresentScalingFlagBitsKHR", ::VkPresentScalingFlagBitsKHR, enumerants::VkPresentScalingFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPresentScalingFlagsKHR : ApiElementBitmask<"VkPresentScalingFlagsKHR", ::VkPresentScalingFlagsKHR, VkFlags, VkPresentScalingFlagBitsKHR> {};
+struct VkPresentStageFlagBitsEXT : ApiElementEnum<"VkPresentStageFlagBitsEXT", ::VkPresentStageFlagBitsEXT, enumerants::VkPresentStageFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPresentStageFlagsEXT : ApiElementBitmask<"VkPresentStageFlagsEXT", ::VkPresentStageFlagsEXT, VkFlags, VkPresentStageFlagBitsEXT> {};
+struct VkPresentStageTimeEXT : ApiElementStruct<"VkPresentStageTimeEXT", ::VkPresentStageTimeEXT> {};
+struct VkPresentTimeGOOGLE : ApiElementStruct<"VkPresentTimeGOOGLE", ::VkPresentTimeGOOGLE> {};
+struct VkPresentTimesInfoGOOGLE : ApiElementTypedStruct<"VkPresentTimesInfoGOOGLE", ::VkPresentTimesInfoGOOGLE, VK_STRUCTURE_TYPE_PRESENT_TIMES_INFO_GOOGLE> {};
+struct VkPresentTimingInfoEXT : ApiElementTypedStruct<"VkPresentTimingInfoEXT", ::VkPresentTimingInfoEXT, VK_STRUCTURE_TYPE_PRESENT_TIMING_INFO_EXT> {};
+struct VkPresentTimingInfoFlagBitsEXT : ApiElementEnum<"VkPresentTimingInfoFlagBitsEXT", ::VkPresentTimingInfoFlagBitsEXT, enumerants::VkPresentTimingInfoFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPresentTimingInfoFlagsEXT : ApiElementBitmask<"VkPresentTimingInfoFlagsEXT", ::VkPresentTimingInfoFlagsEXT, VkFlags, VkPresentTimingInfoFlagBitsEXT> {};
+struct VkPresentTimingSurfaceCapabilitiesEXT : ApiElementTypedStruct<"VkPresentTimingSurfaceCapabilitiesEXT", ::VkPresentTimingSurfaceCapabilitiesEXT, VK_STRUCTURE_TYPE_PRESENT_TIMING_SURFACE_CAPABILITIES_EXT> {};
+struct VkPresentTimingsInfoEXT : ApiElementTypedStruct<"VkPresentTimingsInfoEXT", ::VkPresentTimingsInfoEXT, VK_STRUCTURE_TYPE_PRESENT_TIMINGS_INFO_EXT> {};
+struct VkPresentWait2InfoKHR : ApiElementTypedStruct<"VkPresentWait2InfoKHR", ::VkPresentWait2InfoKHR, VK_STRUCTURE_TYPE_PRESENT_WAIT_2_INFO_KHR> {};
+struct VkPrimitiveTopology : ApiElementEnum<"VkPrimitiveTopology", ::VkPrimitiveTopology, enumerants::VkPrimitiveTopology> {};
+struct VkPrivateDataSlot : ApiElementHandle<"VkPrivateDataSlot", ::VkPrivateDataSlot> {};
+struct VkPrivateDataSlotCreateFlagBits : ApiElementEnum<"VkPrivateDataSlotCreateFlagBits", ::VkPrivateDataSlotCreateFlagBits, enumerants::VkPrivateDataSlotCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkPrivateDataSlotCreateFlags : ApiElementBitmask<"VkPrivateDataSlotCreateFlags", ::VkPrivateDataSlotCreateFlags, VkFlags, VkPrivateDataSlotCreateFlagBits> {};
+struct VkPrivateDataSlotCreateInfo : ApiElementTypedStruct<"VkPrivateDataSlotCreateInfo", ::VkPrivateDataSlotCreateInfo, VK_STRUCTURE_TYPE_PRIVATE_DATA_SLOT_CREATE_INFO> {};
+struct VkProtectedSubmitInfo : ApiElementTypedStruct<"VkProtectedSubmitInfo", ::VkProtectedSubmitInfo, VK_STRUCTURE_TYPE_PROTECTED_SUBMIT_INFO> {};
+struct VkProvokingVertexModeEXT : ApiElementEnum<"VkProvokingVertexModeEXT", ::VkProvokingVertexModeEXT, enumerants::VkProvokingVertexModeEXT> {};
+struct VkPushConstantBankInfoNV : ApiElementTypedStruct<"VkPushConstantBankInfoNV", ::VkPushConstantBankInfoNV, VK_STRUCTURE_TYPE_PUSH_CONSTANT_BANK_INFO_NV> {};
+struct VkPushConstantRange : ApiElementStruct<"VkPushConstantRange", ::VkPushConstantRange> {};
+struct VkPushConstantsInfo : ApiElementTypedStruct<"VkPushConstantsInfo", ::VkPushConstantsInfo, VK_STRUCTURE_TYPE_PUSH_CONSTANTS_INFO> {};
+struct VkPushDataInfoEXT : ApiElementTypedStruct<"VkPushDataInfoEXT", ::VkPushDataInfoEXT, VK_STRUCTURE_TYPE_PUSH_DATA_INFO_EXT> {};
+struct VkPushDescriptorSetInfo : ApiElementTypedStruct<"VkPushDescriptorSetInfo", ::VkPushDescriptorSetInfo, VK_STRUCTURE_TYPE_PUSH_DESCRIPTOR_SET_INFO> {};
+struct VkPushDescriptorSetWithTemplateInfo : ApiElementTypedStruct<"VkPushDescriptorSetWithTemplateInfo", ::VkPushDescriptorSetWithTemplateInfo, VK_STRUCTURE_TYPE_PUSH_DESCRIPTOR_SET_WITH_TEMPLATE_INFO> {};
+struct VkQueryControlFlagBits : ApiElementEnum<"VkQueryControlFlagBits", ::VkQueryControlFlagBits, enumerants::VkQueryControlFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkQueryControlFlags : ApiElementBitmask<"VkQueryControlFlags", ::VkQueryControlFlags, VkFlags, VkQueryControlFlagBits> {};
+struct VkQueryPipelineStatisticFlagBits : ApiElementEnum<"VkQueryPipelineStatisticFlagBits", ::VkQueryPipelineStatisticFlagBits, enumerants::VkQueryPipelineStatisticFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkQueryPipelineStatisticFlags : ApiElementBitmask<"VkQueryPipelineStatisticFlags", ::VkQueryPipelineStatisticFlags, VkFlags, VkQueryPipelineStatisticFlagBits> {};
+struct VkQueryPool : ApiElementHandle<"VkQueryPool", ::VkQueryPool> {};
+struct VkQueryPoolCreateFlagBits : ApiElementEnum<"VkQueryPoolCreateFlagBits", ::VkQueryPoolCreateFlagBits, enumerants::VkQueryPoolCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkQueryPoolCreateFlags : ApiElementBitmask<"VkQueryPoolCreateFlags", ::VkQueryPoolCreateFlags, VkFlags, VkQueryPoolCreateFlagBits> {};
+struct VkQueryPoolCreateInfo : ApiElementTypedStruct<"VkQueryPoolCreateInfo", ::VkQueryPoolCreateInfo, VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO> {};
+struct VkQueryPoolPerformanceCreateInfoKHR : ApiElementTypedStruct<"VkQueryPoolPerformanceCreateInfoKHR", ::VkQueryPoolPerformanceCreateInfoKHR, VK_STRUCTURE_TYPE_QUERY_POOL_PERFORMANCE_CREATE_INFO_KHR> {};
+struct VkQueryPoolPerformanceQueryCreateInfoINTEL : ApiElementTypedStruct<"VkQueryPoolPerformanceQueryCreateInfoINTEL", ::VkQueryPoolPerformanceQueryCreateInfoINTEL, VK_STRUCTURE_TYPE_QUERY_POOL_PERFORMANCE_QUERY_CREATE_INFO_INTEL> {};
+struct VkQueryPoolSamplingModeINTEL : ApiElementEnum<"VkQueryPoolSamplingModeINTEL", ::VkQueryPoolSamplingModeINTEL, enumerants::VkQueryPoolSamplingModeINTEL> {};
+struct VkQueryPoolVideoEncodeFeedbackCreateInfoKHR : ApiElementTypedStruct<"VkQueryPoolVideoEncodeFeedbackCreateInfoKHR", ::VkQueryPoolVideoEncodeFeedbackCreateInfoKHR, VK_STRUCTURE_TYPE_QUERY_POOL_VIDEO_ENCODE_FEEDBACK_CREATE_INFO_KHR> {};
+struct VkQueryPoolVideoEncodePerPartitionFeedbackCreateInfoKHR : ApiElementTypedStruct<"VkQueryPoolVideoEncodePerPartitionFeedbackCreateInfoKHR", ::VkQueryPoolVideoEncodePerPartitionFeedbackCreateInfoKHR, VK_STRUCTURE_TYPE_QUERY_POOL_VIDEO_ENCODE_PER_PARTITION_FEEDBACK_CREATE_INFO_KHR> {};
+struct VkQueryResultFlagBits : ApiElementEnum<"VkQueryResultFlagBits", ::VkQueryResultFlagBits, enumerants::VkQueryResultFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkQueryResultFlags : ApiElementBitmask<"VkQueryResultFlags", ::VkQueryResultFlags, VkFlags, VkQueryResultFlagBits> {};
+struct VkQueryResultStatusKHR : ApiElementEnum<"VkQueryResultStatusKHR", ::VkQueryResultStatusKHR, enumerants::VkQueryResultStatusKHR> {};
+struct VkQueryType : ApiElementEnum<"VkQueryType", ::VkQueryType, enumerants::VkQueryType> {};
+struct VkQueue : ApiElementHandle<"VkQueue", ::VkQueue> {};
+struct VkQueueFamilyCheckpointProperties2NV : ApiElementTypedStruct<"VkQueueFamilyCheckpointProperties2NV", ::VkQueueFamilyCheckpointProperties2NV, VK_STRUCTURE_TYPE_QUEUE_FAMILY_CHECKPOINT_PROPERTIES_2_NV> {};
+struct VkQueueFamilyCheckpointPropertiesNV : ApiElementTypedStruct<"VkQueueFamilyCheckpointPropertiesNV", ::VkQueueFamilyCheckpointPropertiesNV, VK_STRUCTURE_TYPE_QUEUE_FAMILY_CHECKPOINT_PROPERTIES_NV> {};
+struct VkQueueFamilyDataGraphOpticalFlowPropertiesARM : ApiElementTypedStruct<"VkQueueFamilyDataGraphOpticalFlowPropertiesARM", ::VkQueueFamilyDataGraphOpticalFlowPropertiesARM, VK_STRUCTURE_TYPE_QUEUE_FAMILY_DATA_GRAPH_OPTICAL_FLOW_PROPERTIES_ARM> {};
+struct VkQueueFamilyDataGraphProcessingEnginePropertiesARM : ApiElementTypedStruct<"VkQueueFamilyDataGraphProcessingEnginePropertiesARM", ::VkQueueFamilyDataGraphProcessingEnginePropertiesARM, VK_STRUCTURE_TYPE_QUEUE_FAMILY_DATA_GRAPH_PROCESSING_ENGINE_PROPERTIES_ARM> {};
+struct VkQueueFamilyDataGraphPropertiesARM : ApiElementTypedStruct<"VkQueueFamilyDataGraphPropertiesARM", ::VkQueueFamilyDataGraphPropertiesARM, VK_STRUCTURE_TYPE_QUEUE_FAMILY_DATA_GRAPH_PROPERTIES_ARM> {};
+struct VkQueueFamilyGlobalPriorityProperties : ApiElementTypedStruct<"VkQueueFamilyGlobalPriorityProperties", ::VkQueueFamilyGlobalPriorityProperties, VK_STRUCTURE_TYPE_QUEUE_FAMILY_GLOBAL_PRIORITY_PROPERTIES> {};
+struct VkQueueFamilyOptimalImageTransferGranularityPropertiesKHR : ApiElementTypedStruct<"VkQueueFamilyOptimalImageTransferGranularityPropertiesKHR", ::VkQueueFamilyOptimalImageTransferGranularityPropertiesKHR, VK_STRUCTURE_TYPE_QUEUE_FAMILY_OPTIMAL_IMAGE_TRANSFER_GRANULARITY_PROPERTIES_KHR> {};
+struct VkQueueFamilyOwnershipTransferPropertiesKHR : ApiElementTypedStruct<"VkQueueFamilyOwnershipTransferPropertiesKHR", ::VkQueueFamilyOwnershipTransferPropertiesKHR, VK_STRUCTURE_TYPE_QUEUE_FAMILY_OWNERSHIP_TRANSFER_PROPERTIES_KHR> {};
+struct VkQueueFamilyProperties : ApiElementStruct<"VkQueueFamilyProperties", ::VkQueueFamilyProperties> {};
+struct VkQueueFamilyProperties2 : ApiElementTypedStruct<"VkQueueFamilyProperties2", ::VkQueueFamilyProperties2, VK_STRUCTURE_TYPE_QUEUE_FAMILY_PROPERTIES_2> {};
+struct VkQueueFamilyQueryResultStatusPropertiesKHR : ApiElementTypedStruct<"VkQueueFamilyQueryResultStatusPropertiesKHR", ::VkQueueFamilyQueryResultStatusPropertiesKHR, VK_STRUCTURE_TYPE_QUEUE_FAMILY_QUERY_RESULT_STATUS_PROPERTIES_KHR> {};
+struct VkQueueFamilyVideoPropertiesKHR : ApiElementTypedStruct<"VkQueueFamilyVideoPropertiesKHR", ::VkQueueFamilyVideoPropertiesKHR, VK_STRUCTURE_TYPE_QUEUE_FAMILY_VIDEO_PROPERTIES_KHR> {};
+struct VkQueueFlagBits : ApiElementEnum<"VkQueueFlagBits", ::VkQueueFlagBits, enumerants::VkQueueFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkQueueFlags : ApiElementBitmask<"VkQueueFlags", ::VkQueueFlags, VkFlags, VkQueueFlagBits> {};
+struct VkQueueGlobalPriority : ApiElementEnum<"VkQueueGlobalPriority", ::VkQueueGlobalPriority, enumerants::VkQueueGlobalPriority> {};
+struct VkRasterizationOrderAMD : ApiElementEnum<"VkRasterizationOrderAMD", ::VkRasterizationOrderAMD, enumerants::VkRasterizationOrderAMD> {};
+struct VkRayTracingInvocationReorderModeEXT : ApiElementEnum<"VkRayTracingInvocationReorderModeEXT", ::VkRayTracingInvocationReorderModeEXT, enumerants::VkRayTracingInvocationReorderModeEXT> {};
+struct VkRayTracingLssIndexingModeNV : ApiElementEnum<"VkRayTracingLssIndexingModeNV", ::VkRayTracingLssIndexingModeNV, enumerants::VkRayTracingLssIndexingModeNV> {};
+struct VkRayTracingLssPrimitiveEndCapsModeNV : ApiElementEnum<"VkRayTracingLssPrimitiveEndCapsModeNV", ::VkRayTracingLssPrimitiveEndCapsModeNV, enumerants::VkRayTracingLssPrimitiveEndCapsModeNV> {};
+struct VkRayTracingPipelineCreateInfoKHR : ApiElementTypedStruct<"VkRayTracingPipelineCreateInfoKHR", ::VkRayTracingPipelineCreateInfoKHR, VK_STRUCTURE_TYPE_RAY_TRACING_PIPELINE_CREATE_INFO_KHR> {};
+struct VkRayTracingPipelineCreateInfoNV : ApiElementTypedStruct<"VkRayTracingPipelineCreateInfoNV", ::VkRayTracingPipelineCreateInfoNV, VK_STRUCTURE_TYPE_RAY_TRACING_PIPELINE_CREATE_INFO_NV> {};
+struct VkRayTracingPipelineInterfaceCreateInfoKHR : ApiElementTypedStruct<"VkRayTracingPipelineInterfaceCreateInfoKHR", ::VkRayTracingPipelineInterfaceCreateInfoKHR, VK_STRUCTURE_TYPE_RAY_TRACING_PIPELINE_INTERFACE_CREATE_INFO_KHR> {};
+struct VkRayTracingShaderGroupCreateInfoKHR : ApiElementTypedStruct<"VkRayTracingShaderGroupCreateInfoKHR", ::VkRayTracingShaderGroupCreateInfoKHR, VK_STRUCTURE_TYPE_RAY_TRACING_SHADER_GROUP_CREATE_INFO_KHR> {};
+struct VkRayTracingShaderGroupCreateInfoNV : ApiElementTypedStruct<"VkRayTracingShaderGroupCreateInfoNV", ::VkRayTracingShaderGroupCreateInfoNV, VK_STRUCTURE_TYPE_RAY_TRACING_SHADER_GROUP_CREATE_INFO_NV> {};
+struct VkRayTracingShaderGroupTypeKHR : ApiElementEnum<"VkRayTracingShaderGroupTypeKHR", ::VkRayTracingShaderGroupTypeKHR, enumerants::VkRayTracingShaderGroupTypeKHR> {};
+struct VkRect2D : ApiElementStruct<"VkRect2D", ::VkRect2D> {};
+struct VkRectLayerKHR : ApiElementStruct<"VkRectLayerKHR", ::VkRectLayerKHR> {};
+struct VkRefreshCycleDurationGOOGLE : ApiElementStruct<"VkRefreshCycleDurationGOOGLE", ::VkRefreshCycleDurationGOOGLE> {};
+struct VkReleaseCapturedPipelineDataInfoKHR : ApiElementTypedStruct<"VkReleaseCapturedPipelineDataInfoKHR", ::VkReleaseCapturedPipelineDataInfoKHR, VK_STRUCTURE_TYPE_RELEASE_CAPTURED_PIPELINE_DATA_INFO_KHR> {};
+struct VkReleaseSwapchainImagesInfoKHR : ApiElementTypedStruct<"VkReleaseSwapchainImagesInfoKHR", ::VkReleaseSwapchainImagesInfoKHR, VK_STRUCTURE_TYPE_RELEASE_SWAPCHAIN_IMAGES_INFO_KHR> {};
+struct VkRenderPass : ApiElementHandle<"VkRenderPass", ::VkRenderPass> {};
+struct VkRenderPassAttachmentBeginInfo : ApiElementTypedStruct<"VkRenderPassAttachmentBeginInfo", ::VkRenderPassAttachmentBeginInfo, VK_STRUCTURE_TYPE_RENDER_PASS_ATTACHMENT_BEGIN_INFO> {};
+struct VkRenderPassBeginInfo : ApiElementTypedStruct<"VkRenderPassBeginInfo", ::VkRenderPassBeginInfo, VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO> {};
+struct VkRenderPassCreateFlagBits : ApiElementEnum<"VkRenderPassCreateFlagBits", ::VkRenderPassCreateFlagBits, enumerants::VkRenderPassCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkRenderPassCreateFlags : ApiElementBitmask<"VkRenderPassCreateFlags", ::VkRenderPassCreateFlags, VkFlags, VkRenderPassCreateFlagBits> {};
+struct VkRenderPassCreateInfo : ApiElementTypedStruct<"VkRenderPassCreateInfo", ::VkRenderPassCreateInfo, VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO> {};
+struct VkRenderPassCreateInfo2 : ApiElementTypedStruct<"VkRenderPassCreateInfo2", ::VkRenderPassCreateInfo2, VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO_2> {};
+struct VkRenderPassCreationControlEXT : ApiElementTypedStruct<"VkRenderPassCreationControlEXT", ::VkRenderPassCreationControlEXT, VK_STRUCTURE_TYPE_RENDER_PASS_CREATION_CONTROL_EXT> {};
+struct VkRenderPassCreationFeedbackCreateInfoEXT : ApiElementTypedStruct<"VkRenderPassCreationFeedbackCreateInfoEXT", ::VkRenderPassCreationFeedbackCreateInfoEXT, VK_STRUCTURE_TYPE_RENDER_PASS_CREATION_FEEDBACK_CREATE_INFO_EXT> {};
+struct VkRenderPassCreationFeedbackInfoEXT : ApiElementStruct<"VkRenderPassCreationFeedbackInfoEXT", ::VkRenderPassCreationFeedbackInfoEXT> {};
+struct VkRenderPassFragmentDensityMapCreateInfoEXT : ApiElementTypedStruct<"VkRenderPassFragmentDensityMapCreateInfoEXT", ::VkRenderPassFragmentDensityMapCreateInfoEXT, VK_STRUCTURE_TYPE_RENDER_PASS_FRAGMENT_DENSITY_MAP_CREATE_INFO_EXT> {};
+struct VkRenderPassFragmentDensityMapOffsetEndInfoEXT : ApiElementTypedStruct<"VkRenderPassFragmentDensityMapOffsetEndInfoEXT", ::VkRenderPassFragmentDensityMapOffsetEndInfoEXT, VK_STRUCTURE_TYPE_RENDER_PASS_FRAGMENT_DENSITY_MAP_OFFSET_END_INFO_EXT> {};
+struct VkRenderPassInputAttachmentAspectCreateInfo : ApiElementTypedStruct<"VkRenderPassInputAttachmentAspectCreateInfo", ::VkRenderPassInputAttachmentAspectCreateInfo, VK_STRUCTURE_TYPE_RENDER_PASS_INPUT_ATTACHMENT_ASPECT_CREATE_INFO> {};
+struct VkRenderPassMultiviewCreateInfo : ApiElementTypedStruct<"VkRenderPassMultiviewCreateInfo", ::VkRenderPassMultiviewCreateInfo, VK_STRUCTURE_TYPE_RENDER_PASS_MULTIVIEW_CREATE_INFO> {};
+struct VkRenderPassPerformanceCountersByRegionBeginInfoARM : ApiElementTypedStruct<"VkRenderPassPerformanceCountersByRegionBeginInfoARM", ::VkRenderPassPerformanceCountersByRegionBeginInfoARM, VK_STRUCTURE_TYPE_RENDER_PASS_PERFORMANCE_COUNTERS_BY_REGION_BEGIN_INFO_ARM> {};
+struct VkRenderPassSampleLocationsBeginInfoEXT : ApiElementTypedStruct<"VkRenderPassSampleLocationsBeginInfoEXT", ::VkRenderPassSampleLocationsBeginInfoEXT, VK_STRUCTURE_TYPE_RENDER_PASS_SAMPLE_LOCATIONS_BEGIN_INFO_EXT> {};
+struct VkRenderPassStripeBeginInfoARM : ApiElementTypedStruct<"VkRenderPassStripeBeginInfoARM", ::VkRenderPassStripeBeginInfoARM, VK_STRUCTURE_TYPE_RENDER_PASS_STRIPE_BEGIN_INFO_ARM> {};
+struct VkRenderPassStripeInfoARM : ApiElementTypedStruct<"VkRenderPassStripeInfoARM", ::VkRenderPassStripeInfoARM, VK_STRUCTURE_TYPE_RENDER_PASS_STRIPE_INFO_ARM> {};
+struct VkRenderPassStripeSubmitInfoARM : ApiElementTypedStruct<"VkRenderPassStripeSubmitInfoARM", ::VkRenderPassStripeSubmitInfoARM, VK_STRUCTURE_TYPE_RENDER_PASS_STRIPE_SUBMIT_INFO_ARM> {};
+struct VkRenderPassSubpassFeedbackCreateInfoEXT : ApiElementTypedStruct<"VkRenderPassSubpassFeedbackCreateInfoEXT", ::VkRenderPassSubpassFeedbackCreateInfoEXT, VK_STRUCTURE_TYPE_RENDER_PASS_SUBPASS_FEEDBACK_CREATE_INFO_EXT> {};
+struct VkRenderPassSubpassFeedbackInfoEXT : ApiElementStruct<"VkRenderPassSubpassFeedbackInfoEXT", ::VkRenderPassSubpassFeedbackInfoEXT> {};
+struct VkRenderPassTileShadingCreateInfoQCOM : ApiElementTypedStruct<"VkRenderPassTileShadingCreateInfoQCOM", ::VkRenderPassTileShadingCreateInfoQCOM, VK_STRUCTURE_TYPE_RENDER_PASS_TILE_SHADING_CREATE_INFO_QCOM> {};
+struct VkRenderPassTransformBeginInfoQCOM : ApiElementTypedStruct<"VkRenderPassTransformBeginInfoQCOM", ::VkRenderPassTransformBeginInfoQCOM, VK_STRUCTURE_TYPE_RENDER_PASS_TRANSFORM_BEGIN_INFO_QCOM> {};
+struct VkRenderingAreaInfo : ApiElementTypedStruct<"VkRenderingAreaInfo", ::VkRenderingAreaInfo, VK_STRUCTURE_TYPE_RENDERING_AREA_INFO> {};
+struct VkRenderingAttachmentFlagBitsKHR : ApiElementEnum<"VkRenderingAttachmentFlagBitsKHR", ::VkRenderingAttachmentFlagBitsKHR, enumerants::VkRenderingAttachmentFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkRenderingAttachmentFlagsInfoKHR : ApiElementTypedStruct<"VkRenderingAttachmentFlagsInfoKHR", ::VkRenderingAttachmentFlagsInfoKHR, VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_FLAGS_INFO_KHR> {};
+struct VkRenderingAttachmentFlagsKHR : ApiElementBitmask<"VkRenderingAttachmentFlagsKHR", ::VkRenderingAttachmentFlagsKHR, VkFlags, VkRenderingAttachmentFlagBitsKHR> {};
+struct VkRenderingAttachmentInfo : ApiElementTypedStruct<"VkRenderingAttachmentInfo", ::VkRenderingAttachmentInfo, VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO> {};
+struct VkRenderingAttachmentLocationInfo : ApiElementTypedStruct<"VkRenderingAttachmentLocationInfo", ::VkRenderingAttachmentLocationInfo, VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_LOCATION_INFO> {};
+struct VkRenderingEndInfoKHR : ApiElementTypedStruct<"VkRenderingEndInfoKHR", ::VkRenderingEndInfoKHR, VK_STRUCTURE_TYPE_RENDERING_END_INFO_KHR> {};
+struct VkRenderingFlagBits : ApiElementEnum<"VkRenderingFlagBits", ::VkRenderingFlagBits, enumerants::VkRenderingFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkRenderingFlags : ApiElementBitmask<"VkRenderingFlags", ::VkRenderingFlags, VkFlags, VkRenderingFlagBits> {};
+struct VkRenderingFragmentDensityMapAttachmentInfoEXT : ApiElementTypedStruct<"VkRenderingFragmentDensityMapAttachmentInfoEXT", ::VkRenderingFragmentDensityMapAttachmentInfoEXT, VK_STRUCTURE_TYPE_RENDERING_FRAGMENT_DENSITY_MAP_ATTACHMENT_INFO_EXT> {};
+struct VkRenderingFragmentShadingRateAttachmentInfoKHR : ApiElementTypedStruct<"VkRenderingFragmentShadingRateAttachmentInfoKHR", ::VkRenderingFragmentShadingRateAttachmentInfoKHR, VK_STRUCTURE_TYPE_RENDERING_FRAGMENT_SHADING_RATE_ATTACHMENT_INFO_KHR> {};
+struct VkRenderingInfo : ApiElementTypedStruct<"VkRenderingInfo", ::VkRenderingInfo, VK_STRUCTURE_TYPE_RENDERING_INFO> {};
+struct VkRenderingInputAttachmentIndexInfo : ApiElementTypedStruct<"VkRenderingInputAttachmentIndexInfo", ::VkRenderingInputAttachmentIndexInfo, VK_STRUCTURE_TYPE_RENDERING_INPUT_ATTACHMENT_INDEX_INFO> {};
+struct VkResolveImageFlagBitsKHR : ApiElementEnum<"VkResolveImageFlagBitsKHR", ::VkResolveImageFlagBitsKHR, enumerants::VkResolveImageFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkResolveImageFlagsKHR : ApiElementBitmask<"VkResolveImageFlagsKHR", ::VkResolveImageFlagsKHR, VkFlags, VkResolveImageFlagBitsKHR> {};
+struct VkResolveImageInfo2 : ApiElementTypedStruct<"VkResolveImageInfo2", ::VkResolveImageInfo2, VK_STRUCTURE_TYPE_RESOLVE_IMAGE_INFO_2> {};
+struct VkResolveImageModeInfoKHR : ApiElementTypedStruct<"VkResolveImageModeInfoKHR", ::VkResolveImageModeInfoKHR, VK_STRUCTURE_TYPE_RESOLVE_IMAGE_MODE_INFO_KHR> {};
+struct VkResolveModeFlagBits : ApiElementEnum<"VkResolveModeFlagBits", ::VkResolveModeFlagBits, enumerants::VkResolveModeFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkResolveModeFlags : ApiElementBitmask<"VkResolveModeFlags", ::VkResolveModeFlags, VkFlags, VkResolveModeFlagBits> {};
+struct VkResourceDescriptorDataEXT : ApiElementUnion<"VkResourceDescriptorDataEXT", ::VkResourceDescriptorDataEXT> {};
+struct VkResourceDescriptorInfoEXT : ApiElementTypedStruct<"VkResourceDescriptorInfoEXT", ::VkResourceDescriptorInfoEXT, VK_STRUCTURE_TYPE_RESOURCE_DESCRIPTOR_INFO_EXT> {};
+struct VkResult : ApiElementEnum<"VkResult", ::VkResult, enumerants::VkResult> {};
+struct VkSRTDataNV : ApiElementStruct<"VkSRTDataNV", ::VkSRTDataNV> {};
+struct VkSampleCountFlagBits : ApiElementEnum<"VkSampleCountFlagBits", ::VkSampleCountFlagBits, enumerants::VkSampleCountFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkSampleCountFlags : ApiElementBitmask<"VkSampleCountFlags", ::VkSampleCountFlags, VkFlags, VkSampleCountFlagBits> {};
+struct VkSampleLocationEXT : ApiElementStruct<"VkSampleLocationEXT", ::VkSampleLocationEXT> {};
+struct VkSampleLocationsInfoEXT : ApiElementTypedStruct<"VkSampleLocationsInfoEXT", ::VkSampleLocationsInfoEXT, VK_STRUCTURE_TYPE_SAMPLE_LOCATIONS_INFO_EXT> {};
+struct VkSampleMask : ApiElementScalar<"VkSampleMask", ::VkSampleMask> { static constexpr std::string_view source_category = "basetype"; };
+struct VkSampler : ApiElementHandle<"VkSampler", ::VkSampler> {};
+struct VkSamplerAddressMode : ApiElementEnum<"VkSamplerAddressMode", ::VkSamplerAddressMode, enumerants::VkSamplerAddressMode> {};
+struct VkSamplerBlockMatchWindowCreateInfoQCOM : ApiElementTypedStruct<"VkSamplerBlockMatchWindowCreateInfoQCOM", ::VkSamplerBlockMatchWindowCreateInfoQCOM, VK_STRUCTURE_TYPE_SAMPLER_BLOCK_MATCH_WINDOW_CREATE_INFO_QCOM> {};
+struct VkSamplerBorderColorComponentMappingCreateInfoEXT : ApiElementTypedStruct<"VkSamplerBorderColorComponentMappingCreateInfoEXT", ::VkSamplerBorderColorComponentMappingCreateInfoEXT, VK_STRUCTURE_TYPE_SAMPLER_BORDER_COLOR_COMPONENT_MAPPING_CREATE_INFO_EXT> {};
+struct VkSamplerCaptureDescriptorDataInfoEXT : ApiElementTypedStruct<"VkSamplerCaptureDescriptorDataInfoEXT", ::VkSamplerCaptureDescriptorDataInfoEXT, VK_STRUCTURE_TYPE_SAMPLER_CAPTURE_DESCRIPTOR_DATA_INFO_EXT> {};
+struct VkSamplerCreateFlagBits : ApiElementEnum<"VkSamplerCreateFlagBits", ::VkSamplerCreateFlagBits, enumerants::VkSamplerCreateFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkSamplerCreateFlags : ApiElementBitmask<"VkSamplerCreateFlags", ::VkSamplerCreateFlags, VkFlags, VkSamplerCreateFlagBits> {};
+struct VkSamplerCreateInfo : ApiElementTypedStruct<"VkSamplerCreateInfo", ::VkSamplerCreateInfo, VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO> {};
+struct VkSamplerCubicWeightsCreateInfoQCOM : ApiElementTypedStruct<"VkSamplerCubicWeightsCreateInfoQCOM", ::VkSamplerCubicWeightsCreateInfoQCOM, VK_STRUCTURE_TYPE_SAMPLER_CUBIC_WEIGHTS_CREATE_INFO_QCOM> {};
+struct VkSamplerCustomBorderColorCreateInfoEXT : ApiElementTypedStruct<"VkSamplerCustomBorderColorCreateInfoEXT", ::VkSamplerCustomBorderColorCreateInfoEXT, VK_STRUCTURE_TYPE_SAMPLER_CUSTOM_BORDER_COLOR_CREATE_INFO_EXT> {};
+struct VkSamplerCustomBorderColorIndexCreateInfoEXT : ApiElementTypedStruct<"VkSamplerCustomBorderColorIndexCreateInfoEXT", ::VkSamplerCustomBorderColorIndexCreateInfoEXT, VK_STRUCTURE_TYPE_SAMPLER_CUSTOM_BORDER_COLOR_INDEX_CREATE_INFO_EXT> {};
+struct VkSamplerMipmapMode : ApiElementEnum<"VkSamplerMipmapMode", ::VkSamplerMipmapMode, enumerants::VkSamplerMipmapMode> {};
+struct VkSamplerReductionMode : ApiElementEnum<"VkSamplerReductionMode", ::VkSamplerReductionMode, enumerants::VkSamplerReductionMode> {};
+struct VkSamplerReductionModeCreateInfo : ApiElementTypedStruct<"VkSamplerReductionModeCreateInfo", ::VkSamplerReductionModeCreateInfo, VK_STRUCTURE_TYPE_SAMPLER_REDUCTION_MODE_CREATE_INFO> {};
+struct VkSamplerYcbcrConversion : ApiElementHandle<"VkSamplerYcbcrConversion", ::VkSamplerYcbcrConversion> {};
+struct VkSamplerYcbcrConversionCreateInfo : ApiElementTypedStruct<"VkSamplerYcbcrConversionCreateInfo", ::VkSamplerYcbcrConversionCreateInfo, VK_STRUCTURE_TYPE_SAMPLER_YCBCR_CONVERSION_CREATE_INFO> {};
+struct VkSamplerYcbcrConversionImageFormatProperties : ApiElementTypedStruct<"VkSamplerYcbcrConversionImageFormatProperties", ::VkSamplerYcbcrConversionImageFormatProperties, VK_STRUCTURE_TYPE_SAMPLER_YCBCR_CONVERSION_IMAGE_FORMAT_PROPERTIES> {};
+struct VkSamplerYcbcrConversionInfo : ApiElementTypedStruct<"VkSamplerYcbcrConversionInfo", ::VkSamplerYcbcrConversionInfo, VK_STRUCTURE_TYPE_SAMPLER_YCBCR_CONVERSION_INFO> {};
+struct VkSamplerYcbcrConversionYcbcrDegammaCreateInfoQCOM : ApiElementTypedStruct<"VkSamplerYcbcrConversionYcbcrDegammaCreateInfoQCOM", ::VkSamplerYcbcrConversionYcbcrDegammaCreateInfoQCOM, VK_STRUCTURE_TYPE_SAMPLER_YCBCR_CONVERSION_YCBCR_DEGAMMA_CREATE_INFO_QCOM> {};
+struct VkSamplerYcbcrModelConversion : ApiElementEnum<"VkSamplerYcbcrModelConversion", ::VkSamplerYcbcrModelConversion, enumerants::VkSamplerYcbcrModelConversion> {};
+struct VkSamplerYcbcrRange : ApiElementEnum<"VkSamplerYcbcrRange", ::VkSamplerYcbcrRange, enumerants::VkSamplerYcbcrRange> {};
+struct VkScopeKHR : ApiElementEnum<"VkScopeKHR", ::VkScopeKHR, enumerants::VkScopeKHR> {};
+struct VkScreenSurfaceCreateFlagsQNX : ApiElementBitmask<"VkScreenSurfaceCreateFlagsQNX", ::VkScreenSurfaceCreateFlagsQNX, VkFlags, EmptyBitvalues> {};
+struct VkScreenSurfaceCreateInfoQNX : ApiElementTypedStruct<"VkScreenSurfaceCreateInfoQNX", ::VkScreenSurfaceCreateInfoQNX, VK_STRUCTURE_TYPE_SCREEN_SURFACE_CREATE_INFO_QNX> {};
+struct VkSemaphore : ApiElementHandle<"VkSemaphore", ::VkSemaphore> {};
+struct VkSemaphoreCreateFlags : ApiElementBitmask<"VkSemaphoreCreateFlags", ::VkSemaphoreCreateFlags, VkFlags, EmptyBitvalues> {};
+struct VkSemaphoreCreateInfo : ApiElementTypedStruct<"VkSemaphoreCreateInfo", ::VkSemaphoreCreateInfo, VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO> {};
+struct VkSemaphoreGetFdInfoKHR : ApiElementTypedStruct<"VkSemaphoreGetFdInfoKHR", ::VkSemaphoreGetFdInfoKHR, VK_STRUCTURE_TYPE_SEMAPHORE_GET_FD_INFO_KHR> {};
+struct VkSemaphoreGetWin32HandleInfoKHR : ApiElementTypedStruct<"VkSemaphoreGetWin32HandleInfoKHR", ::VkSemaphoreGetWin32HandleInfoKHR, VK_STRUCTURE_TYPE_SEMAPHORE_GET_WIN32_HANDLE_INFO_KHR> {};
+struct VkSemaphoreGetZirconHandleInfoFUCHSIA : ApiElementTypedStruct<"VkSemaphoreGetZirconHandleInfoFUCHSIA", ::VkSemaphoreGetZirconHandleInfoFUCHSIA, VK_STRUCTURE_TYPE_SEMAPHORE_GET_ZIRCON_HANDLE_INFO_FUCHSIA> {};
+struct VkSemaphoreImportFlagBits : ApiElementEnum<"VkSemaphoreImportFlagBits", ::VkSemaphoreImportFlagBits, enumerants::VkSemaphoreImportFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkSemaphoreImportFlags : ApiElementBitmask<"VkSemaphoreImportFlags", ::VkSemaphoreImportFlags, VkFlags, VkSemaphoreImportFlagBits> {};
+struct VkSemaphoreSignalInfo : ApiElementTypedStruct<"VkSemaphoreSignalInfo", ::VkSemaphoreSignalInfo, VK_STRUCTURE_TYPE_SEMAPHORE_SIGNAL_INFO> {};
+struct VkSemaphoreSubmitInfo : ApiElementTypedStruct<"VkSemaphoreSubmitInfo", ::VkSemaphoreSubmitInfo, VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO> {};
+struct VkSemaphoreType : ApiElementEnum<"VkSemaphoreType", ::VkSemaphoreType, enumerants::VkSemaphoreType> {};
+struct VkSemaphoreTypeCreateInfo : ApiElementTypedStruct<"VkSemaphoreTypeCreateInfo", ::VkSemaphoreTypeCreateInfo, VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO> {};
+struct VkSemaphoreWaitFlagBits : ApiElementEnum<"VkSemaphoreWaitFlagBits", ::VkSemaphoreWaitFlagBits, enumerants::VkSemaphoreWaitFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkSemaphoreWaitFlags : ApiElementBitmask<"VkSemaphoreWaitFlags", ::VkSemaphoreWaitFlags, VkFlags, VkSemaphoreWaitFlagBits> {};
+struct VkSemaphoreWaitInfo : ApiElementTypedStruct<"VkSemaphoreWaitInfo", ::VkSemaphoreWaitInfo, VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO> {};
+struct VkSetDescriptorBufferOffsetsInfoEXT : ApiElementTypedStruct<"VkSetDescriptorBufferOffsetsInfoEXT", ::VkSetDescriptorBufferOffsetsInfoEXT, VK_STRUCTURE_TYPE_SET_DESCRIPTOR_BUFFER_OFFSETS_INFO_EXT> {};
+struct VkSetLatencyMarkerInfoNV : ApiElementTypedStruct<"VkSetLatencyMarkerInfoNV", ::VkSetLatencyMarkerInfoNV, VK_STRUCTURE_TYPE_SET_LATENCY_MARKER_INFO_NV> {};
+struct VkSetPresentConfigNV : ApiElementTypedStruct<"VkSetPresentConfigNV", ::VkSetPresentConfigNV, VK_STRUCTURE_TYPE_SET_PRESENT_CONFIG_NV> {};
+struct VkSetStateFlagsIndirectCommandNV : ApiElementStruct<"VkSetStateFlagsIndirectCommandNV", ::VkSetStateFlagsIndirectCommandNV> {};
+struct VkShaderCodeTypeEXT : ApiElementEnum<"VkShaderCodeTypeEXT", ::VkShaderCodeTypeEXT, enumerants::VkShaderCodeTypeEXT> {};
+struct VkShaderCorePropertiesFlagBitsAMD : ApiElementEnum<"VkShaderCorePropertiesFlagBitsAMD", ::VkShaderCorePropertiesFlagBitsAMD, enumerants::VkShaderCorePropertiesFlagBitsAMD> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkShaderCorePropertiesFlagsAMD : ApiElementBitmask<"VkShaderCorePropertiesFlagsAMD", ::VkShaderCorePropertiesFlagsAMD, VkFlags, VkShaderCorePropertiesFlagBitsAMD> {};
+struct VkShaderCreateFlagBitsEXT : ApiElementEnum<"VkShaderCreateFlagBitsEXT", ::VkShaderCreateFlagBitsEXT, enumerants::VkShaderCreateFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkShaderCreateFlagsEXT : ApiElementBitmask<"VkShaderCreateFlagsEXT", ::VkShaderCreateFlagsEXT, VkFlags, VkShaderCreateFlagBitsEXT> {};
+struct VkShaderCreateInfoEXT : ApiElementTypedStruct<"VkShaderCreateInfoEXT", ::VkShaderCreateInfoEXT, VK_STRUCTURE_TYPE_SHADER_CREATE_INFO_EXT> {};
+struct VkShaderDescriptorSetAndBindingMappingInfoEXT : ApiElementTypedStruct<"VkShaderDescriptorSetAndBindingMappingInfoEXT", ::VkShaderDescriptorSetAndBindingMappingInfoEXT, VK_STRUCTURE_TYPE_SHADER_DESCRIPTOR_SET_AND_BINDING_MAPPING_INFO_EXT> {};
+struct VkShaderEXT : ApiElementHandle<"VkShaderEXT", ::VkShaderEXT> {};
+struct VkShaderFloatControlsIndependence : ApiElementEnum<"VkShaderFloatControlsIndependence", ::VkShaderFloatControlsIndependence, enumerants::VkShaderFloatControlsIndependence> {};
+struct VkShaderGroupShaderKHR : ApiElementEnum<"VkShaderGroupShaderKHR", ::VkShaderGroupShaderKHR, enumerants::VkShaderGroupShaderKHR> {};
+struct VkShaderInfoTypeAMD : ApiElementEnum<"VkShaderInfoTypeAMD", ::VkShaderInfoTypeAMD, enumerants::VkShaderInfoTypeAMD> {};
+struct VkShaderModule : ApiElementHandle<"VkShaderModule", ::VkShaderModule> {};
+struct VkShaderModuleCreateFlags : ApiElementBitmask<"VkShaderModuleCreateFlags", ::VkShaderModuleCreateFlags, VkFlags, EmptyBitvalues> {};
+struct VkShaderModuleCreateInfo : ApiElementTypedStruct<"VkShaderModuleCreateInfo", ::VkShaderModuleCreateInfo, VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO> {};
+struct VkShaderModuleIdentifierEXT : ApiElementTypedStruct<"VkShaderModuleIdentifierEXT", ::VkShaderModuleIdentifierEXT, VK_STRUCTURE_TYPE_SHADER_MODULE_IDENTIFIER_EXT> {};
+struct VkShaderModuleValidationCacheCreateInfoEXT : ApiElementTypedStruct<"VkShaderModuleValidationCacheCreateInfoEXT", ::VkShaderModuleValidationCacheCreateInfoEXT, VK_STRUCTURE_TYPE_SHADER_MODULE_VALIDATION_CACHE_CREATE_INFO_EXT> {};
+struct VkShaderResourceUsageAMD : ApiElementStruct<"VkShaderResourceUsageAMD", ::VkShaderResourceUsageAMD> {};
+struct VkShaderStageFlagBits : ApiElementEnum<"VkShaderStageFlagBits", ::VkShaderStageFlagBits, enumerants::VkShaderStageFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkShaderStageFlags : ApiElementBitmask<"VkShaderStageFlags", ::VkShaderStageFlags, VkFlags, VkShaderStageFlagBits> {};
+struct VkShaderStatisticsInfoAMD : ApiElementStruct<"VkShaderStatisticsInfoAMD", ::VkShaderStatisticsInfoAMD> {};
+struct VkShadingRatePaletteEntryNV : ApiElementEnum<"VkShadingRatePaletteEntryNV", ::VkShadingRatePaletteEntryNV, enumerants::VkShadingRatePaletteEntryNV> {};
+struct VkShadingRatePaletteNV : ApiElementStruct<"VkShadingRatePaletteNV", ::VkShadingRatePaletteNV> {};
+struct VkSharedPresentSurfaceCapabilities2KHR : ApiElementTypedStruct<"VkSharedPresentSurfaceCapabilities2KHR", ::VkSharedPresentSurfaceCapabilities2KHR, VK_STRUCTURE_TYPE_SHARED_PRESENT_SURFACE_CAPABILITIES_2_KHR> {};
+struct VkSharedPresentSurfaceCapabilitiesKHR : ApiElementTypedStruct<"VkSharedPresentSurfaceCapabilitiesKHR", ::VkSharedPresentSurfaceCapabilitiesKHR, VK_STRUCTURE_TYPE_SHARED_PRESENT_SURFACE_CAPABILITIES_KHR> {};
+struct VkSharingMode : ApiElementEnum<"VkSharingMode", ::VkSharingMode, enumerants::VkSharingMode> {};
+struct VkSparseBufferMemoryBindInfo : ApiElementStruct<"VkSparseBufferMemoryBindInfo", ::VkSparseBufferMemoryBindInfo> {};
+struct VkSparseImageFormatFlagBits : ApiElementEnum<"VkSparseImageFormatFlagBits", ::VkSparseImageFormatFlagBits, enumerants::VkSparseImageFormatFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkSparseImageFormatFlags : ApiElementBitmask<"VkSparseImageFormatFlags", ::VkSparseImageFormatFlags, VkFlags, VkSparseImageFormatFlagBits> {};
+struct VkSparseImageFormatProperties : ApiElementStruct<"VkSparseImageFormatProperties", ::VkSparseImageFormatProperties> {};
+struct VkSparseImageFormatProperties2 : ApiElementTypedStruct<"VkSparseImageFormatProperties2", ::VkSparseImageFormatProperties2, VK_STRUCTURE_TYPE_SPARSE_IMAGE_FORMAT_PROPERTIES_2> {};
+struct VkSparseImageMemoryBind : ApiElementStruct<"VkSparseImageMemoryBind", ::VkSparseImageMemoryBind> {};
+struct VkSparseImageMemoryBindInfo : ApiElementStruct<"VkSparseImageMemoryBindInfo", ::VkSparseImageMemoryBindInfo> {};
+struct VkSparseImageMemoryRequirements : ApiElementStruct<"VkSparseImageMemoryRequirements", ::VkSparseImageMemoryRequirements> {};
+struct VkSparseImageMemoryRequirements2 : ApiElementTypedStruct<"VkSparseImageMemoryRequirements2", ::VkSparseImageMemoryRequirements2, VK_STRUCTURE_TYPE_SPARSE_IMAGE_MEMORY_REQUIREMENTS_2> {};
+struct VkSparseImageOpaqueMemoryBindInfo : ApiElementStruct<"VkSparseImageOpaqueMemoryBindInfo", ::VkSparseImageOpaqueMemoryBindInfo> {};
+struct VkSparseMemoryBind : ApiElementStruct<"VkSparseMemoryBind", ::VkSparseMemoryBind> {};
+struct VkSparseMemoryBindFlagBits : ApiElementEnum<"VkSparseMemoryBindFlagBits", ::VkSparseMemoryBindFlagBits, enumerants::VkSparseMemoryBindFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkSparseMemoryBindFlags : ApiElementBitmask<"VkSparseMemoryBindFlags", ::VkSparseMemoryBindFlags, VkFlags, VkSparseMemoryBindFlagBits> {};
+struct VkSpecializationInfo : ApiElementStruct<"VkSpecializationInfo", ::VkSpecializationInfo> {};
+struct VkSpecializationMapEntry : ApiElementStruct<"VkSpecializationMapEntry", ::VkSpecializationMapEntry> {};
+struct VkSpirvResourceTypeFlagBitsEXT : ApiElementEnum<"VkSpirvResourceTypeFlagBitsEXT", ::VkSpirvResourceTypeFlagBitsEXT, enumerants::VkSpirvResourceTypeFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkSpirvResourceTypeFlagsEXT : ApiElementBitmask<"VkSpirvResourceTypeFlagsEXT", ::VkSpirvResourceTypeFlagsEXT, VkFlags, VkSpirvResourceTypeFlagBitsEXT> {};
+struct VkStencilFaceFlagBits : ApiElementEnum<"VkStencilFaceFlagBits", ::VkStencilFaceFlagBits, enumerants::VkStencilFaceFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkStencilFaceFlags : ApiElementBitmask<"VkStencilFaceFlags", ::VkStencilFaceFlags, VkFlags, VkStencilFaceFlagBits> {};
+struct VkStencilOp : ApiElementEnum<"VkStencilOp", ::VkStencilOp, enumerants::VkStencilOp> {};
+struct VkStencilOpState : ApiElementStruct<"VkStencilOpState", ::VkStencilOpState> {};
+struct VkStreamDescriptorSurfaceCreateFlagsGGP : ApiElementBitmask<"VkStreamDescriptorSurfaceCreateFlagsGGP", ::VkStreamDescriptorSurfaceCreateFlagsGGP, VkFlags, EmptyBitvalues> {};
+struct VkStreamDescriptorSurfaceCreateInfoGGP : ApiElementTypedStruct<"VkStreamDescriptorSurfaceCreateInfoGGP", ::VkStreamDescriptorSurfaceCreateInfoGGP, VK_STRUCTURE_TYPE_STREAM_DESCRIPTOR_SURFACE_CREATE_INFO_GGP> {};
+struct VkStridedDeviceAddressNV : ApiElementStruct<"VkStridedDeviceAddressNV", ::VkStridedDeviceAddressNV> {};
+struct VkStridedDeviceAddressRangeKHR : ApiElementStruct<"VkStridedDeviceAddressRangeKHR", ::VkStridedDeviceAddressRangeKHR> {};
+struct VkStridedDeviceAddressRegionKHR : ApiElementStruct<"VkStridedDeviceAddressRegionKHR", ::VkStridedDeviceAddressRegionKHR> {};
+struct VkStructureType : ApiElementEnum<"VkStructureType", ::VkStructureType, enumerants::VkStructureType> {};
+struct VkSubgroupFeatureFlagBits : ApiElementEnum<"VkSubgroupFeatureFlagBits", ::VkSubgroupFeatureFlagBits, enumerants::VkSubgroupFeatureFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkSubgroupFeatureFlags : ApiElementBitmask<"VkSubgroupFeatureFlags", ::VkSubgroupFeatureFlags, VkFlags, VkSubgroupFeatureFlagBits> {};
+struct VkSubmitFlagBits : ApiElementEnum<"VkSubmitFlagBits", ::VkSubmitFlagBits, enumerants::VkSubmitFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkSubmitFlags : ApiElementBitmask<"VkSubmitFlags", ::VkSubmitFlags, VkFlags, VkSubmitFlagBits> {};
+struct VkSubmitInfo : ApiElementTypedStruct<"VkSubmitInfo", ::VkSubmitInfo, VK_STRUCTURE_TYPE_SUBMIT_INFO> {};
+struct VkSubmitInfo2 : ApiElementTypedStruct<"VkSubmitInfo2", ::VkSubmitInfo2, VK_STRUCTURE_TYPE_SUBMIT_INFO_2> {};
+struct VkSubpassBeginInfo : ApiElementTypedStruct<"VkSubpassBeginInfo", ::VkSubpassBeginInfo, VK_STRUCTURE_TYPE_SUBPASS_BEGIN_INFO> {};
+struct VkSubpassContents : ApiElementEnum<"VkSubpassContents", ::VkSubpassContents, enumerants::VkSubpassContents> {};
+struct VkSubpassDependency : ApiElementStruct<"VkSubpassDependency", ::VkSubpassDependency> {};
+struct VkSubpassDependency2 : ApiElementTypedStruct<"VkSubpassDependency2", ::VkSubpassDependency2, VK_STRUCTURE_TYPE_SUBPASS_DEPENDENCY_2> {};
+struct VkSubpassDescription : ApiElementStruct<"VkSubpassDescription", ::VkSubpassDescription> {};
+struct VkSubpassDescription2 : ApiElementTypedStruct<"VkSubpassDescription2", ::VkSubpassDescription2, VK_STRUCTURE_TYPE_SUBPASS_DESCRIPTION_2> {};
+struct VkSubpassDescriptionDepthStencilResolve : ApiElementTypedStruct<"VkSubpassDescriptionDepthStencilResolve", ::VkSubpassDescriptionDepthStencilResolve, VK_STRUCTURE_TYPE_SUBPASS_DESCRIPTION_DEPTH_STENCIL_RESOLVE> {};
+struct VkSubpassDescriptionFlagBits : ApiElementEnum<"VkSubpassDescriptionFlagBits", ::VkSubpassDescriptionFlagBits, enumerants::VkSubpassDescriptionFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkSubpassDescriptionFlags : ApiElementBitmask<"VkSubpassDescriptionFlags", ::VkSubpassDescriptionFlags, VkFlags, VkSubpassDescriptionFlagBits> {};
+struct VkSubpassEndInfo : ApiElementTypedStruct<"VkSubpassEndInfo", ::VkSubpassEndInfo, VK_STRUCTURE_TYPE_SUBPASS_END_INFO> {};
+struct VkSubpassMergeStatusEXT : ApiElementEnum<"VkSubpassMergeStatusEXT", ::VkSubpassMergeStatusEXT, enumerants::VkSubpassMergeStatusEXT> {};
+struct VkSubpassResolvePerformanceQueryEXT : ApiElementTypedStruct<"VkSubpassResolvePerformanceQueryEXT", ::VkSubpassResolvePerformanceQueryEXT, VK_STRUCTURE_TYPE_SUBPASS_RESOLVE_PERFORMANCE_QUERY_EXT> {};
+struct VkSubpassSampleLocationsEXT : ApiElementStruct<"VkSubpassSampleLocationsEXT", ::VkSubpassSampleLocationsEXT> {};
+struct VkSubresourceHostMemcpySize : ApiElementTypedStruct<"VkSubresourceHostMemcpySize", ::VkSubresourceHostMemcpySize, VK_STRUCTURE_TYPE_SUBRESOURCE_HOST_MEMCPY_SIZE> {};
+struct VkSubresourceLayout : ApiElementStruct<"VkSubresourceLayout", ::VkSubresourceLayout> {};
+struct VkSubresourceLayout2 : ApiElementTypedStruct<"VkSubresourceLayout2", ::VkSubresourceLayout2, VK_STRUCTURE_TYPE_SUBRESOURCE_LAYOUT_2> {};
+struct VkSubsampledImageFormatPropertiesEXT : ApiElementTypedStruct<"VkSubsampledImageFormatPropertiesEXT", ::VkSubsampledImageFormatPropertiesEXT, VK_STRUCTURE_TYPE_SUBSAMPLED_IMAGE_FORMAT_PROPERTIES_EXT> {};
+struct VkSurfaceCapabilities2EXT : ApiElementTypedStruct<"VkSurfaceCapabilities2EXT", ::VkSurfaceCapabilities2EXT, VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_2_EXT> {};
+struct VkSurfaceCapabilities2KHR : ApiElementTypedStruct<"VkSurfaceCapabilities2KHR", ::VkSurfaceCapabilities2KHR, VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_2_KHR> {};
+struct VkSurfaceCapabilitiesFullScreenExclusiveEXT : ApiElementTypedStruct<"VkSurfaceCapabilitiesFullScreenExclusiveEXT", ::VkSurfaceCapabilitiesFullScreenExclusiveEXT, VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_FULL_SCREEN_EXCLUSIVE_EXT> {};
+struct VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE : ApiElementTypedStruct<"VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE", ::VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE, VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_HDR_SMPTE_ST_209450_GOOGLE> {};
+struct VkSurfaceCapabilitiesKHR : ApiElementStruct<"VkSurfaceCapabilitiesKHR", ::VkSurfaceCapabilitiesKHR> {};
+struct VkSurfaceCapabilitiesPresentBarrierNV : ApiElementTypedStruct<"VkSurfaceCapabilitiesPresentBarrierNV", ::VkSurfaceCapabilitiesPresentBarrierNV, VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_PRESENT_BARRIER_NV> {};
+struct VkSurfaceCapabilitiesPresentId2KHR : ApiElementTypedStruct<"VkSurfaceCapabilitiesPresentId2KHR", ::VkSurfaceCapabilitiesPresentId2KHR, VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_PRESENT_ID_2_KHR> {};
+struct VkSurfaceCapabilitiesPresentWait2KHR : ApiElementTypedStruct<"VkSurfaceCapabilitiesPresentWait2KHR", ::VkSurfaceCapabilitiesPresentWait2KHR, VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_PRESENT_WAIT_2_KHR> {};
+struct VkSurfaceCounterFlagBitsEXT : ApiElementEnum<"VkSurfaceCounterFlagBitsEXT", ::VkSurfaceCounterFlagBitsEXT, enumerants::VkSurfaceCounterFlagBitsEXT> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkSurfaceCounterFlagsEXT : ApiElementBitmask<"VkSurfaceCounterFlagsEXT", ::VkSurfaceCounterFlagsEXT, VkFlags, VkSurfaceCounterFlagBitsEXT> {};
+struct VkSurfaceFormat2KHR : ApiElementTypedStruct<"VkSurfaceFormat2KHR", ::VkSurfaceFormat2KHR, VK_STRUCTURE_TYPE_SURFACE_FORMAT_2_KHR> {};
+struct VkSurfaceFormatKHR : ApiElementStruct<"VkSurfaceFormatKHR", ::VkSurfaceFormatKHR> {};
+struct VkSurfaceFullScreenExclusiveInfoEXT : ApiElementTypedStruct<"VkSurfaceFullScreenExclusiveInfoEXT", ::VkSurfaceFullScreenExclusiveInfoEXT, VK_STRUCTURE_TYPE_SURFACE_FULL_SCREEN_EXCLUSIVE_INFO_EXT> {};
+struct VkSurfaceFullScreenExclusiveWin32InfoEXT : ApiElementTypedStruct<"VkSurfaceFullScreenExclusiveWin32InfoEXT", ::VkSurfaceFullScreenExclusiveWin32InfoEXT, VK_STRUCTURE_TYPE_SURFACE_FULL_SCREEN_EXCLUSIVE_WIN32_INFO_EXT> {};
+struct VkSurfaceKHR : ApiElementHandle<"VkSurfaceKHR", ::VkSurfaceKHR> {};
+struct VkSurfacePresentModeCompatibilityKHR : ApiElementTypedStruct<"VkSurfacePresentModeCompatibilityKHR", ::VkSurfacePresentModeCompatibilityKHR, VK_STRUCTURE_TYPE_SURFACE_PRESENT_MODE_COMPATIBILITY_KHR> {};
+struct VkSurfacePresentModeKHR : ApiElementTypedStruct<"VkSurfacePresentModeKHR", ::VkSurfacePresentModeKHR, VK_STRUCTURE_TYPE_SURFACE_PRESENT_MODE_KHR> {};
+struct VkSurfacePresentScalingCapabilitiesKHR : ApiElementTypedStruct<"VkSurfacePresentScalingCapabilitiesKHR", ::VkSurfacePresentScalingCapabilitiesKHR, VK_STRUCTURE_TYPE_SURFACE_PRESENT_SCALING_CAPABILITIES_KHR> {};
+struct VkSurfaceProtectedCapabilitiesKHR : ApiElementTypedStruct<"VkSurfaceProtectedCapabilitiesKHR", ::VkSurfaceProtectedCapabilitiesKHR, VK_STRUCTURE_TYPE_SURFACE_PROTECTED_CAPABILITIES_KHR> {};
+struct VkSurfaceTransformFlagBitsKHR : ApiElementEnum<"VkSurfaceTransformFlagBitsKHR", ::VkSurfaceTransformFlagBitsKHR, enumerants::VkSurfaceTransformFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkSurfaceTransformFlagsKHR : ApiElementBitmask<"VkSurfaceTransformFlagsKHR", ::VkSurfaceTransformFlagsKHR, VkFlags, VkSurfaceTransformFlagBitsKHR> {};
+struct VkSwapchainCalibratedTimestampInfoEXT : ApiElementTypedStruct<"VkSwapchainCalibratedTimestampInfoEXT", ::VkSwapchainCalibratedTimestampInfoEXT, VK_STRUCTURE_TYPE_SWAPCHAIN_CALIBRATED_TIMESTAMP_INFO_EXT> {};
+struct VkSwapchainCounterCreateInfoEXT : ApiElementTypedStruct<"VkSwapchainCounterCreateInfoEXT", ::VkSwapchainCounterCreateInfoEXT, VK_STRUCTURE_TYPE_SWAPCHAIN_COUNTER_CREATE_INFO_EXT> {};
+struct VkSwapchainCreateFlagBitsKHR : ApiElementEnum<"VkSwapchainCreateFlagBitsKHR", ::VkSwapchainCreateFlagBitsKHR, enumerants::VkSwapchainCreateFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkSwapchainCreateFlagsKHR : ApiElementBitmask<"VkSwapchainCreateFlagsKHR", ::VkSwapchainCreateFlagsKHR, VkFlags, VkSwapchainCreateFlagBitsKHR> {};
+struct VkSwapchainCreateInfoKHR : ApiElementTypedStruct<"VkSwapchainCreateInfoKHR", ::VkSwapchainCreateInfoKHR, VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR> {};
+struct VkSwapchainDisplayNativeHdrCreateInfoAMD : ApiElementTypedStruct<"VkSwapchainDisplayNativeHdrCreateInfoAMD", ::VkSwapchainDisplayNativeHdrCreateInfoAMD, VK_STRUCTURE_TYPE_SWAPCHAIN_DISPLAY_NATIVE_HDR_CREATE_INFO_AMD> {};
+struct VkSwapchainFlagsSurfaceCapabilitiesEXT : ApiElementTypedStruct<"VkSwapchainFlagsSurfaceCapabilitiesEXT", ::VkSwapchainFlagsSurfaceCapabilitiesEXT, VK_STRUCTURE_TYPE_SWAPCHAIN_FLAGS_SURFACE_CAPABILITIES_EXT> {};
+struct VkSwapchainKHR : ApiElementHandle<"VkSwapchainKHR", ::VkSwapchainKHR> {};
+struct VkSwapchainLatencyCreateInfoNV : ApiElementTypedStruct<"VkSwapchainLatencyCreateInfoNV", ::VkSwapchainLatencyCreateInfoNV, VK_STRUCTURE_TYPE_SWAPCHAIN_LATENCY_CREATE_INFO_NV> {};
+struct VkSwapchainPresentBarrierCreateInfoNV : ApiElementTypedStruct<"VkSwapchainPresentBarrierCreateInfoNV", ::VkSwapchainPresentBarrierCreateInfoNV, VK_STRUCTURE_TYPE_SWAPCHAIN_PRESENT_BARRIER_CREATE_INFO_NV> {};
+struct VkSwapchainPresentFenceInfoKHR : ApiElementTypedStruct<"VkSwapchainPresentFenceInfoKHR", ::VkSwapchainPresentFenceInfoKHR, VK_STRUCTURE_TYPE_SWAPCHAIN_PRESENT_FENCE_INFO_KHR> {};
+struct VkSwapchainPresentModeInfoKHR : ApiElementTypedStruct<"VkSwapchainPresentModeInfoKHR", ::VkSwapchainPresentModeInfoKHR, VK_STRUCTURE_TYPE_SWAPCHAIN_PRESENT_MODE_INFO_KHR> {};
+struct VkSwapchainPresentModesCreateInfoKHR : ApiElementTypedStruct<"VkSwapchainPresentModesCreateInfoKHR", ::VkSwapchainPresentModesCreateInfoKHR, VK_STRUCTURE_TYPE_SWAPCHAIN_PRESENT_MODES_CREATE_INFO_KHR> {};
+struct VkSwapchainPresentScalingCreateInfoKHR : ApiElementTypedStruct<"VkSwapchainPresentScalingCreateInfoKHR", ::VkSwapchainPresentScalingCreateInfoKHR, VK_STRUCTURE_TYPE_SWAPCHAIN_PRESENT_SCALING_CREATE_INFO_KHR> {};
+struct VkSwapchainTimeDomainPropertiesEXT : ApiElementTypedStruct<"VkSwapchainTimeDomainPropertiesEXT", ::VkSwapchainTimeDomainPropertiesEXT, VK_STRUCTURE_TYPE_SWAPCHAIN_TIME_DOMAIN_PROPERTIES_EXT> {};
+struct VkSwapchainTimingPropertiesEXT : ApiElementTypedStruct<"VkSwapchainTimingPropertiesEXT", ::VkSwapchainTimingPropertiesEXT, VK_STRUCTURE_TYPE_SWAPCHAIN_TIMING_PROPERTIES_EXT> {};
+struct VkSystemAllocationScope : ApiElementEnum<"VkSystemAllocationScope", ::VkSystemAllocationScope, enumerants::VkSystemAllocationScope> {};
+struct VkTensorARM : ApiElementHandle<"VkTensorARM", ::VkTensorARM> {};
+struct VkTensorCaptureDescriptorDataInfoARM : ApiElementTypedStruct<"VkTensorCaptureDescriptorDataInfoARM", ::VkTensorCaptureDescriptorDataInfoARM, VK_STRUCTURE_TYPE_TENSOR_CAPTURE_DESCRIPTOR_DATA_INFO_ARM> {};
+struct VkTensorCopyARM : ApiElementTypedStruct<"VkTensorCopyARM", ::VkTensorCopyARM, VK_STRUCTURE_TYPE_TENSOR_COPY_ARM> {};
+struct VkTensorCreateFlagBitsARM : ApiElementEnum<"VkTensorCreateFlagBitsARM", ::VkTensorCreateFlagBitsARM, enumerants::VkTensorCreateFlagBitsARM> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkTensorCreateFlagsARM : ApiElementBitmask<"VkTensorCreateFlagsARM", ::VkTensorCreateFlagsARM, VkFlags64, VkTensorCreateFlagBitsARM> {};
+struct VkTensorCreateInfoARM : ApiElementTypedStruct<"VkTensorCreateInfoARM", ::VkTensorCreateInfoARM, VK_STRUCTURE_TYPE_TENSOR_CREATE_INFO_ARM> {};
+struct VkTensorDependencyInfoARM : ApiElementTypedStruct<"VkTensorDependencyInfoARM", ::VkTensorDependencyInfoARM, VK_STRUCTURE_TYPE_TENSOR_DEPENDENCY_INFO_ARM> {};
+struct VkTensorDescriptionARM : ApiElementTypedStruct<"VkTensorDescriptionARM", ::VkTensorDescriptionARM, VK_STRUCTURE_TYPE_TENSOR_DESCRIPTION_ARM> {};
+struct VkTensorExplicitTilingFormatPropertiesARM : ApiElementTypedStruct<"VkTensorExplicitTilingFormatPropertiesARM", ::VkTensorExplicitTilingFormatPropertiesARM, VK_STRUCTURE_TYPE_TENSOR_EXPLICIT_TILING_FORMAT_PROPERTIES_ARM> {};
+struct VkTensorFormatPropertiesARM : ApiElementTypedStruct<"VkTensorFormatPropertiesARM", ::VkTensorFormatPropertiesARM, VK_STRUCTURE_TYPE_TENSOR_FORMAT_PROPERTIES_ARM> {};
+struct VkTensorMemoryBarrierARM : ApiElementTypedStruct<"VkTensorMemoryBarrierARM", ::VkTensorMemoryBarrierARM, VK_STRUCTURE_TYPE_TENSOR_MEMORY_BARRIER_ARM> {};
+struct VkTensorMemoryRequirementsInfoARM : ApiElementTypedStruct<"VkTensorMemoryRequirementsInfoARM", ::VkTensorMemoryRequirementsInfoARM, VK_STRUCTURE_TYPE_TENSOR_MEMORY_REQUIREMENTS_INFO_ARM> {};
+struct VkTensorRollingBackingCreateInfoARM : ApiElementTypedStruct<"VkTensorRollingBackingCreateInfoARM", ::VkTensorRollingBackingCreateInfoARM, VK_STRUCTURE_TYPE_TENSOR_ROLLING_BACKING_CREATE_INFO_ARM> {};
+struct VkTensorTilingARM : ApiElementEnum<"VkTensorTilingARM", ::VkTensorTilingARM, enumerants::VkTensorTilingARM> {};
+struct VkTensorUsageFlagBitsARM : ApiElementEnum<"VkTensorUsageFlagBitsARM", ::VkTensorUsageFlagBitsARM, enumerants::VkTensorUsageFlagBitsARM> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkTensorUsageFlagsARM : ApiElementBitmask<"VkTensorUsageFlagsARM", ::VkTensorUsageFlagsARM, VkFlags64, VkTensorUsageFlagBitsARM> {};
+struct VkTensorViewARM : ApiElementHandle<"VkTensorViewARM", ::VkTensorViewARM> {};
+struct VkTensorViewCaptureDescriptorDataInfoARM : ApiElementTypedStruct<"VkTensorViewCaptureDescriptorDataInfoARM", ::VkTensorViewCaptureDescriptorDataInfoARM, VK_STRUCTURE_TYPE_TENSOR_VIEW_CAPTURE_DESCRIPTOR_DATA_INFO_ARM> {};
+struct VkTensorViewCreateFlagBitsARM : ApiElementEnum<"VkTensorViewCreateFlagBitsARM", ::VkTensorViewCreateFlagBitsARM, enumerants::VkTensorViewCreateFlagBitsARM> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkTensorViewCreateFlagsARM : ApiElementBitmask<"VkTensorViewCreateFlagsARM", ::VkTensorViewCreateFlagsARM, VkFlags64, VkTensorViewCreateFlagBitsARM> {};
+struct VkTensorViewCreateInfoARM : ApiElementTypedStruct<"VkTensorViewCreateInfoARM", ::VkTensorViewCreateInfoARM, VK_STRUCTURE_TYPE_TENSOR_VIEW_CREATE_INFO_ARM> {};
+struct VkTessellationDomainOrigin : ApiElementEnum<"VkTessellationDomainOrigin", ::VkTessellationDomainOrigin, enumerants::VkTessellationDomainOrigin> {};
+struct VkTexelBufferDescriptorInfoEXT : ApiElementTypedStruct<"VkTexelBufferDescriptorInfoEXT", ::VkTexelBufferDescriptorInfoEXT, VK_STRUCTURE_TYPE_TEXEL_BUFFER_DESCRIPTOR_INFO_EXT> {};
+struct VkTextureLODGatherFormatPropertiesAMD : ApiElementTypedStruct<"VkTextureLODGatherFormatPropertiesAMD", ::VkTextureLODGatherFormatPropertiesAMD, VK_STRUCTURE_TYPE_TEXTURE_LOD_GATHER_FORMAT_PROPERTIES_AMD> {};
+struct VkThrottleHintSubmitInfoSEC : ApiElementTypedStruct<"VkThrottleHintSubmitInfoSEC", ::VkThrottleHintSubmitInfoSEC, VK_STRUCTURE_TYPE_THROTTLE_HINT_SUBMIT_INFO_SEC> {};
+struct VkThrottleHintTypeSEC : ApiElementEnum<"VkThrottleHintTypeSEC", ::VkThrottleHintTypeSEC, enumerants::VkThrottleHintTypeSEC> {};
+struct VkTileMemoryBindInfoQCOM : ApiElementTypedStruct<"VkTileMemoryBindInfoQCOM", ::VkTileMemoryBindInfoQCOM, VK_STRUCTURE_TYPE_TILE_MEMORY_BIND_INFO_QCOM> {};
+struct VkTileMemoryRequirementsQCOM : ApiElementTypedStruct<"VkTileMemoryRequirementsQCOM", ::VkTileMemoryRequirementsQCOM, VK_STRUCTURE_TYPE_TILE_MEMORY_REQUIREMENTS_QCOM> {};
+struct VkTileMemorySizeInfoQCOM : ApiElementTypedStruct<"VkTileMemorySizeInfoQCOM", ::VkTileMemorySizeInfoQCOM, VK_STRUCTURE_TYPE_TILE_MEMORY_SIZE_INFO_QCOM> {};
+struct VkTilePropertiesQCOM : ApiElementTypedStruct<"VkTilePropertiesQCOM", ::VkTilePropertiesQCOM, VK_STRUCTURE_TYPE_TILE_PROPERTIES_QCOM> {};
+struct VkTileShadingRenderPassFlagBitsQCOM : ApiElementEnum<"VkTileShadingRenderPassFlagBitsQCOM", ::VkTileShadingRenderPassFlagBitsQCOM, enumerants::VkTileShadingRenderPassFlagBitsQCOM> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkTileShadingRenderPassFlagsQCOM : ApiElementBitmask<"VkTileShadingRenderPassFlagsQCOM", ::VkTileShadingRenderPassFlagsQCOM, VkFlags, VkTileShadingRenderPassFlagBitsQCOM> {};
+struct VkTimeDomainKHR : ApiElementEnum<"VkTimeDomainKHR", ::VkTimeDomainKHR, enumerants::VkTimeDomainKHR> {};
+struct VkTimelineSemaphoreSubmitInfo : ApiElementTypedStruct<"VkTimelineSemaphoreSubmitInfo", ::VkTimelineSemaphoreSubmitInfo, VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO> {};
+struct VkToolPurposeFlagBits : ApiElementEnum<"VkToolPurposeFlagBits", ::VkToolPurposeFlagBits, enumerants::VkToolPurposeFlagBits> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkToolPurposeFlags : ApiElementBitmask<"VkToolPurposeFlags", ::VkToolPurposeFlags, VkFlags, VkToolPurposeFlagBits> {};
+struct VkTraceRaysIndirectCommand2KHR : ApiElementStruct<"VkTraceRaysIndirectCommand2KHR", ::VkTraceRaysIndirectCommand2KHR> {};
+struct VkTraceRaysIndirectCommandKHR : ApiElementStruct<"VkTraceRaysIndirectCommandKHR", ::VkTraceRaysIndirectCommandKHR> {};
+struct VkTransformMatrixKHR : ApiElementStruct<"VkTransformMatrixKHR", ::VkTransformMatrixKHR> {};
+struct VkValidationCacheCreateFlagsEXT : ApiElementBitmask<"VkValidationCacheCreateFlagsEXT", ::VkValidationCacheCreateFlagsEXT, VkFlags, EmptyBitvalues> {};
+struct VkValidationCacheCreateInfoEXT : ApiElementTypedStruct<"VkValidationCacheCreateInfoEXT", ::VkValidationCacheCreateInfoEXT, VK_STRUCTURE_TYPE_VALIDATION_CACHE_CREATE_INFO_EXT> {};
+struct VkValidationCacheEXT : ApiElementHandle<"VkValidationCacheEXT", ::VkValidationCacheEXT> {};
+struct VkValidationCacheHeaderVersionEXT : ApiElementEnum<"VkValidationCacheHeaderVersionEXT", ::VkValidationCacheHeaderVersionEXT, enumerants::VkValidationCacheHeaderVersionEXT> {};
+struct VkValidationCheckEXT : ApiElementEnum<"VkValidationCheckEXT", ::VkValidationCheckEXT, enumerants::VkValidationCheckEXT> {};
+struct VkValidationFeatureDisableEXT : ApiElementEnum<"VkValidationFeatureDisableEXT", ::VkValidationFeatureDisableEXT, enumerants::VkValidationFeatureDisableEXT> {};
+struct VkValidationFeatureEnableEXT : ApiElementEnum<"VkValidationFeatureEnableEXT", ::VkValidationFeatureEnableEXT, enumerants::VkValidationFeatureEnableEXT> {};
+struct VkValidationFeaturesEXT : ApiElementTypedStruct<"VkValidationFeaturesEXT", ::VkValidationFeaturesEXT, VK_STRUCTURE_TYPE_VALIDATION_FEATURES_EXT> {};
+struct VkValidationFlagsEXT : ApiElementTypedStruct<"VkValidationFlagsEXT", ::VkValidationFlagsEXT, VK_STRUCTURE_TYPE_VALIDATION_FLAGS_EXT> {};
+struct VkVendorId : ApiElementEnum<"VkVendorId", ::VkVendorId, enumerants::VkVendorId> {};
+struct VkVertexInputAttributeDescription : ApiElementStruct<"VkVertexInputAttributeDescription", ::VkVertexInputAttributeDescription> {};
+struct VkVertexInputAttributeDescription2EXT : ApiElementTypedStruct<"VkVertexInputAttributeDescription2EXT", ::VkVertexInputAttributeDescription2EXT, VK_STRUCTURE_TYPE_VERTEX_INPUT_ATTRIBUTE_DESCRIPTION_2_EXT> {};
+struct VkVertexInputBindingDescription : ApiElementStruct<"VkVertexInputBindingDescription", ::VkVertexInputBindingDescription> {};
+struct VkVertexInputBindingDescription2EXT : ApiElementTypedStruct<"VkVertexInputBindingDescription2EXT", ::VkVertexInputBindingDescription2EXT, VK_STRUCTURE_TYPE_VERTEX_INPUT_BINDING_DESCRIPTION_2_EXT> {};
+struct VkVertexInputBindingDivisorDescription : ApiElementStruct<"VkVertexInputBindingDivisorDescription", ::VkVertexInputBindingDivisorDescription> {};
+struct VkVertexInputRate : ApiElementEnum<"VkVertexInputRate", ::VkVertexInputRate, enumerants::VkVertexInputRate> {};
+struct VkViSurfaceCreateFlagsNN : ApiElementBitmask<"VkViSurfaceCreateFlagsNN", ::VkViSurfaceCreateFlagsNN, VkFlags, EmptyBitvalues> {};
+struct VkViSurfaceCreateInfoNN : ApiElementTypedStruct<"VkViSurfaceCreateInfoNN", ::VkViSurfaceCreateInfoNN, VK_STRUCTURE_TYPE_VI_SURFACE_CREATE_INFO_NN> {};
+struct VkVideoBeginCodingFlagsKHR : ApiElementBitmask<"VkVideoBeginCodingFlagsKHR", ::VkVideoBeginCodingFlagsKHR, VkFlags, EmptyBitvalues> {};
+struct VkVideoBeginCodingInfoKHR : ApiElementTypedStruct<"VkVideoBeginCodingInfoKHR", ::VkVideoBeginCodingInfoKHR, VK_STRUCTURE_TYPE_VIDEO_BEGIN_CODING_INFO_KHR> {};
+struct VkVideoCapabilitiesKHR : ApiElementTypedStruct<"VkVideoCapabilitiesKHR", ::VkVideoCapabilitiesKHR, VK_STRUCTURE_TYPE_VIDEO_CAPABILITIES_KHR> {};
+struct VkVideoCapabilityFlagBitsKHR : ApiElementEnum<"VkVideoCapabilityFlagBitsKHR", ::VkVideoCapabilityFlagBitsKHR, enumerants::VkVideoCapabilityFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoCapabilityFlagsKHR : ApiElementBitmask<"VkVideoCapabilityFlagsKHR", ::VkVideoCapabilityFlagsKHR, VkFlags, VkVideoCapabilityFlagBitsKHR> {};
+struct VkVideoChromaSubsamplingFlagBitsKHR : ApiElementEnum<"VkVideoChromaSubsamplingFlagBitsKHR", ::VkVideoChromaSubsamplingFlagBitsKHR, enumerants::VkVideoChromaSubsamplingFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoChromaSubsamplingFlagsKHR : ApiElementBitmask<"VkVideoChromaSubsamplingFlagsKHR", ::VkVideoChromaSubsamplingFlagsKHR, VkFlags, VkVideoChromaSubsamplingFlagBitsKHR> {};
+struct VkVideoCodecOperationFlagBitsKHR : ApiElementEnum<"VkVideoCodecOperationFlagBitsKHR", ::VkVideoCodecOperationFlagBitsKHR, enumerants::VkVideoCodecOperationFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoCodecOperationFlagsKHR : ApiElementBitmask<"VkVideoCodecOperationFlagsKHR", ::VkVideoCodecOperationFlagsKHR, VkFlags, VkVideoCodecOperationFlagBitsKHR> {};
+struct VkVideoCodingControlFlagBitsKHR : ApiElementEnum<"VkVideoCodingControlFlagBitsKHR", ::VkVideoCodingControlFlagBitsKHR, enumerants::VkVideoCodingControlFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoCodingControlFlagsKHR : ApiElementBitmask<"VkVideoCodingControlFlagsKHR", ::VkVideoCodingControlFlagsKHR, VkFlags, VkVideoCodingControlFlagBitsKHR> {};
+struct VkVideoCodingControlInfoKHR : ApiElementTypedStruct<"VkVideoCodingControlInfoKHR", ::VkVideoCodingControlInfoKHR, VK_STRUCTURE_TYPE_VIDEO_CODING_CONTROL_INFO_KHR> {};
+struct VkVideoComponentBitDepthFlagBitsKHR : ApiElementEnum<"VkVideoComponentBitDepthFlagBitsKHR", ::VkVideoComponentBitDepthFlagBitsKHR, enumerants::VkVideoComponentBitDepthFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoComponentBitDepthFlagsKHR : ApiElementBitmask<"VkVideoComponentBitDepthFlagsKHR", ::VkVideoComponentBitDepthFlagsKHR, VkFlags, VkVideoComponentBitDepthFlagBitsKHR> {};
+struct VkVideoDecodeAV1CapabilitiesKHR : ApiElementTypedStruct<"VkVideoDecodeAV1CapabilitiesKHR", ::VkVideoDecodeAV1CapabilitiesKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_AV1_CAPABILITIES_KHR> {};
+struct VkVideoDecodeAV1DpbSlotInfoKHR : ApiElementTypedStruct<"VkVideoDecodeAV1DpbSlotInfoKHR", ::VkVideoDecodeAV1DpbSlotInfoKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_AV1_DPB_SLOT_INFO_KHR> {};
+struct VkVideoDecodeAV1PictureInfoKHR : ApiElementTypedStruct<"VkVideoDecodeAV1PictureInfoKHR", ::VkVideoDecodeAV1PictureInfoKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_AV1_PICTURE_INFO_KHR> {};
+struct VkVideoDecodeAV1ProfileInfoKHR : ApiElementTypedStruct<"VkVideoDecodeAV1ProfileInfoKHR", ::VkVideoDecodeAV1ProfileInfoKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_AV1_PROFILE_INFO_KHR> {};
+struct VkVideoDecodeAV1SessionParametersCreateInfoKHR : ApiElementTypedStruct<"VkVideoDecodeAV1SessionParametersCreateInfoKHR", ::VkVideoDecodeAV1SessionParametersCreateInfoKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_AV1_SESSION_PARAMETERS_CREATE_INFO_KHR> {};
+struct VkVideoDecodeCapabilitiesKHR : ApiElementTypedStruct<"VkVideoDecodeCapabilitiesKHR", ::VkVideoDecodeCapabilitiesKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_CAPABILITIES_KHR> {};
+struct VkVideoDecodeCapabilityFlagBitsKHR : ApiElementEnum<"VkVideoDecodeCapabilityFlagBitsKHR", ::VkVideoDecodeCapabilityFlagBitsKHR, enumerants::VkVideoDecodeCapabilityFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoDecodeCapabilityFlagsKHR : ApiElementBitmask<"VkVideoDecodeCapabilityFlagsKHR", ::VkVideoDecodeCapabilityFlagsKHR, VkFlags, VkVideoDecodeCapabilityFlagBitsKHR> {};
+struct VkVideoDecodeFlagsKHR : ApiElementBitmask<"VkVideoDecodeFlagsKHR", ::VkVideoDecodeFlagsKHR, VkFlags, EmptyBitvalues> {};
+struct VkVideoDecodeH264CapabilitiesKHR : ApiElementTypedStruct<"VkVideoDecodeH264CapabilitiesKHR", ::VkVideoDecodeH264CapabilitiesKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_H264_CAPABILITIES_KHR> {};
+struct VkVideoDecodeH264DpbSlotInfoKHR : ApiElementTypedStruct<"VkVideoDecodeH264DpbSlotInfoKHR", ::VkVideoDecodeH264DpbSlotInfoKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_H264_DPB_SLOT_INFO_KHR> {};
+struct VkVideoDecodeH264PictureInfoKHR : ApiElementTypedStruct<"VkVideoDecodeH264PictureInfoKHR", ::VkVideoDecodeH264PictureInfoKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_H264_PICTURE_INFO_KHR> {};
+struct VkVideoDecodeH264PictureLayoutFlagBitsKHR : ApiElementEnum<"VkVideoDecodeH264PictureLayoutFlagBitsKHR", ::VkVideoDecodeH264PictureLayoutFlagBitsKHR, enumerants::VkVideoDecodeH264PictureLayoutFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoDecodeH264ProfileInfoKHR : ApiElementTypedStruct<"VkVideoDecodeH264ProfileInfoKHR", ::VkVideoDecodeH264ProfileInfoKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_H264_PROFILE_INFO_KHR> {};
+struct VkVideoDecodeH264SessionParametersAddInfoKHR : ApiElementTypedStruct<"VkVideoDecodeH264SessionParametersAddInfoKHR", ::VkVideoDecodeH264SessionParametersAddInfoKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_H264_SESSION_PARAMETERS_ADD_INFO_KHR> {};
+struct VkVideoDecodeH264SessionParametersCreateInfoKHR : ApiElementTypedStruct<"VkVideoDecodeH264SessionParametersCreateInfoKHR", ::VkVideoDecodeH264SessionParametersCreateInfoKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_H264_SESSION_PARAMETERS_CREATE_INFO_KHR> {};
+struct VkVideoDecodeInfoKHR : ApiElementTypedStruct<"VkVideoDecodeInfoKHR", ::VkVideoDecodeInfoKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_INFO_KHR> {};
+struct VkVideoDecodeUsageFlagBitsKHR : ApiElementEnum<"VkVideoDecodeUsageFlagBitsKHR", ::VkVideoDecodeUsageFlagBitsKHR, enumerants::VkVideoDecodeUsageFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoDecodeUsageFlagsKHR : ApiElementBitmask<"VkVideoDecodeUsageFlagsKHR", ::VkVideoDecodeUsageFlagsKHR, VkFlags, VkVideoDecodeUsageFlagBitsKHR> {};
+struct VkVideoDecodeUsageInfoKHR : ApiElementTypedStruct<"VkVideoDecodeUsageInfoKHR", ::VkVideoDecodeUsageInfoKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_USAGE_INFO_KHR> {};
+struct VkVideoDecodeVP9CapabilitiesKHR : ApiElementTypedStruct<"VkVideoDecodeVP9CapabilitiesKHR", ::VkVideoDecodeVP9CapabilitiesKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_VP9_CAPABILITIES_KHR> {};
+struct VkVideoDecodeVP9PictureInfoKHR : ApiElementTypedStruct<"VkVideoDecodeVP9PictureInfoKHR", ::VkVideoDecodeVP9PictureInfoKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_VP9_PICTURE_INFO_KHR> {};
+struct VkVideoDecodeVP9ProfileInfoKHR : ApiElementTypedStruct<"VkVideoDecodeVP9ProfileInfoKHR", ::VkVideoDecodeVP9ProfileInfoKHR, VK_STRUCTURE_TYPE_VIDEO_DECODE_VP9_PROFILE_INFO_KHR> {};
+struct VkVideoEncodeAV1CapabilitiesKHR : ApiElementTypedStruct<"VkVideoEncodeAV1CapabilitiesKHR", ::VkVideoEncodeAV1CapabilitiesKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_CAPABILITIES_KHR> {};
+struct VkVideoEncodeAV1CapabilityFlagBitsKHR : ApiElementEnum<"VkVideoEncodeAV1CapabilityFlagBitsKHR", ::VkVideoEncodeAV1CapabilityFlagBitsKHR, enumerants::VkVideoEncodeAV1CapabilityFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeAV1CapabilityFlagsKHR : ApiElementBitmask<"VkVideoEncodeAV1CapabilityFlagsKHR", ::VkVideoEncodeAV1CapabilityFlagsKHR, VkFlags, VkVideoEncodeAV1CapabilityFlagBitsKHR> {};
+struct VkVideoEncodeAV1DpbSlotInfoKHR : ApiElementTypedStruct<"VkVideoEncodeAV1DpbSlotInfoKHR", ::VkVideoEncodeAV1DpbSlotInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_DPB_SLOT_INFO_KHR> {};
+struct VkVideoEncodeAV1FrameSizeKHR : ApiElementStruct<"VkVideoEncodeAV1FrameSizeKHR", ::VkVideoEncodeAV1FrameSizeKHR> {};
+struct VkVideoEncodeAV1GopRemainingFrameInfoKHR : ApiElementTypedStruct<"VkVideoEncodeAV1GopRemainingFrameInfoKHR", ::VkVideoEncodeAV1GopRemainingFrameInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_GOP_REMAINING_FRAME_INFO_KHR> {};
+struct VkVideoEncodeAV1PictureInfoKHR : ApiElementTypedStruct<"VkVideoEncodeAV1PictureInfoKHR", ::VkVideoEncodeAV1PictureInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_PICTURE_INFO_KHR> {};
+struct VkVideoEncodeAV1PredictionModeKHR : ApiElementEnum<"VkVideoEncodeAV1PredictionModeKHR", ::VkVideoEncodeAV1PredictionModeKHR, enumerants::VkVideoEncodeAV1PredictionModeKHR> {};
+struct VkVideoEncodeAV1ProfileInfoKHR : ApiElementTypedStruct<"VkVideoEncodeAV1ProfileInfoKHR", ::VkVideoEncodeAV1ProfileInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_PROFILE_INFO_KHR> {};
+struct VkVideoEncodeAV1QIndexKHR : ApiElementStruct<"VkVideoEncodeAV1QIndexKHR", ::VkVideoEncodeAV1QIndexKHR> {};
+struct VkVideoEncodeAV1QualityLevelPropertiesKHR : ApiElementTypedStruct<"VkVideoEncodeAV1QualityLevelPropertiesKHR", ::VkVideoEncodeAV1QualityLevelPropertiesKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_QUALITY_LEVEL_PROPERTIES_KHR> {};
+struct VkVideoEncodeAV1QuantizationMapCapabilitiesKHR : ApiElementTypedStruct<"VkVideoEncodeAV1QuantizationMapCapabilitiesKHR", ::VkVideoEncodeAV1QuantizationMapCapabilitiesKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_QUANTIZATION_MAP_CAPABILITIES_KHR> {};
+struct VkVideoEncodeAV1RateControlFlagBitsKHR : ApiElementEnum<"VkVideoEncodeAV1RateControlFlagBitsKHR", ::VkVideoEncodeAV1RateControlFlagBitsKHR, enumerants::VkVideoEncodeAV1RateControlFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeAV1RateControlFlagsKHR : ApiElementBitmask<"VkVideoEncodeAV1RateControlFlagsKHR", ::VkVideoEncodeAV1RateControlFlagsKHR, VkFlags, VkVideoEncodeAV1RateControlFlagBitsKHR> {};
+struct VkVideoEncodeAV1RateControlGroupKHR : ApiElementEnum<"VkVideoEncodeAV1RateControlGroupKHR", ::VkVideoEncodeAV1RateControlGroupKHR, enumerants::VkVideoEncodeAV1RateControlGroupKHR> {};
+struct VkVideoEncodeAV1RateControlInfoKHR : ApiElementTypedStruct<"VkVideoEncodeAV1RateControlInfoKHR", ::VkVideoEncodeAV1RateControlInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_RATE_CONTROL_INFO_KHR> {};
+struct VkVideoEncodeAV1RateControlLayerInfoKHR : ApiElementTypedStruct<"VkVideoEncodeAV1RateControlLayerInfoKHR", ::VkVideoEncodeAV1RateControlLayerInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_RATE_CONTROL_LAYER_INFO_KHR> {};
+struct VkVideoEncodeAV1SessionCreateInfoKHR : ApiElementTypedStruct<"VkVideoEncodeAV1SessionCreateInfoKHR", ::VkVideoEncodeAV1SessionCreateInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_SESSION_CREATE_INFO_KHR> {};
+struct VkVideoEncodeAV1SessionParametersCreateInfoKHR : ApiElementTypedStruct<"VkVideoEncodeAV1SessionParametersCreateInfoKHR", ::VkVideoEncodeAV1SessionParametersCreateInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_AV1_SESSION_PARAMETERS_CREATE_INFO_KHR> {};
+struct VkVideoEncodeAV1StdFlagBitsKHR : ApiElementEnum<"VkVideoEncodeAV1StdFlagBitsKHR", ::VkVideoEncodeAV1StdFlagBitsKHR, enumerants::VkVideoEncodeAV1StdFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeAV1StdFlagsKHR : ApiElementBitmask<"VkVideoEncodeAV1StdFlagsKHR", ::VkVideoEncodeAV1StdFlagsKHR, VkFlags, VkVideoEncodeAV1StdFlagBitsKHR> {};
+struct VkVideoEncodeAV1SuperblockSizeFlagBitsKHR : ApiElementEnum<"VkVideoEncodeAV1SuperblockSizeFlagBitsKHR", ::VkVideoEncodeAV1SuperblockSizeFlagBitsKHR, enumerants::VkVideoEncodeAV1SuperblockSizeFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeAV1SuperblockSizeFlagsKHR : ApiElementBitmask<"VkVideoEncodeAV1SuperblockSizeFlagsKHR", ::VkVideoEncodeAV1SuperblockSizeFlagsKHR, VkFlags, VkVideoEncodeAV1SuperblockSizeFlagBitsKHR> {};
+struct VkVideoEncodeCapabilitiesKHR : ApiElementTypedStruct<"VkVideoEncodeCapabilitiesKHR", ::VkVideoEncodeCapabilitiesKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_CAPABILITIES_KHR> {};
+struct VkVideoEncodeCapabilityFlagBitsKHR : ApiElementEnum<"VkVideoEncodeCapabilityFlagBitsKHR", ::VkVideoEncodeCapabilityFlagBitsKHR, enumerants::VkVideoEncodeCapabilityFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeCapabilityFlagsKHR : ApiElementBitmask<"VkVideoEncodeCapabilityFlagsKHR", ::VkVideoEncodeCapabilityFlagsKHR, VkFlags, VkVideoEncodeCapabilityFlagBitsKHR> {};
+struct VkVideoEncodeContentFlagBitsKHR : ApiElementEnum<"VkVideoEncodeContentFlagBitsKHR", ::VkVideoEncodeContentFlagBitsKHR, enumerants::VkVideoEncodeContentFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeContentFlagsKHR : ApiElementBitmask<"VkVideoEncodeContentFlagsKHR", ::VkVideoEncodeContentFlagsKHR, VkFlags, VkVideoEncodeContentFlagBitsKHR> {};
+struct VkVideoEncodeFeedback2CapabilitiesKHR : ApiElementTypedStruct<"VkVideoEncodeFeedback2CapabilitiesKHR", ::VkVideoEncodeFeedback2CapabilitiesKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_FEEDBACK_2_CAPABILITIES_KHR> {};
+struct VkVideoEncodeFeedbackFlagBitsKHR : ApiElementEnum<"VkVideoEncodeFeedbackFlagBitsKHR", ::VkVideoEncodeFeedbackFlagBitsKHR, enumerants::VkVideoEncodeFeedbackFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeFeedbackFlagsKHR : ApiElementBitmask<"VkVideoEncodeFeedbackFlagsKHR", ::VkVideoEncodeFeedbackFlagsKHR, VkFlags, VkVideoEncodeFeedbackFlagBitsKHR> {};
+struct VkVideoEncodeFlagBitsKHR : ApiElementEnum<"VkVideoEncodeFlagBitsKHR", ::VkVideoEncodeFlagBitsKHR, enumerants::VkVideoEncodeFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeFlagsKHR : ApiElementBitmask<"VkVideoEncodeFlagsKHR", ::VkVideoEncodeFlagsKHR, VkFlags, VkVideoEncodeFlagBitsKHR> {};
+struct VkVideoEncodeH264CapabilitiesKHR : ApiElementTypedStruct<"VkVideoEncodeH264CapabilitiesKHR", ::VkVideoEncodeH264CapabilitiesKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_CAPABILITIES_KHR> {};
+struct VkVideoEncodeH264CapabilityFlagBitsKHR : ApiElementEnum<"VkVideoEncodeH264CapabilityFlagBitsKHR", ::VkVideoEncodeH264CapabilityFlagBitsKHR, enumerants::VkVideoEncodeH264CapabilityFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeH264CapabilityFlagsKHR : ApiElementBitmask<"VkVideoEncodeH264CapabilityFlagsKHR", ::VkVideoEncodeH264CapabilityFlagsKHR, VkFlags, VkVideoEncodeH264CapabilityFlagBitsKHR> {};
+struct VkVideoEncodeH264DpbSlotInfoKHR : ApiElementTypedStruct<"VkVideoEncodeH264DpbSlotInfoKHR", ::VkVideoEncodeH264DpbSlotInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_DPB_SLOT_INFO_KHR> {};
+struct VkVideoEncodeH264FrameSizeKHR : ApiElementStruct<"VkVideoEncodeH264FrameSizeKHR", ::VkVideoEncodeH264FrameSizeKHR> {};
+struct VkVideoEncodeH264GopRemainingFrameInfoKHR : ApiElementTypedStruct<"VkVideoEncodeH264GopRemainingFrameInfoKHR", ::VkVideoEncodeH264GopRemainingFrameInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_GOP_REMAINING_FRAME_INFO_KHR> {};
+struct VkVideoEncodeH264NaluSliceInfoKHR : ApiElementTypedStruct<"VkVideoEncodeH264NaluSliceInfoKHR", ::VkVideoEncodeH264NaluSliceInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_NALU_SLICE_INFO_KHR> {};
+struct VkVideoEncodeH264PictureInfoKHR : ApiElementTypedStruct<"VkVideoEncodeH264PictureInfoKHR", ::VkVideoEncodeH264PictureInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_PICTURE_INFO_KHR> {};
+struct VkVideoEncodeH264ProfileInfoKHR : ApiElementTypedStruct<"VkVideoEncodeH264ProfileInfoKHR", ::VkVideoEncodeH264ProfileInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_PROFILE_INFO_KHR> {};
+struct VkVideoEncodeH264QpKHR : ApiElementStruct<"VkVideoEncodeH264QpKHR", ::VkVideoEncodeH264QpKHR> {};
+struct VkVideoEncodeH264QualityLevelPropertiesKHR : ApiElementTypedStruct<"VkVideoEncodeH264QualityLevelPropertiesKHR", ::VkVideoEncodeH264QualityLevelPropertiesKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_QUALITY_LEVEL_PROPERTIES_KHR> {};
+struct VkVideoEncodeH264QuantizationMapCapabilitiesKHR : ApiElementTypedStruct<"VkVideoEncodeH264QuantizationMapCapabilitiesKHR", ::VkVideoEncodeH264QuantizationMapCapabilitiesKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_QUANTIZATION_MAP_CAPABILITIES_KHR> {};
+struct VkVideoEncodeH264RateControlFlagBitsKHR : ApiElementEnum<"VkVideoEncodeH264RateControlFlagBitsKHR", ::VkVideoEncodeH264RateControlFlagBitsKHR, enumerants::VkVideoEncodeH264RateControlFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeH264RateControlFlagsKHR : ApiElementBitmask<"VkVideoEncodeH264RateControlFlagsKHR", ::VkVideoEncodeH264RateControlFlagsKHR, VkFlags, VkVideoEncodeH264RateControlFlagBitsKHR> {};
+struct VkVideoEncodeH264RateControlInfoKHR : ApiElementTypedStruct<"VkVideoEncodeH264RateControlInfoKHR", ::VkVideoEncodeH264RateControlInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_RATE_CONTROL_INFO_KHR> {};
+struct VkVideoEncodeH264RateControlLayerInfoKHR : ApiElementTypedStruct<"VkVideoEncodeH264RateControlLayerInfoKHR", ::VkVideoEncodeH264RateControlLayerInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_RATE_CONTROL_LAYER_INFO_KHR> {};
+struct VkVideoEncodeH264SessionCreateInfoKHR : ApiElementTypedStruct<"VkVideoEncodeH264SessionCreateInfoKHR", ::VkVideoEncodeH264SessionCreateInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_SESSION_CREATE_INFO_KHR> {};
+struct VkVideoEncodeH264SessionParametersAddInfoKHR : ApiElementTypedStruct<"VkVideoEncodeH264SessionParametersAddInfoKHR", ::VkVideoEncodeH264SessionParametersAddInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_SESSION_PARAMETERS_ADD_INFO_KHR> {};
+struct VkVideoEncodeH264SessionParametersCreateInfoKHR : ApiElementTypedStruct<"VkVideoEncodeH264SessionParametersCreateInfoKHR", ::VkVideoEncodeH264SessionParametersCreateInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_SESSION_PARAMETERS_CREATE_INFO_KHR> {};
+struct VkVideoEncodeH264SessionParametersFeedbackInfoKHR : ApiElementTypedStruct<"VkVideoEncodeH264SessionParametersFeedbackInfoKHR", ::VkVideoEncodeH264SessionParametersFeedbackInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_SESSION_PARAMETERS_FEEDBACK_INFO_KHR> {};
+struct VkVideoEncodeH264SessionParametersGetInfoKHR : ApiElementTypedStruct<"VkVideoEncodeH264SessionParametersGetInfoKHR", ::VkVideoEncodeH264SessionParametersGetInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H264_SESSION_PARAMETERS_GET_INFO_KHR> {};
+struct VkVideoEncodeH264StdFlagBitsKHR : ApiElementEnum<"VkVideoEncodeH264StdFlagBitsKHR", ::VkVideoEncodeH264StdFlagBitsKHR, enumerants::VkVideoEncodeH264StdFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeH264StdFlagsKHR : ApiElementBitmask<"VkVideoEncodeH264StdFlagsKHR", ::VkVideoEncodeH264StdFlagsKHR, VkFlags, VkVideoEncodeH264StdFlagBitsKHR> {};
+struct VkVideoEncodeH265CtbSizeFlagBitsKHR : ApiElementEnum<"VkVideoEncodeH265CtbSizeFlagBitsKHR", ::VkVideoEncodeH265CtbSizeFlagBitsKHR, enumerants::VkVideoEncodeH265CtbSizeFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeH265CtbSizeFlagsKHR : ApiElementBitmask<"VkVideoEncodeH265CtbSizeFlagsKHR", ::VkVideoEncodeH265CtbSizeFlagsKHR, VkFlags, VkVideoEncodeH265CtbSizeFlagBitsKHR> {};
+struct VkVideoEncodeH265QuantizationMapCapabilitiesKHR : ApiElementTypedStruct<"VkVideoEncodeH265QuantizationMapCapabilitiesKHR", ::VkVideoEncodeH265QuantizationMapCapabilitiesKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_H265_QUANTIZATION_MAP_CAPABILITIES_KHR> {};
+struct VkVideoEncodeInfoKHR : ApiElementTypedStruct<"VkVideoEncodeInfoKHR", ::VkVideoEncodeInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_INFO_KHR> {};
+struct VkVideoEncodeIntraRefreshCapabilitiesKHR : ApiElementTypedStruct<"VkVideoEncodeIntraRefreshCapabilitiesKHR", ::VkVideoEncodeIntraRefreshCapabilitiesKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_INTRA_REFRESH_CAPABILITIES_KHR> {};
+struct VkVideoEncodeIntraRefreshInfoKHR : ApiElementTypedStruct<"VkVideoEncodeIntraRefreshInfoKHR", ::VkVideoEncodeIntraRefreshInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_INTRA_REFRESH_INFO_KHR> {};
+struct VkVideoEncodeIntraRefreshModeFlagBitsKHR : ApiElementEnum<"VkVideoEncodeIntraRefreshModeFlagBitsKHR", ::VkVideoEncodeIntraRefreshModeFlagBitsKHR, enumerants::VkVideoEncodeIntraRefreshModeFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeIntraRefreshModeFlagsKHR : ApiElementBitmask<"VkVideoEncodeIntraRefreshModeFlagsKHR", ::VkVideoEncodeIntraRefreshModeFlagsKHR, VkFlags, VkVideoEncodeIntraRefreshModeFlagBitsKHR> {};
+struct VkVideoEncodePerPartitionFeedbackFlagBitsKHR : ApiElementEnum<"VkVideoEncodePerPartitionFeedbackFlagBitsKHR", ::VkVideoEncodePerPartitionFeedbackFlagBitsKHR, enumerants::VkVideoEncodePerPartitionFeedbackFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodePerPartitionFeedbackFlagsKHR : ApiElementBitmask<"VkVideoEncodePerPartitionFeedbackFlagsKHR", ::VkVideoEncodePerPartitionFeedbackFlagsKHR, VkFlags, VkVideoEncodePerPartitionFeedbackFlagBitsKHR> {};
+struct VkVideoEncodeProfileRgbConversionInfoVALVE : ApiElementTypedStruct<"VkVideoEncodeProfileRgbConversionInfoVALVE", ::VkVideoEncodeProfileRgbConversionInfoVALVE, VK_STRUCTURE_TYPE_VIDEO_ENCODE_PROFILE_RGB_CONVERSION_INFO_VALVE> {};
+struct VkVideoEncodeQualityLevelInfoKHR : ApiElementTypedStruct<"VkVideoEncodeQualityLevelInfoKHR", ::VkVideoEncodeQualityLevelInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUALITY_LEVEL_INFO_KHR> {};
+struct VkVideoEncodeQualityLevelPropertiesKHR : ApiElementTypedStruct<"VkVideoEncodeQualityLevelPropertiesKHR", ::VkVideoEncodeQualityLevelPropertiesKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUALITY_LEVEL_PROPERTIES_KHR> {};
+struct VkVideoEncodeQuantizationMapCapabilitiesKHR : ApiElementTypedStruct<"VkVideoEncodeQuantizationMapCapabilitiesKHR", ::VkVideoEncodeQuantizationMapCapabilitiesKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUANTIZATION_MAP_CAPABILITIES_KHR> {};
+struct VkVideoEncodeQuantizationMapInfoKHR : ApiElementTypedStruct<"VkVideoEncodeQuantizationMapInfoKHR", ::VkVideoEncodeQuantizationMapInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUANTIZATION_MAP_INFO_KHR> {};
+struct VkVideoEncodeQuantizationMapSessionParametersCreateInfoKHR : ApiElementTypedStruct<"VkVideoEncodeQuantizationMapSessionParametersCreateInfoKHR", ::VkVideoEncodeQuantizationMapSessionParametersCreateInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUANTIZATION_MAP_SESSION_PARAMETERS_CREATE_INFO_KHR> {};
+struct VkVideoEncodeRateControlFlagsKHR : ApiElementBitmask<"VkVideoEncodeRateControlFlagsKHR", ::VkVideoEncodeRateControlFlagsKHR, VkFlags, EmptyBitvalues> {};
+struct VkVideoEncodeRateControlInfoKHR : ApiElementTypedStruct<"VkVideoEncodeRateControlInfoKHR", ::VkVideoEncodeRateControlInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_RATE_CONTROL_INFO_KHR> {};
+struct VkVideoEncodeRateControlLayerInfoKHR : ApiElementTypedStruct<"VkVideoEncodeRateControlLayerInfoKHR", ::VkVideoEncodeRateControlLayerInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_RATE_CONTROL_LAYER_INFO_KHR> {};
+struct VkVideoEncodeRateControlModeFlagBitsKHR : ApiElementEnum<"VkVideoEncodeRateControlModeFlagBitsKHR", ::VkVideoEncodeRateControlModeFlagBitsKHR, enumerants::VkVideoEncodeRateControlModeFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeRateControlModeFlagsKHR : ApiElementBitmask<"VkVideoEncodeRateControlModeFlagsKHR", ::VkVideoEncodeRateControlModeFlagsKHR, VkFlags, VkVideoEncodeRateControlModeFlagBitsKHR> {};
+struct VkVideoEncodeRgbChromaOffsetFlagBitsVALVE : ApiElementEnum<"VkVideoEncodeRgbChromaOffsetFlagBitsVALVE", ::VkVideoEncodeRgbChromaOffsetFlagBitsVALVE, enumerants::VkVideoEncodeRgbChromaOffsetFlagBitsVALVE> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeRgbChromaOffsetFlagsVALVE : ApiElementBitmask<"VkVideoEncodeRgbChromaOffsetFlagsVALVE", ::VkVideoEncodeRgbChromaOffsetFlagsVALVE, VkFlags, VkVideoEncodeRgbChromaOffsetFlagBitsVALVE> {};
+struct VkVideoEncodeRgbConversionCapabilitiesVALVE : ApiElementTypedStruct<"VkVideoEncodeRgbConversionCapabilitiesVALVE", ::VkVideoEncodeRgbConversionCapabilitiesVALVE, VK_STRUCTURE_TYPE_VIDEO_ENCODE_RGB_CONVERSION_CAPABILITIES_VALVE> {};
+struct VkVideoEncodeRgbModelConversionFlagBitsVALVE : ApiElementEnum<"VkVideoEncodeRgbModelConversionFlagBitsVALVE", ::VkVideoEncodeRgbModelConversionFlagBitsVALVE, enumerants::VkVideoEncodeRgbModelConversionFlagBitsVALVE> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeRgbModelConversionFlagsVALVE : ApiElementBitmask<"VkVideoEncodeRgbModelConversionFlagsVALVE", ::VkVideoEncodeRgbModelConversionFlagsVALVE, VkFlags, VkVideoEncodeRgbModelConversionFlagBitsVALVE> {};
+struct VkVideoEncodeRgbRangeCompressionFlagBitsVALVE : ApiElementEnum<"VkVideoEncodeRgbRangeCompressionFlagBitsVALVE", ::VkVideoEncodeRgbRangeCompressionFlagBitsVALVE, enumerants::VkVideoEncodeRgbRangeCompressionFlagBitsVALVE> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeRgbRangeCompressionFlagsVALVE : ApiElementBitmask<"VkVideoEncodeRgbRangeCompressionFlagsVALVE", ::VkVideoEncodeRgbRangeCompressionFlagsVALVE, VkFlags, VkVideoEncodeRgbRangeCompressionFlagBitsVALVE> {};
+struct VkVideoEncodeSessionIntraRefreshCreateInfoKHR : ApiElementTypedStruct<"VkVideoEncodeSessionIntraRefreshCreateInfoKHR", ::VkVideoEncodeSessionIntraRefreshCreateInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_SESSION_INTRA_REFRESH_CREATE_INFO_KHR> {};
+struct VkVideoEncodeSessionParametersFeedbackInfoKHR : ApiElementTypedStruct<"VkVideoEncodeSessionParametersFeedbackInfoKHR", ::VkVideoEncodeSessionParametersFeedbackInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_SESSION_PARAMETERS_FEEDBACK_INFO_KHR> {};
+struct VkVideoEncodeSessionParametersGetInfoKHR : ApiElementTypedStruct<"VkVideoEncodeSessionParametersGetInfoKHR", ::VkVideoEncodeSessionParametersGetInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_SESSION_PARAMETERS_GET_INFO_KHR> {};
+struct VkVideoEncodeSessionRgbConversionCreateInfoVALVE : ApiElementTypedStruct<"VkVideoEncodeSessionRgbConversionCreateInfoVALVE", ::VkVideoEncodeSessionRgbConversionCreateInfoVALVE, VK_STRUCTURE_TYPE_VIDEO_ENCODE_SESSION_RGB_CONVERSION_CREATE_INFO_VALVE> {};
+struct VkVideoEncodeTuningModeKHR : ApiElementEnum<"VkVideoEncodeTuningModeKHR", ::VkVideoEncodeTuningModeKHR, enumerants::VkVideoEncodeTuningModeKHR> {};
+struct VkVideoEncodeUsageFlagBitsKHR : ApiElementEnum<"VkVideoEncodeUsageFlagBitsKHR", ::VkVideoEncodeUsageFlagBitsKHR, enumerants::VkVideoEncodeUsageFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoEncodeUsageFlagsKHR : ApiElementBitmask<"VkVideoEncodeUsageFlagsKHR", ::VkVideoEncodeUsageFlagsKHR, VkFlags, VkVideoEncodeUsageFlagBitsKHR> {};
+struct VkVideoEncodeUsageInfoKHR : ApiElementTypedStruct<"VkVideoEncodeUsageInfoKHR", ::VkVideoEncodeUsageInfoKHR, VK_STRUCTURE_TYPE_VIDEO_ENCODE_USAGE_INFO_KHR> {};
+struct VkVideoEndCodingFlagsKHR : ApiElementBitmask<"VkVideoEndCodingFlagsKHR", ::VkVideoEndCodingFlagsKHR, VkFlags, EmptyBitvalues> {};
+struct VkVideoEndCodingInfoKHR : ApiElementTypedStruct<"VkVideoEndCodingInfoKHR", ::VkVideoEndCodingInfoKHR, VK_STRUCTURE_TYPE_VIDEO_END_CODING_INFO_KHR> {};
+struct VkVideoFormatAV1QuantizationMapPropertiesKHR : ApiElementTypedStruct<"VkVideoFormatAV1QuantizationMapPropertiesKHR", ::VkVideoFormatAV1QuantizationMapPropertiesKHR, VK_STRUCTURE_TYPE_VIDEO_FORMAT_AV1_QUANTIZATION_MAP_PROPERTIES_KHR> {};
+struct VkVideoFormatH265QuantizationMapPropertiesKHR : ApiElementTypedStruct<"VkVideoFormatH265QuantizationMapPropertiesKHR", ::VkVideoFormatH265QuantizationMapPropertiesKHR, VK_STRUCTURE_TYPE_VIDEO_FORMAT_H265_QUANTIZATION_MAP_PROPERTIES_KHR> {};
+struct VkVideoFormatPropertiesKHR : ApiElementTypedStruct<"VkVideoFormatPropertiesKHR", ::VkVideoFormatPropertiesKHR, VK_STRUCTURE_TYPE_VIDEO_FORMAT_PROPERTIES_KHR> {};
+struct VkVideoFormatQuantizationMapPropertiesKHR : ApiElementTypedStruct<"VkVideoFormatQuantizationMapPropertiesKHR", ::VkVideoFormatQuantizationMapPropertiesKHR, VK_STRUCTURE_TYPE_VIDEO_FORMAT_QUANTIZATION_MAP_PROPERTIES_KHR> {};
+struct VkVideoInlineQueryInfoKHR : ApiElementTypedStruct<"VkVideoInlineQueryInfoKHR", ::VkVideoInlineQueryInfoKHR, VK_STRUCTURE_TYPE_VIDEO_INLINE_QUERY_INFO_KHR> {};
+struct VkVideoPictureResourceInfoKHR : ApiElementTypedStruct<"VkVideoPictureResourceInfoKHR", ::VkVideoPictureResourceInfoKHR, VK_STRUCTURE_TYPE_VIDEO_PICTURE_RESOURCE_INFO_KHR> {};
+struct VkVideoProfileInfoKHR : ApiElementTypedStruct<"VkVideoProfileInfoKHR", ::VkVideoProfileInfoKHR, VK_STRUCTURE_TYPE_VIDEO_PROFILE_INFO_KHR> {};
+struct VkVideoProfileListInfoKHR : ApiElementTypedStruct<"VkVideoProfileListInfoKHR", ::VkVideoProfileListInfoKHR, VK_STRUCTURE_TYPE_VIDEO_PROFILE_LIST_INFO_KHR> {};
+struct VkVideoReferenceIntraRefreshInfoKHR : ApiElementTypedStruct<"VkVideoReferenceIntraRefreshInfoKHR", ::VkVideoReferenceIntraRefreshInfoKHR, VK_STRUCTURE_TYPE_VIDEO_REFERENCE_INTRA_REFRESH_INFO_KHR> {};
+struct VkVideoReferenceSlotInfoKHR : ApiElementTypedStruct<"VkVideoReferenceSlotInfoKHR", ::VkVideoReferenceSlotInfoKHR, VK_STRUCTURE_TYPE_VIDEO_REFERENCE_SLOT_INFO_KHR> {};
+struct VkVideoSessionCreateFlagBitsKHR : ApiElementEnum<"VkVideoSessionCreateFlagBitsKHR", ::VkVideoSessionCreateFlagBitsKHR, enumerants::VkVideoSessionCreateFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoSessionCreateFlagsKHR : ApiElementBitmask<"VkVideoSessionCreateFlagsKHR", ::VkVideoSessionCreateFlagsKHR, VkFlags, VkVideoSessionCreateFlagBitsKHR> {};
+struct VkVideoSessionCreateInfoKHR : ApiElementTypedStruct<"VkVideoSessionCreateInfoKHR", ::VkVideoSessionCreateInfoKHR, VK_STRUCTURE_TYPE_VIDEO_SESSION_CREATE_INFO_KHR> {};
+struct VkVideoSessionKHR : ApiElementHandle<"VkVideoSessionKHR", ::VkVideoSessionKHR> {};
+struct VkVideoSessionMemoryRequirementsKHR : ApiElementTypedStruct<"VkVideoSessionMemoryRequirementsKHR", ::VkVideoSessionMemoryRequirementsKHR, VK_STRUCTURE_TYPE_VIDEO_SESSION_MEMORY_REQUIREMENTS_KHR> {};
+struct VkVideoSessionParametersCreateFlagBitsKHR : ApiElementEnum<"VkVideoSessionParametersCreateFlagBitsKHR", ::VkVideoSessionParametersCreateFlagBitsKHR, enumerants::VkVideoSessionParametersCreateFlagBitsKHR> { using semantics = util::TypeList<semantic::Bitvalues>; };
+struct VkVideoSessionParametersCreateFlagsKHR : ApiElementBitmask<"VkVideoSessionParametersCreateFlagsKHR", ::VkVideoSessionParametersCreateFlagsKHR, VkFlags, VkVideoSessionParametersCreateFlagBitsKHR> {};
+struct VkVideoSessionParametersCreateInfoKHR : ApiElementTypedStruct<"VkVideoSessionParametersCreateInfoKHR", ::VkVideoSessionParametersCreateInfoKHR, VK_STRUCTURE_TYPE_VIDEO_SESSION_PARAMETERS_CREATE_INFO_KHR> {};
+struct VkVideoSessionParametersKHR : ApiElementHandle<"VkVideoSessionParametersKHR", ::VkVideoSessionParametersKHR> {};
+struct VkVideoSessionParametersUpdateInfoKHR : ApiElementTypedStruct<"VkVideoSessionParametersUpdateInfoKHR", ::VkVideoSessionParametersUpdateInfoKHR, VK_STRUCTURE_TYPE_VIDEO_SESSION_PARAMETERS_UPDATE_INFO_KHR> {};
+struct VkViewport : ApiElementStruct<"VkViewport", ::VkViewport> {};
+struct VkViewportCoordinateSwizzleNV : ApiElementEnum<"VkViewportCoordinateSwizzleNV", ::VkViewportCoordinateSwizzleNV, enumerants::VkViewportCoordinateSwizzleNV> {};
+struct VkViewportSwizzleNV : ApiElementStruct<"VkViewportSwizzleNV", ::VkViewportSwizzleNV> {};
+struct VkViewportWScalingNV : ApiElementStruct<"VkViewportWScalingNV", ::VkViewportWScalingNV> {};
+struct VkWaylandSurfaceCreateFlagsKHR : ApiElementBitmask<"VkWaylandSurfaceCreateFlagsKHR", ::VkWaylandSurfaceCreateFlagsKHR, VkFlags, EmptyBitvalues> {};
+struct VkWaylandSurfaceCreateInfoKHR : ApiElementTypedStruct<"VkWaylandSurfaceCreateInfoKHR", ::VkWaylandSurfaceCreateInfoKHR, VK_STRUCTURE_TYPE_WAYLAND_SURFACE_CREATE_INFO_KHR> {};
+struct VkWin32KeyedMutexAcquireReleaseInfoKHR : ApiElementTypedStruct<"VkWin32KeyedMutexAcquireReleaseInfoKHR", ::VkWin32KeyedMutexAcquireReleaseInfoKHR, VK_STRUCTURE_TYPE_WIN32_KEYED_MUTEX_ACQUIRE_RELEASE_INFO_KHR> {};
+struct VkWin32KeyedMutexAcquireReleaseInfoNV : ApiElementTypedStruct<"VkWin32KeyedMutexAcquireReleaseInfoNV", ::VkWin32KeyedMutexAcquireReleaseInfoNV, VK_STRUCTURE_TYPE_WIN32_KEYED_MUTEX_ACQUIRE_RELEASE_INFO_NV> {};
+struct VkWin32SurfaceCreateFlagsKHR : ApiElementBitmask<"VkWin32SurfaceCreateFlagsKHR", ::VkWin32SurfaceCreateFlagsKHR, VkFlags, EmptyBitvalues> {};
+struct VkWin32SurfaceCreateInfoKHR : ApiElementTypedStruct<"VkWin32SurfaceCreateInfoKHR", ::VkWin32SurfaceCreateInfoKHR, VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR> {};
+struct VkWriteDescriptorSet : ApiElementTypedStruct<"VkWriteDescriptorSet", ::VkWriteDescriptorSet, VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET> {};
+struct VkWriteDescriptorSetAccelerationStructureKHR : ApiElementTypedStruct<"VkWriteDescriptorSetAccelerationStructureKHR", ::VkWriteDescriptorSetAccelerationStructureKHR, VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_ACCELERATION_STRUCTURE_KHR> {};
+struct VkWriteDescriptorSetAccelerationStructureNV : ApiElementTypedStruct<"VkWriteDescriptorSetAccelerationStructureNV", ::VkWriteDescriptorSetAccelerationStructureNV, VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_ACCELERATION_STRUCTURE_NV> {};
+struct VkWriteDescriptorSetInlineUniformBlock : ApiElementTypedStruct<"VkWriteDescriptorSetInlineUniformBlock", ::VkWriteDescriptorSetInlineUniformBlock, VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_INLINE_UNIFORM_BLOCK> {};
+struct VkWriteDescriptorSetPartitionedAccelerationStructureNV : ApiElementTypedStruct<"VkWriteDescriptorSetPartitionedAccelerationStructureNV", ::VkWriteDescriptorSetPartitionedAccelerationStructureNV, VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_PARTITIONED_ACCELERATION_STRUCTURE_NV> {};
+struct VkWriteDescriptorSetTensorARM : ApiElementTypedStruct<"VkWriteDescriptorSetTensorARM", ::VkWriteDescriptorSetTensorARM, VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_TENSOR_ARM> {};
+struct VkWriteIndirectExecutionSetPipelineEXT : ApiElementTypedStruct<"VkWriteIndirectExecutionSetPipelineEXT", ::VkWriteIndirectExecutionSetPipelineEXT, VK_STRUCTURE_TYPE_WRITE_INDIRECT_EXECUTION_SET_PIPELINE_EXT> {};
+struct VkWriteIndirectExecutionSetShaderEXT : ApiElementTypedStruct<"VkWriteIndirectExecutionSetShaderEXT", ::VkWriteIndirectExecutionSetShaderEXT, VK_STRUCTURE_TYPE_WRITE_INDIRECT_EXECUTION_SET_SHADER_EXT> {};
+struct VkXYColorEXT : ApiElementStruct<"VkXYColorEXT", ::VkXYColorEXT> {};
+struct VkXcbSurfaceCreateFlagsKHR : ApiElementBitmask<"VkXcbSurfaceCreateFlagsKHR", ::VkXcbSurfaceCreateFlagsKHR, VkFlags, EmptyBitvalues> {};
+struct VkXcbSurfaceCreateInfoKHR : ApiElementTypedStruct<"VkXcbSurfaceCreateInfoKHR", ::VkXcbSurfaceCreateInfoKHR, VK_STRUCTURE_TYPE_XCB_SURFACE_CREATE_INFO_KHR> {};
+struct VkXlibSurfaceCreateFlagsKHR : ApiElementBitmask<"VkXlibSurfaceCreateFlagsKHR", ::VkXlibSurfaceCreateFlagsKHR, VkFlags, EmptyBitvalues> {};
+struct VkXlibSurfaceCreateInfoKHR : ApiElementTypedStruct<"VkXlibSurfaceCreateInfoKHR", ::VkXlibSurfaceCreateInfoKHR, VK_STRUCTURE_TYPE_XLIB_SURFACE_CREATE_INFO_KHR> {};
+struct VkYcbcrImageMipmapsImageFormatPropertiesNV : ApiElementTypedStruct<"VkYcbcrImageMipmapsImageFormatPropertiesNV", ::VkYcbcrImageMipmapsImageFormatPropertiesNV, VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV> {};
+struct Void : ApiElementVoid<"void", void> {};
+struct Window : ApiElementScalar<"Window", ::Window> {};
+struct _screen_context : ApiElementVoid<"_screen_context", ::_screen_context> {};
+struct _screen_window : ApiElementVoid<"_screen_window", ::_screen_window> {};
+struct deref_HANDLE : ApiElementVoid<"deref_HANDLE", std::remove_cv_t<std::remove_pointer_t<::HANDLE>>> { using source_type = ::HANDLE; };
+struct deref_HINSTANCE : ApiElementVoid<"deref_HINSTANCE", std::remove_cv_t<std::remove_pointer_t<::HINSTANCE>>> { using source_type = ::HINSTANCE; };
+struct deref_HMONITOR : ApiElementVoid<"deref_HMONITOR", std::remove_cv_t<std::remove_pointer_t<::HMONITOR>>> { using source_type = ::HMONITOR; };
+struct deref_HWND : ApiElementVoid<"deref_HWND", std::remove_cv_t<std::remove_pointer_t<::HWND>>> { using source_type = ::HWND; };
+struct deref_LPCWSTR : ApiElementScalar<"deref_LPCWSTR", std::remove_cv_t<std::remove_pointer_t<::LPCWSTR>>> { using source_type = ::LPCWSTR; };
+struct deref_VkRemoteAddressNV : ApiElementVoid<"deref_VkRemoteAddressNV", std::remove_cv_t<std::remove_pointer_t<::VkRemoteAddressNV>>> { static constexpr std::string_view source_category = "basetype"; using source_type = ::VkRemoteAddressNV; };
+struct wl_display : ApiElementVoid<"wl_display", ::wl_display> {};
+struct wl_surface : ApiElementVoid<"wl_surface", ::wl_surface> {};
+struct xcb_connection_t : ApiElementVoid<"xcb_connection_t", ::xcb_connection_t> {};
+struct xcb_visualid_t : ApiElementScalar<"xcb_visualid_t", ::xcb_visualid_t> {};
+struct xcb_window_t : ApiElementScalar<"xcb_window_t", ::xcb_window_t> {};
+struct zx_handle_t : ApiElementScalar<"zx_handle_t", ::zx_handle_t> {};
+GFXRECON_END_NAMESPACE(api_elements)
+GFXRECON_END_NAMESPACE(vulkan)
+
+// Command API elements: one per command the decoder decodes, with the command's name. element_type is the
+// function pointer type the Vulkan headers declare for the command. Arguments holds one member for each
+// parameter, in parameter order, declared as the parameter is; a parameter declared as an array is a pointer,
+// as C adjusts it. Each is the key for the command's Schema, binding::DecodedTypeOf and binding::CallId. It has
+// no data member, so a value of it is a tag.
+// The commands are every command but those framework/generated/khronos_generators/vulkan_generators/
+// blacklists.json "functions-all" lists, plus those its "functions-all-except-schema" and
+// "functions-all-except-api-element" list.
+GFXRECON_BEGIN_NAMESPACE(vulkan)
+GFXRECON_BEGIN_NAMESPACE(api_elements)
+struct vkCreateInstance : ApiElementCommand<"vkCreateInstance", ::PFN_vkCreateInstance>
+{
+    struct Arguments
+    {
+        const ::VkInstanceCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkInstance* pInstance;
+    };
+};
+struct vkDestroyInstance : ApiElementCommand<"vkDestroyInstance", ::PFN_vkDestroyInstance>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkEnumeratePhysicalDevices : ApiElementCommand<"vkEnumeratePhysicalDevices", ::PFN_vkEnumeratePhysicalDevices>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        uint32_t* pPhysicalDeviceCount;
+        ::VkPhysicalDevice* pPhysicalDevices;
+    };
+};
+struct vkGetPhysicalDeviceFeatures : ApiElementCommand<"vkGetPhysicalDeviceFeatures", ::PFN_vkGetPhysicalDeviceFeatures>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkPhysicalDeviceFeatures* pFeatures;
+    };
+};
+struct vkGetPhysicalDeviceFormatProperties : ApiElementCommand<"vkGetPhysicalDeviceFormatProperties", ::PFN_vkGetPhysicalDeviceFormatProperties>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkFormat format;
+        ::VkFormatProperties* pFormatProperties;
+    };
+};
+struct vkGetPhysicalDeviceImageFormatProperties : ApiElementCommand<"vkGetPhysicalDeviceImageFormatProperties", ::PFN_vkGetPhysicalDeviceImageFormatProperties>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkFormat format;
+        ::VkImageType type;
+        ::VkImageTiling tiling;
+        ::VkImageUsageFlags usage;
+        ::VkImageCreateFlags flags;
+        ::VkImageFormatProperties* pImageFormatProperties;
+    };
+};
+struct vkGetPhysicalDeviceProperties : ApiElementCommand<"vkGetPhysicalDeviceProperties", ::PFN_vkGetPhysicalDeviceProperties>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkPhysicalDeviceProperties* pProperties;
+    };
+};
+struct vkGetPhysicalDeviceQueueFamilyProperties : ApiElementCommand<"vkGetPhysicalDeviceQueueFamilyProperties", ::PFN_vkGetPhysicalDeviceQueueFamilyProperties>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pQueueFamilyPropertyCount;
+        ::VkQueueFamilyProperties* pQueueFamilyProperties;
+    };
+};
+struct vkGetPhysicalDeviceMemoryProperties : ApiElementCommand<"vkGetPhysicalDeviceMemoryProperties", ::PFN_vkGetPhysicalDeviceMemoryProperties>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkPhysicalDeviceMemoryProperties* pMemoryProperties;
+    };
+};
+struct vkCreateDevice : ApiElementCommand<"vkCreateDevice", ::PFN_vkCreateDevice>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkDeviceCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkDevice* pDevice;
+    };
+};
+struct vkDestroyDevice : ApiElementCommand<"vkDestroyDevice", ::PFN_vkDestroyDevice>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkGetDeviceQueue : ApiElementCommand<"vkGetDeviceQueue", ::PFN_vkGetDeviceQueue>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t queueFamilyIndex;
+        uint32_t queueIndex;
+        ::VkQueue* pQueue;
+    };
+};
+struct vkQueueSubmit : ApiElementCommand<"vkQueueSubmit", ::PFN_vkQueueSubmit>
+{
+    struct Arguments
+    {
+        ::VkQueue queue;
+        uint32_t submitCount;
+        const ::VkSubmitInfo* pSubmits;
+        ::VkFence fence;
+    };
+};
+struct vkQueueWaitIdle : ApiElementCommand<"vkQueueWaitIdle", ::PFN_vkQueueWaitIdle>
+{
+    struct Arguments
+    {
+        ::VkQueue queue;
+    };
+};
+struct vkDeviceWaitIdle : ApiElementCommand<"vkDeviceWaitIdle", ::PFN_vkDeviceWaitIdle>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+    };
+};
+struct vkAllocateMemory : ApiElementCommand<"vkAllocateMemory", ::PFN_vkAllocateMemory>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkMemoryAllocateInfo* pAllocateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkDeviceMemory* pMemory;
+    };
+};
+struct vkFreeMemory : ApiElementCommand<"vkFreeMemory", ::PFN_vkFreeMemory>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeviceMemory memory;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkMapMemory : ApiElementCommand<"vkMapMemory", ::PFN_vkMapMemory>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeviceMemory memory;
+        ::VkDeviceSize offset;
+        ::VkDeviceSize size;
+        ::VkMemoryMapFlags flags;
+        void** ppData;
+    };
+};
+struct vkUnmapMemory : ApiElementCommand<"vkUnmapMemory", ::PFN_vkUnmapMemory>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeviceMemory memory;
+    };
+};
+struct vkFlushMappedMemoryRanges : ApiElementCommand<"vkFlushMappedMemoryRanges", ::PFN_vkFlushMappedMemoryRanges>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t memoryRangeCount;
+        const ::VkMappedMemoryRange* pMemoryRanges;
+    };
+};
+struct vkInvalidateMappedMemoryRanges : ApiElementCommand<"vkInvalidateMappedMemoryRanges", ::PFN_vkInvalidateMappedMemoryRanges>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t memoryRangeCount;
+        const ::VkMappedMemoryRange* pMemoryRanges;
+    };
+};
+struct vkGetDeviceMemoryCommitment : ApiElementCommand<"vkGetDeviceMemoryCommitment", ::PFN_vkGetDeviceMemoryCommitment>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeviceMemory memory;
+        ::VkDeviceSize* pCommittedMemoryInBytes;
+    };
+};
+struct vkBindBufferMemory : ApiElementCommand<"vkBindBufferMemory", ::PFN_vkBindBufferMemory>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkBuffer buffer;
+        ::VkDeviceMemory memory;
+        ::VkDeviceSize memoryOffset;
+    };
+};
+struct vkBindImageMemory : ApiElementCommand<"vkBindImageMemory", ::PFN_vkBindImageMemory>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkImage image;
+        ::VkDeviceMemory memory;
+        ::VkDeviceSize memoryOffset;
+    };
+};
+struct vkGetBufferMemoryRequirements : ApiElementCommand<"vkGetBufferMemoryRequirements", ::PFN_vkGetBufferMemoryRequirements>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkBuffer buffer;
+        ::VkMemoryRequirements* pMemoryRequirements;
+    };
+};
+struct vkGetImageMemoryRequirements : ApiElementCommand<"vkGetImageMemoryRequirements", ::PFN_vkGetImageMemoryRequirements>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkImage image;
+        ::VkMemoryRequirements* pMemoryRequirements;
+    };
+};
+struct vkGetImageSparseMemoryRequirements : ApiElementCommand<"vkGetImageSparseMemoryRequirements", ::PFN_vkGetImageSparseMemoryRequirements>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkImage image;
+        uint32_t* pSparseMemoryRequirementCount;
+        ::VkSparseImageMemoryRequirements* pSparseMemoryRequirements;
+    };
+};
+struct vkGetPhysicalDeviceSparseImageFormatProperties : ApiElementCommand<"vkGetPhysicalDeviceSparseImageFormatProperties", ::PFN_vkGetPhysicalDeviceSparseImageFormatProperties>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkFormat format;
+        ::VkImageType type;
+        ::VkSampleCountFlagBits samples;
+        ::VkImageUsageFlags usage;
+        ::VkImageTiling tiling;
+        uint32_t* pPropertyCount;
+        ::VkSparseImageFormatProperties* pProperties;
+    };
+};
+struct vkQueueBindSparse : ApiElementCommand<"vkQueueBindSparse", ::PFN_vkQueueBindSparse>
+{
+    struct Arguments
+    {
+        ::VkQueue queue;
+        uint32_t bindInfoCount;
+        const ::VkBindSparseInfo* pBindInfo;
+        ::VkFence fence;
+    };
+};
+struct vkCreateFence : ApiElementCommand<"vkCreateFence", ::PFN_vkCreateFence>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkFenceCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkFence* pFence;
+    };
+};
+struct vkDestroyFence : ApiElementCommand<"vkDestroyFence", ::PFN_vkDestroyFence>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkFence fence;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkResetFences : ApiElementCommand<"vkResetFences", ::PFN_vkResetFences>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t fenceCount;
+        const ::VkFence* pFences;
+    };
+};
+struct vkGetFenceStatus : ApiElementCommand<"vkGetFenceStatus", ::PFN_vkGetFenceStatus>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkFence fence;
+    };
+};
+struct vkWaitForFences : ApiElementCommand<"vkWaitForFences", ::PFN_vkWaitForFences>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t fenceCount;
+        const ::VkFence* pFences;
+        ::VkBool32 waitAll;
+        uint64_t timeout;
+    };
+};
+struct vkCreateSemaphore : ApiElementCommand<"vkCreateSemaphore", ::PFN_vkCreateSemaphore>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkSemaphoreCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSemaphore* pSemaphore;
+    };
+};
+struct vkDestroySemaphore : ApiElementCommand<"vkDestroySemaphore", ::PFN_vkDestroySemaphore>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSemaphore semaphore;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCreateQueryPool : ApiElementCommand<"vkCreateQueryPool", ::PFN_vkCreateQueryPool>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkQueryPoolCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkQueryPool* pQueryPool;
+    };
+};
+struct vkDestroyQueryPool : ApiElementCommand<"vkDestroyQueryPool", ::PFN_vkDestroyQueryPool>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkQueryPool queryPool;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkGetQueryPoolResults : ApiElementCommand<"vkGetQueryPoolResults", ::PFN_vkGetQueryPoolResults>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkQueryPool queryPool;
+        uint32_t firstQuery;
+        uint32_t queryCount;
+        size_t dataSize;
+        void* pData;
+        ::VkDeviceSize stride;
+        ::VkQueryResultFlags flags;
+    };
+};
+struct vkCreateBuffer : ApiElementCommand<"vkCreateBuffer", ::PFN_vkCreateBuffer>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkBufferCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkBuffer* pBuffer;
+    };
+};
+struct vkDestroyBuffer : ApiElementCommand<"vkDestroyBuffer", ::PFN_vkDestroyBuffer>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkBuffer buffer;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCreateImage : ApiElementCommand<"vkCreateImage", ::PFN_vkCreateImage>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkImageCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkImage* pImage;
+    };
+};
+struct vkDestroyImage : ApiElementCommand<"vkDestroyImage", ::PFN_vkDestroyImage>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkImage image;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkGetImageSubresourceLayout : ApiElementCommand<"vkGetImageSubresourceLayout", ::PFN_vkGetImageSubresourceLayout>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkImage image;
+        const ::VkImageSubresource* pSubresource;
+        ::VkSubresourceLayout* pLayout;
+    };
+};
+struct vkCreateImageView : ApiElementCommand<"vkCreateImageView", ::PFN_vkCreateImageView>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkImageViewCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkImageView* pView;
+    };
+};
+struct vkDestroyImageView : ApiElementCommand<"vkDestroyImageView", ::PFN_vkDestroyImageView>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkImageView imageView;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCreateCommandPool : ApiElementCommand<"vkCreateCommandPool", ::PFN_vkCreateCommandPool>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkCommandPoolCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkCommandPool* pCommandPool;
+    };
+};
+struct vkDestroyCommandPool : ApiElementCommand<"vkDestroyCommandPool", ::PFN_vkDestroyCommandPool>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkCommandPool commandPool;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkResetCommandPool : ApiElementCommand<"vkResetCommandPool", ::PFN_vkResetCommandPool>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkCommandPool commandPool;
+        ::VkCommandPoolResetFlags flags;
+    };
+};
+struct vkAllocateCommandBuffers : ApiElementCommand<"vkAllocateCommandBuffers", ::PFN_vkAllocateCommandBuffers>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkCommandBufferAllocateInfo* pAllocateInfo;
+        ::VkCommandBuffer* pCommandBuffers;
+    };
+};
+struct vkFreeCommandBuffers : ApiElementCommand<"vkFreeCommandBuffers", ::PFN_vkFreeCommandBuffers>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkCommandPool commandPool;
+        uint32_t commandBufferCount;
+        const ::VkCommandBuffer* pCommandBuffers;
+    };
+};
+struct vkBeginCommandBuffer : ApiElementCommand<"vkBeginCommandBuffer", ::PFN_vkBeginCommandBuffer>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCommandBufferBeginInfo* pBeginInfo;
+    };
+};
+struct vkEndCommandBuffer : ApiElementCommand<"vkEndCommandBuffer", ::PFN_vkEndCommandBuffer>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+    };
+};
+struct vkResetCommandBuffer : ApiElementCommand<"vkResetCommandBuffer", ::PFN_vkResetCommandBuffer>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkCommandBufferResetFlags flags;
+    };
+};
+struct vkCmdCopyBuffer : ApiElementCommand<"vkCmdCopyBuffer", ::PFN_vkCmdCopyBuffer>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer srcBuffer;
+        ::VkBuffer dstBuffer;
+        uint32_t regionCount;
+        const ::VkBufferCopy* pRegions;
+    };
+};
+struct vkCmdCopyImage : ApiElementCommand<"vkCmdCopyImage", ::PFN_vkCmdCopyImage>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkImage srcImage;
+        ::VkImageLayout srcImageLayout;
+        ::VkImage dstImage;
+        ::VkImageLayout dstImageLayout;
+        uint32_t regionCount;
+        const ::VkImageCopy* pRegions;
+    };
+};
+struct vkCmdCopyBufferToImage : ApiElementCommand<"vkCmdCopyBufferToImage", ::PFN_vkCmdCopyBufferToImage>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer srcBuffer;
+        ::VkImage dstImage;
+        ::VkImageLayout dstImageLayout;
+        uint32_t regionCount;
+        const ::VkBufferImageCopy* pRegions;
+    };
+};
+struct vkCmdCopyImageToBuffer : ApiElementCommand<"vkCmdCopyImageToBuffer", ::PFN_vkCmdCopyImageToBuffer>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkImage srcImage;
+        ::VkImageLayout srcImageLayout;
+        ::VkBuffer dstBuffer;
+        uint32_t regionCount;
+        const ::VkBufferImageCopy* pRegions;
+    };
+};
+struct vkCmdUpdateBuffer : ApiElementCommand<"vkCmdUpdateBuffer", ::PFN_vkCmdUpdateBuffer>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer dstBuffer;
+        ::VkDeviceSize dstOffset;
+        ::VkDeviceSize dataSize;
+        const void* pData;
+    };
+};
+struct vkCmdFillBuffer : ApiElementCommand<"vkCmdFillBuffer", ::PFN_vkCmdFillBuffer>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer dstBuffer;
+        ::VkDeviceSize dstOffset;
+        ::VkDeviceSize size;
+        uint32_t data;
+    };
+};
+struct vkCmdPipelineBarrier : ApiElementCommand<"vkCmdPipelineBarrier", ::PFN_vkCmdPipelineBarrier>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineStageFlags srcStageMask;
+        ::VkPipelineStageFlags dstStageMask;
+        ::VkDependencyFlags dependencyFlags;
+        uint32_t memoryBarrierCount;
+        const ::VkMemoryBarrier* pMemoryBarriers;
+        uint32_t bufferMemoryBarrierCount;
+        const ::VkBufferMemoryBarrier* pBufferMemoryBarriers;
+        uint32_t imageMemoryBarrierCount;
+        const ::VkImageMemoryBarrier* pImageMemoryBarriers;
+    };
+};
+struct vkCmdBeginQuery : ApiElementCommand<"vkCmdBeginQuery", ::PFN_vkCmdBeginQuery>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkQueryPool queryPool;
+        uint32_t query;
+        ::VkQueryControlFlags flags;
+    };
+};
+struct vkCmdEndQuery : ApiElementCommand<"vkCmdEndQuery", ::PFN_vkCmdEndQuery>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkQueryPool queryPool;
+        uint32_t query;
+    };
+};
+struct vkCmdResetQueryPool : ApiElementCommand<"vkCmdResetQueryPool", ::PFN_vkCmdResetQueryPool>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkQueryPool queryPool;
+        uint32_t firstQuery;
+        uint32_t queryCount;
+    };
+};
+struct vkCmdWriteTimestamp : ApiElementCommand<"vkCmdWriteTimestamp", ::PFN_vkCmdWriteTimestamp>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineStageFlagBits pipelineStage;
+        ::VkQueryPool queryPool;
+        uint32_t query;
+    };
+};
+struct vkCmdCopyQueryPoolResults : ApiElementCommand<"vkCmdCopyQueryPoolResults", ::PFN_vkCmdCopyQueryPoolResults>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkQueryPool queryPool;
+        uint32_t firstQuery;
+        uint32_t queryCount;
+        ::VkBuffer dstBuffer;
+        ::VkDeviceSize dstOffset;
+        ::VkDeviceSize stride;
+        ::VkQueryResultFlags flags;
+    };
+};
+struct vkCmdExecuteCommands : ApiElementCommand<"vkCmdExecuteCommands", ::PFN_vkCmdExecuteCommands>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t commandBufferCount;
+        const ::VkCommandBuffer* pCommandBuffers;
+    };
+};
+struct vkCreateEvent : ApiElementCommand<"vkCreateEvent", ::PFN_vkCreateEvent>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkEventCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkEvent* pEvent;
+    };
+};
+struct vkDestroyEvent : ApiElementCommand<"vkDestroyEvent", ::PFN_vkDestroyEvent>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkEvent event;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkGetEventStatus : ApiElementCommand<"vkGetEventStatus", ::PFN_vkGetEventStatus>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkEvent event;
+    };
+};
+struct vkSetEvent : ApiElementCommand<"vkSetEvent", ::PFN_vkSetEvent>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkEvent event;
+    };
+};
+struct vkResetEvent : ApiElementCommand<"vkResetEvent", ::PFN_vkResetEvent>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkEvent event;
+    };
+};
+struct vkCreateBufferView : ApiElementCommand<"vkCreateBufferView", ::PFN_vkCreateBufferView>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkBufferViewCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkBufferView* pView;
+    };
+};
+struct vkDestroyBufferView : ApiElementCommand<"vkDestroyBufferView", ::PFN_vkDestroyBufferView>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkBufferView bufferView;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCreateShaderModule : ApiElementCommand<"vkCreateShaderModule", ::PFN_vkCreateShaderModule>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkShaderModuleCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkShaderModule* pShaderModule;
+    };
+};
+struct vkDestroyShaderModule : ApiElementCommand<"vkDestroyShaderModule", ::PFN_vkDestroyShaderModule>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkShaderModule shaderModule;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCreatePipelineCache : ApiElementCommand<"vkCreatePipelineCache", ::PFN_vkCreatePipelineCache>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPipelineCacheCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkPipelineCache* pPipelineCache;
+    };
+};
+struct vkDestroyPipelineCache : ApiElementCommand<"vkDestroyPipelineCache", ::PFN_vkDestroyPipelineCache>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipelineCache pipelineCache;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkGetPipelineCacheData : ApiElementCommand<"vkGetPipelineCacheData", ::PFN_vkGetPipelineCacheData>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipelineCache pipelineCache;
+        size_t* pDataSize;
+        void* pData;
+    };
+};
+struct vkMergePipelineCaches : ApiElementCommand<"vkMergePipelineCaches", ::PFN_vkMergePipelineCaches>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipelineCache dstCache;
+        uint32_t srcCacheCount;
+        const ::VkPipelineCache* pSrcCaches;
+    };
+};
+struct vkCreateComputePipelines : ApiElementCommand<"vkCreateComputePipelines", ::PFN_vkCreateComputePipelines>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipelineCache pipelineCache;
+        uint32_t createInfoCount;
+        const ::VkComputePipelineCreateInfo* pCreateInfos;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkPipeline* pPipelines;
+    };
+};
+struct vkDestroyPipeline : ApiElementCommand<"vkDestroyPipeline", ::PFN_vkDestroyPipeline>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipeline pipeline;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCreatePipelineLayout : ApiElementCommand<"vkCreatePipelineLayout", ::PFN_vkCreatePipelineLayout>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPipelineLayoutCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkPipelineLayout* pPipelineLayout;
+    };
+};
+struct vkDestroyPipelineLayout : ApiElementCommand<"vkDestroyPipelineLayout", ::PFN_vkDestroyPipelineLayout>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipelineLayout pipelineLayout;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCreateSampler : ApiElementCommand<"vkCreateSampler", ::PFN_vkCreateSampler>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkSamplerCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSampler* pSampler;
+    };
+};
+struct vkDestroySampler : ApiElementCommand<"vkDestroySampler", ::PFN_vkDestroySampler>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSampler sampler;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCreateDescriptorSetLayout : ApiElementCommand<"vkCreateDescriptorSetLayout", ::PFN_vkCreateDescriptorSetLayout>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDescriptorSetLayoutCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkDescriptorSetLayout* pSetLayout;
+    };
+};
+struct vkDestroyDescriptorSetLayout : ApiElementCommand<"vkDestroyDescriptorSetLayout", ::PFN_vkDestroyDescriptorSetLayout>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDescriptorSetLayout descriptorSetLayout;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCreateDescriptorPool : ApiElementCommand<"vkCreateDescriptorPool", ::PFN_vkCreateDescriptorPool>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDescriptorPoolCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkDescriptorPool* pDescriptorPool;
+    };
+};
+struct vkDestroyDescriptorPool : ApiElementCommand<"vkDestroyDescriptorPool", ::PFN_vkDestroyDescriptorPool>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDescriptorPool descriptorPool;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkResetDescriptorPool : ApiElementCommand<"vkResetDescriptorPool", ::PFN_vkResetDescriptorPool>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDescriptorPool descriptorPool;
+        ::VkDescriptorPoolResetFlags flags;
+    };
+};
+struct vkAllocateDescriptorSets : ApiElementCommand<"vkAllocateDescriptorSets", ::PFN_vkAllocateDescriptorSets>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDescriptorSetAllocateInfo* pAllocateInfo;
+        ::VkDescriptorSet* pDescriptorSets;
+    };
+};
+struct vkFreeDescriptorSets : ApiElementCommand<"vkFreeDescriptorSets", ::PFN_vkFreeDescriptorSets>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDescriptorPool descriptorPool;
+        uint32_t descriptorSetCount;
+        const ::VkDescriptorSet* pDescriptorSets;
+    };
+};
+struct vkUpdateDescriptorSets : ApiElementCommand<"vkUpdateDescriptorSets", ::PFN_vkUpdateDescriptorSets>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t descriptorWriteCount;
+        const ::VkWriteDescriptorSet* pDescriptorWrites;
+        uint32_t descriptorCopyCount;
+        const ::VkCopyDescriptorSet* pDescriptorCopies;
+    };
+};
+struct vkCmdBindPipeline : ApiElementCommand<"vkCmdBindPipeline", ::PFN_vkCmdBindPipeline>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineBindPoint pipelineBindPoint;
+        ::VkPipeline pipeline;
+    };
+};
+struct vkCmdBindDescriptorSets : ApiElementCommand<"vkCmdBindDescriptorSets", ::PFN_vkCmdBindDescriptorSets>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineBindPoint pipelineBindPoint;
+        ::VkPipelineLayout layout;
+        uint32_t firstSet;
+        uint32_t descriptorSetCount;
+        const ::VkDescriptorSet* pDescriptorSets;
+        uint32_t dynamicOffsetCount;
+        const uint32_t* pDynamicOffsets;
+    };
+};
+struct vkCmdClearColorImage : ApiElementCommand<"vkCmdClearColorImage", ::PFN_vkCmdClearColorImage>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkImage image;
+        ::VkImageLayout imageLayout;
+        const ::VkClearColorValue* pColor;
+        uint32_t rangeCount;
+        const ::VkImageSubresourceRange* pRanges;
+    };
+};
+struct vkCmdDispatch : ApiElementCommand<"vkCmdDispatch", ::PFN_vkCmdDispatch>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t groupCountX;
+        uint32_t groupCountY;
+        uint32_t groupCountZ;
+    };
+};
+struct vkCmdDispatchIndirect : ApiElementCommand<"vkCmdDispatchIndirect", ::PFN_vkCmdDispatchIndirect>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+    };
+};
+struct vkCmdSetEvent : ApiElementCommand<"vkCmdSetEvent", ::PFN_vkCmdSetEvent>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkEvent event;
+        ::VkPipelineStageFlags stageMask;
+    };
+};
+struct vkCmdResetEvent : ApiElementCommand<"vkCmdResetEvent", ::PFN_vkCmdResetEvent>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkEvent event;
+        ::VkPipelineStageFlags stageMask;
+    };
+};
+struct vkCmdWaitEvents : ApiElementCommand<"vkCmdWaitEvents", ::PFN_vkCmdWaitEvents>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t eventCount;
+        const ::VkEvent* pEvents;
+        ::VkPipelineStageFlags srcStageMask;
+        ::VkPipelineStageFlags dstStageMask;
+        uint32_t memoryBarrierCount;
+        const ::VkMemoryBarrier* pMemoryBarriers;
+        uint32_t bufferMemoryBarrierCount;
+        const ::VkBufferMemoryBarrier* pBufferMemoryBarriers;
+        uint32_t imageMemoryBarrierCount;
+        const ::VkImageMemoryBarrier* pImageMemoryBarriers;
+    };
+};
+struct vkCmdPushConstants : ApiElementCommand<"vkCmdPushConstants", ::PFN_vkCmdPushConstants>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineLayout layout;
+        ::VkShaderStageFlags stageFlags;
+        uint32_t offset;
+        uint32_t size;
+        const void* pValues;
+    };
+};
+struct vkCreateGraphicsPipelines : ApiElementCommand<"vkCreateGraphicsPipelines", ::PFN_vkCreateGraphicsPipelines>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipelineCache pipelineCache;
+        uint32_t createInfoCount;
+        const ::VkGraphicsPipelineCreateInfo* pCreateInfos;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkPipeline* pPipelines;
+    };
+};
+struct vkCreateFramebuffer : ApiElementCommand<"vkCreateFramebuffer", ::PFN_vkCreateFramebuffer>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkFramebufferCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkFramebuffer* pFramebuffer;
+    };
+};
+struct vkDestroyFramebuffer : ApiElementCommand<"vkDestroyFramebuffer", ::PFN_vkDestroyFramebuffer>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkFramebuffer framebuffer;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCreateRenderPass : ApiElementCommand<"vkCreateRenderPass", ::PFN_vkCreateRenderPass>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkRenderPassCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkRenderPass* pRenderPass;
+    };
+};
+struct vkDestroyRenderPass : ApiElementCommand<"vkDestroyRenderPass", ::PFN_vkDestroyRenderPass>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkRenderPass renderPass;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkGetRenderAreaGranularity : ApiElementCommand<"vkGetRenderAreaGranularity", ::PFN_vkGetRenderAreaGranularity>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkRenderPass renderPass;
+        ::VkExtent2D* pGranularity;
+    };
+};
+struct vkCmdSetViewport : ApiElementCommand<"vkCmdSetViewport", ::PFN_vkCmdSetViewport>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstViewport;
+        uint32_t viewportCount;
+        const ::VkViewport* pViewports;
+    };
+};
+struct vkCmdSetScissor : ApiElementCommand<"vkCmdSetScissor", ::PFN_vkCmdSetScissor>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstScissor;
+        uint32_t scissorCount;
+        const ::VkRect2D* pScissors;
+    };
+};
+struct vkCmdSetLineWidth : ApiElementCommand<"vkCmdSetLineWidth", ::PFN_vkCmdSetLineWidth>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        float lineWidth;
+    };
+};
+struct vkCmdSetDepthBias : ApiElementCommand<"vkCmdSetDepthBias", ::PFN_vkCmdSetDepthBias>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        float depthBiasConstantFactor;
+        float depthBiasClamp;
+        float depthBiasSlopeFactor;
+    };
+};
+struct vkCmdSetBlendConstants : ApiElementCommand<"vkCmdSetBlendConstants", ::PFN_vkCmdSetBlendConstants>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        float blendConstants[4];
+    };
+};
+struct vkCmdSetDepthBounds : ApiElementCommand<"vkCmdSetDepthBounds", ::PFN_vkCmdSetDepthBounds>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        float minDepthBounds;
+        float maxDepthBounds;
+    };
+};
+struct vkCmdSetStencilCompareMask : ApiElementCommand<"vkCmdSetStencilCompareMask", ::PFN_vkCmdSetStencilCompareMask>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkStencilFaceFlags faceMask;
+        uint32_t compareMask;
+    };
+};
+struct vkCmdSetStencilWriteMask : ApiElementCommand<"vkCmdSetStencilWriteMask", ::PFN_vkCmdSetStencilWriteMask>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkStencilFaceFlags faceMask;
+        uint32_t writeMask;
+    };
+};
+struct vkCmdSetStencilReference : ApiElementCommand<"vkCmdSetStencilReference", ::PFN_vkCmdSetStencilReference>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkStencilFaceFlags faceMask;
+        uint32_t reference;
+    };
+};
+struct vkCmdBindIndexBuffer : ApiElementCommand<"vkCmdBindIndexBuffer", ::PFN_vkCmdBindIndexBuffer>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        ::VkIndexType indexType;
+    };
+};
+struct vkCmdBindVertexBuffers : ApiElementCommand<"vkCmdBindVertexBuffers", ::PFN_vkCmdBindVertexBuffers>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstBinding;
+        uint32_t bindingCount;
+        const ::VkBuffer* pBuffers;
+        const ::VkDeviceSize* pOffsets;
+    };
+};
+struct vkCmdDraw : ApiElementCommand<"vkCmdDraw", ::PFN_vkCmdDraw>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t vertexCount;
+        uint32_t instanceCount;
+        uint32_t firstVertex;
+        uint32_t firstInstance;
+    };
+};
+struct vkCmdDrawIndexed : ApiElementCommand<"vkCmdDrawIndexed", ::PFN_vkCmdDrawIndexed>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t indexCount;
+        uint32_t instanceCount;
+        uint32_t firstIndex;
+        int32_t vertexOffset;
+        uint32_t firstInstance;
+    };
+};
+struct vkCmdDrawIndirect : ApiElementCommand<"vkCmdDrawIndirect", ::PFN_vkCmdDrawIndirect>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        uint32_t drawCount;
+        uint32_t stride;
+    };
+};
+struct vkCmdDrawIndexedIndirect : ApiElementCommand<"vkCmdDrawIndexedIndirect", ::PFN_vkCmdDrawIndexedIndirect>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        uint32_t drawCount;
+        uint32_t stride;
+    };
+};
+struct vkCmdBlitImage : ApiElementCommand<"vkCmdBlitImage", ::PFN_vkCmdBlitImage>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkImage srcImage;
+        ::VkImageLayout srcImageLayout;
+        ::VkImage dstImage;
+        ::VkImageLayout dstImageLayout;
+        uint32_t regionCount;
+        const ::VkImageBlit* pRegions;
+        ::VkFilter filter;
+    };
+};
+struct vkCmdClearDepthStencilImage : ApiElementCommand<"vkCmdClearDepthStencilImage", ::PFN_vkCmdClearDepthStencilImage>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkImage image;
+        ::VkImageLayout imageLayout;
+        const ::VkClearDepthStencilValue* pDepthStencil;
+        uint32_t rangeCount;
+        const ::VkImageSubresourceRange* pRanges;
+    };
+};
+struct vkCmdClearAttachments : ApiElementCommand<"vkCmdClearAttachments", ::PFN_vkCmdClearAttachments>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t attachmentCount;
+        const ::VkClearAttachment* pAttachments;
+        uint32_t rectCount;
+        const ::VkClearRect* pRects;
+    };
+};
+struct vkCmdResolveImage : ApiElementCommand<"vkCmdResolveImage", ::PFN_vkCmdResolveImage>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkImage srcImage;
+        ::VkImageLayout srcImageLayout;
+        ::VkImage dstImage;
+        ::VkImageLayout dstImageLayout;
+        uint32_t regionCount;
+        const ::VkImageResolve* pRegions;
+    };
+};
+struct vkCmdBeginRenderPass : ApiElementCommand<"vkCmdBeginRenderPass", ::PFN_vkCmdBeginRenderPass>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkRenderPassBeginInfo* pRenderPassBegin;
+        ::VkSubpassContents contents;
+    };
+};
+struct vkCmdNextSubpass : ApiElementCommand<"vkCmdNextSubpass", ::PFN_vkCmdNextSubpass>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkSubpassContents contents;
+    };
+};
+struct vkCmdEndRenderPass : ApiElementCommand<"vkCmdEndRenderPass", ::PFN_vkCmdEndRenderPass>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+    };
+};
+struct vkBindBufferMemory2 : ApiElementCommand<"vkBindBufferMemory2", ::PFN_vkBindBufferMemory2>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t bindInfoCount;
+        const ::VkBindBufferMemoryInfo* pBindInfos;
+    };
+};
+struct vkBindImageMemory2 : ApiElementCommand<"vkBindImageMemory2", ::PFN_vkBindImageMemory2>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t bindInfoCount;
+        const ::VkBindImageMemoryInfo* pBindInfos;
+    };
+};
+struct vkGetDeviceGroupPeerMemoryFeatures : ApiElementCommand<"vkGetDeviceGroupPeerMemoryFeatures", ::PFN_vkGetDeviceGroupPeerMemoryFeatures>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t heapIndex;
+        uint32_t localDeviceIndex;
+        uint32_t remoteDeviceIndex;
+        ::VkPeerMemoryFeatureFlags* pPeerMemoryFeatures;
+    };
+};
+struct vkCmdSetDeviceMask : ApiElementCommand<"vkCmdSetDeviceMask", ::PFN_vkCmdSetDeviceMask>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t deviceMask;
+    };
+};
+struct vkEnumeratePhysicalDeviceGroups : ApiElementCommand<"vkEnumeratePhysicalDeviceGroups", ::PFN_vkEnumeratePhysicalDeviceGroups>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        uint32_t* pPhysicalDeviceGroupCount;
+        ::VkPhysicalDeviceGroupProperties* pPhysicalDeviceGroupProperties;
+    };
+};
+struct vkGetImageMemoryRequirements2 : ApiElementCommand<"vkGetImageMemoryRequirements2", ::PFN_vkGetImageMemoryRequirements2>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkImageMemoryRequirementsInfo2* pInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkGetBufferMemoryRequirements2 : ApiElementCommand<"vkGetBufferMemoryRequirements2", ::PFN_vkGetBufferMemoryRequirements2>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkBufferMemoryRequirementsInfo2* pInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkGetImageSparseMemoryRequirements2 : ApiElementCommand<"vkGetImageSparseMemoryRequirements2", ::PFN_vkGetImageSparseMemoryRequirements2>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkImageSparseMemoryRequirementsInfo2* pInfo;
+        uint32_t* pSparseMemoryRequirementCount;
+        ::VkSparseImageMemoryRequirements2* pSparseMemoryRequirements;
+    };
+};
+struct vkGetPhysicalDeviceFeatures2 : ApiElementCommand<"vkGetPhysicalDeviceFeatures2", ::PFN_vkGetPhysicalDeviceFeatures2>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkPhysicalDeviceFeatures2* pFeatures;
+    };
+};
+struct vkGetPhysicalDeviceProperties2 : ApiElementCommand<"vkGetPhysicalDeviceProperties2", ::PFN_vkGetPhysicalDeviceProperties2>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkPhysicalDeviceProperties2* pProperties;
+    };
+};
+struct vkGetPhysicalDeviceFormatProperties2 : ApiElementCommand<"vkGetPhysicalDeviceFormatProperties2", ::PFN_vkGetPhysicalDeviceFormatProperties2>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkFormat format;
+        ::VkFormatProperties2* pFormatProperties;
+    };
+};
+struct vkGetPhysicalDeviceImageFormatProperties2 : ApiElementCommand<"vkGetPhysicalDeviceImageFormatProperties2", ::PFN_vkGetPhysicalDeviceImageFormatProperties2>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceImageFormatInfo2* pImageFormatInfo;
+        ::VkImageFormatProperties2* pImageFormatProperties;
+    };
+};
+struct vkGetPhysicalDeviceQueueFamilyProperties2 : ApiElementCommand<"vkGetPhysicalDeviceQueueFamilyProperties2", ::PFN_vkGetPhysicalDeviceQueueFamilyProperties2>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pQueueFamilyPropertyCount;
+        ::VkQueueFamilyProperties2* pQueueFamilyProperties;
+    };
+};
+struct vkGetPhysicalDeviceMemoryProperties2 : ApiElementCommand<"vkGetPhysicalDeviceMemoryProperties2", ::PFN_vkGetPhysicalDeviceMemoryProperties2>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkPhysicalDeviceMemoryProperties2* pMemoryProperties;
+    };
+};
+struct vkGetPhysicalDeviceSparseImageFormatProperties2 : ApiElementCommand<"vkGetPhysicalDeviceSparseImageFormatProperties2", ::PFN_vkGetPhysicalDeviceSparseImageFormatProperties2>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceSparseImageFormatInfo2* pFormatInfo;
+        uint32_t* pPropertyCount;
+        ::VkSparseImageFormatProperties2* pProperties;
+    };
+};
+struct vkTrimCommandPool : ApiElementCommand<"vkTrimCommandPool", ::PFN_vkTrimCommandPool>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkCommandPool commandPool;
+        ::VkCommandPoolTrimFlags flags;
+    };
+};
+struct vkGetDeviceQueue2 : ApiElementCommand<"vkGetDeviceQueue2", ::PFN_vkGetDeviceQueue2>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDeviceQueueInfo2* pQueueInfo;
+        ::VkQueue* pQueue;
+    };
+};
+struct vkGetPhysicalDeviceExternalBufferProperties : ApiElementCommand<"vkGetPhysicalDeviceExternalBufferProperties", ::PFN_vkGetPhysicalDeviceExternalBufferProperties>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceExternalBufferInfo* pExternalBufferInfo;
+        ::VkExternalBufferProperties* pExternalBufferProperties;
+    };
+};
+struct vkGetPhysicalDeviceExternalFenceProperties : ApiElementCommand<"vkGetPhysicalDeviceExternalFenceProperties", ::PFN_vkGetPhysicalDeviceExternalFenceProperties>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceExternalFenceInfo* pExternalFenceInfo;
+        ::VkExternalFenceProperties* pExternalFenceProperties;
+    };
+};
+struct vkGetPhysicalDeviceExternalSemaphoreProperties : ApiElementCommand<"vkGetPhysicalDeviceExternalSemaphoreProperties", ::PFN_vkGetPhysicalDeviceExternalSemaphoreProperties>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceExternalSemaphoreInfo* pExternalSemaphoreInfo;
+        ::VkExternalSemaphoreProperties* pExternalSemaphoreProperties;
+    };
+};
+struct vkCmdDispatchBase : ApiElementCommand<"vkCmdDispatchBase", ::PFN_vkCmdDispatchBase>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t baseGroupX;
+        uint32_t baseGroupY;
+        uint32_t baseGroupZ;
+        uint32_t groupCountX;
+        uint32_t groupCountY;
+        uint32_t groupCountZ;
+    };
+};
+struct vkCreateDescriptorUpdateTemplate : ApiElementCommand<"vkCreateDescriptorUpdateTemplate", ::PFN_vkCreateDescriptorUpdateTemplate>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDescriptorUpdateTemplateCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkDescriptorUpdateTemplate* pDescriptorUpdateTemplate;
+    };
+};
+struct vkDestroyDescriptorUpdateTemplate : ApiElementCommand<"vkDestroyDescriptorUpdateTemplate", ::PFN_vkDestroyDescriptorUpdateTemplate>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDescriptorUpdateTemplate descriptorUpdateTemplate;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkUpdateDescriptorSetWithTemplate : ApiElementCommand<"vkUpdateDescriptorSetWithTemplate", ::PFN_vkUpdateDescriptorSetWithTemplate>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDescriptorSet descriptorSet;
+        ::VkDescriptorUpdateTemplate descriptorUpdateTemplate;
+        const void* pData;
+    };
+};
+struct vkGetDescriptorSetLayoutSupport : ApiElementCommand<"vkGetDescriptorSetLayoutSupport", ::PFN_vkGetDescriptorSetLayoutSupport>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDescriptorSetLayoutCreateInfo* pCreateInfo;
+        ::VkDescriptorSetLayoutSupport* pSupport;
+    };
+};
+struct vkCreateSamplerYcbcrConversion : ApiElementCommand<"vkCreateSamplerYcbcrConversion", ::PFN_vkCreateSamplerYcbcrConversion>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkSamplerYcbcrConversionCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSamplerYcbcrConversion* pYcbcrConversion;
+    };
+};
+struct vkDestroySamplerYcbcrConversion : ApiElementCommand<"vkDestroySamplerYcbcrConversion", ::PFN_vkDestroySamplerYcbcrConversion>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSamplerYcbcrConversion ycbcrConversion;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkResetQueryPool : ApiElementCommand<"vkResetQueryPool", ::PFN_vkResetQueryPool>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkQueryPool queryPool;
+        uint32_t firstQuery;
+        uint32_t queryCount;
+    };
+};
+struct vkGetSemaphoreCounterValue : ApiElementCommand<"vkGetSemaphoreCounterValue", ::PFN_vkGetSemaphoreCounterValue>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSemaphore semaphore;
+        uint64_t* pValue;
+    };
+};
+struct vkWaitSemaphores : ApiElementCommand<"vkWaitSemaphores", ::PFN_vkWaitSemaphores>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkSemaphoreWaitInfo* pWaitInfo;
+        uint64_t timeout;
+    };
+};
+struct vkSignalSemaphore : ApiElementCommand<"vkSignalSemaphore", ::PFN_vkSignalSemaphore>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkSemaphoreSignalInfo* pSignalInfo;
+    };
+};
+struct vkGetBufferDeviceAddress : ApiElementCommand<"vkGetBufferDeviceAddress", ::PFN_vkGetBufferDeviceAddress>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkBufferDeviceAddressInfo* pInfo;
+    };
+};
+struct vkGetBufferOpaqueCaptureAddress : ApiElementCommand<"vkGetBufferOpaqueCaptureAddress", ::PFN_vkGetBufferOpaqueCaptureAddress>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkBufferDeviceAddressInfo* pInfo;
+    };
+};
+struct vkGetDeviceMemoryOpaqueCaptureAddress : ApiElementCommand<"vkGetDeviceMemoryOpaqueCaptureAddress", ::PFN_vkGetDeviceMemoryOpaqueCaptureAddress>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDeviceMemoryOpaqueCaptureAddressInfo* pInfo;
+    };
+};
+struct vkCmdDrawIndirectCount : ApiElementCommand<"vkCmdDrawIndirectCount", ::PFN_vkCmdDrawIndirectCount>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        ::VkBuffer countBuffer;
+        ::VkDeviceSize countBufferOffset;
+        uint32_t maxDrawCount;
+        uint32_t stride;
+    };
+};
+struct vkCmdDrawIndexedIndirectCount : ApiElementCommand<"vkCmdDrawIndexedIndirectCount", ::PFN_vkCmdDrawIndexedIndirectCount>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        ::VkBuffer countBuffer;
+        ::VkDeviceSize countBufferOffset;
+        uint32_t maxDrawCount;
+        uint32_t stride;
+    };
+};
+struct vkCreateRenderPass2 : ApiElementCommand<"vkCreateRenderPass2", ::PFN_vkCreateRenderPass2>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkRenderPassCreateInfo2* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkRenderPass* pRenderPass;
+    };
+};
+struct vkCmdBeginRenderPass2 : ApiElementCommand<"vkCmdBeginRenderPass2", ::PFN_vkCmdBeginRenderPass2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkRenderPassBeginInfo* pRenderPassBegin;
+        const ::VkSubpassBeginInfo* pSubpassBeginInfo;
+    };
+};
+struct vkCmdNextSubpass2 : ApiElementCommand<"vkCmdNextSubpass2", ::PFN_vkCmdNextSubpass2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkSubpassBeginInfo* pSubpassBeginInfo;
+        const ::VkSubpassEndInfo* pSubpassEndInfo;
+    };
+};
+struct vkCmdEndRenderPass2 : ApiElementCommand<"vkCmdEndRenderPass2", ::PFN_vkCmdEndRenderPass2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkSubpassEndInfo* pSubpassEndInfo;
+    };
+};
+struct vkGetPhysicalDeviceToolProperties : ApiElementCommand<"vkGetPhysicalDeviceToolProperties", ::PFN_vkGetPhysicalDeviceToolProperties>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pToolCount;
+        ::VkPhysicalDeviceToolProperties* pToolProperties;
+    };
+};
+struct vkCreatePrivateDataSlot : ApiElementCommand<"vkCreatePrivateDataSlot", ::PFN_vkCreatePrivateDataSlot>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPrivateDataSlotCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkPrivateDataSlot* pPrivateDataSlot;
+    };
+};
+struct vkDestroyPrivateDataSlot : ApiElementCommand<"vkDestroyPrivateDataSlot", ::PFN_vkDestroyPrivateDataSlot>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPrivateDataSlot privateDataSlot;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkSetPrivateData : ApiElementCommand<"vkSetPrivateData", ::PFN_vkSetPrivateData>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkObjectType objectType;
+        uint64_t objectHandle;
+        ::VkPrivateDataSlot privateDataSlot;
+        uint64_t data;
+    };
+};
+struct vkGetPrivateData : ApiElementCommand<"vkGetPrivateData", ::PFN_vkGetPrivateData>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkObjectType objectType;
+        uint64_t objectHandle;
+        ::VkPrivateDataSlot privateDataSlot;
+        uint64_t* pData;
+    };
+};
+struct vkCmdPipelineBarrier2 : ApiElementCommand<"vkCmdPipelineBarrier2", ::PFN_vkCmdPipelineBarrier2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDependencyInfo* pDependencyInfo;
+    };
+};
+struct vkCmdWriteTimestamp2 : ApiElementCommand<"vkCmdWriteTimestamp2", ::PFN_vkCmdWriteTimestamp2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineStageFlags2 stage;
+        ::VkQueryPool queryPool;
+        uint32_t query;
+    };
+};
+struct vkQueueSubmit2 : ApiElementCommand<"vkQueueSubmit2", ::PFN_vkQueueSubmit2>
+{
+    struct Arguments
+    {
+        ::VkQueue queue;
+        uint32_t submitCount;
+        const ::VkSubmitInfo2* pSubmits;
+        ::VkFence fence;
+    };
+};
+struct vkCmdCopyBuffer2 : ApiElementCommand<"vkCmdCopyBuffer2", ::PFN_vkCmdCopyBuffer2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyBufferInfo2* pCopyBufferInfo;
+    };
+};
+struct vkCmdCopyImage2 : ApiElementCommand<"vkCmdCopyImage2", ::PFN_vkCmdCopyImage2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyImageInfo2* pCopyImageInfo;
+    };
+};
+struct vkCmdCopyBufferToImage2 : ApiElementCommand<"vkCmdCopyBufferToImage2", ::PFN_vkCmdCopyBufferToImage2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyBufferToImageInfo2* pCopyBufferToImageInfo;
+    };
+};
+struct vkCmdCopyImageToBuffer2 : ApiElementCommand<"vkCmdCopyImageToBuffer2", ::PFN_vkCmdCopyImageToBuffer2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyImageToBufferInfo2* pCopyImageToBufferInfo;
+    };
+};
+struct vkGetDeviceBufferMemoryRequirements : ApiElementCommand<"vkGetDeviceBufferMemoryRequirements", ::PFN_vkGetDeviceBufferMemoryRequirements>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDeviceBufferMemoryRequirements* pInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkGetDeviceImageMemoryRequirements : ApiElementCommand<"vkGetDeviceImageMemoryRequirements", ::PFN_vkGetDeviceImageMemoryRequirements>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDeviceImageMemoryRequirements* pInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkGetDeviceImageSparseMemoryRequirements : ApiElementCommand<"vkGetDeviceImageSparseMemoryRequirements", ::PFN_vkGetDeviceImageSparseMemoryRequirements>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDeviceImageMemoryRequirements* pInfo;
+        uint32_t* pSparseMemoryRequirementCount;
+        ::VkSparseImageMemoryRequirements2* pSparseMemoryRequirements;
+    };
+};
+struct vkCmdSetEvent2 : ApiElementCommand<"vkCmdSetEvent2", ::PFN_vkCmdSetEvent2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkEvent event;
+        const ::VkDependencyInfo* pDependencyInfo;
+    };
+};
+struct vkCmdResetEvent2 : ApiElementCommand<"vkCmdResetEvent2", ::PFN_vkCmdResetEvent2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkEvent event;
+        ::VkPipelineStageFlags2 stageMask;
+    };
+};
+struct vkCmdWaitEvents2 : ApiElementCommand<"vkCmdWaitEvents2", ::PFN_vkCmdWaitEvents2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t eventCount;
+        const ::VkEvent* pEvents;
+        const ::VkDependencyInfo* pDependencyInfos;
+    };
+};
+struct vkCmdBlitImage2 : ApiElementCommand<"vkCmdBlitImage2", ::PFN_vkCmdBlitImage2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkBlitImageInfo2* pBlitImageInfo;
+    };
+};
+struct vkCmdResolveImage2 : ApiElementCommand<"vkCmdResolveImage2", ::PFN_vkCmdResolveImage2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkResolveImageInfo2* pResolveImageInfo;
+    };
+};
+struct vkCmdBeginRendering : ApiElementCommand<"vkCmdBeginRendering", ::PFN_vkCmdBeginRendering>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkRenderingInfo* pRenderingInfo;
+    };
+};
+struct vkCmdEndRendering : ApiElementCommand<"vkCmdEndRendering", ::PFN_vkCmdEndRendering>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+    };
+};
+struct vkCmdSetCullMode : ApiElementCommand<"vkCmdSetCullMode", ::PFN_vkCmdSetCullMode>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkCullModeFlags cullMode;
+    };
+};
+struct vkCmdSetFrontFace : ApiElementCommand<"vkCmdSetFrontFace", ::PFN_vkCmdSetFrontFace>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkFrontFace frontFace;
+    };
+};
+struct vkCmdSetPrimitiveTopology : ApiElementCommand<"vkCmdSetPrimitiveTopology", ::PFN_vkCmdSetPrimitiveTopology>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPrimitiveTopology primitiveTopology;
+    };
+};
+struct vkCmdSetViewportWithCount : ApiElementCommand<"vkCmdSetViewportWithCount", ::PFN_vkCmdSetViewportWithCount>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t viewportCount;
+        const ::VkViewport* pViewports;
+    };
+};
+struct vkCmdSetScissorWithCount : ApiElementCommand<"vkCmdSetScissorWithCount", ::PFN_vkCmdSetScissorWithCount>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t scissorCount;
+        const ::VkRect2D* pScissors;
+    };
+};
+struct vkCmdBindVertexBuffers2 : ApiElementCommand<"vkCmdBindVertexBuffers2", ::PFN_vkCmdBindVertexBuffers2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstBinding;
+        uint32_t bindingCount;
+        const ::VkBuffer* pBuffers;
+        const ::VkDeviceSize* pOffsets;
+        const ::VkDeviceSize* pSizes;
+        const ::VkDeviceSize* pStrides;
+    };
+};
+struct vkCmdSetDepthTestEnable : ApiElementCommand<"vkCmdSetDepthTestEnable", ::PFN_vkCmdSetDepthTestEnable>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 depthTestEnable;
+    };
+};
+struct vkCmdSetDepthWriteEnable : ApiElementCommand<"vkCmdSetDepthWriteEnable", ::PFN_vkCmdSetDepthWriteEnable>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 depthWriteEnable;
+    };
+};
+struct vkCmdSetDepthCompareOp : ApiElementCommand<"vkCmdSetDepthCompareOp", ::PFN_vkCmdSetDepthCompareOp>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkCompareOp depthCompareOp;
+    };
+};
+struct vkCmdSetDepthBoundsTestEnable : ApiElementCommand<"vkCmdSetDepthBoundsTestEnable", ::PFN_vkCmdSetDepthBoundsTestEnable>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 depthBoundsTestEnable;
+    };
+};
+struct vkCmdSetStencilTestEnable : ApiElementCommand<"vkCmdSetStencilTestEnable", ::PFN_vkCmdSetStencilTestEnable>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 stencilTestEnable;
+    };
+};
+struct vkCmdSetStencilOp : ApiElementCommand<"vkCmdSetStencilOp", ::PFN_vkCmdSetStencilOp>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkStencilFaceFlags faceMask;
+        ::VkStencilOp failOp;
+        ::VkStencilOp passOp;
+        ::VkStencilOp depthFailOp;
+        ::VkCompareOp compareOp;
+    };
+};
+struct vkCmdSetRasterizerDiscardEnable : ApiElementCommand<"vkCmdSetRasterizerDiscardEnable", ::PFN_vkCmdSetRasterizerDiscardEnable>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 rasterizerDiscardEnable;
+    };
+};
+struct vkCmdSetDepthBiasEnable : ApiElementCommand<"vkCmdSetDepthBiasEnable", ::PFN_vkCmdSetDepthBiasEnable>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 depthBiasEnable;
+    };
+};
+struct vkCmdSetPrimitiveRestartEnable : ApiElementCommand<"vkCmdSetPrimitiveRestartEnable", ::PFN_vkCmdSetPrimitiveRestartEnable>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 primitiveRestartEnable;
+    };
+};
+struct vkMapMemory2 : ApiElementCommand<"vkMapMemory2", ::PFN_vkMapMemory2>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkMemoryMapInfo* pMemoryMapInfo;
+        void** ppData;
+    };
+};
+struct vkUnmapMemory2 : ApiElementCommand<"vkUnmapMemory2", ::PFN_vkUnmapMemory2>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkMemoryUnmapInfo* pMemoryUnmapInfo;
+    };
+};
+struct vkGetDeviceImageSubresourceLayout : ApiElementCommand<"vkGetDeviceImageSubresourceLayout", ::PFN_vkGetDeviceImageSubresourceLayout>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDeviceImageSubresourceInfo* pInfo;
+        ::VkSubresourceLayout2* pLayout;
+    };
+};
+struct vkGetImageSubresourceLayout2 : ApiElementCommand<"vkGetImageSubresourceLayout2", ::PFN_vkGetImageSubresourceLayout2>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkImage image;
+        const ::VkImageSubresource2* pSubresource;
+        ::VkSubresourceLayout2* pLayout;
+    };
+};
+struct vkCopyMemoryToImage : ApiElementCommand<"vkCopyMemoryToImage", ::PFN_vkCopyMemoryToImage>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkCopyMemoryToImageInfo* pCopyMemoryToImageInfo;
+    };
+};
+struct vkCopyImageToMemory : ApiElementCommand<"vkCopyImageToMemory", ::PFN_vkCopyImageToMemory>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkCopyImageToMemoryInfo* pCopyImageToMemoryInfo;
+    };
+};
+struct vkCopyImageToImage : ApiElementCommand<"vkCopyImageToImage", ::PFN_vkCopyImageToImage>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkCopyImageToImageInfo* pCopyImageToImageInfo;
+    };
+};
+struct vkTransitionImageLayout : ApiElementCommand<"vkTransitionImageLayout", ::PFN_vkTransitionImageLayout>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t transitionCount;
+        const ::VkHostImageLayoutTransitionInfo* pTransitions;
+    };
+};
+struct vkCmdPushDescriptorSet : ApiElementCommand<"vkCmdPushDescriptorSet", ::PFN_vkCmdPushDescriptorSet>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineBindPoint pipelineBindPoint;
+        ::VkPipelineLayout layout;
+        uint32_t set;
+        uint32_t descriptorWriteCount;
+        const ::VkWriteDescriptorSet* pDescriptorWrites;
+    };
+};
+struct vkCmdPushDescriptorSetWithTemplate : ApiElementCommand<"vkCmdPushDescriptorSetWithTemplate", ::PFN_vkCmdPushDescriptorSetWithTemplate>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkDescriptorUpdateTemplate descriptorUpdateTemplate;
+        ::VkPipelineLayout layout;
+        uint32_t set;
+        const void* pData;
+    };
+};
+struct vkCmdBindDescriptorSets2 : ApiElementCommand<"vkCmdBindDescriptorSets2", ::PFN_vkCmdBindDescriptorSets2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkBindDescriptorSetsInfo* pBindDescriptorSetsInfo;
+    };
+};
+struct vkCmdPushConstants2 : ApiElementCommand<"vkCmdPushConstants2", ::PFN_vkCmdPushConstants2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkPushConstantsInfo* pPushConstantsInfo;
+    };
+};
+struct vkCmdPushDescriptorSet2 : ApiElementCommand<"vkCmdPushDescriptorSet2", ::PFN_vkCmdPushDescriptorSet2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkPushDescriptorSetInfo* pPushDescriptorSetInfo;
+    };
+};
+struct vkCmdPushDescriptorSetWithTemplate2 : ApiElementCommand<"vkCmdPushDescriptorSetWithTemplate2", ::PFN_vkCmdPushDescriptorSetWithTemplate2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkPushDescriptorSetWithTemplateInfo* pPushDescriptorSetWithTemplateInfo;
+    };
+};
+struct vkCmdSetLineStipple : ApiElementCommand<"vkCmdSetLineStipple", ::PFN_vkCmdSetLineStipple>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t lineStippleFactor;
+        uint16_t lineStipplePattern;
+    };
+};
+struct vkCmdBindIndexBuffer2 : ApiElementCommand<"vkCmdBindIndexBuffer2", ::PFN_vkCmdBindIndexBuffer2>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        ::VkDeviceSize size;
+        ::VkIndexType indexType;
+    };
+};
+struct vkGetRenderingAreaGranularity : ApiElementCommand<"vkGetRenderingAreaGranularity", ::PFN_vkGetRenderingAreaGranularity>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkRenderingAreaInfo* pRenderingAreaInfo;
+        ::VkExtent2D* pGranularity;
+    };
+};
+struct vkCmdSetRenderingAttachmentLocations : ApiElementCommand<"vkCmdSetRenderingAttachmentLocations", ::PFN_vkCmdSetRenderingAttachmentLocations>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkRenderingAttachmentLocationInfo* pLocationInfo;
+    };
+};
+struct vkCmdSetRenderingInputAttachmentIndices : ApiElementCommand<"vkCmdSetRenderingInputAttachmentIndices", ::PFN_vkCmdSetRenderingInputAttachmentIndices>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkRenderingInputAttachmentIndexInfo* pInputAttachmentIndexInfo;
+    };
+};
+struct vkDestroySurfaceKHR : ApiElementCommand<"vkDestroySurfaceKHR", ::PFN_vkDestroySurfaceKHR>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        ::VkSurfaceKHR surface;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkGetPhysicalDeviceSurfaceSupportKHR : ApiElementCommand<"vkGetPhysicalDeviceSurfaceSupportKHR", ::PFN_vkGetPhysicalDeviceSurfaceSupportKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t queueFamilyIndex;
+        ::VkSurfaceKHR surface;
+        ::VkBool32* pSupported;
+    };
+};
+struct vkGetPhysicalDeviceSurfaceCapabilitiesKHR : ApiElementCommand<"vkGetPhysicalDeviceSurfaceCapabilitiesKHR", ::PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkSurfaceKHR surface;
+        ::VkSurfaceCapabilitiesKHR* pSurfaceCapabilities;
+    };
+};
+struct vkGetPhysicalDeviceSurfaceFormatsKHR : ApiElementCommand<"vkGetPhysicalDeviceSurfaceFormatsKHR", ::PFN_vkGetPhysicalDeviceSurfaceFormatsKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkSurfaceKHR surface;
+        uint32_t* pSurfaceFormatCount;
+        ::VkSurfaceFormatKHR* pSurfaceFormats;
+    };
+};
+struct vkGetPhysicalDeviceSurfacePresentModesKHR : ApiElementCommand<"vkGetPhysicalDeviceSurfacePresentModesKHR", ::PFN_vkGetPhysicalDeviceSurfacePresentModesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkSurfaceKHR surface;
+        uint32_t* pPresentModeCount;
+        ::VkPresentModeKHR* pPresentModes;
+    };
+};
+struct vkCreateSwapchainKHR : ApiElementCommand<"vkCreateSwapchainKHR", ::PFN_vkCreateSwapchainKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkSwapchainCreateInfoKHR* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSwapchainKHR* pSwapchain;
+    };
+};
+struct vkDestroySwapchainKHR : ApiElementCommand<"vkDestroySwapchainKHR", ::PFN_vkDestroySwapchainKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkGetSwapchainImagesKHR : ApiElementCommand<"vkGetSwapchainImagesKHR", ::PFN_vkGetSwapchainImagesKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        uint32_t* pSwapchainImageCount;
+        ::VkImage* pSwapchainImages;
+    };
+};
+struct vkAcquireNextImageKHR : ApiElementCommand<"vkAcquireNextImageKHR", ::PFN_vkAcquireNextImageKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        uint64_t timeout;
+        ::VkSemaphore semaphore;
+        ::VkFence fence;
+        uint32_t* pImageIndex;
+    };
+};
+struct vkQueuePresentKHR : ApiElementCommand<"vkQueuePresentKHR", ::PFN_vkQueuePresentKHR>
+{
+    struct Arguments
+    {
+        ::VkQueue queue;
+        const ::VkPresentInfoKHR* pPresentInfo;
+    };
+};
+struct vkGetDeviceGroupPresentCapabilitiesKHR : ApiElementCommand<"vkGetDeviceGroupPresentCapabilitiesKHR", ::PFN_vkGetDeviceGroupPresentCapabilitiesKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeviceGroupPresentCapabilitiesKHR* pDeviceGroupPresentCapabilities;
+    };
+};
+struct vkGetDeviceGroupSurfacePresentModesKHR : ApiElementCommand<"vkGetDeviceGroupSurfacePresentModesKHR", ::PFN_vkGetDeviceGroupSurfacePresentModesKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSurfaceKHR surface;
+        ::VkDeviceGroupPresentModeFlagsKHR* pModes;
+    };
+};
+struct vkGetPhysicalDevicePresentRectanglesKHR : ApiElementCommand<"vkGetPhysicalDevicePresentRectanglesKHR", ::PFN_vkGetPhysicalDevicePresentRectanglesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkSurfaceKHR surface;
+        uint32_t* pRectCount;
+        ::VkRect2D* pRects;
+    };
+};
+struct vkAcquireNextImage2KHR : ApiElementCommand<"vkAcquireNextImage2KHR", ::PFN_vkAcquireNextImage2KHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkAcquireNextImageInfoKHR* pAcquireInfo;
+        uint32_t* pImageIndex;
+    };
+};
+struct vkGetPhysicalDeviceDisplayPropertiesKHR : ApiElementCommand<"vkGetPhysicalDeviceDisplayPropertiesKHR", ::PFN_vkGetPhysicalDeviceDisplayPropertiesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pPropertyCount;
+        ::VkDisplayPropertiesKHR* pProperties;
+    };
+};
+struct vkGetPhysicalDeviceDisplayPlanePropertiesKHR : ApiElementCommand<"vkGetPhysicalDeviceDisplayPlanePropertiesKHR", ::PFN_vkGetPhysicalDeviceDisplayPlanePropertiesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pPropertyCount;
+        ::VkDisplayPlanePropertiesKHR* pProperties;
+    };
+};
+struct vkGetDisplayPlaneSupportedDisplaysKHR : ApiElementCommand<"vkGetDisplayPlaneSupportedDisplaysKHR", ::PFN_vkGetDisplayPlaneSupportedDisplaysKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t planeIndex;
+        uint32_t* pDisplayCount;
+        ::VkDisplayKHR* pDisplays;
+    };
+};
+struct vkGetDisplayModePropertiesKHR : ApiElementCommand<"vkGetDisplayModePropertiesKHR", ::PFN_vkGetDisplayModePropertiesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkDisplayKHR display;
+        uint32_t* pPropertyCount;
+        ::VkDisplayModePropertiesKHR* pProperties;
+    };
+};
+struct vkCreateDisplayModeKHR : ApiElementCommand<"vkCreateDisplayModeKHR", ::PFN_vkCreateDisplayModeKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkDisplayKHR display;
+        const ::VkDisplayModeCreateInfoKHR* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkDisplayModeKHR* pMode;
+    };
+};
+struct vkGetDisplayPlaneCapabilitiesKHR : ApiElementCommand<"vkGetDisplayPlaneCapabilitiesKHR", ::PFN_vkGetDisplayPlaneCapabilitiesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkDisplayModeKHR mode;
+        uint32_t planeIndex;
+        ::VkDisplayPlaneCapabilitiesKHR* pCapabilities;
+    };
+};
+struct vkCreateDisplayPlaneSurfaceKHR : ApiElementCommand<"vkCreateDisplayPlaneSurfaceKHR", ::PFN_vkCreateDisplayPlaneSurfaceKHR>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkDisplaySurfaceCreateInfoKHR* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkCreateSharedSwapchainsKHR : ApiElementCommand<"vkCreateSharedSwapchainsKHR", ::PFN_vkCreateSharedSwapchainsKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t swapchainCount;
+        const ::VkSwapchainCreateInfoKHR* pCreateInfos;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSwapchainKHR* pSwapchains;
+    };
+};
+struct vkCreateXlibSurfaceKHR : ApiElementCommand<"vkCreateXlibSurfaceKHR", ::PFN_vkCreateXlibSurfaceKHR>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkXlibSurfaceCreateInfoKHR* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkGetPhysicalDeviceXlibPresentationSupportKHR : ApiElementCommand<"vkGetPhysicalDeviceXlibPresentationSupportKHR", ::PFN_vkGetPhysicalDeviceXlibPresentationSupportKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t queueFamilyIndex;
+        ::Display* dpy;
+        ::VisualID visualID;
+    };
+};
+struct vkCreateXcbSurfaceKHR : ApiElementCommand<"vkCreateXcbSurfaceKHR", ::PFN_vkCreateXcbSurfaceKHR>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkXcbSurfaceCreateInfoKHR* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkGetPhysicalDeviceXcbPresentationSupportKHR : ApiElementCommand<"vkGetPhysicalDeviceXcbPresentationSupportKHR", ::PFN_vkGetPhysicalDeviceXcbPresentationSupportKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t queueFamilyIndex;
+        ::xcb_connection_t* connection;
+        ::xcb_visualid_t visual_id;
+    };
+};
+struct vkCreateWaylandSurfaceKHR : ApiElementCommand<"vkCreateWaylandSurfaceKHR", ::PFN_vkCreateWaylandSurfaceKHR>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkWaylandSurfaceCreateInfoKHR* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkGetPhysicalDeviceWaylandPresentationSupportKHR : ApiElementCommand<"vkGetPhysicalDeviceWaylandPresentationSupportKHR", ::PFN_vkGetPhysicalDeviceWaylandPresentationSupportKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t queueFamilyIndex;
+        struct ::wl_display* display;
+    };
+};
+struct vkCreateAndroidSurfaceKHR : ApiElementCommand<"vkCreateAndroidSurfaceKHR", ::PFN_vkCreateAndroidSurfaceKHR>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkAndroidSurfaceCreateInfoKHR* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkCreateWin32SurfaceKHR : ApiElementCommand<"vkCreateWin32SurfaceKHR", ::PFN_vkCreateWin32SurfaceKHR>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkWin32SurfaceCreateInfoKHR* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkGetPhysicalDeviceWin32PresentationSupportKHR : ApiElementCommand<"vkGetPhysicalDeviceWin32PresentationSupportKHR", ::PFN_vkGetPhysicalDeviceWin32PresentationSupportKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t queueFamilyIndex;
+    };
+};
+struct vkGetPhysicalDeviceVideoCapabilitiesKHR : ApiElementCommand<"vkGetPhysicalDeviceVideoCapabilitiesKHR", ::PFN_vkGetPhysicalDeviceVideoCapabilitiesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkVideoProfileInfoKHR* pVideoProfile;
+        ::VkVideoCapabilitiesKHR* pCapabilities;
+    };
+};
+struct vkGetPhysicalDeviceVideoFormatPropertiesKHR : ApiElementCommand<"vkGetPhysicalDeviceVideoFormatPropertiesKHR", ::PFN_vkGetPhysicalDeviceVideoFormatPropertiesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceVideoFormatInfoKHR* pVideoFormatInfo;
+        uint32_t* pVideoFormatPropertyCount;
+        ::VkVideoFormatPropertiesKHR* pVideoFormatProperties;
+    };
+};
+struct vkCreateVideoSessionKHR : ApiElementCommand<"vkCreateVideoSessionKHR", ::PFN_vkCreateVideoSessionKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkVideoSessionCreateInfoKHR* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkVideoSessionKHR* pVideoSession;
+    };
+};
+struct vkDestroyVideoSessionKHR : ApiElementCommand<"vkDestroyVideoSessionKHR", ::PFN_vkDestroyVideoSessionKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkVideoSessionKHR videoSession;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkGetVideoSessionMemoryRequirementsKHR : ApiElementCommand<"vkGetVideoSessionMemoryRequirementsKHR", ::PFN_vkGetVideoSessionMemoryRequirementsKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkVideoSessionKHR videoSession;
+        uint32_t* pMemoryRequirementsCount;
+        ::VkVideoSessionMemoryRequirementsKHR* pMemoryRequirements;
+    };
+};
+struct vkBindVideoSessionMemoryKHR : ApiElementCommand<"vkBindVideoSessionMemoryKHR", ::PFN_vkBindVideoSessionMemoryKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkVideoSessionKHR videoSession;
+        uint32_t bindSessionMemoryInfoCount;
+        const ::VkBindVideoSessionMemoryInfoKHR* pBindSessionMemoryInfos;
+    };
+};
+struct vkCreateVideoSessionParametersKHR : ApiElementCommand<"vkCreateVideoSessionParametersKHR", ::PFN_vkCreateVideoSessionParametersKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkVideoSessionParametersCreateInfoKHR* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkVideoSessionParametersKHR* pVideoSessionParameters;
+    };
+};
+struct vkUpdateVideoSessionParametersKHR : ApiElementCommand<"vkUpdateVideoSessionParametersKHR", ::PFN_vkUpdateVideoSessionParametersKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkVideoSessionParametersKHR videoSessionParameters;
+        const ::VkVideoSessionParametersUpdateInfoKHR* pUpdateInfo;
+    };
+};
+struct vkDestroyVideoSessionParametersKHR : ApiElementCommand<"vkDestroyVideoSessionParametersKHR", ::PFN_vkDestroyVideoSessionParametersKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkVideoSessionParametersKHR videoSessionParameters;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCmdBeginVideoCodingKHR : ApiElementCommand<"vkCmdBeginVideoCodingKHR", ::PFN_vkCmdBeginVideoCodingKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkVideoBeginCodingInfoKHR* pBeginInfo;
+    };
+};
+struct vkCmdEndVideoCodingKHR : ApiElementCommand<"vkCmdEndVideoCodingKHR", ::PFN_vkCmdEndVideoCodingKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkVideoEndCodingInfoKHR* pEndCodingInfo;
+    };
+};
+struct vkCmdControlVideoCodingKHR : ApiElementCommand<"vkCmdControlVideoCodingKHR", ::PFN_vkCmdControlVideoCodingKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkVideoCodingControlInfoKHR* pCodingControlInfo;
+    };
+};
+struct vkCmdDecodeVideoKHR : ApiElementCommand<"vkCmdDecodeVideoKHR", ::PFN_vkCmdDecodeVideoKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkVideoDecodeInfoKHR* pDecodeInfo;
+    };
+};
+struct vkCmdBeginRenderingKHR : ApiElementCommand<"vkCmdBeginRenderingKHR", ::PFN_vkCmdBeginRenderingKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkRenderingInfo* pRenderingInfo;
+    };
+};
+struct vkCmdEndRenderingKHR : ApiElementCommand<"vkCmdEndRenderingKHR", ::PFN_vkCmdEndRenderingKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+    };
+};
+struct vkGetPhysicalDeviceFeatures2KHR : ApiElementCommand<"vkGetPhysicalDeviceFeatures2KHR", ::PFN_vkGetPhysicalDeviceFeatures2KHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkPhysicalDeviceFeatures2* pFeatures;
+    };
+};
+struct vkGetPhysicalDeviceProperties2KHR : ApiElementCommand<"vkGetPhysicalDeviceProperties2KHR", ::PFN_vkGetPhysicalDeviceProperties2KHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkPhysicalDeviceProperties2* pProperties;
+    };
+};
+struct vkGetPhysicalDeviceFormatProperties2KHR : ApiElementCommand<"vkGetPhysicalDeviceFormatProperties2KHR", ::PFN_vkGetPhysicalDeviceFormatProperties2KHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkFormat format;
+        ::VkFormatProperties2* pFormatProperties;
+    };
+};
+struct vkGetPhysicalDeviceImageFormatProperties2KHR : ApiElementCommand<"vkGetPhysicalDeviceImageFormatProperties2KHR", ::PFN_vkGetPhysicalDeviceImageFormatProperties2KHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceImageFormatInfo2* pImageFormatInfo;
+        ::VkImageFormatProperties2* pImageFormatProperties;
+    };
+};
+struct vkGetPhysicalDeviceQueueFamilyProperties2KHR : ApiElementCommand<"vkGetPhysicalDeviceQueueFamilyProperties2KHR", ::PFN_vkGetPhysicalDeviceQueueFamilyProperties2KHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pQueueFamilyPropertyCount;
+        ::VkQueueFamilyProperties2* pQueueFamilyProperties;
+    };
+};
+struct vkGetPhysicalDeviceMemoryProperties2KHR : ApiElementCommand<"vkGetPhysicalDeviceMemoryProperties2KHR", ::PFN_vkGetPhysicalDeviceMemoryProperties2KHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkPhysicalDeviceMemoryProperties2* pMemoryProperties;
+    };
+};
+struct vkGetPhysicalDeviceSparseImageFormatProperties2KHR : ApiElementCommand<"vkGetPhysicalDeviceSparseImageFormatProperties2KHR", ::PFN_vkGetPhysicalDeviceSparseImageFormatProperties2KHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceSparseImageFormatInfo2* pFormatInfo;
+        uint32_t* pPropertyCount;
+        ::VkSparseImageFormatProperties2* pProperties;
+    };
+};
+struct vkGetDeviceGroupPeerMemoryFeaturesKHR : ApiElementCommand<"vkGetDeviceGroupPeerMemoryFeaturesKHR", ::PFN_vkGetDeviceGroupPeerMemoryFeaturesKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t heapIndex;
+        uint32_t localDeviceIndex;
+        uint32_t remoteDeviceIndex;
+        ::VkPeerMemoryFeatureFlags* pPeerMemoryFeatures;
+    };
+};
+struct vkCmdSetDeviceMaskKHR : ApiElementCommand<"vkCmdSetDeviceMaskKHR", ::PFN_vkCmdSetDeviceMaskKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t deviceMask;
+    };
+};
+struct vkCmdDispatchBaseKHR : ApiElementCommand<"vkCmdDispatchBaseKHR", ::PFN_vkCmdDispatchBaseKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t baseGroupX;
+        uint32_t baseGroupY;
+        uint32_t baseGroupZ;
+        uint32_t groupCountX;
+        uint32_t groupCountY;
+        uint32_t groupCountZ;
+    };
+};
+struct vkTrimCommandPoolKHR : ApiElementCommand<"vkTrimCommandPoolKHR", ::PFN_vkTrimCommandPoolKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkCommandPool commandPool;
+        ::VkCommandPoolTrimFlags flags;
+    };
+};
+struct vkEnumeratePhysicalDeviceGroupsKHR : ApiElementCommand<"vkEnumeratePhysicalDeviceGroupsKHR", ::PFN_vkEnumeratePhysicalDeviceGroupsKHR>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        uint32_t* pPhysicalDeviceGroupCount;
+        ::VkPhysicalDeviceGroupProperties* pPhysicalDeviceGroupProperties;
+    };
+};
+struct vkGetPhysicalDeviceExternalBufferPropertiesKHR : ApiElementCommand<"vkGetPhysicalDeviceExternalBufferPropertiesKHR", ::PFN_vkGetPhysicalDeviceExternalBufferPropertiesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceExternalBufferInfo* pExternalBufferInfo;
+        ::VkExternalBufferProperties* pExternalBufferProperties;
+    };
+};
+struct vkGetMemoryWin32HandleKHR : ApiElementCommand<"vkGetMemoryWin32HandleKHR", ::PFN_vkGetMemoryWin32HandleKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkMemoryGetWin32HandleInfoKHR* pGetWin32HandleInfo;
+        ::HANDLE* pHandle;
+    };
+};
+struct vkGetMemoryWin32HandlePropertiesKHR : ApiElementCommand<"vkGetMemoryWin32HandlePropertiesKHR", ::PFN_vkGetMemoryWin32HandlePropertiesKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkExternalMemoryHandleTypeFlagBits handleType;
+        ::HANDLE handle;
+        ::VkMemoryWin32HandlePropertiesKHR* pMemoryWin32HandleProperties;
+    };
+};
+struct vkGetMemoryFdKHR : ApiElementCommand<"vkGetMemoryFdKHR", ::PFN_vkGetMemoryFdKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkMemoryGetFdInfoKHR* pGetFdInfo;
+        int* pFd;
+    };
+};
+struct vkGetMemoryFdPropertiesKHR : ApiElementCommand<"vkGetMemoryFdPropertiesKHR", ::PFN_vkGetMemoryFdPropertiesKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkExternalMemoryHandleTypeFlagBits handleType;
+        int fd;
+        ::VkMemoryFdPropertiesKHR* pMemoryFdProperties;
+    };
+};
+struct vkGetPhysicalDeviceExternalSemaphorePropertiesKHR : ApiElementCommand<"vkGetPhysicalDeviceExternalSemaphorePropertiesKHR", ::PFN_vkGetPhysicalDeviceExternalSemaphorePropertiesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceExternalSemaphoreInfo* pExternalSemaphoreInfo;
+        ::VkExternalSemaphoreProperties* pExternalSemaphoreProperties;
+    };
+};
+struct vkImportSemaphoreWin32HandleKHR : ApiElementCommand<"vkImportSemaphoreWin32HandleKHR", ::PFN_vkImportSemaphoreWin32HandleKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkImportSemaphoreWin32HandleInfoKHR* pImportSemaphoreWin32HandleInfo;
+    };
+};
+struct vkGetSemaphoreWin32HandleKHR : ApiElementCommand<"vkGetSemaphoreWin32HandleKHR", ::PFN_vkGetSemaphoreWin32HandleKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkSemaphoreGetWin32HandleInfoKHR* pGetWin32HandleInfo;
+        ::HANDLE* pHandle;
+    };
+};
+struct vkImportSemaphoreFdKHR : ApiElementCommand<"vkImportSemaphoreFdKHR", ::PFN_vkImportSemaphoreFdKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkImportSemaphoreFdInfoKHR* pImportSemaphoreFdInfo;
+    };
+};
+struct vkGetSemaphoreFdKHR : ApiElementCommand<"vkGetSemaphoreFdKHR", ::PFN_vkGetSemaphoreFdKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkSemaphoreGetFdInfoKHR* pGetFdInfo;
+        int* pFd;
+    };
+};
+struct vkCmdPushDescriptorSetKHR : ApiElementCommand<"vkCmdPushDescriptorSetKHR", ::PFN_vkCmdPushDescriptorSetKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineBindPoint pipelineBindPoint;
+        ::VkPipelineLayout layout;
+        uint32_t set;
+        uint32_t descriptorWriteCount;
+        const ::VkWriteDescriptorSet* pDescriptorWrites;
+    };
+};
+struct vkCmdPushDescriptorSetWithTemplateKHR : ApiElementCommand<"vkCmdPushDescriptorSetWithTemplateKHR", ::PFN_vkCmdPushDescriptorSetWithTemplateKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkDescriptorUpdateTemplate descriptorUpdateTemplate;
+        ::VkPipelineLayout layout;
+        uint32_t set;
+        const void* pData;
+    };
+};
+struct vkCreateDescriptorUpdateTemplateKHR : ApiElementCommand<"vkCreateDescriptorUpdateTemplateKHR", ::PFN_vkCreateDescriptorUpdateTemplateKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDescriptorUpdateTemplateCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkDescriptorUpdateTemplate* pDescriptorUpdateTemplate;
+    };
+};
+struct vkDestroyDescriptorUpdateTemplateKHR : ApiElementCommand<"vkDestroyDescriptorUpdateTemplateKHR", ::PFN_vkDestroyDescriptorUpdateTemplateKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDescriptorUpdateTemplate descriptorUpdateTemplate;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkUpdateDescriptorSetWithTemplateKHR : ApiElementCommand<"vkUpdateDescriptorSetWithTemplateKHR", ::PFN_vkUpdateDescriptorSetWithTemplateKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDescriptorSet descriptorSet;
+        ::VkDescriptorUpdateTemplate descriptorUpdateTemplate;
+        const void* pData;
+    };
+};
+struct vkCreateRenderPass2KHR : ApiElementCommand<"vkCreateRenderPass2KHR", ::PFN_vkCreateRenderPass2KHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkRenderPassCreateInfo2* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkRenderPass* pRenderPass;
+    };
+};
+struct vkCmdBeginRenderPass2KHR : ApiElementCommand<"vkCmdBeginRenderPass2KHR", ::PFN_vkCmdBeginRenderPass2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkRenderPassBeginInfo* pRenderPassBegin;
+        const ::VkSubpassBeginInfo* pSubpassBeginInfo;
+    };
+};
+struct vkCmdNextSubpass2KHR : ApiElementCommand<"vkCmdNextSubpass2KHR", ::PFN_vkCmdNextSubpass2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkSubpassBeginInfo* pSubpassBeginInfo;
+        const ::VkSubpassEndInfo* pSubpassEndInfo;
+    };
+};
+struct vkCmdEndRenderPass2KHR : ApiElementCommand<"vkCmdEndRenderPass2KHR", ::PFN_vkCmdEndRenderPass2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkSubpassEndInfo* pSubpassEndInfo;
+    };
+};
+struct vkGetSwapchainStatusKHR : ApiElementCommand<"vkGetSwapchainStatusKHR", ::PFN_vkGetSwapchainStatusKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+    };
+};
+struct vkGetPhysicalDeviceExternalFencePropertiesKHR : ApiElementCommand<"vkGetPhysicalDeviceExternalFencePropertiesKHR", ::PFN_vkGetPhysicalDeviceExternalFencePropertiesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceExternalFenceInfo* pExternalFenceInfo;
+        ::VkExternalFenceProperties* pExternalFenceProperties;
+    };
+};
+struct vkImportFenceWin32HandleKHR : ApiElementCommand<"vkImportFenceWin32HandleKHR", ::PFN_vkImportFenceWin32HandleKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkImportFenceWin32HandleInfoKHR* pImportFenceWin32HandleInfo;
+    };
+};
+struct vkGetFenceWin32HandleKHR : ApiElementCommand<"vkGetFenceWin32HandleKHR", ::PFN_vkGetFenceWin32HandleKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkFenceGetWin32HandleInfoKHR* pGetWin32HandleInfo;
+        ::HANDLE* pHandle;
+    };
+};
+struct vkImportFenceFdKHR : ApiElementCommand<"vkImportFenceFdKHR", ::PFN_vkImportFenceFdKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkImportFenceFdInfoKHR* pImportFenceFdInfo;
+    };
+};
+struct vkGetFenceFdKHR : ApiElementCommand<"vkGetFenceFdKHR", ::PFN_vkGetFenceFdKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkFenceGetFdInfoKHR* pGetFdInfo;
+        int* pFd;
+    };
+};
+struct vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR : ApiElementCommand<"vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR", ::PFN_vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t queueFamilyIndex;
+        uint32_t* pCounterCount;
+        ::VkPerformanceCounterKHR* pCounters;
+        ::VkPerformanceCounterDescriptionKHR* pCounterDescriptions;
+    };
+};
+struct vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR : ApiElementCommand<"vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR", ::PFN_vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkQueryPoolPerformanceCreateInfoKHR* pPerformanceQueryCreateInfo;
+        uint32_t* pNumPasses;
+    };
+};
+struct vkAcquireProfilingLockKHR : ApiElementCommand<"vkAcquireProfilingLockKHR", ::PFN_vkAcquireProfilingLockKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkAcquireProfilingLockInfoKHR* pInfo;
+    };
+};
+struct vkReleaseProfilingLockKHR : ApiElementCommand<"vkReleaseProfilingLockKHR", ::PFN_vkReleaseProfilingLockKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+    };
+};
+struct vkGetPhysicalDeviceSurfaceCapabilities2KHR : ApiElementCommand<"vkGetPhysicalDeviceSurfaceCapabilities2KHR", ::PFN_vkGetPhysicalDeviceSurfaceCapabilities2KHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceSurfaceInfo2KHR* pSurfaceInfo;
+        ::VkSurfaceCapabilities2KHR* pSurfaceCapabilities;
+    };
+};
+struct vkGetPhysicalDeviceSurfaceFormats2KHR : ApiElementCommand<"vkGetPhysicalDeviceSurfaceFormats2KHR", ::PFN_vkGetPhysicalDeviceSurfaceFormats2KHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceSurfaceInfo2KHR* pSurfaceInfo;
+        uint32_t* pSurfaceFormatCount;
+        ::VkSurfaceFormat2KHR* pSurfaceFormats;
+    };
+};
+struct vkGetPhysicalDeviceDisplayProperties2KHR : ApiElementCommand<"vkGetPhysicalDeviceDisplayProperties2KHR", ::PFN_vkGetPhysicalDeviceDisplayProperties2KHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pPropertyCount;
+        ::VkDisplayProperties2KHR* pProperties;
+    };
+};
+struct vkGetPhysicalDeviceDisplayPlaneProperties2KHR : ApiElementCommand<"vkGetPhysicalDeviceDisplayPlaneProperties2KHR", ::PFN_vkGetPhysicalDeviceDisplayPlaneProperties2KHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pPropertyCount;
+        ::VkDisplayPlaneProperties2KHR* pProperties;
+    };
+};
+struct vkGetDisplayModeProperties2KHR : ApiElementCommand<"vkGetDisplayModeProperties2KHR", ::PFN_vkGetDisplayModeProperties2KHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkDisplayKHR display;
+        uint32_t* pPropertyCount;
+        ::VkDisplayModeProperties2KHR* pProperties;
+    };
+};
+struct vkGetDisplayPlaneCapabilities2KHR : ApiElementCommand<"vkGetDisplayPlaneCapabilities2KHR", ::PFN_vkGetDisplayPlaneCapabilities2KHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkDisplayPlaneInfo2KHR* pDisplayPlaneInfo;
+        ::VkDisplayPlaneCapabilities2KHR* pCapabilities;
+    };
+};
+struct vkGetImageMemoryRequirements2KHR : ApiElementCommand<"vkGetImageMemoryRequirements2KHR", ::PFN_vkGetImageMemoryRequirements2KHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkImageMemoryRequirementsInfo2* pInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkGetBufferMemoryRequirements2KHR : ApiElementCommand<"vkGetBufferMemoryRequirements2KHR", ::PFN_vkGetBufferMemoryRequirements2KHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkBufferMemoryRequirementsInfo2* pInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkGetImageSparseMemoryRequirements2KHR : ApiElementCommand<"vkGetImageSparseMemoryRequirements2KHR", ::PFN_vkGetImageSparseMemoryRequirements2KHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkImageSparseMemoryRequirementsInfo2* pInfo;
+        uint32_t* pSparseMemoryRequirementCount;
+        ::VkSparseImageMemoryRequirements2* pSparseMemoryRequirements;
+    };
+};
+struct vkCreateSamplerYcbcrConversionKHR : ApiElementCommand<"vkCreateSamplerYcbcrConversionKHR", ::PFN_vkCreateSamplerYcbcrConversionKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkSamplerYcbcrConversionCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSamplerYcbcrConversion* pYcbcrConversion;
+    };
+};
+struct vkDestroySamplerYcbcrConversionKHR : ApiElementCommand<"vkDestroySamplerYcbcrConversionKHR", ::PFN_vkDestroySamplerYcbcrConversionKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSamplerYcbcrConversion ycbcrConversion;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkBindBufferMemory2KHR : ApiElementCommand<"vkBindBufferMemory2KHR", ::PFN_vkBindBufferMemory2KHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t bindInfoCount;
+        const ::VkBindBufferMemoryInfo* pBindInfos;
+    };
+};
+struct vkBindImageMemory2KHR : ApiElementCommand<"vkBindImageMemory2KHR", ::PFN_vkBindImageMemory2KHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t bindInfoCount;
+        const ::VkBindImageMemoryInfo* pBindInfos;
+    };
+};
+struct vkGetDescriptorSetLayoutSupportKHR : ApiElementCommand<"vkGetDescriptorSetLayoutSupportKHR", ::PFN_vkGetDescriptorSetLayoutSupportKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDescriptorSetLayoutCreateInfo* pCreateInfo;
+        ::VkDescriptorSetLayoutSupport* pSupport;
+    };
+};
+struct vkCmdDrawIndirectCountKHR : ApiElementCommand<"vkCmdDrawIndirectCountKHR", ::PFN_vkCmdDrawIndirectCountKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        ::VkBuffer countBuffer;
+        ::VkDeviceSize countBufferOffset;
+        uint32_t maxDrawCount;
+        uint32_t stride;
+    };
+};
+struct vkCmdDrawIndexedIndirectCountKHR : ApiElementCommand<"vkCmdDrawIndexedIndirectCountKHR", ::PFN_vkCmdDrawIndexedIndirectCountKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        ::VkBuffer countBuffer;
+        ::VkDeviceSize countBufferOffset;
+        uint32_t maxDrawCount;
+        uint32_t stride;
+    };
+};
+struct vkGetSemaphoreCounterValueKHR : ApiElementCommand<"vkGetSemaphoreCounterValueKHR", ::PFN_vkGetSemaphoreCounterValueKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSemaphore semaphore;
+        uint64_t* pValue;
+    };
+};
+struct vkWaitSemaphoresKHR : ApiElementCommand<"vkWaitSemaphoresKHR", ::PFN_vkWaitSemaphoresKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkSemaphoreWaitInfo* pWaitInfo;
+        uint64_t timeout;
+    };
+};
+struct vkSignalSemaphoreKHR : ApiElementCommand<"vkSignalSemaphoreKHR", ::PFN_vkSignalSemaphoreKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkSemaphoreSignalInfo* pSignalInfo;
+    };
+};
+struct vkGetPhysicalDeviceFragmentShadingRatesKHR : ApiElementCommand<"vkGetPhysicalDeviceFragmentShadingRatesKHR", ::PFN_vkGetPhysicalDeviceFragmentShadingRatesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pFragmentShadingRateCount;
+        ::VkPhysicalDeviceFragmentShadingRateKHR* pFragmentShadingRates;
+    };
+};
+struct vkCmdSetFragmentShadingRateKHR : ApiElementCommand<"vkCmdSetFragmentShadingRateKHR", ::PFN_vkCmdSetFragmentShadingRateKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkExtent2D* pFragmentSize;
+        ::VkFragmentShadingRateCombinerOpKHR combinerOps[2];
+    };
+};
+struct vkCmdSetRenderingAttachmentLocationsKHR : ApiElementCommand<"vkCmdSetRenderingAttachmentLocationsKHR", ::PFN_vkCmdSetRenderingAttachmentLocationsKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkRenderingAttachmentLocationInfo* pLocationInfo;
+    };
+};
+struct vkCmdSetRenderingInputAttachmentIndicesKHR : ApiElementCommand<"vkCmdSetRenderingInputAttachmentIndicesKHR", ::PFN_vkCmdSetRenderingInputAttachmentIndicesKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkRenderingInputAttachmentIndexInfo* pInputAttachmentIndexInfo;
+    };
+};
+struct vkWaitForPresentKHR : ApiElementCommand<"vkWaitForPresentKHR", ::PFN_vkWaitForPresentKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        uint64_t presentId;
+        uint64_t timeout;
+    };
+};
+struct vkGetBufferDeviceAddressKHR : ApiElementCommand<"vkGetBufferDeviceAddressKHR", ::PFN_vkGetBufferDeviceAddressKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkBufferDeviceAddressInfo* pInfo;
+    };
+};
+struct vkGetBufferOpaqueCaptureAddressKHR : ApiElementCommand<"vkGetBufferOpaqueCaptureAddressKHR", ::PFN_vkGetBufferOpaqueCaptureAddressKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkBufferDeviceAddressInfo* pInfo;
+    };
+};
+struct vkGetDeviceMemoryOpaqueCaptureAddressKHR : ApiElementCommand<"vkGetDeviceMemoryOpaqueCaptureAddressKHR", ::PFN_vkGetDeviceMemoryOpaqueCaptureAddressKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDeviceMemoryOpaqueCaptureAddressInfo* pInfo;
+    };
+};
+struct vkCreateDeferredOperationKHR : ApiElementCommand<"vkCreateDeferredOperationKHR", ::PFN_vkCreateDeferredOperationKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkDeferredOperationKHR* pDeferredOperation;
+    };
+};
+struct vkDestroyDeferredOperationKHR : ApiElementCommand<"vkDestroyDeferredOperationKHR", ::PFN_vkDestroyDeferredOperationKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeferredOperationKHR operation;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkGetDeferredOperationMaxConcurrencyKHR : ApiElementCommand<"vkGetDeferredOperationMaxConcurrencyKHR", ::PFN_vkGetDeferredOperationMaxConcurrencyKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeferredOperationKHR operation;
+    };
+};
+struct vkGetDeferredOperationResultKHR : ApiElementCommand<"vkGetDeferredOperationResultKHR", ::PFN_vkGetDeferredOperationResultKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeferredOperationKHR operation;
+    };
+};
+struct vkDeferredOperationJoinKHR : ApiElementCommand<"vkDeferredOperationJoinKHR", ::PFN_vkDeferredOperationJoinKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeferredOperationKHR operation;
+    };
+};
+struct vkGetPipelineExecutablePropertiesKHR : ApiElementCommand<"vkGetPipelineExecutablePropertiesKHR", ::PFN_vkGetPipelineExecutablePropertiesKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPipelineInfoKHR* pPipelineInfo;
+        uint32_t* pExecutableCount;
+        ::VkPipelineExecutablePropertiesKHR* pProperties;
+    };
+};
+struct vkGetPipelineExecutableStatisticsKHR : ApiElementCommand<"vkGetPipelineExecutableStatisticsKHR", ::PFN_vkGetPipelineExecutableStatisticsKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPipelineExecutableInfoKHR* pExecutableInfo;
+        uint32_t* pStatisticCount;
+        ::VkPipelineExecutableStatisticKHR* pStatistics;
+    };
+};
+struct vkGetPipelineExecutableInternalRepresentationsKHR : ApiElementCommand<"vkGetPipelineExecutableInternalRepresentationsKHR", ::PFN_vkGetPipelineExecutableInternalRepresentationsKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPipelineExecutableInfoKHR* pExecutableInfo;
+        uint32_t* pInternalRepresentationCount;
+        ::VkPipelineExecutableInternalRepresentationKHR* pInternalRepresentations;
+    };
+};
+struct vkMapMemory2KHR : ApiElementCommand<"vkMapMemory2KHR", ::PFN_vkMapMemory2KHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkMemoryMapInfo* pMemoryMapInfo;
+        void** ppData;
+    };
+};
+struct vkUnmapMemory2KHR : ApiElementCommand<"vkUnmapMemory2KHR", ::PFN_vkUnmapMemory2KHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkMemoryUnmapInfo* pMemoryUnmapInfo;
+    };
+};
+struct vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR : ApiElementCommand<"vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR", ::PFN_vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceVideoEncodeQualityLevelInfoKHR* pQualityLevelInfo;
+        ::VkVideoEncodeQualityLevelPropertiesKHR* pQualityLevelProperties;
+    };
+};
+struct vkGetEncodedVideoSessionParametersKHR : ApiElementCommand<"vkGetEncodedVideoSessionParametersKHR", ::PFN_vkGetEncodedVideoSessionParametersKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkVideoEncodeSessionParametersGetInfoKHR* pVideoSessionParametersInfo;
+        ::VkVideoEncodeSessionParametersFeedbackInfoKHR* pFeedbackInfo;
+        size_t* pDataSize;
+        void* pData;
+    };
+};
+struct vkCmdEncodeVideoKHR : ApiElementCommand<"vkCmdEncodeVideoKHR", ::PFN_vkCmdEncodeVideoKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkVideoEncodeInfoKHR* pEncodeInfo;
+    };
+};
+struct vkCmdSetEvent2KHR : ApiElementCommand<"vkCmdSetEvent2KHR", ::PFN_vkCmdSetEvent2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkEvent event;
+        const ::VkDependencyInfo* pDependencyInfo;
+    };
+};
+struct vkCmdResetEvent2KHR : ApiElementCommand<"vkCmdResetEvent2KHR", ::PFN_vkCmdResetEvent2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkEvent event;
+        ::VkPipelineStageFlags2 stageMask;
+    };
+};
+struct vkCmdWaitEvents2KHR : ApiElementCommand<"vkCmdWaitEvents2KHR", ::PFN_vkCmdWaitEvents2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t eventCount;
+        const ::VkEvent* pEvents;
+        const ::VkDependencyInfo* pDependencyInfos;
+    };
+};
+struct vkCmdPipelineBarrier2KHR : ApiElementCommand<"vkCmdPipelineBarrier2KHR", ::PFN_vkCmdPipelineBarrier2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDependencyInfo* pDependencyInfo;
+    };
+};
+struct vkCmdWriteTimestamp2KHR : ApiElementCommand<"vkCmdWriteTimestamp2KHR", ::PFN_vkCmdWriteTimestamp2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineStageFlags2 stage;
+        ::VkQueryPool queryPool;
+        uint32_t query;
+    };
+};
+struct vkQueueSubmit2KHR : ApiElementCommand<"vkQueueSubmit2KHR", ::PFN_vkQueueSubmit2KHR>
+{
+    struct Arguments
+    {
+        ::VkQueue queue;
+        uint32_t submitCount;
+        const ::VkSubmitInfo2* pSubmits;
+        ::VkFence fence;
+    };
+};
+struct vkCmdBindIndexBuffer3KHR : ApiElementCommand<"vkCmdBindIndexBuffer3KHR", ::PFN_vkCmdBindIndexBuffer3KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkBindIndexBuffer3InfoKHR* pInfo;
+    };
+};
+struct vkCmdBindVertexBuffers3KHR : ApiElementCommand<"vkCmdBindVertexBuffers3KHR", ::PFN_vkCmdBindVertexBuffers3KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstBinding;
+        uint32_t bindingCount;
+        const ::VkBindVertexBuffer3InfoKHR* pBindingInfos;
+    };
+};
+struct vkCmdDrawIndirect2KHR : ApiElementCommand<"vkCmdDrawIndirect2KHR", ::PFN_vkCmdDrawIndirect2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDrawIndirect2InfoKHR* pInfo;
+    };
+};
+struct vkCmdDrawIndexedIndirect2KHR : ApiElementCommand<"vkCmdDrawIndexedIndirect2KHR", ::PFN_vkCmdDrawIndexedIndirect2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDrawIndirect2InfoKHR* pInfo;
+    };
+};
+struct vkCmdDispatchIndirect2KHR : ApiElementCommand<"vkCmdDispatchIndirect2KHR", ::PFN_vkCmdDispatchIndirect2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDispatchIndirect2InfoKHR* pInfo;
+    };
+};
+struct vkCmdCopyMemoryKHR : ApiElementCommand<"vkCmdCopyMemoryKHR", ::PFN_vkCmdCopyMemoryKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyDeviceMemoryInfoKHR* pCopyMemoryInfo;
+    };
+};
+struct vkCmdCopyMemoryToImageKHR : ApiElementCommand<"vkCmdCopyMemoryToImageKHR", ::PFN_vkCmdCopyMemoryToImageKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyDeviceMemoryImageInfoKHR* pCopyMemoryInfo;
+    };
+};
+struct vkCmdCopyImageToMemoryKHR : ApiElementCommand<"vkCmdCopyImageToMemoryKHR", ::PFN_vkCmdCopyImageToMemoryKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyDeviceMemoryImageInfoKHR* pCopyMemoryInfo;
+    };
+};
+struct vkCmdUpdateMemoryKHR : ApiElementCommand<"vkCmdUpdateMemoryKHR", ::PFN_vkCmdUpdateMemoryKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDeviceAddressRangeKHR* pDstRange;
+        ::VkAddressCommandFlagsKHR dstFlags;
+        ::VkDeviceSize dataSize;
+        const void* pData;
+    };
+};
+struct vkCmdFillMemoryKHR : ApiElementCommand<"vkCmdFillMemoryKHR", ::PFN_vkCmdFillMemoryKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDeviceAddressRangeKHR* pDstRange;
+        ::VkAddressCommandFlagsKHR dstFlags;
+        uint32_t data;
+    };
+};
+struct vkCmdCopyQueryPoolResultsToMemoryKHR : ApiElementCommand<"vkCmdCopyQueryPoolResultsToMemoryKHR", ::PFN_vkCmdCopyQueryPoolResultsToMemoryKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkQueryPool queryPool;
+        uint32_t firstQuery;
+        uint32_t queryCount;
+        const ::VkStridedDeviceAddressRangeKHR* pDstRange;
+        ::VkAddressCommandFlagsKHR dstFlags;
+        ::VkQueryResultFlags queryResultFlags;
+    };
+};
+struct vkCmdDrawIndirectCount2KHR : ApiElementCommand<"vkCmdDrawIndirectCount2KHR", ::PFN_vkCmdDrawIndirectCount2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDrawIndirectCount2InfoKHR* pInfo;
+    };
+};
+struct vkCmdDrawIndexedIndirectCount2KHR : ApiElementCommand<"vkCmdDrawIndexedIndirectCount2KHR", ::PFN_vkCmdDrawIndexedIndirectCount2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDrawIndirectCount2InfoKHR* pInfo;
+    };
+};
+struct vkCmdBeginConditionalRendering2EXT : ApiElementCommand<"vkCmdBeginConditionalRendering2EXT", ::PFN_vkCmdBeginConditionalRendering2EXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkConditionalRenderingBeginInfo2EXT* pConditionalRenderingBegin;
+    };
+};
+struct vkCmdBindTransformFeedbackBuffers2EXT : ApiElementCommand<"vkCmdBindTransformFeedbackBuffers2EXT", ::PFN_vkCmdBindTransformFeedbackBuffers2EXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstBinding;
+        uint32_t bindingCount;
+        const ::VkBindTransformFeedbackBuffer2InfoEXT* pBindingInfos;
+    };
+};
+struct vkCmdBeginTransformFeedback2EXT : ApiElementCommand<"vkCmdBeginTransformFeedback2EXT", ::PFN_vkCmdBeginTransformFeedback2EXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstCounterRange;
+        uint32_t counterRangeCount;
+        const ::VkBindTransformFeedbackBuffer2InfoEXT* pCounterInfos;
+    };
+};
+struct vkCmdEndTransformFeedback2EXT : ApiElementCommand<"vkCmdEndTransformFeedback2EXT", ::PFN_vkCmdEndTransformFeedback2EXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstCounterRange;
+        uint32_t counterRangeCount;
+        const ::VkBindTransformFeedbackBuffer2InfoEXT* pCounterInfos;
+    };
+};
+struct vkCmdDrawIndirectByteCount2EXT : ApiElementCommand<"vkCmdDrawIndirectByteCount2EXT", ::PFN_vkCmdDrawIndirectByteCount2EXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t instanceCount;
+        uint32_t firstInstance;
+        const ::VkBindTransformFeedbackBuffer2InfoEXT* pCounterInfo;
+        uint32_t counterOffset;
+        uint32_t vertexStride;
+    };
+};
+struct vkCmdDrawMeshTasksIndirect2EXT : ApiElementCommand<"vkCmdDrawMeshTasksIndirect2EXT", ::PFN_vkCmdDrawMeshTasksIndirect2EXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDrawIndirect2InfoKHR* pInfo;
+    };
+};
+struct vkCmdDrawMeshTasksIndirectCount2EXT : ApiElementCommand<"vkCmdDrawMeshTasksIndirectCount2EXT", ::PFN_vkCmdDrawMeshTasksIndirectCount2EXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDrawIndirectCount2InfoKHR* pInfo;
+    };
+};
+struct vkCmdWriteMarkerToMemoryAMD : ApiElementCommand<"vkCmdWriteMarkerToMemoryAMD", ::PFN_vkCmdWriteMarkerToMemoryAMD>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkMemoryMarkerInfoAMD* pInfo;
+    };
+};
+struct vkCreateAccelerationStructure2KHR : ApiElementCommand<"vkCreateAccelerationStructure2KHR", ::PFN_vkCreateAccelerationStructure2KHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkAccelerationStructureCreateInfo2KHR* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkAccelerationStructureKHR* pAccelerationStructure;
+    };
+};
+struct vkCmdCopyBuffer2KHR : ApiElementCommand<"vkCmdCopyBuffer2KHR", ::PFN_vkCmdCopyBuffer2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyBufferInfo2* pCopyBufferInfo;
+    };
+};
+struct vkCmdCopyImage2KHR : ApiElementCommand<"vkCmdCopyImage2KHR", ::PFN_vkCmdCopyImage2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyImageInfo2* pCopyImageInfo;
+    };
+};
+struct vkCmdCopyBufferToImage2KHR : ApiElementCommand<"vkCmdCopyBufferToImage2KHR", ::PFN_vkCmdCopyBufferToImage2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyBufferToImageInfo2* pCopyBufferToImageInfo;
+    };
+};
+struct vkCmdCopyImageToBuffer2KHR : ApiElementCommand<"vkCmdCopyImageToBuffer2KHR", ::PFN_vkCmdCopyImageToBuffer2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyImageToBufferInfo2* pCopyImageToBufferInfo;
+    };
+};
+struct vkCmdBlitImage2KHR : ApiElementCommand<"vkCmdBlitImage2KHR", ::PFN_vkCmdBlitImage2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkBlitImageInfo2* pBlitImageInfo;
+    };
+};
+struct vkCmdResolveImage2KHR : ApiElementCommand<"vkCmdResolveImage2KHR", ::PFN_vkCmdResolveImage2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkResolveImageInfo2* pResolveImageInfo;
+    };
+};
+struct vkCmdTraceRaysIndirect2KHR : ApiElementCommand<"vkCmdTraceRaysIndirect2KHR", ::PFN_vkCmdTraceRaysIndirect2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkDeviceAddress indirectDeviceAddress;
+    };
+};
+struct vkGetDeviceBufferMemoryRequirementsKHR : ApiElementCommand<"vkGetDeviceBufferMemoryRequirementsKHR", ::PFN_vkGetDeviceBufferMemoryRequirementsKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDeviceBufferMemoryRequirements* pInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkGetDeviceImageMemoryRequirementsKHR : ApiElementCommand<"vkGetDeviceImageMemoryRequirementsKHR", ::PFN_vkGetDeviceImageMemoryRequirementsKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDeviceImageMemoryRequirements* pInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkGetDeviceImageSparseMemoryRequirementsKHR : ApiElementCommand<"vkGetDeviceImageSparseMemoryRequirementsKHR", ::PFN_vkGetDeviceImageSparseMemoryRequirementsKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDeviceImageMemoryRequirements* pInfo;
+        uint32_t* pSparseMemoryRequirementCount;
+        ::VkSparseImageMemoryRequirements2* pSparseMemoryRequirements;
+    };
+};
+struct vkCmdBindIndexBuffer2KHR : ApiElementCommand<"vkCmdBindIndexBuffer2KHR", ::PFN_vkCmdBindIndexBuffer2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        ::VkDeviceSize size;
+        ::VkIndexType indexType;
+    };
+};
+struct vkGetRenderingAreaGranularityKHR : ApiElementCommand<"vkGetRenderingAreaGranularityKHR", ::PFN_vkGetRenderingAreaGranularityKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkRenderingAreaInfo* pRenderingAreaInfo;
+        ::VkExtent2D* pGranularity;
+    };
+};
+struct vkGetDeviceImageSubresourceLayoutKHR : ApiElementCommand<"vkGetDeviceImageSubresourceLayoutKHR", ::PFN_vkGetDeviceImageSubresourceLayoutKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDeviceImageSubresourceInfo* pInfo;
+        ::VkSubresourceLayout2* pLayout;
+    };
+};
+struct vkGetImageSubresourceLayout2KHR : ApiElementCommand<"vkGetImageSubresourceLayout2KHR", ::PFN_vkGetImageSubresourceLayout2KHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkImage image;
+        const ::VkImageSubresource2* pSubresource;
+        ::VkSubresourceLayout2* pLayout;
+    };
+};
+struct vkWaitForPresent2KHR : ApiElementCommand<"vkWaitForPresent2KHR", ::PFN_vkWaitForPresent2KHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        const ::VkPresentWait2InfoKHR* pPresentWait2Info;
+    };
+};
+struct vkCreatePipelineBinariesKHR : ApiElementCommand<"vkCreatePipelineBinariesKHR", ::PFN_vkCreatePipelineBinariesKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPipelineBinaryCreateInfoKHR* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkPipelineBinaryHandlesInfoKHR* pBinaries;
+    };
+};
+struct vkDestroyPipelineBinaryKHR : ApiElementCommand<"vkDestroyPipelineBinaryKHR", ::PFN_vkDestroyPipelineBinaryKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipelineBinaryKHR pipelineBinary;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkGetPipelineKeyKHR : ApiElementCommand<"vkGetPipelineKeyKHR", ::PFN_vkGetPipelineKeyKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPipelineCreateInfoKHR* pPipelineCreateInfo;
+        ::VkPipelineBinaryKeyKHR* pPipelineKey;
+    };
+};
+struct vkGetPipelineBinaryDataKHR : ApiElementCommand<"vkGetPipelineBinaryDataKHR", ::PFN_vkGetPipelineBinaryDataKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPipelineBinaryDataInfoKHR* pInfo;
+        ::VkPipelineBinaryKeyKHR* pPipelineBinaryKey;
+        size_t* pPipelineBinaryDataSize;
+        void* pPipelineBinaryData;
+    };
+};
+struct vkReleaseCapturedPipelineDataKHR : ApiElementCommand<"vkReleaseCapturedPipelineDataKHR", ::PFN_vkReleaseCapturedPipelineDataKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkReleaseCapturedPipelineDataInfoKHR* pInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkReleaseSwapchainImagesKHR : ApiElementCommand<"vkReleaseSwapchainImagesKHR", ::PFN_vkReleaseSwapchainImagesKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkReleaseSwapchainImagesInfoKHR* pReleaseInfo;
+    };
+};
+struct vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR : ApiElementCommand<"vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR", ::PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pPropertyCount;
+        ::VkCooperativeMatrixPropertiesKHR* pProperties;
+    };
+};
+struct vkCmdSetLineStippleKHR : ApiElementCommand<"vkCmdSetLineStippleKHR", ::PFN_vkCmdSetLineStippleKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t lineStippleFactor;
+        uint16_t lineStipplePattern;
+    };
+};
+struct vkGetPhysicalDeviceCalibrateableTimeDomainsKHR : ApiElementCommand<"vkGetPhysicalDeviceCalibrateableTimeDomainsKHR", ::PFN_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pTimeDomainCount;
+        ::VkTimeDomainKHR* pTimeDomains;
+    };
+};
+struct vkGetCalibratedTimestampsKHR : ApiElementCommand<"vkGetCalibratedTimestampsKHR", ::PFN_vkGetCalibratedTimestampsKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t timestampCount;
+        const ::VkCalibratedTimestampInfoKHR* pTimestampInfos;
+        uint64_t* pTimestamps;
+        uint64_t* pMaxDeviation;
+    };
+};
+struct vkCmdBindDescriptorSets2KHR : ApiElementCommand<"vkCmdBindDescriptorSets2KHR", ::PFN_vkCmdBindDescriptorSets2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkBindDescriptorSetsInfo* pBindDescriptorSetsInfo;
+    };
+};
+struct vkCmdPushConstants2KHR : ApiElementCommand<"vkCmdPushConstants2KHR", ::PFN_vkCmdPushConstants2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkPushConstantsInfo* pPushConstantsInfo;
+    };
+};
+struct vkCmdPushDescriptorSet2KHR : ApiElementCommand<"vkCmdPushDescriptorSet2KHR", ::PFN_vkCmdPushDescriptorSet2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkPushDescriptorSetInfo* pPushDescriptorSetInfo;
+    };
+};
+struct vkCmdPushDescriptorSetWithTemplate2KHR : ApiElementCommand<"vkCmdPushDescriptorSetWithTemplate2KHR", ::PFN_vkCmdPushDescriptorSetWithTemplate2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkPushDescriptorSetWithTemplateInfo* pPushDescriptorSetWithTemplateInfo;
+    };
+};
+struct vkCmdSetDescriptorBufferOffsets2EXT : ApiElementCommand<"vkCmdSetDescriptorBufferOffsets2EXT", ::PFN_vkCmdSetDescriptorBufferOffsets2EXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkSetDescriptorBufferOffsetsInfoEXT* pSetDescriptorBufferOffsetsInfo;
+    };
+};
+struct vkCmdBindDescriptorBufferEmbeddedSamplers2EXT : ApiElementCommand<"vkCmdBindDescriptorBufferEmbeddedSamplers2EXT", ::PFN_vkCmdBindDescriptorBufferEmbeddedSamplers2EXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkBindDescriptorBufferEmbeddedSamplersInfoEXT* pBindDescriptorBufferEmbeddedSamplersInfo;
+    };
+};
+struct vkCmdCopyMemoryIndirectKHR : ApiElementCommand<"vkCmdCopyMemoryIndirectKHR", ::PFN_vkCmdCopyMemoryIndirectKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyMemoryIndirectInfoKHR* pCopyMemoryIndirectInfo;
+    };
+};
+struct vkCmdCopyMemoryToImageIndirectKHR : ApiElementCommand<"vkCmdCopyMemoryToImageIndirectKHR", ::PFN_vkCmdCopyMemoryToImageIndirectKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyMemoryToImageIndirectInfoKHR* pCopyMemoryToImageIndirectInfo;
+    };
+};
+struct vkGetDeviceFaultReportsKHR : ApiElementCommand<"vkGetDeviceFaultReportsKHR", ::PFN_vkGetDeviceFaultReportsKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint64_t timeout;
+        uint32_t* pFaultCounts;
+        ::VkDeviceFaultInfoKHR* pFaultInfo;
+    };
+};
+struct vkGetDeviceFaultDebugInfoKHR : ApiElementCommand<"vkGetDeviceFaultDebugInfoKHR", ::PFN_vkGetDeviceFaultDebugInfoKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeviceFaultDebugInfoKHR* pDebugInfo;
+    };
+};
+struct vkCmdEndRendering2KHR : ApiElementCommand<"vkCmdEndRendering2KHR", ::PFN_vkCmdEndRendering2KHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkRenderingEndInfoKHR* pRenderingEndInfo;
+    };
+};
+struct vkFrameBoundaryANDROID : ApiElementCommand<"vkFrameBoundaryANDROID", ::PFN_vkFrameBoundaryANDROID>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSemaphore semaphore;
+        ::VkImage image;
+    };
+};
+struct vkCreateDebugReportCallbackEXT : ApiElementCommand<"vkCreateDebugReportCallbackEXT", ::PFN_vkCreateDebugReportCallbackEXT>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkDebugReportCallbackCreateInfoEXT* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkDebugReportCallbackEXT* pCallback;
+    };
+};
+struct vkDestroyDebugReportCallbackEXT : ApiElementCommand<"vkDestroyDebugReportCallbackEXT", ::PFN_vkDestroyDebugReportCallbackEXT>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        ::VkDebugReportCallbackEXT callback;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkDebugReportMessageEXT : ApiElementCommand<"vkDebugReportMessageEXT", ::PFN_vkDebugReportMessageEXT>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        ::VkDebugReportFlagsEXT flags;
+        ::VkDebugReportObjectTypeEXT objectType;
+        uint64_t object;
+        size_t location;
+        int32_t messageCode;
+        const char* pLayerPrefix;
+        const char* pMessage;
+    };
+};
+struct vkDebugMarkerSetObjectTagEXT : ApiElementCommand<"vkDebugMarkerSetObjectTagEXT", ::PFN_vkDebugMarkerSetObjectTagEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDebugMarkerObjectTagInfoEXT* pTagInfo;
+    };
+};
+struct vkDebugMarkerSetObjectNameEXT : ApiElementCommand<"vkDebugMarkerSetObjectNameEXT", ::PFN_vkDebugMarkerSetObjectNameEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDebugMarkerObjectNameInfoEXT* pNameInfo;
+    };
+};
+struct vkCmdDebugMarkerBeginEXT : ApiElementCommand<"vkCmdDebugMarkerBeginEXT", ::PFN_vkCmdDebugMarkerBeginEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDebugMarkerMarkerInfoEXT* pMarkerInfo;
+    };
+};
+struct vkCmdDebugMarkerEndEXT : ApiElementCommand<"vkCmdDebugMarkerEndEXT", ::PFN_vkCmdDebugMarkerEndEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+    };
+};
+struct vkCmdDebugMarkerInsertEXT : ApiElementCommand<"vkCmdDebugMarkerInsertEXT", ::PFN_vkCmdDebugMarkerInsertEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDebugMarkerMarkerInfoEXT* pMarkerInfo;
+    };
+};
+struct vkCmdBindTransformFeedbackBuffersEXT : ApiElementCommand<"vkCmdBindTransformFeedbackBuffersEXT", ::PFN_vkCmdBindTransformFeedbackBuffersEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstBinding;
+        uint32_t bindingCount;
+        const ::VkBuffer* pBuffers;
+        const ::VkDeviceSize* pOffsets;
+        const ::VkDeviceSize* pSizes;
+    };
+};
+struct vkCmdBeginTransformFeedbackEXT : ApiElementCommand<"vkCmdBeginTransformFeedbackEXT", ::PFN_vkCmdBeginTransformFeedbackEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstCounterBuffer;
+        uint32_t counterBufferCount;
+        const ::VkBuffer* pCounterBuffers;
+        const ::VkDeviceSize* pCounterBufferOffsets;
+    };
+};
+struct vkCmdEndTransformFeedbackEXT : ApiElementCommand<"vkCmdEndTransformFeedbackEXT", ::PFN_vkCmdEndTransformFeedbackEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstCounterBuffer;
+        uint32_t counterBufferCount;
+        const ::VkBuffer* pCounterBuffers;
+        const ::VkDeviceSize* pCounterBufferOffsets;
+    };
+};
+struct vkCmdBeginQueryIndexedEXT : ApiElementCommand<"vkCmdBeginQueryIndexedEXT", ::PFN_vkCmdBeginQueryIndexedEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkQueryPool queryPool;
+        uint32_t query;
+        ::VkQueryControlFlags flags;
+        uint32_t index;
+    };
+};
+struct vkCmdEndQueryIndexedEXT : ApiElementCommand<"vkCmdEndQueryIndexedEXT", ::PFN_vkCmdEndQueryIndexedEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkQueryPool queryPool;
+        uint32_t query;
+        uint32_t index;
+    };
+};
+struct vkCmdDrawIndirectByteCountEXT : ApiElementCommand<"vkCmdDrawIndirectByteCountEXT", ::PFN_vkCmdDrawIndirectByteCountEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t instanceCount;
+        uint32_t firstInstance;
+        ::VkBuffer counterBuffer;
+        ::VkDeviceSize counterBufferOffset;
+        uint32_t counterOffset;
+        uint32_t vertexStride;
+    };
+};
+struct vkGetImageViewHandleNVX : ApiElementCommand<"vkGetImageViewHandleNVX", ::PFN_vkGetImageViewHandleNVX>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkImageViewHandleInfoNVX* pInfo;
+    };
+};
+struct vkGetImageViewHandle64NVX : ApiElementCommand<"vkGetImageViewHandle64NVX", ::PFN_vkGetImageViewHandle64NVX>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkImageViewHandleInfoNVX* pInfo;
+    };
+};
+struct vkGetImageViewAddressNVX : ApiElementCommand<"vkGetImageViewAddressNVX", ::PFN_vkGetImageViewAddressNVX>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkImageView imageView;
+        ::VkImageViewAddressPropertiesNVX* pProperties;
+    };
+};
+struct vkGetDeviceCombinedImageSamplerIndexNVX : ApiElementCommand<"vkGetDeviceCombinedImageSamplerIndexNVX", ::PFN_vkGetDeviceCombinedImageSamplerIndexNVX>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint64_t imageViewIndex;
+        uint64_t samplerIndex;
+    };
+};
+struct vkCmdDrawIndirectCountAMD : ApiElementCommand<"vkCmdDrawIndirectCountAMD", ::PFN_vkCmdDrawIndirectCountAMD>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        ::VkBuffer countBuffer;
+        ::VkDeviceSize countBufferOffset;
+        uint32_t maxDrawCount;
+        uint32_t stride;
+    };
+};
+struct vkCmdDrawIndexedIndirectCountAMD : ApiElementCommand<"vkCmdDrawIndexedIndirectCountAMD", ::PFN_vkCmdDrawIndexedIndirectCountAMD>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        ::VkBuffer countBuffer;
+        ::VkDeviceSize countBufferOffset;
+        uint32_t maxDrawCount;
+        uint32_t stride;
+    };
+};
+struct vkGetShaderInfoAMD : ApiElementCommand<"vkGetShaderInfoAMD", ::PFN_vkGetShaderInfoAMD>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipeline pipeline;
+        ::VkShaderStageFlagBits shaderStage;
+        ::VkShaderInfoTypeAMD infoType;
+        size_t* pInfoSize;
+        void* pInfo;
+    };
+};
+struct vkCreateStreamDescriptorSurfaceGGP : ApiElementCommand<"vkCreateStreamDescriptorSurfaceGGP", ::PFN_vkCreateStreamDescriptorSurfaceGGP>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkStreamDescriptorSurfaceCreateInfoGGP* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkGetPhysicalDeviceExternalImageFormatPropertiesNV : ApiElementCommand<"vkGetPhysicalDeviceExternalImageFormatPropertiesNV", ::PFN_vkGetPhysicalDeviceExternalImageFormatPropertiesNV>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkFormat format;
+        ::VkImageType type;
+        ::VkImageTiling tiling;
+        ::VkImageUsageFlags usage;
+        ::VkImageCreateFlags flags;
+        ::VkExternalMemoryHandleTypeFlagsNV externalHandleType;
+        ::VkExternalImageFormatPropertiesNV* pExternalImageFormatProperties;
+    };
+};
+struct vkGetMemoryWin32HandleNV : ApiElementCommand<"vkGetMemoryWin32HandleNV", ::PFN_vkGetMemoryWin32HandleNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeviceMemory memory;
+        ::VkExternalMemoryHandleTypeFlagsNV handleType;
+        ::HANDLE* pHandle;
+    };
+};
+struct vkCreateViSurfaceNN : ApiElementCommand<"vkCreateViSurfaceNN", ::PFN_vkCreateViSurfaceNN>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkViSurfaceCreateInfoNN* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkCmdBeginConditionalRenderingEXT : ApiElementCommand<"vkCmdBeginConditionalRenderingEXT", ::PFN_vkCmdBeginConditionalRenderingEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkConditionalRenderingBeginInfoEXT* pConditionalRenderingBegin;
+    };
+};
+struct vkCmdEndConditionalRenderingEXT : ApiElementCommand<"vkCmdEndConditionalRenderingEXT", ::PFN_vkCmdEndConditionalRenderingEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+    };
+};
+struct vkCmdSetViewportWScalingNV : ApiElementCommand<"vkCmdSetViewportWScalingNV", ::PFN_vkCmdSetViewportWScalingNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstViewport;
+        uint32_t viewportCount;
+        const ::VkViewportWScalingNV* pViewportWScalings;
+    };
+};
+struct vkReleaseDisplayEXT : ApiElementCommand<"vkReleaseDisplayEXT", ::PFN_vkReleaseDisplayEXT>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkDisplayKHR display;
+    };
+};
+struct vkAcquireXlibDisplayEXT : ApiElementCommand<"vkAcquireXlibDisplayEXT", ::PFN_vkAcquireXlibDisplayEXT>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::Display* dpy;
+        ::VkDisplayKHR display;
+    };
+};
+struct vkGetRandROutputDisplayEXT : ApiElementCommand<"vkGetRandROutputDisplayEXT", ::PFN_vkGetRandROutputDisplayEXT>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::Display* dpy;
+        ::RROutput rrOutput;
+        ::VkDisplayKHR* pDisplay;
+    };
+};
+struct vkGetPhysicalDeviceSurfaceCapabilities2EXT : ApiElementCommand<"vkGetPhysicalDeviceSurfaceCapabilities2EXT", ::PFN_vkGetPhysicalDeviceSurfaceCapabilities2EXT>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkSurfaceKHR surface;
+        ::VkSurfaceCapabilities2EXT* pSurfaceCapabilities;
+    };
+};
+struct vkDisplayPowerControlEXT : ApiElementCommand<"vkDisplayPowerControlEXT", ::PFN_vkDisplayPowerControlEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDisplayKHR display;
+        const ::VkDisplayPowerInfoEXT* pDisplayPowerInfo;
+    };
+};
+struct vkRegisterDeviceEventEXT : ApiElementCommand<"vkRegisterDeviceEventEXT", ::PFN_vkRegisterDeviceEventEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDeviceEventInfoEXT* pDeviceEventInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkFence* pFence;
+    };
+};
+struct vkRegisterDisplayEventEXT : ApiElementCommand<"vkRegisterDisplayEventEXT", ::PFN_vkRegisterDisplayEventEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDisplayKHR display;
+        const ::VkDisplayEventInfoEXT* pDisplayEventInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkFence* pFence;
+    };
+};
+struct vkGetSwapchainCounterEXT : ApiElementCommand<"vkGetSwapchainCounterEXT", ::PFN_vkGetSwapchainCounterEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        ::VkSurfaceCounterFlagBitsEXT counter;
+        uint64_t* pCounterValue;
+    };
+};
+struct vkGetRefreshCycleDurationGOOGLE : ApiElementCommand<"vkGetRefreshCycleDurationGOOGLE", ::PFN_vkGetRefreshCycleDurationGOOGLE>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        ::VkRefreshCycleDurationGOOGLE* pDisplayTimingProperties;
+    };
+};
+struct vkGetPastPresentationTimingGOOGLE : ApiElementCommand<"vkGetPastPresentationTimingGOOGLE", ::PFN_vkGetPastPresentationTimingGOOGLE>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        uint32_t* pPresentationTimingCount;
+        ::VkPastPresentationTimingGOOGLE* pPresentationTimings;
+    };
+};
+struct vkCmdSetDiscardRectangleEXT : ApiElementCommand<"vkCmdSetDiscardRectangleEXT", ::PFN_vkCmdSetDiscardRectangleEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstDiscardRectangle;
+        uint32_t discardRectangleCount;
+        const ::VkRect2D* pDiscardRectangles;
+    };
+};
+struct vkCmdSetDiscardRectangleEnableEXT : ApiElementCommand<"vkCmdSetDiscardRectangleEnableEXT", ::PFN_vkCmdSetDiscardRectangleEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 discardRectangleEnable;
+    };
+};
+struct vkCmdSetDiscardRectangleModeEXT : ApiElementCommand<"vkCmdSetDiscardRectangleModeEXT", ::PFN_vkCmdSetDiscardRectangleModeEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkDiscardRectangleModeEXT discardRectangleMode;
+    };
+};
+struct vkSetHdrMetadataEXT : ApiElementCommand<"vkSetHdrMetadataEXT", ::PFN_vkSetHdrMetadataEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t swapchainCount;
+        const ::VkSwapchainKHR* pSwapchains;
+        const ::VkHdrMetadataEXT* pMetadata;
+    };
+};
+struct vkCreateIOSSurfaceMVK : ApiElementCommand<"vkCreateIOSSurfaceMVK", ::PFN_vkCreateIOSSurfaceMVK>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkIOSSurfaceCreateInfoMVK* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkCreateMacOSSurfaceMVK : ApiElementCommand<"vkCreateMacOSSurfaceMVK", ::PFN_vkCreateMacOSSurfaceMVK>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkMacOSSurfaceCreateInfoMVK* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkSetDebugUtilsObjectNameEXT : ApiElementCommand<"vkSetDebugUtilsObjectNameEXT", ::PFN_vkSetDebugUtilsObjectNameEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDebugUtilsObjectNameInfoEXT* pNameInfo;
+    };
+};
+struct vkSetDebugUtilsObjectTagEXT : ApiElementCommand<"vkSetDebugUtilsObjectTagEXT", ::PFN_vkSetDebugUtilsObjectTagEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDebugUtilsObjectTagInfoEXT* pTagInfo;
+    };
+};
+struct vkQueueBeginDebugUtilsLabelEXT : ApiElementCommand<"vkQueueBeginDebugUtilsLabelEXT", ::PFN_vkQueueBeginDebugUtilsLabelEXT>
+{
+    struct Arguments
+    {
+        ::VkQueue queue;
+        const ::VkDebugUtilsLabelEXT* pLabelInfo;
+    };
+};
+struct vkQueueEndDebugUtilsLabelEXT : ApiElementCommand<"vkQueueEndDebugUtilsLabelEXT", ::PFN_vkQueueEndDebugUtilsLabelEXT>
+{
+    struct Arguments
+    {
+        ::VkQueue queue;
+    };
+};
+struct vkQueueInsertDebugUtilsLabelEXT : ApiElementCommand<"vkQueueInsertDebugUtilsLabelEXT", ::PFN_vkQueueInsertDebugUtilsLabelEXT>
+{
+    struct Arguments
+    {
+        ::VkQueue queue;
+        const ::VkDebugUtilsLabelEXT* pLabelInfo;
+    };
+};
+struct vkCmdBeginDebugUtilsLabelEXT : ApiElementCommand<"vkCmdBeginDebugUtilsLabelEXT", ::PFN_vkCmdBeginDebugUtilsLabelEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDebugUtilsLabelEXT* pLabelInfo;
+    };
+};
+struct vkCmdEndDebugUtilsLabelEXT : ApiElementCommand<"vkCmdEndDebugUtilsLabelEXT", ::PFN_vkCmdEndDebugUtilsLabelEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+    };
+};
+struct vkCmdInsertDebugUtilsLabelEXT : ApiElementCommand<"vkCmdInsertDebugUtilsLabelEXT", ::PFN_vkCmdInsertDebugUtilsLabelEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDebugUtilsLabelEXT* pLabelInfo;
+    };
+};
+struct vkCreateDebugUtilsMessengerEXT : ApiElementCommand<"vkCreateDebugUtilsMessengerEXT", ::PFN_vkCreateDebugUtilsMessengerEXT>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkDebugUtilsMessengerCreateInfoEXT* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkDebugUtilsMessengerEXT* pMessenger;
+    };
+};
+struct vkDestroyDebugUtilsMessengerEXT : ApiElementCommand<"vkDestroyDebugUtilsMessengerEXT", ::PFN_vkDestroyDebugUtilsMessengerEXT>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        ::VkDebugUtilsMessengerEXT messenger;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkSubmitDebugUtilsMessageEXT : ApiElementCommand<"vkSubmitDebugUtilsMessageEXT", ::PFN_vkSubmitDebugUtilsMessageEXT>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        ::VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity;
+        ::VkDebugUtilsMessageTypeFlagsEXT messageTypes;
+        const ::VkDebugUtilsMessengerCallbackDataEXT* pCallbackData;
+    };
+};
+struct vkGetAndroidHardwareBufferPropertiesANDROID : ApiElementCommand<"vkGetAndroidHardwareBufferPropertiesANDROID", ::PFN_vkGetAndroidHardwareBufferPropertiesANDROID>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const struct ::AHardwareBuffer* buffer;
+        ::VkAndroidHardwareBufferPropertiesANDROID* pProperties;
+    };
+};
+struct vkGetMemoryAndroidHardwareBufferANDROID : ApiElementCommand<"vkGetMemoryAndroidHardwareBufferANDROID", ::PFN_vkGetMemoryAndroidHardwareBufferANDROID>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkMemoryGetAndroidHardwareBufferInfoANDROID* pInfo;
+        struct ::AHardwareBuffer** pBuffer;
+    };
+};
+struct vkCreateGpaSessionAMD : ApiElementCommand<"vkCreateGpaSessionAMD", ::PFN_vkCreateGpaSessionAMD>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkGpaSessionCreateInfoAMD* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkGpaSessionAMD* pGpaSession;
+    };
+};
+struct vkDestroyGpaSessionAMD : ApiElementCommand<"vkDestroyGpaSessionAMD", ::PFN_vkDestroyGpaSessionAMD>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkGpaSessionAMD gpaSession;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkSetGpaDeviceClockModeAMD : ApiElementCommand<"vkSetGpaDeviceClockModeAMD", ::PFN_vkSetGpaDeviceClockModeAMD>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkGpaDeviceClockModeInfoAMD* pInfo;
+    };
+};
+struct vkGetGpaDeviceClockInfoAMD : ApiElementCommand<"vkGetGpaDeviceClockInfoAMD", ::PFN_vkGetGpaDeviceClockInfoAMD>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkGpaDeviceGetClockInfoAMD* pInfo;
+    };
+};
+struct vkCmdBeginGpaSessionAMD : ApiElementCommand<"vkCmdBeginGpaSessionAMD", ::PFN_vkCmdBeginGpaSessionAMD>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkGpaSessionAMD gpaSession;
+    };
+};
+struct vkCmdEndGpaSessionAMD : ApiElementCommand<"vkCmdEndGpaSessionAMD", ::PFN_vkCmdEndGpaSessionAMD>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkGpaSessionAMD gpaSession;
+    };
+};
+struct vkCmdBeginGpaSampleAMD : ApiElementCommand<"vkCmdBeginGpaSampleAMD", ::PFN_vkCmdBeginGpaSampleAMD>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkGpaSessionAMD gpaSession;
+        const ::VkGpaSampleBeginInfoAMD* pGpaSampleBeginInfo;
+        uint32_t* pSampleID;
+    };
+};
+struct vkCmdEndGpaSampleAMD : ApiElementCommand<"vkCmdEndGpaSampleAMD", ::PFN_vkCmdEndGpaSampleAMD>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkGpaSessionAMD gpaSession;
+        uint32_t sampleID;
+    };
+};
+struct vkGetGpaSessionStatusAMD : ApiElementCommand<"vkGetGpaSessionStatusAMD", ::PFN_vkGetGpaSessionStatusAMD>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkGpaSessionAMD gpaSession;
+    };
+};
+struct vkGetGpaSessionResultsAMD : ApiElementCommand<"vkGetGpaSessionResultsAMD", ::PFN_vkGetGpaSessionResultsAMD>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkGpaSessionAMD gpaSession;
+        uint32_t sampleID;
+        size_t* pSizeInBytes;
+        void* pData;
+    };
+};
+struct vkResetGpaSessionAMD : ApiElementCommand<"vkResetGpaSessionAMD", ::PFN_vkResetGpaSessionAMD>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkGpaSessionAMD gpaSession;
+    };
+};
+struct vkCmdCopyGpaSessionResultsAMD : ApiElementCommand<"vkCmdCopyGpaSessionResultsAMD", ::PFN_vkCmdCopyGpaSessionResultsAMD>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkGpaSessionAMD gpaSession;
+    };
+};
+struct vkWriteSamplerDescriptorsEXT : ApiElementCommand<"vkWriteSamplerDescriptorsEXT", ::PFN_vkWriteSamplerDescriptorsEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t samplerCount;
+        const ::VkSamplerCreateInfo* pSamplers;
+        const ::VkHostAddressRangeEXT* pDescriptors;
+    };
+};
+struct vkWriteResourceDescriptorsEXT : ApiElementCommand<"vkWriteResourceDescriptorsEXT", ::PFN_vkWriteResourceDescriptorsEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t resourceCount;
+        const ::VkResourceDescriptorInfoEXT* pResources;
+        const ::VkHostAddressRangeEXT* pDescriptors;
+    };
+};
+struct vkCmdBindSamplerHeapEXT : ApiElementCommand<"vkCmdBindSamplerHeapEXT", ::PFN_vkCmdBindSamplerHeapEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkBindHeapInfoEXT* pBindInfo;
+    };
+};
+struct vkCmdBindResourceHeapEXT : ApiElementCommand<"vkCmdBindResourceHeapEXT", ::PFN_vkCmdBindResourceHeapEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkBindHeapInfoEXT* pBindInfo;
+    };
+};
+struct vkCmdPushDataEXT : ApiElementCommand<"vkCmdPushDataEXT", ::PFN_vkCmdPushDataEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkPushDataInfoEXT* pPushDataInfo;
+    };
+};
+struct vkGetPhysicalDeviceDescriptorSizeEXT : ApiElementCommand<"vkGetPhysicalDeviceDescriptorSizeEXT", ::PFN_vkGetPhysicalDeviceDescriptorSizeEXT>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkDescriptorType descriptorType;
+    };
+};
+struct vkRegisterCustomBorderColorEXT : ApiElementCommand<"vkRegisterCustomBorderColorEXT", ::PFN_vkRegisterCustomBorderColorEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkSamplerCustomBorderColorCreateInfoEXT* pBorderColor;
+        ::VkBool32 requestIndex;
+        uint32_t* pIndex;
+    };
+};
+struct vkUnregisterCustomBorderColorEXT : ApiElementCommand<"vkUnregisterCustomBorderColorEXT", ::PFN_vkUnregisterCustomBorderColorEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t index;
+    };
+};
+struct vkCmdSetSampleLocationsEXT : ApiElementCommand<"vkCmdSetSampleLocationsEXT", ::PFN_vkCmdSetSampleLocationsEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkSampleLocationsInfoEXT* pSampleLocationsInfo;
+    };
+};
+struct vkGetPhysicalDeviceMultisamplePropertiesEXT : ApiElementCommand<"vkGetPhysicalDeviceMultisamplePropertiesEXT", ::PFN_vkGetPhysicalDeviceMultisamplePropertiesEXT>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkSampleCountFlagBits samples;
+        ::VkMultisamplePropertiesEXT* pMultisampleProperties;
+    };
+};
+struct vkGetImageDrmFormatModifierPropertiesEXT : ApiElementCommand<"vkGetImageDrmFormatModifierPropertiesEXT", ::PFN_vkGetImageDrmFormatModifierPropertiesEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkImage image;
+        ::VkImageDrmFormatModifierPropertiesEXT* pProperties;
+    };
+};
+struct vkCreateValidationCacheEXT : ApiElementCommand<"vkCreateValidationCacheEXT", ::PFN_vkCreateValidationCacheEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkValidationCacheCreateInfoEXT* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkValidationCacheEXT* pValidationCache;
+    };
+};
+struct vkDestroyValidationCacheEXT : ApiElementCommand<"vkDestroyValidationCacheEXT", ::PFN_vkDestroyValidationCacheEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkValidationCacheEXT validationCache;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkMergeValidationCachesEXT : ApiElementCommand<"vkMergeValidationCachesEXT", ::PFN_vkMergeValidationCachesEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkValidationCacheEXT dstCache;
+        uint32_t srcCacheCount;
+        const ::VkValidationCacheEXT* pSrcCaches;
+    };
+};
+struct vkGetValidationCacheDataEXT : ApiElementCommand<"vkGetValidationCacheDataEXT", ::PFN_vkGetValidationCacheDataEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkValidationCacheEXT validationCache;
+        size_t* pDataSize;
+        void* pData;
+    };
+};
+struct vkCmdBindShadingRateImageNV : ApiElementCommand<"vkCmdBindShadingRateImageNV", ::PFN_vkCmdBindShadingRateImageNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkImageView imageView;
+        ::VkImageLayout imageLayout;
+    };
+};
+struct vkCmdSetViewportShadingRatePaletteNV : ApiElementCommand<"vkCmdSetViewportShadingRatePaletteNV", ::PFN_vkCmdSetViewportShadingRatePaletteNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstViewport;
+        uint32_t viewportCount;
+        const ::VkShadingRatePaletteNV* pShadingRatePalettes;
+    };
+};
+struct vkCmdSetCoarseSampleOrderNV : ApiElementCommand<"vkCmdSetCoarseSampleOrderNV", ::PFN_vkCmdSetCoarseSampleOrderNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkCoarseSampleOrderTypeNV sampleOrderType;
+        uint32_t customSampleOrderCount;
+        const ::VkCoarseSampleOrderCustomNV* pCustomSampleOrders;
+    };
+};
+struct vkCreateAccelerationStructureNV : ApiElementCommand<"vkCreateAccelerationStructureNV", ::PFN_vkCreateAccelerationStructureNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkAccelerationStructureCreateInfoNV* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkAccelerationStructureNV* pAccelerationStructure;
+    };
+};
+struct vkDestroyAccelerationStructureNV : ApiElementCommand<"vkDestroyAccelerationStructureNV", ::PFN_vkDestroyAccelerationStructureNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkAccelerationStructureNV accelerationStructure;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkGetAccelerationStructureMemoryRequirementsNV : ApiElementCommand<"vkGetAccelerationStructureMemoryRequirementsNV", ::PFN_vkGetAccelerationStructureMemoryRequirementsNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkAccelerationStructureMemoryRequirementsInfoNV* pInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkBindAccelerationStructureMemoryNV : ApiElementCommand<"vkBindAccelerationStructureMemoryNV", ::PFN_vkBindAccelerationStructureMemoryNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t bindInfoCount;
+        const ::VkBindAccelerationStructureMemoryInfoNV* pBindInfos;
+    };
+};
+struct vkCmdBuildAccelerationStructureNV : ApiElementCommand<"vkCmdBuildAccelerationStructureNV", ::PFN_vkCmdBuildAccelerationStructureNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkAccelerationStructureInfoNV* pInfo;
+        ::VkBuffer instanceData;
+        ::VkDeviceSize instanceOffset;
+        ::VkBool32 update;
+        ::VkAccelerationStructureNV dst;
+        ::VkAccelerationStructureNV src;
+        ::VkBuffer scratch;
+        ::VkDeviceSize scratchOffset;
+    };
+};
+struct vkCmdCopyAccelerationStructureNV : ApiElementCommand<"vkCmdCopyAccelerationStructureNV", ::PFN_vkCmdCopyAccelerationStructureNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkAccelerationStructureNV dst;
+        ::VkAccelerationStructureNV src;
+        ::VkCopyAccelerationStructureModeKHR mode;
+    };
+};
+struct vkCmdTraceRaysNV : ApiElementCommand<"vkCmdTraceRaysNV", ::PFN_vkCmdTraceRaysNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer raygenShaderBindingTableBuffer;
+        ::VkDeviceSize raygenShaderBindingOffset;
+        ::VkBuffer missShaderBindingTableBuffer;
+        ::VkDeviceSize missShaderBindingOffset;
+        ::VkDeviceSize missShaderBindingStride;
+        ::VkBuffer hitShaderBindingTableBuffer;
+        ::VkDeviceSize hitShaderBindingOffset;
+        ::VkDeviceSize hitShaderBindingStride;
+        ::VkBuffer callableShaderBindingTableBuffer;
+        ::VkDeviceSize callableShaderBindingOffset;
+        ::VkDeviceSize callableShaderBindingStride;
+        uint32_t width;
+        uint32_t height;
+        uint32_t depth;
+    };
+};
+struct vkCreateRayTracingPipelinesNV : ApiElementCommand<"vkCreateRayTracingPipelinesNV", ::PFN_vkCreateRayTracingPipelinesNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipelineCache pipelineCache;
+        uint32_t createInfoCount;
+        const ::VkRayTracingPipelineCreateInfoNV* pCreateInfos;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkPipeline* pPipelines;
+    };
+};
+struct vkGetRayTracingShaderGroupHandlesKHR : ApiElementCommand<"vkGetRayTracingShaderGroupHandlesKHR", ::PFN_vkGetRayTracingShaderGroupHandlesKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipeline pipeline;
+        uint32_t firstGroup;
+        uint32_t groupCount;
+        size_t dataSize;
+        void* pData;
+    };
+};
+struct vkGetRayTracingShaderGroupHandlesNV : ApiElementCommand<"vkGetRayTracingShaderGroupHandlesNV", ::PFN_vkGetRayTracingShaderGroupHandlesNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipeline pipeline;
+        uint32_t firstGroup;
+        uint32_t groupCount;
+        size_t dataSize;
+        void* pData;
+    };
+};
+struct vkGetAccelerationStructureHandleNV : ApiElementCommand<"vkGetAccelerationStructureHandleNV", ::PFN_vkGetAccelerationStructureHandleNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkAccelerationStructureNV accelerationStructure;
+        size_t dataSize;
+        void* pData;
+    };
+};
+struct vkCmdWriteAccelerationStructuresPropertiesNV : ApiElementCommand<"vkCmdWriteAccelerationStructuresPropertiesNV", ::PFN_vkCmdWriteAccelerationStructuresPropertiesNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t accelerationStructureCount;
+        const ::VkAccelerationStructureNV* pAccelerationStructures;
+        ::VkQueryType queryType;
+        ::VkQueryPool queryPool;
+        uint32_t firstQuery;
+    };
+};
+struct vkCompileDeferredNV : ApiElementCommand<"vkCompileDeferredNV", ::PFN_vkCompileDeferredNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipeline pipeline;
+        uint32_t shader;
+    };
+};
+struct vkGetMemoryHostPointerPropertiesEXT : ApiElementCommand<"vkGetMemoryHostPointerPropertiesEXT", ::PFN_vkGetMemoryHostPointerPropertiesEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkExternalMemoryHandleTypeFlagBits handleType;
+        const void* pHostPointer;
+        ::VkMemoryHostPointerPropertiesEXT* pMemoryHostPointerProperties;
+    };
+};
+struct vkCmdWriteBufferMarkerAMD : ApiElementCommand<"vkCmdWriteBufferMarkerAMD", ::PFN_vkCmdWriteBufferMarkerAMD>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineStageFlagBits pipelineStage;
+        ::VkBuffer dstBuffer;
+        ::VkDeviceSize dstOffset;
+        uint32_t marker;
+    };
+};
+struct vkCmdWriteBufferMarker2AMD : ApiElementCommand<"vkCmdWriteBufferMarker2AMD", ::PFN_vkCmdWriteBufferMarker2AMD>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineStageFlags2 stage;
+        ::VkBuffer dstBuffer;
+        ::VkDeviceSize dstOffset;
+        uint32_t marker;
+    };
+};
+struct vkGetPhysicalDeviceCalibrateableTimeDomainsEXT : ApiElementCommand<"vkGetPhysicalDeviceCalibrateableTimeDomainsEXT", ::PFN_vkGetPhysicalDeviceCalibrateableTimeDomainsEXT>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pTimeDomainCount;
+        ::VkTimeDomainKHR* pTimeDomains;
+    };
+};
+struct vkGetCalibratedTimestampsEXT : ApiElementCommand<"vkGetCalibratedTimestampsEXT", ::PFN_vkGetCalibratedTimestampsEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t timestampCount;
+        const ::VkCalibratedTimestampInfoKHR* pTimestampInfos;
+        uint64_t* pTimestamps;
+        uint64_t* pMaxDeviation;
+    };
+};
+struct vkCmdDrawMeshTasksNV : ApiElementCommand<"vkCmdDrawMeshTasksNV", ::PFN_vkCmdDrawMeshTasksNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t taskCount;
+        uint32_t firstTask;
+    };
+};
+struct vkCmdDrawMeshTasksIndirectNV : ApiElementCommand<"vkCmdDrawMeshTasksIndirectNV", ::PFN_vkCmdDrawMeshTasksIndirectNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        uint32_t drawCount;
+        uint32_t stride;
+    };
+};
+struct vkCmdDrawMeshTasksIndirectCountNV : ApiElementCommand<"vkCmdDrawMeshTasksIndirectCountNV", ::PFN_vkCmdDrawMeshTasksIndirectCountNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        ::VkBuffer countBuffer;
+        ::VkDeviceSize countBufferOffset;
+        uint32_t maxDrawCount;
+        uint32_t stride;
+    };
+};
+struct vkCmdSetExclusiveScissorEnableNV : ApiElementCommand<"vkCmdSetExclusiveScissorEnableNV", ::PFN_vkCmdSetExclusiveScissorEnableNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstExclusiveScissor;
+        uint32_t exclusiveScissorCount;
+        const ::VkBool32* pExclusiveScissorEnables;
+    };
+};
+struct vkCmdSetExclusiveScissorNV : ApiElementCommand<"vkCmdSetExclusiveScissorNV", ::PFN_vkCmdSetExclusiveScissorNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstExclusiveScissor;
+        uint32_t exclusiveScissorCount;
+        const ::VkRect2D* pExclusiveScissors;
+    };
+};
+struct vkCmdSetCheckpointNV : ApiElementCommand<"vkCmdSetCheckpointNV", ::PFN_vkCmdSetCheckpointNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const void* pCheckpointMarker;
+    };
+};
+struct vkGetQueueCheckpointDataNV : ApiElementCommand<"vkGetQueueCheckpointDataNV", ::PFN_vkGetQueueCheckpointDataNV>
+{
+    struct Arguments
+    {
+        ::VkQueue queue;
+        uint32_t* pCheckpointDataCount;
+        ::VkCheckpointDataNV* pCheckpointData;
+    };
+};
+struct vkGetQueueCheckpointData2NV : ApiElementCommand<"vkGetQueueCheckpointData2NV", ::PFN_vkGetQueueCheckpointData2NV>
+{
+    struct Arguments
+    {
+        ::VkQueue queue;
+        uint32_t* pCheckpointDataCount;
+        ::VkCheckpointData2NV* pCheckpointData;
+    };
+};
+struct vkSetSwapchainPresentTimingQueueSizeEXT : ApiElementCommand<"vkSetSwapchainPresentTimingQueueSizeEXT", ::PFN_vkSetSwapchainPresentTimingQueueSizeEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        uint32_t size;
+    };
+};
+struct vkGetSwapchainTimingPropertiesEXT : ApiElementCommand<"vkGetSwapchainTimingPropertiesEXT", ::PFN_vkGetSwapchainTimingPropertiesEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        ::VkSwapchainTimingPropertiesEXT* pSwapchainTimingProperties;
+        uint64_t* pSwapchainTimingPropertiesCounter;
+    };
+};
+struct vkGetSwapchainTimeDomainPropertiesEXT : ApiElementCommand<"vkGetSwapchainTimeDomainPropertiesEXT", ::PFN_vkGetSwapchainTimeDomainPropertiesEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        ::VkSwapchainTimeDomainPropertiesEXT* pSwapchainTimeDomainProperties;
+        uint64_t* pTimeDomainsCounter;
+    };
+};
+struct vkGetPastPresentationTimingEXT : ApiElementCommand<"vkGetPastPresentationTimingEXT", ::PFN_vkGetPastPresentationTimingEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPastPresentationTimingInfoEXT* pPastPresentationTimingInfo;
+        ::VkPastPresentationTimingPropertiesEXT* pPastPresentationTimingProperties;
+    };
+};
+struct vkInitializePerformanceApiINTEL : ApiElementCommand<"vkInitializePerformanceApiINTEL", ::PFN_vkInitializePerformanceApiINTEL>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkInitializePerformanceApiInfoINTEL* pInitializeInfo;
+    };
+};
+struct vkUninitializePerformanceApiINTEL : ApiElementCommand<"vkUninitializePerformanceApiINTEL", ::PFN_vkUninitializePerformanceApiINTEL>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+    };
+};
+struct vkCmdSetPerformanceMarkerINTEL : ApiElementCommand<"vkCmdSetPerformanceMarkerINTEL", ::PFN_vkCmdSetPerformanceMarkerINTEL>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkPerformanceMarkerInfoINTEL* pMarkerInfo;
+    };
+};
+struct vkCmdSetPerformanceStreamMarkerINTEL : ApiElementCommand<"vkCmdSetPerformanceStreamMarkerINTEL", ::PFN_vkCmdSetPerformanceStreamMarkerINTEL>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkPerformanceStreamMarkerInfoINTEL* pMarkerInfo;
+    };
+};
+struct vkCmdSetPerformanceOverrideINTEL : ApiElementCommand<"vkCmdSetPerformanceOverrideINTEL", ::PFN_vkCmdSetPerformanceOverrideINTEL>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkPerformanceOverrideInfoINTEL* pOverrideInfo;
+    };
+};
+struct vkAcquirePerformanceConfigurationINTEL : ApiElementCommand<"vkAcquirePerformanceConfigurationINTEL", ::PFN_vkAcquirePerformanceConfigurationINTEL>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPerformanceConfigurationAcquireInfoINTEL* pAcquireInfo;
+        ::VkPerformanceConfigurationINTEL* pConfiguration;
+    };
+};
+struct vkReleasePerformanceConfigurationINTEL : ApiElementCommand<"vkReleasePerformanceConfigurationINTEL", ::PFN_vkReleasePerformanceConfigurationINTEL>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPerformanceConfigurationINTEL configuration;
+    };
+};
+struct vkQueueSetPerformanceConfigurationINTEL : ApiElementCommand<"vkQueueSetPerformanceConfigurationINTEL", ::PFN_vkQueueSetPerformanceConfigurationINTEL>
+{
+    struct Arguments
+    {
+        ::VkQueue queue;
+        ::VkPerformanceConfigurationINTEL configuration;
+    };
+};
+struct vkGetPerformanceParameterINTEL : ApiElementCommand<"vkGetPerformanceParameterINTEL", ::PFN_vkGetPerformanceParameterINTEL>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPerformanceParameterTypeINTEL parameter;
+        ::VkPerformanceValueINTEL* pValue;
+    };
+};
+struct vkSetLocalDimmingAMD : ApiElementCommand<"vkSetLocalDimmingAMD", ::PFN_vkSetLocalDimmingAMD>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapChain;
+        ::VkBool32 localDimmingEnable;
+    };
+};
+struct vkCreateImagePipeSurfaceFUCHSIA : ApiElementCommand<"vkCreateImagePipeSurfaceFUCHSIA", ::PFN_vkCreateImagePipeSurfaceFUCHSIA>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkImagePipeSurfaceCreateInfoFUCHSIA* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkCreateMetalSurfaceEXT : ApiElementCommand<"vkCreateMetalSurfaceEXT", ::PFN_vkCreateMetalSurfaceEXT>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkMetalSurfaceCreateInfoEXT* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkGetBufferDeviceAddressEXT : ApiElementCommand<"vkGetBufferDeviceAddressEXT", ::PFN_vkGetBufferDeviceAddressEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkBufferDeviceAddressInfo* pInfo;
+    };
+};
+struct vkGetPhysicalDeviceToolPropertiesEXT : ApiElementCommand<"vkGetPhysicalDeviceToolPropertiesEXT", ::PFN_vkGetPhysicalDeviceToolPropertiesEXT>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pToolCount;
+        ::VkPhysicalDeviceToolProperties* pToolProperties;
+    };
+};
+struct vkGetPhysicalDeviceCooperativeMatrixPropertiesNV : ApiElementCommand<"vkGetPhysicalDeviceCooperativeMatrixPropertiesNV", ::PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesNV>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pPropertyCount;
+        ::VkCooperativeMatrixPropertiesNV* pProperties;
+    };
+};
+struct vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV : ApiElementCommand<"vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV", ::PFN_vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pCombinationCount;
+        ::VkFramebufferMixedSamplesCombinationNV* pCombinations;
+    };
+};
+struct vkGetPhysicalDeviceSurfacePresentModes2EXT : ApiElementCommand<"vkGetPhysicalDeviceSurfacePresentModes2EXT", ::PFN_vkGetPhysicalDeviceSurfacePresentModes2EXT>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceSurfaceInfo2KHR* pSurfaceInfo;
+        uint32_t* pPresentModeCount;
+        ::VkPresentModeKHR* pPresentModes;
+    };
+};
+struct vkAcquireFullScreenExclusiveModeEXT : ApiElementCommand<"vkAcquireFullScreenExclusiveModeEXT", ::PFN_vkAcquireFullScreenExclusiveModeEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+    };
+};
+struct vkReleaseFullScreenExclusiveModeEXT : ApiElementCommand<"vkReleaseFullScreenExclusiveModeEXT", ::PFN_vkReleaseFullScreenExclusiveModeEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+    };
+};
+struct vkGetDeviceGroupSurfacePresentModes2EXT : ApiElementCommand<"vkGetDeviceGroupSurfacePresentModes2EXT", ::PFN_vkGetDeviceGroupSurfacePresentModes2EXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPhysicalDeviceSurfaceInfo2KHR* pSurfaceInfo;
+        ::VkDeviceGroupPresentModeFlagsKHR* pModes;
+    };
+};
+struct vkCreateHeadlessSurfaceEXT : ApiElementCommand<"vkCreateHeadlessSurfaceEXT", ::PFN_vkCreateHeadlessSurfaceEXT>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkHeadlessSurfaceCreateInfoEXT* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkCmdSetLineStippleEXT : ApiElementCommand<"vkCmdSetLineStippleEXT", ::PFN_vkCmdSetLineStippleEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t lineStippleFactor;
+        uint16_t lineStipplePattern;
+    };
+};
+struct vkResetQueryPoolEXT : ApiElementCommand<"vkResetQueryPoolEXT", ::PFN_vkResetQueryPoolEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkQueryPool queryPool;
+        uint32_t firstQuery;
+        uint32_t queryCount;
+    };
+};
+struct vkCmdSetCullModeEXT : ApiElementCommand<"vkCmdSetCullModeEXT", ::PFN_vkCmdSetCullModeEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkCullModeFlags cullMode;
+    };
+};
+struct vkCmdSetFrontFaceEXT : ApiElementCommand<"vkCmdSetFrontFaceEXT", ::PFN_vkCmdSetFrontFaceEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkFrontFace frontFace;
+    };
+};
+struct vkCmdSetPrimitiveTopologyEXT : ApiElementCommand<"vkCmdSetPrimitiveTopologyEXT", ::PFN_vkCmdSetPrimitiveTopologyEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPrimitiveTopology primitiveTopology;
+    };
+};
+struct vkCmdSetViewportWithCountEXT : ApiElementCommand<"vkCmdSetViewportWithCountEXT", ::PFN_vkCmdSetViewportWithCountEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t viewportCount;
+        const ::VkViewport* pViewports;
+    };
+};
+struct vkCmdSetScissorWithCountEXT : ApiElementCommand<"vkCmdSetScissorWithCountEXT", ::PFN_vkCmdSetScissorWithCountEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t scissorCount;
+        const ::VkRect2D* pScissors;
+    };
+};
+struct vkCmdBindVertexBuffers2EXT : ApiElementCommand<"vkCmdBindVertexBuffers2EXT", ::PFN_vkCmdBindVertexBuffers2EXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstBinding;
+        uint32_t bindingCount;
+        const ::VkBuffer* pBuffers;
+        const ::VkDeviceSize* pOffsets;
+        const ::VkDeviceSize* pSizes;
+        const ::VkDeviceSize* pStrides;
+    };
+};
+struct vkCmdSetDepthTestEnableEXT : ApiElementCommand<"vkCmdSetDepthTestEnableEXT", ::PFN_vkCmdSetDepthTestEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 depthTestEnable;
+    };
+};
+struct vkCmdSetDepthWriteEnableEXT : ApiElementCommand<"vkCmdSetDepthWriteEnableEXT", ::PFN_vkCmdSetDepthWriteEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 depthWriteEnable;
+    };
+};
+struct vkCmdSetDepthCompareOpEXT : ApiElementCommand<"vkCmdSetDepthCompareOpEXT", ::PFN_vkCmdSetDepthCompareOpEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkCompareOp depthCompareOp;
+    };
+};
+struct vkCmdSetDepthBoundsTestEnableEXT : ApiElementCommand<"vkCmdSetDepthBoundsTestEnableEXT", ::PFN_vkCmdSetDepthBoundsTestEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 depthBoundsTestEnable;
+    };
+};
+struct vkCmdSetStencilTestEnableEXT : ApiElementCommand<"vkCmdSetStencilTestEnableEXT", ::PFN_vkCmdSetStencilTestEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 stencilTestEnable;
+    };
+};
+struct vkCmdSetStencilOpEXT : ApiElementCommand<"vkCmdSetStencilOpEXT", ::PFN_vkCmdSetStencilOpEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkStencilFaceFlags faceMask;
+        ::VkStencilOp failOp;
+        ::VkStencilOp passOp;
+        ::VkStencilOp depthFailOp;
+        ::VkCompareOp compareOp;
+    };
+};
+struct vkCopyMemoryToImageEXT : ApiElementCommand<"vkCopyMemoryToImageEXT", ::PFN_vkCopyMemoryToImageEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkCopyMemoryToImageInfo* pCopyMemoryToImageInfo;
+    };
+};
+struct vkCopyImageToMemoryEXT : ApiElementCommand<"vkCopyImageToMemoryEXT", ::PFN_vkCopyImageToMemoryEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkCopyImageToMemoryInfo* pCopyImageToMemoryInfo;
+    };
+};
+struct vkCopyImageToImageEXT : ApiElementCommand<"vkCopyImageToImageEXT", ::PFN_vkCopyImageToImageEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkCopyImageToImageInfo* pCopyImageToImageInfo;
+    };
+};
+struct vkTransitionImageLayoutEXT : ApiElementCommand<"vkTransitionImageLayoutEXT", ::PFN_vkTransitionImageLayoutEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t transitionCount;
+        const ::VkHostImageLayoutTransitionInfo* pTransitions;
+    };
+};
+struct vkGetImageSubresourceLayout2EXT : ApiElementCommand<"vkGetImageSubresourceLayout2EXT", ::PFN_vkGetImageSubresourceLayout2EXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkImage image;
+        const ::VkImageSubresource2* pSubresource;
+        ::VkSubresourceLayout2* pLayout;
+    };
+};
+struct vkReleaseSwapchainImagesEXT : ApiElementCommand<"vkReleaseSwapchainImagesEXT", ::PFN_vkReleaseSwapchainImagesEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkReleaseSwapchainImagesInfoKHR* pReleaseInfo;
+    };
+};
+struct vkGetGeneratedCommandsMemoryRequirementsNV : ApiElementCommand<"vkGetGeneratedCommandsMemoryRequirementsNV", ::PFN_vkGetGeneratedCommandsMemoryRequirementsNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkGeneratedCommandsMemoryRequirementsInfoNV* pInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkCmdPreprocessGeneratedCommandsNV : ApiElementCommand<"vkCmdPreprocessGeneratedCommandsNV", ::PFN_vkCmdPreprocessGeneratedCommandsNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkGeneratedCommandsInfoNV* pGeneratedCommandsInfo;
+    };
+};
+struct vkCmdExecuteGeneratedCommandsNV : ApiElementCommand<"vkCmdExecuteGeneratedCommandsNV", ::PFN_vkCmdExecuteGeneratedCommandsNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 isPreprocessed;
+        const ::VkGeneratedCommandsInfoNV* pGeneratedCommandsInfo;
+    };
+};
+struct vkCmdBindPipelineShaderGroupNV : ApiElementCommand<"vkCmdBindPipelineShaderGroupNV", ::PFN_vkCmdBindPipelineShaderGroupNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineBindPoint pipelineBindPoint;
+        ::VkPipeline pipeline;
+        uint32_t groupIndex;
+    };
+};
+struct vkCreateIndirectCommandsLayoutNV : ApiElementCommand<"vkCreateIndirectCommandsLayoutNV", ::PFN_vkCreateIndirectCommandsLayoutNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkIndirectCommandsLayoutCreateInfoNV* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkIndirectCommandsLayoutNV* pIndirectCommandsLayout;
+    };
+};
+struct vkDestroyIndirectCommandsLayoutNV : ApiElementCommand<"vkDestroyIndirectCommandsLayoutNV", ::PFN_vkDestroyIndirectCommandsLayoutNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkIndirectCommandsLayoutNV indirectCommandsLayout;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCmdSetDepthBias2EXT : ApiElementCommand<"vkCmdSetDepthBias2EXT", ::PFN_vkCmdSetDepthBias2EXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDepthBiasInfoEXT* pDepthBiasInfo;
+    };
+};
+struct vkAcquireDrmDisplayEXT : ApiElementCommand<"vkAcquireDrmDisplayEXT", ::PFN_vkAcquireDrmDisplayEXT>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        int32_t drmFd;
+        ::VkDisplayKHR display;
+    };
+};
+struct vkGetDrmDisplayEXT : ApiElementCommand<"vkGetDrmDisplayEXT", ::PFN_vkGetDrmDisplayEXT>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        int32_t drmFd;
+        uint32_t connectorId;
+        ::VkDisplayKHR* display;
+    };
+};
+struct vkCreatePrivateDataSlotEXT : ApiElementCommand<"vkCreatePrivateDataSlotEXT", ::PFN_vkCreatePrivateDataSlotEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPrivateDataSlotCreateInfo* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkPrivateDataSlot* pPrivateDataSlot;
+    };
+};
+struct vkDestroyPrivateDataSlotEXT : ApiElementCommand<"vkDestroyPrivateDataSlotEXT", ::PFN_vkDestroyPrivateDataSlotEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPrivateDataSlot privateDataSlot;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkSetPrivateDataEXT : ApiElementCommand<"vkSetPrivateDataEXT", ::PFN_vkSetPrivateDataEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkObjectType objectType;
+        uint64_t objectHandle;
+        ::VkPrivateDataSlot privateDataSlot;
+        uint64_t data;
+    };
+};
+struct vkGetPrivateDataEXT : ApiElementCommand<"vkGetPrivateDataEXT", ::PFN_vkGetPrivateDataEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkObjectType objectType;
+        uint64_t objectHandle;
+        ::VkPrivateDataSlot privateDataSlot;
+        uint64_t* pData;
+    };
+};
+struct vkQueueSetPerfHintQCOM : ApiElementCommand<"vkQueueSetPerfHintQCOM", ::PFN_vkQueueSetPerfHintQCOM>
+{
+    struct Arguments
+    {
+        ::VkQueue queue;
+        const ::VkPerfHintInfoQCOM* pPerfHintInfo;
+    };
+};
+struct vkCmdDispatchTileQCOM : ApiElementCommand<"vkCmdDispatchTileQCOM", ::PFN_vkCmdDispatchTileQCOM>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDispatchTileInfoQCOM* pDispatchTileInfo;
+    };
+};
+struct vkCmdBeginPerTileExecutionQCOM : ApiElementCommand<"vkCmdBeginPerTileExecutionQCOM", ::PFN_vkCmdBeginPerTileExecutionQCOM>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkPerTileBeginInfoQCOM* pPerTileBeginInfo;
+    };
+};
+struct vkCmdEndPerTileExecutionQCOM : ApiElementCommand<"vkCmdEndPerTileExecutionQCOM", ::PFN_vkCmdEndPerTileExecutionQCOM>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkPerTileEndInfoQCOM* pPerTileEndInfo;
+    };
+};
+struct vkGetDescriptorSetLayoutSizeEXT : ApiElementCommand<"vkGetDescriptorSetLayoutSizeEXT", ::PFN_vkGetDescriptorSetLayoutSizeEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDescriptorSetLayout layout;
+        ::VkDeviceSize* pLayoutSizeInBytes;
+    };
+};
+struct vkGetDescriptorSetLayoutBindingOffsetEXT : ApiElementCommand<"vkGetDescriptorSetLayoutBindingOffsetEXT", ::PFN_vkGetDescriptorSetLayoutBindingOffsetEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDescriptorSetLayout layout;
+        uint32_t binding;
+        ::VkDeviceSize* pOffset;
+    };
+};
+struct vkGetDescriptorEXT : ApiElementCommand<"vkGetDescriptorEXT", ::PFN_vkGetDescriptorEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDescriptorGetInfoEXT* pDescriptorInfo;
+        size_t dataSize;
+        void* pDescriptor;
+    };
+};
+struct vkCmdBindDescriptorBuffersEXT : ApiElementCommand<"vkCmdBindDescriptorBuffersEXT", ::PFN_vkCmdBindDescriptorBuffersEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t bufferCount;
+        const ::VkDescriptorBufferBindingInfoEXT* pBindingInfos;
+    };
+};
+struct vkCmdSetDescriptorBufferOffsetsEXT : ApiElementCommand<"vkCmdSetDescriptorBufferOffsetsEXT", ::PFN_vkCmdSetDescriptorBufferOffsetsEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineBindPoint pipelineBindPoint;
+        ::VkPipelineLayout layout;
+        uint32_t firstSet;
+        uint32_t setCount;
+        const uint32_t* pBufferIndices;
+        const ::VkDeviceSize* pOffsets;
+    };
+};
+struct vkCmdBindDescriptorBufferEmbeddedSamplersEXT : ApiElementCommand<"vkCmdBindDescriptorBufferEmbeddedSamplersEXT", ::PFN_vkCmdBindDescriptorBufferEmbeddedSamplersEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineBindPoint pipelineBindPoint;
+        ::VkPipelineLayout layout;
+        uint32_t set;
+    };
+};
+struct vkCmdSetFragmentShadingRateEnumNV : ApiElementCommand<"vkCmdSetFragmentShadingRateEnumNV", ::PFN_vkCmdSetFragmentShadingRateEnumNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkFragmentShadingRateNV shadingRate;
+        ::VkFragmentShadingRateCombinerOpKHR combinerOps[2];
+    };
+};
+struct vkGetDeviceFaultInfoEXT : ApiElementCommand<"vkGetDeviceFaultInfoEXT", ::PFN_vkGetDeviceFaultInfoEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeviceFaultCountsEXT* pFaultCounts;
+        ::VkDeviceFaultInfoEXT* pFaultInfo;
+    };
+};
+struct vkAcquireWinrtDisplayNV : ApiElementCommand<"vkAcquireWinrtDisplayNV", ::PFN_vkAcquireWinrtDisplayNV>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        ::VkDisplayKHR display;
+    };
+};
+struct vkGetWinrtDisplayNV : ApiElementCommand<"vkGetWinrtDisplayNV", ::PFN_vkGetWinrtDisplayNV>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t deviceRelativeId;
+        ::VkDisplayKHR* pDisplay;
+    };
+};
+struct vkCreateDirectFBSurfaceEXT : ApiElementCommand<"vkCreateDirectFBSurfaceEXT", ::PFN_vkCreateDirectFBSurfaceEXT>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkDirectFBSurfaceCreateInfoEXT* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkGetPhysicalDeviceDirectFBPresentationSupportEXT : ApiElementCommand<"vkGetPhysicalDeviceDirectFBPresentationSupportEXT", ::PFN_vkGetPhysicalDeviceDirectFBPresentationSupportEXT>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t queueFamilyIndex;
+        ::IDirectFB* dfb;
+    };
+};
+struct vkCmdSetVertexInputEXT : ApiElementCommand<"vkCmdSetVertexInputEXT", ::PFN_vkCmdSetVertexInputEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t vertexBindingDescriptionCount;
+        const ::VkVertexInputBindingDescription2EXT* pVertexBindingDescriptions;
+        uint32_t vertexAttributeDescriptionCount;
+        const ::VkVertexInputAttributeDescription2EXT* pVertexAttributeDescriptions;
+    };
+};
+struct vkGetMemoryZirconHandleFUCHSIA : ApiElementCommand<"vkGetMemoryZirconHandleFUCHSIA", ::PFN_vkGetMemoryZirconHandleFUCHSIA>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkMemoryGetZirconHandleInfoFUCHSIA* pGetZirconHandleInfo;
+        ::zx_handle_t* pZirconHandle;
+    };
+};
+struct vkGetMemoryZirconHandlePropertiesFUCHSIA : ApiElementCommand<"vkGetMemoryZirconHandlePropertiesFUCHSIA", ::PFN_vkGetMemoryZirconHandlePropertiesFUCHSIA>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkExternalMemoryHandleTypeFlagBits handleType;
+        ::zx_handle_t zirconHandle;
+        ::VkMemoryZirconHandlePropertiesFUCHSIA* pMemoryZirconHandleProperties;
+    };
+};
+struct vkImportSemaphoreZirconHandleFUCHSIA : ApiElementCommand<"vkImportSemaphoreZirconHandleFUCHSIA", ::PFN_vkImportSemaphoreZirconHandleFUCHSIA>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkImportSemaphoreZirconHandleInfoFUCHSIA* pImportSemaphoreZirconHandleInfo;
+    };
+};
+struct vkGetSemaphoreZirconHandleFUCHSIA : ApiElementCommand<"vkGetSemaphoreZirconHandleFUCHSIA", ::PFN_vkGetSemaphoreZirconHandleFUCHSIA>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkSemaphoreGetZirconHandleInfoFUCHSIA* pGetZirconHandleInfo;
+        ::zx_handle_t* pZirconHandle;
+    };
+};
+struct vkCmdBindInvocationMaskHUAWEI : ApiElementCommand<"vkCmdBindInvocationMaskHUAWEI", ::PFN_vkCmdBindInvocationMaskHUAWEI>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkImageView imageView;
+        ::VkImageLayout imageLayout;
+    };
+};
+struct vkGetMemoryRemoteAddressNV : ApiElementCommand<"vkGetMemoryRemoteAddressNV", ::PFN_vkGetMemoryRemoteAddressNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkMemoryGetRemoteAddressInfoNV* pMemoryGetRemoteAddressInfo;
+        ::VkRemoteAddressNV* pAddress;
+    };
+};
+struct vkCmdSetPatchControlPointsEXT : ApiElementCommand<"vkCmdSetPatchControlPointsEXT", ::PFN_vkCmdSetPatchControlPointsEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t patchControlPoints;
+    };
+};
+struct vkCmdSetRasterizerDiscardEnableEXT : ApiElementCommand<"vkCmdSetRasterizerDiscardEnableEXT", ::PFN_vkCmdSetRasterizerDiscardEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 rasterizerDiscardEnable;
+    };
+};
+struct vkCmdSetDepthBiasEnableEXT : ApiElementCommand<"vkCmdSetDepthBiasEnableEXT", ::PFN_vkCmdSetDepthBiasEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 depthBiasEnable;
+    };
+};
+struct vkCmdSetLogicOpEXT : ApiElementCommand<"vkCmdSetLogicOpEXT", ::PFN_vkCmdSetLogicOpEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkLogicOp logicOp;
+    };
+};
+struct vkCmdSetPrimitiveRestartEnableEXT : ApiElementCommand<"vkCmdSetPrimitiveRestartEnableEXT", ::PFN_vkCmdSetPrimitiveRestartEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 primitiveRestartEnable;
+    };
+};
+struct vkCreateScreenSurfaceQNX : ApiElementCommand<"vkCreateScreenSurfaceQNX", ::PFN_vkCreateScreenSurfaceQNX>
+{
+    struct Arguments
+    {
+        ::VkInstance instance;
+        const ::VkScreenSurfaceCreateInfoQNX* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkSurfaceKHR* pSurface;
+    };
+};
+struct vkGetPhysicalDeviceScreenPresentationSupportQNX : ApiElementCommand<"vkGetPhysicalDeviceScreenPresentationSupportQNX", ::PFN_vkGetPhysicalDeviceScreenPresentationSupportQNX>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t queueFamilyIndex;
+        struct ::_screen_window* window;
+    };
+};
+struct vkCmdSetColorWriteEnableEXT : ApiElementCommand<"vkCmdSetColorWriteEnableEXT", ::PFN_vkCmdSetColorWriteEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t attachmentCount;
+        const ::VkBool32* pColorWriteEnables;
+    };
+};
+struct vkCmdDrawMultiEXT : ApiElementCommand<"vkCmdDrawMultiEXT", ::PFN_vkCmdDrawMultiEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t drawCount;
+        const ::VkMultiDrawInfoEXT* pVertexInfo;
+        uint32_t instanceCount;
+        uint32_t firstInstance;
+        uint32_t stride;
+    };
+};
+struct vkCmdDrawMultiIndexedEXT : ApiElementCommand<"vkCmdDrawMultiIndexedEXT", ::PFN_vkCmdDrawMultiIndexedEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t drawCount;
+        const ::VkMultiDrawIndexedInfoEXT* pIndexInfo;
+        uint32_t instanceCount;
+        uint32_t firstInstance;
+        uint32_t stride;
+        const int32_t* pVertexOffset;
+    };
+};
+struct vkCreateMicromapEXT : ApiElementCommand<"vkCreateMicromapEXT", ::PFN_vkCreateMicromapEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkMicromapCreateInfoEXT* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkMicromapEXT* pMicromap;
+    };
+};
+struct vkDestroyMicromapEXT : ApiElementCommand<"vkDestroyMicromapEXT", ::PFN_vkDestroyMicromapEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkMicromapEXT micromap;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCmdBuildMicromapsEXT : ApiElementCommand<"vkCmdBuildMicromapsEXT", ::PFN_vkCmdBuildMicromapsEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t infoCount;
+        const ::VkMicromapBuildInfoEXT* pInfos;
+    };
+};
+struct vkBuildMicromapsEXT : ApiElementCommand<"vkBuildMicromapsEXT", ::PFN_vkBuildMicromapsEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeferredOperationKHR deferredOperation;
+        uint32_t infoCount;
+        const ::VkMicromapBuildInfoEXT* pInfos;
+    };
+};
+struct vkCopyMicromapEXT : ApiElementCommand<"vkCopyMicromapEXT", ::PFN_vkCopyMicromapEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeferredOperationKHR deferredOperation;
+        const ::VkCopyMicromapInfoEXT* pInfo;
+    };
+};
+struct vkCopyMicromapToMemoryEXT : ApiElementCommand<"vkCopyMicromapToMemoryEXT", ::PFN_vkCopyMicromapToMemoryEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeferredOperationKHR deferredOperation;
+        const ::VkCopyMicromapToMemoryInfoEXT* pInfo;
+    };
+};
+struct vkCopyMemoryToMicromapEXT : ApiElementCommand<"vkCopyMemoryToMicromapEXT", ::PFN_vkCopyMemoryToMicromapEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeferredOperationKHR deferredOperation;
+        const ::VkCopyMemoryToMicromapInfoEXT* pInfo;
+    };
+};
+struct vkWriteMicromapsPropertiesEXT : ApiElementCommand<"vkWriteMicromapsPropertiesEXT", ::PFN_vkWriteMicromapsPropertiesEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t micromapCount;
+        const ::VkMicromapEXT* pMicromaps;
+        ::VkQueryType queryType;
+        size_t dataSize;
+        void* pData;
+        size_t stride;
+    };
+};
+struct vkCmdCopyMicromapEXT : ApiElementCommand<"vkCmdCopyMicromapEXT", ::PFN_vkCmdCopyMicromapEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyMicromapInfoEXT* pInfo;
+    };
+};
+struct vkCmdCopyMicromapToMemoryEXT : ApiElementCommand<"vkCmdCopyMicromapToMemoryEXT", ::PFN_vkCmdCopyMicromapToMemoryEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyMicromapToMemoryInfoEXT* pInfo;
+    };
+};
+struct vkCmdCopyMemoryToMicromapEXT : ApiElementCommand<"vkCmdCopyMemoryToMicromapEXT", ::PFN_vkCmdCopyMemoryToMicromapEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyMemoryToMicromapInfoEXT* pInfo;
+    };
+};
+struct vkCmdWriteMicromapsPropertiesEXT : ApiElementCommand<"vkCmdWriteMicromapsPropertiesEXT", ::PFN_vkCmdWriteMicromapsPropertiesEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t micromapCount;
+        const ::VkMicromapEXT* pMicromaps;
+        ::VkQueryType queryType;
+        ::VkQueryPool queryPool;
+        uint32_t firstQuery;
+    };
+};
+struct vkGetDeviceMicromapCompatibilityEXT : ApiElementCommand<"vkGetDeviceMicromapCompatibilityEXT", ::PFN_vkGetDeviceMicromapCompatibilityEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkMicromapVersionInfoEXT* pVersionInfo;
+        ::VkAccelerationStructureCompatibilityKHR* pCompatibility;
+    };
+};
+struct vkGetMicromapBuildSizesEXT : ApiElementCommand<"vkGetMicromapBuildSizesEXT", ::PFN_vkGetMicromapBuildSizesEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkAccelerationStructureBuildTypeKHR buildType;
+        const ::VkMicromapBuildInfoEXT* pBuildInfo;
+        ::VkMicromapBuildSizesInfoEXT* pSizeInfo;
+    };
+};
+struct vkCmdDrawClusterHUAWEI : ApiElementCommand<"vkCmdDrawClusterHUAWEI", ::PFN_vkCmdDrawClusterHUAWEI>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t groupCountX;
+        uint32_t groupCountY;
+        uint32_t groupCountZ;
+    };
+};
+struct vkCmdDrawClusterIndirectHUAWEI : ApiElementCommand<"vkCmdDrawClusterIndirectHUAWEI", ::PFN_vkCmdDrawClusterIndirectHUAWEI>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+    };
+};
+struct vkSetDeviceMemoryPriorityEXT : ApiElementCommand<"vkSetDeviceMemoryPriorityEXT", ::PFN_vkSetDeviceMemoryPriorityEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeviceMemory memory;
+        float priority;
+    };
+};
+struct vkCmdSetDispatchParametersARM : ApiElementCommand<"vkCmdSetDispatchParametersARM", ::PFN_vkCmdSetDispatchParametersARM>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDispatchParametersARM* pDispatchParameters;
+    };
+};
+struct vkGetDescriptorSetLayoutHostMappingInfoVALVE : ApiElementCommand<"vkGetDescriptorSetLayoutHostMappingInfoVALVE", ::PFN_vkGetDescriptorSetLayoutHostMappingInfoVALVE>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDescriptorSetBindingReferenceVALVE* pBindingReference;
+        ::VkDescriptorSetLayoutHostMappingInfoVALVE* pHostMapping;
+    };
+};
+struct vkGetDescriptorSetHostMappingVALVE : ApiElementCommand<"vkGetDescriptorSetHostMappingVALVE", ::PFN_vkGetDescriptorSetHostMappingVALVE>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDescriptorSet descriptorSet;
+        void** ppData;
+    };
+};
+struct vkGetPipelineIndirectMemoryRequirementsNV : ApiElementCommand<"vkGetPipelineIndirectMemoryRequirementsNV", ::PFN_vkGetPipelineIndirectMemoryRequirementsNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkComputePipelineCreateInfo* pCreateInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkCmdUpdatePipelineIndirectBufferNV : ApiElementCommand<"vkCmdUpdatePipelineIndirectBufferNV", ::PFN_vkCmdUpdatePipelineIndirectBufferNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPipelineBindPoint pipelineBindPoint;
+        ::VkPipeline pipeline;
+    };
+};
+struct vkGetPipelineIndirectDeviceAddressNV : ApiElementCommand<"vkGetPipelineIndirectDeviceAddressNV", ::PFN_vkGetPipelineIndirectDeviceAddressNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPipelineIndirectDeviceAddressInfoNV* pInfo;
+    };
+};
+struct vkCmdSetDepthClampEnableEXT : ApiElementCommand<"vkCmdSetDepthClampEnableEXT", ::PFN_vkCmdSetDepthClampEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 depthClampEnable;
+    };
+};
+struct vkCmdSetPolygonModeEXT : ApiElementCommand<"vkCmdSetPolygonModeEXT", ::PFN_vkCmdSetPolygonModeEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkPolygonMode polygonMode;
+    };
+};
+struct vkCmdSetRasterizationSamplesEXT : ApiElementCommand<"vkCmdSetRasterizationSamplesEXT", ::PFN_vkCmdSetRasterizationSamplesEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkSampleCountFlagBits rasterizationSamples;
+    };
+};
+struct vkCmdSetSampleMaskEXT : ApiElementCommand<"vkCmdSetSampleMaskEXT", ::PFN_vkCmdSetSampleMaskEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkSampleCountFlagBits samples;
+        const ::VkSampleMask* pSampleMask;
+    };
+};
+struct vkCmdSetAlphaToCoverageEnableEXT : ApiElementCommand<"vkCmdSetAlphaToCoverageEnableEXT", ::PFN_vkCmdSetAlphaToCoverageEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 alphaToCoverageEnable;
+    };
+};
+struct vkCmdSetAlphaToOneEnableEXT : ApiElementCommand<"vkCmdSetAlphaToOneEnableEXT", ::PFN_vkCmdSetAlphaToOneEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 alphaToOneEnable;
+    };
+};
+struct vkCmdSetLogicOpEnableEXT : ApiElementCommand<"vkCmdSetLogicOpEnableEXT", ::PFN_vkCmdSetLogicOpEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 logicOpEnable;
+    };
+};
+struct vkCmdSetColorBlendEnableEXT : ApiElementCommand<"vkCmdSetColorBlendEnableEXT", ::PFN_vkCmdSetColorBlendEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstAttachment;
+        uint32_t attachmentCount;
+        const ::VkBool32* pColorBlendEnables;
+    };
+};
+struct vkCmdSetColorBlendEquationEXT : ApiElementCommand<"vkCmdSetColorBlendEquationEXT", ::PFN_vkCmdSetColorBlendEquationEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstAttachment;
+        uint32_t attachmentCount;
+        const ::VkColorBlendEquationEXT* pColorBlendEquations;
+    };
+};
+struct vkCmdSetColorWriteMaskEXT : ApiElementCommand<"vkCmdSetColorWriteMaskEXT", ::PFN_vkCmdSetColorWriteMaskEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstAttachment;
+        uint32_t attachmentCount;
+        const ::VkColorComponentFlags* pColorWriteMasks;
+    };
+};
+struct vkCmdSetTessellationDomainOriginEXT : ApiElementCommand<"vkCmdSetTessellationDomainOriginEXT", ::PFN_vkCmdSetTessellationDomainOriginEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkTessellationDomainOrigin domainOrigin;
+    };
+};
+struct vkCmdSetRasterizationStreamEXT : ApiElementCommand<"vkCmdSetRasterizationStreamEXT", ::PFN_vkCmdSetRasterizationStreamEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t rasterizationStream;
+    };
+};
+struct vkCmdSetConservativeRasterizationModeEXT : ApiElementCommand<"vkCmdSetConservativeRasterizationModeEXT", ::PFN_vkCmdSetConservativeRasterizationModeEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkConservativeRasterizationModeEXT conservativeRasterizationMode;
+    };
+};
+struct vkCmdSetExtraPrimitiveOverestimationSizeEXT : ApiElementCommand<"vkCmdSetExtraPrimitiveOverestimationSizeEXT", ::PFN_vkCmdSetExtraPrimitiveOverestimationSizeEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        float extraPrimitiveOverestimationSize;
+    };
+};
+struct vkCmdSetDepthClipEnableEXT : ApiElementCommand<"vkCmdSetDepthClipEnableEXT", ::PFN_vkCmdSetDepthClipEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 depthClipEnable;
+    };
+};
+struct vkCmdSetSampleLocationsEnableEXT : ApiElementCommand<"vkCmdSetSampleLocationsEnableEXT", ::PFN_vkCmdSetSampleLocationsEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 sampleLocationsEnable;
+    };
+};
+struct vkCmdSetColorBlendAdvancedEXT : ApiElementCommand<"vkCmdSetColorBlendAdvancedEXT", ::PFN_vkCmdSetColorBlendAdvancedEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstAttachment;
+        uint32_t attachmentCount;
+        const ::VkColorBlendAdvancedEXT* pColorBlendAdvanced;
+    };
+};
+struct vkCmdSetProvokingVertexModeEXT : ApiElementCommand<"vkCmdSetProvokingVertexModeEXT", ::PFN_vkCmdSetProvokingVertexModeEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkProvokingVertexModeEXT provokingVertexMode;
+    };
+};
+struct vkCmdSetLineRasterizationModeEXT : ApiElementCommand<"vkCmdSetLineRasterizationModeEXT", ::PFN_vkCmdSetLineRasterizationModeEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkLineRasterizationModeEXT lineRasterizationMode;
+    };
+};
+struct vkCmdSetLineStippleEnableEXT : ApiElementCommand<"vkCmdSetLineStippleEnableEXT", ::PFN_vkCmdSetLineStippleEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 stippledLineEnable;
+    };
+};
+struct vkCmdSetDepthClipNegativeOneToOneEXT : ApiElementCommand<"vkCmdSetDepthClipNegativeOneToOneEXT", ::PFN_vkCmdSetDepthClipNegativeOneToOneEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 negativeOneToOne;
+    };
+};
+struct vkCmdSetViewportWScalingEnableNV : ApiElementCommand<"vkCmdSetViewportWScalingEnableNV", ::PFN_vkCmdSetViewportWScalingEnableNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 viewportWScalingEnable;
+    };
+};
+struct vkCmdSetViewportSwizzleNV : ApiElementCommand<"vkCmdSetViewportSwizzleNV", ::PFN_vkCmdSetViewportSwizzleNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t firstViewport;
+        uint32_t viewportCount;
+        const ::VkViewportSwizzleNV* pViewportSwizzles;
+    };
+};
+struct vkCmdSetCoverageToColorEnableNV : ApiElementCommand<"vkCmdSetCoverageToColorEnableNV", ::PFN_vkCmdSetCoverageToColorEnableNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 coverageToColorEnable;
+    };
+};
+struct vkCmdSetCoverageToColorLocationNV : ApiElementCommand<"vkCmdSetCoverageToColorLocationNV", ::PFN_vkCmdSetCoverageToColorLocationNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t coverageToColorLocation;
+    };
+};
+struct vkCmdSetCoverageModulationModeNV : ApiElementCommand<"vkCmdSetCoverageModulationModeNV", ::PFN_vkCmdSetCoverageModulationModeNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkCoverageModulationModeNV coverageModulationMode;
+    };
+};
+struct vkCmdSetCoverageModulationTableEnableNV : ApiElementCommand<"vkCmdSetCoverageModulationTableEnableNV", ::PFN_vkCmdSetCoverageModulationTableEnableNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 coverageModulationTableEnable;
+    };
+};
+struct vkCmdSetCoverageModulationTableNV : ApiElementCommand<"vkCmdSetCoverageModulationTableNV", ::PFN_vkCmdSetCoverageModulationTableNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t coverageModulationTableCount;
+        const float* pCoverageModulationTable;
+    };
+};
+struct vkCmdSetShadingRateImageEnableNV : ApiElementCommand<"vkCmdSetShadingRateImageEnableNV", ::PFN_vkCmdSetShadingRateImageEnableNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 shadingRateImageEnable;
+    };
+};
+struct vkCmdSetRepresentativeFragmentTestEnableNV : ApiElementCommand<"vkCmdSetRepresentativeFragmentTestEnableNV", ::PFN_vkCmdSetRepresentativeFragmentTestEnableNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 representativeFragmentTestEnable;
+    };
+};
+struct vkCmdSetCoverageReductionModeNV : ApiElementCommand<"vkCmdSetCoverageReductionModeNV", ::PFN_vkCmdSetCoverageReductionModeNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkCoverageReductionModeNV coverageReductionMode;
+    };
+};
+struct vkCreateTensorARM : ApiElementCommand<"vkCreateTensorARM", ::PFN_vkCreateTensorARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkTensorCreateInfoARM* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkTensorARM* pTensor;
+    };
+};
+struct vkDestroyTensorARM : ApiElementCommand<"vkDestroyTensorARM", ::PFN_vkDestroyTensorARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkTensorARM tensor;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCreateTensorViewARM : ApiElementCommand<"vkCreateTensorViewARM", ::PFN_vkCreateTensorViewARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkTensorViewCreateInfoARM* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkTensorViewARM* pView;
+    };
+};
+struct vkDestroyTensorViewARM : ApiElementCommand<"vkDestroyTensorViewARM", ::PFN_vkDestroyTensorViewARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkTensorViewARM tensorView;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkGetTensorMemoryRequirementsARM : ApiElementCommand<"vkGetTensorMemoryRequirementsARM", ::PFN_vkGetTensorMemoryRequirementsARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkTensorMemoryRequirementsInfoARM* pInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkBindTensorMemoryARM : ApiElementCommand<"vkBindTensorMemoryARM", ::PFN_vkBindTensorMemoryARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t bindInfoCount;
+        const ::VkBindTensorMemoryInfoARM* pBindInfos;
+    };
+};
+struct vkGetDeviceTensorMemoryRequirementsARM : ApiElementCommand<"vkGetDeviceTensorMemoryRequirementsARM", ::PFN_vkGetDeviceTensorMemoryRequirementsARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDeviceTensorMemoryRequirementsARM* pInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkCmdCopyTensorARM : ApiElementCommand<"vkCmdCopyTensorARM", ::PFN_vkCmdCopyTensorARM>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyTensorInfoARM* pCopyTensorInfo;
+    };
+};
+struct vkGetPhysicalDeviceExternalTensorPropertiesARM : ApiElementCommand<"vkGetPhysicalDeviceExternalTensorPropertiesARM", ::PFN_vkGetPhysicalDeviceExternalTensorPropertiesARM>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceExternalTensorInfoARM* pExternalTensorInfo;
+        ::VkExternalTensorPropertiesARM* pExternalTensorProperties;
+    };
+};
+struct vkGetShaderModuleIdentifierEXT : ApiElementCommand<"vkGetShaderModuleIdentifierEXT", ::PFN_vkGetShaderModuleIdentifierEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkShaderModule shaderModule;
+        ::VkShaderModuleIdentifierEXT* pIdentifier;
+    };
+};
+struct vkGetShaderModuleCreateInfoIdentifierEXT : ApiElementCommand<"vkGetShaderModuleCreateInfoIdentifierEXT", ::PFN_vkGetShaderModuleCreateInfoIdentifierEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkShaderModuleCreateInfo* pCreateInfo;
+        ::VkShaderModuleIdentifierEXT* pIdentifier;
+    };
+};
+struct vkGetPhysicalDeviceOpticalFlowImageFormatsNV : ApiElementCommand<"vkGetPhysicalDeviceOpticalFlowImageFormatsNV", ::PFN_vkGetPhysicalDeviceOpticalFlowImageFormatsNV>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkOpticalFlowImageFormatInfoNV* pOpticalFlowImageFormatInfo;
+        uint32_t* pFormatCount;
+        ::VkOpticalFlowImageFormatPropertiesNV* pImageFormatProperties;
+    };
+};
+struct vkCreateOpticalFlowSessionNV : ApiElementCommand<"vkCreateOpticalFlowSessionNV", ::PFN_vkCreateOpticalFlowSessionNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkOpticalFlowSessionCreateInfoNV* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkOpticalFlowSessionNV* pSession;
+    };
+};
+struct vkDestroyOpticalFlowSessionNV : ApiElementCommand<"vkDestroyOpticalFlowSessionNV", ::PFN_vkDestroyOpticalFlowSessionNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkOpticalFlowSessionNV session;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkBindOpticalFlowSessionImageNV : ApiElementCommand<"vkBindOpticalFlowSessionImageNV", ::PFN_vkBindOpticalFlowSessionImageNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkOpticalFlowSessionNV session;
+        ::VkOpticalFlowSessionBindingPointNV bindingPoint;
+        ::VkImageView view;
+        ::VkImageLayout layout;
+    };
+};
+struct vkCmdOpticalFlowExecuteNV : ApiElementCommand<"vkCmdOpticalFlowExecuteNV", ::PFN_vkCmdOpticalFlowExecuteNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkOpticalFlowSessionNV session;
+        const ::VkOpticalFlowExecuteInfoNV* pExecuteInfo;
+    };
+};
+struct vkAntiLagUpdateAMD : ApiElementCommand<"vkAntiLagUpdateAMD", ::PFN_vkAntiLagUpdateAMD>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkAntiLagDataAMD* pData;
+    };
+};
+struct vkCreateShadersEXT : ApiElementCommand<"vkCreateShadersEXT", ::PFN_vkCreateShadersEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t createInfoCount;
+        const ::VkShaderCreateInfoEXT* pCreateInfos;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkShaderEXT* pShaders;
+    };
+};
+struct vkDestroyShaderEXT : ApiElementCommand<"vkDestroyShaderEXT", ::PFN_vkDestroyShaderEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkShaderEXT shader;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkGetShaderBinaryDataEXT : ApiElementCommand<"vkGetShaderBinaryDataEXT", ::PFN_vkGetShaderBinaryDataEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkShaderEXT shader;
+        size_t* pDataSize;
+        void* pData;
+    };
+};
+struct vkCmdBindShadersEXT : ApiElementCommand<"vkCmdBindShadersEXT", ::PFN_vkCmdBindShadersEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t stageCount;
+        const ::VkShaderStageFlagBits* pStages;
+        const ::VkShaderEXT* pShaders;
+    };
+};
+struct vkCmdSetDepthClampRangeEXT : ApiElementCommand<"vkCmdSetDepthClampRangeEXT", ::PFN_vkCmdSetDepthClampRangeEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkDepthClampModeEXT depthClampMode;
+        const ::VkDepthClampRangeEXT* pDepthClampRange;
+    };
+};
+struct vkGetFramebufferTilePropertiesQCOM : ApiElementCommand<"vkGetFramebufferTilePropertiesQCOM", ::PFN_vkGetFramebufferTilePropertiesQCOM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkFramebuffer framebuffer;
+        uint32_t* pPropertiesCount;
+        ::VkTilePropertiesQCOM* pProperties;
+    };
+};
+struct vkGetDynamicRenderingTilePropertiesQCOM : ApiElementCommand<"vkGetDynamicRenderingTilePropertiesQCOM", ::PFN_vkGetDynamicRenderingTilePropertiesQCOM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkRenderingInfo* pRenderingInfo;
+        ::VkTilePropertiesQCOM* pProperties;
+    };
+};
+struct vkGetPhysicalDeviceCooperativeVectorPropertiesEXT : ApiElementCommand<"vkGetPhysicalDeviceCooperativeVectorPropertiesEXT", ::PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pPropertyCount;
+        ::VkCooperativeVectorPropertiesEXT* pProperties;
+    };
+};
+struct vkGetPhysicalDeviceCooperativeVectorPropertiesNV : ApiElementCommand<"vkGetPhysicalDeviceCooperativeVectorPropertiesNV", ::PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesNV>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pPropertyCount;
+        ::VkCooperativeVectorPropertiesEXT* pProperties;
+    };
+};
+struct vkConvertCooperativeVectorMatrixEXT : ApiElementCommand<"vkConvertCooperativeVectorMatrixEXT", ::PFN_vkConvertCooperativeVectorMatrixEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkConvertCooperativeVectorMatrixInfoEXT* pInfo;
+    };
+};
+struct vkConvertCooperativeVectorMatrixNV : ApiElementCommand<"vkConvertCooperativeVectorMatrixNV", ::PFN_vkConvertCooperativeVectorMatrixNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkConvertCooperativeVectorMatrixInfoEXT* pInfo;
+    };
+};
+struct vkCmdConvertCooperativeVectorMatrixEXT : ApiElementCommand<"vkCmdConvertCooperativeVectorMatrixEXT", ::PFN_vkCmdConvertCooperativeVectorMatrixEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t infoCount;
+        const ::VkConvertCooperativeVectorMatrixInfoEXT* pInfos;
+    };
+};
+struct vkCmdConvertCooperativeVectorMatrixNV : ApiElementCommand<"vkCmdConvertCooperativeVectorMatrixNV", ::PFN_vkCmdConvertCooperativeVectorMatrixNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t infoCount;
+        const ::VkConvertCooperativeVectorMatrixInfoEXT* pInfos;
+    };
+};
+struct vkSetLatencySleepModeNV : ApiElementCommand<"vkSetLatencySleepModeNV", ::PFN_vkSetLatencySleepModeNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        const ::VkLatencySleepModeInfoNV* pSleepModeInfo;
+    };
+};
+struct vkLatencySleepNV : ApiElementCommand<"vkLatencySleepNV", ::PFN_vkLatencySleepNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        const ::VkLatencySleepInfoNV* pSleepInfo;
+    };
+};
+struct vkSetLatencyMarkerNV : ApiElementCommand<"vkSetLatencyMarkerNV", ::PFN_vkSetLatencyMarkerNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        const ::VkSetLatencyMarkerInfoNV* pLatencyMarkerInfo;
+    };
+};
+struct vkGetLatencyTimingsNV : ApiElementCommand<"vkGetLatencyTimingsNV", ::PFN_vkGetLatencyTimingsNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkSwapchainKHR swapchain;
+        ::VkGetLatencyMarkerInfoNV* pLatencyMarkerInfo;
+    };
+};
+struct vkQueueNotifyOutOfBandNV : ApiElementCommand<"vkQueueNotifyOutOfBandNV", ::PFN_vkQueueNotifyOutOfBandNV>
+{
+    struct Arguments
+    {
+        ::VkQueue queue;
+        const ::VkOutOfBandQueueTypeInfoNV* pQueueTypeInfo;
+    };
+};
+struct vkCreateDataGraphPipelinesARM : ApiElementCommand<"vkCreateDataGraphPipelinesARM", ::PFN_vkCreateDataGraphPipelinesARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeferredOperationKHR deferredOperation;
+        ::VkPipelineCache pipelineCache;
+        uint32_t createInfoCount;
+        const ::VkDataGraphPipelineCreateInfoARM* pCreateInfos;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkPipeline* pPipelines;
+    };
+};
+struct vkCreateDataGraphPipelineSessionARM : ApiElementCommand<"vkCreateDataGraphPipelineSessionARM", ::PFN_vkCreateDataGraphPipelineSessionARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDataGraphPipelineSessionCreateInfoARM* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkDataGraphPipelineSessionARM* pSession;
+    };
+};
+struct vkGetDataGraphPipelineSessionBindPointRequirementsARM : ApiElementCommand<"vkGetDataGraphPipelineSessionBindPointRequirementsARM", ::PFN_vkGetDataGraphPipelineSessionBindPointRequirementsARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDataGraphPipelineSessionBindPointRequirementsInfoARM* pInfo;
+        uint32_t* pBindPointRequirementCount;
+        ::VkDataGraphPipelineSessionBindPointRequirementARM* pBindPointRequirements;
+    };
+};
+struct vkGetDataGraphPipelineSessionMemoryRequirementsARM : ApiElementCommand<"vkGetDataGraphPipelineSessionMemoryRequirementsARM", ::PFN_vkGetDataGraphPipelineSessionMemoryRequirementsARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDataGraphPipelineSessionMemoryRequirementsInfoARM* pInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkBindDataGraphPipelineSessionMemoryARM : ApiElementCommand<"vkBindDataGraphPipelineSessionMemoryARM", ::PFN_vkBindDataGraphPipelineSessionMemoryARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t bindInfoCount;
+        const ::VkBindDataGraphPipelineSessionMemoryInfoARM* pBindInfos;
+    };
+};
+struct vkDestroyDataGraphPipelineSessionARM : ApiElementCommand<"vkDestroyDataGraphPipelineSessionARM", ::PFN_vkDestroyDataGraphPipelineSessionARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDataGraphPipelineSessionARM session;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCmdDispatchDataGraphARM : ApiElementCommand<"vkCmdDispatchDataGraphARM", ::PFN_vkCmdDispatchDataGraphARM>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkDataGraphPipelineSessionARM session;
+        const ::VkDataGraphPipelineDispatchInfoARM* pInfo;
+    };
+};
+struct vkGetDataGraphPipelineAvailablePropertiesARM : ApiElementCommand<"vkGetDataGraphPipelineAvailablePropertiesARM", ::PFN_vkGetDataGraphPipelineAvailablePropertiesARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDataGraphPipelineInfoARM* pPipelineInfo;
+        uint32_t* pPropertiesCount;
+        ::VkDataGraphPipelinePropertyARM* pProperties;
+    };
+};
+struct vkGetDataGraphPipelinePropertiesARM : ApiElementCommand<"vkGetDataGraphPipelinePropertiesARM", ::PFN_vkGetDataGraphPipelinePropertiesARM>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkDataGraphPipelineInfoARM* pPipelineInfo;
+        uint32_t propertiesCount;
+        ::VkDataGraphPipelinePropertyQueryResultARM* pProperties;
+    };
+};
+struct vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM : ApiElementCommand<"vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM", ::PFN_vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t queueFamilyIndex;
+        uint32_t* pQueueFamilyDataGraphPropertyCount;
+        ::VkQueueFamilyDataGraphPropertiesARM* pQueueFamilyDataGraphProperties;
+    };
+};
+struct vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM : ApiElementCommand<"vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM", ::PFN_vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceQueueFamilyDataGraphProcessingEngineInfoARM* pQueueFamilyDataGraphProcessingEngineInfo;
+        ::VkQueueFamilyDataGraphProcessingEnginePropertiesARM* pQueueFamilyDataGraphProcessingEngineProperties;
+    };
+};
+struct vkCmdSetAttachmentFeedbackLoopEnableEXT : ApiElementCommand<"vkCmdSetAttachmentFeedbackLoopEnableEXT", ::PFN_vkCmdSetAttachmentFeedbackLoopEnableEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkImageAspectFlags aspectMask;
+    };
+};
+struct vkCmdBindTileMemoryQCOM : ApiElementCommand<"vkCmdBindTileMemoryQCOM", ::PFN_vkCmdBindTileMemoryQCOM>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkTileMemoryBindInfoQCOM* pTileMemoryBindInfo;
+    };
+};
+struct vkCmdDecompressMemoryEXT : ApiElementCommand<"vkCmdDecompressMemoryEXT", ::PFN_vkCmdDecompressMemoryEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkDecompressMemoryInfoEXT* pDecompressMemoryInfoEXT;
+    };
+};
+struct vkCmdDecompressMemoryIndirectCountEXT : ApiElementCommand<"vkCmdDecompressMemoryIndirectCountEXT", ::PFN_vkCmdDecompressMemoryIndirectCountEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkMemoryDecompressionMethodFlagsEXT decompressionMethod;
+        ::VkDeviceAddress indirectCommandsAddress;
+        ::VkDeviceAddress indirectCommandsCountAddress;
+        uint32_t maxDecompressionCount;
+        uint32_t stride;
+    };
+};
+struct vkGetPartitionedAccelerationStructuresBuildSizesNV : ApiElementCommand<"vkGetPartitionedAccelerationStructuresBuildSizesNV", ::PFN_vkGetPartitionedAccelerationStructuresBuildSizesNV>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkPartitionedAccelerationStructureInstancesInputNV* pInfo;
+        ::VkAccelerationStructureBuildSizesInfoKHR* pSizeInfo;
+    };
+};
+struct vkCmdBuildPartitionedAccelerationStructuresNV : ApiElementCommand<"vkCmdBuildPartitionedAccelerationStructuresNV", ::PFN_vkCmdBuildPartitionedAccelerationStructuresNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkBuildPartitionedAccelerationStructureInfoNV* pBuildInfo;
+    };
+};
+struct vkGetGeneratedCommandsMemoryRequirementsEXT : ApiElementCommand<"vkGetGeneratedCommandsMemoryRequirementsEXT", ::PFN_vkGetGeneratedCommandsMemoryRequirementsEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkGeneratedCommandsMemoryRequirementsInfoEXT* pInfo;
+        ::VkMemoryRequirements2* pMemoryRequirements;
+    };
+};
+struct vkCmdPreprocessGeneratedCommandsEXT : ApiElementCommand<"vkCmdPreprocessGeneratedCommandsEXT", ::PFN_vkCmdPreprocessGeneratedCommandsEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkGeneratedCommandsInfoEXT* pGeneratedCommandsInfo;
+        ::VkCommandBuffer stateCommandBuffer;
+    };
+};
+struct vkCmdExecuteGeneratedCommandsEXT : ApiElementCommand<"vkCmdExecuteGeneratedCommandsEXT", ::PFN_vkCmdExecuteGeneratedCommandsEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBool32 isPreprocessed;
+        const ::VkGeneratedCommandsInfoEXT* pGeneratedCommandsInfo;
+    };
+};
+struct vkCreateIndirectCommandsLayoutEXT : ApiElementCommand<"vkCreateIndirectCommandsLayoutEXT", ::PFN_vkCreateIndirectCommandsLayoutEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkIndirectCommandsLayoutCreateInfoEXT* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkIndirectCommandsLayoutEXT* pIndirectCommandsLayout;
+    };
+};
+struct vkDestroyIndirectCommandsLayoutEXT : ApiElementCommand<"vkDestroyIndirectCommandsLayoutEXT", ::PFN_vkDestroyIndirectCommandsLayoutEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkIndirectCommandsLayoutEXT indirectCommandsLayout;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCreateIndirectExecutionSetEXT : ApiElementCommand<"vkCreateIndirectExecutionSetEXT", ::PFN_vkCreateIndirectExecutionSetEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkIndirectExecutionSetCreateInfoEXT* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkIndirectExecutionSetEXT* pIndirectExecutionSet;
+    };
+};
+struct vkDestroyIndirectExecutionSetEXT : ApiElementCommand<"vkDestroyIndirectExecutionSetEXT", ::PFN_vkDestroyIndirectExecutionSetEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkIndirectExecutionSetEXT indirectExecutionSet;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkUpdateIndirectExecutionSetPipelineEXT : ApiElementCommand<"vkUpdateIndirectExecutionSetPipelineEXT", ::PFN_vkUpdateIndirectExecutionSetPipelineEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkIndirectExecutionSetEXT indirectExecutionSet;
+        uint32_t executionSetWriteCount;
+        const ::VkWriteIndirectExecutionSetPipelineEXT* pExecutionSetWrites;
+    };
+};
+struct vkUpdateIndirectExecutionSetShaderEXT : ApiElementCommand<"vkUpdateIndirectExecutionSetShaderEXT", ::PFN_vkUpdateIndirectExecutionSetShaderEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkIndirectExecutionSetEXT indirectExecutionSet;
+        uint32_t executionSetWriteCount;
+        const ::VkWriteIndirectExecutionSetShaderEXT* pExecutionSetWrites;
+    };
+};
+struct vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV : ApiElementCommand<"vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV", ::PFN_vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t* pPropertyCount;
+        ::VkCooperativeMatrixFlexibleDimensionsPropertiesNV* pProperties;
+    };
+};
+struct vkGetMemoryMetalHandleEXT : ApiElementCommand<"vkGetMemoryMetalHandleEXT", ::PFN_vkGetMemoryMetalHandleEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkMemoryGetMetalHandleInfoEXT* pGetMetalHandleInfo;
+        void** pHandle;
+    };
+};
+struct vkGetMemoryMetalHandlePropertiesEXT : ApiElementCommand<"vkGetMemoryMetalHandlePropertiesEXT", ::PFN_vkGetMemoryMetalHandlePropertiesEXT>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkExternalMemoryHandleTypeFlagBits handleType;
+        const void* pHandle;
+        ::VkMemoryMetalHandlePropertiesEXT* pMemoryMetalHandleProperties;
+    };
+};
+struct vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM : ApiElementCommand<"vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM", ::PFN_vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t queueFamilyIndex;
+        uint32_t* pCounterCount;
+        ::VkPerformanceCounterARM* pCounters;
+        ::VkPerformanceCounterDescriptionARM* pCounterDescriptions;
+    };
+};
+struct vkCmdEndRendering2EXT : ApiElementCommand<"vkCmdEndRendering2EXT", ::PFN_vkCmdEndRendering2EXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkRenderingEndInfoKHR* pRenderingEndInfo;
+    };
+};
+struct vkCmdBeginCustomResolveEXT : ApiElementCommand<"vkCmdBeginCustomResolveEXT", ::PFN_vkCmdBeginCustomResolveEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkBeginCustomResolveInfoEXT* pBeginCustomResolveInfo;
+    };
+};
+struct vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM : ApiElementCommand<"vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM", ::PFN_vkGetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t queueFamilyIndex;
+        const ::VkQueueFamilyDataGraphPropertiesARM* pQueueFamilyDataGraphProperties;
+        const ::VkDataGraphOpticalFlowImageFormatInfoARM* pOpticalFlowImageFormatInfo;
+        uint32_t* pFormatCount;
+        ::VkDataGraphOpticalFlowImageFormatPropertiesARM* pImageFormatProperties;
+    };
+};
+struct vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM : ApiElementCommand<"vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM", ::PFN_vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        uint32_t queueFamilyIndex;
+        const ::VkQueueFamilyDataGraphPropertiesARM* pQueueFamilyDataGraphProperties;
+        ::VkBaseOutStructure* pProperties;
+    };
+};
+struct vkCmdSetComputeOccupancyPriorityNV : ApiElementCommand<"vkCmdSetComputeOccupancyPriorityNV", ::PFN_vkCmdSetComputeOccupancyPriorityNV>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkComputeOccupancyPriorityParametersNV* pParameters;
+    };
+};
+struct vkGetPhysicalDeviceCooperativeMatrixProperties2EXT : ApiElementCommand<"vkGetPhysicalDeviceCooperativeMatrixProperties2EXT", ::PFN_vkGetPhysicalDeviceCooperativeMatrixProperties2EXT>
+{
+    struct Arguments
+    {
+        ::VkPhysicalDevice physicalDevice;
+        const ::VkPhysicalDeviceCooperativeMatrixInfo2EXT* pCooperativeMatrixInfo;
+        uint32_t* pPropertyCount;
+        ::VkCooperativeMatrixProperties2EXT* pProperties;
+    };
+};
+struct vkCmdSetPrimitiveRestartIndexEXT : ApiElementCommand<"vkCmdSetPrimitiveRestartIndexEXT", ::PFN_vkCmdSetPrimitiveRestartIndexEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t primitiveRestartIndex;
+    };
+};
+struct vkCreateAccelerationStructureKHR : ApiElementCommand<"vkCreateAccelerationStructureKHR", ::PFN_vkCreateAccelerationStructureKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkAccelerationStructureCreateInfoKHR* pCreateInfo;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkAccelerationStructureKHR* pAccelerationStructure;
+    };
+};
+struct vkDestroyAccelerationStructureKHR : ApiElementCommand<"vkDestroyAccelerationStructureKHR", ::PFN_vkDestroyAccelerationStructureKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkAccelerationStructureKHR accelerationStructure;
+        const ::VkAllocationCallbacks* pAllocator;
+    };
+};
+struct vkCmdBuildAccelerationStructuresKHR : ApiElementCommand<"vkCmdBuildAccelerationStructuresKHR", ::PFN_vkCmdBuildAccelerationStructuresKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t infoCount;
+        const ::VkAccelerationStructureBuildGeometryInfoKHR* pInfos;
+        const ::VkAccelerationStructureBuildRangeInfoKHR* const* ppBuildRangeInfos;
+    };
+};
+struct vkCmdBuildAccelerationStructuresIndirectKHR : ApiElementCommand<"vkCmdBuildAccelerationStructuresIndirectKHR", ::PFN_vkCmdBuildAccelerationStructuresIndirectKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t infoCount;
+        const ::VkAccelerationStructureBuildGeometryInfoKHR* pInfos;
+        const ::VkDeviceAddress* pIndirectDeviceAddresses;
+        const uint32_t* pIndirectStrides;
+        const uint32_t* const* ppMaxPrimitiveCounts;
+    };
+};
+struct vkCopyAccelerationStructureToMemoryKHR : ApiElementCommand<"vkCopyAccelerationStructureToMemoryKHR", ::PFN_vkCopyAccelerationStructureToMemoryKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeferredOperationKHR deferredOperation;
+        const ::VkCopyAccelerationStructureToMemoryInfoKHR* pInfo;
+    };
+};
+struct vkCopyMemoryToAccelerationStructureKHR : ApiElementCommand<"vkCopyMemoryToAccelerationStructureKHR", ::PFN_vkCopyMemoryToAccelerationStructureKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeferredOperationKHR deferredOperation;
+        const ::VkCopyMemoryToAccelerationStructureInfoKHR* pInfo;
+    };
+};
+struct vkWriteAccelerationStructuresPropertiesKHR : ApiElementCommand<"vkWriteAccelerationStructuresPropertiesKHR", ::PFN_vkWriteAccelerationStructuresPropertiesKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        uint32_t accelerationStructureCount;
+        const ::VkAccelerationStructureKHR* pAccelerationStructures;
+        ::VkQueryType queryType;
+        size_t dataSize;
+        void* pData;
+        size_t stride;
+    };
+};
+struct vkCmdCopyAccelerationStructureKHR : ApiElementCommand<"vkCmdCopyAccelerationStructureKHR", ::PFN_vkCmdCopyAccelerationStructureKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyAccelerationStructureInfoKHR* pInfo;
+    };
+};
+struct vkCmdCopyAccelerationStructureToMemoryKHR : ApiElementCommand<"vkCmdCopyAccelerationStructureToMemoryKHR", ::PFN_vkCmdCopyAccelerationStructureToMemoryKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyAccelerationStructureToMemoryInfoKHR* pInfo;
+    };
+};
+struct vkCmdCopyMemoryToAccelerationStructureKHR : ApiElementCommand<"vkCmdCopyMemoryToAccelerationStructureKHR", ::PFN_vkCmdCopyMemoryToAccelerationStructureKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkCopyMemoryToAccelerationStructureInfoKHR* pInfo;
+    };
+};
+struct vkGetAccelerationStructureDeviceAddressKHR : ApiElementCommand<"vkGetAccelerationStructureDeviceAddressKHR", ::PFN_vkGetAccelerationStructureDeviceAddressKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkAccelerationStructureDeviceAddressInfoKHR* pInfo;
+    };
+};
+struct vkCmdWriteAccelerationStructuresPropertiesKHR : ApiElementCommand<"vkCmdWriteAccelerationStructuresPropertiesKHR", ::PFN_vkCmdWriteAccelerationStructuresPropertiesKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t accelerationStructureCount;
+        const ::VkAccelerationStructureKHR* pAccelerationStructures;
+        ::VkQueryType queryType;
+        ::VkQueryPool queryPool;
+        uint32_t firstQuery;
+    };
+};
+struct vkGetDeviceAccelerationStructureCompatibilityKHR : ApiElementCommand<"vkGetDeviceAccelerationStructureCompatibilityKHR", ::PFN_vkGetDeviceAccelerationStructureCompatibilityKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        const ::VkAccelerationStructureVersionInfoKHR* pVersionInfo;
+        ::VkAccelerationStructureCompatibilityKHR* pCompatibility;
+    };
+};
+struct vkGetAccelerationStructureBuildSizesKHR : ApiElementCommand<"vkGetAccelerationStructureBuildSizesKHR", ::PFN_vkGetAccelerationStructureBuildSizesKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkAccelerationStructureBuildTypeKHR buildType;
+        const ::VkAccelerationStructureBuildGeometryInfoKHR* pBuildInfo;
+        const uint32_t* pMaxPrimitiveCounts;
+        ::VkAccelerationStructureBuildSizesInfoKHR* pSizeInfo;
+    };
+};
+struct vkCmdTraceRaysKHR : ApiElementCommand<"vkCmdTraceRaysKHR", ::PFN_vkCmdTraceRaysKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkStridedDeviceAddressRegionKHR* pRaygenShaderBindingTable;
+        const ::VkStridedDeviceAddressRegionKHR* pMissShaderBindingTable;
+        const ::VkStridedDeviceAddressRegionKHR* pHitShaderBindingTable;
+        const ::VkStridedDeviceAddressRegionKHR* pCallableShaderBindingTable;
+        uint32_t width;
+        uint32_t height;
+        uint32_t depth;
+    };
+};
+struct vkCreateRayTracingPipelinesKHR : ApiElementCommand<"vkCreateRayTracingPipelinesKHR", ::PFN_vkCreateRayTracingPipelinesKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkDeferredOperationKHR deferredOperation;
+        ::VkPipelineCache pipelineCache;
+        uint32_t createInfoCount;
+        const ::VkRayTracingPipelineCreateInfoKHR* pCreateInfos;
+        const ::VkAllocationCallbacks* pAllocator;
+        ::VkPipeline* pPipelines;
+    };
+};
+struct vkGetRayTracingCaptureReplayShaderGroupHandlesKHR : ApiElementCommand<"vkGetRayTracingCaptureReplayShaderGroupHandlesKHR", ::PFN_vkGetRayTracingCaptureReplayShaderGroupHandlesKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipeline pipeline;
+        uint32_t firstGroup;
+        uint32_t groupCount;
+        size_t dataSize;
+        void* pData;
+    };
+};
+struct vkCmdTraceRaysIndirectKHR : ApiElementCommand<"vkCmdTraceRaysIndirectKHR", ::PFN_vkCmdTraceRaysIndirectKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        const ::VkStridedDeviceAddressRegionKHR* pRaygenShaderBindingTable;
+        const ::VkStridedDeviceAddressRegionKHR* pMissShaderBindingTable;
+        const ::VkStridedDeviceAddressRegionKHR* pHitShaderBindingTable;
+        const ::VkStridedDeviceAddressRegionKHR* pCallableShaderBindingTable;
+        ::VkDeviceAddress indirectDeviceAddress;
+    };
+};
+struct vkGetRayTracingShaderGroupStackSizeKHR : ApiElementCommand<"vkGetRayTracingShaderGroupStackSizeKHR", ::PFN_vkGetRayTracingShaderGroupStackSizeKHR>
+{
+    struct Arguments
+    {
+        ::VkDevice device;
+        ::VkPipeline pipeline;
+        uint32_t group;
+        ::VkShaderGroupShaderKHR groupShader;
+    };
+};
+struct vkCmdSetRayTracingPipelineStackSizeKHR : ApiElementCommand<"vkCmdSetRayTracingPipelineStackSizeKHR", ::PFN_vkCmdSetRayTracingPipelineStackSizeKHR>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t pipelineStackSize;
+    };
+};
+struct vkCmdDrawMeshTasksEXT : ApiElementCommand<"vkCmdDrawMeshTasksEXT", ::PFN_vkCmdDrawMeshTasksEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        uint32_t groupCountX;
+        uint32_t groupCountY;
+        uint32_t groupCountZ;
+    };
+};
+struct vkCmdDrawMeshTasksIndirectEXT : ApiElementCommand<"vkCmdDrawMeshTasksIndirectEXT", ::PFN_vkCmdDrawMeshTasksIndirectEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        uint32_t drawCount;
+        uint32_t stride;
+    };
+};
+struct vkCmdDrawMeshTasksIndirectCountEXT : ApiElementCommand<"vkCmdDrawMeshTasksIndirectCountEXT", ::PFN_vkCmdDrawMeshTasksIndirectCountEXT>
+{
+    struct Arguments
+    {
+        ::VkCommandBuffer commandBuffer;
+        ::VkBuffer buffer;
+        ::VkDeviceSize offset;
+        ::VkBuffer countBuffer;
+        ::VkDeviceSize countBufferOffset;
+        uint32_t maxDrawCount;
+        uint32_t stride;
+    };
+};
+GFXRECON_END_NAMESPACE(api_elements)
+GFXRECON_END_NAMESPACE(vulkan)
+
+GFXRECON_END_NAMESPACE(schema)
+GFXRECON_END_NAMESPACE(gfxrecon)
+
+#endif // GFXRECON_GENERATED_VULKAN_SCHEMA_TYPES_H

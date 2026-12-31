@@ -27,7 +27,7 @@
 #include "file_optimizer.h"
 
 #include "encode/parameter_buffer.h"
-#include "generated/generated_vulkan_decoder.h"
+#include "decode/vulkan_decoder.h"
 #include "generated/generated_vulkan_referenced_block_consumer.h"
 #include "util/defines.h"
 #include "util/heap_buffer.h"

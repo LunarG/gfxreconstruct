@@ -27,7 +27,7 @@
 
 #include "decode/vulkan_detection_consumer.h"
 #include "decode/vulkan_stats_consumer.h"
-#include "generated/generated_vulkan_decoder.h"
+#include "decode/vulkan_decoder.h"
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(info)

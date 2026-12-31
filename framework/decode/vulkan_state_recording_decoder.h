@@ -24,7 +24,7 @@
 #define GFXRECON_DECODE_VULKAN_STATE_RECORDING_DECODER_H
 
 #include "format/api_call_log.h"
-#include "generated/generated_vulkan_decoder.h"
+#include "decode/vulkan_decoder.h"
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)

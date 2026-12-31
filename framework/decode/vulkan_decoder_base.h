@@ -30,6 +30,7 @@
 #include "format/format.h"
 #include "format/platform_types.h"
 #include "generated/generated_vulkan_consumer.h"
+#include "generated/generated_vulkan_command_decoders.h"
 #include "util/defines.h"
 #include "decoder_util.h"
 
@@ -232,46 +233,33 @@ class VulkanDecoderBase : public ApiDecoder
   protected:
     const std::vector<VulkanConsumer*>& GetConsumers() const { return consumers_; }
 
+    // Decodes one command and delivers it to each Consumer, in order, and returns the bytes read. Command is the
+    // command API element, passed as a tag. Creates the command's Decoded_ wrapper, binding::DecodedTypeOf_t<Command>,
+    // and its Arguments on the stack; calls Decode for the wrapper; calls Emit; calls Epilog.
+    // NOTE: MUST be called between DecodeAllocator::Begin() and End(): the decoders the wrapper holds allocate from it.
+    // Defined in decode/vulkan_decode_command_impl.h.
+    template <typename Command>
+    size_t DecodeCommand(Command, const ApiCallInfo& call_info, const uint8_t* parameter_buffer, size_t buffer_size);
+
   private:
-    size_t Decode_vkUpdateDescriptorSetWithTemplate(const ApiCallInfo& call_info,
-                                                    const uint8_t*     parameter_buffer,
-                                                    size_t             buffer_size);
+    // Copies the simple parameters into wrapper.args with CopyDecodedValueToArgs, then calls
+    // Process(wrapper.call_info, wrapper.args) on each Consumer. Defined in decode/vulkan_decode_command_impl.h.
+    template <typename Wrapper>
+    void Emit(Wrapper& wrapper);
 
-    static size_t DecodeArgs_vkCmdPushDescriptorSetWithTemplate(const uint8_t* parameter_buffer,
-                                                                size_t         buffer_size,
-                                                                args::CmdPushDescriptorSetWithTemplate& args);
+    // Epilog is the step after the Consumers have processed a command. It does nothing for a command with no
+    // overload below.
+    template <typename Wrapper>
+    void Epilog(Wrapper&)
+    {}
 
-    size_t Decode_vkCmdPushDescriptorSetWithTemplate(const ApiCallInfo& call_info,
-                                                     const uint8_t*     parameter_buffer,
-                                                     size_t             buffer_size);
+    // Keeps the decoders of a create call that a deferred operation completes: the pipelines are created when the
+    // operation is joined, after this call's wrapper is destroyed. Stops DecodeAllocator from clearing at End() until
+    // the join.
+    void Epilog(Decoded_vkCreateRayTracingPipelinesKHR& wrapper);
 
-    size_t Decode_vkCmdPushDescriptorSetWithTemplateKHR(const ApiCallInfo& call_info,
-                                                        const uint8_t*     parameter_buffer,
-                                                        size_t             buffer_size);
-
-    static size_t DecodeArgs_vkCmdPushDescriptorSetWithTemplate2(const uint8_t* parameter_buffer,
-                                                                 size_t         buffer_size,
-                                                                 args::CmdPushDescriptorSetWithTemplate2& args);
-
-    size_t Decode_vkCmdPushDescriptorSetWithTemplate2(const ApiCallInfo& call_info,
-                                                      const uint8_t*     parameter_buffer,
-                                                      size_t             buffer_size);
-
-    size_t Decode_vkCmdPushDescriptorSetWithTemplate2KHR(const ApiCallInfo& call_info,
-                                                         const uint8_t*     parameter_buffer,
-                                                         size_t             buffer_size);
-
-    size_t Decode_vkUpdateDescriptorSetWithTemplateKHR(const ApiCallInfo& call_info,
-                                                       const uint8_t*     parameter_buffer,
-                                                       size_t             buffer_size);
-
-    size_t Decode_vkCreateRayTracingPipelinesKHR(const ApiCallInfo& call_info,
-                                                 const uint8_t*     parameter_buffer,
-                                                 size_t             buffer_size);
-
-    size_t Decode_vkDeferredOperationJoinKHR(const ApiCallInfo& call_info,
-                                             const uint8_t*     parameter_buffer,
-                                             size_t             buffer_size);
+    // Releases the decoders the create call kept for the operation, and lets DecodeAllocator clear at End() again.
+    void Epilog(Decoded_vkDeferredOperationJoinKHR& wrapper);
 
   private:
     std::vector<VulkanConsumer*> consumers_;
@@ -284,6 +272,46 @@ class VulkanDecoderBase : public ApiDecoder
     };
     std::unordered_map<format::HandleId, DeferredOperationFunctionCallData> record_deferred_operation_function_call;
 };
+
+// Decodes the parameters of one command into its wrapper and returns the bytes read. DecodeCommand calls the
+// overload for the wrapper, and calls the field walk for a wrapper with none. These commands have no Schema; each
+// overload decodes into wrapper->args, as dev's decoder did, and their CopyDecodedValueToArgs below fills
+// decoded_value from it.
+
+// Reads the three handles, then pData with DescriptorUpdateTemplateDecoder.
+size_t Decode(const uint8_t* buffer, size_t buffer_size, Decoded_vkUpdateDescriptorSetWithTemplate* wrapper);
+size_t Decode(const uint8_t* buffer, size_t buffer_size, Decoded_vkUpdateDescriptorSetWithTemplateKHR* wrapper);
+
+// Reads the three handles and set, then pData with DescriptorUpdateTemplateDecoder.
+size_t Decode(const uint8_t* buffer, size_t buffer_size, Decoded_vkCmdPushDescriptorSetWithTemplate* wrapper);
+size_t Decode(const uint8_t* buffer, size_t buffer_size, Decoded_vkCmdPushDescriptorSetWithTemplateKHR* wrapper);
+
+// Reads the two parameters, then the template data, into the pData of the Decoded_VkPushDescriptorSetWithTemplateInfo
+// that pPushDescriptorSetWithTemplateInfo decodes: the capture holds that data after the parameters.
+size_t Decode(const uint8_t* buffer, size_t buffer_size, Decoded_vkCmdPushDescriptorSetWithTemplate2* wrapper);
+size_t Decode(const uint8_t* buffer, size_t buffer_size, Decoded_vkCmdPushDescriptorSetWithTemplate2KHR* wrapper);
+
+// The CopyDecodedValueToArgs of these commands, which Emit calls before the Consumers run. In these custom decodes the
+// values are recorded in args at the moment, so the copy runs in reverse: it fills *wrapper.decoded_value from
+// wrapper.args, as the walk fills it for a command with a Schema, a handle as null and a pointer as the decoder's
+// data, and returns wrapper.args.
+// NOTE: wrapper.decoded_value MUST point at the wrapper's struct_type.
+args::UpdateDescriptorSetWithTemplate&    CopyDecodedValueToArgs(Decoded_vkUpdateDescriptorSetWithTemplate& wrapper);
+args::UpdateDescriptorSetWithTemplateKHR& CopyDecodedValueToArgs(Decoded_vkUpdateDescriptorSetWithTemplateKHR& wrapper);
+args::CmdPushDescriptorSetWithTemplate&   CopyDecodedValueToArgs(Decoded_vkCmdPushDescriptorSetWithTemplate& wrapper);
+args::CmdPushDescriptorSetWithTemplateKHR&
+                                         CopyDecodedValueToArgs(Decoded_vkCmdPushDescriptorSetWithTemplateKHR& wrapper);
+args::CmdPushDescriptorSetWithTemplate2& CopyDecodedValueToArgs(Decoded_vkCmdPushDescriptorSetWithTemplate2& wrapper);
+args::CmdPushDescriptorSetWithTemplate2KHR&
+CopyDecodedValueToArgs(Decoded_vkCmdPushDescriptorSetWithTemplate2KHR& wrapper);
+
+// Decodes a VkBaseOutStructure* parameter (vkGetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM
+// pProperties): the structure it points at is selected by its sType, which DecodeBaseHeader reads and
+// Decoded_VkBaseOutStructure::AllocateAppropriate allocates for. The field walk calls Decode on the stored
+// StructPointerDecoder, so the selection is this specialization and the walk needs no branch for it.
+// NOTE: MUST be declared before the walk is instantiated for such a parameter; it is, through this header.
+template <>
+size_t StructPointerDecoder<Decoded_VkBaseOutStructure>::Decode(const uint8_t* buffer, size_t buffer_size);
 
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)

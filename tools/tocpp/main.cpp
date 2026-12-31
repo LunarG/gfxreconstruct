@@ -26,7 +26,7 @@
 #include "decode/vulkan_cpp_utilities.h"
 #include "format/format.h"
 #include "generated/generated_vulkan_cpp_consumer.h"
-#include "generated/generated_vulkan_decoder.h"
+#include "decode/vulkan_decoder.h"
 #include "util/argument_parser.h"
 #include "util/file_path.h"
 #include "util/logging.h"

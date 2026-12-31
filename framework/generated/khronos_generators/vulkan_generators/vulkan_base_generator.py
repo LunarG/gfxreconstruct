@@ -263,6 +263,13 @@ class VulkanBaseGenerator(KhronosBaseGenerator):
 
         return entries
 
+    def is_enumerated(self, enum):
+        """Returns True for an enum group vk.xml declares that is not an alias. Each gets an enumerant table, empty or
+        not. A 64-bit flag-bits type is one too: it gets a table but no binding::ApiElementOf, because in C it is a
+        typedef of VkFlags64.
+        """
+        return enum in self.enumEnumerants and enum not in self.enumAliases
+
     def __init__(
         self,
         err_file=sys.stderr,
@@ -526,6 +533,28 @@ class VulkanBaseGenerator(KhronosBaseGenerator):
             return f"{namespace}{name[2:]}"
         else:
             return f"{namespace}{name}"
+
+    def make_args_member_type(self, param):
+        """Returns the type the args:: structure declares for a command parameter, which its Decoded_ wrapper declares
+        for a parameter it holds: make_decoded_param_type's, except that a scalar parameter of a platform typedef,
+        VisualID, RROutput, xcb_visualid_t, zx_handle_t, holds the typedef, not the wire-width type the base
+        generator substituted for it.
+        NOTE: MUST NOT change a pointer or array parameter: a HANDLE by value is void* after substitution and is held
+        as uint64_t."""
+        decoded_type = self.make_decoded_param_type(param)
+        if (param.platform_base_type and decoded_type == param.base_type
+                and not (param.is_pointer or param.is_array)):
+            return param.platform_base_type
+        return decoded_type
+
+    def is_simple_value_parameter(self, param, generic_handles):
+        """True when a command parameter is a schema::SimpleValueField: held by value, declared in args:: as the API
+        element's own type, and not a generic handle. generic_handles maps the command's generic handle parameters to
+        their objecttype siblings. The decode walk writes such a parameter to Arguments alone, so the Decoded_ wrapper
+        has no member for it."""
+        return (not (param.is_pointer or param.is_array)
+                and self.make_decoded_param_type(param) == param.base_type
+                and param.name not in generic_handles)
 
     def make_consumer_func_decl(self, return_type, name, values):
         """make_consumer_decl - return API Call Consumer class member function declaration.

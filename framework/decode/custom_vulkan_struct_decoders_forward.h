@@ -43,7 +43,11 @@ struct Decoded_VkDataGraphPipelineConstantARM;
 
 size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearColorValue* wrapper);
 size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkClearValue* wrapper);
-size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkPipelineExecutableStatisticValueKHR* wrapper);
+// Called by the schema-driven decode of VkPipelineExecutableStatisticKHR. It ignores format.
+size_t DecodeUnion(const uint8_t*                                 buffer,
+                   size_t                                         buffer_size,
+                   Decoded_VkPipelineExecutableStatisticValueKHR* wrapper,
+                   VkPipelineExecutableStatisticFormatKHR         format);
 size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDeviceOrHostAddressKHR* wrapper);
 size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDeviceOrHostAddressConstKHR* wrapper);
 size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkAccelerationStructureGeometryDataKHR* wrapper);
@@ -62,6 +66,7 @@ struct Decoded_VkCopyImageToMemoryInfo;
 struct Decoded_VkImageToMemoryCopy;
 struct Decoded_VkLayerSettingEXT;
 struct Decoded_VkDescriptorGetInfoEXT;
+struct Decoded_VkBaseOutStructure;
 
 size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkDescriptorImageInfo* wrapper);
 size_t DecodeStruct(const uint8_t* parameter_buffer, size_t buffer_size, Decoded_VkWriteDescriptorSet* wrapper);
@@ -74,6 +79,10 @@ size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkCopyIma
 size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkImageToMemoryCopy* wrapper);
 size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkLayerSettingEXT* wrapper);
 size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkDescriptorGetInfoEXT* wrapper);
+
+// Decodes the base structure a VkBaseOutStructure* parameter was recorded as: its sType, then its extension chain.
+// Decoded_VkBaseOutStructure::DecodeAppropriate calls it for an sType no child structure has.
+size_t DecodeStruct(const uint8_t* buffer, size_t buffer_size, Decoded_VkBaseOutStructure* wrapper);
 
 // Decoded struct wrappers for SECURITY_ATTRIBUTES and related WIN32 structures.
 struct Decoded_ACL;
