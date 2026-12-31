@@ -1266,15 +1266,6 @@ TEST_CASE("An aliasing group that cannot be allocated is rejected", "[rebind]")
     }
 }
 
-// Ends an iteration of the loop frame. The tracker has to see the end of the frame before the loop moves on to the
-// next iteration, as the end of the first iteration is when it learns which handles outlive the frame.
-static void EndIteration(gfxrecon::graphics::FrameLoopInfo&          frame_loop_info,
-                         gfxrecon::decode::FrameLoopLifetimeTracker& tracker)
-{
-    tracker.OnFrameEnd();
-    frame_loop_info.DecrementLoopIterations();
-}
-
 static bool Contains(const std::vector<gfxrecon::format::HandleId>& handles, gfxrecon::format::HandleId handle)
 {
     return std::find(handles.begin(), handles.end(), handle) != handles.end();
@@ -1322,7 +1313,7 @@ TEST_CASE("FrameLoopLifetimeTracker skips a call left without handles and restri
     frame_loop_info.SetLooping(true);
     tracker.OnAllocate(std::vector<HandleId>{ kInLoop, kAfterLoop });
     tracker.OnFree(std::vector<HandleId>{ kInLoop });
-    EndIteration(frame_loop_info, tracker);
+    frame_loop_info.DecrementLoopIterations();
 
     SECTION("a call whose handles are all replayed is replayed as captured")
     {
@@ -1394,7 +1385,7 @@ TEST_CASE("FrameLoopLifetimeTracker replays a call depending on where its handle
             CAPTURE(iteration);
             CHECK(Allocate(tracker, sets) == sets);
             CHECK(Free(tracker, sets) == sets);
-            EndIteration(frame_loop_info, tracker);
+            frame_loop_info.DecrementLoopIterations();
         }
     }
 
@@ -1414,7 +1405,7 @@ TEST_CASE("FrameLoopLifetimeTracker replays a call depending on where its handle
                 // Repetitions keep using the set allocated by the first iteration.
                 CHECK(allocated.empty());
             }
-            EndIteration(frame_loop_info, tracker);
+            frame_loop_info.DecrementLoopIterations();
         }
     }
 
@@ -1436,7 +1427,7 @@ TEST_CASE("FrameLoopLifetimeTracker replays a call depending on where its handle
                 // Repetitions still use the set, as it is not allocated again.
                 CHECK(freed.empty());
             }
-            EndIteration(frame_loop_info, tracker);
+            frame_loop_info.DecrementLoopIterations();
         }
     }
 }
@@ -1474,7 +1465,7 @@ TEST_CASE("FrameLoopLifetimeTracker decides per handle when a call holds handles
             CAPTURE(iteration);
             CHECK(Allocate(tracker, to_allocate) == expected_allocated[iteration]);
             CHECK(Free(tracker, to_free) == expected_freed[iteration]);
-            EndIteration(frame_loop_info, tracker);
+            frame_loop_info.DecrementLoopIterations();
         }
     }
 
@@ -1497,7 +1488,7 @@ TEST_CASE("FrameLoopLifetimeTracker decides per handle when a call holds handles
             CAPTURE(iteration);
             CHECK(Allocate(tracker, to_allocate) == expected_allocated[iteration]);
             CHECK(Free(tracker, to_free) == expected_freed[iteration]);
-            EndIteration(frame_loop_info, tracker);
+            frame_loop_info.DecrementLoopIterations();
         }
     }
 
@@ -1518,7 +1509,7 @@ TEST_CASE("FrameLoopLifetimeTracker decides per handle when a call holds handles
             CAPTURE(iteration);
             CHECK(Free(tracker, to_free) == expected_freed[iteration]);
             CHECK(Allocate(tracker, to_allocate) == expected_allocated[iteration]);
-            EndIteration(frame_loop_info, tracker);
+            frame_loop_info.DecrementLoopIterations();
         }
     }
 }
@@ -1546,7 +1537,7 @@ TEST_CASE("FrameLoopLifetimeTracker does not let a null handle delay a free", "[
         CAPTURE(iteration);
         Allocate(tracker, to_allocate);
         CHECK(Contains(Free(tracker, to_free), kSet));
-        EndIteration(frame_loop_info, tracker);
+        frame_loop_info.DecrementLoopIterations();
     }
 }
 
@@ -1577,7 +1568,7 @@ TEST_CASE("FrameLoopLifetimeTracker keeps deferring frees when looping forever",
         Allocate(tracker, to_allocate);
         // Only the set allocated within the loop is freed: kBeforeLoop waits for a final iteration that never comes.
         CHECK(Free(tracker, to_free) == to_allocate);
-        EndIteration(frame_loop_info, tracker);
+        frame_loop_info.DecrementLoopIterations();
     }
 }
 
@@ -1610,7 +1601,7 @@ TEST_CASE("FrameLoopLifetimeTracker replays a call depending on whether its hand
             CAPTURE(iteration);
             CHECK(Allocate(tracker, sets) == sets);
             tracker.OnPoolDestroy({ kSet }); // vkDestroyDescriptorPool
-            EndIteration(frame_loop_info, tracker);
+            frame_loop_info.DecrementLoopIterations();
         }
     }
 
@@ -1637,7 +1628,7 @@ TEST_CASE("FrameLoopLifetimeTracker replays a call depending on whether its hand
             CHECK(Allocate(tracker, sets) == expected_allocated[iteration]); // vkAllocateDescriptorSets
             pool_sets.insert(kSet);
 
-            EndIteration(frame_loop_info, tracker);
+            frame_loop_info.DecrementLoopIterations();
         }
     }
 
@@ -1670,7 +1661,7 @@ TEST_CASE("FrameLoopLifetimeTracker replays a call depending on whether its hand
                 pool_sets.clear();
             }
 
-            EndIteration(frame_loop_info, tracker);
+            frame_loop_info.DecrementLoopIterations();
         }
     }
 
@@ -1701,7 +1692,7 @@ TEST_CASE("FrameLoopLifetimeTracker replays a call depending on whether its hand
             CHECK(Allocate(tracker, sets) == expected_allocated[iteration]); // vkAllocateDescriptorSets
             pool_sets.insert(kSet);
 
-            EndIteration(frame_loop_info, tracker);
+            frame_loop_info.DecrementLoopIterations();
         }
     }
 }

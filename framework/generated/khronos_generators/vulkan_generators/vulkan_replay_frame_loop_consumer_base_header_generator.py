@@ -63,6 +63,7 @@ class VulkanFrameLoopConsumerBaseHeaderGeneratorOptions(VulkanBaseGeneratorOptio
         self.replay_frame_loop_overrides = replay_frame_loop_overrides
 
         self.begin_end_file_data.specific_headers.extend((
+            'decode/frame_loop_lifetime_tracker.h',
             'decode/{}'.format(self.base_class_header),
             'util/defines.h',
         ))

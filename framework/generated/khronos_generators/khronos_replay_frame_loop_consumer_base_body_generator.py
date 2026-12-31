@@ -80,22 +80,9 @@ class KhronosReplayFrameLoopConsumerBaseBodyGenerator():
 
         if name in self.REPLAY_FRAME_LOOP_RESOURCE_ALLOCATE_SINGLE_HANDLE_OVERRIDES:
 
-            body += '    // Check for null cases\n'
-            body += '    if (' + values[-1].prefixed_name + '.IsNull())\n'
-            body += '    {\n'
-            body += '        return;\n'
-            body += '    }\n'
-            body += '    format::HandleId handle = *' + values[-1].prefixed_name + '.GetPointer();\n\n'
-            body += '    // Pass the call along if we are not looping or\n'
-            body += '    // if we are looping and the handle is not in allocatedLoopResources\n'
-            body += '    if (!getFrameLoopInfo().IsLooping() || !allocatedLoopResources.contains(handle))\n'
+            body += '    if (OnCreate(' + values[-1].prefixed_name + '))\n'
             body += '    {\n'
             body += '        ' + self.genCallReplayConsumer(return_type, name, values)
-            body += '        // If we are looping, save the handle in allocatedLoopResources\n'
-            body += '        if (getFrameLoopInfo().IsLooping())\n'
-            body += '        {\n'
-            body += '            allocatedLoopResources.insert(handle);\n'
-            body += '        }\n'
             body += '    }\n'
 
         elif name in self.REPLAY_FRAME_LOOP_RESOURCE_ALLOCATE_MULTIPLE_HANDLES_OVERRIDES:
@@ -139,14 +126,7 @@ class KhronosReplayFrameLoopConsumerBaseBodyGenerator():
             body += '    }\n\n'
 
             body += '    format::HandleId* capture_ids = {}.GetPointerMutable();\n\n'.format(handles_name)
-            body += '    std::vector<uint32_t> to_create;\n'
-            body += '    for (uint32_t i = 0; i < {}; ++i)\n'.format(count_name)
-            body += '    {\n'
-            body += '        if (!allocatedLoopResources.contains(capture_ids[i]))\n'
-            body += '        {\n'
-            body += '            to_create.push_back(i);\n'
-            body += '        }\n'
-            body += '    }\n\n'
+            body += '    const std::vector<uint32_t> to_create = lifetime_tracker_.OnAllocate({}.GetSpan()).indices;\n\n'.format(handles_name)
 
             body += '    if (to_create.empty())\n'
             body += '    {\n'
@@ -157,11 +137,7 @@ class KhronosReplayFrameLoopConsumerBaseBodyGenerator():
             body += '    if (to_create.size() == {})\n'.format(count_name)
             body += '    {\n'
             body += '        // Nothing pre-exists; take the normal batched path.\n'
-            body += '        ' + self.genCallReplayConsumer(None, name, values) + '\n'
-            body += '        for (uint32_t i = 0; i < {}; ++i)\n'.format(count_name)
-            body += '        {\n'
-            body += '            allocatedLoopResources.insert(capture_ids[i]);\n'
-            body += '        }\n'
+            body += '        ' + self.genCallReplayConsumer(None, name, values)
             body += '        return;\n'
             body += '    }\n\n'
 
@@ -227,11 +203,7 @@ class KhronosReplayFrameLoopConsumerBaseBodyGenerator():
             body += '        // anything other than 0.\n'
             body += '        {} out_handle = {}.GetHandlePointer()[0];\n'.format(handle_base_type, handles_name)
             body += '\n'
-            body += '        if (out_handle != VK_NULL_HANDLE)\n'
-            body += '        {\n'
-            body += '            allocatedLoopResources.insert(target_capture_id);\n'
-            body += '        }\n'
-            body += '        else\n'
+            body += '        if (out_handle == VK_NULL_HANDLE)\n'
             body += '        {\n'
             body += '            GFXRECON_LOG_ERROR(\n'
             body += '                "Frame loop: failed to create {} (capture id %" PRIu64 ") during loop repetition",\n'.format(handle_base_type)
@@ -251,41 +223,9 @@ class KhronosReplayFrameLoopConsumerBaseBodyGenerator():
 
         elif name in self.REPLAY_FRAME_LOOP_RESOURCE_FREE_SINGLE_HANDLE_OVERRIDES:
 
-            body += '    // Skip for loop iterations 1-(n-1).\n'
-            body += '    // Skip if looping and if not final iteration\n'
-            body += '    // Execute if ' + values[-2].prefixed_name + ' is in allocatedLoopResources\n\n'
-            body += '    // Call Process_' + name + ' if:\n'
-            body += '    //    We are not looping\n'
-            body += '    //    We are looping and ' + values[-2].prefixed_name + ' is in allocatedLoopResources\n'
-            body += '    //    We are looping and this is the last iteration\n'
-
-            body += '    if (!getFrameLoopInfo().IsLooping())\n'
+            body += '    if (OnDestroy(' + values[-2].prefixed_name + '))\n'
             body += '    {\n'
-            body += '        GFXRECON_ASSERT(!allocatedLoopResources.contains(' + values[-2].prefixed_name + '))\n'
             body += '        ' + self.genCallReplayConsumer(return_type, name, values)
-            body += '\n'
-            body += '        // If this resource binds to memory, remove it from bound memory set\n'
-            body += '        boundMemory.erase(' + values[-2].prefixed_name + ');\n'
-            body += '    }\n'
-            body += '    else if (allocatedLoopResources.contains(' + values[-2].prefixed_name + '))\n'
-            body += '    {\n'
-            body += '        // Looping special case:\n'
-            body += '        // This resource has been allocated WITHIN the loop range.\n'
-            body += '        ' + self.genCallReplayConsumer(return_type, name, values)
-            body += '        allocatedLoopResources.erase(' + values[-2].prefixed_name + ');\n'
-            body += '\n'
-            body += '        // If this resource binds to memory, remove it from bound memory set\n'
-            body += '        boundMemory.erase(' + values[-2].prefixed_name + ');\n'
-            body += '    }\n'
-            body += '    else if (getFrameLoopInfo().IsFinalIteration())\n'
-            body += '    {\n'
-            body += '        // Looping special case:\n'
-            body += '        // This resource has been allocated BEFORE the loop range.\n'
-            body += '        // Since it might still be in use during the loop range, ONLY free it in the last iteration.\n'
-            body += '        ' + self.genCallReplayConsumer(return_type, name, values)
-            body += '\n'
-            body += '        // If this resource binds to memory, remove it from bound memory set\n'
-            body += '        boundMemory.erase(' + values[-2].prefixed_name + ');\n'
             body += '    }\n'
 
         elif name in self.REPLAY_FRAME_LOOP_RESOURCE_ALLOCATE_SINGLE_BIND_MEMORY:
