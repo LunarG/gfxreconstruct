@@ -2173,6 +2173,11 @@ VkResult VulkanRebindAllocator::WriteMappedMemoryRange(MemoryData     allocator_
                         }
                         entry_bound->last_write_id = mapped_write_id_;
                     }
+                    else
+                    {
+                        // Other resources can change bytes that a buffer wrote, so the next buffer must copy again.
+                        entry_bound->last_write_id = 0;
+                    }
 
                     UpdateBoundResource(entry.second, entry_bound, write_start, write_end, data);
                 }
