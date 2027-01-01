@@ -24,6 +24,8 @@
 #define GFXRECON_DECODE_VULKAN_ADDRESS_REPLACER_H
 
 #include <memory>
+#include <optional>
+#include <set>
 #include <span>
 
 #include "util/linear_hashmap.h"
@@ -76,10 +78,10 @@ class VulkanAddressReplacer
      * Replacement will be performed using a compute-dispatch.
      * Depending on scenario this dispatch will be submitted differently:
      *
-     * 1) in case 'command_buffer_info' is not nullptr and 'wait-semaphores' is std::nullopt:
+     * 1) in case 'command_buffer_info' is not nullptr and 'wait_semaphores' is std::nullopt:
      * - Inject the dispatch into 'command_buffer_info'
      *
-     * 2) in case 'command_buffer_info' is not nullptr and wait-semaphores were provided:
+     * 2) in case 'command_buffer_info' is not nullptr and wait-semaphores were provided (can be an empty span):
      * - Submit the dispatch with a separate submission, wait on semaphores and return a signal-semaphore
      *   for that queue-submission. 'command_buffer_info' will merely be used to track lifetime of internal assets.
      *
@@ -92,10 +94,11 @@ class VulkanAddressReplacer
      * @param   wait_semaphores      optional span of (timeline) wait-semaphores, along with their wait-values
      * @return  an optional Semaphore that will be signaled or VK_NULL_HANDLE
      */
-    graphics::VulkanSemaphore UpdateBufferAddresses(const VulkanCommandBufferInfo*             command_buffer_info,
-                                                    const std::span<VkDeviceAddress>           addresses_to_replace,
-                                                    const decode::VulkanDeviceAddressTracker&  address_tracker,
-                                                    const std::span<graphics::VulkanSemaphore> wait_semaphores = {});
+    graphics::VulkanSemaphore
+    UpdateBufferAddresses(const VulkanCommandBufferInfo*                      command_buffer_info,
+                          const std::span<VkDeviceAddress>                    addresses_to_replace,
+                          const decode::VulkanDeviceAddressTracker&           address_tracker,
+                          std::optional<std::span<graphics::VulkanSemaphore>> wait_semaphores = std::nullopt);
 
   private:
     /**
@@ -137,16 +140,17 @@ class VulkanAddressReplacer
     /**
      * @brief   ProcessCmdPushConstants will check and potentially correct input-parameters to 'vkCmdPushConstants',
      *          replacing any used buffer-device-addresses in-place.
+     *          Addresses are mapped from the captured data tracked in 'command_buffer_info->push_constants'.
+     *          Addresses in buffers referenced by push-constants are replaced using an injected compute-dispatch,
+     *          or before submit when inside a rendering-scope.
      *
-     * @param   command_buffer_info a provided const VulkanCommandBufferInfo*
-     * @param   stage_flags         provided VkShaderStageFlags
+     * @param   command_buffer_info a provided VulkanCommandBufferInfo*, already tracking the pushed range
      * @param   offset              data offset
      * @param   size                data size
      * @param   data                provided pointer to push-constant data
      * @param   address_tracker     const reference to a VulkanDeviceAddressTracker, used for mapping device-addresses
      */
-    void ProcessCmdPushConstants(const VulkanCommandBufferInfo*            command_buffer_info,
-                                 VkShaderStageFlags                        stage_flags,
+    void ProcessCmdPushConstants(VulkanCommandBufferInfo*                  command_buffer_info,
                                  uint32_t                                  offset,
                                  uint32_t                                  size,
                                  void*                                     data,
@@ -159,9 +163,11 @@ class VulkanAddressReplacer
      *          Patching is achieved by injected a corrective vkCmdPushConstants into the command buffer.
      *
      * @param   command_buffer_info a provided VulkanCommandBufferInfo*
+     * @param   bind_point          bind-point of the newly bound pipeline
      * @param   address_tracker     const reference to a VulkanDeviceAddressTracker, used for mapping device-addresses
      */
     void ProcessCmdBindPipeline(VulkanCommandBufferInfo*                  command_buffer_info,
+                                VkPipelineBindPoint                       bind_point,
                                 const decode::VulkanDeviceAddressTracker& address_tracker);
 
     /**
@@ -480,7 +486,22 @@ class VulkanAddressReplacer
     //! lazily create the acceleration-structure compacted-size query-pool (only used by AS-compaction).
     [[nodiscard]] bool init_as_compact_query_pool();
 
-    void update_global_hashmap(VkCommandBuffer command_buffer);
+    //! create or grow the global hashmap, providing space for 'num_addresses' additional entries.
+    [[nodiscard]] bool update_global_hashmap(VkCommandBuffer command_buffer, size_t num_addresses);
+
+    //! replace addresses in push-constant 'data' as used by a pipeline, collect addresses in referenced buffers
+    void process_push_constants(const VulkanCommandBufferInfo*                   command_buffer_info,
+                                format::HandleId                                 pipeline_id,
+                                uint32_t                                         offset,
+                                uint32_t                                         size,
+                                void*                                            data,
+                                const VulkanDeviceAddressTracker&                address_tracker,
+                                std::set<VulkanCommandBufferInfo::AddressRange>& chain_locations) const;
+
+    //! replace addresses in buffers referenced by push-constants
+    void replace_push_constant_chains(VulkanCommandBufferInfo*                               command_buffer_info,
+                                      const std::set<VulkanCommandBufferInfo::AddressRange>& chain_locations,
+                                      const VulkanDeviceAddressTracker&                      address_tracker);
 
     //! records the replacement into command_buffer_info's command buffer and into each of clone_command_buffers
     void run_compute_replace(const VulkanCommandBufferInfo*    command_buffer_info,
@@ -550,9 +571,12 @@ class VulkanAddressReplacer
     std::vector<bda_element_t> storage_bda_binary_;
 
     // storage- and control-buffers for a global hashmap acting as address-filter
-    buffer_context_t hashmap_storage_bda_binary_            = {};
-    buffer_context_t hashmap_control_block_bda_binary_      = {};
-    buffer_context_t hashmap_control_block_bda_binary_prev_ = {};
+    buffer_context_t hashmap_storage_bda_binary_       = {};
+    buffer_context_t hashmap_control_block_bda_binary_ = {};
+    uint32_t         hashmap_capacity_bda_binary_      = 0;
+
+    // previous storage-buffers, submitted dispatches might still use those
+    std::vector<buffer_context_t> hashmap_retired_storage_bda_binary_;
 
     // pipeline-contexts per command-buffer
     std::unordered_map<VkCommandBuffer, std::vector<pipeline_context_t>> pipeline_context_map_;

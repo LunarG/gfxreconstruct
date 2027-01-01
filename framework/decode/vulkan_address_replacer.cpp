@@ -344,10 +344,10 @@ VulkanAddressReplacer::~VulkanAddressReplacer()
 }
 
 graphics::VulkanSemaphore
-VulkanAddressReplacer::UpdateBufferAddresses(const VulkanCommandBufferInfo*             command_buffer_info,
-                                             const std::span<VkDeviceAddress>           addresses_to_replace,
-                                             const decode::VulkanDeviceAddressTracker&  address_tracker,
-                                             const std::span<graphics::VulkanSemaphore> wait_semaphores)
+VulkanAddressReplacer::UpdateBufferAddresses(const VulkanCommandBufferInfo*                      command_buffer_info,
+                                             const std::span<VkDeviceAddress>                    addresses_to_replace,
+                                             const decode::VulkanDeviceAddressTracker&           address_tracker,
+                                             std::optional<std::span<graphics::VulkanSemaphore>> wait_semaphores)
 {
     if (addresses_to_replace.empty())
     {
@@ -371,7 +371,7 @@ VulkanAddressReplacer::UpdateBufferAddresses(const VulkanCommandBufferInfo*     
 
     if (command_buffer_info != nullptr)
     {
-        if (wait_semaphores.empty())
+        if (!wait_semaphores.has_value())
         {
             run_compute_replace(
                 command_buffer_info, addresses_to_replace, address_tracker, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT);
@@ -387,6 +387,8 @@ VulkanAddressReplacer::UpdateBufferAddresses(const VulkanCommandBufferInfo*     
                 return graphics::VulkanSemaphore{ VK_NULL_HANDLE };
             }
 
+            // a previous submit might still use the command-buffer
+            injected->WaitForFences(device_, 1, &submit_asset.fence, VK_TRUE, std::numeric_limits<uint64_t>::max());
             injected->ResetFences(device_, 1, &submit_asset.fence);
 
             VkCommandBufferBeginInfo command_buffer_begin_info;
@@ -402,27 +404,27 @@ VulkanAddressReplacer::UpdateBufferAddresses(const VulkanCommandBufferInfo*     
 
             injected->EndCommandBuffer(submit_asset.command_buffer);
 
-            std::vector<VkSemaphore>          semaphore_handles(wait_semaphores.size());
-            std::vector<uint64_t>             semaphore_values(wait_semaphores.size());
-            std::vector<VkPipelineStageFlags> wait_dst_stages(wait_semaphores.size(),
+            std::vector<VkSemaphore>          semaphore_handles(wait_semaphores->size());
+            std::vector<uint64_t>             semaphore_values(wait_semaphores->size());
+            std::vector<VkPipelineStageFlags> wait_dst_stages(wait_semaphores->size(),
                                                               VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT);
 
-            for (uint32_t i = 0; i < wait_semaphores.size(); ++i)
+            for (uint32_t i = 0; i < wait_semaphores->size(); ++i)
             {
-                semaphore_handles[i] = wait_semaphores[i].semaphore;
-                semaphore_values[i]  = wait_semaphores[i].timeline_value;
+                semaphore_handles[i] = (*wait_semaphores)[i].semaphore;
+                semaphore_values[i]  = (*wait_semaphores)[i].timeline_value;
             }
 
             VkTimelineSemaphoreSubmitInfo timeline_info = {};
             timeline_info.sType                         = VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO;
-            GFXRECON_NARROWING_ASSIGN(timeline_info.waitSemaphoreValueCount, wait_semaphores.size());
-            timeline_info.pWaitSemaphoreValues = wait_semaphores.empty() ? nullptr : semaphore_values.data();
+            GFXRECON_NARROWING_ASSIGN(timeline_info.waitSemaphoreValueCount, wait_semaphores->size());
+            timeline_info.pWaitSemaphoreValues = wait_semaphores->empty() ? nullptr : semaphore_values.data();
 
             VkSubmitInfo submit_info = { VK_STRUCTURE_TYPE_SUBMIT_INFO };
             submit_info.pNext        = &timeline_info;
-            GFXRECON_NARROWING_ASSIGN(submit_info.waitSemaphoreCount, wait_semaphores.size());
-            submit_info.pWaitSemaphores      = wait_semaphores.empty() ? nullptr : semaphore_handles.data();
-            submit_info.pWaitDstStageMask    = wait_semaphores.empty() ? nullptr : wait_dst_stages.data();
+            GFXRECON_NARROWING_ASSIGN(submit_info.waitSemaphoreCount, wait_semaphores->size());
+            submit_info.pWaitSemaphores      = wait_semaphores->empty() ? nullptr : semaphore_handles.data();
+            submit_info.pWaitDstStageMask    = wait_semaphores->empty() ? nullptr : wait_dst_stages.data();
             submit_info.commandBufferCount   = 1;
             submit_info.pCommandBuffers      = &submit_asset.command_buffer;
             submit_info.signalSemaphoreCount = 1;
@@ -447,6 +449,48 @@ VulkanAddressReplacer::UpdateBufferAddresses(const VulkanCommandBufferInfo*     
     }
 
     return graphics::VulkanSemaphore{ VK_NULL_HANDLE };
+}
+
+//! all locations from 'first' to the end of a buffer, a stride of 0 means a single location
+static std::optional<VulkanCommandBufferInfo::AddressRange>
+MakeAddressRange(VkDeviceAddress first, VkDeviceAddress range_end, uint32_t stride)
+{
+    if (first + sizeof(VkDeviceAddress) > range_end)
+    {
+        return std::nullopt;
+    }
+    const uint64_t count = stride == 0 ? 1 : (range_end - first - sizeof(VkDeviceAddress)) / stride + 1;
+    return VulkanCommandBufferInfo::AddressRange{ first, count, stride };
+}
+
+//! expand to a sorted array without duplicates, a dispatch must not process a location more than once
+static std::vector<VkDeviceAddress>
+ExpandAddressRanges(const std::set<VulkanCommandBufferInfo::AddressRange>& address_ranges)
+{
+    size_t num_addresses = 0;
+    for (const auto& range : address_ranges)
+    {
+        num_addresses += range.count;
+    }
+
+    std::vector<VkDeviceAddress> addresses;
+    addresses.reserve(num_addresses);
+
+    for (const auto& range : address_ranges)
+    {
+        for (uint64_t i = 0; i < range.count; ++i)
+        {
+            addresses.push_back(range.first + i * range.stride);
+        }
+    }
+
+    // only required for interleaved or overlapping ranges
+    if (!std::is_sorted(addresses.begin(), addresses.end()))
+    {
+        std::sort(addresses.begin(), addresses.end());
+    }
+    addresses.erase(std::unique(addresses.begin(), addresses.end()), addresses.end());
+    return addresses;
 }
 
 void VulkanAddressReplacer::ResolveBufferAddresses(VulkanCommandBufferInfo*                  command_buffer_info,
@@ -504,14 +548,9 @@ void VulkanAddressReplacer::ResolveBufferAddresses(VulkanCommandBufferInfo*     
                     VkDeviceAddress address   = found_buffer_info->replay_address + address_offset + chain.chain_offset;
                     VkDeviceAddress range_end = found_buffer_info->replay_address + found_buffer_info->size;
 
-                    for (; address + sizeof(VkDeviceAddress) <= range_end; address += chain.stride)
+                    if (auto address_range = MakeAddressRange(address, range_end, chain.stride))
                     {
-                        command_buffer_info->addresses_to_replace.insert(address);
-
-                        if (chain.stride == 0)
-                        {
-                            break;
-                        }
+                        command_buffer_info->addresses_to_replace.insert(*address_range);
                     }
                 }
             }
@@ -529,7 +568,7 @@ std::pair<std::vector<VkDeviceAddress>, const VulkanCommandBufferInfo*>
 VulkanAddressReplacer::ResolveBufferAddresses(std::vector<VulkanCommandBufferInfo*> command_buffers,
                                               const VulkanDeviceAddressTracker&     address_tracker)
 {
-    std::vector<VkDeviceAddress> addresses_to_replace;
+    std::set<VulkanCommandBufferInfo::AddressRange> address_ranges;
 
     // used to track lifetime of VulkanAddressReplacer internal resources
     const VulkanCommandBufferInfo* cmd_buf_info = nullptr;
@@ -542,14 +581,15 @@ VulkanAddressReplacer::ResolveBufferAddresses(std::vector<VulkanCommandBufferInf
         ResolveBufferAddresses(command_buffer_info, address_tracker);
 
         // collect buffer-device-address from all command-buffers
-        addresses_to_replace.insert(addresses_to_replace.end(),
-                                    command_buffer_info->addresses_to_replace.begin(),
-                                    command_buffer_info->addresses_to_replace.end());
+        address_ranges.insert(command_buffer_info->addresses_to_replace.begin(),
+                              command_buffer_info->addresses_to_replace.end());
         if (cmd_buf_info == nullptr)
         {
             cmd_buf_info = command_buffer_info;
         }
     }
+
+    std::vector<VkDeviceAddress> addresses_to_replace = ExpandAddressRanges(address_ranges);
 
     // drop heuristic false-positives: keep only host-visible candidates whose stored value resolves to a tracked
     // capture-address (device-local candidates are hashmap-filtered by the dispatch).
@@ -635,93 +675,171 @@ VulkanAddressReplacer::ResolveBufferAddresses(Decoded_VkSubmitInfo2&            
     return ResolveBufferAddresses(GetCommandBufferInfosFromSubmitInfo(submit_info2), address_tracker);
 }
 
-void VulkanAddressReplacer::ProcessCmdPushConstants(const VulkanCommandBufferInfo*            command_buffer_info,
-                                                    VkShaderStageFlags                        stage_flags,
+//! record all tracked push-constant ranges, each with its own layout and stages
+static void RecordPushConstants(const graphics::VulkanInjectedDeviceCalls::Scope& injected,
+                                VkCommandBuffer                                   command_buffer,
+                                const PushConstantState&                          push_constants)
+{
+    for (const auto& range : push_constants.ranges)
+    {
+        injected->CmdPushConstants(command_buffer,
+                                   range.layout,
+                                   range.stage_flags,
+                                   range.offset,
+                                   range.size,
+                                   push_constants.replay_data.data() + range.offset);
+    }
+}
+
+void VulkanAddressReplacer::ProcessCmdPushConstants(VulkanCommandBufferInfo*                  command_buffer_info,
                                                     uint32_t                                  offset,
                                                     uint32_t                                  size,
                                                     void*                                     data,
                                                     const decode::VulkanDeviceAddressTracker& address_tracker)
 {
-    GFXRECON_UNREFERENCED_PARAMETER(stage_flags);
     GFXRECON_ASSERT(command_buffer_info != nullptr && data != nullptr);
 
-    const uint64_t update_start = offset;
-    const uint64_t update_end   = update_start + size;
+    std::set<VulkanCommandBufferInfo::AddressRange> chain_locations;
 
     for (const auto& [bind_point, pipeline_id] : command_buffer_info->bound_pipelines)
     {
-        const auto* pipeline_info = object_table_->GetVkPipelineInfo(pipeline_id);
-        GFXRECON_ASSERT(pipeline_info != nullptr);
-        if (pipeline_info != nullptr)
+        process_push_constants(command_buffer_info, pipeline_id, offset, size, data, address_tracker, chain_locations);
+    }
+    replace_push_constant_chains(command_buffer_info, chain_locations, address_tracker);
+}
+
+void VulkanAddressReplacer::ProcessCmdBindPipeline(VulkanCommandBufferInfo*                  command_buffer_info,
+                                                   VkPipelineBindPoint                       bind_point,
+                                                   const decode::VulkanDeviceAddressTracker& address_tracker)
+{
+    GFXRECON_ASSERT(command_buffer_info != nullptr);
+
+    PushConstantState& push_constants = command_buffer_info->push_constants;
+
+    if (push_constants.ranges.empty())
+    {
+        return;
+    }
+
+    // replay_data may hold capture-time addresses if vkCmdPushConstants was called before any pipeline was
+    // bound. work on a copy so we can detect whether patching actually changed anything.
+    auto                                            push_constant_copy = push_constants.replay_data;
+    std::set<VulkanCommandBufferInfo::AddressRange> chain_locations;
+
+    // potentially sanitizes addresses
+    process_push_constants(command_buffer_info,
+                           command_buffer_info->bound_pipelines.at(bind_point),
+                           0,
+                           static_cast<uint32_t>(push_constant_copy.size()),
+                           push_constant_copy.data(),
+                           address_tracker,
+                           chain_locations);
+
+    if (push_constant_copy != push_constants.replay_data)
+    {
+        GFXRECON_LOG_INFO_ONCE("VulkanAddressReplacer::ProcessCmdBindPipeline(): Replay is re-issuing "
+                               "push-constants to patch buffer-device-addresses recorded before pipeline bind");
+
+        auto injected              = device_table_->Open();
+        auto label                 = device_table_->Label(injected, command_buffer_info->handle, "Address replacer");
+        push_constants.replay_data = std::move(push_constant_copy);
+        RecordPushConstants(injected, command_buffer_info->handle, push_constants);
+    }
+    replace_push_constant_chains(command_buffer_info, chain_locations, address_tracker);
+}
+
+void VulkanAddressReplacer::process_push_constants(
+    const VulkanCommandBufferInfo*                   command_buffer_info,
+    format::HandleId                                 pipeline_id,
+    uint32_t                                         offset,
+    uint32_t                                         size,
+    void*                                            data,
+    const VulkanDeviceAddressTracker&                address_tracker,
+    std::set<VulkanCommandBufferInfo::AddressRange>& chain_locations) const
+{
+    const uint64_t update_start = offset;
+    const uint64_t update_end   = update_start + size;
+
+    const std::vector<uint8_t>& captured_data = command_buffer_info->push_constants.captured_data;
+    GFXRECON_ASSERT(update_end <= captured_data.size());
+
+    const auto* pipeline_info = object_table_->GetVkPipelineInfo(pipeline_id);
+    GFXRECON_ASSERT(pipeline_info != nullptr);
+    if (pipeline_info == nullptr)
+    {
+        return;
+    }
+
+    for (const auto& buffer_ref_info : pipeline_info->buffer_reference_infos)
+    {
+        if (buffer_ref_info.source != util::SpirVParsingUtil::BufferReferenceLocation::PUSH_CONSTANT_BLOCK)
         {
-            for (const auto& buffer_ref_info : pipeline_info->buffer_reference_infos)
+            continue;
+        }
+
+        // a single address or an array of addresses
+        for (uint64_t field_offset = buffer_ref_info.buffer_offset;
+             field_offset + sizeof(VkDeviceAddress) <= update_end;
+             field_offset += buffer_ref_info.array_stride)
+        {
+            if (field_offset >= update_start)
             {
-                // a chain points into another buffer, not into push-constant memory
-                if (buffer_ref_info.source == util::SpirVParsingUtil::BufferReferenceLocation::PUSH_CONSTANT_BLOCK &&
-                    !buffer_ref_info.chain)
+                // find addresses in captured push-constants.
+                // 'data' can already contain replay-addresses, which must not be mapped again.
+                VkDeviceAddress capture_address = 0;
+                memcpy(&capture_address, captured_data.data() + field_offset, sizeof(capture_address));
+
+                const auto* buffer_info = address_tracker.GetBufferByCaptureDeviceAddress(capture_address);
+                if (buffer_info != nullptr && buffer_info->replay_address != 0)
                 {
-                    const uint64_t field_offset = buffer_ref_info.buffer_offset;
-                    const uint64_t field_end    = field_offset + sizeof(VkDeviceAddress);
+                    const VkDeviceAddress replay_address =
+                        buffer_info->replay_address + (capture_address - buffer_info->capture_address);
 
-                    if (field_offset < update_start || field_end > update_end)
+                    if (buffer_ref_info.chain)
                     {
-                        continue;
+                        // more addresses in the buffer pointed to
+                        const VkDeviceAddress range_end = buffer_info->replay_address + buffer_info->size;
+
+                        if (auto address_range = MakeAddressRange(
+                                replay_address + buffer_ref_info.chain_offset, range_end, buffer_ref_info.chain_stride))
+                        {
+                            chain_locations.insert(*address_range);
+                        }
                     }
-
-                    // find addresses in push-constant memory and replace in-place.
-                    auto* address =
-                        reinterpret_cast<VkDeviceAddress*>(static_cast<uint8_t*>(data) + (field_offset - update_start));
-
-                    auto* buffer_info = address_tracker.GetBufferByCaptureDeviceAddress(*address);
-                    if (buffer_info != nullptr && buffer_info->replay_address != 0)
+                    else
                     {
                         GFXRECON_LOG_INFO_ONCE("VulkanAddressReplacer::ProcessCmdPushConstants(): Replay is adjusting "
                                                "buffer-device-addresses in push-constants");
-                        VkDeviceAddress address_offset = *address - buffer_info->capture_address;
-                        *address                       = buffer_info->replay_address + address_offset;
+                        memcpy(static_cast<uint8_t*>(data) + (field_offset - update_start),
+                               &replay_address,
+                               sizeof(replay_address));
                     }
                 }
+            }
+
+            if (buffer_ref_info.array_stride == 0)
+            {
+                break;
             }
         }
     }
 }
 
-void VulkanAddressReplacer::ProcessCmdBindPipeline(VulkanCommandBufferInfo*                  command_buffer_info,
-                                                   const decode::VulkanDeviceAddressTracker& address_tracker)
+void VulkanAddressReplacer::replace_push_constant_chains(
+    VulkanCommandBufferInfo*                               command_buffer_info,
+    const std::set<VulkanCommandBufferInfo::AddressRange>& chain_locations,
+    const VulkanDeviceAddressTracker&                      address_tracker)
 {
-    GFXRECON_ASSERT(command_buffer_info != nullptr);
-
-    if (command_buffer_info->push_constant_data.empty())
+    if (command_buffer_info->in_rendering_scope)
     {
-        return;
+        // no dispatch possible here, replace before submit
+        command_buffer_info->addresses_to_replace.insert(chain_locations.begin(), chain_locations.end());
     }
-
-    // push_constant_data may hold capture-time addresses if vkCmdPushConstants was called before any pipeline was
-    // bound. work on a copy so we can detect whether patching actually changed anything.
-    auto push_constant_copy = command_buffer_info->push_constant_data;
-
-    // potentially sanitizes addresses
-    ProcessCmdPushConstants(command_buffer_info,
-                            command_buffer_info->push_constant_stage_flags,
-                            0,
-                            static_cast<uint32_t>(push_constant_copy.size()),
-                            push_constant_copy.data(),
-                            address_tracker);
-
-    if (push_constant_copy != command_buffer_info->push_constant_data)
+    else
     {
-        GFXRECON_LOG_INFO_ONCE("VulkanAddressReplacer::ProcessCmdBindPipeline(): Replay is re-issuing "
-                               "push-constants to patch buffer-device-addresses recorded before pipeline bind");
-
-        auto injected = device_table_->Open();
-        auto label    = device_table_->Label(injected, command_buffer_info->handle, "Address replacer");
-        injected->CmdPushConstants(command_buffer_info->handle,
-                                   command_buffer_info->push_constant_pipeline_layout,
-                                   command_buffer_info->push_constant_stage_flags,
-                                   0,
-                                   static_cast<uint32_t>(push_constant_copy.size()),
-                                   push_constant_copy.data());
-        command_buffer_info->push_constant_data = std::move(push_constant_copy);
+        // the addresses can be written by this command-buffer, replacing them before submit would be too early
+        std::vector<VkDeviceAddress> addresses = ExpandAddressRanges(chain_locations);
+        UpdateBufferAddresses(command_buffer_info, addresses, address_tracker);
     }
 }
 
@@ -837,16 +955,14 @@ void VulkanAddressReplacer::ProcessCmdBindDescriptorSets(VulkanCommandBufferInfo
                     VkDeviceAddress address = buffer_info->replay_address + offset;
                     VkDeviceAddress range_end =
                         address + std::min<VkDeviceSize>(buffer_info->size - offset, desc_buffer_info.range);
-                    command_buffer_info->addresses_to_replace.insert(address);
 
-                    if (buffer_ref_info.array_stride)
+                    VulkanCommandBufferInfo::AddressRange address_range = { address };
+                    if (buffer_ref_info.array_stride != 0 && address < range_end)
                     {
-                        address += buffer_ref_info.array_stride;
-                        for (; address < range_end; address += buffer_ref_info.array_stride)
-                        {
-                            command_buffer_info->addresses_to_replace.insert(address);
-                        }
+                        address_range.count  = (range_end - address - 1) / buffer_ref_info.array_stride + 1;
+                        address_range.stride = buffer_ref_info.array_stride;
                     }
+                    command_buffer_info->addresses_to_replace.insert(address_range);
                 }
             }
         }
@@ -911,8 +1027,8 @@ void VulkanAddressReplacer::ProcessCmdBindDescriptorSets(VulkanCommandBufferInfo
 
     if (!command_buffer_info->in_rendering_scope)
     {
-        std::vector<VkDeviceAddress> addresses_to_replace(command_buffer_info->addresses_to_replace.begin(),
-                                                          command_buffer_info->addresses_to_replace.end());
+        std::vector<VkDeviceAddress> addresses_to_replace =
+            ExpandAddressRanges(command_buffer_info->addresses_to_replace);
         UpdateBufferAddresses(command_buffer_info, addresses_to_replace, address_tracker);
         command_buffer_info->addresses_to_replace.clear();
     }
@@ -1214,16 +1330,7 @@ void VulkanAddressReplacer::ProcessCmdTraceRays(
         }
 
         // set previous push-constant data, if any
-        if (!command_buffer_info->push_constant_data.empty())
-        {
-            injected->CmdPushConstants(
-                command_buffer_info->handle,
-                command_buffer_info->push_constant_pipeline_layout,
-                command_buffer_info->push_constant_stage_flags,
-                0,
-                GFXRECON_NARROWING_CAST(uint32_t, command_buffer_info->push_constant_data.size()),
-                command_buffer_info->push_constant_data.data());
-        }
+        RecordPushConstants(injected, command_buffer_info->handle, command_buffer_info->push_constants);
     } // !valid_sbt_alignment_ || !valid_group_handles
 }
 
@@ -2489,11 +2596,18 @@ void VulkanAddressReplacer::run_compute_replace(const VulkanCommandBufferInfo*  
     std::sort(storage_bda_binary_.begin(), storage_bda_binary_.end());
 
     std::unordered_set<VkBuffer> buffer_set;
+    const VulkanBufferInfo*      buffer_info = nullptr;
     for (const VkDeviceAddress address : addresses)
     {
+        // most addresses are in the same buffer as the previous one
+        if (buffer_info != nullptr && address >= buffer_info->replay_address &&
+            address - buffer_info->replay_address < buffer_info->size)
+        {
+            continue;
+        }
 
-        if (auto* buffer_info = address_tracker.GetBufferByReplayDeviceAddress(address);
-            buffer_info != nullptr && buffer_info->replay_address != 0)
+        buffer_info = address_tracker.GetBufferByReplayDeviceAddress(address);
+        if (buffer_info != nullptr && buffer_info->replay_address != 0)
         {
             // keep track of used handles
             buffer_set.insert(buffer_info->handle);
@@ -2512,7 +2626,11 @@ void VulkanAddressReplacer::run_compute_replace(const VulkanCommandBufferInfo*  
     auto& pipeline_context_bda = pipeline_context_map_[command_buffer_info->handle].emplace_back();
 
     // init/resize/rehash hashmap storage if necessary
-    update_global_hashmap(command_buffer_info->handle);
+    if (!update_global_hashmap(command_buffer_info->handle, addresses.size()))
+    {
+        GFXRECON_LOG_ERROR("VulkanAddressReplacer: hashmap creation failed");
+        return;
+    }
 
     if (!create_buffer(pipeline_context_bda.storage_array,
                        sizeof(bda_element_t) * storage_bda_binary_.size(),
@@ -2618,16 +2736,7 @@ void VulkanAddressReplacer::run_compute_replace(const VulkanCommandBufferInfo*  
         }
 
         // set previous push-constant data, if any
-        if (!command_buffer_info->push_constant_data.empty())
-        {
-            injected->CmdPushConstants(
-                command_buffer,
-                command_buffer_info->push_constant_pipeline_layout,
-                command_buffer_info->push_constant_stage_flags,
-                0,
-                GFXRECON_NARROWING_CAST(uint32_t, command_buffer_info->push_constant_data.size()),
-                command_buffer_info->push_constant_data.data());
-        }
+        RecordPushConstants(injected, command_buffer, command_buffer_info->push_constants);
     };
 
     record(command_buffer_info->handle);
@@ -2637,26 +2746,25 @@ void VulkanAddressReplacer::run_compute_replace(const VulkanCommandBufferInfo*  
     }
 }
 
-void VulkanAddressReplacer::update_global_hashmap(VkCommandBuffer command_buffer)
+bool VulkanAddressReplacer::update_global_hashmap(VkCommandBuffer command_buffer, size_t num_addresses)
 {
-    auto injected = device_table_->Open();
-
-    // blacklist hashmap storage  >= 16 bytes * 2^12 slots (64kB)
+    // blacklist hashmap storage: a 16-byte header, followed by >= 16 bytes * 2^12 slots (64kB)
+    constexpr uint32_t hashmap_header_size   = 4 * sizeof(uint32_t);
     constexpr uint32_t hashmap_elem_size     = 2 * sizeof(VkDeviceSize);
     constexpr uint32_t hashmap_min_num_slots = 1U << 12U;
 
-    //! define a maximum load_factor and grow factor for hashmap_storage_bda_binary_
-    constexpr float max_load_factor = 0.25f;
-    constexpr float grow_factor     = 2.f;
+    // keeps the storage-size below 4GB
+    constexpr uint32_t hashmap_max_num_slots = 1U << 27U;
 
-    std::optional<buffer_context_t> previous_hashmap_storage_bda_binary;
-    std::optional<buffer_context_t> previous_hashmap_control_block;
+    // limit for growing in advance, most of the provided addresses might not require an entry
+    constexpr uint64_t hashmap_max_num_reserved_slots = 1U << 24U;
 
-    auto create_control_block = [this, hashmap_min_num_slots = hashmap_min_num_slots]() {
-        // if that buffer already existed we read back some values
-        bool init_address_blacklist = hashmap_control_block_bda_binary_.temp_buffer.handle == VK_NULL_HANDLE;
+    //! define a maximum load_factor for existing entries, a new dispatch can use up the space above that
+    constexpr uint64_t max_load_divisor     = 4;
+    constexpr uint64_t reserve_load_divisor = 2;
 
-        // init hashmap control-block
+    if (hashmap_control_block_bda_binary_.temp_buffer.handle == VK_NULL_HANDLE)
+    {
         if (!create_buffer(hashmap_control_block_bda_binary_,
                            sizeof(gpu_array_t),
                            0,
@@ -2666,148 +2774,116 @@ void VulkanAddressReplacer::update_global_hashmap(VkCommandBuffer command_buffer
         {
             return false;
         }
-        auto& hashmap_control_block = *static_cast<gpu_array_t*>(hashmap_control_block_bda_binary_.mapped_data);
+        *static_cast<gpu_array_t*>(hashmap_control_block_bda_binary_.mapped_data) = {};
+    }
 
-        if (init_address_blacklist)
-        {
-            hashmap_control_block.size     = 0;
-            hashmap_control_block.capacity = hashmap_min_num_slots;
-        }
+    // recorded dispatches refer to the control-block, it stays valid when the storage gets exchanged
+    auto& hashmap_control_block = *static_cast<gpu_array_t*>(hashmap_control_block_bda_binary_.mapped_data);
+
+    const uint64_t num_entries = hashmap_control_block.size;
+    const uint64_t num_slots =
+        std::max(num_entries * max_load_divisor,
+                 std::min((num_entries + num_addresses) * reserve_load_divisor, hashmap_max_num_reserved_slots));
+
+    uint32_t capacity = std::max(hashmap_capacity_bda_binary_, hashmap_min_num_slots);
+    while (capacity < num_slots && capacity < hashmap_max_num_slots)
+    {
+        capacity *= 2;
+    }
+
+    if (capacity == hashmap_capacity_bda_binary_)
+    {
         return true;
-    };
+    }
 
-    auto create_storage = [this, hashmap_elem_size = hashmap_elem_size](uint32_t capacity) {
-        GFXRECON_ASSERT(util::is_pow_2(capacity));
+    // global/device-mem hashmap-storage with atomic access, contains addresses which have already been replaced
+    buffer_context_t storage;
+    if (!create_buffer(storage,
+                       hashmap_header_size + size_t{ hashmap_elem_size } * capacity,
+                       VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+                       0,
+                       false,
+                       "GFXR VulkanAddressReplacer hashmap_storage_bda_binary_"))
+    {
+        // keep using an existing storage, probing is limited
+        return hashmap_capacity_bda_binary_ != 0;
+    }
 
-        // global/device-mem hashmap-storage with atomic access, contains addresses which have already been replaced
-        return create_buffer(hashmap_storage_bda_binary_,
-                             hashmap_elem_size * capacity,
-                             VK_BUFFER_USAGE_TRANSFER_DST_BIT,
-                             0,
-                             false,
-                             "GFXR VulkanAddressReplacer hashmap_storage_bda_binary_");
-    };
+    std::optional<QueueSubmitHelper> queue_submit_helper;
 
-    auto init_storage = [this, &injected, hashmap_elem_size = hashmap_elem_size](VkCommandBuffer command_buffer) {
-        injected->CmdFillBuffer(command_buffer,
-                                hashmap_storage_bda_binary_.temp_buffer.handle,
-                                0,
-                                hashmap_storage_bda_binary_.num_bytes,
-                                0);
+    if (command_buffer != submit_asset_.command_buffer)
+    {
+        if (!init_queue_assets())
+        {
+            GFXRECON_LOG_ERROR("%s(): cannot initialize a local command-buffer", __func__);
+            return false;
+        }
+
+        // reset/submit/sync command-buffer
+        queue_submit_helper =
+            QueueSubmitHelper(device_table_.get(), device_, submit_asset_.command_buffer, queue_, submit_asset_.fence);
+        command_buffer = submit_asset_.command_buffer;
+    }
+
+    auto injected = device_table_->Open();
+
+    // clear storage, write capacity to its header
+    injected->CmdFillBuffer(command_buffer, storage.temp_buffer.handle, 0, VK_WHOLE_SIZE, 0);
+    barrier(command_buffer,
+            storage.temp_buffer.handle,
+            VK_PIPELINE_STAGE_TRANSFER_BIT,
+            VK_ACCESS_TRANSFER_WRITE_BIT,
+            VK_PIPELINE_STAGE_TRANSFER_BIT,
+            VK_ACCESS_TRANSFER_WRITE_BIT);
+    injected->CmdUpdateBuffer(command_buffer, storage.temp_buffer.handle, 0, sizeof(capacity), &capacity);
+    barrier(command_buffer,
+            storage.temp_buffer.handle,
+            VK_PIPELINE_STAGE_TRANSFER_BIT,
+            VK_ACCESS_TRANSFER_WRITE_BIT,
+            VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+            VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT);
+
+    if (hashmap_capacity_bda_binary_ != 0)
+    {
+        // we need a bigger boat. this will require running a local rehashing-dispatch
+        GFXRECON_LOG_DEBUG("%s(): hashmap_storage_bda_binary_: %u entries, resize %u -> %u slots + rehashing",
+                           __func__,
+                           hashmap_control_block.size,
+                           hashmap_capacity_bda_binary_,
+                           capacity);
+
+        struct rehash_params_t
+        {
+            VkDeviceAddress storage_old = 0;
+            VkDeviceAddress storage_new = 0;
+        };
+        rehash_params_t rehash_params;
+        rehash_params.storage_old = hashmap_storage_bda_binary_.device_address;
+        rehash_params.storage_new = storage.device_address;
+
+        injected->CmdBindPipeline(command_buffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline_bda_rehash_);
+        injected->CmdPushConstants(
+            command_buffer, pipeline_layout_, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof(rehash_params_t), &rehash_params);
+        // dispatch workgroups
+        constexpr uint32_t wg_size = 32;
+        injected->CmdDispatch(command_buffer, util::div_up(hashmap_capacity_bda_binary_, wg_size), 1, 1);
         barrier(command_buffer,
-                hashmap_storage_bda_binary_.temp_buffer.handle,
-                VK_PIPELINE_STAGE_TRANSFER_BIT,
-                VK_ACCESS_TRANSFER_WRITE_BIT,
+                storage.temp_buffer.handle,
+                VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+                VK_ACCESS_SHADER_WRITE_BIT,
                 VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
                 VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT);
 
-        auto& current_control_block    = *static_cast<gpu_array_t*>(hashmap_control_block_bda_binary_.mapped_data);
-        current_control_block.capacity = hashmap_storage_bda_binary_.num_bytes / hashmap_elem_size;
-        current_control_block.storage  = hashmap_storage_bda_binary_.device_address;
-    };
-
-    // if that buffer already existed we read back some values
-    bool init_address_blacklist = hashmap_control_block_bda_binary_.temp_buffer.handle == VK_NULL_HANDLE;
-
-    if (!create_control_block())
-    {
-        GFXRECON_LOG_ERROR("VulkanAddressReplacer: hashmap_control_block_bda_binary_ creation failed");
-        return;
+        hashmap_retired_storage_bda_binary_.push_back(std::move(hashmap_storage_bda_binary_));
     }
 
-    auto prev_buffer = hashmap_storage_bda_binary_.temp_buffer.handle;
+    // submit + sync, before exchanging the storage
+    queue_submit_helper.reset();
 
-    auto& hashmap_control_block = *reinterpret_cast<gpu_array_t*>(hashmap_control_block_bda_binary_.mapped_data);
-
-    if (!create_storage(hashmap_control_block.capacity))
-    {
-        GFXRECON_LOG_ERROR("VulkanAddressReplacer: hashmap_storage_bda_binary_ creation failed");
-        return;
-    }
-
-    if (!init_address_blacklist)
-    {
-        const float load_factor =
-            static_cast<float>(hashmap_control_block.size) / static_cast<float>(hashmap_control_block.capacity);
-        if (load_factor > max_load_factor)
-        {
-            // store previous storage
-            previous_hashmap_storage_bda_binary = std::move(hashmap_storage_bda_binary_);
-            previous_hashmap_control_block      = std::move(hashmap_control_block_bda_binary_);
-
-            GFXRECON_LOG_DEBUG(
-                "%s(): hashmap_control_block_bda_binary_: %d / %d (load-factor: %.2f) -> Resize (x %.1f) + Rehashing",
-                __func__,
-                hashmap_control_block.size,
-                hashmap_control_block.capacity,
-                hashmap_control_block.size / static_cast<float>(hashmap_control_block.capacity),
-                grow_factor);
-        }
-    }
-
-    // init hashmap storage
-    if (prev_buffer != hashmap_storage_bda_binary_.temp_buffer.handle)
-    {
-        std::optional<QueueSubmitHelper> queue_submit_helper;
-
-        if (command_buffer != submit_asset_.command_buffer)
-        {
-            if (!init_queue_assets())
-            {
-                GFXRECON_LOG_ERROR("%s(): cannot initialize a local command-buffer", __func__);
-            }
-
-            // reset/submit/sync command-buffer
-            queue_submit_helper = QueueSubmitHelper(
-                device_table_.get(), device_, submit_asset_.command_buffer, queue_, submit_asset_.fence);
-            command_buffer = submit_asset_.command_buffer;
-        }
-
-        if (init_address_blacklist)
-        {
-            init_storage(command_buffer);
-        }
-        else
-        {
-            // we need a bigger boat. this will require running a local rehashing-dispatch
-            GFXRECON_ASSERT(previous_hashmap_control_block && previous_hashmap_storage_bda_binary);
-            GFXRECON_ASSERT(hashmap_control_block_bda_binary_.temp_buffer.handle == VK_NULL_HANDLE &&
-                            hashmap_storage_bda_binary_.temp_buffer.handle == VK_NULL_HANDLE);
-
-            // defer cleanup of previous control-block
-            hashmap_control_block_bda_binary_prev_ = std::move(*previous_hashmap_control_block);
-
-            const auto& previous_control_block =
-                *static_cast<gpu_array_t*>(hashmap_control_block_bda_binary_prev_.mapped_data);
-
-            // create new storage- and control-blocks
-            create_control_block();
-            create_storage(static_cast<uint32_t>(static_cast<float>(previous_control_block.capacity) * grow_factor));
-            init_storage(command_buffer);
-
-            struct rehash_params_t
-            {
-                VkDeviceAddress hashmap_old = 0;
-                VkDeviceAddress hashmap_new = 0;
-            };
-            rehash_params_t rehash_params;
-            rehash_params.hashmap_old = hashmap_control_block_bda_binary_prev_.device_address;
-            rehash_params.hashmap_new = hashmap_control_block_bda_binary_.device_address;
-
-            injected->CmdBindPipeline(
-                submit_asset_.command_buffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline_bda_rehash_);
-            injected->CmdPushConstants(submit_asset_.command_buffer,
-                                       pipeline_layout_,
-                                       VK_SHADER_STAGE_COMPUTE_BIT,
-                                       0,
-                                       sizeof(rehash_params_t),
-                                       &rehash_params);
-            // dispatch workgroups
-            constexpr uint32_t wg_size = 32;
-            injected->CmdDispatch(
-                submit_asset_.command_buffer, util::div_up(previous_control_block.capacity, wg_size), 1, 1);
-        }
-    }
+    hashmap_storage_bda_binary_   = std::move(storage);
+    hashmap_capacity_bda_binary_  = capacity;
+    hashmap_control_block.storage = hashmap_storage_bda_binary_.device_address;
+    return true;
 }
 
 GFXRECON_END_NAMESPACE(decode)

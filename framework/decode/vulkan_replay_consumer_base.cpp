@@ -11833,9 +11833,7 @@ void VulkanReplayConsumerBase::ClearCommandBufferInfo(VulkanCommandBufferInfo* c
     command_buffer_info->dynamic_rendering_contexts.clear();
     command_buffer_info->image_layout_barriers.clear();
     command_buffer_info->bound_pipelines.clear();
-    command_buffer_info->push_constant_data.clear();
-    command_buffer_info->push_constant_stage_flags     = 0;
-    command_buffer_info->push_constant_pipeline_layout = VK_NULL_HANDLE;
+    command_buffer_info->push_constants.Clear();
     command_buffer_info->addresses_to_replace.clear();
     command_buffer_info->addresses_to_resolve.clear();
     command_buffer_info->in_rendering_scope = false;
@@ -12073,7 +12071,7 @@ void VulkanReplayConsumerBase::OverrideCmdBindPipeline(PFN_vkCmdBindPipeline    
         {
             const auto& address_tracker  = GetDeviceAddressTracker(device_info);
             auto&       address_replacer = GetDeviceAddressReplacer(device_info);
-            address_replacer.ProcessCmdBindPipeline(command_buffer_info, address_tracker);
+            address_replacer.ProcessCmdBindPipeline(command_buffer_info, pipelineBindPoint, address_tracker);
         }
     }
 }
@@ -12098,19 +12096,16 @@ void VulkanReplayConsumerBase::OverrideCmdPushConstants(PFN_vkCmdPushConstants  
         auto* device_info = GetObjectInfoTable().GetVkDeviceInfo(command_buffer_info->parent_id);
         GFXRECON_ASSERT(device_info != nullptr);
 
+        // keep track of current push-constants
+        command_buffer_info->push_constants.Push({ pipeline_layout, stage_flags, offset, size }, data);
+
         if (UseAddressReplacement(device_info))
         {
             const auto& address_tracker  = GetDeviceAddressTracker(device_info);
             auto&       address_replacer = GetDeviceAddressReplacer(device_info);
-            address_replacer.ProcessCmdPushConstants(
-                command_buffer_info, stage_flags, offset, size, data, address_tracker);
+            address_replacer.ProcessCmdPushConstants(command_buffer_info, offset, size, data, address_tracker);
+            memcpy(command_buffer_info->push_constants.replay_data.data() + offset, data, size);
         }
-
-        // keep track of current push-constants
-        command_buffer_info->push_constant_stage_flags     = stage_flags;
-        command_buffer_info->push_constant_pipeline_layout = pipeline_layout;
-        command_buffer_info->push_constant_data.resize(offset + size, 0);
-        memcpy(command_buffer_info->push_constant_data.data() + offset, data, size);
     }
     func(command_buffer, pipeline_layout, stage_flags, offset, size, data);
 }
@@ -12138,18 +12133,16 @@ void VulkanReplayConsumerBase::OverrideCmdPushConstants2(
     uint32_t           offset      = push_constants_info->offset;
     uint32_t           size        = push_constants_info->size;
 
+    // keep track of current push-constants
+    command_buffer_info->push_constants.Push({ pipeline_layout, stage_flags, offset, size }, data);
+
     if (UseAddressReplacement(device_info))
     {
         const auto& address_tracker  = GetDeviceAddressTracker(device_info);
         auto&       address_replacer = GetDeviceAddressReplacer(device_info);
-        address_replacer.ProcessCmdPushConstants(command_buffer_info, stage_flags, offset, size, data, address_tracker);
+        address_replacer.ProcessCmdPushConstants(command_buffer_info, offset, size, data, address_tracker);
+        memcpy(command_buffer_info->push_constants.replay_data.data() + offset, data, size);
     }
-
-    // keep track of current push-constants
-    command_buffer_info->push_constant_stage_flags     = stage_flags;
-    command_buffer_info->push_constant_pipeline_layout = pipeline_layout;
-    command_buffer_info->push_constant_data.resize(offset + size, 0);
-    memcpy(command_buffer_info->push_constant_data.data() + offset, data, size);
 
     func(command_buffer, push_constants_info);
 }
