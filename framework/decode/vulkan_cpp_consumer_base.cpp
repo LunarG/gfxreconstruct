@@ -671,7 +671,9 @@ void VulkanCppConsumerBase::Generate_vkGetSwapchainImagesKHR(args::GetSwapchainI
     {
         const std::string swapchain_image_count_var_name = "pSwapchainImageCount_" + std::to_string(GetNextId());
         AddKnownVariables("uint32_t", swapchain_image_count_var_name);
-        ptr_map_[&args.pSwapchainImageCount] = swapchain_image_count_var_name;
+        // Each Generate_ call has its own args object, so &args.pSwapchainImageCount cannot
+        // be used to find this name on the later image-fill call. The swapchain handle can.
+        swapchain_image_count_map_[args.swapchain] = swapchain_image_count_var_name;
     }
     else
     {
@@ -679,7 +681,7 @@ void VulkanCppConsumerBase::Generate_vkGetSwapchainImagesKHR(args::GetSwapchainI
         fprintf(file,
                 "\t%s = new VkImage[%s];\n",
                 swapchain_images_var_name.c_str(),
-                ptr_map_[&args.pSwapchainImageCount].c_str());
+                swapchain_image_count_map_[args.swapchain].c_str());
         AddKnownVariables("VkImage*", swapchain_images_var_name);
         if (args.result == VK_SUCCESS)
         {
@@ -702,7 +704,7 @@ void VulkanCppConsumerBase::Generate_vkGetSwapchainImagesKHR(args::GetSwapchainI
             GetHandle(args.device).c_str(),
             handle_id_map_[args.swapchain].c_str(),
             captured_swapchain_count,
-            ptr_map_[&args.pSwapchainImageCount].c_str(),
+            swapchain_image_count_map_[args.swapchain].c_str(),
             swapchain_images_var_name.c_str(),
             util::ToString<VkResult>(args.result).c_str());
 }
