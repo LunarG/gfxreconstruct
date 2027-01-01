@@ -29,6 +29,7 @@
 #include "format/format_util.h"
 #include "util/logging.h"
 
+#include <cstring>
 #include <string>
 
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
@@ -152,6 +153,35 @@ file_processor::ProcessBlocksResult BlockProcessor::MakeResult(file_processor::P
                                                frame_tracker_.FileSupportsFrameMarkers());
 }
 
+bool BlockProcessor::SkipBlockByIndex(const BlockBuffer& block_buffer) const
+{
+    const auto base_type = format::RemoveCompressedBlockBit(block_buffer.Header().type);
+
+    // Preserve structural markers and annotations even if their indices are selected.
+    bool skip_block = ((base_type == format::kFunctionCallBlock) || (base_type == format::kMethodCallBlock) ||
+                       (base_type == format::kMetaDataBlock)) &&
+                      skip_block_ranges_.Contains(block_index_);
+    if (skip_block && (base_type == format::kMetaDataBlock) &&
+        (block_buffer.Header().size >= sizeof(format::MetaDataId)))
+    {
+        format::MetaDataId meta_data_id;
+        std::memcpy(&meta_data_id, block_buffer.GetData() + sizeof(format::BlockHeader), sizeof(meta_data_id));
+        if (format::GetMetaDataType(meta_data_id) == format::MetaDataType::kExecuteBlocksFromFile)
+        {
+            // Reading referenced blocks keeps subsequent indices stable; their indices can be skipped separately.
+            GFXRECON_LOG_WARNING("Ignoring --skip-index for ExecuteBlocksFromFile at block index %" PRIu64
+                                 " to preserve subsequent block indices",
+                                 block_index_);
+            skip_block = false;
+        }
+    }
+    if (skip_block)
+    {
+        GFXRECON_LOG_INFO("Skipping block index %" PRIu64 " (type=%u)", block_index_, block_buffer.Header().type);
+    }
+    return skip_block;
+}
+
 template <typename Policy>
 file_processor::ProcessBlockState BlockProcessor::ProcessBlock(Policy& policy, BlockBuffer& block_buffer)
 {
@@ -179,7 +209,7 @@ file_processor::ProcessBlockState BlockProcessor::ProcessBlock(Policy& policy, B
     file_processor::ProcessBlockState process_state = file_processor::ProcessBlockState::kContinue;
     file_processor::ProcessVisitor    process_visitor(*this);
 
-    const bool skip_block = block_skip_ && (*block_skip_)(block_index_);
+    const bool skip_block = (block_skip_ && (*block_skip_)(block_index_)) || SkipBlockByIndex(block_buffer);
     if (!skip_block)
     {
         block_parser.SetBlockIndex(block_index_);
