@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2022 LunarG, Inc.
+** Copyright (c) 2022-2026 LunarG, Inc.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -33,36 +33,36 @@ Dx12ResourceValueTrackingConsumer::Dx12ResourceValueTrackingConsumer(
     auto get_current_block_index_func = std::bind(static_cast<uint64_t (Dx12ReplayConsumerBase::*)(void)>(
                                                       &Dx12ResourceValueTrackingConsumer::GetCurrentBlockIndex),
                                                   this);
-    GetResourceValueMapper()->EnableResourceValueTracker(get_current_block_index_func, experimental_tracker);
+    GetCpuResourceValueTranslator()->EnableResourceValueTracker(get_current_block_index_func, experimental_tracker);
 }
 
 void Dx12ResourceValueTrackingConsumer::GetTrackedResourceValues(Dx12FillCommandResourceValueMap& tracked_values)
 {
-    // For already DXR-optimized file, Dx12ResourceValueMapper is nullptr
-    if (GetResourceValueMapper() != nullptr)
+    // For already DXR-optimized file, Dx12CpuResourceValueTranslator is nullptr
+    if (GetCpuResourceValueTranslator() != nullptr)
     {
-        GetResourceValueMapper()->GetTrackedResourceValues(tracked_values);
+        GetCpuResourceValueTranslator()->GetTrackedResourceValues(tracked_values);
     }
 }
 
 void Dx12ResourceValueTrackingConsumer::GetUnassociatedResourceValues(
     Dx12UnassociatedResourceValueMap& unassociated_values)
 {
-    // For already DXR-optimized file, Dx12ResourceValueMapper is nullptr
-    if (GetResourceValueMapper() != nullptr)
+    // For already DXR-optimized file, Dx12CpuResourceValueTranslator is nullptr
+    if (GetCpuResourceValueTranslator() != nullptr)
     {
-        GetResourceValueMapper()->GetUnassociatedResourceValues(unassociated_values);
+        GetCpuResourceValueTranslator()->GetUnassociatedResourceValues(unassociated_values);
     }
 }
 
 void Dx12ResourceValueTrackingConsumer::SetUnassociatedResourceValues(
     Dx12FillCommandResourceValueMap&& tracked_values, Dx12UnassociatedResourceValueMap&& unassociated_values)
 {
-    // For already DXR-optimized file, Dx12ResourceValueMapper is nullptr
-    if (GetResourceValueMapper() != nullptr)
+    // For already DXR-optimized file, Dx12CpuResourceValueTranslator is nullptr
+    if (GetCpuResourceValueTranslator() != nullptr)
     {
-        GetResourceValueMapper()->SetUnassociatedResourceValues(std::move(tracked_values),
-                                                                std::move(unassociated_values));
+        GetCpuResourceValueTranslator()->SetUnassociatedResourceValues(std::move(tracked_values),
+                                                                       std::move(unassociated_values));
     }
 }
 
@@ -130,15 +130,15 @@ void Dx12ResourceValueTrackingConsumer::OverrideExecuteIndirect(DxObjectInfo* co
 
     command_list_extra_info->requires_sync_after_execute = true;
 
-    if (GetResourceValueMapper() != nullptr)
+    if (GetCpuResourceValueTranslator() != nullptr)
     {
-        GetResourceValueMapper()->PostProcessExecuteIndirect(command_list_object_info,
-                                                             command_signature_object_info,
-                                                             max_command_count,
-                                                             argument_buffer_object_info,
-                                                             argument_buffer_offset,
-                                                             count_buffer_object_info,
-                                                             count_buffer_offset);
+        GetCpuResourceValueTranslator()->PostProcessExecuteIndirect(command_list_object_info,
+                                                                    command_signature_object_info,
+                                                                    max_command_count,
+                                                                    argument_buffer_object_info,
+                                                                    argument_buffer_offset,
+                                                                    count_buffer_object_info,
+                                                                    count_buffer_offset);
     }
 }
 
@@ -164,9 +164,10 @@ void Dx12ResourceValueTrackingConsumer::OverrideBuildRaytracingAccelerationStruc
     auto command_list_extra_info = GetExtraInfo<D3D12CommandListInfo>(command_list4_object_info);
     command_list_extra_info->requires_sync_after_execute = true;
 
-    if (GetResourceValueMapper() != nullptr)
+    if (GetCpuResourceValueTranslator() != nullptr)
     {
-        GetResourceValueMapper()->PostProcessBuildRaytracingAccelerationStructure(command_list4_object_info, desc);
+        GetCpuResourceValueTranslator()->PostProcessBuildRaytracingAccelerationStructure(command_list4_object_info,
+                                                                                         desc);
     }
 }
 
@@ -183,9 +184,9 @@ void Dx12ResourceValueTrackingConsumer::OverrideDispatchRays(
     auto command_list_extra_info = GetExtraInfo<D3D12CommandListInfo>(command_list4_object_info);
     command_list_extra_info->requires_sync_after_execute = true;
 
-    if (GetResourceValueMapper() != nullptr)
+    if (GetCpuResourceValueTranslator() != nullptr)
     {
-        GetResourceValueMapper()->PostProcessDispatchRays(command_list4_object_info, desc_decoder);
+        GetCpuResourceValueTranslator()->PostProcessDispatchRays(command_list4_object_info, desc_decoder);
     }
 }
 

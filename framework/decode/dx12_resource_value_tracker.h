@@ -1,6 +1,6 @@
 /*
-** Copyright (c) 2022 LunarG, Inc.
-** Copyright (c) 2022 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 LunarG, Inc.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -82,7 +82,7 @@ class Dx12ResourceValueTracker
         get_current_block_index_func_(get_current_block_index_func)
     {}
 
-    // When Dx12ResourceValueMapper encounters a resource value that needs to be mapped, it will call
+    // When Dx12CpuResourceValueTranslator encounters a resource value that needs to be mapped, it will call
     // AddTrackedResourceValue which tries to determine which FillMemoryCommand originally wrote the data based on the
     // FillMemoryCommands and resource copies previously processed by the Dx12ResourceValueTracker.
     virtual bool AddTrackedResourceValue(format::HandleId              resource_id,

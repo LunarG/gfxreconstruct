@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2021 LunarG, Inc.
+** Copyright (c) 2021-2026 LunarG, Inc.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -62,6 +62,7 @@ void Dx12DescriptorMap::AddGpuDescriptorHeap(const D3D12_GPU_DESCRIPTOR_HANDLE& 
     heap_info.replay_increments  = heap_info_replay_increments;
 
     descriptor_gpu_addresses_[heap_info.capture_begin] = heap_info;
+    ++version_;
 }
 
 void Dx12DescriptorMap::GetCpuAddress(D3D12_CPU_DESCRIPTOR_HANDLE& descriptor) const
@@ -92,7 +93,27 @@ void Dx12DescriptorMap::RemoveCpuDescriptorHeap(const size_t capture_cpu_addr_be
 
 void Dx12DescriptorMap::RemoveGpuDescriptorHeap(const uint64_t capture_gpu_addr_begin)
 {
-    descriptor_gpu_addresses_.erase(capture_gpu_addr_begin);
+    if (descriptor_gpu_addresses_.erase(capture_gpu_addr_begin) > 0)
+    {
+        ++version_;
+    }
+}
+
+void Dx12DescriptorMap::GetGpuHeaps(std::vector<GpuDescriptorHeapRange>& heaps) const
+{
+    heaps.clear();
+    heaps.reserve(descriptor_gpu_addresses_.size());
+    for (const auto& entry : descriptor_gpu_addresses_)
+    {
+        const auto& info              = entry.second;
+        uint32_t    capture_increment = (*info.capture_increments)[info.descriptor_type];
+        uint32_t    replay_increment  = (*info.replay_increments)[info.descriptor_type];
+        heaps.push_back({ info.capture_begin,
+                          info.capture_begin + static_cast<uint64_t>(capture_increment) * info.descriptor_count,
+                          info.replay_begin,
+                          capture_increment,
+                          replay_increment });
+    }
 }
 
 GFXRECON_END_NAMESPACE(decode)
