@@ -47,6 +47,9 @@ constexpr uint32_t kDefaultWaitTimeout = INFINITE;
 
 constexpr uint64_t kInternalEventId = static_cast<uint64_t>(~0);
 
+// A batch retains both CPU data and upload allocations, regardless of available system memory.
+constexpr size_t kMaxResourceInitBatchSize = 256 * 1024 * 1024;
+
 template <typename T, typename U>
 void SetExtraInfo(HandlePointerDecoder<T>* decoder, std::unique_ptr<U>&& extra_info)
 {
@@ -444,6 +447,165 @@ void Dx12ReplayConsumerBase::SetResourceInitInfoState(ResourceInitInfo&         
     resource_info.data.insert(resource_info.data.end(), data, data + command_header.data_size);
 }
 
+HRESULT Dx12ReplayConsumerBase::InitializeLargeBuffer(const ResourceInitInfo&                     resource_info,
+                                                      const format::InitSubresourceCommandHeader& command_header,
+                                                      const uint8_t*                              data)
+{
+    using CopyType           = graphics::Dx12ResourceDataUtil::CopyType;
+    constexpr auto copy_type = CopyType::kCopyTypeWrite;
+    auto*          resource  = resource_info.resource;
+    GFXRECON_CHECK_CONVERSION_DATA_LOSS(size_t, command_header.data_size);
+    const auto size = static_cast<size_t>(command_header.data_size);
+
+    auto write = [&](ID3D12Resource* target, const uint8_t* source, size_t byte_count) {
+        uint8_t*      mapped = nullptr;
+        const HRESULT result = graphics::dx12::MapSubresource(target, 0, &graphics::dx12::kZeroRange, mapped);
+        if (SUCCEEDED(result))
+        {
+            util::platform::MemoryCopy(mapped, byte_count, source, byte_count);
+            ApplyFillMemoryResourceValueCommand(0, byte_count, source, mapped);
+            target->Unmap(0, nullptr);
+        }
+        return result;
+    };
+
+    const auto initial_state  = static_cast<D3D12_RESOURCE_STATES>(command_header.initial_state);
+    const auto final_state    = static_cast<D3D12_RESOURCE_STATES>(command_header.resource_state);
+    const bool wrote_directly = (resource_info.try_map_and_copy) &&
+                                (graphics::Dx12ResourceDataUtil::IsResourceCpuAccessible(resource, copy_type)) &&
+                                (SUCCEEDED(write(resource, data, size)));
+    if ((wrote_directly) && (initial_state == final_state))
+    {
+        return S_OK;
+    }
+
+    if ((initial_state | final_state) & D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE)
+    {
+        return E_INVALIDARG;
+    }
+
+    // Keep an annotated buffer contiguous so resource values can be patched across chunk boundaries.
+    const size_t chunk_size = fill_memory_resource_value_info_.types.empty() ? kMaxResourceInitBatchSize : size;
+    graphics::dx12::ID3D12ResourceComPtr staging;
+    if (!wrote_directly)
+    {
+        staging = resource_data_util_->CreateStagingBuffer(copy_type, chunk_size);
+        if (staging == nullptr)
+        {
+            return E_OUTOFMEMORY;
+        }
+    }
+
+    auto device = graphics::dx12::GetDeviceComPtrFromChild<ID3D12Device>(resource);
+    if (device == nullptr)
+    {
+        return E_FAIL;
+    }
+
+    D3D12_COMMAND_QUEUE_DESC                 queue_desc = {};
+    graphics::dx12::ID3D12CommandQueueComPtr queue;
+    graphics::dx12::CommandSet               commands;
+    graphics::dx12::ID3D12FenceComPtr        fence;
+    queue_desc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
+    HRESULT result  = S_OK;
+    if ((FAILED(result = device->CreateCommandQueue(&queue_desc, IID_PPV_ARGS(&queue)))) ||
+        (FAILED(result = device->CreateCommandAllocator(queue_desc.Type, IID_PPV_ARGS(&commands.allocator)))) ||
+        (FAILED(result = device->CreateCommandList(
+                    0, queue_desc.Type, commands.allocator, nullptr, IID_PPV_ARGS(&commands.list)))) ||
+        (FAILED(result = device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence)))))
+    {
+        return result;
+    }
+
+    auto transition = [&](D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after) {
+        D3D12_RESOURCE_BARRIER barrier{};
+        barrier.Type       = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+        barrier.Transition = { resource, 0, before, after };
+        commands.list->ResourceBarrier(1, &barrier);
+    };
+
+    ID3D12Pageable* const pageable    = resource;
+    uint64_t              fence_value = 0;
+    for (size_t offset = 0; offset < size;)
+    {
+        if (wrote_directly)
+        {
+            // CPU writes do not change the GPU state of a mappable CUSTOM buffer.
+            transition(initial_state, final_state);
+            offset = size;
+        }
+        else
+        {
+            const size_t byte_count = std::min(chunk_size, size - offset);
+            if (FAILED(result = write(staging, data + offset, byte_count)))
+            {
+                break;
+            }
+
+            // Buffers decay to COMMON between submissions. Apply the captured final state only on the last copy.
+            if ((offset == 0) && (initial_state != D3D12_RESOURCE_STATE_COMMON))
+            {
+                transition(initial_state, D3D12_RESOURCE_STATE_COMMON);
+            }
+            commands.list->CopyBufferRegion(resource, offset, staging, 0, byte_count);
+            offset += byte_count;
+            if ((offset == size) && (final_state != D3D12_RESOURCE_STATE_COMMON) &&
+                (final_state != D3D12_RESOURCE_STATE_COPY_DEST))
+            {
+                transition(D3D12_RESOURCE_STATE_COPY_DEST, final_state);
+            }
+        }
+        if ((FAILED(result = commands.list->Close())) || (FAILED(result = device->MakeResident(1, &pageable))))
+        {
+            break;
+        }
+        ID3D12CommandList* const lists[] = { commands.list };
+        queue->ExecuteCommandLists(1, lists);
+        ++fence_value;
+        result = queue->Signal(fence, fence_value);
+        if ((FAILED(result)) && (FAILED(result = queue->Signal(fence, fence_value))))
+        {
+            if (SUCCEEDED(device->GetDeviceRemovedReason()))
+            {
+                // No fence was queued. Keep in-flight objects alive until the fatal replay exits.
+                resource->AddRef();
+                staging.Detach();
+                commands.list.Detach();
+                commands.allocator.Detach();
+                fence.Detach();
+                queue.Detach();
+            }
+            return result;
+        }
+        // Verify completion even if the blocking wait fails.
+        fence->SetEventOnCompletion(fence_value, nullptr);
+        while (fence->GetCompletedValue() < fence_value)
+        {
+            const HRESULT device_result = device->GetDeviceRemovedReason();
+            if (FAILED(device_result))
+            {
+                return device_result;
+            }
+            Sleep(1);
+        }
+        const HRESULT device_result = device->GetDeviceRemovedReason();
+        if (FAILED(device_result))
+        {
+            return device_result;
+        }
+        if (FAILED(device->Evict(1, &pageable)))
+        {
+            GFXRECON_LOG_WARNING("Failed to evict resource after initializing resource data.");
+        }
+        if ((offset < size) && ((FAILED(result = commands.allocator->Reset())) ||
+                                (FAILED(result = commands.list->Reset(commands.allocator, nullptr)))))
+        {
+            break;
+        }
+    }
+    return result;
+}
+
 void Dx12ReplayConsumerBase::ApplyBatchedResourceInitInfo(
     std::unordered_map<ID3D12Resource*, ResourceInitInfo>& resource_infos)
 {
@@ -568,6 +730,8 @@ void Dx12ReplayConsumerBase::ApplyBatchedResourceInitInfo(
         resource_data_util_->CloseCommandList();
         resource_data_util_->ExecuteAndWaitForCommandList();
         resource_infos.clear();
+        resource_init_batch_size_ = 0;
+        resource_data_util_->ResetHeapStagingBuffer();
     }
 }
 
@@ -640,9 +804,6 @@ void Dx12ReplayConsumerBase::ProcessEndResourceInitCommand(format::HandleId devi
 void Dx12ReplayConsumerBase::ProcessInitSubresourceCommand(const format::InitSubresourceCommandHeader& command_header,
                                                            const uint8_t*                              data)
 {
-    HRESULT result = E_FAIL;
-
-    auto device            = MapObject<ID3D12Device>(command_header.device_id);
     auto device_info       = GetObjectInfo(command_header.device_id);
     auto extra_device_info = GetExtraInfo<D3D12DeviceInfo>(device_info);
     auto resource_info     = GetObjectInfo(command_header.resource_id);
@@ -650,16 +811,16 @@ void Dx12ReplayConsumerBase::ProcessInitSubresourceCommand(const format::InitSub
 
     GFXRECON_ASSERT(MapObject<ID3D12Resource>(command_header.resource_id) == resource);
 
-    // System has enough memory to batch the next Copy()
     ResourceInitInfo resource_init_info = {};
     resource_init_info.resource_id      = command_header.resource_id;
     resource_init_info.resource         = resource;
     bool is_reserved_resource           = false;
     bool is_texture_with_unknown_layout = false;
-    if (resource_info->extra_info != nullptr)
+    auto resource_extra_info =
+        resource_info->extra_info != nullptr ? GetExtraInfo<D3D12ResourceInfo>(resource_info) : nullptr;
+    if (resource_extra_info != nullptr)
     {
         // Reserved resource has to be uploaded via staging buffer
-        auto resource_extra_info       = GetExtraInfo<D3D12ResourceInfo>(resource_info);
         is_reserved_resource           = resource_extra_info->is_reserved_resource;
         is_texture_with_unknown_layout = graphics::dx12::IsTextureWithUnknownLayout(resource_extra_info->desc.Dimension,
                                                                                     resource_extra_info->desc.Layout);
@@ -686,43 +847,79 @@ void Dx12ReplayConsumerBase::ProcessInitSubresourceCommand(const format::InitSub
                                                  temp_subresource_layouts,
                                                  required_data_size);
 
-        if (required_data_size <= resource_data_util_->GetHeapStagingBufferTotalSize())
+        if ((!resource_init_infos_.empty()) &&
+            ((resource_init_batch_size_ >= kMaxResourceInitBatchSize) ||
+             (required_data_size > kMaxResourceInitBatchSize - resource_init_batch_size_)))
         {
-            // Flush and rewind the heap when this resource doesn't fit in the remaining space.
-            if (required_data_size > resource_data_util_->GetHeapStagingBufferAvailableSize())
+            ApplyBatchedResourceInitInfo(resource_init_infos_);
+        }
+
+        // Consume large buffers directly from the decoded block rather than keeping a CPU copy.
+        if ((required_data_size > kMaxResourceInitBatchSize) && (command_header.subresource == 0) &&
+            (command_header.data_size == required_data_size) && (resource_extra_info != nullptr) &&
+            (resource_extra_info->desc.Dimension == D3D12_RESOURCE_DIMENSION_BUFFER))
+        {
+            if (command_header.barrier_flags & D3D12_RESOURCE_BARRIER_FLAG_BEGIN_ONLY)
             {
-                ApplyBatchedResourceInitInfo(resource_init_infos_);
-                resource_data_util_->ResetHeapStagingBuffer();
+                GFXRECON_LOG_FATAL("Cannot restore the pending split barrier for large DX12 buffer %" PRIu64
+                                   ": the snapshot does not record StateBefore.",
+                                   command_header.resource_id);
+                return;
+            }
+            const HRESULT result = InitializeLargeBuffer(resource_init_info, command_header, data);
+            if (SUCCEEDED(result))
+            {
+                resource_extra_info->resource_state_infos = {
+                    { static_cast<D3D12_RESOURCE_STATES>(command_header.resource_state),
+                      static_cast<D3D12_RESOURCE_BARRIER_FLAGS>(command_header.barrier_flags) }
+                };
+            }
+            else
+            {
+                GFXRECON_LOG_FATAL("Failed to initialize large DX12 buffer %" PRIu64
+                                   " (error = %lx). Replay cannot continue.",
+                                   command_header.resource_id,
+                                   result);
+            }
+        }
+        else
+        {
+            if (required_data_size <= resource_data_util_->GetHeapStagingBufferTotalSize())
+            {
+                // Flush and rewind the heap when this resource doesn't fit in the remaining space.
+                if (required_data_size > resource_data_util_->GetHeapStagingBufferAvailableSize())
+                {
+                    ApplyBatchedResourceInitInfo(resource_init_infos_);
+                }
+
+                resource_init_info.staging_resource = resource_data_util_->GetHeapStagingBuffer(required_data_size);
             }
 
-            resource_init_info.staging_resource = resource_data_util_->GetHeapStagingBuffer(required_data_size);
-        }
-
-        if (resource_init_info.staging_resource == nullptr)
-        {
-            // Not able to use the heap, so take the committed staging buffer path.
-            const double max_mem_usage = static_cast<double>(options_.memory_usage) / 100.0;
-            if (!graphics::dx12::IsMemoryAvailable(
-                    required_data_size, extra_device_info->adapter3, max_mem_usage, extra_device_info->is_uma))
+            if (resource_init_info.staging_resource == nullptr)
             {
-                ApplyBatchedResourceInitInfo(resource_init_infos_);
+                // Not able to use the heap, so take the committed staging buffer path.
+                const double max_mem_usage = static_cast<double>(options_.memory_usage) / 100.0;
+                if ((!resource_init_infos_.empty()) &&
+                    (!graphics::dx12::IsMemoryAvailable(
+                        required_data_size, extra_device_info->adapter3, max_mem_usage, extra_device_info->is_uma)))
+                {
+                    ApplyBatchedResourceInitInfo(resource_init_infos_);
+                }
+
+                resource_init_info.staging_resource = resource_data_util_->CreateStagingBuffer(
+                    graphics::Dx12ResourceDataUtil::CopyType::kCopyTypeWrite, required_data_size);
             }
 
-            // Prepare the staging buffer for the next resource.
-            resource_init_info.staging_resource = resource_data_util_->CreateStagingBuffer(
-                graphics::Dx12ResourceDataUtil::CopyType::kCopyTypeWrite, required_data_size);
+            SetResourceInitInfoState(resource_init_info, command_header, data);
+
+            if (command_header.subresource == 0)
+            {
+                ApplyFillMemoryResourceValueCommand(0, command_header.data_size, data, resource_init_info.data.data());
+            }
+
+            resource_init_infos_.emplace(resource, std::move(resource_init_info));
+            resource_init_batch_size_ += required_data_size;
         }
-
-        SetResourceInitInfoState(resource_init_info, command_header, data);
-
-        // Only for buffer resources (which contain 1 subresource), map any resource values contained in the data.
-        if (command_header.subresource == 0)
-        {
-            ApplyFillMemoryResourceValueCommand(
-                0, resource_init_info.subresource_sizes[0], data, resource_init_info.data.data());
-        }
-
-        resource_init_infos_.insert(std::make_pair(resource, resource_init_info));
     }
     else
     {
@@ -731,9 +928,9 @@ void Dx12ReplayConsumerBase::ProcessInitSubresourceCommand(const format::InitSub
         SetResourceInitInfoState(find_resource_info->second, command_header, data);
     }
 
-    if ((resource_value_mapper_ != nullptr) && (resource_init_info.resource != nullptr))
+    if ((resource_value_mapper_ != nullptr) && (resource != nullptr))
     {
-        resource_value_mapper_->PostProcessInitSubresourceCommand(resource_init_info.resource, command_header, data);
+        resource_value_mapper_->PostProcessInitSubresourceCommand(resource, command_header, data);
     }
 }
 
