@@ -277,7 +277,12 @@ FileProcessor::ReplayOneFrame(DispatchVisitor& dispatch_visitor, BlockIterator b
     while ((it != end) && (ProcessBlockState::kContinue == state))
     {
         ParsedBlock& block = *it;
-        GFXRECON_ASSERT(block.IsVisitable());
+        // Skip blocks that are not visitable.
+        if (!block.IsVisitable())
+        {
+            ++it;
+            continue;
+        }
 
         // update the "dispatched" block index for the application facing interfaces and decoders
         const uint64_t block_index = block.GetBlockIndex();

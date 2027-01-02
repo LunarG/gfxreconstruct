@@ -223,11 +223,6 @@ int main(int argc, const char** argv)
     }
 #endif
 
-    // Update logging with values retrieved from command line arguments
-    gfxrecon::util::Log::Settings log_settings;
-    GetLogSettings(arg_parser, log_settings);
-    gfxrecon::util::Log::UpdateWithSettings(log_settings);
-
     std::string filename_stem;
     std::string output_filename;
     std::string output_dir;
@@ -237,6 +232,15 @@ int main(int argc, const char** argv)
     JsonFormat  output_format        = GetOutputFormat(arg_parser);
     GetOutputFileName(
         arg_parser, input_filename, output_format, output_to_stdout, filename_stem, output_filename, output_dir);
+
+    // Update logging with values retrieved from command line arguments
+    gfxrecon::util::Log::Settings log_settings;
+    GetLogSettings(arg_parser, log_settings);
+
+    // JSON on stdout needs the console log target off to stay valid,
+    // which also means that info and warning messages will now go nowhere.
+    log_settings.write_to_console = !output_to_stdout;
+    gfxrecon::util::Log::UpdateWithSettings(log_settings);
 
     bool                  dump_binaries  = arg_parser.IsOptionSet(kIncludeBinariesOption);
     bool                  expand_flags   = arg_parser.IsOptionSet(kExpandFlagsOption);
@@ -348,7 +352,10 @@ int main(int argc, const char** argv)
                 }
             }
 
-            file_processor.InitializeFrameProcessing();
+            // A reader thread reads and decompresses the next blocks while this thread converts the current ones.
+            gfxrecon::decode::file_processor::FrameProcessingParams params;
+            params.async = true;
+            file_processor.InitializeFrameProcessing(params);
 
             // Pre-frame blocks go to the initial stream. Each loop iteration then completes one frame,
             // which the detection check, frame range, and file-per-frame logic below rely on.

@@ -117,7 +117,6 @@ void JsonWriter::WriteBlockEnd()
                         false,
                         nlohmann::json::error_handler_t::replace);
     Write(*os_, block);
-    os_->Flush();
 }
 
 nlohmann::ordered_json& JsonWriter::WriteApiCallStart(const ApiCallInfo& call_info, const std::string_view command_name)
