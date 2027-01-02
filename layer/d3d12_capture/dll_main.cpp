@@ -1,6 +1,6 @@
 /*
 ** Copyright (c) 2020 LunarG, Inc.
-** Copyright (c) 2022-2023 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -71,7 +71,7 @@ EXTERN_C bool InitializeD3D12Capture(gfxrecon::encode::D3D12DispatchTable* table
         table->D3D12GetInterface                    = gfxrecon::encode::D3D12GetInterface;
         table->D3D12CreateVersionedRootSignatureDeserializerFromSubobjectInLibrary =
             gfxrecon::encode::D3D12CreateVersionedRootSignatureDeserializerFromSubobjectInLibrary;
-        table->D3D12EnableExperimentalFeatures      = gfxrecon::encode::D3D12EnableExperimentalFeatures;
+        table->D3D12EnableExperimentalFeatures = gfxrecon::encode::D3D12EnableExperimentalFeatures;
 
         return true;
     }
@@ -82,7 +82,6 @@ EXTERN_C bool InitializeD3D12Capture(gfxrecon::encode::D3D12DispatchTable* table
 #ifdef GFXRECON_AGS_SUPPORT
 EXTERN_C bool InitializeAgsCapture(gfxrecon::encode::AgsDispatchTable* table)
 {
-
     if ((table != nullptr) && gfxrecon::encode::D3D12CaptureManager::CreateInstance())
     {
         // Store the real Ags functions with the capture manager.  The wrapper functions will retrieve the real
@@ -98,6 +97,7 @@ EXTERN_C bool InitializeAgsCapture(gfxrecon::encode::AgsDispatchTable* table)
         table->agsCheckDriverVersion                 = gfxrecon::encode::agsCheckDriverVersion;
         table->agsGetVersionNumber                   = gfxrecon::encode::agsGetVersionNumber;
         table->agsSetDisplayMode                     = gfxrecon::encode::agsSetDisplayMode;
+        table->agsGetGPUInfo                         = gfxrecon::encode::agsGetGPUInfo;
         table->agsDriverExtensionsDX12_PushMarker    = gfxrecon::encode::agsDriverExtensionsDX12_PushMarker;
         table->agsDriverExtensionsDX12_PopMarker     = gfxrecon::encode::agsDriverExtensionsDX12_PopMarker;
         table->agsDriverExtensionsDX12_SetMarker     = gfxrecon::encode::agsDriverExtensionsDX12_SetMarker;
@@ -106,7 +106,6 @@ EXTERN_C bool InitializeAgsCapture(gfxrecon::encode::AgsDispatchTable* table)
 
         return true;
     }
-
 
     return false;
 }
@@ -134,7 +133,6 @@ EXTERN_C void WINAPI ReleaseAgsCapture(gfxrecon::encode::AgsDispatchTable*)
 #endif // GFXRECON_AGS_SUPPORT
 }
 
-
 BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 {
     switch (fdwReason)
@@ -143,8 +141,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
             break;
         case DLL_PROCESS_DETACH:
             if (lpvReserved == nullptr)
-            {
-            }
+            {}
             break;
     }
 

@@ -1,7 +1,7 @@
 /*
 ** Copyright (c) 2018-2023 Valve Corporation
 ** Copyright (c) 2018-2023 LunarG, Inc.
-** Copyright (c) 2022-2023 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -1482,6 +1482,7 @@ enum ApiCallId : uint32_t
     ApiCall_Ags_agsDriverExtensionsDX12_PopMarker_6_0_1                                           = MakeApiCallId(ApiFamily_AGS, 0x1008),
     ApiCall_Ags_agsDriverExtensionsDX12_SetMarker_6_0_1                                           = MakeApiCallId(ApiFamily_AGS, 0x1009),
     ApiCall_Ags_agsDriverExtensionsDX12_CreateDevice_6_2_0                                        = MakeApiCallId(ApiFamily_AGS, 0x100a),
+    ApiCall_Ags_agsGetGPUInfo_6_3_0                                                               = MakeApiCallId(ApiFamily_AGS, 0x100b),
 
     ApiCall_D3D12Last,
 

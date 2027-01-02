@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2022-2023 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -50,6 +50,7 @@ struct AgsDispatchTable
     AGS_DRIVEREXTENSIONSDX12_DESTROYDEVICE agsDriverExtensionsDX12_DestroyDevice{ nullptr };
     AGS_GETVERSIONNUMBER                   agsGetVersionNumber{ nullptr };
     AGS_SETDISPLAYMODE                     agsSetDisplayMode{ nullptr };
+    AGS_GETGPUINFO                         agsGetGPUInfo{ nullptr };
     AGS_DRIVEREXTENSIONSDX12_PUSHMARKER    agsDriverExtensionsDX12_PushMarker{ nullptr };
     AGS_DRIVEREXTENSIONSDX12_POPMARKER     agsDriverExtensionsDX12_PopMarker{ nullptr };
     AGS_DRIVEREXTENSIONSDX12_SETMARKER     agsDriverExtensionsDX12_SetMarker{ nullptr };

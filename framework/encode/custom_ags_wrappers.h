@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2022-2023 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -55,6 +55,8 @@ AMD_AGS_API AGSReturnCode agsSetDisplayMode(AGSContext*               context,
                                             int                       deviceIndex,
                                             int                       displayIndex,
                                             const AGSDisplaySettings* settings);
+
+AMD_AGS_API AGSReturnCode agsGetGPUInfo(AGSContext* context, AGSGPUInfo* gpuInfo);
 
 AMD_AGS_API AGSReturnCode agsDriverExtensionsDX12_PushMarker(AGSContext*                context,
                                                              ID3D12GraphicsCommandList* commandList,

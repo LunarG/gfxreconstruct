@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2022-2023 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -46,7 +46,7 @@ void EncodeStruct(ParameterEncoder* encoder, const GUID& value);
 
 void EncodeStruct(ParameterEncoder* encoder, const AGSDX12ReturnedParams& value);
 
-void EncodeStruct(ParameterEncoder* encoder, const AGSDX12ReturnedParams::ExtensionsSupported& value);
+void EncodeStruct(ParameterEncoder* encoder, const AGSDX12ExtensionsSupported& value);
 
 void Encode_agsInitialize(
     AGSReturnCode result, int agsVersion, const AGSConfiguration* config, AGSContext** context, AGSGPUInfo* gpuInfo);
@@ -73,6 +73,8 @@ void Encode_agsGetVersionNumber(int result);
 
 void Encode_agsSetDisplayMode(
     AGSReturnCode result, AGSContext* context, int deviceIndex, int displayIndex, const AGSDisplaySettings* settings);
+
+void Encode_agsGetGPUInfo(AGSReturnCode result, AGSContext* context, AGSGPUInfo* gpuInfo);
 
 void Encode_agsDriverExtensionsDX12_PushMarker(AGSReturnCode              result,
                                                AGSContext*                context,

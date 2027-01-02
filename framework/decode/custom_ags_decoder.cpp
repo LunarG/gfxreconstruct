@@ -1,5 +1,5 @@
 /*
-** Copyright (c) 2022-2023 Advanced Micro Devices, Inc. All rights reserved.
+** Copyright (c) 2022-2026 Advanced Micro Devices, Inc. All rights reserved.
 **
 ** Permission is hereby granted, free of charge, to any person obtaining a
 ** copy of this software and associated documentation files (the "Software"),
@@ -73,6 +73,9 @@ void AgsDecoder::DecodeFunctionCall(format::ApiCallId  call_id,
         case format::ApiCallId::ApiCall_Ags_agsSetDisplayMode_6_0_1:
             Decode_agsSetDisplayMode(call_info, parameter_buffer, buffer_size);
             break;
+        case format::ApiCallId::ApiCall_Ags_agsGetGPUInfo_6_3_0:
+            Decode_agsGetGPUInfo(call_info, parameter_buffer, buffer_size);
+            break;
         case format::ApiCallId::ApiCall_Ags_agsDriverExtensionsDX12_PushMarker_6_0_1:
             Decode_agsDriverExtensionsDX12_PushMarker(call_info, parameter_buffer, buffer_size);
             break;
@@ -115,10 +118,17 @@ AgsDecoder::Decode_agsInitialize(const ApiCallInfo& call_info, const uint8_t* pa
     {
         ags_config = pConfiguration.GetMetaStructPointer()->decoded_value;
     }
+
+    // The GPU info is omitted from the capture file when agsInitialize fails, so pass nullptr to consumers.
+    const AGSGPUInfo* gpu_info = nullptr;
+    if (!pGPUInfo.IsNull() && pGPUInfo.HasData())
+    {
+        gpu_info = pGPUInfo.GetMetaStructPointer()->decoded_value;
+    }
+
     for (auto consumer : GetConsumers())
     {
-        consumer->Process_agsInitialize(
-            call_info, result, agsVersion, ags_config, context, *(pGPUInfo.GetMetaStructPointer()->decoded_value));
+        consumer->Process_agsInitialize(call_info, result, agsVersion, ags_config, context, gpu_info);
     }
 
     return bytes_read;
@@ -289,6 +299,37 @@ AgsDecoder::Decode_agsSetDisplayMode(const ApiCallInfo& call_info, const uint8_t
     {
         consumer->Process_agsSetDisplayMode(
             call_info, result, context, deviceIndex, displayIndex, settings.decoded_value);
+    }
+
+    return bytes_read;
+}
+
+size_t
+AgsDecoder::Decode_agsGetGPUInfo(const ApiCallInfo& call_info, const uint8_t* parameter_buffer, size_t buffer_size)
+{
+    size_t bytes_read = 0;
+
+    AGSContext*   context = nullptr;
+    AGSReturnCode result  = AGS_SUCCESS;
+
+    bytes_read += ValueDecoder::DecodeVoidPtr(
+        (parameter_buffer + bytes_read), (buffer_size - bytes_read), reinterpret_cast<uint64_t*>(&context));
+
+    StructPointerDecoder<Decoded_AGS_GPU_INFO> pGPUInfo;
+    bytes_read += pGPUInfo.Decode((parameter_buffer + bytes_read), (buffer_size - bytes_read));
+    bytes_read += ValueDecoder::DecodeInt32Value(
+        (parameter_buffer + bytes_read), (buffer_size - bytes_read), reinterpret_cast<int32_t*>(&result));
+
+    // The GPU info is omitted from the capture file when agsGetGPUInfo fails, so pass nullptr to consumers.
+    const AGSGPUInfo* gpu_info = nullptr;
+    if (!pGPUInfo.IsNull() && pGPUInfo.HasData())
+    {
+        gpu_info = pGPUInfo.GetMetaStructPointer()->decoded_value;
+    }
+
+    for (auto consumer : GetConsumers())
+    {
+        consumer->Process_agsGetGPUInfo(call_info, result, context, gpu_info);
     }
 
     return bytes_read;
