@@ -130,6 +130,42 @@ static uint64_t CountDumpedCommands(const VulkanReplayOptions& options)
     return total;
 }
 
+// The build input buffers of an acceleration structure are cloned when it is built. This can be long before the
+// command that dumps it. For that reason they are cloned if any command or snapshot of the request asks for them.
+static bool AnyCommandDumpsBuildInputBuffers(const VulkanReplayOptions& options)
+{
+    if (options.dump_resources_dump_build_AS_input_buffers)
+    {
+        return true;
+    }
+
+    const auto asks_for_them = [](const DumpResourcesDumpingOptions& dumping_options) {
+        return dumping_options.dump_build_as_input_buffers.value_or(false);
+    };
+
+    for (const CommandDumpingOptionsMap* commands_options :
+         { &options.CommandDumpingOptions, &options.ResourcesDumpingOptions })
+    {
+        for (const auto& [location, dumping_options] : *commands_options)
+        {
+            if (asks_for_them(dumping_options))
+            {
+                return true;
+            }
+        }
+    }
+
+    for (const DumpResourcesResourceRequest& snapshot : options.TopLevelResources)
+    {
+        if (asks_for_them(snapshot.dumping_options))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayOptions&     options,
                                                              CommonObjectInfoTable*         object_info_table,
                                                              const VulkanPerDeviceContexts& device_contexts,
@@ -141,7 +177,7 @@ VulkanReplayDumpResourcesBase::VulkanReplayDumpResourcesBase(const VulkanReplayO
     output_json_per_command(options.dump_resources_json_per_command), default_delegate_(nullptr),
     user_delegate_(nullptr), active_delegate_(nullptr), device_contexts_(device_contexts),
     instance_tables_(instance_tables), device_tables_(device_tables),
-    dump_as_build_input_buffers_(options.dump_resources_dump_build_AS_input_buffers)
+    dump_as_build_input_buffers_(AnyCommandDumpsBuildInputBuffers(options))
 {
     capture_filename = std::filesystem::path(options.capture_filename).stem().string();
 
@@ -3790,7 +3826,8 @@ void VulkanReplayDumpResourcesBase::ProcessBlockBoundary(Index next_block_index)
             active_delegate_->DumpStart();
         }
 
-        const VkResult res = block_snapshot_context_->DumpBlockSnapshot(snapshot.index, snapshot.ids, devices);
+        const VkResult res =
+            block_snapshot_context_->DumpBlockSnapshot(snapshot.index, snapshot.ids, snapshot.dumping_options, devices);
 
         if (!output_json_per_command)
         {

@@ -650,6 +650,9 @@ class TransferDumpingContext : public DumpingContextBase
 
         // The level of the command buffer the command is recorded in
         DumpResourcesCommandBufferLevel command_buffer_level{ DumpResourcesCommandBufferLevel::kPrimary };
+
+        // The options this command is dumped with
+        DumpResourcesCommandOptions options;
     };
 
   private:
@@ -659,6 +662,7 @@ class TransferDumpingContext : public DumpingContextBase
     {
         auto params                  = std::make_shared<TransferParams>(std::forward<Args>(args)...);
         params->command_buffer_level = GetCommandBufferLevel();
+        params->options              = CommandOptions(index);
         transfer_params_.insert_or_assign(index, params);
         return *params;
     }
@@ -767,6 +771,13 @@ class StateSetupTransferDumpingContext
 
   private:
     void GetDispatchTables(format::HandleId device_id);
+
+    // Returns the options a meta command is dumped with. Both indices of the (BeginCommandBuffer, QueueSubmit) pair
+    // are zero for the state setup section.
+    DumpResourcesCommandOptions CommandOptions(Index cmd_index) const
+    {
+        return GetCommandDumpingOptions(options_, options_.CommandDumpingOptions, CommandLocation(0, 0, cmd_index));
+    }
 
     std::map<Index, TransferParams> transfer_params_;
 

@@ -94,6 +94,26 @@ static void WriteCommandLocation(nlohmann::ordered_json& json_entry, const Dumpe
     }
 }
 
+// Returns the options the command, or the snapshot, a dump belongs to is dumped with
+static const DumpResourcesCommandOptions& GetCommandOptions(const VulkanDelegateCommandParameters& command_parameters)
+{
+    return std::visit(
+        [](const auto* params) -> const DumpResourcesCommandOptions& {
+            GFXRECON_ASSERT(params != nullptr);
+            return params->options;
+        },
+        command_parameters);
+}
+
+void DefaultVulkanDumpResourcesDelegate::InsertCommandOptions(nlohmann::ordered_json&            command_entry,
+                                                              const DumpResourcesCommandOptions& command_options)
+{
+    if (command_options != top_level_command_options_)
+    {
+        dump_json_.InsertCommandOptions(command_entry, command_options);
+    }
+}
+
 void DefaultVulkanDumpResourcesDelegate::DumpDrawCallInfo(const VulkanDelegateDumpDrawCallContext& draw_call_info)
 {
     switch (draw_call_info.command_type)
@@ -532,10 +552,14 @@ bool DefaultVulkanDumpResourcesDelegate::DumpImageToFile(DumpedResourceBase*    
 {
     const VulkanImageInfo* image_info = dumped_image.image_info;
 
-    const DumpedImageFormat output_image_format = GetDumpedImageFormat(
-        dumped_image, options_.dump_resources_dump_raw_images, options_.dump_resources_image_format);
+    // The image is written with the options of the command it is dumped for
+    const DumpResourcesCommandOptions& command_options = GetCommandOptions(command_parameters);
 
-    dumped_image.dumped_raw = (output_image_format == DumpedImageFormat::KFormatRaw);
+    const DumpedImageFormat output_image_format =
+        GetDumpedImageFormat(dumped_image, command_options.dump_raw_images, command_options.image_format);
+
+    dumped_image.dumped_raw     = (output_image_format == DumpedImageFormat::KFormatRaw);
+    dumped_image.separate_alpha = command_options.dump_separate_alpha;
 
     const bool has_alpha = vkuFormatHasAlpha(image_info->format);
 
@@ -583,7 +607,7 @@ bool DefaultVulkanDumpResourcesDelegate::DumpImageToFile(DumpedResourceBase*    
             // separate_alpha picks the two-file encoders and write_alpha keeps
             // the channel in a single file, which is what the four calls this
             // replaced did between them.
-            const bool separate_alpha = options_.dump_resources_dump_separate_alpha && has_alpha;
+            const bool separate_alpha = command_options.dump_separate_alpha && has_alpha;
 
             util::imagewriter::WriteImage(filename,
                                           output_image_format == kFormatBMP ? util::ScreenshotFormat::kBmp
@@ -599,7 +623,7 @@ bool DefaultVulkanDumpResourcesDelegate::DumpImageToFile(DumpedResourceBase*    
         }
         else
         {
-            if (!options_.dump_resources_dump_raw_images)
+            if (!command_options.dump_raw_images)
             {
                 GFXRECON_LOG_WARNING(
                     "%s format is not handled. Images with that format will be dump as a plain binary file.",
@@ -1084,6 +1108,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDrawCallHeader(
 
     draw_call_entry["drawIndex"] = dumped_resources.cmd_index;
     WriteCommandLocation(draw_call_entry, dumped_resources);
+    InsertCommandOptions(draw_call_entry, dc_params.options);
 
     draw_call_entry["parameters"]["drawCallType"] = DrawCallsDumpingContext::DrawCallTypeToStr(dc_params.type);
 }
@@ -1251,14 +1276,14 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDrawCallEntry(const DrawCallsDu
                     dump_json_.InsertBeforeImageSubresourceInfo(subresource_json_entry,
                                                                 rt.dumped_image_before.dumped_subresources[sr],
                                                                 format,
-                                                                options_.dump_resources_dump_separate_alpha,
+                                                                rt.dumped_image_before.separate_alpha,
                                                                 rt.dumped_image.dumped_raw);
                 }
             }
         }
     }
 
-    if (options_.dump_resources_dump_vertex_index_buffer)
+    if (dc_params.options.dump_vertex_index_buffer)
     {
         GenerateVertexInputLayoutJson(dc_params, draw_call_entry);
 
@@ -1273,7 +1298,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDrawCallEntry(const DrawCallsDu
         }
     }
 
-    if (options_.dump_all_descriptors)
+    if (dc_params.options.dump_all_descriptors)
     {
         GenerateDescriptorsJsonInfo(draw_call_entry, dumped_resources);
     }
@@ -1371,19 +1396,13 @@ void DefaultVulkanDumpResourcesDelegate::InsertImageSubresourceFile(nlohmann::or
     if (before_command)
     {
         dump_json_.InsertImageSubresource(subresource_entry, dumped_subresource);
-        dump_json_.InsertBeforeImageSubresourceInfo(subresource_entry,
-                                                    dumped_subresource,
-                                                    format,
-                                                    options_.dump_resources_dump_separate_alpha,
-                                                    image.dumped_raw);
+        dump_json_.InsertBeforeImageSubresourceInfo(
+            subresource_entry, dumped_subresource, format, image.separate_alpha, image.dumped_raw);
     }
     else
     {
-        dump_json_.InsertImageSubresourceInfo(subresource_entry,
-                                              dumped_subresource,
-                                              format,
-                                              options_.dump_resources_dump_separate_alpha,
-                                              image.dumped_raw);
+        dump_json_.InsertImageSubresourceInfo(
+            subresource_entry, dumped_subresource, format, image.separate_alpha, image.dumped_raw);
     }
 }
 
@@ -1415,7 +1434,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateVertexInputLayoutJson(
             bindings_json_entry[i]["stride"]    = vb_binding.stride;
             bindings_json_entry[i]["inputRate"] = util::ToString<VkVertexInputRate>(vb_binding.inputRate);
 
-            if (!options_.dump_resources_dump_unused_vertex_bindings &&
+            if (!dc_params.options.dump_unused_vertex_bindings &&
                 !dc_params.vertex_input_state.IsVertexBindingReferenced(binding_index))
             {
                 bindings_json_entry[i]["unused"] = true;
@@ -1574,7 +1593,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateTLASJsonInfo(nlohmann::ordered_
     GFXRECON_ASSERT(dumped_as.as_info != nullptr);
     GFXRECON_ASSERT(dumped_as.as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR);
 
-    if (!dumped_as.input_buffers.empty() && options_.dump_resources_dump_build_AS_input_buffers)
+    if (!dumped_as.input_buffers.empty() && dumped_as.dump_build_input_buffers)
     {
         auto& instances_entries = tlas_json_entry["InstanceBuffers"];
         for (uint32_t inst_idx = 0; inst_idx < dumped_as.input_buffers.size(); ++inst_idx)
@@ -1699,7 +1718,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDescriptorsJsonInfo(nlohmann::o
                             dump_json_.InsertBeforeImageSubresourceInfo(subresource_json_entry[sr],
                                                                         dumped_image_before_sub_resource,
                                                                         img_info->format,
-                                                                        options_.dump_resources_dump_separate_alpha,
+                                                                        dumped_image_before->separate_alpha,
                                                                         dumped_image_before->dumped_raw);
                         }
                     }
@@ -1899,6 +1918,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateDispatchHeader(
 
     dispatch_json_entry["dispatchIndex"] = dumped_resources.cmd_index;
     WriteCommandLocation(dispatch_json_entry, dumped_resources);
+    InsertCommandOptions(dispatch_json_entry, disp_params.options);
 
     dispatch_json_entry["parameters"]["dispatchType"] =
         DispatchTraceRaysDumpingContext::DispatchTypeToStr(disp_params.type);
@@ -2008,6 +2028,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateTraceRaysHeader(
 
     tr_entry["traceRaysIndex"] = dumped_resources.cmd_index;
     WriteCommandLocation(tr_entry, dumped_resources);
+    InsertCommandOptions(tr_entry, tr_params.options);
 
     tr_entry["parameters"]["traceRaysType"] = DispatchTraceRaysDumpingContext::TraceRaysTypeToStr(tr_params.type);
 }
@@ -2350,7 +2371,7 @@ void DefaultVulkanDumpResourcesDelegate::InsertTransferImageSubresourcesJson(nlo
             dump_json_.InsertBeforeImageSubresourceInfo(subresources_entry[sr],
                                                         image_before->dumped_subresources[sr],
                                                         image_before->image_info->format,
-                                                        options_.dump_resources_dump_separate_alpha,
+                                                        image_before->separate_alpha,
                                                         image_before->dumped_raw);
         }
     }
@@ -2733,6 +2754,7 @@ void DefaultVulkanDumpResourcesDelegate::GenerateTransferHeader(const TransferPa
     transfer_entry["cmdType"]  = TransferDumpingContext::TransferCommandTypeToStr(dumped_command.type);
     transfer_entry["cmdIndex"] = dumped_command.cmd_index;
     WriteCommandLocation(transfer_entry, DumpedCommandLocation(dumped_command));
+    InsertCommandOptions(transfer_entry, transfer_cmd_params.options);
 }
 
 void DefaultVulkanDumpResourcesDelegate::GenerateTransferEntry(const TransferParams&   transfer_cmd_params,
@@ -3010,6 +3032,8 @@ void DefaultVulkanDumpResourcesDelegate::GenerateResourcesHeader(const Resources
     {
         WriteCommandLocation(snapshot_entry, dumped_resources);
     }
+
+    InsertCommandOptions(snapshot_entry, snapshot_params.options);
 }
 
 void DefaultVulkanDumpResourcesDelegate::GenerateSnapshotImageJson(const DumpedSnapshotResource& resource,

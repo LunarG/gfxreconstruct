@@ -90,6 +90,10 @@ class VulkanReplayDumpResourcesJson
     void InsertASBuildRangeInfo(nlohmann::ordered_json&                         json_entry,
                                 const VkAccelerationStructureBuildRangeInfoKHR& range);
 
+    // Inserts the options a command was dumped with. These are the options that can be set per command, with the
+    // same names as in the DumpResourcesOptions of the header.
+    void InsertCommandOptions(nlohmann::ordered_json& json_entry, const DumpResourcesCommandOptions& command_options);
+
     uint32_t FetchAndAddDrawCallsEntryIndex() { return draw_calls_entry_index++; }
 
     uint32_t FetchAndAddDispatchEntryIndex() { return dispatch_entry_index++; }

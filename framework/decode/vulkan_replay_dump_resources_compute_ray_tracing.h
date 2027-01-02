@@ -374,6 +374,9 @@ class DispatchTraceRaysDumpingContext : public DumpingContextBase
         // Relevant only for secondary command buffers
         DumpResourcesCommandBufferLevel command_buffer_level;
 
+        // The options this command is dumped with
+        DumpResourcesCommandOptions options;
+
         DumpedResourcesInfo dumped_resources;
     };
 
@@ -501,6 +504,9 @@ class DispatchTraceRaysDumpingContext : public DumpingContextBase
         // Relevant only for secondary command buffers
         DumpResourcesCommandBufferLevel command_buffer_level;
 
+        // The options this command is dumped with
+        DumpResourcesCommandOptions options;
+
         DumpedResourcesInfo dumped_resources;
     };
 
@@ -525,6 +531,16 @@ class DispatchTraceRaysDumpingContext : public DumpingContextBase
         std::map<DescriptorLocation, DumpedImage>                 image_descriptors;
         std::map<DescriptorLocation, DumpedBuffer>                buffer_descriptors;
         std::map<DescriptorLocation, DumpedAccelerationStructure> acceleration_structures;
+
+        // The options the descriptors above were dumped with. A command with different options can't use them
+        DumpResourcesCommandOptions options;
+
+        void Clear()
+        {
+            image_descriptors.clear();
+            buffer_descriptors.clear();
+            acceleration_structures.clear();
+        }
     };
 
     DumpedDescriptors dispatch_dumped_descriptors_;

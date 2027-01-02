@@ -577,6 +577,8 @@ static void SnapshotBoundDescriptorsTraceRays(DispatchTraceRaysDumpingContext::T
 
 void DispatchTraceRaysDumpingContext::SnapshotDispatchState(DispatchParams& disp_params)
 {
+    disp_params.options = CommandOptions(disp_params.command_index);
+
     SnapshotBoundDescriptorsDispatch(disp_params, bound_pipeline_compute_, bound_descriptor_sets_compute_);
 
     if (IsDispatchIndirect(disp_params.type))
@@ -587,6 +589,8 @@ void DispatchTraceRaysDumpingContext::SnapshotDispatchState(DispatchParams& disp
 
 void DispatchTraceRaysDumpingContext::SnapshotTraceRaysState(TraceRaysParams& tr_params)
 {
+    tr_params.options = CommandOptions(tr_params.command_index);
+
     SnapshotBoundDescriptorsTraceRays(tr_params, bound_pipeline_trace_rays_, bound_descriptor_sets_ray_tracing_);
 
     if (IsTraceRaysIndirect(tr_params.type))
@@ -706,6 +710,9 @@ VkResult DispatchTraceRaysDumpingContext::DumpMutableResources(const DumpedResou
     DumpedResourcesInfo& dumped_resources =
         is_dispatch ? dis_params->second->dumped_resources : tr_params->second->dumped_resources;
 
+    const DumpResourcesCommandOptions& command_options =
+        is_dispatch ? dis_params->second->options : tr_params->second->options;
+
     assert(original_command_buffer_info_);
     assert(original_command_buffer_info_->parent_id != format::kNullHandleId);
     const VulkanDeviceInfo* device_info = object_info_table_.GetVkDeviceInfo(original_command_buffer_info_->parent_id);
@@ -742,7 +749,7 @@ VkResult DispatchTraceRaysDumpingContext::DumpMutableResources(const DumpedResou
                     referenced_descriptors,
                     requested_descriptors,
                     cmd_index,
-                    options_.dump_resources_dump_all_image_subresources,
+                    command_options.dump_all_image_subresources,
                     descriptors_to_dump);
 
     for (const auto& [desc_tuple, img_subresource_range] : descriptors_to_dump)
@@ -829,8 +836,8 @@ VkResult DispatchTraceRaysDumpingContext::DumpMutableResources(const DumpedResou
 
                 VkResult res = DumpImage(dumped_image,
                                          layout,
-                                         options_.dump_resources_scale,
-                                         options_.dump_resources_dump_raw_images,
+                                         command_options.scale,
+                                         command_options.dump_raw_images,
                                          img_subresource_range,
                                          dumped_image_data.data,
                                          device_info,
@@ -992,6 +999,7 @@ VkResult DispatchTraceRaysDumpingContext::DumpCommand(Index cmd_index,
     DumpResourcesCommandBufferLevel command_buffer_level = DumpResourcesCommandBufferLevel::kPrimary;
     const void*                     command_params       = nullptr;
     DumpedResourcesInfo*            dumped_resources     = nullptr;
+    bool                            dump_all_descriptors = false;
 
     VkResult res = VK_SUCCESS;
     if (is_dispatch)
@@ -1008,6 +1016,7 @@ VkResult DispatchTraceRaysDumpingContext::DumpCommand(Index cmd_index,
         command_buffer_level        = disp_params.command_buffer_level;
         command_params              = &disp_params;
         dumped_resources            = &disp_params.dumped_resources;
+        dump_all_descriptors        = disp_params.options.dump_all_descriptors;
 
         // The copy of the indirect parameters was recorded into the first window
         if (first_window && IsDispatchIndirect(disp_params.type))
@@ -1029,6 +1038,7 @@ VkResult DispatchTraceRaysDumpingContext::DumpCommand(Index cmd_index,
         command_buffer_level       = tr_params.command_buffer_level;
         command_params             = &tr_params;
         dumped_resources           = &tr_params.dumped_resources;
+        dump_all_descriptors       = tr_params.options.dump_all_descriptors;
 
         if (first_window && IsTraceRaysIndirect(tr_params.type))
         {
@@ -1086,7 +1096,7 @@ VkResult DispatchTraceRaysDumpingContext::DumpCommand(Index cmd_index,
         return res;
     }
 
-    if (options_.dump_all_descriptors && first_window)
+    if (dump_all_descriptors && first_window)
     {
         res = DumpDescriptors(dumped_resource_base, is_dispatch);
         if (res != VK_SUCCESS)
@@ -1120,13 +1130,8 @@ VkResult DispatchTraceRaysDumpingContext::DumpCommand(Index cmd_index,
 void DispatchTraceRaysDumpingContext::ResetDumpedResources()
 {
     // Clean up references to dumped descriptors in case this command buffer is submitted again
-    dispatch_dumped_descriptors_.buffer_descriptors.clear();
-    dispatch_dumped_descriptors_.image_descriptors.clear();
-    dispatch_dumped_descriptors_.acceleration_structures.clear();
-
-    trace_rays_dumped_descriptors_.buffer_descriptors.clear();
-    trace_rays_dumped_descriptors_.image_descriptors.clear();
-    trace_rays_dumped_descriptors_.acceleration_structures.clear();
+    dispatch_dumped_descriptors_.Clear();
+    trace_rays_dumped_descriptors_.Clear();
 
     for (auto& tr_params : trace_rays_params_)
     {
@@ -1353,6 +1358,17 @@ VkResult DispatchTraceRaysDumpingContext::DumpDescriptors(const DumpedResourceBa
     DumpedResourcesInfo& dumped_resources =
         is_dispatch ? dispatch_params_[cmd_index]->dumped_resources : trace_rays_params_[cmd_index]->dumped_resources;
 
+    const DumpResourcesCommandOptions& command_options =
+        is_dispatch ? dispatch_params_[cmd_index]->options : trace_rays_params_[cmd_index]->options;
+
+    // The files of an earlier command can be used only if they were dumped with the same options. If the options of
+    // this command are different then we dump its descriptors again.
+    if (dumped_descriptors.options != command_options)
+    {
+        dumped_descriptors.Clear();
+        dumped_descriptors.options = command_options;
+    }
+
     const CommandImageSubresource& command_subresources = is_dispatch ? disp_subresources_ : tr_subresources_;
 
     const decode::CommandLocation command_location(bcb_index_, qs_index_, cmd_index);
@@ -1375,7 +1391,7 @@ VkResult DispatchTraceRaysDumpingContext::DumpDescriptors(const DumpedResourceBa
                     referenced_descriptors,
                     requested_descriptors,
                     cmd_index,
-                    options_.dump_resources_dump_all_image_subresources,
+                    command_options.dump_all_image_subresources,
                     descriptors_to_dump);
 
     VulkanDelegateDumpResourceContext res_info_base{ instance_table_, device_table_, compressor_ };
@@ -1454,8 +1470,8 @@ VkResult DispatchTraceRaysDumpingContext::DumpDescriptors(const DumpedResourceBa
 
                         VkResult res = DumpImage(new_dumped_image,
                                                  img_info->intermediate_layout,
-                                                 options_.dump_resources_scale,
-                                                 options_.dump_resources_dump_raw_images,
+                                                 command_options.scale,
+                                                 command_options.dump_raw_images,
                                                  img_subres_range,
                                                  dumped_image_data.data,
                                                  device_info,
@@ -1653,14 +1669,14 @@ VkResult DispatchTraceRaysDumpingContext::DumpDescriptors(const DumpedResourceBa
                 }
 
                 GFXRECON_ASSERT(as_info->type == VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR);
-                auto& new_dumped_desc = dumped_resources.dumped_descriptors.emplace_back(
-                    dumped_resource_base,
-                    DumpResourceType::kAccelerationStructure,
-                    desc_binding.stage_flags,
-                    desc_binding.desc_type,
-                    desc_tuple,
-                    as_info,
-                    options_.dump_resources_dump_build_AS_input_buffers);
+                auto& new_dumped_desc =
+                    dumped_resources.dumped_descriptors.emplace_back(dumped_resource_base,
+                                                                     DumpResourceType::kAccelerationStructure,
+                                                                     desc_binding.stage_flags,
+                                                                     desc_binding.desc_type,
+                                                                     desc_tuple,
+                                                                     as_info,
+                                                                     command_options.dump_build_as_input_buffers);
 
                 auto&       new_dumped_as     = std::get<DumpedAccelerationStructure>(new_dumped_desc.dumped_resource);
                 const auto& dumped_desc_entry = dumped_descriptors.acceleration_structures.find(desc_tuple);

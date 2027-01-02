@@ -60,6 +60,9 @@ void MergeImageLayoutOverlay(ImageLayoutOverlay& dst, const ImageLayoutOverlay& 
 // their commands.
 struct ResourcesSnapshotParams
 {
+    // The options this snapshot is dumped with
+    DumpResourcesCommandOptions options;
+
     DumpedResourcesInfo dumped_resources;
 };
 
@@ -124,12 +127,13 @@ class ResourcesDumpingContext : public DumpingContextBase
     // that has no command buffer.
     //
     // devices are the ones that exist at that point. requested_ids restricts the snapshot to the named objects.
-    // Empty: every live resource.
+    // Empty: every live resource. dumping_options are the DumpingOptions of the snapshot in the request.
     //
     // The caller makes sure that everything submitted so far has executed. The images are read in the layouts the
     // replay tracks for them.
     VkResult DumpBlockSnapshot(Index                                       block_index,
                                const std::vector<DumpResourcesResourceId>& requested_ids,
+                               const DumpResourcesDumpingOptions&          dumping_options,
                                std::span<const ResourcesSnapshotDevice>    devices);
 
     void Release();

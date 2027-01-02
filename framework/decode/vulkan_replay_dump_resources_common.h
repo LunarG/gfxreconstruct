@@ -305,6 +305,21 @@ class DumpingContextBase
                                       Index               command_buffer_execute_index) = 0;
 
   protected:
+    // Returns the options a command of this command buffer is dumped with. The context stores them in the
+    // parameters of the command, so a primary that dumps a command of a secondary gets them from there.
+    DumpResourcesCommandOptions CommandOptions(Index cmd_index) const
+    {
+        return GetCommandDumpingOptions(
+            options_, options_.CommandDumpingOptions, CommandLocation(bcb_index_, qs_index_, cmd_index));
+    }
+
+    // Same for a resource snapshot taken right after the command with the given block index
+    DumpResourcesCommandOptions SnapshotOptions(Index cmd_index) const
+    {
+        return GetCommandDumpingOptions(
+            options_, options_.ResourcesDumpingOptions, CommandLocation(bcb_index_, qs_index_, cmd_index));
+    }
+
     // The execution of the command buffer: the clones this context records into and whose slots it owns
     std::shared_ptr<DumpingContextWindows> windows_;
 

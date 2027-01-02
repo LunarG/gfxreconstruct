@@ -114,6 +114,13 @@ struct VulkanReplayOptions : public ReplayOptions
     SubmitPositions  QueueSubmit_Positions;
     ExecutePositions ExecuteCommands_Positions;
 
+    // "DumpingOptions" of the commands of the tree-shaped input json. CommandDumpingOptions holds the ones of the
+    // Draw, Dispatch, TraceRays and Transfer entries and ResourcesDumpingOptions the ones of the snapshots taken
+    // inside a command buffer. They are kept apart because the same block index can be both a dumped command and
+    // a snapshot. The options of a snapshot in TopLevelResources are in its own entry.
+    CommandDumpingOptionsMap CommandDumpingOptions;
+    CommandDumpingOptionsMap ResourcesDumpingOptions;
+
     // The request as written in the tree-shaped input json, when that schema was used. The index vectors above are
     // always filled, for both schemas.
     std::optional<DumpResourcesRequest> dump_resources_request;
@@ -189,6 +196,60 @@ struct VulkanReplayOptions : public ReplayOptions
     // Prevent querying properties of AHardwareBuffer that couldn't be re-created at replay time.
     bool omit_null_hardware_buffers{ false };
 };
+
+// Returns the options a command or a resource snapshot is dumped with. These are the top-level options with the
+// DumpingOptions of the command applied on top. Pass nullptr for a command with no options of its own.
+inline DumpResourcesCommandOptions GetCommandDumpingOptions(const VulkanReplayOptions&         options,
+                                                            const DumpResourcesDumpingOptions* overrides = nullptr)
+{
+    DumpResourcesCommandOptions command_options;
+    command_options.scale                       = options.dump_resources_scale;
+    command_options.image_format                = options.dump_resources_image_format;
+    command_options.color_attachment_index      = options.dump_resources_color_attachment_index;
+    command_options.dump_depth                  = options.dump_resources_dump_depth;
+    command_options.dump_vertex_index_buffer    = options.dump_resources_dump_vertex_index_buffer;
+    command_options.dump_all_descriptors        = options.dump_all_descriptors;
+    command_options.dump_all_image_subresources = options.dump_resources_dump_all_image_subresources;
+    command_options.dump_raw_images             = options.dump_resources_dump_raw_images;
+    command_options.dump_separate_alpha         = options.dump_resources_dump_separate_alpha;
+    command_options.dump_unused_vertex_bindings = options.dump_resources_dump_unused_vertex_bindings;
+    command_options.dump_build_as_input_buffers = options.dump_resources_dump_build_AS_input_buffers;
+
+    if (overrides == nullptr)
+    {
+        return command_options;
+    }
+
+    // A key set on the command wins. The rest keep the top-level value
+    command_options.scale        = overrides->scale.value_or(command_options.scale);
+    command_options.image_format = overrides->image_format.value_or(command_options.image_format);
+    command_options.color_attachment_index =
+        overrides->color_attachment_index.value_or(command_options.color_attachment_index);
+    command_options.dump_depth = overrides->dump_depth.value_or(command_options.dump_depth);
+    command_options.dump_vertex_index_buffer =
+        overrides->dump_vertex_index_buffer.value_or(command_options.dump_vertex_index_buffer);
+    command_options.dump_all_descriptors =
+        overrides->dump_all_descriptors.value_or(command_options.dump_all_descriptors);
+    command_options.dump_all_image_subresources =
+        overrides->dump_all_image_subresources.value_or(command_options.dump_all_image_subresources);
+    command_options.dump_raw_images     = overrides->dump_raw_images.value_or(command_options.dump_raw_images);
+    command_options.dump_separate_alpha = overrides->dump_separate_alpha.value_or(command_options.dump_separate_alpha);
+    command_options.dump_unused_vertex_bindings =
+        overrides->dump_unused_vertex_bindings.value_or(command_options.dump_unused_vertex_bindings);
+    command_options.dump_build_as_input_buffers =
+        overrides->dump_build_as_input_buffers.value_or(command_options.dump_build_as_input_buffers);
+
+    return command_options;
+}
+
+// Same for the command at the given location, looked up in CommandDumpingOptions or ResourcesDumpingOptions
+inline DumpResourcesCommandOptions GetCommandDumpingOptions(const VulkanReplayOptions&      options,
+                                                            const CommandDumpingOptionsMap& commands_options,
+                                                            const CommandLocation&          location)
+{
+    const auto entry = commands_options.find(location);
+    return GetCommandDumpingOptions(options, entry != commands_options.end() ? &entry->second : nullptr);
+}
 
 GFXRECON_END_NAMESPACE(decode)
 GFXRECON_END_NAMESPACE(gfxrecon)

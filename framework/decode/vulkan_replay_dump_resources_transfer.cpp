@@ -535,7 +535,7 @@ void TransferDumpingContext::AfterBuildAccelerationStructures(
                 { command_buffer },
                 p_infos[i],
                 p_range_infos[i],
-                options_.dump_resources_dump_build_AS_input_buffers,
+                params_entry->second->options.dump_build_as_input_buffers,
                 true);
             if (res != VK_SUCCESS)
             {
@@ -657,22 +657,25 @@ VkResult TransferDumpingContext::DumpDestinationImage(DumpedImage&              
     host_data.dumped_data        = VulkanDelegateImageDumpedData();
     auto& dumped_image_host_data = std::get<VulkanDelegateImageDumpedData>(host_data.dumped_data);
 
+    GFXRECON_ASSERT(res_info.transfer_params != nullptr);
+    const DumpResourcesCommandOptions& command_options = res_info.transfer_params->options;
+
     const ImageSubresourceRanges subresource_range = {
         graphics::GetFormatAspects(dst_image.image_info.format),
         0,
-        options_.dump_resources_dump_all_image_subresources ? VK_REMAINING_MIP_LEVELS : 1,
+        command_options.dump_all_image_subresources ? VK_REMAINING_MIP_LEVELS : 1,
         0,
-        options_.dump_resources_dump_all_image_subresources ? VK_REMAINING_ARRAY_LAYERS : 1,
+        command_options.dump_all_image_subresources ? VK_REMAINING_ARRAY_LAYERS : 1,
         0,
-        options_.dump_resources_dump_all_image_subresources ? REMAINING_Z_INDICES : 1
+        command_options.dump_all_image_subresources ? REMAINING_Z_INDICES : 1
     };
 
     // The command expects the whole destination in this layout. The window that has just executed ends with the
     // command or right before it, so that is the layout the image is in.
     const VkResult res = DumpImage(dumped_image,
                                    dst_image.layout,
-                                   options_.dump_resources_scale,
-                                   options_.dump_resources_dump_raw_images,
+                                   command_options.scale,
+                                   command_options.dump_raw_images,
                                    subresource_range,
                                    dumped_image_host_data.data,
                                    device_info_,
@@ -911,8 +914,8 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
                     continue;
                 }
 
-                auto& dumped_as = build_info.vk_objects.dumped_as.emplace(
-                    build_info.vk_objects.as_info, options_.dump_resources_dump_build_AS_input_buffers);
+                auto& dumped_as = build_info.vk_objects.dumped_as.emplace(build_info.vk_objects.as_info,
+                                                                          cmd.options.dump_build_as_input_buffers);
 
                 const VkResult res = DumpAccelerationStructure(dumped_as,
                                                                host_dumped_build_infos.data[i],
@@ -958,8 +961,8 @@ VkResult TransferDumpingContext::DumpSlot(const WindowSlot& slot,
             auto& host_dumped_copy_info =
                 std::get<VulkanDelegateDumpedCopyAccelerationStructure>(host_data.dumped_data);
 
-            auto& dumped_as = copy_as->vk_objects.dumped_as.emplace(
-                copy_as->vk_objects.as_info, options_.dump_resources_dump_build_AS_input_buffers);
+            auto& dumped_as = copy_as->vk_objects.dumped_as.emplace(copy_as->vk_objects.as_info,
+                                                                    cmd.options.dump_build_as_input_buffers);
 
             const VkResult res = DumpAccelerationStructure(dumped_as,
                                                            host_dumped_copy_info.data,
@@ -1137,6 +1140,7 @@ VkResult StateSetupTransferDumpingContext::HandleInitBufferCommand(
             std::forward_as_tuple(cmd_index),
             std::forward_as_tuple(buffer_id, data, data_size, device_info_, DumpResourceType::kInitBufferMetaCommand));
         GFXRECON_ASSERT(success);
+        new_entry->second.options = CommandOptions(cmd_index);
     }
 
     return VK_SUCCESS;
@@ -1182,6 +1186,7 @@ VkResult StateSetupTransferDumpingContext::HandleInitImageCommand(Index         
         std::forward_as_tuple(cmd_index),
         std::forward_as_tuple(*img_info, aspect, layout, device_info_, DumpResourceType::kInitImageMetaCommand));
     GFXRECON_ASSERT(success);
+    new_entry->second.options = CommandOptions(cmd_index);
 
     return VK_SUCCESS;
 }
@@ -1213,6 +1218,7 @@ VkResult StateSetupTransferDumpingContext::HandleBuildAccelerationStructures(
         std::forward_as_tuple(cmd_index),
         std::forward_as_tuple(device_info_, false, DumpResourceType::kBuildAccelerationStructure));
     GFXRECON_ASSERT(success);
+    new_entry->second.options = CommandOptions(cmd_index);
 
     auto* build_params = static_cast<TransferParams::BuildAccelerationStructure*>(new_entry->second.params.get());
     GFXRECON_ASSERT(build_params != nullptr);
@@ -1237,7 +1243,7 @@ VkResult StateSetupTransferDumpingContext::HandleBuildAccelerationStructures(
         // The build has been executed and the address replacer has run, so the build infos hold replay addresses.
         // With no command buffer the copies are recorded into a temporary one, submitted before this returns.
         VkResult res = new_build_info.vk_objects.as_context->CloneBuildAccelerationStructuresInputBuffers(
-            {}, p_infos[i], p_range_infos[i], options_.dump_resources_dump_build_AS_input_buffers, true);
+            {}, p_infos[i], p_range_infos[i], new_entry->second.options.dump_build_as_input_buffers, true);
         if (res != VK_SUCCESS)
         {
             return res;
@@ -1320,17 +1326,17 @@ VkResult StateSetupTransferDumpingContext::Dump()
                 const ImageSubresourceRanges subresource_range = {
                     static_cast<VkImageAspectFlags>(init_image->aspect),
                     0,
-                    options_.dump_resources_dump_all_image_subresources ? VK_REMAINING_MIP_LEVELS : 1,
+                    cmd.options.dump_all_image_subresources ? VK_REMAINING_MIP_LEVELS : 1,
                     0,
-                    options_.dump_resources_dump_all_image_subresources ? VK_REMAINING_ARRAY_LAYERS : 1,
+                    cmd.options.dump_all_image_subresources ? VK_REMAINING_ARRAY_LAYERS : 1,
                     0,
-                    options_.dump_resources_dump_all_image_subresources ? REMAINING_Z_INDICES : 1
+                    cmd.options.dump_all_image_subresources ? REMAINING_Z_INDICES : 1
                 };
 
                 VkResult res = DumpImage(init_image->dumped_image,
                                          init_image->dst_image.layout,
-                                         options_.dump_resources_scale,
-                                         options_.dump_resources_dump_raw_images,
+                                         cmd.options.scale,
+                                         cmd.options.dump_raw_images,
                                          subresource_range,
                                          dumped_image_host_data.data,
                                          device_info_,
@@ -1361,8 +1367,8 @@ VkResult StateSetupTransferDumpingContext::Dump()
                 for (size_t i = 0; i < build_as->build_infos.size(); ++i)
                 {
                     auto& build_info = build_as->build_infos[i];
-                    auto& dumped_as  = build_info.vk_objects.dumped_as.emplace(
-                        build_info.vk_objects.as_info, options_.dump_resources_dump_build_AS_input_buffers);
+                    auto& dumped_as  = build_info.vk_objects.dumped_as.emplace(build_info.vk_objects.as_info,
+                                                                              cmd.options.dump_build_as_input_buffers);
 
                     // Serializes the acceleration structure the context refers to, which is the original
                     VkResult res = DumpAccelerationStructure(dumped_as,

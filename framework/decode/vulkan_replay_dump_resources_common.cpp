@@ -1667,6 +1667,13 @@ static VkResult DumpBLAS(DumpedAccelerationStructure&                      dumpe
 {
     for (const auto& build_data : as_context->as_build_objects)
     {
+        // The build inputs are cloned if any command of the request asks for them. In this case they exist also
+        // for the commands that don't dump them.
+        if (!dumped_as.dump_build_input_buffers)
+        {
+            break;
+        }
+
         if (auto* triangles = std::get_if<AccelerationStructureDumpResourcesContext::Triangles>(&build_data))
         {
             auto& blas_triangles_variant = dumped_as.input_buffers.emplace_back(

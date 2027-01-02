@@ -14,6 +14,7 @@
     5. [Examples](#examples)
     6. [Culling dumped descriptors](#culling-dumped-descriptors)
     7. [Dumping options](#dumping-options)
+        1. [Per-command options](#per-command-options)
 5. [Running](#running)
 6. [Output](#output)
     1. [Json file output](#json-file-output)
@@ -182,7 +183,7 @@ a state-setup block (`StateSetup`) and the resource snapshots taken between comm
 |---|---|---|---|
 | `Index` | index | Yes | Block index of the command |
 | `Descriptors` | `[{Set, Binding, ArrayIndex, SubresourceRange}]` | No | See [Culling dumped descriptors](#culling-dumped-descriptors) |
-| `DumpingOptions` | object | No | Per-command options. Not implemented yet |
+| `DumpingOptions` | object | No | Options for this command only. See [Per-command options](#per-command-options) |
 
 **Resource**: either a plain block index, or an object:
 
@@ -190,7 +191,7 @@ a state-setup block (`StateSetup`) and the resource snapshots taken between comm
 |---|---|---|---|
 | `Index` | index | Yes | Block index the snapshot is taken after |
 | `IDs` | `[id \| {Id, SubresourceRange}]` | No | Object IDs of the buffers, images and acceleration structures to dump. Without it, every live resource is dumped |
-| `DumpingOptions` | object | No | Per-snapshot options. Not implemented yet |
+| `DumpingOptions` | object | No | Options for this snapshot only. See [Per-command options](#per-command-options) |
 
 ### Rules
 
@@ -211,9 +212,6 @@ a state-setup block (`StateSetup`) and the resource snapshots taken between comm
 * A file without `SchemaVersion` is rejected.
 * A file with a top-level `BeginCommandBuffer` key is read as the [legacy format](#appendix-legacy-input-json-format).
   You can't mix the two formats.
-
-> **Not implemented yet:** `DumpingOptions` inside a command or a resource snapshot is part of the format, but the
-> replayer rejects it with an error, so a request is never silently dumped differently from how it was written.
 
 ### Position
 
@@ -650,26 +648,29 @@ For image descriptors, you can also limit which subresources are dumped:
 
 ### Dumping options
 
-Options go in the top-level `DumpingOptions` object (called `DumpResourcesOptions` in the legacy format). Option names are not case-sensitive. An unknown option or a value of the wrong type is an error in the
-tree format, and only a warning in the legacy format.
+Options go in the top-level `DumpingOptions` object (called `DumpResourcesOptions` in the legacy format). They
+apply to every command and resource snapshot of the request. Option names are not case-sensitive. An unknown
+option or a value of the wrong type is an error in the tree format, and only a warning in the legacy format.
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `Scale` | float > 0 | `1.0` | Scales dumped images. Values above 10 are capped at 10 |
-| `ImageFormat` | `bmp` \| `png` | `bmp` | File format for dumped images |
-| `OutputDir` | string | | Output directory. Overrides `--dump-resources-dir` |
-| `DumpBeforeCommand` | bool | `false` | Also dump resources *before* each draw, dispatch and trace rays command, not only after |
-| `DumpDepth` | bool | `false` | Dump the depth attachment of draw calls |
-| `ColorAttachmentIndex` | int ≥ -1 | `-1` | Color attachment to dump for draw calls. `-1` dumps all of them |
-| `DumpVertexIndexBuffer` | bool | `false` | Dump the vertex and index buffers of draw calls |
-| `DumpAllDescriptors` | bool | `false` | Dump every descriptor referenced by the bound pipeline |
-| `DumpAllImageSubresources` | bool | `false` | Dump every mip level and array layer of images |
-| `DumpRawImages` | bool | `false` | Dump images unchanged, as raw binary files |
-| `DumpSeparateAlpha` | bool | `false` | Write the alpha channel of images to a separate file |
-| `DumpUnusedVertexBindings` | bool | `false` | Dump all bound vertex buffers, not only the ones the active pipeline uses |
-| `JsonOutputPerCommand` | bool | `false` | Write one output json file per dumped command instead of one file for all commands |
-| `BinaryFileCompressionType` | `none` \| `lz4` \| `zlib` \| `zstd` | `none` | Compression for binary files (`lz4` uses the block format) |
-| `DumpBuildAccelerationStructuresInputBuffers` | bool | `false` | Dump the vertex, index, transform, AABB and instance buffers used by `vkCmdBuildAccelerationStructuresKHR` |
+Most options can also be set for a single command or snapshot. See [Per-command options](#per-command-options).
+
+| Option | Type | Default | Per command | Description |
+|---|---|---|---|---|
+| `Scale` | float > 0 | `1.0` | Yes | Scales dumped images. Values above 10 are capped at 10 |
+| `ImageFormat` | `bmp` \| `png` | `bmp` | Yes | File format for dumped images |
+| `OutputDir` | string | | No | Output directory. Overrides `--dump-resources-dir` |
+| `DumpBeforeCommand` | bool | `false` | No | Also dump resources *before* each draw, dispatch and trace rays command, not only after |
+| `DumpDepth` | bool | `false` | Yes | Dump the depth attachment of draw calls |
+| `ColorAttachmentIndex` | int ≥ -1 | `-1` | Yes | Color attachment to dump for draw calls. `-1` dumps all of them |
+| `DumpVertexIndexBuffer` | bool | `false` | Yes | Dump the vertex and index buffers of draw calls |
+| `DumpAllDescriptors` | bool | `false` | Yes | Dump every descriptor referenced by the bound pipeline |
+| `DumpAllImageSubresources` | bool | `false` | Yes | Dump every mip level and array layer of images |
+| `DumpRawImages` | bool | `false` | Yes | Dump images unchanged, as raw binary files |
+| `DumpSeparateAlpha` | bool | `false` | Yes | Write the alpha channel of images to a separate file |
+| `DumpUnusedVertexBindings` | bool | `false` | Yes | Dump all bound vertex buffers, not only the ones the active pipeline uses |
+| `JsonOutputPerCommand` | bool | `false` | No | Write one output json file per dumped command instead of one file for all commands |
+| `BinaryFileCompressionType` | `none` \| `lz4` \| `zlib` \| `zstd` | `none` | No | Compression for binary files (`lz4` uses the block format) |
+| `DumpBuildAccelerationStructuresInputBuffers` | bool | `false` | Yes | Dump the vertex, index, transform, AABB and instance buffers used by `vkCmdBuildAccelerationStructuresKHR` |
 
 Example:
 
@@ -686,6 +687,67 @@ Example:
   "QueueSubmits": [
     { "Index": 466, "CommandBuffers": [ { "Index": 448, "TraceRays": [ 451 ] } ] }
   ]
+}
+```
+
+#### Per-command options
+
+An entry of a `Draw`, `Dispatch`, `TraceRays`, `Transfer` or `Resources` list that is written as an object can have
+its own `DumpingOptions`. They apply to that command, or to that snapshot, only.
+
+* A command without `DumpingOptions` uses the top-level options.
+* An option that is set on the command replaces the top-level value for that command. Every option that is not
+  set on the command keeps the top-level value, or the default if it is not set there either.
+* `OutputDir`, `DumpBeforeCommand`, `JsonOutputPerCommand` and `BinaryFileCompressionType` are global. They can
+  only be set in the top-level `DumpingOptions`. Setting one of them on a command is an error.
+* An option that has no effect on the kind of command it is set on is ignored:
+
+| Option | Has an effect on |
+|---|---|
+| `Scale`, `ImageFormat`, `DumpAllImageSubresources`, `DumpRawImages`, `DumpSeparateAlpha` | Every command and snapshot that dumps images |
+| `ColorAttachmentIndex`, `DumpDepth`, `DumpVertexIndexBuffer`, `DumpUnusedVertexBindings` | Draw calls |
+| `DumpAllDescriptors` | Draw calls, dispatch and trace rays commands |
+| `DumpBuildAccelerationStructuresInputBuffers` | Every command and snapshot that dumps acceleration structures |
+
+* A secondary that several `vkCmdExecuteCommands` calls run in the same submission must have the same
+  `DumpingOptions` on its commands under each of them, like the rest of its request.
+* The legacy format has no per-command options.
+
+In the example below every draw call is dumped as png, with its depth attachment. Draw call 308 is also dumped at
+half scale and with its vertex and index buffers. The other draw calls keep the top-level options:
+
+```json
+{
+  "SchemaVersion": "1.0",
+  "DumpingOptions": {
+      "ImageFormat": "png",
+      "DumpDepth": true
+  },
+  "QueueSubmits": [
+    {
+      "Index": 315,
+      "CommandBuffers": [
+        {
+          "Index": 301,
+          "RenderPasses": [ [ 302, 313 ] ],
+          "Draw": [
+            307,
+            { "Index": 308, "DumpingOptions": { "Scale": 0.5, "DumpVertexIndexBuffer": true } },
+            309
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+A resource snapshot takes its options the same way:
+
+```json
+{
+  "SchemaVersion": "1.0",
+  "Resources": [ { "Index": 2001, "DumpingOptions": { "Scale": 0.25, "ImageFormat": "png" } } ]
 }
 ```
 
@@ -736,6 +798,31 @@ one entry for each execution.
 
 A resource snapshot taken inside a command buffer has the same keys. One requested at the top level only has its
 `index`: it is not part of a submission.
+
+The `DumpResourcesOptions` of the `header` are the top-level options. A command or snapshot that was dumped with
+different ones, because of its [per-command options](#per-command-options), has a `DumpResourcesOptions` object
+of its own in its entry, right after the keys above. It holds the value that was used for that command of every
+option that can be set per command, not only of the ones the request set:
+
+```json
+{
+  "drawIndex": 308,
+  "beginCommandBufferIndex": 301,
+  "queueSubmitIndex": 315,
+  "queueSubmitPosition": [ 0, 0 ],
+  "DumpResourcesOptions": {
+    "Scale": 0.5,
+    "ImageFormat": "png",
+    "ColorAttachmentIndex": -1,
+    "DumpDepth": true,
+    "DumpVertexIndexBuffer": true,
+    ...
+  },
+  "parameters": { ... }
+}
+```
+
+An entry without the object was dumped with the options of the `header`.
 
 With `JsonOutputPerCommand`, each file is named after the same values:
 `DrawCall_<index>_qs_<qs>_si_<si>_cb_<cb>_bcb_<bcb>_dr.json`, and likewise `Dispatch_`, `TraceRays_` and

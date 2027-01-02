@@ -205,7 +205,8 @@ static constexpr const char* kDumpResourcesRequestIDs             = "IDs";
 static constexpr const char* kDumpResourcesRequestId              = "Id";
 
 // The DumpingOptions object of a tree-shaped request. Every key is optional: at the top level an absent key keeps
-// the default, inside a command it keeps the top-level value.
+// the default, inside a command it keeps the top-level value. OutputDir, DumpBeforeCommand, JsonOutputPerCommand
+// and BinaryFileCompressionType can only be set at the top level.
 struct DumpResourcesDumpingOptions
 {
     std::optional<float>                   scale;
@@ -234,6 +235,34 @@ struct DumpResourcesDumpingOptions
 
     bool operator==(const DumpResourcesDumpingOptions& other) const = default;
 };
+
+// The options a command or a resource snapshot is dumped with: the top-level DumpingOptions with the ones of the
+// command applied on top. Only the options that can be set per command are here. OutputDir, DumpBeforeCommand,
+// JsonOutputPerCommand and BinaryFileCompressionType are global.
+struct DumpResourcesCommandOptions
+{
+    float                  scale{ 1.0f };
+    util::ScreenshotFormat image_format{ util::ScreenshotFormat::kBmp };
+
+    // -1 dumps all color attachments
+    int color_attachment_index{ -1 };
+
+    bool dump_depth{ false };
+    bool dump_vertex_index_buffer{ false };
+    bool dump_all_descriptors{ false };
+    bool dump_all_image_subresources{ false };
+    bool dump_raw_images{ false };
+    bool dump_separate_alpha{ false };
+    bool dump_unused_vertex_bindings{ false };
+    bool dump_build_as_input_buffers{ false };
+
+    bool operator==(const DumpResourcesCommandOptions& other) const = default;
+};
+
+// The DumpingOptions of the commands and of the snapshots that have options of their own, keyed by the
+// (BeginCommandBuffer, QueueSubmit, command) location. A command without an entry is dumped with the top-level
+// options.
+using CommandDumpingOptionsMap = std::map<CommandLocation, DumpResourcesDumpingOptions>;
 
 // One entry of a Draw, Dispatch, TraceRays or Transfer list.
 struct DumpResourcesCommandRequest

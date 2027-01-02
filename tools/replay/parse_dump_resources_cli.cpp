@@ -392,6 +392,8 @@ static void ClearDumpResourcesRequest(decode::VulkanReplayOptions& vulkan_replay
     vulkan_replay_options.ExecuteCommands_Indices.clear();
     vulkan_replay_options.QueueSubmit_Positions.clear();
     vulkan_replay_options.ExecuteCommands_Positions.clear();
+    vulkan_replay_options.CommandDumpingOptions.clear();
+    vulkan_replay_options.ResourcesDumpingOptions.clear();
     vulkan_replay_options.dump_resources_request.reset();
     vulkan_replay_options.input_json_schema_major = 0;
     vulkan_replay_options.input_json_schema_minor = 0;
@@ -1080,12 +1082,6 @@ static const json& RequireKey(const json& object, const std::string& path, const
     return object[key];
 }
 
-// A feature of the tree schema that the parser accepts but the replayer does not implement yet.
-[[noreturn]] static void Unsupported(const std::string& path, const std::string& what)
-{
-    throw RequestError("Unsupported VDR input json: " + path + ": " + what);
-}
-
 static std::vector<decode::Index> ParseIndexOrIndexList(const json& value, const std::string& path)
 {
     std::vector<decode::Index> indices;
@@ -1118,8 +1114,15 @@ static std::vector<decode::Index> ParseIndexOrIndexList(const json& value, const
     return indices;
 }
 
+// OutputDir, JsonOutputPerCommand, DumpBeforeCommand and BinaryFileCompressionType are global. They are not allowed
+// in the DumpingOptions of a command or of a resource snapshot.
 static void RejectTopLevelOnlyOptions(const decode::DumpResourcesDumpingOptions& options, const std::string& path)
 {
+    if (options.output_dir)
+    {
+        Fail(path, std::string(decode::kVDROptionOutputDir) + " can only be set in the top-level DumpingOptions");
+    }
+
     if (options.json_output_per_command)
     {
         Fail(path,
@@ -1171,18 +1174,13 @@ static decode::DumpResourcesCommandRequest ParseCommand(const json& value, const
                              command.descriptors);
         }
 
-        // Parse per command dumping options but warn as unsupported for now
+        // Parse per command dumping options
         if (value.contains(decode::kDumpResourcesRequestDumpingOptions))
         {
             const std::string options_path = FormatKeyPath(path, decode::kDumpResourcesRequestDumpingOptions);
             command.dumping_options =
                 ParseDumpingOptions(value[decode::kDumpResourcesRequestDumpingOptions], options_path, true);
             RejectTopLevelOnlyOptions(command.dumping_options, options_path);
-
-            if (!command.dumping_options.Empty())
-            {
-                Unsupported(options_path, "per-command DumpingOptions are not supported by the replayer yet");
-            }
         }
     }
     else
@@ -1415,18 +1413,13 @@ static decode::DumpResourcesResourceRequest ParseResource(const json& value, con
             }
         }
 
-        // Parse per snapshot dumping options but warn as unsupported for now
+        // Parse per snapshot dumping options
         if (value.contains(decode::kDumpResourcesRequestDumpingOptions))
         {
             const std::string options_path = FormatKeyPath(path, decode::kDumpResourcesRequestDumpingOptions);
             resource.dumping_options =
                 ParseDumpingOptions(value[decode::kDumpResourcesRequestDumpingOptions], options_path, true);
             RejectTopLevelOnlyOptions(resource.dumping_options, options_path);
-
-            if (!resource.dumping_options.Empty())
-            {
-                Unsupported(options_path, "per-snapshot DumpingOptions are not supported by the replayer yet");
-            }
         }
     }
     else
@@ -1850,6 +1843,21 @@ static void StoreDescriptors(const std::vector<decode::DumpResourcesCommandReque
     }
 }
 
+// Stores the DumpingOptions of the commands that have options of their own
+static void StoreDumpingOptions(const std::vector<decode::DumpResourcesCommandRequest>& commands,
+                                decode::Index                                           bcb,
+                                decode::Index                                           qs,
+                                decode::CommandDumpingOptionsMap&                       commands_options)
+{
+    for (const auto& command : commands)
+    {
+        if (!command.dumping_options.Empty())
+        {
+            commands_options[decode::CommandLocation(bcb, qs, command.index)] = command.dumping_options;
+        }
+    }
+}
+
 static size_t AddRow(const decode::DumpResourcesCommandBufferRequest& cb,
                      decode::Index                                    bcb,
                      decode::Index                                    qs,
@@ -1868,6 +1876,12 @@ static size_t AddRow(const decode::DumpResourcesCommandBufferRequest& cb,
     StoreDescriptors(cb.trace_rays, bcb, qs, options.TraceRaysSubresources);
     StoreDescriptors(cb.transfers, bcb, qs, options.TransferSubresources);
 
+    // A block index is in at most one of the four lists, so one map is enough for them
+    StoreDumpingOptions(cb.draws, bcb, qs, options.CommandDumpingOptions);
+    StoreDumpingOptions(cb.dispatches, bcb, qs, options.CommandDumpingOptions);
+    StoreDumpingOptions(cb.trace_rays, bcb, qs, options.CommandDumpingOptions);
+    StoreDumpingOptions(cb.transfers, bcb, qs, options.CommandDumpingOptions);
+
     // The snapshots of the command buffer. A snapshot that names no object dumps every live resource.
     decode::CommandIndices& snapshot_indices = options.Resources_Indices.emplace_back();
     snapshot_indices.reserve(cb.resources.size());
@@ -1877,6 +1891,13 @@ static size_t AddRow(const decode::DumpResourcesCommandBufferRequest& cb,
         if (!snapshot.ids.empty())
         {
             options.Resources_RequestedIds[decode::CommandLocation(bcb, qs, snapshot.index)] = snapshot.ids;
+        }
+
+        // A snapshot can be taken right after a command that is dumped. Its options are kept in a map of their own
+        if (!snapshot.dumping_options.Empty())
+        {
+            options.ResourcesDumpingOptions[decode::CommandLocation(bcb, qs, snapshot.index)] =
+                snapshot.dumping_options;
         }
     }
 
@@ -1995,7 +2016,8 @@ static void ClearIfAllRowsEmpty(Rows& rows)
 // of their own paired with the primary's submit index, and StateSetup becomes the (0, 0) row. Typed arrays that end
 // up with no entry at all are cleared, as the replayer expects them absent rather than full of empty rows. A
 // "Position" is not part of a row: it goes to QueueSubmit_Positions for a primary and, for a secondary, to
-// ExecuteCommands_Positions under the vkCmdExecuteCommands it was written for.
+// ExecuteCommands_Positions under the vkCmdExecuteCommands it was written for. The "DumpingOptions" of a command go
+// to CommandDumpingOptions and the ones of a snapshot inside a command buffer to ResourcesDumpingOptions.
 static void LowerTreeRequest(const decode::DumpResourcesRequest& request, decode::VulkanReplayOptions& options)
 {
     RowMap rows;

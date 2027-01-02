@@ -217,7 +217,7 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
   public:
     DefaultVulkanDumpResourcesDelegate(const VulkanReplayOptions& options, CommonObjectInfoTable& object_info_table) :
         VulkanDumpResourcesDelegate(options), dump_json_(options), options_(options),
-        object_info_table_(object_info_table)
+        top_level_command_options_(GetCommandDumpingOptions(options)), object_info_table_(object_info_table)
     {}
     virtual ~DefaultVulkanDumpResourcesDelegate() {}
 
@@ -514,9 +514,18 @@ class DefaultVulkanDumpResourcesDelegate : public VulkanDumpResourcesDelegate
                                          const DumpedAccelerationStructure& dumped_as,
                                          const AccelerationStructureFile&   file);
 
+    // Inserts the options a command, or a snapshot, was dumped with in its header. Nothing is inserted for a command
+    // that was dumped with the top-level options, which are in the header of the file.
+    void InsertCommandOptions(nlohmann::ordered_json&            command_entry,
+                              const DumpResourcesCommandOptions& command_options);
+
     VulkanReplayDumpResourcesJson dump_json_;
     const VulkanReplayOptions&    options_;
-    CommonObjectInfoTable&        object_info_table_;
+
+    // The options of a command with no DumpingOptions of its own
+    const DumpResourcesCommandOptions top_level_command_options_;
+
+    CommonObjectInfoTable& object_info_table_;
 };
 
 GFXRECON_END_NAMESPACE(gfxrecon)
