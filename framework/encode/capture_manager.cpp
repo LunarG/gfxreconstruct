@@ -130,14 +130,15 @@ CommonCaptureManager::CommonCaptureManager() :
     capture_file_api_family_(format::ApiFamilyId::ApiFamily_None), force_file_flush_(false), timestamp_filename_(true),
     memory_tracking_mode_(CaptureSettings::MemoryTrackingMode::kPageGuard), page_guard_align_buffer_sizes_(false),
     page_guard_track_ahb_memory_(false), page_guard_unblock_sigsegv_(false), page_guard_signal_handler_watcher_(false),
-    page_guard_memory_mode_(kMemoryModeShadowInternal), page_guard_external_memory_(false), trim_enabled_(false),
-    trim_boundary_(CaptureSettings::TrimBoundary::kUnknown), trim_current_range_(0), current_frame_(kFirstFrame),
-    queue_submit_count_(0), capture_mode_(kModeWrite), previous_hotkey_state_(false),
-    previous_runtime_trigger_state_(CaptureSettings::RuntimeTriggerState::kNotUsed), debug_layer_(false),
-    debug_device_lost_(false), screenshot_prefix_(""), screenshots_enabled_(false), disable_dxr_(false),
-    accel_struct_padding_(0), iunknown_wrapping_(false), force_command_serialization_(false), queue_zero_only_(false),
-    allow_pipeline_compile_required_(false), quit_after_frame_ranges_(false), use_asset_file_(false), block_index_(0),
-    write_assets_(false), previous_write_assets_(false), skip_threads_with_invalid_data_(false)
+    page_guard_hook_file_reads_(false), page_guard_memory_mode_(kMemoryModeShadowInternal),
+    page_guard_external_memory_(false), trim_enabled_(false), trim_boundary_(CaptureSettings::TrimBoundary::kUnknown),
+    trim_current_range_(0), current_frame_(kFirstFrame), queue_submit_count_(0), capture_mode_(kModeWrite),
+    previous_hotkey_state_(false), previous_runtime_trigger_state_(CaptureSettings::RuntimeTriggerState::kNotUsed),
+    debug_layer_(false), debug_device_lost_(false), screenshot_prefix_(""), screenshots_enabled_(false),
+    disable_dxr_(false), accel_struct_padding_(0), iunknown_wrapping_(false), force_command_serialization_(false),
+    queue_zero_only_(false), allow_pipeline_compile_required_(false), quit_after_frame_ranges_(false),
+    use_asset_file_(false), block_index_(0), write_assets_(false), previous_write_assets_(false),
+    skip_threads_with_invalid_data_(false)
 {}
 
 CommonCaptureManager::~CommonCaptureManager()
@@ -465,6 +466,7 @@ bool CommonCaptureManager::Initialize(format::ApiFamilyId                   api_
         page_guard_track_ahb_memory_                    = trace_settings.page_guard_track_ahb_memory;
         page_guard_unblock_sigsegv_                     = trace_settings.page_guard_unblock_sigsegv;
         page_guard_signal_handler_watcher_              = trace_settings.page_guard_signal_handler_watcher;
+        page_guard_hook_file_reads_                     = trace_settings.page_guard_hook_file_reads;
         page_guard_copy_on_map_                         = trace_settings.page_guard_copy_on_map;
         page_guard_external_memory_                     = trace_settings.page_guard_external_memory;
         page_guard_signal_handler_watcher_max_restores_ = trace_settings.page_guard_signal_handler_watcher_max_restores;
@@ -630,7 +632,8 @@ bool CommonCaptureManager::Initialize(format::ApiFamilyId                   api_
                                            trace_settings.page_guard_unblock_sigsegv,
                                            trace_settings.page_guard_signal_handler_watcher,
                                            trace_settings.page_guard_signal_handler_watcher_max_restores,
-                                           mem_prot_mode);
+                                           mem_prot_mode,
+                                           trace_settings.page_guard_hook_file_reads);
         }
     }
     else
@@ -1863,6 +1866,11 @@ void CommonCaptureManager::WriteCaptureOptions(std::string& operation_annotation
         {
             page_guard_options_buffer += "\n    \"page-guard-signal-handler-watcher-max-restores\": " +
                                          std::to_string(page_guard_signal_handler_watcher_max_restores_) + ',';
+        }
+        if (page_guard_hook_file_reads_ != default_settings.page_guard_hook_file_reads)
+        {
+            page_guard_options_buffer += "\n    \"page-guard-hook-file-reads\": ";
+            page_guard_options_buffer += page_guard_hook_file_reads_ ? "true," : "false,";
         }
 
         if (!page_guard_options_buffer.empty())

@@ -98,6 +98,8 @@ target_sources(gfxrecon_util
                     ${CMAKE_CURRENT_LIST_DIR}/output_file.h
                     ${CMAKE_CURRENT_LIST_DIR}/output_file.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/output_stream.h
+                    ${CMAKE_CURRENT_LIST_DIR}/page_guard_io_hooks.h
+                    ${CMAKE_CURRENT_LIST_DIR}/page_guard_io_hooks.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/page_guard_manager.h
                     ${CMAKE_CURRENT_LIST_DIR}/page_guard_manager.cpp
                     ${CMAKE_CURRENT_LIST_DIR}/page_guard_manager_uffd.cpp
