@@ -78,6 +78,21 @@ class VulkanStructDeepCopySTypeBodyGenerator(VulkanBaseGenerator):
         # Map of typename to VkStructureType for each struct that is not an alias and has a VkStructureType associated
         self.struct_type_enums = dict()
 
+        # Structures checkType rejects: no sType case is generated
+        self.excluded_structs = [
+            'VkBaseInStructure',
+            'VkBaseOutStructure',
+            'VkXlibSurfaceCreateInfoKHR',
+            'VkXcbSurfaceCreateInfoKHR',
+            'VkWaylandSurfaceCreateInfoKHR',
+            'VkAndroidSurfaceCreateInfoKHR',
+            'VkImportAndroidHardwareBufferInfoANDROID',
+            'VkMetalSurfaceCreateInfoEXT',
+            'VkDirectFBSurfaceCreateInfoEXT',
+            'VkScreenSurfaceCreateInfoQNX',
+            'VkPushDescriptorSetWithTemplateInfo'
+        ]
+
     def beginFile(self, gen_opts):
         """Method override."""
         VulkanBaseGenerator.beginFile(self, gen_opts)
@@ -101,6 +116,9 @@ class VulkanStructDeepCopySTypeBodyGenerator(VulkanBaseGenerator):
 
     def endFile(self):
         """Method override."""
+        # Consistency check: a registry update (a promotion or rename) can make a listed name an alias, which matches nothing
+        self.reject_struct_aliases(self.excluded_structs)
+
         write('    }', file=self.outFile)
         write('    return offset;', file=self.outFile)
         write('}', file=self.outFile)
@@ -110,20 +128,7 @@ class VulkanStructDeepCopySTypeBodyGenerator(VulkanBaseGenerator):
         VulkanBaseGenerator.endFile(self)
 
     def checkType(self, typeinfo, typename):
-        if typename in ['VkBaseInStructure',
-                        'VkBaseOutStructure',
-                        'VkXlibSurfaceCreateInfoKHR',
-                        'VkXcbSurfaceCreateInfoKHR',
-                        'VkWaylandSurfaceCreateInfoKHR',
-                        'VkAndroidSurfaceCreateInfoKHR',
-                        'VkImportAndroidHardwareBufferInfoANDROID',
-                        'VkMetalSurfaceCreateInfoEXT',
-                        'VkDirectFBSurfaceCreateInfoEXT',
-                        'VkScreenSurfaceCreateInfoQNX',
-                        'VkPushDescriptorSetWithTemplateInfoKHR'
-                        ]:
-            return False
-        return True
+        return typename not in self.excluded_structs
     def genStruct(self, typeinfo, typename, alias, protect=None):
         """Method override."""
         VulkanBaseGenerator.genStruct(self, typeinfo, typename, alias, protect)

@@ -1650,6 +1650,15 @@ class KhronosBaseGenerator(OutputGenerator):
         if name not in self.feature_struct_members:
             self.feature_struct_members[name] = value_info
 
+    def reject_struct_aliases(self, names):
+        """Ensures names, a structure list that suppresses or customizes generation, holds no alias.
+        Call from endFile: all_struct_aliases is complete only then.
+        """
+        aliases = ['{} is an alias of {}'.format(name, self.all_struct_aliases[name])
+                   for name in names if name in self.all_struct_aliases]
+        if aliases:
+            raise RuntimeError('{}: {}'.format(type(self).__name__, '; '.join(aliases)))
+
     def get_or_create_structs_with_null_pnexts(self):
         """Returns the list of structs that must have null pNext pointers."""
         if self.structs_with_null_pnexts is None:
