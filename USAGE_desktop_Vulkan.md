@@ -645,7 +645,7 @@ gfxrecon-replay         [-h | --help] [--version] [--cpu-mask <binary-mask>] [--
                         [--wait-before-frame MILLISECONDS]
                         [--serialize-queue-submissions]
                         [--replay-event-plugin-path <path>] [--replay-event-plugin-params <params>]
-                        [--isolate-render-passes]
+                        [--isolate-render-passes] [--stages <file>]
                         [--serialize-compute-and-transfer]
                         [--annotate-injected-commands]
                         [--remote-connect <address> | --remote-listen <address>]
@@ -938,6 +938,13 @@ Optional arguments:
               interpreted by the replay tool. (forwarded to replay tool)
   --isolate-render-passes
               Isolate render passes by splitting the command buffer into multiple submits.
+  --stages <file>
+              Run the calls through the stages in <file>, a stage graph file such as:
+                { "version": 1,
+                  "stages": [ { "name": "NULLOP", "next": [ 1 ] },
+                              { "name": "VULKAN_REPLAY" } ] }
+              stages[0] receives the calls. next lists indices into stages, and a stage without next is an
+              end point.
   --serialize-compute-and-transfer
               Prevent compute dispatches from overlapping adjacent transfer work by injecting a barrier before and after
               each dispatch.
