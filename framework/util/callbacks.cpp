@@ -98,8 +98,8 @@ class CallbackBase
 
 static CallbackBase injected_commands_marker;
 
-// Per-thread nesting depth. Gates GetUniqueId() against the thread_local
-// unique_id_stack_, so it must not be shared across threads.
+// Per-thread nesting depth. Gates format::HandleIdSource::NextCaptureId() against the
+// thread_local recapture ids, so it must not be shared across threads.
 static thread_local uint32_t thread_scope_depth = 0;
 
 // Counts threads with an open scope. The mutex also serializes

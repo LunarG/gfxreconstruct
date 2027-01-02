@@ -32,6 +32,7 @@
 #include "encode/parameter_encoder.h"
 #include "format/api_call_id.h"
 #include "format/format.h"
+#include "format/handle_id_source.h"
 #include "format/platform_types.h"
 #include "util/compressor.h"
 #include "util/defines.h"
@@ -82,15 +83,7 @@ class CommonCaptureManager
   public:
     typedef std::shared_mutex ApiCallMutexT;
 
-  private:
-    static format::HandleId GetDefaultUniqueId() { return ++default_unique_id_counter_ + default_unique_id_offset_; }
-
-  public:
-    static void SetDefaultUniqueIdOffset(format::HandleId offset) { default_unique_id_offset_ = offset; }
-
-    static format::HandleId GetUniqueId();
-    static void             PushUniqueId(const format::HandleId id);
-    static void             ClearUniqueIds();
+    static format::HandleId GetUniqueId() { return format::HandleIdSource::NextCaptureId(); }
 
     static CommonCaptureManager* Get() { return singleton_; }
 
@@ -635,9 +628,6 @@ class CommonCaptureManager
     static thread_local std::unique_ptr<util::ThreadData> thread_data_;
     static ApiCallMutexT                                  api_call_mutex_;
     static bool                                           initialize_log_;
-    static std::atomic<format::HandleId>                  default_unique_id_counter_;
-    static uint64_t                                       default_unique_id_offset_;
-    static thread_local std::vector<format::HandleId>     unique_id_stack_;
 
     uint32_t instance_count_ = 0;
     struct ApiInstanceRecord

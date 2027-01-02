@@ -67,10 +67,7 @@ CommonCaptureManager*                          CommonCaptureManager::singleton_;
 std::mutex                                     CommonCaptureManager::instance_lock_;
 thread_local std::unique_ptr<util::ThreadData> CommonCaptureManager::thread_data_;
 CommonCaptureManager::ApiCallMutexT            CommonCaptureManager::api_call_mutex_;
-bool                                           CommonCaptureManager::initialize_log_ = true;
-std::atomic<format::HandleId>              CommonCaptureManager::default_unique_id_counter_{ format::kNullHandleId };
-uint64_t                                       CommonCaptureManager::default_unique_id_offset_ = 0;
-thread_local std::vector<format::HandleId> CommonCaptureManager::unique_id_stack_;
+bool                                           CommonCaptureManager::initialize_log_      = true;
 int64_t                                        CommonCaptureManager::avoid_api_call_lock_ = 0;
 
 static std::mutex external_trim_trigger_mutex_g;
@@ -95,35 +92,6 @@ extern "C"
         const CommonCaptureManager* manager = CommonCaptureManager::Get();
         return manager != nullptr ? manager->GetCaptureMode() : 0;
     }
-}
-
-format::HandleId CommonCaptureManager::GetUniqueId()
-{
-    uint64_t result = 0;
-    // Calls injected by replay during recapture have no counterpart in the original capture, so
-    // they must not consume IDs pushed for the original calls; they get fresh default IDs instead.
-    if (util::InjectedCommandsActive() || unique_id_stack_.empty())
-    {
-        result = GetDefaultUniqueId();
-    }
-    else
-    {
-        result = unique_id_stack_.back();
-        unique_id_stack_.pop_back();
-    }
-    return result;
-}
-
-void CommonCaptureManager::PushUniqueId(const format::HandleId id)
-{
-    GFXRECON_ASSERT(id != format::kNullHandleId);
-
-    unique_id_stack_.push_back(id);
-}
-
-void CommonCaptureManager::ClearUniqueIds()
-{
-    unique_id_stack_.clear();
 }
 
 CommonCaptureManager::CommonCaptureManager() :
